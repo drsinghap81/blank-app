@@ -22,7 +22,7 @@ import threading
 import time
 from datetime import date, datetime, timedelta
 
-VERSION = 3   # v3: + stop-and-reverse variants (sar1 / sar2); v2: v1's analysis died saving numpy year keys to JSON
+VERSION = 4   # v4: + re-enter a level / 0.25% buffer variants (course fit, 29 Nov 2026); v3: + stop-and-reverse variants (sar1 / sar2); v2: v1's analysis died saving numpy year keys to JSON
 HERE = os.path.dirname(os.path.abspath(__file__))
 INST = {"BANKNIFTY": dict(tok="99926009", buf=25.0, long_only=False), "NIFTY": dict(tok="99926000", buf=12.0, long_only=True)}
 DAY_SL, MAX_SL, BE, GAP = 1.0, 2.0, 2.0, 1.0
@@ -58,7 +58,7 @@ def load_minutes(path):
     return {d: v for d, v in days.items() if len(v) >= 60}         # drop special short sessions
 
 
-def minute_engine(days, buf, long_only, sar=0):
+def minute_engine(days, buf, long_only, sar=0, use_once=True, bpct=None):
     """days: {date: [(time, o, h, l, c), ...]} in order. Returns closed trades (entry_day, side, entry, exit_day, exit, why).
     sar = 0: live rules (reverse only at the system point). sar = N (29 Nov 2026, Amritpal: "It's stop and reverse with 1% SL", as the
     course's live record): ANY stop (entry-day 1%, max 2%, breakeven) also reverses at the stop price, at most N reversals a day; the
@@ -76,15 +76,17 @@ def minute_engine(days, buf, long_only, sar=0):
     for i in range(1, len(D)):
         bars = days[D[i]]; o = bars[0][1]
         top, bot = T[i - 1], B[i - 1]
-        buy = None if nan(top) or top == used_T else top + buf
-        sell = None if nan(bot) or bot == used_B else bot - buf
+        bt = top * bpct / 100 if bpct is not None and not nan(top) else buf
+        bb = bot * bpct / 100 if bpct is not None and not nan(bot) else buf
+        buy = None if nan(top) or (use_once and top == used_T) else top + bt
+        sell = None if nan(bot) or (use_once and bot == used_B) else bot - bb
         prot = sys_ = None
         if pos and ent_i < i:
             prot = ent * (1 - pos * MAX_SL / 100)
             if pos > 0 and not nan(bot):
-                prot = max(prot, bot - buf)
+                prot = max(prot, bot - bb)
             if pos < 0 and not nan(top):
-                prot = min(prot, top + buf)
+                prot = min(prot, top + bt)
             if be_on:
                 prot = max(prot, ent) if pos > 0 else min(prot, ent)
             sys_ = (pos > 0 and sell is not None and abs(prot - sell) < 1e-6) or (pos < 0 and buy is not None and abs(prot - buy) < 1e-6)
@@ -170,6 +172,9 @@ def analyse(dirp):
                 y[lab + "_w"] = y.get(lab + "_w", 0) + (pts > 0)
         add("minute", [(t[0], t[3], t[1] * (t[4] - t[2])) for t in tr])
         if not cfg["long_only"]:
+            for lab, kw in (("reentry", dict(use_once=False)), ("pct025", dict(bpct=0.25)), ("reentry_pct025", dict(use_once=False, bpct=0.25))):
+                tr3, _ = minute_engine(days, cfg["buf"], False, **kw)
+                add(lab, [(t[0], t[3], t[1] * (t[4] - t[2])) for t in tr3])
             for nr in (1, 2):
                 tr2, _ = minute_engine(days, cfg["buf"], False, sar=nr)
                 add(f"sar{nr}", [(t[0], t[3], t[1] * (t[4] - t[2])) for t in tr2])
