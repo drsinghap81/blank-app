@@ -22,7 +22,7 @@ import threading
 import time
 from datetime import date, datetime, timedelta
 
-VERSION = 5   # v5: + gap 2% / enter on a gap / same-day re-entry variants (Sep 2020 miss, 29 Nov 2026); v4: + re-enter a level / 0.25% buffer variants (course fit, 29 Nov 2026); v3: + stop-and-reverse variants (sar1 / sar2); v2: v1's analysis died saving numpy year keys to JSON
+VERSION = 6   # v6: fix - same-day re-entry re-fired a level already used that day; v5: + gap 2% / enter on a gap / same-day re-entry variants (Sep 2020 miss, 29 Nov 2026); v4: + re-enter a level / 0.25% buffer variants (course fit, 29 Nov 2026); v3: + stop-and-reverse variants (sar1 / sar2); v2: v1's analysis died saving numpy year keys to JSON
 HERE = os.path.dirname(os.path.abspath(__file__))
 INST = {"BANKNIFTY": dict(tok="99926009", buf=25.0, long_only=False), "NIFTY": dict(tok="99926000", buf=12.0, long_only=True)}
 DAY_SL, MAX_SL, BE, GAP = 1.0, 2.0, 2.0, 1.0
@@ -130,8 +130,8 @@ def minute_engine(days, buf, long_only, sar=0, use_once=True, bpct=None, gap=GAP
                     entered = False if sameday else entered
                 continue
             if not pos:
-                go_l = buy is not None and dh >= buy
-                go_s = (not long_only) and sell is not None and dl <= sell
+                go_l = buy is not None and dh >= buy and not (use_once and top == used_T)       # v6: a level used earlier today is spent
+                go_s = (not long_only) and sell is not None and dl <= sell and not (use_once and bot == used_B)
                 if go_l and go_s:
                     go_l = abs(o - buy) <= abs(o - sell); go_s = not go_l
                 if go_l:
