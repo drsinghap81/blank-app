@@ -58,7 +58,7 @@ def load_minutes(path):
     return {d: v for d, v in days.items() if len(v) >= 60}         # drop special short sessions
 
 
-def minute_engine(days, buf, long_only, sar=0, use_once=True, bpct=None, gap=GAP, sameday=False):
+def minute_engine(days, buf, long_only, sar=0, use_once=True, bpct=None, gap=GAP, sameday=False, long_ok=None, cost_pct=0.0):
     """days: {date: [(time, o, h, l, c), ...]} in order. Returns closed trades (entry_day, side, entry, exit_day, exit, why).
     sar = 0: live rules (reverse only at the system point). sar = N (29 Nov 2026, Amritpal: "It's stop and reverse with 1% SL", as the
     course's live record): ANY stop (entry-day 1%, max 2%, breakeven) also reverses at the stop price, at most N reversals a day; the
@@ -130,7 +130,7 @@ def minute_engine(days, buf, long_only, sar=0, use_once=True, bpct=None, gap=GAP
                     entered = False if sameday else entered
                 continue
             if not pos:
-                go_l = buy is not None and dh >= buy and not (use_once and top == used_T)       # v6: a level used earlier today is spent
+                go_l = buy is not None and dh >= buy and not (use_once and top == used_T) and (long_ok is None or long_ok.get(D[i], False))
                 go_s = (not long_only) and sell is not None and dl <= sell and not (use_once and bot == used_B)
                 if go_l and go_s:
                     go_l = abs(o - buy) <= abs(o - sell); go_s = not go_l
