@@ -1,5 +1,5 @@
 {
-"generated": "2026-11-28 10:29 UTC",
+"generated": "2026-11-28 21:26 UTC",
 "method": "News clues: government / regulator actions that can move a whole industry (22 Nov 2026, Amritpal, after the PSU-bank look-back\nfound the 21 Oct \"FDI cap in PSU banks to 49%\" report a week before the rally: \"add all authentic news clues, especially similar\ntypes as for PSU\").\n\nSources (checked from GitHub Actions 22 Nov 2026):\n  official  RBI press releases + notifications (rbi.org.in RSS); government outlets in Google News (PIB, DD News, News On AIR)\n  reports   Google News RSS, India edition, ONLY from named financial / national outlets (OUTLETS) - shown as \"Report\"\nEvent types searched (TYPES): FDI / foreign-ownership caps, Cabinet approvals and outlays, PLI, anti-dumping / safeguard / customs\nduty, export bans / curbs, minimum import price, bank mergers, privatisation / stake sales, GST rate changes, MSP / FRP,\nDefence Acquisition Council approvals, ethanol blending, RBI rule changes, plus \"government plans / considering\" reports.\nEach item is matched to NSE basic industries by keywords (IND_KEYS). Direction is only marked where the words say it\n(denies / no plan / rollback / ban = negative). Nothing here is a tested signal - it tells you a story exists.\nWrites data/scan/news_clues.json (last 60 days, de-duplicated).",
 "items": [
 {
@@ -13,6 +13,20 @@
 "industries": [
 "Sugar",
 "Breweries & Distilleries"
+],
+"neg": false
+},
+{
+"key": "biharplansmajorexpansionofdarbhangagayaandotherairports",
+"date": "2026-11-28",
+"title": "Bihar plans major expansion of Darbhanga, Gaya and other airports",
+"url": "https://news.google.com/rss/articles/CBMihAJBVV95cUxNaUF3NjBRZkQ5aHg5ejhmZnpkMFQxU3FULUlUMWtFckdMNEZuRzdDX3RsbkM1d3duTDl2WXdVc3RUZU1TLTV4QlZ0M0ZhV2xrRXEwdGlvYUxvRFpXVzg3QkRDcjBMRmNlbzlOSDBBVUJnMWk3VkJ3YUJVNE5mMnU2WUxtUzJqU0V0Z1RSUGsxODI5VWR4ZzFudHVCM241SWpvVmRDWmlDYTlMOUV5NXhSS1hpS1FuTjhkb1d4d1hrLUVlR19CeGVQYkZHWEc5cEFEeEZJajVjd1NkdDduNVVVdmp5X0VaVDk3Z2RHMDY5clJ4SnpVX0RCa252QVhrWEpJQm9XZg?oc=5",
+"source": "ET Infra",
+"official": false,
+"type": "Plans / reports",
+"industries": [
+"Airport & Airport services",
+"Airline"
 ],
 "neg": false
 },
@@ -155,6 +169,47 @@
 "industries": [
 "Other Textile Products",
 "Garments & Apparels"
+],
+"neg": false
+},
+{
+"key": "cabinetapprovesindianrailwaysfirstsemihighspeedprojectbetweenahmedabadanddholera",
+"date": "2026-11-27",
+"title": "Cabinet approves Indian Railways\u2019 first semi high-speed project between Ahmedabad and Dholera",
+"url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQVGNqOEUyV2puT0Z5UzQ4T0FOdzRzNTZFWGR4OHZCY0hxdnVfZERodDMtVEhDNWF2Y3g5Y0NpMHRzWGZOejdQU0ZocDREVWFLSFV2NGkxV2FJajlyVzJKTk9raDRHaldfWkR5UmRTM2xScmlocU51WXhLX3p0U0gyVmFWM28yNDFhOU5Pd0dWa0IxU0hZdlkyT0xtSkk1ZDM2eFhKTF8tWUFTdEk1RE5XdFlrUmIwRjVuMmc?oc=5",
+"source": "DD News",
+"official": true,
+"type": "Cabinet approval",
+"industries": [
+"Railway Wagons",
+"Civil Construction"
+],
+"neg": false
+},
+{
+"key": "indiasfoodprocessingsectorwitnessingstrongtransformationwithproductionlinkedincentiveschem",
+"date": "2026-11-27",
+"title": "India\u2019s food processing sector witnessing strong transformation with production linked incentive scheme",
+"url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxQZkdvaW51NzFWVGZDNEJ0QjB6NkFNaEtQdlJYdXZkZTNOeDZPbnd1TzY5b0ZUcVdPWEFmd1J5Z0lWRGRLSGNhZWgzdGt4YWY1NDhicjlVTEhFX3A1WVIzcmo1X2ZQZVF3X25hRUdLYnBVXy1kdWJMRnRfWjBOcUJfN1ViNU5KUXdKT181LV84Nm1zS2FyS29Nc1hEVTBvZHpOUmlyRjBWV2RVb2tyQU1OdEZ2U1BhUzJEeE5pcktiU0dXM3FfWEY4?oc=5",
+"source": "DD News",
+"official": true,
+"type": "PLI / incentive",
+"industries": [
+"Packaged Foods",
+"Other Food Products"
+],
+"neg": false
+},
+{
+"key": "whyisrbibringingitsgoldbacktoindiathebigshiftdecoded",
+"date": "2026-11-27",
+"title": "Why is RBI bringing its gold back to India? The big shift decoded",
+"url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxOREY0R0FYMXBXbWEtZVdDdDc1a3hFaHVHX2txYmJHTGFPWFZGM3dDV2tBVjltT3ptY3lkTFBYbmU4ME91aXRVQ2JGRVJBSFkzeG54dlItWUxBQThaVDlsUHdJYlY1bTZKYkpMWXctOHBSeVRNc2ZVSTNBM2Z3eUZxX240WkxnbE9qc191WGNBTHZXWlI3UkFNeG9VU1drcXFWSzRrcW5QNzBUaTE4V3lFOUNJNEJaRzg2RTYxbnZvRVVqeGU5ZWIyeHU3dGR6MjJGRXfSAdcBQVVfeXFMTnlhcE41ZWhQWnBDT25UUzktRFVlWTFsSHliX0wyYjd3cjZfQU9UWlJ0TUlrYk5PRmViWTRRMUVJVk41UUNTYWNTN04zTWs5TU5FVC1MYUoyR053UjM4WTVEVTBMRzV2WGstcUpXNlJYLUpqSlJiaEdfLXpVdXVXZzlqdnlSTUZwZHIxZW16ZFZBbGVRaDdLdGFIVVZhNzk2SjJRdUl4VU9LNnhlVWNaa0NGbWpiRmt3NHVOVGVrZHFpbnpHVDJJVkRiYl9WeDFpaTB4QXRLZVE?oc=5",
+"source": "The Economic Times",
+"official": false,
+"type": "Tax / GST",
+"industries": [
+"Gems Jewellery And Watches"
 ],
 "neg": false
 },
@@ -3080,6 +3135,46 @@
 "sugarcanefarmerswelcomepanelbutwontendprotest",
 "governmentallows5841tonnesofsugarexporttoeuunderquotabaseddutyconcessionscheme"
 ],
+"Airport & Airport services": [
+"biharplansmajorexpansionofdarbhangagayaandotherairports",
+"cabinetapprovesindiasingaporemoutoboostaviationmroskillsandinfrastructure",
+"2014crorefornewassamgreenfieldairport4000croreboosttotamilnaduportunioncabinetsbigdecision",
+"cabinetapprovesrs4288crsecondcontainerterminalinkamarajarportandrs2014crsilcharairport",
+"newassamairporttotamilnaduportexpansioncabinetclears18000croreinfrastructureprojects",
+"cabinetapprovesrs2014croregreenfieldairportatdolootoboostairconnectivityinsouthassam",
+"fromcieschemetonewsilcharairportcabinetapprovesprojectsworthnearlyrs20000crore",
+"cabinetapprovesindiasingaporemouonaviationmrosector",
+"cabinetapproves2014croregreenfieldairportatsilchar",
+"cabinetapprovesrs3630crorerevisedcostforconnectivitycorridortojewarinternationalairport",
+"cabinetapproves2014croregreenfieldairportatdolooinassam",
+"modicabinetapproves2014croregreenfieldairportinassamssilchar",
+"indiasadaniairporttoraise300millionviastakesale",
+"adaniairportholdingstoraisers2790crorefrom360oneassetat18billionvaluation",
+"cabinetapprovesmodifiedudanschemetodevelop100airportsatcostofover28000croreinnext10years",
+"centreraisesexportdutyondieselaviationfuelpetrolunchanged",
+"indiaraisesdieselandaviationturbinefuelexportduty",
+"govtraisesexportdutyondieselaviationfuelscrapspetrollevy"
+],
+"Airline": [
+"biharplansmajorexpansionofdarbhangagayaandotherairports",
+"cabinetapprovesindiasingaporemoutoboostaviationmroskillsandinfrastructure",
+"2014crorefornewassamgreenfieldairport4000croreboosttotamilnaduportunioncabinetsbigdecision",
+"cabinetapprovesrs4288crsecondcontainerterminalinkamarajarportandrs2014crsilcharairport",
+"newassamairporttotamilnaduportexpansioncabinetclears18000croreinfrastructureprojects",
+"cabinetapprovesrs2014croregreenfieldairportatdolootoboostairconnectivityinsouthassam",
+"fromcieschemetonewsilcharairportcabinetapprovesprojectsworthnearlyrs20000crore",
+"cabinetapprovesindiasingaporemouonaviationmrosector",
+"cabinetapproves2014croregreenfieldairportatsilchar",
+"cabinetapprovesrs3630crorerevisedcostforconnectivitycorridortojewarinternationalairport",
+"cabinetapproves2014croregreenfieldairportatdolooinassam",
+"modicabinetapproves2014croregreenfieldairportinassamssilchar",
+"indiasadaniairporttoraise300millionviastakesale",
+"adaniairportholdingstoraisers2790crorefrom360oneassetat18billionvaluation",
+"cabinetapprovesmodifiedudanschemetodevelop100airportsatcostofover28000croreinnext10years",
+"centreraisesexportdutyondieselaviationfuelpetrolunchanged",
+"indiaraisesdieselandaviationturbinefuelexportduty",
+"govtraisesexportdutyondieselaviationfuelscrapspetrollevy"
+],
 "Power Generation": [
 "waareerenewablesharepricerallies14aftersecuring120mwpepcorder",
 "cabinetapproves186lakhcrorepmdharaschemeforgreenenergytransmission",
@@ -3265,43 +3360,49 @@
 "dronesgunshelicoptersdacclearsrs212lakhcroredefencebuys",
 "bigupdatefordefencestocksdacclearsrs212lakhcroreproposalshereswhyhalbelbdlotherscouldbenef"
 ],
-"Airport & Airport services": [
-"cabinetapprovesindiasingaporemoutoboostaviationmroskillsandinfrastructure",
-"2014crorefornewassamgreenfieldairport4000croreboosttotamilnaduportunioncabinetsbigdecision",
-"cabinetapprovesrs4288crsecondcontainerterminalinkamarajarportandrs2014crsilcharairport",
-"newassamairporttotamilnaduportexpansioncabinetclears18000croreinfrastructureprojects",
-"cabinetapprovesrs2014croregreenfieldairportatdolootoboostairconnectivityinsouthassam",
-"fromcieschemetonewsilcharairportcabinetapprovesprojectsworthnearlyrs20000crore",
-"cabinetapprovesindiasingaporemouonaviationmrosector",
-"cabinetapproves2014croregreenfieldairportatsilchar",
-"cabinetapprovesrs3630crorerevisedcostforconnectivitycorridortojewarinternationalairport",
-"cabinetapproves2014croregreenfieldairportatdolooinassam",
-"modicabinetapproves2014croregreenfieldairportinassamssilchar",
-"indiasadaniairporttoraise300millionviastakesale",
-"adaniairportholdingstoraisers2790crorefrom360oneassetat18billionvaluation",
-"cabinetapprovesmodifiedudanschemetodevelop100airportsatcostofover28000croreinnext10years",
-"centreraisesexportdutyondieselaviationfuelpetrolunchanged",
-"indiaraisesdieselandaviationturbinefuelexportduty",
-"govtraisesexportdutyondieselaviationfuelscrapspetrollevy"
+"Railway Wagons": [
+"cabinetapprovesindianrailwaysfirstsemihighspeedprojectbetweenahmedabadanddholera",
+"cabinetapprovesfourrailwaymultitrackingprojectsworthrs9450crore",
+"cabinetapprovesrailwaymultitrackingprojectsworthrs18509croreacrossfourstates",
+"tendersfloatedfor4299crorebikkavoluduvvadaraillinestoeasecongestionaroundvisakhapatnam",
+"cabinetclearsrs18662croreunderwaterroadrailtunnelunderbrahmaputrainassam",
+"jupiterwagonsformsjvwithsouthkoreaswoojinformetropropulsionbiz",
+"pmmodiapplaudsmajorrailwayprojectsboostingconnectivityacrosssixindianstates"
 ],
-"Airline": [
-"cabinetapprovesindiasingaporemoutoboostaviationmroskillsandinfrastructure",
-"2014crorefornewassamgreenfieldairport4000croreboosttotamilnaduportunioncabinetsbigdecision",
-"cabinetapprovesrs4288crsecondcontainerterminalinkamarajarportandrs2014crsilcharairport",
-"newassamairporttotamilnaduportexpansioncabinetclears18000croreinfrastructureprojects",
-"cabinetapprovesrs2014croregreenfieldairportatdolootoboostairconnectivityinsouthassam",
-"fromcieschemetonewsilcharairportcabinetapprovesprojectsworthnearlyrs20000crore",
-"cabinetapprovesindiasingaporemouonaviationmrosector",
-"cabinetapproves2014croregreenfieldairportatsilchar",
-"cabinetapprovesrs3630crorerevisedcostforconnectivitycorridortojewarinternationalairport",
-"cabinetapproves2014croregreenfieldairportatdolooinassam",
-"modicabinetapproves2014croregreenfieldairportinassamssilchar",
-"indiasadaniairporttoraise300millionviastakesale",
-"adaniairportholdingstoraisers2790crorefrom360oneassetat18billionvaluation",
-"cabinetapprovesmodifiedudanschemetodevelop100airportsatcostofover28000croreinnext10years",
-"centreraisesexportdutyondieselaviationfuelpetrolunchanged",
-"indiaraisesdieselandaviationturbinefuelexportduty",
-"govtraisesexportdutyondieselaviationfuelscrapspetrollevy"
+"Civil Construction": [
+"cabinetapprovesindianrailwaysfirstsemihighspeedprojectbetweenahmedabadanddholera",
+"cabinetapprovesfourrailwaymultitrackingprojectsworthrs9450crore",
+"cabinetapprovesrailwaymultitrackingprojectsworthrs18509croreacrossfourstates",
+"cabinetapprovestwoflyoversondelhismbroad",
+"tendersfloatedfor4299crorebikkavoluduvvadaraillinestoeasecongestionaroundvisakhapatnam",
+"cabinetclearsrs18662croreunderwaterroadrailtunnelunderbrahmaputrainassam",
+"jupiterwagonsformsjvwithsouthkoreaswoojinformetropropulsionbiz",
+"pmmodiapplaudsmajorrailwayprojectsboostingconnectivityacrosssixindianstates"
+],
+"Packaged Foods": [
+"indiasfoodprocessingsectorwitnessingstrongtransformationwithproductionlinkedincentiveschem",
+"indiasfoodprocessinggrowthneedsbetterstorageandfarmmarketreforms"
+],
+"Other Food Products": [
+"indiasfoodprocessingsectorwitnessingstrongtransformationwithproductionlinkedincentiveschem",
+"indiasfoodprocessinggrowthneedsbetterstorageandfarmmarketreforms"
+],
+"Gems Jewellery And Watches": [
+"whyisrbibringingitsgoldbacktoindiathebigshiftdecoded",
+"prematureredemptionundersovereigngoldbondsgbschemeredemptionpriceforprematureredemptionofs",
+"thankstopmmodigoldpricedrops65lakhperkgctiwritesopenletteryouradvicehelpedprotectsavings",
+"caitcreditspmmodisappealfornearly40fallingoldimportbill",
+"32billionsqueezewhyindiasmassivegoldimportbillisshrinkingfast",
+"indiasgoldimportsseenfallingto40billioninfy27ashigherdutycurbsshipments",
+"customsdutyhiketakestheshineofforganisedgoldtradesmugglingrises",
+"goldpricesmayhavecrashedgloballybutgoldsmugglinginindiahasjumpedto50tonnesfrom3tonnesi",
+"indiagolddemanddrops29inq3",
+"goldsmugglingintoindiasurgesover1500to50tonnesafterimportdutyhike",
+"indiasgolddemanddown29injulyseptemberat1625tonnesworldgoldcouncil",
+"indiasillegalgoldimportssurge1500toathreeyearhighwhatsbehindthejump",
+"indiasgoldimportroutechangingcourseforabenefitalljewellerswant",
+"indiasgoldimportsdrop27aftercustomsdutyhiketo15",
+"goldsilverimportsbybanksnominatedagenciestoattract3igst"
 ],
 "Shipping": [
 "2014crorefornewassamgreenfieldairport4000croreboosttotamilnaduportunioncabinetsbigdecision",
@@ -3427,23 +3528,6 @@
 "indiancoldrolledsteelfaces95antidumpingdutyineuropeanunion",
 "euimposes95antidumpingdutyoncoldrolledsteelimportsfromindia"
 ],
-"Railway Wagons": [
-"cabinetapprovesfourrailwaymultitrackingprojectsworthrs9450crore",
-"cabinetapprovesrailwaymultitrackingprojectsworthrs18509croreacrossfourstates",
-"tendersfloatedfor4299crorebikkavoluduvvadaraillinestoeasecongestionaroundvisakhapatnam",
-"cabinetclearsrs18662croreunderwaterroadrailtunnelunderbrahmaputrainassam",
-"jupiterwagonsformsjvwithsouthkoreaswoojinformetropropulsionbiz",
-"pmmodiapplaudsmajorrailwayprojectsboostingconnectivityacrosssixindianstates"
-],
-"Civil Construction": [
-"cabinetapprovesfourrailwaymultitrackingprojectsworthrs9450crore",
-"cabinetapprovesrailwaymultitrackingprojectsworthrs18509croreacrossfourstates",
-"cabinetapprovestwoflyoversondelhismbroad",
-"tendersfloatedfor4299crorebikkavoluduvvadaraillinestoeasecongestionaroundvisakhapatnam",
-"cabinetclearsrs18662croreunderwaterroadrailtunnelunderbrahmaputrainassam",
-"jupiterwagonsformsjvwithsouthkoreaswoojinformetropropulsionbiz",
-"pmmodiapplaudsmajorrailwayprojectsboostingconnectivityacrosssixindianstates"
-],
 "Fertilizers": [
 "cabinetapprovesrs62370crorenutrientbasedsubsidyforpkfertilisersforrabi202627",
 "governmentunveilsroadmapforgreenureaproductionpushes724lakhmtgreenammoniaprocurementundern",
@@ -3475,22 +3559,6 @@
 "governorreservebankofindiameetsmanagingdirectorschiefexecutiveofficersofselectnbfcshfcsand",
 "reservebankofindianonbankingfinancialcompaniessecuritisationtransactionsamendmentdirection"
 ],
-"Gems Jewellery And Watches": [
-"prematureredemptionundersovereigngoldbondsgbschemeredemptionpriceforprematureredemptionofs",
-"thankstopmmodigoldpricedrops65lakhperkgctiwritesopenletteryouradvicehelpedprotectsavings",
-"caitcreditspmmodisappealfornearly40fallingoldimportbill",
-"32billionsqueezewhyindiasmassivegoldimportbillisshrinkingfast",
-"indiasgoldimportsseenfallingto40billioninfy27ashigherdutycurbsshipments",
-"customsdutyhiketakestheshineofforganisedgoldtradesmugglingrises",
-"goldpricesmayhavecrashedgloballybutgoldsmugglinginindiahasjumpedto50tonnesfrom3tonnesi",
-"indiagolddemanddrops29inq3",
-"goldsmugglingintoindiasurgesover1500to50tonnesafterimportdutyhike",
-"indiasgolddemanddown29injulyseptemberat1625tonnesworldgoldcouncil",
-"indiasillegalgoldimportssurge1500toathreeyearhighwhatsbehindthejump",
-"indiasgoldimportroutechangingcourseforabenefitalljewellerswant",
-"indiasgoldimportsdrop27aftercustomsdutyhiketo15",
-"goldsilverimportsbybanksnominatedagenciestoattract3igst"
-],
 "Heavy Electrical Equipment": [
 "cabinetapproves186lakhcrorepmdharaschemeforgreenenergytransmission",
 "biharcabinetapproveseauctionofmineralblocksadanitransmissiondeal"
@@ -3502,12 +3570,6 @@
 "Integrated Power Utilities": [
 "cabinetapproves186lakhcrorepmdharaschemeforgreenenergytransmission",
 "biharcabinetapproveseauctionofmineralblocksadanitransmissiondeal"
-],
-"Packaged Foods": [
-"indiasfoodprocessinggrowthneedsbetterstorageandfarmmarketreforms"
-],
-"Other Food Products": [
-"indiasfoodprocessinggrowthneedsbetterstorageandfarmmarketreforms"
 ],
 "Hotels & Resorts": [
 "rs7597crorenh63nh563expansiontoboostconnectivitytradeandtourisminnortherntelangana"
