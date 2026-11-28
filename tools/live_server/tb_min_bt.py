@@ -22,7 +22,7 @@ import threading
 import time
 from datetime import date, datetime, timedelta
 
-VERSION = 4   # v4: + re-enter a level / 0.25% buffer variants (course fit, 29 Nov 2026); v3: + stop-and-reverse variants (sar1 / sar2); v2: v1's analysis died saving numpy year keys to JSON
+VERSION = 5   # v5: + gap 2% / enter on a gap / same-day re-entry variants (Sep 2020 miss, 29 Nov 2026); v4: + re-enter a level / 0.25% buffer variants (course fit, 29 Nov 2026); v3: + stop-and-reverse variants (sar1 / sar2); v2: v1's analysis died saving numpy year keys to JSON
 HERE = os.path.dirname(os.path.abspath(__file__))
 INST = {"BANKNIFTY": dict(tok="99926009", buf=25.0, long_only=False), "NIFTY": dict(tok="99926000", buf=12.0, long_only=True)}
 DAY_SL, MAX_SL, BE, GAP = 1.0, 2.0, 2.0, 1.0
@@ -58,7 +58,7 @@ def load_minutes(path):
     return {d: v for d, v in days.items() if len(v) >= 60}         # drop special short sessions
 
 
-def minute_engine(days, buf, long_only, sar=0, use_once=True, bpct=None):
+def minute_engine(days, buf, long_only, sar=0, use_once=True, bpct=None, gap=GAP, sameday=False):
     """days: {date: [(time, o, h, l, c), ...]} in order. Returns closed trades (entry_day, side, entry, exit_day, exit, why).
     sar = 0: live rules (reverse only at the system point). sar = N (29 Nov 2026, Amritpal: "It's stop and reverse with 1% SL", as the
     course's live record): ANY stop (entry-day 1%, max 2%, breakeven) also reverses at the stop price, at most N reversals a day; the
@@ -108,14 +108,14 @@ def minute_engine(days, buf, long_only, sar=0, use_once=True, bpct=None):
                             used_B = bot
                         else:
                             used_T = top
-                        gapped = ((side > 0 and o < lvl) or (side < 0 and o > lvl)) and abs(o - lvl) / lvl * 100 > GAP
+                        gapped = ((side > 0 and o < lvl) or (side < 0 and o > lvl)) and gap is not None and abs(o - lvl) / lvl * 100 > gap
                         if not gapped:
                             pos, ent, ent_i, be_on = -side, px, i, False; cur = (D[i], -side, px); entered = True; since = [px, px]
                             continue
                     elif sar and not long_only and nrev < sar:
                         nrev += 1; pos, ent, ent_i, be_on = -side, px, i, False; cur = (D[i], -side, px); entered = True; since = [px, px]
                         continue
-                    done = True
+                    done = not sameday
                 continue
             if pos and entered:
                 since = [max(since[0], bh), min(since[1], bl)]
@@ -126,7 +126,8 @@ def minute_engine(days, buf, long_only, sar=0, use_once=True, bpct=None):
                     if sar and not long_only and nrev < sar:
                         nrev += 1; pos, ent, ent_i, be_on = -side, stop, i, False; cur = (D[i], -side, stop); since = [stop, stop]
                         continue
-                    done = True
+                    done = not sameday
+                    entered = False if sameday else entered
                 continue
             if not pos:
                 go_l = buy is not None and dh >= buy
@@ -135,12 +136,12 @@ def minute_engine(days, buf, long_only, sar=0, use_once=True, bpct=None):
                     go_l = abs(o - buy) <= abs(o - sell); go_s = not go_l
                 if go_l:
                     used_T = top
-                    if o > buy and (o - buy) / buy * 100 > GAP:
+                    if gap is not None and o > buy and (o - buy) / buy * 100 > gap:
                         done = True; continue
                     px = max(o, buy); pos, ent, ent_i, be_on = 1, px, i, False; cur = (D[i], 1, px); entered = True; since = [px, px]; continue
                 elif go_s:
                     used_B = bot
-                    if o < sell and (sell - o) / sell * 100 > GAP:
+                    if gap is not None and o < sell and (sell - o) / sell * 100 > gap:
                         done = True; continue
                     px = min(o, sell); pos, ent, ent_i, be_on = -1, px, i, False; cur = (D[i], -1, px); entered = True; since = [px, px]; continue
         if pos and not entered and not stopped:
@@ -172,7 +173,9 @@ def analyse(dirp):
                 y[lab + "_w"] = y.get(lab + "_w", 0) + (pts > 0)
         add("minute", [(t[0], t[3], t[1] * (t[4] - t[2])) for t in tr])
         if not cfg["long_only"]:
-            for lab, kw in (("reentry", dict(use_once=False)), ("pct025", dict(bpct=0.25)), ("reentry_pct025", dict(use_once=False, bpct=0.25))):
+            for lab, kw in (("reentry", dict(use_once=False)), ("pct025", dict(bpct=0.25)), ("reentry_pct025", dict(use_once=False, bpct=0.25)),
+                            ("gap2", dict(gap=2.0)), ("gapenter", dict(gap=None)), ("sameday", dict(sameday=True)),
+                            ("gapenter_sameday", dict(gap=None, sameday=True))):
                 tr3, _ = minute_engine(days, cfg["buf"], False, **kw)
                 add(lab, [(t[0], t[3], t[1] * (t[4] - t[2])) for t in tr3])
             for nr in (1, 2):
