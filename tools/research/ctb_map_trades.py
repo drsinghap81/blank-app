@@ -25,7 +25,7 @@ class Fake:
         self.d, self.m = {}, {}
 
     def load(self, pair):
-        self.d[pair] = real.candles(pair, "1D", NOW - 900 * 86400, NOW)
+        self.d[pair] = real.candles(pair, "1D", NOW - 1900 * 86400, NOW)
         rows = []
         for t in range(DAY0, NOW, 86400):
             for k in range(4):
