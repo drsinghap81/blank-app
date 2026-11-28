@@ -52,6 +52,7 @@ def _swings(c):
 def bufx(v, leg):
     return BUF + (VBUF if VLEG is not None and leg.get(v, 99) < VLEG else 0.0)
 COST = 0.0015
+TRADES_KEEP = 200                                                # closed trades kept per book (research replays raise it)
 CAP = 100000.0
 QSTEP = 0.001                                                     # CoinDCX quantity step and minimum, BTC and ETH
 MAX_LEV, MAX_INR = 5, 500000
@@ -227,7 +228,7 @@ class Book:
         ret = b["pos"] * (px / b["entry"] - 1) - COST
         pnl = b["equity"] * ret; b["equity"] += pnl
         b["trades"].append(dict(t, exit_day=day, exit=round(px, 4), why_out=why, pct=round(ret * 100, 3), pnl=round(pnl, 2)))
-        b["trades"] = b["trades"][-200:]
+        b["trades"] = b["trades"][-TRADES_KEEP:]
         b.update(pos=0, entry=0.0, entry_day=None, be_on=False, since=None, open_trade=None)
         return ("exit", px, why)
 

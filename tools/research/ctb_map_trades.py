@@ -52,6 +52,7 @@ class Fake:
         return False
 
 
+ct.TRADES_KEEP = 100000
 F = Fake()
 for p in ct.PAIRS.values():
     F.load(p)
