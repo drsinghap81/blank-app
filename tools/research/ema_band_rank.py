@@ -89,10 +89,10 @@ def portfolio(T, slots=10):
         return 0, 0, 0
     T = T.sort_values(["ed", "score", "val"], ascending=[True, False, False])
     eq = 1.0; free = slots; held = []; curve = []
-    ev = sorted([(r.ed, 1, k) for k, r in T.iterrows()] + [(r.xd, 0, k) for k, r in T.iterrows()], key=lambda z: (z[0], z[1]))
+    ev = sorted([(r.ed, 1, k) for k, r in T.iterrows()] + [(r.xd, 0 if r.xd > r.ed else 2, k) for k, r in T.iterrows()], key=lambda z: (z[0], z[1]))
     taken = set()
     for d, kind, k in ev:
-        if kind == 0 and k in taken:
+        if kind != 1 and k in taken:          # 29 Nov 2026: a same-day exit (kind 2) is processed after its entry
             stake = T.at[k, "stake"]; eq += stake * T.at[k, "ret"]; free += 1; curve.append((d, eq))
         elif kind == 1 and free > 0:
             T.loc[k, "stake"] = eq / slots; taken.add(k); free -= 1
