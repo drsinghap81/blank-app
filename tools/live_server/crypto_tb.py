@@ -30,6 +30,12 @@ from datetime import datetime, timedelta, timezone
 import numpy as np
 import requests
 
+# 29 Nov 2026: CoinDCX resolves to IPv6 first and the server has an IPv6 address, so signed calls left from 2406:da1a:... and CoinDCX
+# rejected the key ("401 Invalid credentials") - it is bound to the static IPv4 13.126.118.48. Force IPv4 for every request.
+import socket  # noqa: E402
+import urllib3.util.connection as _uc  # noqa: E402
+_uc.allowed_gai_family = lambda: socket.AF_INET
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))                        # tools/ (topbottom_backtest)
 from topbottom_backtest import confirmed_swings  # noqa: E402
