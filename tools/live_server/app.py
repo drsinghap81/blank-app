@@ -5592,6 +5592,24 @@ def tbmin_summary():
     return dict(state=st.get("state"), progress=st.get("progress"), running=st.get("running"), fetched=st.get("fetched"), results=st.get("results"))
 
 
+# 29 Nov 2026: MCX Top Bottom replayed on Angel 1-minute bars of the live contracts, same parameters as the live bots (tb_mcx_min.py)
+_tbx = {}
+
+
+def tbmcx_job():
+    if "j" not in _tbx:
+        import tb_mcx_min
+        _tbx["j"] = tb_mcx_min.TbMcxMin(broker, DATA, log=lambda ev, **kw: log(ev, **kw))
+    return _tbx["j"]
+
+
+@app.get("/api/research/tbmcx/summary")
+def tbmcx_summary():
+    """backtest statistics only (no account data) - readable without the password so it can be checked from GitHub Actions."""
+    st = tbmcx_job().status()
+    return dict(state=st.get("state"), progress=st.get("progress"), running=st.get("running"), fetched=st.get("fetched"), results=st.get("results"))
+
+
 # 29 Nov 2026: Top Bottom on BTC / ETH with CoinDCX futures prices - paper books always, LIVE per coin (crypto_tb.py)
 _ctb = {}
 
@@ -5678,6 +5696,13 @@ def _start():
                 j.start()          # downloads only outside market hours
         except Exception as ex:  # noqa: BLE001
             log("tbmin_error", error=str(ex)[:200])
+        try:
+            j = tbmcx_job()
+            import tb_mcx_min as _tx
+            if j.st.get("state") in ("idle", "running", "error") or j.st.get("version", 0) < _tx.VERSION:
+                j.start()          # downloads only outside NSE market hours
+        except Exception as ex:  # noqa: BLE001
+            log("tbmcx_error", error=str(ex)[:200])
         try:
             threading.Thread(target=nind_job().loop, daemon=True).start()      # weekly NSE industry map, outside market hours
         except Exception as ex:  # noqa: BLE001
