@@ -1288,7 +1288,7 @@ async function loadLive() {
         ${inner}${watch ? `<div class="lv-card"><b>Watch: a month close would trigger</b><p class="lv-sub">${watch}</p></div>` : ''}</details>` : ''; })()}
     <details class="info" style="margin:0 16px 80px"><summary>moomoo order types used</summary><p>Limit (Day) for next-open buys; Stop Limit (Day) for buy-stops at the ATH-month high; Stop (GTC) sells as the protective stop. Leave extended-hours (pre/post-market) filling switched off on these orders so they fill in the regular session, as the backtest assumed. moomoo AU charges US trades in USD — keep USD cash or the currency conversion fee applies to every trade.</p></details>`)}
     ${pane('hold', `${exits ? `<div class="lv-card" data-fold="skip"><b>Exits for the next open</b>${S && S.exits.filter((e) => e.qty > 0).length >= 2 ? `<div class="lv-basket"><div><b>${S.exits.filter((e) => e.qty > 0).length} to sell</b><div class="lv-sub">One confirmation sends every sell to Angel (each still gets every check; its stop GTT is cancelled first)</div></div><button class="lv-btn sell" id="lvsellbk">Sell all ${S.exits.filter((e) => e.qty > 0).length} as one basket</button></div>` : ''}${exits}</div>` : ''}${tradesCard}${S ? '<div id="pvin"></div><div id="adoptcard"></div><div id="focard"></div><div id="inj"></div>' : ''}`)}
-    ${S && isOwner() ? pane('fut', '<div id="ctbcard"></div><div id="utcard"></div><div id="kbcard"></div><div id="cryptopaper"></div><div id="otrcard"></div><div id="tmcxcard"></div><div id="tbcard"></div><div id="tbcardn"></div>' + TB_STOCKS.concat(TB_MCX).map((k) => `<div id="tbcard_${k}"></div>`).join('')) : ''}
+    ${S && isOwner() ? pane('fut', '<div id="ctbcard"></div><div id="utcard"></div><div id="kbcard"></div><div id="kb4card"></div><div id="cryptopaper"></div><div id="otrcard"></div><div id="tmcxcard"></div><div id="tbcard"></div><div id="tbcardn"></div>' + TB_STOCKS.concat(TB_MCX).map((k) => `<div id="tbcard_${k}"></div>`).join('')) : ''}
     ${pane('set', `${S ? head : ''}${S ? '<div id="srvcard"></div><div id="mmcard"></div>' : ''}${lvHero(S, PF, 'pie')}${lvBucketCard('NSE', P, alN, inUseN, S)}<div id="lvidle"></div><div id="lvcurves"></div>`)}`;
   el.querySelectorAll('[data-tgt]').forEach((b) => b.addEventListener('click', async () => {
     const sym = b.dataset.tgt, E = +b.dataset.e, St = +b.dataset.s, R = E - St;
@@ -1389,7 +1389,7 @@ async function loadLive() {
   const prb = el.querySelector('#lvprbk'); if (prb) prb.addEventListener('click', () => lvBasket(rows.filter((r) => r.tier === 'swing' && bkOf(r) === 'pr' && !r.skip && !r.surv && r.qty > 0)
     .map((r) => { const L = state._lvQ && state._lvQ[r.id]; const E = (L && L.limit_now) || r.price; return { r, q: r.qty, v: r.qty * E }; }), prb));
   state._lvBkUpd = bkUpd;
-  if (S) { autoLoad(); tbLoad(); tbLoad('nifty'); TB_STOCKS.concat(TB_MCX).forEach((k) => tbLoad(k)); otrLoad(); tmcxLoad(); ctbLoad(); utLoad(); kbLoad(); cryptoPaperLoad(); }
+  if (S) { autoLoad(); tbLoad(); tbLoad('nifty'); TB_STOCKS.concat(TB_MCX).forEach((k) => tbLoad(k)); otrLoad(); tmcxLoad(); ctbLoad(); utLoad(); kbLoad(); kbLoad(null, 'kb4'); cryptoPaperLoad(); }
   state._lvMoreAll = false;
   const ma = $('#lvmoreall'); if (ma) ma.addEventListener('click', () => { state._lvMoreAll = !state._lvMoreAll; lvMoreUpd(); });
   lvMoreUpd();
@@ -1893,25 +1893,25 @@ async function utLoad(boxIn = null) {
 }
 
 // 29 Nov 2026: Kalman Breakout Bands paper book (crypto_kb.py) - paper only, buy only
-async function kbLoad(boxIn = null) {
-  const box = boxIn || $('#kbcard'); if (!box || !isOwner()) return;
-  let T; try { T = await lvApi('/api/crypto_kb'); } catch (e) { box.innerHTML = `<div class="lv-card"><b>Kalman Bands · BTC / ETH · CoinDCX</b><p class="lv-sub">${/404/.test(e.message) ? 'Arrives with your server\'s next update.' : esc(e.message)}</p></div>`; return; }
+async function kbLoad(boxIn = null, which = 'kb') {
+  const box = boxIn || $('#' + which + 'card'); if (!box || !isOwner()) return;
+  let T; try { T = await lvApi('/api/crypto_' + which); } catch (e) { box.innerHTML = `<div class="lv-card"><b>Kalman Bands ${which === 'kb4' ? '4-hour' : 'daily'} · BTC / ETH · CoinDCX</b><p class="lv-sub">${/404/.test(e.message) ? 'Arrives with your server\'s next update.' : esc(e.message)}</p></div>`; return; }
   const usd = (v) => (v == null ? '–' : '$' + fmt(v, v >= 1000 ? 1 : 2, 'en-US'));
   const coins = Object.entries(T.coins || {});
   const one = ([coin, C]) => {
     const p = C.pos;
     const st = p ? `<b class="${p.side === 'BUY' ? 'up' : 'down'}">${p.side === 'BUY' ? 'LONG' : 'SHORT'}</b> from ${usd(p.entry)} (${esc(p.entry_t)}) · stop ${usd(p.stop)}${p.open_pct != null ? ` · <b class="${p.open_pct >= 0 ? 'up' : 'down'}">${p.open_pct >= 0 ? '+' : ''}${fmt(p.open_pct, 2)}%</b>` : ''}`
-      : `Flat · ${C.ut_side === 'above' ? 'already above the upper band (no new signal until it drops back and closes above again)' : 'waiting for a <b>Buy</b>: daily close above the upper band ' + usd(C.ut_stop)}`;
+      : `Flat · ${C.ut_side === 'above' ? 'already above the upper band (no new signal until it drops back and closes above again)' : 'waiting for a <b>Buy</b>: ' + (T.tf || 'daily') + ' close above the upper band ' + usd(C.ut_stop)}${C.both ? ' · or a <b>Sell</b>: close below the lower band ' + usd(C.ut_lo) : ''}`;
     const tr = (C.trades || []).map((t) => `${esc(t.entry_t)} ${t.side === 'BUY' ? 'long' : 'short'} ${usd(t.entry)} → ${esc(t.exit_t)} ${usd(t.exit)} (${esc(t.why)}) <b class="${t.pct >= 0 ? 'up' : 'down'}">${t.pct >= 0 ? '+' : ''}${fmt(t.pct, 2)}%</b>`).join('<br>');
     return `<div class="tb-lvl" style="display:block"><div><b>${coin}</b> ${usd(C.price)} <span class="muted">${C.n} closed${C.n ? ' · ' + C.wins + ' won' : ''} · <b class="${C.ret_pct >= 0 ? 'up' : 'down'}">${C.ret_pct >= 0 ? '+' : ''}${fmt(C.ret_pct, 2)}%</b> (₹${fmt(C.equity, 0, 'en-IN')})</span></div>
-      <div class="lv-sub">${st}</div><div class="lv-sub muted">Upper band ${usd(C.ut_stop)} · next daily close ${esc(C.next_bar || '–')} IST</div>${tr ? `<details class="info"><summary>Paper trades</summary><p class="lv-sub">${tr}</p></details>` : ''}</div>`; };
-  box.innerHTML = `<div class="lv-card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Kalman Bands · BTC / ETH · CoinDCX</b><span class="lv-mode ${Object.values(T.live || {}).some((c) => c && c.on) ? 'live' : 'dry'}">${Object.values(T.live || {}).some((c) => c && c.on) ? 'LIVE + PAPER' : 'PAPER'}</span></div>
-    <p class="lv-sub">${esc(T.rules || '')}. Signal on the daily close (05:30 IST), entry at the next daily open, stop checked every minute, 24/7. Started flat ${esc(T.start || '')}; ₹${fmt(T.capital, 0, 'en-IN')} notional per coin, ${fmt(T.cost_pct, 2)}% cost a round trip. Paper always; LIVE per coin below.</p>
+      <div class="lv-sub">${st}</div><div class="lv-sub muted">Upper band ${usd(C.ut_stop)}${C.both ? ' · lower band ' + usd(C.ut_lo) : ''} · next ${T.tf || 'daily'} close ${esc(C.next_bar || '–')} IST</div>${tr ? `<details class="info"><summary>Paper trades</summary><p class="lv-sub">${tr}</p></details>` : ''}</div>`; };
+  box.innerHTML = `<div class="lv-card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Kalman Bands ${which === 'kb4' ? '4-hour' : 'daily'} · BTC / ETH · CoinDCX</b><span class="lv-mode ${Object.values(T.live || {}).some((c) => c && c.on) ? 'live' : 'dry'}">${Object.values(T.live || {}).some((c) => c && c.on) ? 'LIVE + PAPER' : 'PAPER'}</span></div>
+    <p class="lv-sub">${esc(T.rules || '')}. Signal on the ${T.tf === '4-hour' ? '4-hour close (01:30, 05:30, 09:30 … IST)' : 'daily close (05:30 IST)'}, entry at the next open, stop checked every minute, 24/7. Started flat ${esc(T.start || '')}; ₹${fmt(T.capital, 0, 'en-IN')} notional per coin, ${fmt(T.cost_pct, 2)}% cost a round trip. Paper always; LIVE per coin below.</p>
     ${coins.length ? coins.map(one).join('') : '<p class="lv-sub">Starting: the first check runs within a minute of the server update.</p>'}
     ${(T.notes || []).length ? `<details class="info"><summary>Log</summary><p class="lv-sub" style="white-space:pre-line">${T.notes.slice().reverse().map(esc).join('\n')}</p></details>` : ''}
-    ${botLiveHtml('kb', T)}
+    ${botLiveHtml(which, T)}
     ${T.last_error ? `<p class="lv-sub down">Last error: ${esc(T.last_error)}</p>` : ''}${T.last_run ? `<p class="lv-sub muted">Last check ${esc(T.last_run)} IST</p>` : ''}</div>`;
-  botLiveWire(box, T, () => kbLoad(boxIn));
+  botLiveWire(box, T, () => kbLoad(boxIn, which));
 }
 
 async function cryptoPaperLoad(boxIn = null) {
@@ -2011,7 +2011,7 @@ async function loadAuto() {
   $('#title').textContent = 'Auto trade'; $('#asof').textContent = '';
   if (!isOwner() || !(lvCfg().url && lvCfg().token)) { el.innerHTML = '<p class="empty">Connect your server in Live › Settings first.</p>'; return; }
   el.innerHTML = '<p class="empty">Loading…</p>';
-  let A, MT, OT, CT, UT, KB; try { [A, MT, OT, CT, UT, KB] = await Promise.all([lvApi('/api/auto'), lvApi('/api/mmtb').catch(() => null), lvApi('/api/opt/trader').catch(() => null), lvApi('/api/crypto_tb').catch(() => null), lvApi('/api/crypto_ut').catch(() => null), lvApi('/api/crypto_kb').catch(() => null)]); } catch (e) { el.innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
+  let A, MT, OT, CT, UT, KB, KB4; try { [A, MT, OT, CT, UT, KB, KB4] = await Promise.all([lvApi('/api/auto'), lvApi('/api/mmtb').catch(() => null), lvApi('/api/opt/trader').catch(() => null), lvApi('/api/crypto_tb').catch(() => null), lvApi('/api/crypto_ut').catch(() => null), lvApi('/api/crypto_kb').catch(() => null), lvApi('/api/crypto_kb4').catch(() => null)]); } catch (e) { el.innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
   const tb = A.tb || {}; const paper = (MT || {}).env === 'SIMULATE'; const cap = (m) => +((((MT || {}).cfg || {})[m] || {}).capital || 0);
   const ROWS = [
     ['India', [
@@ -2024,7 +2024,7 @@ async function loadAuto() {
       ...(A.turtle && (A.turtle_on || (A.turtle.armed || []).length) ? [{ id: 'turtle', n: 'Turtle', s: (A.turtle.armed || []).length ? 'markets: ' + esc(A.turtle.armed.join(' · ')) : 'markets set in the Bots tab', on: !!A.turtle_on, kind: 'part', fut: true }] : [])]]] : []),
     ['US', [{ id: 'mm_us', n: 'ETF Top Bottom', s: `moomoo · QQQ SMH XLF XLE${paper ? ' · paper' : ''}`, on: !!A.mm_us, kind: 'part', warn: A.mm_us && !cap('US') ? 'set capital in settings' : '', mm: 'US' }]],
     /* 27 Nov 2026: BTC / ETH Top Bottom paper (no exchange yet) - a row with no switch, opens its card */
-    ['Crypto', [{ id: 'crypto_dcx', n: 'Top Bottom · BTC / ETH · CoinDCX', s: CT && Object.values(CT.live || {}).some((c) => c && c.on) ? 'LIVE on CoinDCX: ' + Object.entries(CT.live).filter(([, c]) => c.on).map(([k]) => k).join(', ') + ' · paper books too' : 'paper · tap to open the Live switch · CoinDCX prices, checked every minute', on: false, kind: 'paper', live: !!(CT && Object.values(CT.live || {}).some((c) => c && c.on)) }, { id: 'crypto_ut', n: 'UT Bot · BTC / ETH · CoinDCX', s: (UT && Object.values(UT.live || {}).some((c) => c && c.on) ? 'LIVE on CoinDCX: ' + Object.entries(UT.live).filter(([, c]) => c.on).map(([k]) => k).join(', ') + ' · paper too · ' : 'paper · tap to open the Live switch · ') + '4-hour, key 4.5, ATR 7, both sides, stop at the signal candle', on: false, kind: 'paper', live: !!(UT && Object.values(UT.live || {}).some((c) => c && c.on)) }, { id: 'crypto_kb', n: 'Kalman Bands · BTC / ETH · CoinDCX', s: (KB && Object.values(KB.live || {}).some((c) => c && c.on) ? 'LIVE on CoinDCX: ' + Object.entries(KB.live).filter(([, c]) => c.on).map(([k]) => k).join(', ') + ' · paper too · ' : 'paper · tap to open the Live switch · ') + 'daily, buy only, close above the upper band, 3 x ATR(100) trailing stop', on: false, kind: 'paper', live: !!(KB && Object.values(KB.live || {}).some((c) => c && c.on)) }, { id: 'crypto_paper', n: 'Top Bottom · BTC / ETH · Yahoo paper', s: 'earlier paper book on Yahoo prices (since 27 Nov) · updates every 4 h', on: false, kind: 'paper' }]],
+    ['Crypto', [{ id: 'crypto_dcx', n: 'Top Bottom · BTC / ETH · CoinDCX', s: CT && Object.values(CT.live || {}).some((c) => c && c.on) ? 'LIVE on CoinDCX: ' + Object.entries(CT.live).filter(([, c]) => c.on).map(([k]) => k).join(', ') + ' · paper books too' : 'paper · tap to open the Live switch · CoinDCX prices, checked every minute', on: false, kind: 'paper', live: !!(CT && Object.values(CT.live || {}).some((c) => c && c.on)) }, { id: 'crypto_ut', n: 'UT Bot · BTC / ETH · CoinDCX', s: (UT && Object.values(UT.live || {}).some((c) => c && c.on) ? 'LIVE on CoinDCX: ' + Object.entries(UT.live).filter(([, c]) => c.on).map(([k]) => k).join(', ') + ' · paper too · ' : 'paper · tap to open the Live switch · ') + '4-hour, key 4.5, ATR 7, both sides, stop at the signal candle', on: false, kind: 'paper', live: !!(UT && Object.values(UT.live || {}).some((c) => c && c.on)) }, { id: 'crypto_kb', n: 'Kalman Bands daily · BTC / ETH · CoinDCX', s: (KB && Object.values(KB.live || {}).some((c) => c && c.on) ? 'LIVE on CoinDCX: ' + Object.entries(KB.live).filter(([, c]) => c.on).map(([k]) => k).join(', ') + ' · paper too · ' : 'paper · tap to open the Live switch · ') + 'daily, buy only, close above the upper band, 3 x ATR(100) trailing stop', on: false, kind: 'paper', live: !!(KB && Object.values(KB.live || {}).some((c) => c && c.on)) }, { id: 'crypto_kb4', n: 'Kalman Bands 4-hour · BTC / ETH · CoinDCX', s: (KB4 && Object.values(KB4.live || {}).some((c) => c && c.on) ? 'LIVE on CoinDCX: ' + Object.entries(KB4.live).filter(([, c]) => c.on).map(([k]) => k).join(', ') + ' · paper too · ' : 'paper · tap to open the Live switch · ') + '4-hour, BTC buy only, ETH buy and sell, 3 x ATR(100) trailing stop', on: false, kind: 'paper', live: !!(KB4 && Object.values(KB4.live || {}).some((c) => c && c.on)) }, { id: 'crypto_paper', n: 'Top Bottom · BTC / ETH · Yahoo paper', s: 'earlier paper book on Yahoo prices (since 27 Nov) · updates every 4 h', on: false, kind: 'paper' }]],
     ['ASX', [{ id: 'mm_au', n: 'ETF Top Bottom', s: 'moomoo · TECH HACK OZR ASIA', on: !!A.mm_au, kind: 'part', warn: paper ? 'paper account can\'t trade ASX' : (A.mm_au && !cap('AU') ? 'set capital in settings' : ''), mm: 'AU' }]]];
   const all = ROWS.flatMap(([, r]) => r).filter((r) => r.kind !== 'paper'); const rowsAll = ROWS.flatMap(([, r]) => r); const nOn = all.filter((r) => r.on).length;
   const row = (r) => `<div class="au3-row${r.on ? ' on' : ''}" data-row="${r.id}">
@@ -2063,6 +2063,7 @@ async function loadAuto() {
     if (r.kind === 'tb') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; tbLoad(r.inst, box); return; }
     if (r.id === 'opt_trader') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; otrLoad(box); return; }
     if (r.id === 'crypto_dcx') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; ctbLoad(box); return; }
+    if (r.id === 'crypto_kb4') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; kbLoad(box, 'kb4'); return; }
     if (r.id === 'crypto_kb') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; kbLoad(box); return; }
     if (r.id === 'crypto_ut') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; utLoad(box); return; }
     if (r.id === 'crypto_paper') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; cryptoPaperLoad(box); return; }

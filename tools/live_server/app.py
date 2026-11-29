@@ -5719,6 +5719,29 @@ def kb_public():
     return kb_job().status()
 
 
+# 29 Nov 2026: Kalman Breakout Bands on 4-hour bars (BTC buy only, ETH buy and sell), CoinDCX prices (crypto_kb4.py)
+_ckb4 = {}
+
+
+def kb4_job():
+    if "j" not in _ckb4:
+        import crypto_kb4
+        _ckb4["j"] = crypto_kb4.CryptoKB4(DATA, log=lambda ev, **kw: log(ev, **kw),
+                                          alert=lambda text, key=None: alert("crypto_kb4", "CRYPTO", text, key=key, mk="CRYPTO"))
+    return _ckb4["j"]
+
+
+@app.get("/api/crypto_kb4")
+def kb4_status(_=Depends(auth)):
+    return kb4_job().status()
+
+
+@app.get("/api/public/crypto_kb4")
+def kb4_public():
+    """paper book only - no keys, no account data - so a GitHub job can check it."""
+    return kb4_job().status()
+
+
 def _crypto_live_owner(coin):
     """which crypto bot is LIVE on this coin (CoinDCX holds one position per coin, so only one bot may be live per coin)."""
     try:
@@ -5726,7 +5749,7 @@ def _crypto_live_owner(coin):
             return "Top Bottom"
     except Exception:  # noqa: BLE001
         pass
-    for nm, fn in (("UT Bot", cut_job), ("Kalman Bands", kb_job)):
+    for nm, fn in (("UT Bot", cut_job), ("Kalman Bands", kb_job), ("Kalman 4-hour", kb4_job)):
         try:
             if fn().live_on(coin):
                 return nm
@@ -5749,9 +5772,9 @@ class BotLive(BaseModel):
 def crypto_bot_live(body: BotLive, request: Request, _=Depends(auth)):
     """29 Nov 2026: LIVE on CoinDCX for the UT Bot / Kalman Bands books. ON or a bigger size / leverage needs the app password + LIVE;
     OFF is one tap. Refused while another crypto bot is live on the same coin."""
-    jobs = {"ut": (cut_job, "UT Bot"), "kb": (kb_job, "Kalman Bands")}
+    jobs = {"ut": (cut_job, "UT Bot"), "kb": (kb_job, "Kalman Bands"), "kb4": (kb4_job, "Kalman 4-hour")}
     if body.bot not in jobs:
-        raise HTTPException(400, "bot ut or kb")
+        raise HTTPException(400, "bot ut, kb or kb4")
     coin = body.coin.upper()
     if coin not in ("BTC", "ETH"):
         raise HTTPException(400, "coin BTC or ETH")
@@ -5807,6 +5830,10 @@ def _start():
             kb_job().start()
         except Exception as ex:  # noqa: BLE001
             log("crypto_kb_error", error=str(ex)[:200])
+        try:
+            kb4_job().start()
+        except Exception as ex:  # noqa: BLE001
+            log("crypto_kb4_error", error=str(ex)[:200])
         try:
             j = tbmin_job()
             import tb_min_bt as _tm

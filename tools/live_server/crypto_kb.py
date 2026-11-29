@@ -42,19 +42,21 @@ def kalman(c, qp=0.02, qv=0.001, R=200.0):
 
 
 def bands(h, l, c):
-    """-> (signal list: 1 on a close that moves above the upper band, upper band, ATR(100)) per day."""
-    n = len(c); k = kalman(c); up = [None] * n; atr = [0.0] * n; sig = [0] * n
+    """-> (signals: 1 = a close that moves above the upper band, -1 = below the lower band; upper band; lower band; ATR(100)) per bar."""
+    n = len(c); k = kalman(c); up = [None] * n; lo = [None] * n; atr = [0.0] * n; sig = [0] * n
     for i in range(n):
         pc = c[i - 1] if i else c[0]
         tr = max(h[i] - l[i], abs(h[i] - pc), abs(l[i] - pc)) if i else h[i] - l[i]
         atr[i] = tr if i == 0 else atr[i - 1] + (tr - atr[i - 1]) / LOOK
         if i >= LOOK - 1:
             mae = sum(abs(c[j] - k[j]) for j in range(i - LOOK + 1, i + 1)) / LOOK
-            up[i] = k[i] + BAND * mae
+            up[i] = k[i] + BAND * mae; lo[i] = k[i] - BAND * mae
     for i in range(1, n):
         if up[i] is not None and up[i - 1] is not None and c[i] > up[i] and not c[i - 1] > up[i - 1]:
             sig[i] = 1
-    return sig, up, atr
+        elif lo[i] is not None and lo[i - 1] is not None and c[i] < lo[i] and not c[i - 1] < lo[i - 1]:
+            sig[i] = -1
+    return sig, up, lo, atr
 
 
 def _t(ts):
@@ -63,9 +65,13 @@ def _t(ts):
 
 class CryptoKB(LiveMirror):
     LIVE_NAME = "Kalman Bands"
+    BAR = 86400                                  # bar length in seconds
+    DIRNAME = "crypto_kb"
+    TF = "daily"
+    SIDES = {"BTC": 1, "ETH": 1}                 # 1 = buy only, 2 = buy and sell (an opposite signal closes and reverses)
 
     def __init__(self, data_dir, log=lambda ev, **kw: None, alert=None, dcx=None):
-        self.dir = os.path.join(data_dir, "crypto_kb"); os.makedirs(self.dir, exist_ok=True)
+        self.dir = os.path.join(data_dir, self.DIRNAME); os.makedirs(self.dir, exist_ok=True)
         self.path = os.path.join(self.dir, "state.json")
         self.log, self.alert = log, alert
         self.dcx = dcx or ct.DCX()
@@ -89,23 +95,29 @@ class CryptoKB(LiveMirror):
                 pass
 
     # ---------------------------------------------------------------- data
-    def _bars(self, coin, need_to):
-        """completed UTC days up to and including the day starting at need_to (CoinDCX daily candles since 2021)."""
-        B = self.bars.get(coin)
-        if B and B["t"] and B["t"][-1] >= need_to:
-            return B
-        now = int(time.time()); rows = []
+    def _candles(self, coin, now):
+        """{bar start: (o, h, l, c)} of completed bars - daily: CoinDCX daily candles since 2021."""
+        rows = []
         for k in range(5, 0, -1):
             rows += self.dcx.candles(ct.PAIRS[coin], "1D", now - k * 400 * 86400, now - (k - 1) * 400 * 86400)
         g = {}
         for (ts, o, h, l, c) in sorted(set(rows)):
             ts, o, h, l, c = int(ts), float(o), float(h), float(l), float(c)
-            b = ts // BAR * BAR
-            if b + BAR <= now:
+            b = ts // self.BAR * self.BAR
+            if b + self.BAR <= now:
                 g[b] = (o, h, l, c)
+        return g
+
+    def _bars(self, coin, need_to):
+        """completed UTC days up to and including the day starting at need_to (CoinDCX daily candles since 2021)."""
+        B = self.bars.get(coin)
+        if B and B["t"] and B["t"][-1] >= need_to:
+            return B
+        now = int(time.time())
+        g = self._candles(coin, now)
         ts = sorted(g)
         B = dict(t=ts, o=[g[b][0] for b in ts], h=[g[b][1] for b in ts], l=[g[b][2] for b in ts], c=[g[b][3] for b in ts])
-        B["sig"], B["up"], B["atr"] = bands(B["h"], B["l"], B["c"])
+        B["sig"], B["up"], B["lo"], B["atr"] = bands(B["h"], B["l"], B["c"])
         self.bars[coin] = B
         return B
 
@@ -119,29 +131,40 @@ class CryptoKB(LiveMirror):
         return pct
 
     def _bar_close(self, coin, C, bar_t, ts, o):
-        """the UTC day starting at bar_t has closed; trail the stop with it, then act on its signal at the next day's open o."""
+        """the bar starting at bar_t has closed: trail the stop with it, then act on its signal at the next bar's open o."""
         B = self._bars(coin, bar_t)
         if bar_t not in B["t"]:
-            self.note(f"{coin}: daily candle {_t(bar_t)} missing from CoinDCX - no action"); return
+            self.note(f"{coin}: {self.TF} candle {_t(bar_t)} missing from CoinDCX - no action"); return
         i = B["t"].index(bar_t)
+        both = self.SIDES.get(coin, 1) == 2
         C["ut_stop"] = round(B["up"][i], 2) if B["up"][i] is not None else None
-        C["ut_side"] = "above" if B["up"][i] is not None and B["c"][i] > B["up"][i] else "below"; C["last_bar"] = bar_t
+        C["ut_lo"] = round(B["lo"][i], 2) if B["lo"][i] is not None else None
+        C["ut_side"] = "above" if B["up"][i] is not None and B["c"][i] > B["up"][i] else ("under" if both and B["lo"][i] is not None and B["c"][i] < B["lo"][i] else "below")
+        C["last_bar"] = bar_t
         p = C["pos"]
         if p:
-            ns = B["l"][i] - ATRM * B["atr"][i]
-            if ns > p["stop"]:
+            ns = B["l"][i] - ATRM * B["atr"][i] if p["side"] > 0 else B["h"][i] + ATRM * B["atr"][i]
+            if (p["side"] > 0 and ns > p["stop"]) or (p["side"] < 0 and ns < p["stop"]):
                 p["stop"] = round(ns, 2)
                 self._live_stop(coin, p["stop"])
+        s = B["sig"][i]
+        if s < 0 and not both:
+            s = 0
+        if not s or (p and p["side"] == s):
             return
-        if not B["sig"][i]:
-            return
-        stp = B["l"][i] - ATRM * B["atr"][i]
-        if o <= stp:
-            self.note(f"{coin} Kalman BUY: opened ${o:,.2f}, already below the stop ${stp:,.2f} - skipped"); return
-        C["pos"] = dict(side=1, entry=round(o, 2), entry_t=_t(ts), stop=round(stp, 2), signal_bar=_t(bar_t))
-        self._live_open(coin, 1, o, stp, ts)
-        self.note(f"{coin} Kalman BUY: daily close ${B['c'][i]:,.2f} above the upper band ${B['up'][i]:,.2f}; paper long at ${o:,.2f}, "
-                  f"stop ${stp:,.2f} (low - 3 x ATR100)", push=True)
+        word = "BUY" if s > 0 else "SELL"
+        if p:
+            pct = self._close(C, ts, o, "Opposite signal")
+            self._live_close(coin, "opposite signal")
+            self.note(f"{coin} Kalman {self.TF} {word} signal: closed the {'long' if p['side'] > 0 else 'short'} at ${o:,.2f} ({pct * 100:+.2f}%)")
+        stp = B["l"][i] - ATRM * B["atr"][i] if s > 0 else B["h"][i] + ATRM * B["atr"][i]
+        if (s > 0 and o <= stp) or (s < 0 and o >= stp):
+            self.note(f"{coin} Kalman {self.TF} {word}: opened ${o:,.2f}, already beyond the stop ${stp:,.2f} - skipped"); return
+        C["pos"] = dict(side=s, entry=round(o, 2), entry_t=_t(ts), stop=round(stp, 2), signal_bar=_t(bar_t))
+        self._live_open(coin, s, o, stp, ts)
+        band = B["up"][i] if s > 0 else B["lo"][i]
+        self.note(f"{coin} Kalman {self.TF} {word}: close ${B['c'][i]:,.2f} {'above the upper' if s > 0 else 'below the lower'} band ${band:,.2f}; "
+                  f"paper {'long' if s > 0 else 'short'} at ${o:,.2f}, stop ${stp:,.2f} ({'low -' if s > 0 else 'high +'} 3 x ATR100)", push=True)
 
     def _minute(self, coin, C, ts, o, h, l):
         p = C["pos"]
@@ -159,23 +182,24 @@ class CryptoKB(LiveMirror):
         if not self.st.get("start"):
             self.st["start"] = datetime.now(IST).strftime("%d %b %Y %H:%M IST")
             for coin in ct.PAIRS:
-                self.st["coins"][coin] = dict(pos=None, trades=[], n=0, wins=0, equity=CAP, last_min=done_min, bk=done_min // BAR * BAR,
+                self.st["coins"][coin] = dict(pos=None, trades=[], n=0, wins=0, equity=CAP, last_min=done_min, bk=done_min // self.BAR * self.BAR,
                                               ut_stop=None, ut_side=None, last_bar=None)
-            self.note("Paper Kalman Breakout Bands started flat (daily, buy only, 3 x ATR100 trailing stop). The first trade is the next new signal.")
+            self.note(f"Paper Kalman Breakout Bands started flat ({self.TF}, {self._sides_txt()}, 3 x ATR100 trailing stop). The first trade is the next new signal.")
         for coin, C in self.st["coins"].items():
             if C.get("ut_stop") is None:                               # show the indicator's side straight away
-                B = self._bars(coin, C["bk"] - BAR)
+                B = self._bars(coin, C["bk"] - self.BAR)
                 if B["t"] and B["up"][-1] is not None:
-                    C["ut_stop"] = round(B["up"][-1], 2); C["ut_side"] = "above" if B["c"][-1] > B["up"][-1] else "below"; C["last_bar"] = B["t"][-1]
+                    C["ut_stop"] = round(B["up"][-1], 2); C["ut_lo"] = round(B["lo"][-1], 2)
+                    C["ut_side"] = "above" if B["c"][-1] > B["up"][-1] else "below"; C["last_bar"] = B["t"][-1]
             t0 = C["last_min"] + 60
             while t0 <= done_min:
                 t1 = min(done_min, t0 + 86400 - 60)
                 rows = [r for r in self.dcx.candles(ct.PAIRS[coin], "1", t0, t1 + 59) if t0 <= r[0] <= t1]
                 for (ts, o, h, l, c) in rows:
                     ts, o, h, l, c = int(ts), float(o), float(h), float(l), float(c)
-                    b = ts // BAR * BAR
-                    while b > C["bk"]:                                 # new 4-hour bar(s) started: act on the bar(s) that closed
-                        closed = C["bk"]; C["bk"] += BAR
+                    b = ts // self.BAR * self.BAR
+                    while b > C["bk"]:                                 # new bar(s) started: act on the bar that closed
+                        closed = C["bk"]; C["bk"] += self.BAR
                         if C["bk"] == b:
                             self._bar_close(coin, C, closed, ts, o)
                     self._minute(coin, C, ts, o, h, l)
@@ -203,13 +227,17 @@ class CryptoKB(LiveMirror):
             pos = None
             if p:
                 pos = dict(p, side="BUY" if p["side"] > 0 else "SELL", open_pct=round(p["side"] * (px / p["entry"] - 1) * 100, 2) if px else None)
-            nb = (C.get("bk") or 0) + BAR
+            nb = (C.get("bk") or 0) + self.BAR
             out[coin] = dict(price=px, pos=pos, trades=list(reversed(C.get("trades") or []))[:40], n=C.get("n", 0), wins=C.get("wins", 0),
                              equity=C.get("equity", CAP), ret_pct=round((C.get("equity", CAP) / CAP - 1) * 100, 2), ut_stop=C.get("ut_stop"),
-                             ut_side=C.get("ut_side"), next_bar=_t(nb) if C.get("bk") else None)
-        return dict(start=self.st.get("start"), rules="Kalman Breakout Bands, daily, buy only: close above the upper band, stop low - 3 x ATR(100) trailing",
+                             ut_side=C.get("ut_side"), ut_lo=C.get("ut_lo"), both=self.SIDES.get(coin, 1) == 2, next_bar=_t(nb) if C.get("bk") else None)
+        return dict(start=self.st.get("start"), rules=f"Kalman Breakout Bands, {self.TF}, {self._sides_txt()}: close beyond the band, stop 3 x ATR(100) trailing", tf=self.TF,
                     capital=CAP, cost_pct=COST * 100, coins=out, notes=(self.st.get("notes") or [])[-30:], last_run=self.last_run,
                     last_error=self.last_error, **self.live_status())
+
+    def _sides_txt(self):
+        b = [k for k, v in self.SIDES.items() if v == 2]
+        return "buy only" if not b else "buy only, " + "/".join(b) + " buy and sell" if len(b) < len(self.SIDES) else "buy and sell"
 
     def loop(self):
         while True:
