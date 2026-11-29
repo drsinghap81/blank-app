@@ -5,6 +5,8 @@ Trend definitions (on the same chart, known at the signal candle's close):
   T200  close above the 200-candle SMA = up, below = down
   SLOPE close above a RISING 200 SMA (vs 20 candles ago) = up; below a FALLING one = down; otherwise no trade
   CROSS 50 EMA above the 200 SMA = up, below = down
+  EMA3  EMAs stacked: 20 EMA > 50 EMA > 200 EMA = up; 20 < 50 < 200 = down; otherwise no trade
+  E921  9 EMA above the 21 EMA = up, below = down
 Systems:
   BW  band walk (both sides): fresh close outside BB(20, 2), band rising/falling, both next 2 candles touch -> enter at the 3rd candle's
       open; stop = signal candle's low (buy) / high (sell); exit when Supertrend(10, 3) flips against the trade -> next open.
@@ -25,17 +27,21 @@ import ema_band_ath as E  # noqa: E402
 import kalman_bands_test as K  # noqa: E402
 import scalp_crypto as SC  # noqa: E402
 
-GATES = ("NONE", "T200", "SLOPE", "CROSS")
+GATES = ("NONE", "T200", "SLOPE", "CROSS", "EMA3", "E921")
 
 
 def gates(c):
     s = pd.Series(c); s200 = s.rolling(200).mean().to_numpy(); e50 = s.ewm(span=50, adjust=False).mean().to_numpy()
+    e20 = s.ewm(span=20, adjust=False).mean().to_numpy(); e200 = s.ewm(span=200, adjust=False).mean().to_numpy()
+    e9 = s.ewm(span=9, adjust=False).mean().to_numpy(); e21 = s.ewm(span=21, adjust=False).mean().to_numpy()
     rise = s200 > np.r_[np.full(20, np.nan), s200[:-20]]; fall = s200 < np.r_[np.full(20, np.nan), s200[:-20]]
     ok = ~np.isnan(s200)
     return {"NONE": (np.ones(len(c), bool), np.ones(len(c), bool)),
             "T200": (ok & (c > s200), ok & (c < s200)),
             "SLOPE": (ok & (c > s200) & rise, ok & (c < s200) & fall),
-            "CROSS": (ok & (e50 > s200), ok & (e50 < s200))}
+            "CROSS": (ok & (e50 > s200), ok & (e50 < s200)),
+            "EMA3": (ok & (e20 > e50) & (e50 > e200), ok & (e20 < e50) & (e50 < e200)),
+            "E921": (e9 > e21, e9 < e21)}
 
 
 def bw(o, h, l, c, gl, gs, one=True, D=None, start=None, val=None):
