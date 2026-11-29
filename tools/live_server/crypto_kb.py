@@ -18,6 +18,7 @@ import time
 from datetime import datetime, timedelta, timezone
 
 import crypto_tb as ct
+from crypto_live import LiveMirror
 
 BAR = 86400
 BAND, ATRM, LOOK = 2.6, 3.0, 100
@@ -60,7 +61,9 @@ def _t(ts):
     return datetime.fromtimestamp(ts, IST).strftime("%d %b %H:%M")
 
 
-class CryptoKB:
+class CryptoKB(LiveMirror):
+    LIVE_NAME = "Kalman Bands"
+
     def __init__(self, data_dir, log=lambda ev, **kw: None, alert=None, dcx=None):
         self.dir = os.path.join(data_dir, "crypto_kb"); os.makedirs(self.dir, exist_ok=True)
         self.path = os.path.join(self.dir, "state.json")
@@ -128,6 +131,7 @@ class CryptoKB:
             ns = B["l"][i] - ATRM * B["atr"][i]
             if ns > p["stop"]:
                 p["stop"] = round(ns, 2)
+                self._live_stop(coin, p["stop"])
             return
         if not B["sig"][i]:
             return
@@ -135,6 +139,7 @@ class CryptoKB:
         if o <= stp:
             self.note(f"{coin} Kalman BUY: opened ${o:,.2f}, already below the stop ${stp:,.2f} - skipped"); return
         C["pos"] = dict(side=1, entry=round(o, 2), entry_t=_t(ts), stop=round(stp, 2), signal_bar=_t(bar_t))
+        self._live_open(coin, 1, o, stp, ts)
         self.note(f"{coin} Kalman BUY: daily close ${B['c'][i]:,.2f} above the upper band ${B['up'][i]:,.2f}; paper long at ${o:,.2f}, "
                   f"stop ${stp:,.2f} (low - 3 x ATR100)", push=True)
 
@@ -147,6 +152,7 @@ class CryptoKB:
             pct = self._close(C, ts, px, "Trailing stop")
             self.note(f"{coin}: paper {'long' if p['side'] > 0 else 'short'} stopped at ${px:,.2f} ({pct * 100:+.2f}%) - flat until the next signal",
                       push=True)
+            self._live_after_stop(coin)
 
     def _pass(self):
         now = int(time.time()); done_min = now // 60 * 60 - 60       # last completed minute
@@ -179,6 +185,7 @@ class CryptoKB:
                 t0 = t1 + 60
                 if not rows:
                     break
+            self._live_check(coin)
 
     def run_once(self):
         with self.lock:
@@ -202,7 +209,7 @@ class CryptoKB:
                              ut_side=C.get("ut_side"), next_bar=_t(nb) if C.get("bk") else None)
         return dict(start=self.st.get("start"), rules="Kalman Breakout Bands, daily, buy only: close above the upper band, stop low - 3 x ATR(100) trailing",
                     capital=CAP, cost_pct=COST * 100, coins=out, notes=(self.st.get("notes") or [])[-30:], last_run=self.last_run,
-                    last_error=self.last_error)
+                    last_error=self.last_error, **self.live_status())
 
     def loop(self):
         while True:

@@ -20,6 +20,7 @@ import time
 from datetime import datetime, timedelta, timezone
 
 import crypto_tb as ct
+from crypto_live import LiveMirror
 
 KEY, PER = 4.5, 7
 BAR = 4 * 3600
@@ -54,7 +55,9 @@ def _t(ts):
     return datetime.fromtimestamp(ts, IST).strftime("%d %b %H:%M")
 
 
-class CryptoUT:
+class CryptoUT(LiveMirror):
+    LIVE_NAME = "UT Bot"
+
     def __init__(self, data_dir, log=lambda ev, **kw: None, alert=None, dcx=None):
         self.dir = os.path.join(data_dir, "crypto_ut"); os.makedirs(self.dir, exist_ok=True)
         self.path = os.path.join(self.dir, "state.json")
@@ -126,11 +129,13 @@ class CryptoUT:
         word = "BUY" if s > 0 else "SELL"
         if p:
             pct = self._close(C, ts, o, "Opposite signal")
+            self._live_close(coin, "opposite signal")
             self.note(f"{coin} UT {word} signal: closed the {'long' if p['side'] > 0 else 'short'} at ${o:,.2f} ({pct * 100:+.2f}%)")
         stp = B["l"][i] if s > 0 else B["h"][i]
         if (s > 0 and o <= stp) or (s < 0 and o >= stp):
             self.note(f"{coin} UT {word}: opened ${o:,.2f}, already beyond the signal candle's {'low' if s > 0 else 'high'} ${stp:,.2f} - skipped"); return
         C["pos"] = dict(side=s, entry=round(o, 2), entry_t=_t(ts), stop=round(stp, 2), signal_bar=_t(bar_t))
+        self._live_open(coin, s, o, stp, ts)
         self.note(f"{coin} UT {word}: paper {'long' if s > 0 else 'short'} at ${o:,.2f}, stop ${stp:,.2f} (signal candle {'low' if s > 0 else 'high'})",
                   push=True)
 
@@ -143,6 +148,7 @@ class CryptoUT:
             pct = self._close(C, ts, px, "Candle stop")
             self.note(f"{coin}: paper {'long' if p['side'] > 0 else 'short'} stopped at ${px:,.2f} ({pct * 100:+.2f}%) - flat until the next signal",
                       push=True)
+            self._live_after_stop(coin)
 
     def _pass(self):
         now = int(time.time()); done_min = now // 60 * 60 - 60       # last completed minute
@@ -175,6 +181,7 @@ class CryptoUT:
                 t0 = t1 + 60
                 if not rows:
                     break
+            self._live_check(coin)
 
     def run_once(self):
         with self.lock:
@@ -198,7 +205,7 @@ class CryptoUT:
                              ut_side=C.get("ut_side"), next_bar=_t(nb) if C.get("bk") else None)
         return dict(start=self.st.get("start"), rules=f"UT Bot 4-hour, key {KEY}, ATR {PER}, both sides, stop at the signal candle",
                     capital=CAP, cost_pct=COST * 100, coins=out, notes=(self.st.get("notes") or [])[-30:], last_run=self.last_run,
-                    last_error=self.last_error)
+                    last_error=self.last_error, **self.live_status())
 
     def loop(self):
         while True:

@@ -5661,6 +5661,10 @@ def ctb_live(body: CtbLive, request: Request, _=Depends(auth)):
             raise HTTPException(400, "type LIVE to confirm")
         if not check_pw(body.password):
             FAILS[ip] = (n + 1, time.time()); raise HTTPException(401, "wrong password")
+    if body.live:
+        own = _crypto_live_owner(coin)
+        if own and own != "Top Bottom":
+            raise HTTPException(409, f"{own} is already LIVE on {coin}. CoinDCX holds one position per coin - turn {own} off for {coin} first.")
     try:
         c = ctb_job().set_live(coin, body.live, book=body.book, inr=body.inr, lev=body.lev)
     except ValueError as ex:
@@ -5713,6 +5717,66 @@ def kb_status(_=Depends(auth)):
 def kb_public():
     """paper book only - no keys, no account data - so a GitHub job can check it."""
     return kb_job().status()
+
+
+def _crypto_live_owner(coin):
+    """which crypto bot is LIVE on this coin (CoinDCX holds one position per coin, so only one bot may be live per coin)."""
+    try:
+        if ((ctb_job().st.get("live") or {}).get(coin) or {}).get("on"):
+            return "Top Bottom"
+    except Exception:  # noqa: BLE001
+        pass
+    for nm, fn in (("UT Bot", cut_job), ("Kalman Bands", kb_job)):
+        try:
+            if fn().live_on(coin):
+                return nm
+        except Exception:  # noqa: BLE001
+            pass
+    return None
+
+
+class BotLive(BaseModel):
+    bot: str
+    coin: str
+    live: bool
+    inr: int | None = None
+    lev: int | None = None
+    password: str = ""
+    confirm: str = ""
+
+
+@app.post("/api/crypto_bot/live")
+def crypto_bot_live(body: BotLive, request: Request, _=Depends(auth)):
+    """29 Nov 2026: LIVE on CoinDCX for the UT Bot / Kalman Bands books. ON or a bigger size / leverage needs the app password + LIVE;
+    OFF is one tap. Refused while another crypto bot is live on the same coin."""
+    jobs = {"ut": (cut_job, "UT Bot"), "kb": (kb_job, "Kalman Bands")}
+    if body.bot not in jobs:
+        raise HTTPException(400, "bot ut or kb")
+    coin = body.coin.upper()
+    if coin not in ("BTC", "ETH"):
+        raise HTTPException(400, "coin BTC or ETH")
+    job, name = jobs[body.bot][0](), jobs[body.bot][1]
+    cur = job._lcfg(coin)
+    up = body.live or (body.inr or 0) > cur.get("inr", 0) or (body.lev or 0) > cur.get("lev", 1)
+    if up:
+        ip = request.client.host if request.client else "?"
+        n, t0 = FAILS.get(ip, (0, 0))
+        if n >= 5 and time.time() - t0 < 900:
+            raise HTTPException(429, "too many attempts, wait 15 minutes")
+        if body.live and body.confirm.strip().upper() != "LIVE":
+            raise HTTPException(400, "type LIVE to confirm")
+        if not check_pw(body.password):
+            FAILS[ip] = (n + 1, time.time()); raise HTTPException(401, "wrong password")
+    if body.live:
+        own = _crypto_live_owner(coin)
+        if own and own != name:
+            raise HTTPException(409, f"{own} is already LIVE on {coin}. CoinDCX holds one position per coin - turn {own} off for {coin} first.")
+    try:
+        c = job.set_live(coin, body.live, inr=body.inr, lev=body.lev)
+    except ValueError as ex:
+        raise HTTPException(400, str(ex))
+    log("crypto_bot_live", bot=body.bot, coin=coin, on=body.live, inr=c.get("inr"), lev=c.get("lev"))
+    return dict(ok=True, cfg=c)
 
 
 @app.on_event("startup")

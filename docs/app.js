@@ -1844,6 +1844,32 @@ async function ctbLoad(boxIn = null) {
     try { await lvApi('/api/crypto_tb/live', { method: 'POST', body: JSON.stringify(body) }); alertMsg(`${coin}: LIVE on CoinDCX from the next entry. ₹${fmt(body.inr, 0, 'en-IN')} a trade, ${body.lev}x.`, true); ctbLoad(boxIn); } catch (e) { alertMsg(e.message); } }));
 }
 // 27 Nov 2026 (Amritpal: "start paper trading on BTC and ETH top bottom"): paper/crypto_tb.json, written every 4 h by GitHub
+// 29 Nov 2026: LIVE on CoinDCX for the UT Bot / Kalman Bands paper books (one live bot per coin, enforced on the server)
+function botLiveHtml(bot, T) {
+  const usd = (v) => (v == null ? '–' : '$' + fmt(v, v >= 1000 ? 1 : 2, 'en-US'));
+  const L = T.live || {}, LP = T.lpos || {};
+  return ['BTC', 'ETH'].map((coin) => { const c = L[coin] || { on: false, inr: 10000, lev: 1 }, lp = LP[coin];
+    return `<div class="tb-auto" style="margin-top:6px"><span><b>Live on CoinDCX · ${coin}</b><small>${c.on ? `ON · ₹${fmt(c.inr, 0, 'en-IN')} a trade · ${c.lev}x${lp ? ` · in a ${lp.side > 0 ? 'long' : 'short'} of ${lp.qty} ${coin}, CoinDCX stop ${usd(lp.stop)}` : ' · joins at the next entry'}` : 'OFF · paper only'}</small></span>
+      <button class="ad-sy" aria-pressed="${!!c.on}" data-bl="${bot}:${coin}">${c.on ? 'On' : 'Off'}</button></div>
+      <div class="lv-form" data-bf="${bot}:${coin}" hidden>
+        ${T.keys ? '' : '<p class="lv-sub down">No CoinDCX API key on the server yet. Make one on CoinDCX (trade only, no withdrawals, bound to 13.126.118.48), then in Lightsail\'s browser SSH run <code>sudo bash /opt/trenddesk/repo/tools/live_server/deploy/coindcx_keys.sh</code>.</p>'}
+        <p class="lv-sub">Only one crypto bot can be live per coin (CoinDCX holds one position per coin). Live joins at this book's next entry.</p>
+        <label class="lv-sub">₹ per trade <input data-bi type="number" min="1000" max="500000" step="1000" value="${c.inr}"></label>
+        <label class="lv-sub">Leverage <input data-bv type="number" min="1" max="5" step="1" value="${c.lev}"></label>
+        <input data-bp type="password" placeholder="App password"><input data-bc placeholder="Type LIVE" autocapitalize="characters">
+        <button class="lv-btn sell" data-bgo="${bot}:${coin}">Turn on live for ${coin}</button></div>`; }).join('');
+}
+
+function botLiveWire(box, T, reload) {
+  const L = T.live || {};
+  box.querySelectorAll('[data-bl]').forEach((b) => b.addEventListener('click', async () => { const [bot, coin] = b.dataset.bl.split(':'), c = L[coin] || {};
+    if (c.on) { try { await lvApi('/api/crypto_bot/live', { method: 'POST', body: JSON.stringify({ bot, coin, live: false }) }); alertMsg(`${coin}: live OFF. No new CoinDCX orders; an open CoinDCX position keeps its stop there.`, true); reload(); } catch (e) { alertMsg(e.message); } return; }
+    const f = box.querySelector(`[data-bf="${b.dataset.bl}"]`); f.hidden = !f.hidden; }));
+  box.querySelectorAll('[data-bgo]').forEach((b) => b.addEventListener('click', async () => { const [bot, coin] = b.dataset.bgo.split(':'), f = box.querySelector(`[data-bf="${b.dataset.bgo}"]`);
+    const body = { bot, coin, live: true, inr: +f.querySelector('[data-bi]').value || 10000, lev: +f.querySelector('[data-bv]').value || 1, password: f.querySelector('[data-bp]').value, confirm: f.querySelector('[data-bc]').value };
+    try { await lvApi('/api/crypto_bot/live', { method: 'POST', body: JSON.stringify(body) }); alertMsg(`${coin}: LIVE on CoinDCX from the next entry. ₹${fmt(body.inr, 0, 'en-IN')} a trade, ${body.lev}x.`, true); reload(); } catch (e) { alertMsg(e.message); } }));
+}
+
 // 29 Nov 2026: UT Bot paper book on BTC / ETH (crypto_ut.py) - paper only, no orders
 async function utLoad(boxIn = null) {
   const box = boxIn || $('#utcard'); if (!box || !isOwner()) return;
@@ -1857,11 +1883,13 @@ async function utLoad(boxIn = null) {
     const tr = (C.trades || []).map((t) => `${esc(t.entry_t)} ${t.side === 'BUY' ? 'long' : 'short'} ${usd(t.entry)} → ${esc(t.exit_t)} ${usd(t.exit)} (${esc(t.why)}) <b class="${t.pct >= 0 ? 'up' : 'down'}">${t.pct >= 0 ? '+' : ''}${fmt(t.pct, 2)}%</b>`).join('<br>');
     return `<div class="tb-lvl" style="display:block"><div><b>${coin}</b> ${usd(C.price)} <span class="muted">${C.n} closed${C.n ? ' · ' + C.wins + ' won' : ''} · <b class="${C.ret_pct >= 0 ? 'up' : 'down'}">${C.ret_pct >= 0 ? '+' : ''}${fmt(C.ret_pct, 2)}%</b> (₹${fmt(C.equity, 0, 'en-IN')})</span></div>
       <div class="lv-sub">${st}</div><div class="lv-sub muted">UT line ${usd(C.ut_stop)} · next 4-hour close ${esc(C.next_bar || '–')} IST</div>${tr ? `<details class="info"><summary>Paper trades</summary><p class="lv-sub">${tr}</p></details>` : ''}</div>`; };
-  box.innerHTML = `<div class="lv-card"><div style="display:flex;justify-content:space-between;align-items:center"><b>UT Bot · BTC / ETH · CoinDCX</b><span class="lv-mode dry">PAPER</span></div>
-    <p class="lv-sub">${esc(T.rules || '')}. Signal on the 4-hour close, entry at the next 4-hour open, stop checked every minute, 24/7. Started flat ${esc(T.start || '')}; ₹${fmt(T.capital, 0, 'en-IN')} notional per coin, ${fmt(T.cost_pct, 2)}% cost a round trip. Paper only.</p>
+  box.innerHTML = `<div class="lv-card"><div style="display:flex;justify-content:space-between;align-items:center"><b>UT Bot · BTC / ETH · CoinDCX</b><span class="lv-mode ${Object.values(T.live || {}).some((c) => c && c.on) ? 'live' : 'dry'}">${Object.values(T.live || {}).some((c) => c && c.on) ? 'LIVE + PAPER' : 'PAPER'}</span></div>
+    <p class="lv-sub">${esc(T.rules || '')}. Signal on the 4-hour close, entry at the next 4-hour open, stop checked every minute, 24/7. Started flat ${esc(T.start || '')}; ₹${fmt(T.capital, 0, 'en-IN')} notional per coin, ${fmt(T.cost_pct, 2)}% cost a round trip. Paper always; LIVE per coin below.</p>
     ${coins.length ? coins.map(one).join('') : '<p class="lv-sub">Starting: the first check runs within a minute of the server update.</p>'}
     ${(T.notes || []).length ? `<details class="info"><summary>Log</summary><p class="lv-sub" style="white-space:pre-line">${T.notes.slice().reverse().map(esc).join('\n')}</p></details>` : ''}
+    ${botLiveHtml('ut', T)}
     ${T.last_error ? `<p class="lv-sub down">Last error: ${esc(T.last_error)}</p>` : ''}${T.last_run ? `<p class="lv-sub muted">Last check ${esc(T.last_run)} IST</p>` : ''}</div>`;
+  botLiveWire(box, T, () => utLoad(boxIn));
 }
 
 // 29 Nov 2026: Kalman Breakout Bands paper book (crypto_kb.py) - paper only, buy only
@@ -1877,11 +1905,13 @@ async function kbLoad(boxIn = null) {
     const tr = (C.trades || []).map((t) => `${esc(t.entry_t)} ${t.side === 'BUY' ? 'long' : 'short'} ${usd(t.entry)} → ${esc(t.exit_t)} ${usd(t.exit)} (${esc(t.why)}) <b class="${t.pct >= 0 ? 'up' : 'down'}">${t.pct >= 0 ? '+' : ''}${fmt(t.pct, 2)}%</b>`).join('<br>');
     return `<div class="tb-lvl" style="display:block"><div><b>${coin}</b> ${usd(C.price)} <span class="muted">${C.n} closed${C.n ? ' · ' + C.wins + ' won' : ''} · <b class="${C.ret_pct >= 0 ? 'up' : 'down'}">${C.ret_pct >= 0 ? '+' : ''}${fmt(C.ret_pct, 2)}%</b> (₹${fmt(C.equity, 0, 'en-IN')})</span></div>
       <div class="lv-sub">${st}</div><div class="lv-sub muted">Upper band ${usd(C.ut_stop)} · next daily close ${esc(C.next_bar || '–')} IST</div>${tr ? `<details class="info"><summary>Paper trades</summary><p class="lv-sub">${tr}</p></details>` : ''}</div>`; };
-  box.innerHTML = `<div class="lv-card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Kalman Bands · BTC / ETH · CoinDCX</b><span class="lv-mode dry">PAPER</span></div>
-    <p class="lv-sub">${esc(T.rules || '')}. Signal on the daily close (05:30 IST), entry at the next daily open, stop checked every minute, 24/7. Started flat ${esc(T.start || '')}; ₹${fmt(T.capital, 0, 'en-IN')} notional per coin, ${fmt(T.cost_pct, 2)}% cost a round trip. Paper only.</p>
+  box.innerHTML = `<div class="lv-card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Kalman Bands · BTC / ETH · CoinDCX</b><span class="lv-mode ${Object.values(T.live || {}).some((c) => c && c.on) ? 'live' : 'dry'}">${Object.values(T.live || {}).some((c) => c && c.on) ? 'LIVE + PAPER' : 'PAPER'}</span></div>
+    <p class="lv-sub">${esc(T.rules || '')}. Signal on the daily close (05:30 IST), entry at the next daily open, stop checked every minute, 24/7. Started flat ${esc(T.start || '')}; ₹${fmt(T.capital, 0, 'en-IN')} notional per coin, ${fmt(T.cost_pct, 2)}% cost a round trip. Paper always; LIVE per coin below.</p>
     ${coins.length ? coins.map(one).join('') : '<p class="lv-sub">Starting: the first check runs within a minute of the server update.</p>'}
     ${(T.notes || []).length ? `<details class="info"><summary>Log</summary><p class="lv-sub" style="white-space:pre-line">${T.notes.slice().reverse().map(esc).join('\n')}</p></details>` : ''}
+    ${botLiveHtml('kb', T)}
     ${T.last_error ? `<p class="lv-sub down">Last error: ${esc(T.last_error)}</p>` : ''}${T.last_run ? `<p class="lv-sub muted">Last check ${esc(T.last_run)} IST</p>` : ''}</div>`;
+  botLiveWire(box, T, () => kbLoad(boxIn));
 }
 
 async function cryptoPaperLoad(boxIn = null) {
@@ -1994,7 +2024,7 @@ async function loadAuto() {
       ...(A.turtle && (A.turtle_on || (A.turtle.armed || []).length) ? [{ id: 'turtle', n: 'Turtle', s: (A.turtle.armed || []).length ? 'markets: ' + esc(A.turtle.armed.join(' · ')) : 'markets set in the Bots tab', on: !!A.turtle_on, kind: 'part', fut: true }] : [])]]] : []),
     ['US', [{ id: 'mm_us', n: 'ETF Top Bottom', s: `moomoo · QQQ SMH XLF XLE${paper ? ' · paper' : ''}`, on: !!A.mm_us, kind: 'part', warn: A.mm_us && !cap('US') ? 'set capital in settings' : '', mm: 'US' }]],
     /* 27 Nov 2026: BTC / ETH Top Bottom paper (no exchange yet) - a row with no switch, opens its card */
-    ['Crypto', [{ id: 'crypto_dcx', n: 'Top Bottom · BTC / ETH · CoinDCX', s: CT && Object.values(CT.live || {}).some((c) => c && c.on) ? 'LIVE on CoinDCX: ' + Object.entries(CT.live).filter(([, c]) => c.on).map(([k]) => k).join(', ') + ' · paper books too' : 'paper · CoinDCX prices, checked every minute · Live switch inside', on: false, kind: 'paper' }, { id: 'crypto_ut', n: 'UT Bot · BTC / ETH · CoinDCX', s: 'paper · 4-hour, key 4.5, ATR 7, both sides, stop at the signal candle', on: false, kind: 'paper' }, { id: 'crypto_kb', n: 'Kalman Bands · BTC / ETH · CoinDCX', s: 'paper · daily, buy only, close above the upper band, 3 x ATR(100) trailing stop', on: false, kind: 'paper' }, { id: 'crypto_paper', n: 'Top Bottom · BTC / ETH · Yahoo paper', s: 'earlier paper book on Yahoo prices (since 27 Nov) · updates every 4 h', on: false, kind: 'paper' }]],
+    ['Crypto', [{ id: 'crypto_dcx', n: 'Top Bottom · BTC / ETH · CoinDCX', s: CT && Object.values(CT.live || {}).some((c) => c && c.on) ? 'LIVE on CoinDCX: ' + Object.entries(CT.live).filter(([, c]) => c.on).map(([k]) => k).join(', ') + ' · paper books too' : 'paper · CoinDCX prices, checked every minute · Live switch inside', on: false, kind: 'paper' }, { id: 'crypto_ut', n: 'UT Bot · BTC / ETH · CoinDCX', s: 'paper · 4-hour, key 4.5, ATR 7, both sides, stop at the signal candle · Live switch inside', on: false, kind: 'paper' }, { id: 'crypto_kb', n: 'Kalman Bands · BTC / ETH · CoinDCX', s: 'paper · daily, buy only, close above the upper band, 3 x ATR(100) trailing stop · Live switch inside', on: false, kind: 'paper' }, { id: 'crypto_paper', n: 'Top Bottom · BTC / ETH · Yahoo paper', s: 'earlier paper book on Yahoo prices (since 27 Nov) · updates every 4 h', on: false, kind: 'paper' }]],
     ['ASX', [{ id: 'mm_au', n: 'ETF Top Bottom', s: 'moomoo · TECH HACK OZR ASIA', on: !!A.mm_au, kind: 'part', warn: paper ? 'paper account can\'t trade ASX' : (A.mm_au && !cap('AU') ? 'set capital in settings' : ''), mm: 'AU' }]]];
   const all = ROWS.flatMap(([, r]) => r).filter((r) => r.kind !== 'paper'); const rowsAll = ROWS.flatMap(([, r]) => r); const nOn = all.filter((r) => r.on).length;
   const row = (r) => `<div class="au3-row${r.on ? ' on' : ''}" data-row="${r.id}">
