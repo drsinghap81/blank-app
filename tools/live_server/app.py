@@ -5692,6 +5692,29 @@ def cut_public():
     return cut_job().status()
 
 
+# 29 Nov 2026: Kalman Breakout Bands paper book, buy only, BTC / ETH daily, CoinDCX prices (crypto_kb.py)
+_ckb = {}
+
+
+def kb_job():
+    if "j" not in _ckb:
+        import crypto_kb
+        _ckb["j"] = crypto_kb.CryptoKB(DATA, log=lambda ev, **kw: log(ev, **kw),
+                                       alert=lambda text, key=None: alert("crypto_kb", "CRYPTO", text, key=key, mk="CRYPTO"))
+    return _ckb["j"]
+
+
+@app.get("/api/crypto_kb")
+def kb_status(_=Depends(auth)):
+    return kb_job().status()
+
+
+@app.get("/api/public/crypto_kb")
+def kb_public():
+    """paper book only - no keys, no account data - so a GitHub job can check it."""
+    return kb_job().status()
+
+
 @app.on_event("startup")
 def _start():
     if ENV.get("MOCK_BROKER") != "1":
@@ -5716,6 +5739,10 @@ def _start():
             cut_job().start()
         except Exception as ex:  # noqa: BLE001
             log("crypto_ut_error", error=str(ex)[:200])
+        try:
+            kb_job().start()
+        except Exception as ex:  # noqa: BLE001
+            log("crypto_kb_error", error=str(ex)[:200])
         try:
             j = tbmin_job()
             import tb_min_bt as _tm
