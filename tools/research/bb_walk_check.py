@@ -43,12 +43,13 @@ def events(h, l, c, val=None, minval=None, start=None, D=None):
             else:
                 t = l[k] <= lo[k]; near = l[k] <= lo[k] + 0.25 * sd[k]; cl = c[k] < lo[k]
             out.append((side, bool(ev), int(t.sum()), int(t[:4].sum()), int(near.sum()), int(cl.sum()),
-                        c[i + 5] / c[i] - 1, c[i + 10] / c[i] - 1, c[i + 20] / c[i] - 1))
+                        c[i + 5] / c[i] - 1, c[i + 10] / c[i] - 1, c[i + 20] / c[i] - 1, int(t[0]), int(t[:2].sum()),
+                        c[i + 7] / c[i + 2] - 1, c[i + 12] / c[i + 2] - 1, c[i + 20] / c[i + 2] - 1))
     return out
 
 
 def report(name, rows):
-    T = pd.DataFrame(rows, columns=["side", "ev", "t5", "t4", "near", "cl", "f5", "f10", "f20"])
+    T = pd.DataFrame(rows, columns=["side", "ev", "t5", "t4", "near", "cl", "f5", "f10", "f20", "t1", "t2", "g5", "g10", "g18"])
     for side, lab in ((1, "UPPER (close above the upper band)"), (-1, "LOWER (close below the lower band)")):
         S = T[T.side == side]; ev = S[S.ev]; bs = S[~S.ev]
         if len(ev) < 10:
@@ -60,6 +61,14 @@ def report(name, rows):
         print(f"R| {name} {lab}: {len(ev)} events", flush=True)
         print(f"R|   after the event : {dist(ev)}", flush=True)
         print(f"R|   random day (base): {dist(bs)}", flush=True)
+        # what the first 1-2 candles tell you (known at the close of candle 1 / 2) - no look-ahead
+        for nm, X in (("1st candle touches", ev[ev.t1 == 1]), ("1st misses", ev[ev.t1 == 0]), ("2 of first 2 touch", ev[ev.t2 == 2]),
+                      ("1 of first 2", ev[ev.t2 == 1]), ("0 of first 2", ev[ev.t2 == 0])):
+            if len(X):
+                sg = 1 if side > 0 else -1
+                print(f"R|   EARLY {nm:19} n {len(X):6} ({len(X) / len(ev) * 100:3.0f}%) | walk 4+/5 {(X.t5 >= 4).mean() * 100:3.0f}% | 0-1/5 {(X.t5 <= 1).mean() * 100:3.0f}% | "
+                      f"from candle-2 close: 5d {X.g5.mean() * 100:+5.2f}% 10d {X.g10.mean() * 100:+5.2f}% 18d {X.g18.mean() * 100:+5.2f}% "
+                      f"(in the band's direction {((X.g10 * sg) > 0).mean() * 100:.0f}% at 10d)", flush=True)
         for nm, X in (("walk 4+/5", ev[ev.t5 >= 4]), ("2-3 of 5", ev[(ev.t5 >= 2) & (ev.t5 <= 3)]), ("0-1 of 5", ev[ev.t5 <= 1]), ("all events", ev), ("all days", S)):
             if len(X):
                 print(f"R|   {nm:11} n {len(X):6} | fwd 5d {X.f5.mean() * 100:+5.2f}% 10d {X.f10.mean() * 100:+5.2f}% 20d {X.f20.mean() * 100:+5.2f}% "
