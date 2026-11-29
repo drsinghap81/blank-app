@@ -1,5 +1,5 @@
 {
-"generated": "2026-11-29 10:26 UTC",
+"generated": "2026-11-29 21:29 UTC",
 "method": "News clues: government / regulator actions that can move a whole industry (22 Nov 2026, Amritpal, after the PSU-bank look-back\nfound the 21 Oct \"FDI cap in PSU banks to 49%\" report a week before the rally: \"add all authentic news clues, especially similar\ntypes as for PSU\").\n\nSources (checked from GitHub Actions 22 Nov 2026):\n  official  RBI press releases + notifications (rbi.org.in RSS); government outlets in Google News (PIB, DD News, News On AIR)\n  reports   Google News RSS, India edition, ONLY from named financial / national outlets (OUTLETS) - shown as \"Report\"\nEvent types searched (TYPES): FDI / foreign-ownership caps, Cabinet approvals and outlays, PLI, anti-dumping / safeguard / customs\nduty, export bans / curbs, minimum import price, bank mergers, privatisation / stake sales, GST rate changes, MSP / FRP,\nDefence Acquisition Council approvals, ethanol blending, RBI rule changes, plus \"government plans / considering\" reports.\nEach item is matched to NSE basic industries by keywords (IND_KEYS). Direction is only marked where the words say it\n(denies / no plan / rollback / ban = negative). Nothing here is a tested signal - it tells you a story exists.\nWrites data/scan/news_clues.json (last 60 days, de-duplicated).",
 "items": [
 {
@@ -33,6 +33,47 @@
 "Aerospace & Defense",
 "Ship Building & Allied Services",
 "Explosives"
+],
+"neg": false
+},
+{
+"key": "pharmadepartmentseeks1yearextensionofimportpriceprotectionforkeyinputs",
+"date": "2026-11-29",
+"title": "Pharma department seeks 1-year extension of import-price protection for key inputs",
+"url": "https://news.google.com/rss/articles/CBMijAJBVV95cUxObEgyc25FRTh2UW9SOWxTSlJFQ3hoMjZhY09pV1ZkSlJ6LW11VHR5RHBLUEdGZXBENktWSkt6OV85NmJpZThVZV9OQlF0OV9lQVl4S3dOMW05Wlc2bmZvZ0NqaGlReURzTHpUMUIyNjVVNkVYUF93Q3Q2MmROT2tqNkpRX010Vk9ySG5CdXpfYjNudS1sM2dpYXI2MEZKaG1jdHZoam1DSXFhMmFzeldPTkwzVy1pbzNoUjlwMnBlc1JCT3QtdC1xdG1hN1diWFNrMmVaVDhRXzFYRkhVb0YzaDk3RnZKak94cDhjWmlSVjhhS19uaWJ4NDNMdXlDZnJSR042dlRtTFFuNDZX0gGSAkFVX3lxTE5HN3FsNThLUF82R0pQQzFySDE1TGM0UDFoYW0wMGxpa01VZDc1RFlqOG5JZHN2VVNEejR3VkJ4MzJMUk1RSFU1b1VJdC1nb0RkdzcyTmgzOEJMSzZYZ0dlTG81QXJMcjdXQzQ2ZHY4bnpYQVhwMGtGb0RrS21nbUlpQUl3cFhXZ2lNSHM1MGRlWDBKV3NKNDZaY0NRaG96aExLLWJJbk9CNzNTNTR5SHBXdzdrVEdGS01yVkpSTUxVcUF3R0RHaFBzbHdnOWpraHI3NlJKOThQaF9OQ25rLUVzdnBVQkp0WFp1UVRUSzJib0Q3bnBYTGpnR0IxWkJtNU1PcV9QcGJsWmdnUk1pY0I4U1E?oc=5",
+"source": "The Economic Times",
+"official": false,
+"type": "Duty / trade",
+"industries": [
+"Pharmaceuticals"
+],
+"neg": false
+},
+{
+"key": "hindustancopperaimstotripleproductionin3yearscmdanupammisra",
+"date": "2026-11-29",
+"title": "Hindustan Copper aims to triple production in 3 years: CMD Anupam Misra",
+"url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQM3AzclBNTmVhekRITW1JZzFwa2VNNGRGV2FLTkpuYXhRd1VyZVpmSHBfZURKYVExdjZENmRIcVVkaFJOd1ZfakRVa0lkcW8wMmd1Zk5YeGRtMnM1WTBsZ2xkNkRfQ0RoTm5ua1NyckJLbGNpR2x6b1hJZ1lueTNyWm1ZV0xnY2luRnNpUk1YSS1zRnY3NnpkNnBTek1TYU5UR0hveHBsb2RYV2twelNxa0FwbWNUUzc2UXlQOFdR0gG-AUFVX3lxTFAzcDNyUE1OZWF6REhNbUlnMXBrZU00ZEZXYUtOSm5heFF3VXJlWmZIcF9lREphUTF2NkQ2ZEhxVWRoUk53Vl9qRFVrSWRxbzAyZ3VmTlh4ZG0yczVZMGxnbGQ2RF9DRGhObm5rU3JyQktsY2lHbHpvWElnWW55M3JabVlXTGdjaW5Gc2lSTVhJLXNGdjc2emQ2cFN6TVNhTlRHSG94cGxvZFhXa3B6U3FrQXBtY1RTNzZReVA4V1E?oc=5",
+"source": "CNBC TV18",
+"official": false,
+"type": "Merger / sale",
+"industries": [
+"Aluminium Copper & Zinc Products",
+"Diversified Metals"
+],
+"neg": false
+},
+{
+"key": "airbussaysindiassustainableaviationfuelecosystemismaturingassectorgatherspacereport",
+"date": "2026-11-29",
+"title": "Airbus says India's sustainable aviation fuel ecosystem is maturing as sector gathers pace: Report",
+"url": "https://news.google.com/rss/articles/CBMikgJBVV95cUxQVnd4RWYtZzU1RmZCajFlY1dmRy00UFZPLWRlWHF4dE9UWUFyVW04U0dLajBSVVZkTzFTOUp5WG8zZ0drUWlheFhJMkR2RVRBZjFMekdHbXIxY2pxYUlfX2lBa3hDSVo0WnBkc1lDMjcwOGpNM0I1UEQ0dFc5a3RPQVozYnpxY3Y0NTcyVzZFWFFFemYxMXQxOHZTYXF5UFB2eWtOQ1JRakxCZ3BWVGMxZWpKVFJuVW0xb0NXRXNWZE80dk51Mmxxb09sc19POHVlSU53TUVSQXI3dS11bkFOWnVzeWtwek1sMmtDbnVwaGhac0tuRnFsNjRxdGt5dnZjWG9PSU0tOGlGQWFDOHZPZFpB0gGXAkFVX3lxTE0wYktIN3FvWFV0WVM2LUNXcUQ2TlR2c3JFTlpmTmJKUTFLcE5GSjNPX2VydGtKNmtJTDVRbnNvWVNSZUgwbEUzanBDdmpydThyZHA4MDFmN011eFBtYW9KZndwWkZGZkpia0xwRkllQzloQnVidjlOMGpBRzVCd0xkSjF0bmxjb2EwQzlWbktzUmo0Rkt3aG1rd014Q2x1UWc4eTFHamY4Y1h5UGRRNVFUQThvbnZQMGdER09iTF90eVhSN1Fyc0lCdFFKNVpKMmp0OFFOaC1UQWtrS3lzajJ5Y3FOb1dfd2FJT2lrcWpUZkpSczNCLW40eUtuNW9uV1NPa2N4TWZKTHNvMV93emtVTFl5UUFtQQ?oc=5",
+"source": "The Economic Times",
+"official": false,
+"type": "Plans / reports",
+"industries": [
+"Airport & Airport services",
+"Airline"
 ],
 "neg": false
 },
@@ -258,6 +299,33 @@
 "industries": [
 "Sugar",
 "Breweries & Distilleries"
+],
+"neg": false
+},
+{
+"key": "indiamarketsregulatorexaminingtatasteelaplapollodealsourcessay",
+"date": "2026-11-27",
+"title": "India markets regulator examining Tata Steel-APL Apollo deal, sources say",
+"url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPZWU4cDNsZUk1eHhIcnNRY2VOeHd3ZU5Rc1JrSGlzRzBjZ1hqWW42eThiYU0zbVgtZWZGZnAxOHgtNWtzQnI4eHVZcEJLV0s3TzFwOE1ON3F3Mk5ob2xYeE9TODA1SDRVUkE1c0hobmlacHdwNmRESUFKdElnekxQQ05EYlgybXV1QVJuMGVPTy0wUkxXdGJCNURFYTZtSFIwcXktTVVrX2l2LXZKbWtHRjBUTVdoNkZhU0laRl93Umo3cG8?oc=5",
+"source": "Reuters",
+"official": false,
+"type": "Merger / sale",
+"industries": [
+"Iron & Steel",
+"Iron & Steel Products"
+],
+"neg": false
+},
+{
+"key": "centreplansmorewheateauctionstoreininprices",
+"date": "2026-11-27",
+"title": "Centre plans more wheat e-auctions to rein in prices",
+"url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNTS16Slg5QUp5NkhkNm5mZDRnZmpiNnAtNTJuVnB6MjY4Z1FnbEdYNi1VbllVMUhTcUN6aDdSZndlV3N4WmRJTklOWkRlNVZfM24ycWlvZkdlOHFhb3VfNGU2R2piSGJDZ1BkMS0zTTJUQVptZS1JYm5qYVB5M3lvazdwOVhkZnlQYUg5blNyS1MtQU1xdDZQZEZiODZyNDY3Q1ptQ2VsV3RFaThiN2fSAbQBQVVfeXFMTkRqRUo1bGgxVnRDYkJTWHJuRXlQdEVFVDI0QWtYMXlOR0c4Z2ZzM1R2TTlGVE90R2lua1FFNEQxdGhRYmxaS2RBdDByT3R4LUVmU3hoaUtJb1VJTjAxT1ZCWEtEZXdoVVFnQ1RTNy0xb09BRW1rUnQ4OVVMNEZNRnBPT2piYnBnSEo2eFhuRFM0QmRFLTNwZGJZazNRVWxfNnVkRWNXWl9PSklaanIwLUlsaHN6?oc=5",
+"source": "The Financial Express",
+"official": false,
+"type": "Merger / sale",
+"industries": [
+"Other Agricultural Products"
 ],
 "neg": false
 },
@@ -3112,6 +3180,7 @@
 ],
 "Diversified Metals": [
 "blackmasstoendchinasourcingdependenceevbatteryrecyclingtoboostindiascriticalmineralssuppl",
+"hindustancopperaimstotripleproductionin3yearscmdanupammisra",
 "biharcabinetapproveseauctionofmineralblocksadanitransmissiondeal",
 "indiasnewexportbankeepsbatterymineralsathome3recyclingstockscouldcashin",
 "howindiaslithiumionbatteryblackmassexportbanaimstoreducedependenceonchinaforcriticalminera",
@@ -3270,6 +3339,58 @@
 "dronesgunshelicoptersdacclearsrs212lakhcroredefencebuys",
 "bigupdatefordefencestocksdacclearsrs212lakhcroreproposalshereswhyhalbelbdlotherscouldbenef"
 ],
+"Pharmaceuticals": [
+"pharmadepartmentseeks1yearextensionofimportpriceprotectionforkeyinputs",
+"stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
+"plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
+],
+"Aluminium Copper & Zinc Products": [
+"hindustancopperaimstotripleproductionin3yearscmdanupammisra",
+"vedantahindustanzincgmdcmetalstocksinfocusascabinetapproves2814crorecriticalmineralprocess",
+"nileshshahonpsuprivatisationhowhindustanzincoffersalessonforidbibank"
+],
+"Airport & Airport services": [
+"airbussaysindiassustainableaviationfuelecosystemismaturingassectorgatherspacereport",
+"biharplansmajorexpansionofdarbhangagayaandotherairports",
+"cabinetapprovesindiasingaporemoutoboostaviationmroskillsandinfrastructure",
+"2014crorefornewassamgreenfieldairport4000croreboosttotamilnaduportunioncabinetsbigdecision",
+"cabinetapprovesrs4288crsecondcontainerterminalinkamarajarportandrs2014crsilcharairport",
+"newassamairporttotamilnaduportexpansioncabinetclears18000croreinfrastructureprojects",
+"cabinetapprovesrs2014croregreenfieldairportatdolootoboostairconnectivityinsouthassam",
+"fromcieschemetonewsilcharairportcabinetapprovesprojectsworthnearlyrs20000crore",
+"cabinetapprovesindiasingaporemouonaviationmrosector",
+"cabinetapproves2014croregreenfieldairportatsilchar",
+"cabinetapprovesrs3630crorerevisedcostforconnectivitycorridortojewarinternationalairport",
+"cabinetapproves2014croregreenfieldairportatdolooinassam",
+"modicabinetapproves2014croregreenfieldairportinassamssilchar",
+"indiasadaniairporttoraise300millionviastakesale",
+"adaniairportholdingstoraisers2790crorefrom360oneassetat18billionvaluation",
+"cabinetapprovesmodifiedudanschemetodevelop100airportsatcostofover28000croreinnext10years",
+"centreraisesexportdutyondieselaviationfuelpetrolunchanged",
+"indiaraisesdieselandaviationturbinefuelexportduty",
+"govtraisesexportdutyondieselaviationfuelscrapspetrollevy"
+],
+"Airline": [
+"airbussaysindiassustainableaviationfuelecosystemismaturingassectorgatherspacereport",
+"biharplansmajorexpansionofdarbhangagayaandotherairports",
+"cabinetapprovesindiasingaporemoutoboostaviationmroskillsandinfrastructure",
+"2014crorefornewassamgreenfieldairport4000croreboosttotamilnaduportunioncabinetsbigdecision",
+"cabinetapprovesrs4288crsecondcontainerterminalinkamarajarportandrs2014crsilcharairport",
+"newassamairporttotamilnaduportexpansioncabinetclears18000croreinfrastructureprojects",
+"cabinetapprovesrs2014croregreenfieldairportatdolootoboostairconnectivityinsouthassam",
+"fromcieschemetonewsilcharairportcabinetapprovesprojectsworthnearlyrs20000crore",
+"cabinetapprovesindiasingaporemouonaviationmrosector",
+"cabinetapproves2014croregreenfieldairportatsilchar",
+"cabinetapprovesrs3630crorerevisedcostforconnectivitycorridortojewarinternationalairport",
+"cabinetapproves2014croregreenfieldairportatdolooinassam",
+"modicabinetapproves2014croregreenfieldairportinassamssilchar",
+"indiasadaniairporttoraise300millionviastakesale",
+"adaniairportholdingstoraisers2790crorefrom360oneassetat18billionvaluation",
+"cabinetapprovesmodifiedudanschemetodevelop100airportsatcostofover28000croreinnext10years",
+"centreraisesexportdutyondieselaviationfuelpetrolunchanged",
+"indiaraisesdieselandaviationturbinefuelexportduty",
+"govtraisesexportdutyondieselaviationfuelscrapspetrollevy"
+],
 "Sugar": [
 "karnatakagovtissuesshowcausenoticetoindianoilwhatethanolmeasurementdiscrepanciesdiditfind",
 "karnatakaissuesshowcausenoticetoiocterminaloverethanolblending",
@@ -3352,46 +3473,6 @@
 "sugarcanefarmersprotestoverdelayinincreasingfrpobjecttoabsenceoffarmersrepresentativeinram",
 "sugarcanefarmerswelcomepanelbutwontendprotest",
 "governmentallows5841tonnesofsugarexporttoeuunderquotabaseddutyconcessionscheme"
-],
-"Airport & Airport services": [
-"biharplansmajorexpansionofdarbhangagayaandotherairports",
-"cabinetapprovesindiasingaporemoutoboostaviationmroskillsandinfrastructure",
-"2014crorefornewassamgreenfieldairport4000croreboosttotamilnaduportunioncabinetsbigdecision",
-"cabinetapprovesrs4288crsecondcontainerterminalinkamarajarportandrs2014crsilcharairport",
-"newassamairporttotamilnaduportexpansioncabinetclears18000croreinfrastructureprojects",
-"cabinetapprovesrs2014croregreenfieldairportatdolootoboostairconnectivityinsouthassam",
-"fromcieschemetonewsilcharairportcabinetapprovesprojectsworthnearlyrs20000crore",
-"cabinetapprovesindiasingaporemouonaviationmrosector",
-"cabinetapproves2014croregreenfieldairportatsilchar",
-"cabinetapprovesrs3630crorerevisedcostforconnectivitycorridortojewarinternationalairport",
-"cabinetapproves2014croregreenfieldairportatdolooinassam",
-"modicabinetapproves2014croregreenfieldairportinassamssilchar",
-"indiasadaniairporttoraise300millionviastakesale",
-"adaniairportholdingstoraisers2790crorefrom360oneassetat18billionvaluation",
-"cabinetapprovesmodifiedudanschemetodevelop100airportsatcostofover28000croreinnext10years",
-"centreraisesexportdutyondieselaviationfuelpetrolunchanged",
-"indiaraisesdieselandaviationturbinefuelexportduty",
-"govtraisesexportdutyondieselaviationfuelscrapspetrollevy"
-],
-"Airline": [
-"biharplansmajorexpansionofdarbhangagayaandotherairports",
-"cabinetapprovesindiasingaporemoutoboostaviationmroskillsandinfrastructure",
-"2014crorefornewassamgreenfieldairport4000croreboosttotamilnaduportunioncabinetsbigdecision",
-"cabinetapprovesrs4288crsecondcontainerterminalinkamarajarportandrs2014crsilcharairport",
-"newassamairporttotamilnaduportexpansioncabinetclears18000croreinfrastructureprojects",
-"cabinetapprovesrs2014croregreenfieldairportatdolootoboostairconnectivityinsouthassam",
-"fromcieschemetonewsilcharairportcabinetapprovesprojectsworthnearlyrs20000crore",
-"cabinetapprovesindiasingaporemouonaviationmrosector",
-"cabinetapproves2014croregreenfieldairportatsilchar",
-"cabinetapprovesrs3630crorerevisedcostforconnectivitycorridortojewarinternationalairport",
-"cabinetapproves2014croregreenfieldairportatdolooinassam",
-"modicabinetapproves2014croregreenfieldairportinassamssilchar",
-"indiasadaniairporttoraise300millionviastakesale",
-"adaniairportholdingstoraisers2790crorefrom360oneassetat18billionvaluation",
-"cabinetapprovesmodifiedudanschemetodevelop100airportsatcostofover28000croreinnext10years",
-"centreraisesexportdutyondieselaviationfuelpetrolunchanged",
-"indiaraisesdieselandaviationturbinefuelexportduty",
-"govtraisesexportdutyondieselaviationfuelscrapspetrollevy"
 ],
 "Telecom - Cellular & Fixed line services": [
 "jefferiesseestelecomtariffhikeinaprilnextyearairteltoppick",
@@ -3479,6 +3560,56 @@
 "indiasgoldimportsdrop27aftercustomsdutyhiketo15",
 "goldsilverimportsbybanksnominatedagenciestoattract3igst"
 ],
+"Iron & Steel": [
+"indiamarketsregulatorexaminingtatasteelaplapollodealsourcessay",
+"tatasteeljswsteelsailjindalsteelcheckfreshtargetsonmetalstocksamidmeltdown",
+"steelpricesnearfouryearhighswhyanalystsexpecttherallytocoolinq4fy27",
+"aplapollostocktanks18onrs15510crorestakesaleplanstatasteelslidesnearly5",
+"steelsh2showhingesonpricegainscostpressure",
+"tatasteeltoselltubespipesbusinessandtatasteelcolorstoaplapolloforrs28000crore",
+"tatasteelsharesslidenearly2aseuantidumpingdutyandbearishtechnicalsweigh",
+"tatasteelsharepricestockfallsnearly2oneuantidumpingduty",
+"euimposesantidumpingdutyonsteelimportsfromindia4othernations",
+"eus95antidumpingdutyaddstotradebarriersforindiansteelmakersjswsteelceojayantacharya",
+"euimposes95dutyonindiancoldrolledsteelwhatitmeansforexporters",
+"euimposes95antidumpingdutyonsteelimportsfromindiafourothers",
+"euslapsantidumpingdutiesonsteelimportsfromindia4othercountries",
+"indiansteelassociationcallseusantidumpingdutyassessmentunfair",
+"indiancoldrolledsteelfaces95antidumpingdutyineuropeanunion",
+"euimposes95antidumpingdutyoncoldrolledsteelimportsfromindia"
+],
+"Iron & Steel Products": [
+"indiamarketsregulatorexaminingtatasteelaplapollodealsourcessay",
+"tatasteeljswsteelsailjindalsteelcheckfreshtargetsonmetalstocksamidmeltdown",
+"steelpricesnearfouryearhighswhyanalystsexpecttherallytocoolinq4fy27",
+"aplapollostocktanks18onrs15510crorestakesaleplanstatasteelslidesnearly5",
+"steelsh2showhingesonpricegainscostpressure",
+"tatasteeltoselltubespipesbusinessandtatasteelcolorstoaplapolloforrs28000crore",
+"tatasteelsharesslidenearly2aseuantidumpingdutyandbearishtechnicalsweigh",
+"tatasteelsharepricestockfallsnearly2oneuantidumpingduty",
+"euimposesantidumpingdutyonsteelimportsfromindia4othernations",
+"eus95antidumpingdutyaddstotradebarriersforindiansteelmakersjswsteelceojayantacharya",
+"euimposes95dutyonindiancoldrolledsteelwhatitmeansforexporters",
+"euimposes95antidumpingdutyonsteelimportsfromindiafourothers",
+"euslapsantidumpingdutiesonsteelimportsfromindia4othercountries",
+"indiansteelassociationcallseusantidumpingdutyassessmentunfair",
+"indiancoldrolledsteelfaces95antidumpingdutyineuropeanunion",
+"euimposes95antidumpingdutyoncoldrolledsteelimportsfromindia"
+],
+"Other Agricultural Products": [
+"centreplansmorewheateauctionstoreininprices",
+"explainerwhyindianeedstogoslowonriceexports",
+"indiasnonbasmatiriceexportsurges67inapriloctober",
+"indiaweighswheatexportcurbsamidconcernsoverlowerproduction",
+"indiamayreviewwheatexportpolicyamidconcernsoverloweracreage",
+"indiaweighs20exportdutyonselectricevarietiestoboostdomesticsupplyreport",
+"indiaconsidersriceexportdutiesasdomesticpricesrisesourcessay",
+"indiaweighscurbsonnonbasmatiriceexportstocooldomesticprices",
+"govtmullscurbsonriceexports",
+"cabinetapprovesrs25530croresarthakpdsschemetomodernisepublicdistributionsystem",
+"amonthafterliftingofbanwheatexportsrisefourfoldshowsdata",
+"noplantoreduceimportdutiesonpulsesofficial"
+],
 "Shipping": [
 "2014crorefornewassamgreenfieldairport4000croreboosttotamilnaduportunioncabinetsbigdecision",
 "cabinetapprovesrs4288croresecondcontainerterminalatkamarajarportintamilnadu",
@@ -3498,19 +3629,6 @@
 "indiasfirstportbasedemethanolplanttocomeupingujaratskandlawithinvestmentofrs2300crore",
 "hyundaisamsungeyeindiasshipbuildingpushascentrelinesuprs69725crorepackage",
 "adanigroupsvizhinjamportstakesalekeralamassemblyrecordscontradictstatesclaimofbeingkeptint"
-],
-"Other Agricultural Products": [
-"explainerwhyindianeedstogoslowonriceexports",
-"indiasnonbasmatiriceexportsurges67inapriloctober",
-"indiaweighswheatexportcurbsamidconcernsoverlowerproduction",
-"indiamayreviewwheatexportpolicyamidconcernsoverloweracreage",
-"indiaweighs20exportdutyonselectricevarietiestoboostdomesticsupplyreport",
-"indiaconsidersriceexportdutiesasdomesticpricesrisesourcessay",
-"indiaweighscurbsonnonbasmatiriceexportstocooldomesticprices",
-"govtmullscurbsonriceexports",
-"cabinetapprovesrs25530croresarthakpdsschemetomodernisepublicdistributionsystem",
-"amonthafterliftingofbanwheatexportsrisefourfoldshowsdata",
-"noplantoreduceimportdutiesonpulsesofficial"
 ],
 "Oil Exploration & Production": [
 "over67000lpgcylindersseizedamidwestasiacrisisgovtassuresfuelsupplyboostssupportforkeysecto",
@@ -3540,10 +3658,6 @@
 "budgetwishdownstreamaluminiumcompaniesseekbasiccustomsdutyscrapped",
 "dgtrinitiatesantidumpingprobeintoaluminiumextrusionimports"
 ],
-"Pharmaceuticals": [
-"stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
-"plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
-],
 "Computers Hardware & Equipments": [
 "stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
 "plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
@@ -3568,40 +3682,6 @@
 "unioncabinetapprovesprudentialsfdiproposalinbhartilifeinsurance",
 "carbikeinsurancerulesmaychangegovtplanshigherpremiumsnofuelwithoutinsuranceaspartofmaj",
 "blackstonebringsinformerhdfcergoceoriteshkumarforindiainsuranceventure"
-],
-"Iron & Steel": [
-"tatasteeljswsteelsailjindalsteelcheckfreshtargetsonmetalstocksamidmeltdown",
-"steelpricesnearfouryearhighswhyanalystsexpecttherallytocoolinq4fy27",
-"aplapollostocktanks18onrs15510crorestakesaleplanstatasteelslidesnearly5",
-"steelsh2showhingesonpricegainscostpressure",
-"tatasteeltoselltubespipesbusinessandtatasteelcolorstoaplapolloforrs28000crore",
-"tatasteelsharesslidenearly2aseuantidumpingdutyandbearishtechnicalsweigh",
-"tatasteelsharepricestockfallsnearly2oneuantidumpingduty",
-"euimposesantidumpingdutyonsteelimportsfromindia4othernations",
-"eus95antidumpingdutyaddstotradebarriersforindiansteelmakersjswsteelceojayantacharya",
-"euimposes95dutyonindiancoldrolledsteelwhatitmeansforexporters",
-"euimposes95antidumpingdutyonsteelimportsfromindiafourothers",
-"euslapsantidumpingdutiesonsteelimportsfromindia4othercountries",
-"indiansteelassociationcallseusantidumpingdutyassessmentunfair",
-"indiancoldrolledsteelfaces95antidumpingdutyineuropeanunion",
-"euimposes95antidumpingdutyoncoldrolledsteelimportsfromindia"
-],
-"Iron & Steel Products": [
-"tatasteeljswsteelsailjindalsteelcheckfreshtargetsonmetalstocksamidmeltdown",
-"steelpricesnearfouryearhighswhyanalystsexpecttherallytocoolinq4fy27",
-"aplapollostocktanks18onrs15510crorestakesaleplanstatasteelslidesnearly5",
-"steelsh2showhingesonpricegainscostpressure",
-"tatasteeltoselltubespipesbusinessandtatasteelcolorstoaplapolloforrs28000crore",
-"tatasteelsharesslidenearly2aseuantidumpingdutyandbearishtechnicalsweigh",
-"tatasteelsharepricestockfallsnearly2oneuantidumpingduty",
-"euimposesantidumpingdutyonsteelimportsfromindia4othernations",
-"eus95antidumpingdutyaddstotradebarriersforindiansteelmakersjswsteelceojayantacharya",
-"euimposes95dutyonindiancoldrolledsteelwhatitmeansforexporters",
-"euimposes95antidumpingdutyonsteelimportsfromindiafourothers",
-"euslapsantidumpingdutiesonsteelimportsfromindia4othercountries",
-"indiansteelassociationcallseusantidumpingdutyassessmentunfair",
-"indiancoldrolledsteelfaces95antidumpingdutyineuropeanunion",
-"euimposes95antidumpingdutyoncoldrolledsteelimportsfromindia"
 ],
 "Fertilizers": [
 "cabinetapprovesrs62370crorenutrientbasedsubsidyforpkfertilisersforrabi202627",
@@ -3662,10 +3742,6 @@
 "govtinvitesfreshapplicationsunderplischemeformedicaldevices",
 "medicaldeviceplischemeextendedby8yearsfocusshiftstocomponents",
 "govtextendsmedicaldevicesplischemetill203536scrapsminimumsalesthreshold"
-],
-"Aluminium Copper & Zinc Products": [
-"vedantahindustanzincgmdcmetalstocksinfocusascabinetapproves2814crorecriticalmineralprocess",
-"nileshshahonpsuprivatisationhowhindustanzincoffersalessonforidbibank"
 ],
 "Tyres & Rubber Products": [
 "gstreliefforfarmersastaxonretreadedtractortyrescutto5from1november"
