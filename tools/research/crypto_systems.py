@@ -139,7 +139,8 @@ def main():
     for a, lab in ((START, "2019-26"), (pd.Timestamp("2023-01-01"), "2023-26"), (pd.Timestamp("2025-01-01"), "2025-26")):
         yrs = (end - a).days / 365.25
         bh = (btc.iloc[-1] / btc[btc.index >= a].iloc[0]) ** (1 / yrs) - 1
-        ew = np.mean([x.C.iloc[-1] / x.C[x.index >= a].iloc[0] for x in data.values() if (x.index <= a + pd.Timedelta(days=7)).any()])
+        ew = np.mean([x.C.iloc[-1] / x.C[x.index >= a].iloc[0] for x in data.values()
+                      if (x.index <= a + pd.Timedelta(days=7)).any() and (x.index >= a).any()])     # coins trading at the start (dead ones count)
         print(f"R| ===== {lab}: hold BTC {bh * 100:+.1f}%/yr; equal-weight coin basket {((ew) ** (1 / yrs) - 1) * 100:+.1f}%/yr", flush=True)
         for nm in ("MOM", "TF", "T921"):
             Z = A[(A.sys == nm) & (A.ed >= a)].copy()
