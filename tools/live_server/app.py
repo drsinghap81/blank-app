@@ -5669,6 +5669,29 @@ def ctb_live(body: CtbLive, request: Request, _=Depends(auth)):
     return dict(ok=True, cfg=c)
 
 
+# 29 Nov 2026: UT Bot paper book on BTC / ETH (4-hour, key 4.5, ATR 7, both sides, candle stop) with CoinDCX prices (crypto_ut.py)
+_cut = {}
+
+
+def cut_job():
+    if "j" not in _cut:
+        import crypto_ut
+        _cut["j"] = crypto_ut.CryptoUT(DATA, log=lambda ev, **kw: log(ev, **kw),
+                                       alert=lambda text, key=None: alert("crypto_ut", "CRYPTO", text, key=key, mk="CRYPTO"))
+    return _cut["j"]
+
+
+@app.get("/api/crypto_ut")
+def cut_status(_=Depends(auth)):
+    return cut_job().status()
+
+
+@app.get("/api/public/crypto_ut")
+def cut_public():
+    """paper book only - no keys, no account data - so a GitHub job can check it."""
+    return cut_job().status()
+
+
 @app.on_event("startup")
 def _start():
     if ENV.get("MOCK_BROKER") != "1":
@@ -5689,6 +5712,10 @@ def _start():
             ctb_job().start()
         except Exception as ex:  # noqa: BLE001
             log("crypto_tb_error", error=str(ex)[:200])
+        try:
+            cut_job().start()
+        except Exception as ex:  # noqa: BLE001
+            log("crypto_ut_error", error=str(ex)[:200])
         try:
             j = tbmin_job()
             import tb_min_bt as _tm
