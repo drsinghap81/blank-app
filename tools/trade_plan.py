@@ -50,7 +50,7 @@ def buckets(mk):
     # 24 Nov 2026 (Amritpal: "Remove capital split" -> no caps, same systems): Momentum and Trend 9/21 may each use all capital;
     # each buy is still 1% risk, max 10% a stock, the cash reserve stays; the off systems stay off.
     B = [dict(key="mom", name="Momentum Investing", system="Monthly ATH", status="active", pct=100,
-              rules="Monthly close at an all-time high after a cup of 2+ years; buy when price crosses that month's high. "
+              rules="Old all-time high after a base of 2+ years; a daily CLOSE above that old ATH-month high confirms, then buy the next session above that day's high + 0.15% (no take-out: a later close can confirm again). "
                     "Stop: weekly close below the 30-week SMA, raised every week until it triggers."
                     + (" Entry needs a daily close above that high on at least 1.5x the 50-day volume, then a buy-stop next session at that day's high + 0.15%; "
                        "skipped when the stock's industry is in a Weak, Fading or Turning Pulse lane." if india else ""),
