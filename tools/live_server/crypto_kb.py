@@ -59,6 +59,24 @@ def bands(h, l, c):
     return sig, up, lo, atr
 
 
+def trend(c, n=200, lag=20):
+    """-> (up, down) per bar: close above a RISING 200-bar SMA (vs `lag` bars ago) / below a FALLING one (bb_walk_trend.py SLOPE gate)."""
+    sma = [None] * len(c); run = 0.0
+    for i, x in enumerate(c):
+        run += x
+        if i >= n:
+            run -= c[i - n]
+        if i >= n - 1:
+            sma[i] = run / n
+    up = [False] * len(c); dn = [False] * len(c)
+    for i in range(len(c)):
+        if sma[i] is None or i < lag or sma[i - lag] is None:
+            continue
+        up[i] = c[i] > sma[i] and sma[i] > sma[i - lag]
+        dn[i] = c[i] < sma[i] and sma[i] < sma[i - lag]
+    return up, dn, sma
+
+
 def _t(ts):
     return datetime.fromtimestamp(ts, IST).strftime("%d %b %H:%M")
 
@@ -69,6 +87,7 @@ class CryptoKB(LiveMirror):
     DIRNAME = "crypto_kb"
     TF = "daily"
     SIDES = {"BTC": 1, "ETH": 1}                 # 1 = buy only, 2 = buy and sell (an opposite signal closes and reverses)
+    GATE = {}                                    # coin -> "SLOPE": buys only above a rising 200-bar SMA, sells only below a falling one
 
     def __init__(self, data_dir, log=lambda ev, **kw: None, alert=None, dcx=None):
         self.dir = os.path.join(data_dir, self.DIRNAME); os.makedirs(self.dir, exist_ok=True)
@@ -118,6 +137,7 @@ class CryptoKB(LiveMirror):
         ts = sorted(g)
         B = dict(t=ts, o=[g[b][0] for b in ts], h=[g[b][1] for b in ts], l=[g[b][2] for b in ts], c=[g[b][3] for b in ts])
         B["sig"], B["up"], B["lo"], B["atr"] = bands(B["h"], B["l"], B["c"])
+        B["tu"], B["td"], B["sma"] = trend(B["c"])
         self.bars[coin] = B
         return B
 
@@ -150,6 +170,14 @@ class CryptoKB(LiveMirror):
         s = B["sig"][i]
         if s < 0 and not both:
             s = 0
+        gated = self.GATE.get(coin)
+        if gated:
+            C["trend"] = "up" if B["tu"][i] else ("down" if B["td"][i] else "none")
+            C["sma200"] = round(B["sma"][i], 2) if B["sma"][i] is not None else None
+            if (s > 0 and not B["tu"][i]) or (s < 0 and not B["td"][i]):
+                self.note(f"{coin} Kalman {self.TF} {'BUY' if s > 0 else 'SELL'} signal ignored - trend is {C['trend']} "
+                          f"(close ${B['c'][i]:,.2f}, 200-bar SMA ${C['sma200']:,.2f})")
+                s = 0
         if not s or (p and p["side"] == s):
             return
         word = "BUY" if s > 0 else "SELL"
@@ -191,6 +219,11 @@ class CryptoKB(LiveMirror):
                 if B["t"] and B["up"][-1] is not None:
                     C["ut_stop"] = round(B["up"][-1], 2); C["ut_lo"] = round(B["lo"][-1], 2)
                     C["ut_side"] = "above" if B["c"][-1] > B["up"][-1] else "below"; C["last_bar"] = B["t"][-1]
+            if self.GATE.get(coin) and C.get("trend") is None:          # show the trend rule's state straight away
+                B = self._bars(coin, C["bk"] - self.BAR)
+                if B["t"]:
+                    C["trend"] = "up" if B["tu"][-1] else ("down" if B["td"][-1] else "none")
+                    C["sma200"] = round(B["sma"][-1], 2) if B["sma"][-1] is not None else None
             t0 = C["last_min"] + 60
             while t0 <= done_min:
                 t1 = min(done_min, t0 + 86400 - 60)
@@ -230,14 +263,20 @@ class CryptoKB(LiveMirror):
             nb = (C.get("bk") or 0) + self.BAR
             out[coin] = dict(price=px, pos=pos, trades=list(reversed(C.get("trades") or []))[:40], n=C.get("n", 0), wins=C.get("wins", 0),
                              equity=C.get("equity", CAP), ret_pct=round((C.get("equity", CAP) / CAP - 1) * 100, 2), ut_stop=C.get("ut_stop"),
-                             ut_side=C.get("ut_side"), ut_lo=C.get("ut_lo"), both=self.SIDES.get(coin, 1) == 2, next_bar=_t(nb) if C.get("bk") else None)
+                             ut_side=C.get("ut_side"), ut_lo=C.get("ut_lo"), both=self.SIDES.get(coin, 1) == 2,
+                             gate=self.GATE.get(coin), trend=C.get("trend"), sma200=C.get("sma200"), next_bar=_t(nb) if C.get("bk") else None)
         return dict(start=self.st.get("start"), rules=f"Kalman Breakout Bands, {self.TF}, {self._sides_txt()}: close beyond the band, stop 3 x ATR(100) trailing", tf=self.TF,
                     capital=CAP, cost_pct=COST * 100, coins=out, notes=(self.st.get("notes") or [])[-30:], last_run=self.last_run,
                     last_error=self.last_error, **self.live_status())
 
     def _sides_txt(self):
-        b = [k for k, v in self.SIDES.items() if v == 2]
-        return "buy only" if not b else "buy only, " + "/".join(b) + " buy and sell" if len(b) < len(self.SIDES) else "buy and sell"
+        parts = []
+        for k, v in self.SIDES.items():
+            t = f"{k} {'buy and sell' if v == 2 else 'buy only'}"
+            if self.GATE.get(k):
+                t += " with trend rule (buy only above a rising 200-bar SMA, sell only below a falling one)"
+            parts.append(t)
+        return "; ".join(parts)
 
     def loop(self):
         while True:

@@ -4,7 +4,10 @@ ETH 4-hour buy only +24.4%/yr, buy and sell +21.5%/yr and +66% in 2025-26).
 Same rules as crypto_kb.py (the AIBitcoinTrend script as written, lookbacks in 4-hour BARS): 4-hour candles, UTC (00, 04, ... 20 UTC),
 built from CoinDCX 1-hour candles (last 120 days). BTC buy only; ETH buy and sell (an opposite signal closes and reverses; a short's
 stop is the signal bar's high + 3 x ATR(100), trailing down). Entry at the next 4-hour open; stop checked minute by minute, 24/7.
-Paper always; LIVE per coin via crypto_live.py (one live bot per coin)."""
+Paper always; LIVE per coin via crypto_live.py (one live bot per coin).
+30 Nov 2026: BTC switched to buy AND sell with the trend rule (tools/research/kalman_trend_all.py, CoinDCX 4-hour 2022-26: +24.7%/yr,
+fall -28%, last 12 m +37% vs buy only +20.4% / -26% / -2.8%): a BUY counts only when the close is above a rising 200-bar SMA (vs 20 bars
+ago), a SELL only below a falling one; an ignored signal changes nothing. ETH unchanged (buy and sell, no trend rule)."""
 import time
 
 import crypto_tb as ct
@@ -16,7 +19,8 @@ class CryptoKB4(CryptoKB):
     BAR = 4 * 3600
     DIRNAME = "crypto_kb4"
     TF = "4-hour"
-    SIDES = {"BTC": 1, "ETH": 2}
+    SIDES = {"BTC": 2, "ETH": 2}
+    GATE = {"BTC": "SLOPE"}          # 30 Nov 2026, Amritpal "add BTC and put it live and paper both" (claude/trend-gate-band-walk-and-kalman-test.md)
 
     def _candles(self, coin, now):
         rows = []
