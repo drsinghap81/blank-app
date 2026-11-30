@@ -251,7 +251,7 @@ async function loadSuper() {
   const lim = state.supAll ? R.length : 30;
   const chip = (on, t, c) => (on ? `<span class="chip ${c || ''}">${t}</span> ` : '');
   const rows = R.slice(0, lim).map((r) => `<tr><td><b>${esc(r.code)}</b><div class="muted" style="font-size:12px">${esc(r.name)}${r.group ? ' · ' + esc(r.group) : ''}</div></td>
-    <td>${chip(r.mclose, 'Month close ATH', 'new')}${chip(r.near && !r.mclose, 'Near ATH')}${chip(r.up30, 'Above rising 30-wk')}${chip(r.e921, '9/21')}${chip(r.t921, '9/21 list')}${chip((r.pulse || 0) >= 60, 'Pulse ' + r.pulse)}</td>
+    <td>${r.longcup ? `<span class="chip new">LONG CUP ${esc(r.longcup.month)}: ${r.longcup.base_m}-mo base, ${r.longcup.depth}% cup · ${r.longcup.hit ? 'bought above' : 'buy above'} ${fmt(r.longcup.trigger, 2, 'en-AU')}</span> ` : ''}${r.longcup_near && !r.longcup ? `<span class="chip">Long cup forming: ${fmt(r.longcup_near.gap, 1)}% under the ${r.longcup_near.base_m}-mo high</span> ` : ''}${chip(r.mclose, 'Month close ATH', 'new')}${chip(r.near && !r.mclose, 'Near ATH')}${chip(r.up30, 'Above rising 30-wk')}${chip(r.e921, '9/21')}${chip(r.t921, '9/21 list')}${chip((r.pulse || 0) >= 60, 'Pulse ' + r.pulse)}</td>
     <td>${r.r6 == null ? '–' : (r.r6 > 0 ? '+' : '') + fmt(r.r6, 0) + '%'}</td><td>${fmt(r.off_ath, 0)}%</td></tr>`).join('');
   el.innerHTML = `${invStrip('super')}
   <div class="card pad"><h3 style="margin:0 0 6px">Super basket (Member Direct)</h3>
@@ -265,7 +265,7 @@ async function loadSuper() {
     <p class="muted" style="font-size:12px">Your holdings stay on this phone only. General information, not advice.</p></div>
   <div class="card pad"><h3 style="margin:0 0 6px">Member Direct shortlist</h3>
     <div class="seg" id="supf">${[['all', 'All'], ['etf', 'ETFs'], ['sh', 'Shares & LICs']].map(([k, n]) => `<button data-f="${k}" aria-selected="${f === k}">${n}</button>`).join('')}</div>
-    <p class="muted" style="margin:6px 0">Every share, ETF and LIC you can buy in Member Direct, checked against the app's rules and sorted by how many it passes, then 6-month strength. <b>Watch only:</b> ${esc(J.note)}</p>
+    <p class="muted" style="margin:6px 0">Every share, ETF and LIC you can buy in Member Direct, checked against the app's rules and sorted by how many it passes, then 6-month strength. <b>Long cup</b> (tested on Member Direct ETFs since 2008: 6 trades, 5 won, +14% each after tax, about one every 3 years): a month closed above an all-time high 3+ years old after a 30%+ fall; buy above that month's high within 3 months while above a rising 30-week average; sell after a weekly close below it. <b>Watch only:</b> ${esc(J.note)}</p>
     <div style="overflow-x:auto"><table class="mini"><thead><tr><th>Code</th><th>Signals</th><th>6 mo</th><th>From ATH</th></tr></thead><tbody>${rows}</tbody></table></div>
     ${R.length > lim ? `<button class="more" id="supall">Show all ${R.length}</button>` : ''}</div>`;
   invStripWire(el);

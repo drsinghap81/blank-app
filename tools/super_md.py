@@ -75,6 +75,28 @@ def main():
         if len(M) >= 13:
             prev_hi = MH.iloc[:-1]; ath_i = int(np.argmax(prev_hi.to_numpy())); base = len(prev_hi) - ath_i
             mclose = bool(M.iloc[-1] > prev_hi.max() and base >= 12)
+        # long cup (30 Nov 2026, super_ath_etf.py: 6 trades since 2008, 5 won, +14% each after tax): a completed month closes above the
+        # all-time high (highest high of earlier months) after a base of 36+ months with a cup 30%+ deep; buy-stop = that month's high
+        # + 0.15% for the next 3 months while above a rising 30-week SMA; exit after a weekly close below the 30-week SMA.
+        lc = None
+        mlow = c[c.index <= (done.index[-1] if len(done) else c.index[0])].resample("ME").min() if len(done) else pd.Series(dtype=float)
+        for back in (1, 2, 3):
+            k = len(M) - back
+            if k < 37 or len(MH) <= k:
+                continue
+            prev = MH.iloc[:k]; a = int(np.argmax(prev.to_numpy())); b = k - a
+            if M.iloc[k] > prev.max() and b >= 36:
+                dep = float(mlow.iloc[a + 1:k].min() / prev.max() - 1) if k > a + 1 else 0.0
+                if dep <= -0.30:
+                    trig = float(MH.iloc[k]) * 1.0015
+                    lc = dict(month=str(M.index[k])[:7], base_m=b, depth=round(dep * 100), trigger=round(trig, 4),
+                              hit=bool((h[h.index > M.index[k]] >= trig).any()), age=back)
+                    break
+        lc_near = None
+        if len(MH) > 37:
+            a = int(np.argmax(MH.to_numpy())); b = len(MH) - a; dep = float(mlow.iloc[a + 1:].min() / MH.max() - 1) if a + 1 < len(mlow) else 0.0
+            if b >= 36 and dep <= -0.30 and c.iloc[-1] >= 0.90 * MH.max():
+                lc_near = dict(ath=round(float(MH.max()), 4), base_m=b, depth=round(dep * 100), gap=round((MH.max() / c.iloc[-1] - 1) * 100, 1))
         W = c.resample("W-FRI").last()
         if c.index[-1].weekday() != 4:
             W = W.iloc[:-1]
@@ -87,14 +109,14 @@ def main():
         rows.append(dict(code=u.code, type=u.type, name=u["name"], close=round(float(c.iloc[-1]), 4), date=str(c.index[-1].date()),
                          mclose=mclose, base_m=base, near=near, off_ath=round((c.iloc[-1] / ath - 1) * 100, 1), up30=up30,
                          sma30w=round(float(s30.iloc[-1]), 4) if len(W) > 30 else None, e921=bool(e9 > e21), r6=None if r6 is None else round(r6, 1),
-                         group=g[0] if g else None, pulse=round(g[1]) if g else None, t921=u.code in tl))
+                         group=g[0] if g else None, pulse=round(g[1]) if g else None, t921=u.code in tl, longcup=lc, longcup_near=lc_near))
     ok = [r for r in rows if r.get("r6") is not None]
     rk = pd.Series({r["code"]: r["r6"] for r in ok}).rank(pct=True) * 100
     for r in rows:
         if r.get("nodata"):
             continue
         r["rs_rank"] = round(float(rk.get(r["code"], np.nan)), 0) if r["code"] in rk else None
-        r["score"] = 3 * r["mclose"] + r["near"] + 2 * r["up30"] + r["e921"] + (1 if (r.get("pulse") or 0) >= 60 else 0)
+        r["score"] = 4 * bool(r.get("longcup")) + 3 * r["mclose"] + r["near"] + 2 * r["up30"] + r["e921"] + (1 if (r.get("pulse") or 0) >= 60 else 0)
     rows.sort(key=lambda r: (-(r.get("score") or -1), -(r.get("r6") or -999)))
     px = {k: next((r["close"] for r in rows if r["code"] == k and not r.get("nodata")), None) for b in BASKETS.values() for k in b["w"]}
     out = dict(generated=datetime.now(timezone.utc).isoformat(timespec="seconds"), asof=max(r.get("date", "") for r in rows),
@@ -102,6 +124,9 @@ def main():
                note="Member Direct list as sent on 30 Nov 2026. Shortlist = watch only: ASX systems didn't beat the ASX 200 and strength picks "
                     "in super trailed the fixed basket (tools/research/super_sip.py, super_basket.py, super_compare.py).")
     json.dump(out, open(OUT, "w"), separators=(",", ":"))
+    for r in rows:
+        if r.get("longcup") or r.get("longcup_near"):
+            print(f"  {r['code']} {r['type']}: long cup {r.get('longcup')} near {r.get('longcup_near')}")
     print(f"super_md: {len(rows)} codes, {sum(1 for r in rows if r.get('nodata'))} without data, "
           f"{sum(1 for r in rows if r.get('mclose'))} month-close ATH, {sum(1 for r in rows if r.get('up30'))} above a rising 30-week SMA")
 
