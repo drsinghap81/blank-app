@@ -2017,3 +2017,9 @@ button.t3-tile[aria-pressed="true"], button.t3-rule[aria-pressed="true"] { outli
 .rt-s2{color:#c9a54a;opacity:.85}
 .rt-pk{border:1px solid var(--line,#2a3352);border-radius:10px;padding:6px 9px;margin:5px 0;cursor:pointer}
 .rt-picks{border:1px solid rgba(61,220,151,.35);border-radius:12px;padding:4px 10px 6px;margin:6px 0 4px}
+.rt-g{display:flex;gap:8px;align-items:center}
+.rt-l{flex:1;min-width:0}
+.rt-m{flex:0 0 auto;display:flex;align-items:center;gap:2px;opacity:.95}
+.rt-go{font-size:22px;opacity:.5;margin-left:2px}
+.rt-stk{margin:8px 0}
+@media (max-width:360px){.rt-m svg{width:84px}}
