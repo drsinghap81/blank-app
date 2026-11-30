@@ -1,7 +1,76 @@
 {
-"generated": "2026-11-29 21:29 UTC",
+"generated": "2026-11-30 11:37 UTC",
 "method": "News clues: government / regulator actions that can move a whole industry (22 Nov 2026, Amritpal, after the PSU-bank look-back\nfound the 21 Oct \"FDI cap in PSU banks to 49%\" report a week before the rally: \"add all authentic news clues, especially similar\ntypes as for PSU\").\n\nSources (checked from GitHub Actions 22 Nov 2026):\n  official  RBI press releases + notifications (rbi.org.in RSS); government outlets in Google News (PIB, DD News, News On AIR)\n  reports   Google News RSS, India edition, ONLY from named financial / national outlets (OUTLETS) - shown as \"Report\"\nEvent types searched (TYPES): FDI / foreign-ownership caps, Cabinet approvals and outlays, PLI, anti-dumping / safeguard / customs\nduty, export bans / curbs, minimum import price, bank mergers, privatisation / stake sales, GST rate changes, MSP / FRP,\nDefence Acquisition Council approvals, ethanol blending, RBI rule changes, plus \"government plans / considering\" reports.\nEach item is matched to NSE basic industries by keywords (IND_KEYS). Direction is only marked where the words say it\n(denies / no plan / rollback / ban = negative). Nothing here is a tested signal - it tells you a story exists.\nWrites data/scan/news_clues.json (last 60 days, de-duplicated).",
 "items": [
+{
+"key": "insurancemustexpandat152xgdpgrowthrateirdaichairmanajayseth",
+"date": "2026-11-30",
+"title": "Insurance must expand at 1.5-2x GDP growth rate: Irdai chairman Ajay Seth",
+"url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxNaTJkd3dvRDcyMTFjLTR2VmpCMmMxZHRxM3BOQXVIcGQ0VVJjcWhsLWxMaDM0QmdPVml3Z3ZkazNleUNYSmhUUG9rVDcybnRDVTNfWUg0OWJnY2d2VDZJSXpxOXJUOTh3TDRMQmZXZ0dfZUs1Q2V5dzFEMTJ1bVlkb1F1dHFyV19ZZEt6Q0ZEdVl3V0FZRG1uQVdyLThhWi0zQ1lyTWJ3ZlZVcVM2aWcwczIzLWVDblBwWUpMVURub3ZZY1NobGlhenFjU2VfQ2JkLUtiN19QS1hpWVZl0gHiAUFVX3lxTE9lSzFVam5uejBYYWx1NGcwMmFpS2t4NjJiMmNfaVd5cDNaUjdHWEVnSXlzYXZpd0FDeEJuLThBRXRBcUVXd0JsRnoxcTJFSEVUOHdjVWdoc3BrLUZ0WTcwZDg0UEFFZGYtWDQ4Vzg2YVF6d2RWTWlMcWhHS3ctRF9sZ0FuQ3VGTk5aQVpLaXhhTWlDTE90YXZxZThIcWNtdnN2ajFpQ2ZkdHVtbkJjSDZXUEhHX1dhTzJFaTc5YTdjc2N5SkdkZWZWMXlBcUNwRkptZEgwbS1nMmU1dU5mY3kyTFE?oc=5",
+"source": "Business Standard",
+"official": false,
+"type": "FDI / foreign cap",
+"industries": [
+"Life Insurance",
+"General Insurance"
+],
+"neg": false
+},
+{
+"key": "indianrecyclersseekzeroimportdutyonaluminiumscrapamideuexportcurbs",
+"date": "2026-11-30",
+"title": "Indian recyclers seek zero import duty on aluminium scrap amid EU export curbs",
+"url": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxQLS12QXRsNmdYTk5lRS1ma3h2TGF5NzdSZW9aWUJlLURweEN4LTkyMmVPV2tjZVRlSGVWVENxQ3M3UUZMaFlkVDhBM1hYNFdMSFcxVWdZT1dQZHhvNG94Q2xObFk5eFk2SW0wWFlSUkVUdUhSSmpKXzdJOF8zdS0wdGVpTFFRQloyaWN1OTJOR3licm1ZOEJxM3M4UHNOQllFZkM4SXNCN0tYbG4wWTNEdlEzT3dpSm9lRm1hUzZLejRiY3RTSlJKS0FnX2t1ZWcwMFNhYldwdXJqNVlRN2VtczhJWUR0bndn0gHuAUFVX3lxTFBHQ090LS1DVTczZkwzSGtRbC16azQwa2J1T29KLXNteDdLRlpNUFdSUC1GdkFqLWhZMnVYc3lxODU5MU9OWUp6bG0wemZxTGNxV2RvZkxpQmYtNS1oRlVKYUgtWTlFQ3AzbjR0RkJjZkxXa09DV21iSnUxcFR6ZDlxQjBZUTVLTFFvXzIxZGtWb1FETnNpSlpQQldJamxlaDUwdkVqQW9yT3JtYmVpdFNZc0hRNjhKLUVLLUl0TUw5WTRJdXZxOS1hRmxVSmdFLTZGUzl4OWw5Rnp1VnVOa3hqS0pOTjhtcjY4VVF1Q2c?oc=5",
+"source": "The Economic Times",
+"official": false,
+"type": "Duty / trade",
+"industries": [
+"Aluminium"
+],
+"neg": true
+},
+{
+"key": "itchotelssharesinfocusasbateyescompleteexitthroughrs2286croreblockdeal",
+"date": "2026-11-30",
+"title": "ITC Hotels shares in focus as BAT eyes complete exit through Rs 2,286 crore block deal",
+"url": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxQNS0wcXRYQS1FS1RoX3lJT1dLZFZBUHpxVXdWWUplTmNubEY4TnZrcHIzYVJPeU0wUGwwYjhtVWE1SFJRWTdxbWs1YVpFYzE2Q2ZRNks3X3RnN1FmSWM5MzlmN25Edk1XQjlBQmtQTlRYMVRPc25EMGFwNmhoUzB1SjBhakJSTTd6ZmV5dVQwTEJkX3JEYk1Bekd4NEd5QnVGdkhmTjlESzU0OHVRdEtmMjhwckpBbGF6Z1REOXN3cFZ2bERkeVFvQThuR1RmNlJMY2lTTl9tUDZnZFlpbUVVMDJGT1JBWF9mTm1LajU3MmFGY1BMS0HSAfYBQVVfeXFMUDUtMHF0WEEtRUtUaF95SU9XS2RWQVB6cVV3VllKZU5jbmxGOE52a3ByM2FST3lNMFBsMGI4bVVhNUhSUVk3cW1rNWFaRWMxNkNmUTZLN190ZzdRZkljOTM5ZjduRHZNV0I5QUJrUE5UWDFUT3NuRDBhcDZoaFMwdUowYWpCUk03emZleXVUMExCZF9yRGJNQXpHeDRHeUJ1RnZIZk45REs1NDh1UXRLZjI4cHJKQWxhemdURDlzd3BWdmxEZHlRb0E4bkdUZjZSTGNpU05fbVA2Z2RZaW1FVTAyRk9SQVhfZk5tS2o1NzJhRmNQTEtB?oc=5",
+"source": "The Economic Times",
+"official": false,
+"type": "Merger / sale",
+"industries": [
+"Hotels & Resorts",
+"Tour Travel Related Services"
+],
+"neg": false
+},
+{
+"key": "indiasecures70ofcrudeoilimportsoutsidestraitofhormuzpetroleumministry",
+"date": "2026-11-30",
+"title": "India secures 70% of crude oil imports Outside Strait of Hormuz: Petroleum Ministry",
+"url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNTC0xTTV4aEJ1RFlJekJreVA2YkVDZmVOWVAxSkI4VDd0VjBGZmM2QTdJZjZUMjRVRXpzZGZCb21UaFE5YnRoVjVPN0FOQmpDYl9nV2d5WE5pUF9qekxWUm1Xd2Q0U0NWSDNNRmNVXzhndGRTcVBYcEdZdWRnUkRmZlREWjNaNExWZHFucnNVREFaTlQ0eEtxNC1RY0dIMEhpN0RuU25NSXB5djQ?oc=5",
+"source": "News On AIR",
+"official": true,
+"type": "Plans / reports",
+"industries": [
+"Oil Exploration & Production",
+"Refineries & Marketing",
+"LPG/CNG/PNG/LNG Supplier"
+],
+"neg": false
+},
+{
+"key": "sectoraldeploymentofcreditbynbfcoctober2026",
+"date": "2026-11-30",
+"title": "Sectoral Deployment of Credit by NBFC \u2013 October 2026",
+"url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64073",
+"source": "Reserve Bank of India",
+"official": true,
+"type": "RBI",
+"industries": [
+"Non Banking Financial Company (NBFC)"
+],
+"neg": false
+},
 {
 "key": "blackmasstoendchinasourcingdependenceevbatteryrecyclingtoboostindiascriticalmineralssuppl",
 "date": "2026-11-29",
@@ -74,6 +143,19 @@
 "industries": [
 "Airport & Airport services",
 "Airline"
+],
+"neg": false
+},
+{
+"key": "cementmakersexpectgrowthtoaccelerateinh2ledbyinfrahousingpush",
+"date": "2026-11-29",
+"title": "Cement makers expect growth to accelerate in H2 led by infra, housing push",
+"url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxQSS1mcWctc043dzRwNkhDdzZZcWRpd2VKQ2VBQ0M0YkRpa1MtWTVXM19BSW9ZM2JCLVhBeGdOZzZFMFZMZTM5dWIzSXExSElfb1BQRk5sZkdLcEpRYmNZN0RKNzJkWDRic2daWG9Db21uOTFXMW1hVkpYQzN5MWZqV2RaQTV5VHo2bThwbDc3MTBlNkE3VHdUWmZGWDdpNnRVWGowbFNyX01Ca3VsRTR0SUZzRWc4VzRSWnVfR1E2dnhzdjR6YnZmUGJCSzA4YWdBR3BVTWRhNznSAd4BQVVfeXFMTUFWZ0hPLTZQY2c3NWRQQ3RyMEU0enlDNllLejdvdzMtVTdSQnBraG1va2FvamszUXJfZGxqc1pmZWQ4ZWJMSUE2RDA3WmdLbXo4ODBXQWJHUV9TQnN4UTNHMmxDeUV0S1F6ZUxDYTFHRmJZVkVEcVJienp0Qklyb2F2Q2pKeTliNTVnd0pqbzJCNkxpVmJLRUp2MXotODlPSnFKQW5Fc3dGOVctVVFfcHk4M2wyODZSRXdnTXNlaXdscmJQN19ucnpyUFF6M1o1ZHYwZy1sM2pxMW01cV9n?oc=5",
+"source": "Business Standard",
+"official": false,
+"type": "Defence",
+"industries": [
+"Cement & Cement Products"
 ],
 "neg": false
 },
@@ -3170,6 +3252,63 @@
 }
 ],
 "by_industry": {
+"Life Insurance": [
+"insurancemustexpandat152xgdpgrowthrateirdaichairmanajayseth",
+"unioncabinetapprovesprudentialsfdiproposalinbhartilifeinsurance",
+"carbikeinsurancerulesmaychangegovtplanshigherpremiumsnofuelwithoutinsuranceaspartofmaj",
+"blackstonebringsinformerhdfcergoceoriteshkumarforindiainsuranceventure"
+],
+"General Insurance": [
+"insurancemustexpandat152xgdpgrowthrateirdaichairmanajayseth",
+"unioncabinetapprovesprudentialsfdiproposalinbhartilifeinsurance",
+"carbikeinsurancerulesmaychangegovtplanshigherpremiumsnofuelwithoutinsuranceaspartofmaj",
+"blackstonebringsinformerhdfcergoceoriteshkumarforindiainsuranceventure"
+],
+"Aluminium": [
+"indianrecyclersseekzeroimportdutyonaluminiumscrapamideuexportcurbs",
+"aluminiumspolicydilemmaprotectproducersorgiverecyclerscheaperrawmaterial",
+"pmmodisremarksonhiringwagesechoinaluminiumindustryspleaformsmedutyrelief",
+"indianaluminiumbodyurgesgovernmenttohikeimportdutyto10regulatescrapconsignments",
+"aheadoffy27budgetaluminiumindustryseeksimportdutyhikeonprimarymetalscrapsfinishedproduct",
+"aluminiumrecyclersseekzerodutyonscrapproducerswantlevyretained",
+"aluminiumbodyseeksimportdutyhikesays4trillionpipelineatrisk",
+"aluminiumproductmakersseekzeroimportdutyonrawmetalaheadofbudget",
+"unionbudget2028aluminiumproductmakersseekdutyfreeimportsforprimarymetal",
+"indiamayimposedutiesoncheapaluminiumimports5stocksthatcouldbenefit",
+"budgetwishdownstreamaluminiumcompaniesseekbasiccustomsdutyscrapped",
+"dgtrinitiatesantidumpingprobeintoaluminiumextrusionimports"
+],
+"Hotels & Resorts": [
+"itchotelssharesinfocusasbateyescompleteexitthroughrs2286croreblockdeal",
+"rs7597crorenh63nh563expansiontoboostconnectivitytradeandtourisminnortherntelangana"
+],
+"Tour Travel Related Services": [
+"itchotelssharesinfocusasbateyescompleteexitthroughrs2286croreblockdeal",
+"rs7597crorenh63nh563expansiontoboostconnectivitytradeandtourisminnortherntelangana"
+],
+"Oil Exploration & Production": [
+"indiasecures70ofcrudeoilimportsoutsidestraitofhormuzpetroleumministry",
+"over67000lpgcylindersseizedamidwestasiacrisisgovtassuresfuelsupplyboostssupportforkeysecto",
+"over508lakhlpgcylindersdeliveredin24hoursasgovernmentassuresfuelstabilityamidwestasiacrisi",
+"notsupportedbytestspetroleumministryrejectsover20ethanolblendinginkarnataka"
+],
+"Refineries & Marketing": [
+"indiasecures70ofcrudeoilimportsoutsidestraitofhormuzpetroleumministry",
+"over67000lpgcylindersseizedamidwestasiacrisisgovtassuresfuelsupplyboostssupportforkeysecto",
+"over508lakhlpgcylindersdeliveredin24hoursasgovernmentassuresfuelstabilityamidwestasiacrisi",
+"notsupportedbytestspetroleumministryrejectsover20ethanolblendinginkarnataka"
+],
+"LPG/CNG/PNG/LNG Supplier": [
+"indiasecures70ofcrudeoilimportsoutsidestraitofhormuzpetroleumministry",
+"over67000lpgcylindersseizedamidwestasiacrisisgovtassuresfuelsupplyboostssupportforkeysecto",
+"over508lakhlpgcylindersdeliveredin24hoursasgovernmentassuresfuelstabilityamidwestasiacrisi",
+"notsupportedbytestspetroleumministryrejectsover20ethanolblendinginkarnataka"
+],
+"Non Banking Financial Company (NBFC)": [
+"sectoraldeploymentofcreditbynbfcoctober2026",
+"governorreservebankofindiameetsmanagingdirectorschiefexecutiveofficersofselectnbfcshfcsand",
+"reservebankofindianonbankingfinancialcompaniessecuritisationtransactionsamendmentdirection"
+],
 "Industrial Minerals": [
 "blackmasstoendchinasourcingdependenceevbatteryrecyclingtoboostindiascriticalmineralssuppl",
 "biharcabinetapproveseauctionofmineralblocksadanitransmissiondeal",
@@ -3390,6 +3529,10 @@
 "centreraisesexportdutyondieselaviationfuelpetrolunchanged",
 "indiaraisesdieselandaviationturbinefuelexportduty",
 "govtraisesexportdutyondieselaviationfuelscrapspetrollevy"
+],
+"Cement & Cement Products": [
+"cementmakersexpectgrowthtoaccelerateinh2ledbyinfrahousingpush",
+"100placementrecorddrivesdemandforgttccoursesinkarnatakaintakeincreasesto6000"
 ],
 "Sugar": [
 "karnatakagovtissuesshowcausenoticetoindianoilwhatethanolmeasurementdiscrepanciesdiditfind",
@@ -3630,34 +3773,6 @@
 "hyundaisamsungeyeindiasshipbuildingpushascentrelinesuprs69725crorepackage",
 "adanigroupsvizhinjamportstakesalekeralamassemblyrecordscontradictstatesclaimofbeingkeptint"
 ],
-"Oil Exploration & Production": [
-"over67000lpgcylindersseizedamidwestasiacrisisgovtassuresfuelsupplyboostssupportforkeysecto",
-"over508lakhlpgcylindersdeliveredin24hoursasgovernmentassuresfuelstabilityamidwestasiacrisi",
-"notsupportedbytestspetroleumministryrejectsover20ethanolblendinginkarnataka"
-],
-"Refineries & Marketing": [
-"over67000lpgcylindersseizedamidwestasiacrisisgovtassuresfuelsupplyboostssupportforkeysecto",
-"over508lakhlpgcylindersdeliveredin24hoursasgovernmentassuresfuelstabilityamidwestasiacrisi",
-"notsupportedbytestspetroleumministryrejectsover20ethanolblendinginkarnataka"
-],
-"LPG/CNG/PNG/LNG Supplier": [
-"over67000lpgcylindersseizedamidwestasiacrisisgovtassuresfuelsupplyboostssupportforkeysecto",
-"over508lakhlpgcylindersdeliveredin24hoursasgovernmentassuresfuelstabilityamidwestasiacrisi",
-"notsupportedbytestspetroleumministryrejectsover20ethanolblendinginkarnataka"
-],
-"Aluminium": [
-"aluminiumspolicydilemmaprotectproducersorgiverecyclerscheaperrawmaterial",
-"pmmodisremarksonhiringwagesechoinaluminiumindustryspleaformsmedutyrelief",
-"indianaluminiumbodyurgesgovernmenttohikeimportdutyto10regulatescrapconsignments",
-"aheadoffy27budgetaluminiumindustryseeksimportdutyhikeonprimarymetalscrapsfinishedproduct",
-"aluminiumrecyclersseekzerodutyonscrapproducerswantlevyretained",
-"aluminiumbodyseeksimportdutyhikesays4trillionpipelineatrisk",
-"aluminiumproductmakersseekzeroimportdutyonrawmetalaheadofbudget",
-"unionbudget2028aluminiumproductmakersseekdutyfreeimportsforprimarymetal",
-"indiamayimposedutiesoncheapaluminiumimports5stocksthatcouldbenefit",
-"budgetwishdownstreamaluminiumcompaniesseekbasiccustomsdutyscrapped",
-"dgtrinitiatesantidumpingprobeintoaluminiumextrusionimports"
-],
 "Computers Hardware & Equipments": [
 "stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
 "plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
@@ -3669,19 +3784,6 @@
 "Industrial Products": [
 "stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
 "plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
-],
-"Cement & Cement Products": [
-"100placementrecorddrivesdemandforgttccoursesinkarnatakaintakeincreasesto6000"
-],
-"Life Insurance": [
-"unioncabinetapprovesprudentialsfdiproposalinbhartilifeinsurance",
-"carbikeinsurancerulesmaychangegovtplanshigherpremiumsnofuelwithoutinsuranceaspartofmaj",
-"blackstonebringsinformerhdfcergoceoriteshkumarforindiainsuranceventure"
-],
-"General Insurance": [
-"unioncabinetapprovesprudentialsfdiproposalinbhartilifeinsurance",
-"carbikeinsurancerulesmaychangegovtplanshigherpremiumsnofuelwithoutinsuranceaspartofmaj",
-"blackstonebringsinformerhdfcergoceoriteshkumarforindiainsuranceventure"
 ],
 "Fertilizers": [
 "cabinetapprovesrs62370crorenutrientbasedsubsidyforpkfertilisersforrabi202627",
@@ -3710,10 +3812,6 @@
 "afteridbibanksalecentrelooksatcentralbankucobank2otherpsubanksforstakecutschecktermshere",
 "governmentplanstoparestakesin4psubanksto75"
 ],
-"Non Banking Financial Company (NBFC)": [
-"governorreservebankofindiameetsmanagingdirectorschiefexecutiveofficersofselectnbfcshfcsand",
-"reservebankofindianonbankingfinancialcompaniessecuritisationtransactionsamendmentdirection"
-],
 "Heavy Electrical Equipment": [
 "cabinetapproves186lakhcrorepmdharaschemeforgreenenergytransmission",
 "biharcabinetapproveseauctionofmineralblocksadanitransmissiondeal"
@@ -3725,12 +3823,6 @@
 "Integrated Power Utilities": [
 "cabinetapproves186lakhcrorepmdharaschemeforgreenenergytransmission",
 "biharcabinetapproveseauctionofmineralblocksadanitransmissiondeal"
-],
-"Hotels & Resorts": [
-"rs7597crorenh63nh563expansiontoboostconnectivitytradeandtourisminnortherntelangana"
-],
-"Tour Travel Related Services": [
-"rs7597crorenh63nh563expansiontoboostconnectivitytradeandtourisminnortherntelangana"
 ],
 "Coal": [
 "govtclearscoalindiathreeothersforrareearthmagnetproduction"
