@@ -6640,10 +6640,37 @@ async function rtMount(el, G, mk) {
     const ns = sig[r.nm] ? `<span class="rt-sy rt-s1">${sig[r.nm]} signal${sig[r.nm] > 1 ? 's' : ''}</span>` : '';
     return rtRowHTML(r, 'data-rt', false, ns + extra, '', '', true); };
   box.innerHTML = `<h2 class="x3-h" style="margin-bottom:2px">Sectors vs ${esc(T.bench)}</h2><p class="muted" style="font-size:11.5px;margin:0 0 6px">Weekly to ${esc(day(T.asof))}. Line = % vs ${esc(T.bench)}, coloured by quadrant. Points = vs ${esc(T.bench)} since that step. ↻ Re-entry (Weakening → Leading) is the one shift that beat the market in tests. Tap a sector for its stocks.${F ? ` FII = NSDL fortnight to ${esc(day(F.asof))}.` : ''}</p>
-    ${pickHTML}${R.map(row).join('')}`;
+    ${pickHTML}<div id="rtfwd"></div>${R.map(row).join('')}`;
+  rtFwd(el, mk);
   box.querySelectorAll('[data-rt]').forEach((d) => d.addEventListener('click', () => mxGo({ lvl: 'rsec', m: mk, rs: d.dataset.rt })));
   box.querySelectorAll('[data-rtpk]').forEach((d) => d.addEventListener('click', () => { const x = picks[+d.dataset.rtpk]; rtStockOpen(mk, x.sec.nm, x.v, x.bench); }));
   const pa = box.querySelector('#rtpkall'); if (pa) pa.addEventListener('click', () => { state.rtPkAll = true; rtMount(el, G, mk); });
+}
+/* 1 Dec 2026 (Amritpal: "I need a forward testing tracker"): tools/rotation_picks_log.py logs the picks each night from that night's
+   close; control = the other stocks with a system buy / open trade in the same universe. Basket = equal-weight daily index. */
+function rtFwdChart(P, C, W = 340, H = 120) {
+  const n = P.nav; if (!n || n.length < 2) return '';
+  const cm = Object.fromEntries((C ? C.nav : []).map((x) => [x[0], x[1]])); const b0 = n[0][2];
+  const S = [n.map((x) => x[1] - 100), n.map((x) => (cm[x[0]] != null ? cm[x[0]] - 100 : null)), n.map((x) => (x[2] / b0 - 1) * 100)];
+  const all = S.flat().filter((v) => v != null); const lo = Math.min(0, ...all), hi = Math.max(0, ...all);
+  const X = (i) => 8 + i / (n.length - 1) * (W - 16); const Y = (v) => 8 + (hi - v) / Math.max(0.01, hi - lo) * (H - 22);
+  const pl = (a, c, w, dash) => `<polyline points="${a.map((v, i) => (v == null ? null : `${X(i).toFixed(1)},${Y(v).toFixed(1)}`)).filter(Boolean).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}"${dash ? ' stroke-dasharray="4 3"' : ''}/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Picks basket vs control vs benchmark"><line x1="8" x2="${W - 8}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="currentColor" opacity="0.25"/>
+    ${pl(S[2], 'currentColor', 1.2, true)}${pl(S[1], '#c9a54a', 1.6)}${pl(S[0], '#3ddc97', 2.2)}<text x="8" y="${H - 2}" font-size="9.5" fill="currentColor" opacity="0.7">${esc(day(n[0][0]))}</text><text x="${W - 8}" y="${H - 2}" font-size="9.5" text-anchor="end" fill="currentColor" opacity="0.7">${esc(day(n.at(-1)[0]))}</text></svg>`;
+}
+async function rtFwd(el, mk) {
+  const box = el.querySelector('#rtfwd'); if (!box) return;
+  const L = await getJSON(MAIN + MKT[mk].path + 'picks_log.json', 'picks_log_' + mk).catch(() => null);
+  if (!L || !L.lists || !L.lists.picks) { box.innerHTML = '<p class="muted" style="font-size:12px">Forward test starts with tonight\'s scan.</p>'; return; }
+  const P = L.lists.picks, C = L.lists.control, sp = (L.summary || {}).picks || {}, sc = (L.summary || {}).control || {};
+  const sg = (v, u = '%') => (v == null ? '–' : `<b class="${v > 0 ? 'up' : v < 0 ? 'down' : ''}">${v >= 0 ? '+' : ''}${fmt(v, 1)}${u}</b>`);
+  const ent = P.entries.slice().sort((a, b) => (a.out ? 1 : 0) - (b.out ? 1 : 0) || (b.d0 > a.d0 ? 1 : -1)).slice(0, 60).map((e) => { const p1 = e.p1 ?? e.pl ?? e.p0, b1 = e.b1 ?? e.bl ?? e.b0; const r = (p1 / e.p0 - 1) * 100, v = r - (b1 / e.b0 - 1) * 100;
+    return `<tr><td><b>${esc(e.s)}</b><br><small class="muted">${esc(e.sec)}</small></td><td class="muted">${esc(day(e.d0).replace(/ \d{4}$/, ''))}${e.out ? ' → ' + esc(day(e.out).replace(/ \d{4}$/, '')) : ' → now'}</td><td>${sg(r)}</td><td>${sg(v, '')}</td></tr>`; }).join('');
+  box.innerHTML = `<div class="rt-fwd"><h5 style="margin:6px 0 2px">Forward test · since ${esc(day(sp.since || L.last))} · ${sp.days || 1} night${(sp.days || 1) > 1 ? 's' : ''}</h5>
+    <div class="rt-fk"><span><small>Picks basket</small>${sg(sp.basket)}</span><span><small>Signals, no rotation</small>${sg(sc.basket)}</span><span><small>${esc(L.bench)}</small>${sg(sp.bench)}</span></div>
+    ${rtFwdChart(P, C)}
+    <p class="muted" style="font-size:11px;margin:2px 0">Green = picks, amber = the other system buys / open trades in the same stocks (control), dashed = ${esc(L.bench)}. Equal weight, from each night's close; a stock leaves at the close of the night it drops off the list. ${sp.n || 0} entries so far · ${fmt(sp.win || 0, 0)}% up · ${fmt(sp.beat || 0, 0)}% beat ${esc(L.bench)}.</p>
+    <details class="t3-more"><summary>Every entry</summary><table class="rt-ph"><thead><tr><th>Stock</th><th>In → out</th><th>Price</th><th>vs ${esc(L.bench)}</th></tr></thead><tbody>${ent}</tbody></table></details></div>`;
 }
 /* Sector level: its line + phases, then its stocks (mini lines + system chips); tap a stock -> stock level */
 async function rsecPage(el, mk, nm) {

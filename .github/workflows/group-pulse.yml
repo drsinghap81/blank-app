@@ -28,10 +28,11 @@ jobs:
           python tools/results_now.py 2>&1 | tail -2 || true
           python tools/sector_weights.py 2>&1 | grep -v -i "warn\|delisted\|possibly" | tail -8 || true
           python tools/rotation_stocks.py 2>&1 | tail -4 || true
+          python tools/rotation_picks_log.py 2>&1 | tail -4 || true
           python tools/today_calls.py 2>&1 | tail -3 || true
       - run: |
           git config user.name "group-pulse bot"; git config user.email "actions@users.noreply.github.com"
-          for f in data/scan/today_calls.json data/scan/today_calls.json.state data/scan/results_season.json data/scan/sector_weights.json data/scan/rotation_stocks.json data/scan/us/rotation_stocks.json data/scan/asx/rotation_stocks.json data/scan/group_pulse.json data/scan/us/group_pulse.json data/scan/asx/group_pulse.json data/scan/group_pulse_charts.json data/scan/us/group_pulse_charts.json data/scan/asx/group_pulse_charts.json data/scan/stock_weekly.json data/scan/us/stock_weekly.json data/scan/asx/stock_weekly.json data/scan/uk/group_pulse.json data/scan/uk/group_pulse_charts.json data/scan/uk/stock_weekly.json data/scan/group_w_charts data/scan/us/group_w_charts data/scan/asx/group_w_charts data/scan/uk/group_w_charts; do [ -e "$f" ] && git add -A "$f"; done; true
+          for f in data/scan/today_calls.json data/scan/today_calls.json.state data/scan/results_season.json data/scan/sector_weights.json data/scan/rotation_stocks.json data/scan/us/rotation_stocks.json data/scan/asx/rotation_stocks.json data/scan/picks_log.json data/scan/us/picks_log.json data/scan/asx/picks_log.json data/scan/group_pulse.json data/scan/us/group_pulse.json data/scan/asx/group_pulse.json data/scan/group_pulse_charts.json data/scan/us/group_pulse_charts.json data/scan/asx/group_pulse_charts.json data/scan/stock_weekly.json data/scan/us/stock_weekly.json data/scan/asx/stock_weekly.json data/scan/uk/group_pulse.json data/scan/uk/group_pulse_charts.json data/scan/uk/stock_weekly.json data/scan/group_w_charts data/scan/us/group_w_charts data/scan/asx/group_w_charts data/scan/uk/group_w_charts; do [ -e "$f" ] && git add -A "$f"; done; true
           git diff --cached --quiet && exit 0
           git commit -qm "Industry pulse $(date -u +%F)"
           for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q && break; sleep $((i*7)); done
