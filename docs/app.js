@@ -10130,7 +10130,10 @@ async function perfSection(el) {
    that day... banks leading on Friday but they fell, now marine stocks"). tools/today_calls.py records each close what Today showed for the
    next session (top groups, groups moved into Leading, Leading sectors, top themes, the buy list) and fills the equal-weight return over the
    next 1 / 3 / 5 sessions, close to close, next to Nifty. Backfilled from the saved daily files (6 Nov 2026 onwards). */
-const TC_K = [['top', 'Top 5 groups'], ['newlead', 'Moved into Leading'], ['sector', 'Leading sectors'], ['theme', 'Top themes'], ['buy', 'Buy list']];
+/* 30 Nov 2026 ("it should be category wise, like industry theme index sector separately"): calls grouped by category */
+const TC_CAT = [['Industry', [['top', 'Top 5 by Pulse'], ['newlead', 'Moved into Leading']]], ['Sector', [['sectop', 'Top 3 by Pulse'], ['sector', 'In Leading']]],
+  ['Theme', [['theme', 'Top 3 by Pulse']]], ['Index', [['index', 'Top 5 of Invest › Indices']]], ['Stocks', [['buy', 'Buy list']]]];
+const TC_K = TC_CAT.flatMap(([, L]) => L);
 async function todayCalls(box) {
   if (!box) return;
   const D = await getJSON(fresh(MAIN + 'data/scan/today_calls.json'), 'today_calls').catch(() => null);
@@ -10139,13 +10142,14 @@ async function todayCalls(box) {
   const cls = (v) => (v == null ? '' : v >= 0 ? 'up' : 'down');
   const S = D.summary || {};
   const head = `<tr><th></th>${['Next day', '3 days', '5 days'].map((h) => `<th>${h}</th>`).join('')}</tr>`;
-  const body = TC_K.filter(([k]) => S[k]).map(([k, nm]) => `<tr><th>${nm}</th>${['1', '3', '5'].map((h) => { const x = S[k][h];
-    return x ? `<td><b class="${cls(x.avg)}">${sg(x.avg)}</b><small>${x.vs != null ? `${x.vs >= 0 ? '+' : ''}${fmt(x.vs, 2)} vs Nifty · beat ${x.beat}%` : ''} · n ${x.n}</small></td>` : '<td>–</td>'; }).join('')}</tr>`).join('');
+  const row = ([k, nm]) => `<tr><th>${nm}</th>${['1', '3', '5'].map((h) => { const x = S[k][h];
+    return x ? `<td><b class="${cls(x.avg)}">${sg(x.avg)}</b><small>${x.vs != null ? `${x.vs >= 0 ? '+' : ''}${fmt(x.vs, 2)} vs Nifty · beat ${x.beat}%` : ''} · n ${x.n}</small></td>` : '<td>–</td>'; }).join('')}</tr>`;
+  const body = TC_CAT.map(([cat, L]) => { const R = L.filter(([k]) => S[k]); return R.length ? `<tr class="tc-cat"><th colspan="4" style="text-align:left;padding-top:10px">${cat}</th></tr>${R.map(row).join('')}` : ''; }).join('');
   const days = [...D.days].reverse().slice(0, 15);
   const dayRow = (d) => {
     const C = D.calls.filter((c) => c.d === d); if (!C.length) return '';
     const nx = C.find((c) => c.out['1']); const nf = nx ? nx.out['1'].nifty : null; const to = nx ? nx.out['1'].to : null;
-    const grp = TC_K.map(([k, nm]) => { const L = C.filter((c) => c.kind === k); if (!L.length) return '';
+    const grp = TC_CAT.flatMap(([cat, KL]) => KL.map(([k, nm]) => [k, cat + ' · ' + nm])).map(([k, nm]) => { const L = C.filter((c) => c.kind === k); if (!L.length) return '';
       return `<div class="tc-k"><small>${nm}</small><span>${L.map((c) => { const o = c.out['1']; return `<i class="tc-c ${o ? cls(o.r) : 'wait'}" title="${esc(c.note || '')}${o ? ` · ${o.up}% of ${c.n} stocks up` : ''}">${esc(c.name)} <b>${o ? sg(o.r) : 'waiting'}</b></i>`; }).join('')}</span></div>`; }).join('');
     return `<details class="tc-day"${d === days[0] || d === days[1] ? ' open' : ''}><summary><b>${esc(day(d))}</b> → ${to ? esc(day(to)) : 'next session'} <span class="${cls(nf)}">Nifty ${nf != null ? sg(nf) : to ? 'n/a' : 'waiting'}</span></summary>${grp}</details>`;
   };

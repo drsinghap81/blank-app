@@ -4,7 +4,9 @@ actually perform that day... banks leading on Friday but they fell, now marine s
 Each NSE close (asof) it records what Today showed for the next session:
   top     = the 5 top-ranked industry groups (Pulse rank)
   newlead = groups that moved into Leading this week (weekly rotation, the "Moved into Leading" line)
+  sectop  = the 3 top sectors by Pulse (30 Nov 2026: "it should be category wise, like industry theme index sector separately")
   sector  = broad sectors in Leading
+  index   = the top 5 of the Invest > Indices shortlist (sectors.json, app order); outcome = the index's own close
   theme   = the 3 top themes
   buy     = the buy list (trade_plan top rows)
 and later fills each call's equal-weight return over the next 1, 3 and 5 sessions (close to close from the call-day close), next to Nifty.
@@ -27,8 +29,15 @@ def nifty():
         return {}
 
 
-def closes(G, N=None):
+SL_ORD = {"cup_breakout": 0, "new_high": 1, "breakout": 1, "cup_forming": 2, "near": 3, "trend": 4}   # app's Indices order
+
+
+def closes(G, N=None, X=None):
     px = {}
+    if X and G and X.get("asof") == G.get("asof"):            # NSE index closes (sectors.json), keyed IX:<index>
+        for k, v in (X.get("indices") or {}).items():
+            if v.get("close"):
+                px["IX:" + k] = float(v["close"])
     for r in (G or {}).get("rows", []):
         for m in r.get("members") or []:
             if m.get("close"):
@@ -40,7 +49,7 @@ def closes(G, N=None):
     return px
 
 
-def calls_for(G, T):
+def calls_for(G, T, X=None):
     out = []
     if G:
         rows = sorted(G.get("rows") or [], key=lambda r: r.get("rank") or 999)
@@ -54,8 +63,17 @@ def calls_for(G, T):
         for s in G.get("sectors") or []:
             if (s.get("rrg") or {}).get("now") == "Leading":
                 out.append(dict(kind="sector", name=s["sector"], syms=[m for r in rows if r.get("sector") == s["sector"] for m in mem(r)], note=""))
+        for s_ in sorted(G.get("sectors") or [], key=lambda z: -(z.get("p1w") or 0))[:3]:       # 30 Nov: top 3 sectors by Pulse
+            out.append(dict(kind="sectop", name=s_["sector"], syms=[m for r in rows if r.get("sector") == s_["sector"] for m in mem(r)],
+                            note=f"Pulse 1w {s_.get('p1w')}"))
         for t in (G.get("themes") or [])[:3]:
             out.append(dict(kind="theme", name=t["group"], syms=mem(t), note=f"Pulse 1w {t.get('p1w')}"))
+    if X and G and X.get("asof") == G.get("asof"):             # 30 Nov: top 5 of the Invest > Indices shortlist (app order)
+        L = [(k, v) for k, v in (X.get("indices") or {}).items() if v.get("shortlist")]
+        L.sort(key=lambda kv: (SL_ORD.get(kv[1]["shortlist"], 9), -(kv[1].get("tag") == "leading"), -(1 if kv[1].get("rs_6m_up") else 0),
+                               -(kv[1].get("rs_6m") if kv[1].get("rs_6m") is not None else -999)))
+        for k, v in L[:5]:
+            out.append(dict(kind="index", name=k.title().replace("Nifty", "Nifty"), syms=["IX:" + k], note=str(v.get("shortlist"))))
     if T:
         for r in T.get("top") or []:
             if r.get("side") == "BUY":
@@ -63,11 +81,11 @@ def calls_for(G, T):
     return out
 
 
-def update(S, G, T, N=None, NF=None):
+def update(S, G, T, N=None, NF=None, X=None):
     """Process one session (G's asof). Idempotent per asof: a re-run on the same asof refreshes that day's closes and calls."""
     if not G or not G.get("asof"):
         return False
-    d = G["asof"]; px = closes(G, N); NF = NF or nifty()
+    d = G["asof"]; px = closes(G, N, X); NF = NF or nifty()
     days = S.setdefault("days", [])
     if days and d < days[-1]:
         return False
@@ -77,7 +95,7 @@ def update(S, G, T, N=None, NF=None):
     for k in sorted(S["px"])[:-8]:
         del S["px"][k]
     S["calls"] = [c for c in S.get("calls", []) if c["d"] != d]
-    for c in calls_for(G, T if (T and T.get("asof") == d) else None):
+    for c in calls_for(G, T if (T and T.get("asof") == d) else None, X):
         c0 = {s: px[s] for s in c["syms"] if s in px}
         if c0:
             S["calls"].append(dict(d=d, kind=c["kind"], name=c["name"], note=c["note"], n=len(c0), c0=c0, nf0=NF.get(d), out={}))
@@ -105,7 +123,7 @@ def update(S, G, T, N=None, NF=None):
 
 def summary(S):
     sm = {}
-    for kind in ("top", "newlead", "sector", "theme", "buy"):
+    for kind in ("top", "newlead", "sectop", "sector", "theme", "index", "buy"):
         for h in HOR:
             X = [c["out"][str(h)] for c in S.get("calls", []) if c["kind"] == kind and str(h) in c["out"]]
             if X:
@@ -155,9 +173,10 @@ def backfill():
         if T.get("asof"):
             lastT[T["asof"]] = T
     lastN = {N.get("asof"): N for t, h, N in Nv if N.get("asof")}
+    lastX = {X.get("asof"): X for t, h, X in git_versions("data/scan/sectors.json") if X.get("asof")}
     S = {"calls": [], "days": [], "px": {}}; NF = nifty()
     for d in sorted(lastG):
-        update(S, lastG[d][1], lastT.get(d), lastN.get(d), NF)
+        update(S, lastG[d][1], lastT.get(d), lastN.get(d), NF, lastX.get(d))
         print("backfill", d, len([c for c in S["calls"] if c["d"] == d]), "calls")
     return S
 
@@ -170,6 +189,7 @@ if __name__ == "__main__":
         G = json.load(open("data/scan/group_pulse.json")) if os.path.exists("data/scan/group_pulse.json") else None
         T = json.load(open("data/scan/trade_plan.json")) if os.path.exists("data/scan/trade_plan.json") else None
         N = json.load(open("data/scan/nse_close.json")) if os.path.exists("data/scan/nse_close.json") else None
-        update(S, G, T, N)
+        X = json.load(open("data/scan/sectors.json")) if os.path.exists("data/scan/sectors.json") else None
+        update(S, G, T, N, None, X)
     save(S)
     print(json.dumps(S.get("summary"), indent=0)[:1500])
