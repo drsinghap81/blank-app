@@ -106,6 +106,8 @@ def main():
             W = W.iloc[:-1]
         s30 = W.rolling(30).mean()
         up30 = bool(len(W) > 35 and W.iloc[-1] > s30.iloc[-1] and s30.iloc[-1] > s30.iloc[-5])
+        if lc and lc["hit"] and not up30:
+            lc = None                                                     # the trade has already exited (weekly close below the 30-week SMA)
         e9 = c.ewm(span=9, adjust=False).mean().iloc[-1]; e21 = c.ewm(span=21, adjust=False).mean().iloc[-1]
         ath = float(h.max()); near = bool(c.iloc[-1] >= 0.95 * ath)
         r6 = float(c.iloc[-1] / c.iloc[-127] - 1) * 100 if len(c) > 127 else None
