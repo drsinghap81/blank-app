@@ -6521,25 +6521,33 @@ const RT_FII = { 'Bank Nifty': 'Financial Services', 'Pvt Bank': 'Financial Serv
   IT: 'Information Technology', Pharma: 'Healthcare', Healthcare: 'Healthcare', FMCG: 'Fast Moving Consumer Goods', Auto: 'Automobile and Auto Components', Metal: 'Metals & Mining',
   Energy: 'Oil Gas & Consumable Fuels', 'Oil & Gas': 'Oil Gas & Consumable Fuels', Realty: 'Realty', Media: 'Media Entertainment & Publication', Infra: 'Construction',
   'Cons Durables': 'Consumer Durables', Consumption: 'Consumer Services', Defence: 'Capital Goods', CPSE: 'Capital Goods', PSE: 'Capital Goods' };
-function rtLine(r, W = 340, H = 190) {
+/* 1 Dec 2026 (Amritpal: "show date for when each color change"): a quadrant is known at the Friday close, so each band starts on
+   that Friday (the date on the path chips) and runs to the next Friday; every change gets a tick and its date under the chart */
+function rtLine(r, W = 340, H = 218) {
   const L = r.line || []; if (L.length < 3) return '';
   const tx = (d) => Date.parse(d); const t0 = tx(L[0][0]), t1 = tx(L.at(-1)[0]); const vs = L.map((x) => x[1]); const lo = Math.min(0, ...vs), hi = Math.max(0, ...vs);
-  const X = (d) => 8 + (tx(d) - t0) / Math.max(1, t1 - t0) * (W - 16); const Y = (v) => 32 + (hi - v) / Math.max(0.01, hi - lo) * (H - 48);
-  const bands = (r.wk || []).map((w) => { const e = tx(w[0]) + 0.5 * 864e5, b = tx(w[0]) - 6.5 * 864e5; const x0 = Math.max(8, X(new Date(b).toISOString())), x1 = Math.min(W - 8, X(new Date(e).toISOString()));
-    return x1 > x0 ? `<rect x="${x0.toFixed(1)}" y="12" width="${(x1 - x0).toFixed(1)}" height="${H - 26}" fill="${RRG_Q[w[1]]}" opacity="0.3"/>` : ''; }).join('');
-  // gain in each run of the same quadrant, written on top of its band (the "progression")
+  const XT = (t) => 8 + (t - t0) / Math.max(1, t1 - t0) * (W - 16); const X = (d) => XT(tx(d)); const B = H - 30;   // B = chart bottom
+  const Y = (v) => 32 + (hi - v) / Math.max(0.01, hi - lo) * (B - 40);
+  const runs = []; (r.wk || []).forEach((w) => { const t = tx(w[0]); if (runs.length && runs.at(-1).q === w[1]) return; if (runs.length) runs.at(-1).e = t; runs.push({ q: w[1], b: t, e: t1, d: w[0] }); });
+  const cl = (x) => Math.max(8, Math.min(W - 8, x));
+  const bands = runs.map((u) => { const x0 = cl(XT(u.b)), x1 = cl(XT(u.e)); return x1 > x0 ? `<rect x="${x0.toFixed(1)}" y="12" width="${(x1 - x0).toFixed(1)}" height="${B - 12}" fill="${RRG_Q[u.q]}" opacity="0.3"/>` : ''; }).join('');
   const at = (t) => { let v = L[0][1]; for (const x of L) { if (tx(x[0]) <= t) v = x[1]; else break; } return v; };
-  const runs = []; (r.wk || []).forEach((w) => { const e = tx(w[0]), b = e - 7 * 864e5; if (runs.length && runs.at(-1).q === w[1]) runs.at(-1).e = e; else runs.push({ q: w[1], b, e }); });
-  const labs = runs.map((u) => { const x0 = Math.max(8, X(new Date(u.b).toISOString())), x1 = Math.min(W - 8, X(new Date(u.e).toISOString())); if (x1 - x0 < 26) return '';
+  const labs = runs.map((u) => { const x0 = cl(XT(u.b)), x1 = cl(XT(u.e)); if (x1 - x0 < 26) return '';
     const g = at(u.e) - at(u.b); return `<text x="${((x0 + x1) / 2).toFixed(1)}" y="24" font-size="9.5" font-weight="700" text-anchor="middle" fill="${RRG_Q[u.q]}">${RT_AB[u.q]} ${g >= 0 ? '+' : ''}${fmt(g, 1)}</text>`; }).join('');
+  // change dates: tick at each band start, date in the band's colour; two staggered rows so close changes don't overlap
+  const rEnd = [-99, -99]; const ticks = runs.filter((u) => u.b > t0 + 864e5).map((u) => { const x = XT(u.b); const txt = day(u.d).replace(/ \d{4}$/, ''); const w = txt.length * 5.2;
+    const anc = x > W - w / 2 - 2 ? 'end' : x < w / 2 + 2 ? 'start' : 'middle'; const l = anc === 'start' ? x : anc === 'end' ? x - w : x - w / 2;
+    const row = l > rEnd[0] + 4 ? 0 : l > rEnd[1] + 4 ? 1 : -1;
+    const tick = `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="12" y2="${B + 3 + (row === 1 ? 11 : 0)}" stroke="${RRG_Q[u.q]}" stroke-width="1" opacity="0.8"/>`;
+    if (row < 0) return tick; rEnd[row] = l + w;
+    return tick + `<text x="${x.toFixed(1)}" y="${B + 12 + row * 12}" font-size="9" font-weight="700" text-anchor="${anc}" fill="${RRG_Q[u.q]}">${esc(txt)}</text>`; }).join('');
   const pts = L.map((x) => `${X(x[0]).toFixed(1)},${Y(x[1]).toFixed(1)}`).join(' ');
   const end = L.at(-1); const ch = (L.at(-1)[1]);
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(r.nm)} vs the benchmark, shaded by weekly quadrant">${bands}${labs}
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(r.nm)} vs the benchmark, shaded by weekly quadrant">${bands}${labs}${ticks}
     <line x1="8" x2="${W - 8}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="currentColor" opacity="0.3" stroke-dasharray="3 3"/>
     <polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2"/>
     <circle cx="${X(end[0]).toFixed(1)}" cy="${Y(end[1]).toFixed(1)}" r="3.5" fill="currentColor"/>
-    <text x="8" y="10" font-size="10" fill="currentColor" opacity="0.7">${esc(day(L[0][0]))}</text><text x="${W - 8}" y="10" font-size="10" text-anchor="end" fill="currentColor" opacity="0.7">${ch >= 0 ? '+' : ''}${fmt(ch, 1)}% vs bench</text>
-    <text x="${W - 8}" y="${H - 2}" font-size="10" text-anchor="end" fill="currentColor" opacity="0.7">${esc(day(end[0]))}</text></svg>`;
+    <text x="8" y="10" font-size="10" fill="currentColor" opacity="0.7">${esc(day(L[0][0]))}</text><text x="${W - 8}" y="10" font-size="10" text-anchor="end" fill="currentColor" opacity="0.7">${ch >= 0 ? '+' : ''}${fmt(ch, 1)}% vs bench · ${esc(day(end[0]))}</text></svg>`;
 }
 const RT_Q = { L: 'Leading', I: 'Improving', W: 'Weakening', G: 'Lagging' };
 const RT_ORD = { Leading: 0, Improving: 1, Weakening: 2, Lagging: 3 };
@@ -6564,7 +6572,7 @@ async function rtStocks(el, G, mk, nm) {
   const cnt = ['Leading', 'Improving', 'Weakening', 'Lagging'].map((q) => `<span style="color:${RRG_Q[q]};font-weight:700">${R.filter((r) => r.now === q).length} ${RT_AB[q]}</span>`).join(' · ');
   box.innerHTML = `<h5 style="margin:10px 0 2px">Stocks vs ${esc(X.bench)} <span class="muted">· ${R.length} largest</span></h5>
     <p class="muted" style="font-size:11.5px;margin:0 0 4px">${cnt}. Points = return vs the sector index. Weekly closes to ${esc(day(D.asof))}. Not backtested at stock level: information only.</p>
-    ${R.slice(0, all ? 99 : 8).map((r) => rtRowHTML(r, 'data-rts', open === r.nm, '', `<div class="rt-chart">${rtLine(r)}<p class="muted" style="font-size:11px;margin:2px 0">Line = % vs ${esc(X.bench)} (weekly); shading = that week's quadrant.</p><button class="more" data-rtgo="${esc(r.nm)}">Open ${esc(r.nm)}</button></div>`, ' rt-st')).join('')}
+    ${R.slice(0, all ? 99 : 8).map((r) => rtRowHTML(r, 'data-rts', open === r.nm, '', `<div class="rt-chart">${rtLine(r)}<p class="muted" style="font-size:11px;margin:2px 0">Line = % vs ${esc(X.bench)} (weekly); shading = quadrant from the Friday it was confirmed; dates = colour changes.</p><button class="more" data-rtgo="${esc(r.nm)}">Open ${esc(r.nm)}</button></div>`, ' rt-st')).join('')}
     ${R.length > 8 && !all ? `<button class="more" id="rtsall">Show all ${R.length} stocks</button>` : ''}`;
   box.querySelectorAll('[data-rts]').forEach((d) => d.addEventListener('click', (e) => { e.stopPropagation(); if (e.target.closest('[data-rtgo]')) return; state.rtSOpen = state.rtSOpen === d.dataset.rts ? null : d.dataset.rts; rtStocks(el, G, mk, nm); }));
   box.querySelectorAll('[data-rtgo]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); const s = b.dataset.rtgo; stockPage({ mk, sym: s, name: s, kind: 'stock' }, [{ t: 'Rotation', go: () => closeSheet(), done: true }, { t: nm, go: () => closeSheet(), done: true }, { t: s, on: true }]); }));
@@ -6580,7 +6588,7 @@ async function rtMount(el, G, mk) {
   const open = state.rtOpen || null;
   const row = (r) => { const p = mk === 'NSE' && PS[RT_PULSE[r.nm]]; const f = F && F.rows[RT_FII[r.nm]];
     const extra = mk === 'NSE' ? `<span class="rt-x">${p ? `Pulse ${fmt(p.p1m, 0)}% <b class="${p.p1m > p.p1m_prev ? 'up' : 'down'}">${p.p1m > p.p1m_prev ? '▲' : '▼'}</b>` : ''}${f && f[1] != null ? ` · FII ${f[1] >= 0 ? '+' : ''}${fmt(f[1], 0, 'en-IN')} cr <b class="${f[1] > (f[0] || 0) ? 'up' : 'down'}">${f[1] > (f[0] || 0) ? '▲' : '▼'}</b>` : ''}</span>` : '';
-    return rtRowHTML(r, 'data-rt', open === r.nm, extra, `<div class="rt-chart">${rtLine(r)}<p class="muted" style="font-size:11px;margin:2px 0">Line = % vs ${esc(T.bench)}; shading = that week's quadrant (green Leading, blue Improving, amber Weakening, red Lagging).</p></div><div id="rtst"><p class="muted" style="font-size:12px">Loading stocks…</p></div>`); };
+    return rtRowHTML(r, 'data-rt', open === r.nm, extra, `<div class="rt-chart">${rtLine(r)}<p class="muted" style="font-size:11px;margin:2px 0">Line = % vs ${esc(T.bench)}; shading = the quadrant from the Friday it was confirmed (green Leading, blue Improving, amber Weakening, red Lagging); dates = when the colour changed.</p></div><div id="rtst"><p class="muted" style="font-size:12px">Loading stocks…</p></div>`); };
   const shown = R.slice(0, state.rtAll ? 99 : 6); if (open && !shown.some((r) => r.nm === open)) { const o = R.find((r) => r.nm === open); if (o) shown.push(o); }
   box.innerHTML = `<h2 class="x3-h" style="margin-bottom:2px">Sector rotation tracker</h2><h5 style="margin:0 0 2px;font-weight:500" class="muted">Weekly vs ${esc(T.bench)} <span class="muted">· to ${esc(day(T.asof))}</span></h5>
     <p class="muted" style="font-size:11.5px;margin:0 0 6px">Points = return vs ${esc(T.bench)} since that step, in the current cycle. ↻ Re-entry = Weakening → Leading: the one shift that beat the market in tests (India). Tap a sector for its line and its stocks.${F ? ` FII = NSDL fortnight to ${esc(day(F.asof))}.` : ''} Pulse and FII lag the cycle: information, not a filter.</p>
