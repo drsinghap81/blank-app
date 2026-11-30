@@ -91,7 +91,7 @@ def main():
     T["sk"] = [sec_for(s, d) for s, d in zip(T.sym, T.d)]
 
     def hybrid(r, bad):
-        if r.sk is None:
+        if not isinstance(r.sk, str):
             return r.dx, r.ret
         q = SQ[r.sk]; o = P[r.sym].O
         for w in q.index[(q.index >= r.d) & (q.index < r.dx)]:
