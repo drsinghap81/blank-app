@@ -1,0 +1,110 @@
+"""Super tab data: every AustralianSuper Member Direct share / ETF / LIC (data/universe/member_direct.csv) checked against the app's
+rules, plus the quarterly basket (30 Nov 2026, Amritpal: "have you incorporated all stocks and ETFs in the app so that shortlisted can be
+seen based on systems like ATH close strength pulse etc" -> yes; claude/super-member-direct-sip-basket-test.md).
+Per code (Yahoo .AX daily, dividend-adjusted, from 2000):
+  mclose   last completed MONTH closed above the all-time high (highest high of all earlier months) after a base of 12+ months
+  near     close within 5% of the all-time high (highest high)
+  up30     last completed week closed above a RISING 30-week SMA (vs 4 weeks before)
+  e921     EMA 9 above EMA 21 (daily)
+  r6       6-month return; rs_rank = its rank among all Member Direct codes (100 = strongest)
+  pulse    the stock's industry group and its 1-month Pulse (data/scan/asx/group_pulse.json), shares only
+  t921     on the ASX 9/21 trend list today (data/scan/asx/trend_scan.json)
+  score    mclose 3 + near 1 + up30 2 + e921 1 + pulse >= 60 1, ties by r6
+Basket targets (tested, quarterly rebalance): GROWTH IVV 40 / NDQ 20 / STW 25 / GOLD 15 and variants, with today's prices.
+Watch only for the shortlist (ASX systems didn't beat the ASX 200; strength picking in super trailed the basket). Writes
+data/scan/super_md.json."""
+import json
+import os
+from datetime import datetime, timezone
+
+import numpy as np
+import pandas as pd
+import yfinance as yf
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+OUT = os.path.join(ROOT, "data", "scan", "super_md.json")
+BASKETS = {
+    "growth": dict(name="Growth", w={"IVV": 40, "NDQ": 20, "STW": 25, "GOLD": 15},
+                   test="2016-25 after tax: +13.9%/yr, worst year -8.0% (Balanced +8.2%/yr, worst -4.8%); beat Balanced in 8 of 10 years"),
+    "growth_cash": dict(name="Growth + cash", w={"IVV": 35, "NDQ": 15, "STW": 20, "GOLD": 15, "CASH": 15},
+                        test="2016-25 after tax: +12.1%/yr, worst year -6.0%; smoother, about 2 points a year less"),
+    "core": dict(name="Core", w={"IVV": 50, "STW": 25, "NDQ": 15, "GOLD": 10}, test="2016-25 after tax: +13.6%/yr, worst year -7.8%"),
+    "world": dict(name="World", w={"VGS": 60, "STW": 25, "GOLD": 15}, test="2016-25 after tax: +11.7%/yr, worst year -6.1%"),
+}
+
+
+def main():
+    U = pd.read_csv(os.path.join(ROOT, "data", "universe", "member_direct.csv"))
+    codes = list(U.code); close = {}; high = {}
+    for i in range(0, len(codes), 100):
+        ch = [c + ".AX" for c in codes[i:i + 100]]
+        d = yf.download(ch, start="2000-01-01", auto_adjust=True, progress=False, group_by="column", threads=True)
+        for t in ch:
+            try:
+                c = d["Close"][t].dropna(); h = d["High"][t].dropna()
+            except Exception:  # noqa: BLE001
+                continue
+            if len(c) < 60:
+                continue
+            r = np.log(c).diff().abs(); bad = r[r > 0.35]
+            if len(bad) and U.set_index("code").type.get(t[:-3]) != "share":      # ETF data glitch: keep the clean part
+                c = c[c.index > bad.index[-1]]; h = h[h.index > bad.index[-1]]
+            close[t[:-3]] = c; high[t[:-3]] = h
+    gp = {}; tl = set()
+    try:
+        G = json.load(open(os.path.join(ROOT, "data", "scan", "asx", "group_pulse.json")))
+        gp = {k: (v[0], v[1]) for k, v in (G.get("stock") or {}).items()}
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        T = json.load(open(os.path.join(ROOT, "data", "scan", "asx", "trend_scan.json")))
+        tl = {r["symbol"] for r in T.get("rows", []) if r.get("list") == "trend"}
+    except Exception:  # noqa: BLE001
+        pass
+    today = pd.Timestamp(datetime.now(timezone.utc).date())
+    rows = []
+    for _, u in U.iterrows():
+        c = close.get(u.code)
+        if c is None or len(c) < 30:
+            rows.append(dict(code=u.code, type=u.type, name=u.name, nodata=True)); continue
+        h = high[u.code]
+        m_end = c.index[-1].to_period("M")
+        done = c[c.index.to_period("M") < m_end]                          # completed months only
+        M = done.resample("ME").last(); MH = h[h.index <= done.index[-1]].resample("ME").max() if len(done) else pd.Series(dtype=float)
+        mclose = False; base = None
+        if len(M) >= 13:
+            prev_hi = MH.iloc[:-1]; ath_i = int(np.argmax(prev_hi.to_numpy())); base = len(prev_hi) - ath_i
+            mclose = bool(M.iloc[-1] > prev_hi.max() and base >= 12)
+        W = c.resample("W-FRI").last()
+        if c.index[-1].weekday() != 4:
+            W = W.iloc[:-1]
+        s30 = W.rolling(30).mean()
+        up30 = bool(len(W) > 35 and W.iloc[-1] > s30.iloc[-1] and s30.iloc[-1] > s30.iloc[-5])
+        e9 = c.ewm(span=9, adjust=False).mean().iloc[-1]; e21 = c.ewm(span=21, adjust=False).mean().iloc[-1]
+        ath = float(h.max()); near = bool(c.iloc[-1] >= 0.95 * ath)
+        r6 = float(c.iloc[-1] / c.iloc[-127] - 1) * 100 if len(c) > 127 else None
+        g = gp.get(u.code) if u.type != "etf" else None
+        rows.append(dict(code=u.code, type=u.type, name=u.name, close=round(float(c.iloc[-1]), 4), date=str(c.index[-1].date()),
+                         mclose=mclose, base_m=base, near=near, off_ath=round((c.iloc[-1] / ath - 1) * 100, 1), up30=up30,
+                         sma30w=round(float(s30.iloc[-1]), 4) if len(W) > 30 else None, e921=bool(e9 > e21), r6=None if r6 is None else round(r6, 1),
+                         group=g[0] if g else None, pulse=round(g[1]) if g else None, t921=u.code in tl))
+    ok = [r for r in rows if r.get("r6") is not None]
+    rk = pd.Series({r["code"]: r["r6"] for r in ok}).rank(pct=True) * 100
+    for r in rows:
+        if r.get("nodata"):
+            continue
+        r["rs_rank"] = round(float(rk.get(r["code"], np.nan)), 0) if r["code"] in rk else None
+        r["score"] = 3 * r["mclose"] + r["near"] + 2 * r["up30"] + r["e921"] + (1 if (r.get("pulse") or 0) >= 60 else 0)
+    rows.sort(key=lambda r: (-(r.get("score") or -1), -(r.get("r6") or -999)))
+    px = {k: next((r["close"] for r in rows if r["code"] == k and not r.get("nodata")), None) for b in BASKETS.values() for k in b["w"]}
+    out = dict(generated=datetime.now(timezone.utc).isoformat(timespec="seconds"), asof=max(r.get("date", "") for r in rows),
+               n=len(rows), rows=rows, baskets=BASKETS, prices=px, cash_rate=5.60,
+               note="Member Direct list as sent on 30 Nov 2026. Shortlist = watch only: ASX systems didn't beat the ASX 200 and strength picks "
+                    "in super trailed the fixed basket (tools/research/super_sip.py, super_basket.py, super_compare.py).")
+    json.dump(out, open(OUT, "w"), separators=(",", ":"))
+    print(f"super_md: {len(rows)} codes, {sum(1 for r in rows if r.get('nodata'))} without data, "
+          f"{sum(1 for r in rows if r.get('mclose'))} month-close ATH, {sum(1 for r in rows if r.get('up30'))} above a rising 30-week SMA")
+
+
+if __name__ == "__main__":
+    main()

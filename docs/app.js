@@ -186,7 +186,7 @@ function setClassic(on, quiet) {
 }
 try { if (localStorage.getItem('td.classic') === '1') setClassic(true, true); } catch (e) { /* */ }
 const IDEA_OF = { bot: 'trends', trd: 'trends' };
-const ATH_GRP = { mom: ['brk', 'near', 'mclose', 'gm', 'tracked'], inv: ['imc', 'fund', 'themes', 'top', 'pie'], trd: ['wclose', 'dclose', 'ipo', 'short', 'opt'] };
+const ATH_GRP = { mom: ['brk', 'near', 'mclose', 'gm', 'tracked'], inv: ['imc', 'fund', 'themes', 'top', 'pie', 'super'], trd: ['wclose', 'dclose', 'ipo', 'short', 'opt'] };
 const athGrp = () => (state.view === 'inv' ? 'inv' : state.view === 'trd' ? 'trd' : 'mom');
 const grpOfTab = (t) => (ATH_GRP.inv.includes(t) ? 'inv' : ATH_GRP.trd.includes(t) ? 'trd' : 'mom');
 state.athTabG = { mom: 'brk', inv: 'imc', trd: 'wclose' };
@@ -206,6 +206,7 @@ function tradeStripWire(el) {
 function loadInvest() {
   const t = state.athTabG.inv;
   if (t === 'top') return loadFunds();
+  if (t === 'super') return loadSuper();
   if (t === 'pie') {
     $('#title').textContent = 'Investment'; $('#asof').textContent = '';
     const el = $('#view-inv');
@@ -217,7 +218,66 @@ function loadInvest() {
   }
   return loadATH();
 }
-const INV_N = { imc: 'Month close', fund: 'ETF & fund signals', themes: 'Indices', top: 'Top-up zone', pie: 'Wealth pies' };
+/* 30 Nov 2026: Super (AustralianSuper Member Direct). Basket = the tested quarterly basket (tools/research/super_compare.py);
+   holdings stay on this device (localStorage td.super). Shortlist = every Member Direct share / ETF / LIC against the app's rules
+   (tools/super_md.py -> data/scan/super_md.json), watch only. */
+const SUP_KEY = 'td.super';
+const supGet = () => { try { return JSON.parse(localStorage.getItem(SUP_KEY) || '{}'); } catch (e) { return {}; } };
+const supSet = (o) => { try { localStorage.setItem(SUP_KEY, JSON.stringify(o)); } catch (e) { /* */ } };
+async function loadSuper() {
+  $('#title').textContent = 'Investment'; const el = $('#view-inv');
+  el.innerHTML = invStrip('super') + '<p class="muted pad">Loading…</p>'; invStripWire(el);
+  if (!state.sup) state.sup = await getJSON(MAIN + 'data/scan/super_md.json', 'super_md').catch(() => null);
+  const J = state.sup;
+  if (!J) { el.innerHTML = invStrip('super') + '<p class="empty">The Super list appears after its first morning run (after the ASX close).</p>'; invStripWire(el); return; }
+  $('#asof').textContent = `Member Direct · ASX close ${esc(J.asof || '')}`;
+  const H = supGet(); const bk = J.baskets[H.basket] ? H.basket : 'growth'; const B = J.baskets[bk]; const u = H.units || {};
+  const px = (k) => (k === 'CASH' ? 1 : (J.prices || {})[k]);
+  const codes = Object.keys(B.w);
+  const val = (k) => (k === 'CASH' ? (+H.cash || 0) : (+u[k] || 0) * (px(k) || 0));
+  const extra = Object.keys(u).filter((k) => +u[k] > 0 && !codes.includes(k));
+  const total = codes.reduce((a, k) => a + val(k), 0) + extra.reduce((a, k) => a + (+u[k] || 0) * (((J.rows || []).find((r) => r.code === k) || {}).close || 0), 0);
+  const nxt = +H.next || 0; const tot2 = total + nxt;
+  const gap = codes.map((k) => [k, B.w[k] / 100 * tot2 - val(k)]).sort((a, b) => b[1] - a[1]);
+  const buy = gap[0];
+  const reb = codes.map((k) => [k, B.w[k] / 100 * total - val(k)]).filter(([, g]) => Math.abs(g) >= 500);
+  const A = (v) => 'A$' + fmt(v, 0, 'en-AU');
+  const tr = codes.map((k) => `<tr><td><b>${k}</b></td><td>${B.w[k]}%</td><td>${k === 'CASH' ? '5.60% pa' : fmt(px(k), 2, 'en-AU')}</td>
+    <td>${k === 'CASH' ? `<input class="supin" data-cash="1" inputmode="decimal" value="${esc(H.cash || '')}" placeholder="A$" style="width:90px">`
+      : `<input class="supin" data-k="${k}" inputmode="decimal" value="${esc(u[k] || '')}" placeholder="units" style="width:80px">`}</td>
+    <td>${A(val(k))}</td><td>${total ? fmt(val(k) / total * 100, 0) + '%' : '–'}</td></tr>`).join('');
+  const sel = Object.entries(J.baskets).map(([k, b]) => `<option value="${k}"${k === bk ? ' selected' : ''}>${esc(b.name)}: ${Object.entries(b.w).map(([c, w]) => c + ' ' + w).join(' / ')}</option>`).join('');
+  const f = state.supF || 'all'; const R = (J.rows || []).filter((r) => !r.nodata && (f === 'all' || (f === 'etf' ? r.type === 'etf' : r.type !== 'etf')));
+  const lim = state.supAll ? R.length : 30;
+  const chip = (on, t, c) => (on ? `<span class="chip ${c || ''}">${t}</span> ` : '');
+  const rows = R.slice(0, lim).map((r) => `<tr><td><b>${esc(r.code)}</b><div class="muted" style="font-size:12px">${esc(r.name)}${r.group ? ' · ' + esc(r.group) : ''}</div></td>
+    <td>${chip(r.mclose, 'Month close ATH', 'new')}${chip(r.near && !r.mclose, 'Near ATH')}${chip(r.up30, 'Above rising 30-wk')}${chip(r.e921, '9/21')}${chip(r.t921, '9/21 list')}${chip((r.pulse || 0) >= 60, 'Pulse ' + r.pulse)}</td>
+    <td>${r.r6 == null ? '–' : (r.r6 > 0 ? '+' : '') + fmt(r.r6, 0) + '%'}</td><td>${fmt(r.off_ath, 0)}%</td></tr>`).join('');
+  el.innerHTML = `${invStrip('super')}
+  <div class="card pad"><h3 style="margin:0 0 6px">Super basket (Member Direct)</h3>
+    <select id="supbk" style="max-width:100%">${sel}</select>
+    <p class="muted" style="margin:6px 0">${esc(B.test)}. Rebalance at each quarter start (Jan, Apr, Jul, Oct). Fortnightly contributions wait in the Member Direct cash account (5.60% pa) and buy the most underweight ETF, one trade at a time.</p>
+    <div style="overflow-x:auto"><table class="mini"><thead><tr><th>Code</th><th>Target</th><th>Price</th><th>You hold</th><th>Value</th><th>Now</th></tr></thead><tbody>${tr}</tbody></table></div>
+    ${extra.length ? `<p class="muted">Also held (outside the basket): ${extra.map(esc).join(', ')}</p>` : ''}
+    <p style="margin:8px 0 4px">Total ${A(total)} · next contribution(s) to invest <input class="supin" data-next="1" inputmode="decimal" value="${esc(H.next || '')}" placeholder="A$" style="width:90px"></p>
+    ${nxt > 0 && buy ? `<div class="status new">Next buy: <b>${buy[0]}</b> about ${A(Math.min(nxt, Math.max(buy[1], 0)))}${buy[0] !== 'CASH' && px(buy[0]) ? ' (≈ ' + fmt(Math.min(nxt, Math.max(buy[1], 0)) / px(buy[0]), 0) + ' units)' : ''}. Keep A$400 in cash (Member Direct minimum).</div>` : ''}
+    ${total > 0 ? `<div class="status ${reb.length ? 'open' : ''}">Quarterly rebalance${reb.length ? ': ' + reb.map(([k, g]) => `${g > 0 ? 'buy' : 'sell'} ${k} ${A(Math.abs(g))}`).join(' · ') : ': nothing over A$500 to trade'}. Sell first, then buy; A$10 a trade; gains held over 12 months are taxed 10% inside super.</div>` : ''}
+    <p class="muted" style="font-size:12px">Your holdings stay on this phone only. General information, not advice.</p></div>
+  <div class="card pad"><h3 style="margin:0 0 6px">Member Direct shortlist</h3>
+    <div class="seg" id="supf">${[['all', 'All'], ['etf', 'ETFs'], ['sh', 'Shares & LICs']].map(([k, n]) => `<button data-f="${k}" aria-selected="${f === k}">${n}</button>`).join('')}</div>
+    <p class="muted" style="margin:6px 0">Every share, ETF and LIC you can buy in Member Direct, checked against the app's rules and sorted by how many it passes, then 6-month strength. <b>Watch only:</b> ${esc(J.note)}</p>
+    <div style="overflow-x:auto"><table class="mini"><thead><tr><th>Code</th><th>Signals</th><th>6 mo</th><th>From ATH</th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${R.length > lim ? `<button class="more" id="supall">Show all ${R.length}</button>` : ''}</div>`;
+  invStripWire(el);
+  const save = () => { const o = supGet(); o.basket = $('#supbk').value; o.units = o.units || {};
+    el.querySelectorAll('.supin').forEach((i) => { const v = i.value.trim(); if (i.dataset.k) { if (v) o.units[i.dataset.k] = v; else delete o.units[i.dataset.k]; } else if (i.dataset.cash) o.cash = v; else if (i.dataset.next) o.next = v; });
+    supSet(o); loadSuper(); };
+  $('#supbk').addEventListener('change', save);
+  el.querySelectorAll('.supin').forEach((i) => i.addEventListener('change', save));
+  el.querySelectorAll('#supf button').forEach((b) => b.addEventListener('click', () => { state.supF = b.dataset.f; state.supAll = false; loadSuper(); }));
+  const sa = $('#supall'); if (sa) sa.addEventListener('click', () => { state.supAll = true; loadSuper(); });
+}
+const INV_N = { imc: 'Month close', fund: 'ETF & fund signals', themes: 'Indices', top: 'Top-up zone', pie: 'Wealth pies', super: 'Super' };
 const invStrip = (cur, cnt = {}) => `<div class="seg invstrip" role="tablist" style="flex-wrap:wrap">${ATH_GRP.inv.map((k) => `<button data-t="${k}" aria-selected="${cur === k}">${INV_N[k]}${cnt[k] != null ? ' ' + cnt[k] : ''}</button>`).join('')}</div>`;
 function invStripWire(el) { el.querySelectorAll('.invstrip button').forEach((b) => b.addEventListener('click', () => { state.athTabG.inv = b.dataset.t; state.ath && (state.ath.all = false); loadInvest(); })); }
 function show(view) {
@@ -4174,7 +4234,7 @@ async function loadATH() {
   const nearMain = (d.near || []).filter((r) => r.main).length;
   const tabs = ({ mom: [['brk', 'Breakouts', (d.breakouts || []).length], ['near', 'Near trigger', (d.near || []).length], ...(d.month_close ? [['mclose', 'Month close', d.month_close.length]] : []), ...(mk === 'NSE' ? [['gm', 'Growth + momentum', 25]] : []), ['tracked', 'Tracked signals', T.length]],
     trd: [['wclose', 'Week cup close', (d.week_close || []).length], ['dclose', 'Day cup close', (d.day_close || []).length], ['ipo', 'IPO cups', ipoRows(true).length], ['short', 'Short watch', (d.week_short || []).length + (d.day_short || []).length]],
-    inv: [['imc', INV_N.imc, invMcRows().length], ['fund', INV_N.fund, fundAthRows(true).length], ['themes', INV_N.themes, themeRows(true).length], ['top', INV_N.top, null], ['pie', INV_N.pie, null]] })[grp];
+    inv: [['imc', INV_N.imc, invMcRows().length], ['fund', INV_N.fund, fundAthRows(true).length], ['themes', INV_N.themes, themeRows(true).length], ['top', INV_N.top, null], ['pie', INV_N.pie, null], ['super', INV_N.super, null]] })[grp];
   el.innerHTML = `${mkSeg}${mk === 'NSE' || grp === 'inv' ? '' : `<div class="status exit watch"><b>Watch only.</b> ${WATCH[mk]}</div>`}
     ${grp !== 'mom' ? '' : `<section class="summary">
       <div class="stat new"><b>${brkMain}</b><span>breakouts with a 2-year base</span></div>
