@@ -167,7 +167,7 @@ class OptTrader:
         json.dump(dict(live=bool(on), at=time.time()), open(self.mp, "w"))
 
     def note(self, txt):
-        self.st.setdefault("notes", []).append(f"{now_ist():%H:%M} {txt}"); self.st["notes"] = self.st["notes"][-40:]
+        self.st.setdefault("notes", []).append(f"{now_ist():%d %b %H:%M} {txt}"); self.st["notes"] = self.st["notes"][-40:]
         self.log("opt_trader", note=txt)
 
     # ------------------------------------------------------------------ universe
@@ -214,7 +214,7 @@ class OptTrader:
         try:
             self.prewarm()
         except Exception as ex:  # noqa: BLE001
-            self.last_error = f"{now_ist():%H:%M} get ready: {str(ex)[:180]}"
+            self.last_error = f"{now_ist():%d %b %H:%M} get ready: {str(ex)[:180]}"
 
     # ------------------------------------------------------------------ live quote feed (19 Nov 2026)
     # Candle-history calls (one per contract every 5 minutes) took 8-12 s each on Angel and half came back empty, so a check
@@ -313,7 +313,7 @@ class OptTrader:
         """Angel filled the live buy: record it and place the stop-limit sell right away (trigger = the trade's stop, limit 5% below)."""
         e = float(o.get("avg") or t.get("entry") or t["trigger"])
         stop = t.get("stop") or rnd(e - max(e - t["sig_low"], e * 0.03))
-        t["live_entry"] = e; t["live_state"] = "bought on Angel"; t["live_fill_at"] = now_ist().strftime("%H:%M:%S")
+        t["live_entry"] = e; t["live_state"] = "bought on Angel"; t["live_fill_at"] = now_ist().strftime("%d %b %H:%M:%S")
         try:
             t["live_stop_oid"] = self.b.nfo_order(t["tsym"], t["token"], "SELL", t["lot"], rnd(stop * 0.95), trigger=stop)
             t["live_stop"] = stop; t["live_state"] = "bought · stop on Angel"
@@ -330,7 +330,7 @@ class OptTrader:
                 try:
                     self.prewarm()
                 except Exception as ex:  # noqa: BLE001
-                    self.last_error = f"{now_ist():%H:%M} prewarm: {str(ex)[:180]}"
+                    self.last_error = f"{now_ist():%d %b %H:%M} prewarm: {str(ex)[:180]}"
                     self.alert(f"Option trader could not get ready before the open: {str(ex)[:120]}", key=f"otr:warm:{t.date()}")
                     time.sleep(60)
                 continue
@@ -341,7 +341,7 @@ class OptTrader:
                 try:
                     self.cycle()
                 except Exception as ex:  # noqa: BLE001
-                    self.last_error = f"{now_ist():%H:%M} {str(ex)[:200]}"; self.log("opt_trader_error", error=str(ex)[:200])
+                    self.last_error = f"{now_ist():%d %b %H:%M} {str(ex)[:200]}"; self.log("opt_trader_error", error=str(ex)[:200])
             else:
                 time.sleep(60)
 
