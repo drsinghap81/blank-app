@@ -22,7 +22,7 @@ import threading
 import time
 from datetime import date, datetime, timedelta
 
-VERSION = 6   # v6: fix - same-day re-entry re-fired a level already used that day; v5: + gap 2% / enter on a gap / same-day re-entry variants (Sep 2020 miss, 29 Nov 2026); v4: + re-enter a level / 0.25% buffer variants (course fit, 29 Nov 2026); v3: + stop-and-reverse variants (sar1 / sar2); v2: v1's analysis died saving numpy year keys to JSON
+VERSION = 7   # v7: + "older top" variants (30 Nov 2026, Amritpal: the 20 Nov top 64,557 "makes a system point"); v6: fix - same-day re-entry re-fired a level already used that day; v5: + gap 2% / enter on a gap / same-day re-entry variants (Sep 2020 miss, 29 Nov 2026); v4: + re-enter a level / 0.25% buffer variants (course fit, 29 Nov 2026); v3: + stop-and-reverse variants (sar1 / sar2); v2: v1's analysis died saving numpy year keys to JSON
 HERE = os.path.dirname(os.path.abspath(__file__))
 INST = {"BANKNIFTY": dict(tok="99926009", buf=25.0, long_only=False), "NIFTY": dict(tok="99926000", buf=12.0, long_only=True)}
 DAY_SL, MAX_SL, BE, GAP = 1.0, 2.0, 2.0, 1.0
@@ -58,7 +58,7 @@ def load_minutes(path):
     return {d: v for d, v in days.items() if len(v) >= 60}         # drop special short sessions
 
 
-def minute_engine(days, buf, long_only, sar=0, use_once=True, bpct=None, gap=GAP, sameday=False, long_ok=None, cost_pct=0.0):
+def minute_engine(days, buf, long_only, sar=0, use_once=True, bpct=None, gap=GAP, sameday=False, long_ok=None, cost_pct=0.0, older=None):
     """days: {date: [(time, o, h, l, c), ...]} in order. Returns closed trades (entry_day, side, entry, exit_day, exit, why).
     sar = 0: live rules (reverse only at the system point). sar = N (29 Nov 2026, Amritpal: "It's stop and reverse with 1% SL", as the
     course's live record): ANY stop (entry-day 1%, max 2%, breakeven) also reverses at the stop price, at most N reversals a day; the
@@ -68,8 +68,25 @@ def minute_engine(days, buf, long_only, sar=0, use_once=True, bpct=None, gap=GAP
     from topbottom_backtest import confirmed_swings
     D = sorted(days)
     c = np.array([days[d][-1][4] for d in D], float)
-    T, B, _ = confirmed_swings(c, 0.0)
+    T, B, PIV = confirmed_swings(c, 0.0)
     used_T = used_B = None
+    # older = "buy" / "both" (30 Nov 2026): when the latest top (bottom) is used, the nearest EARLIER top above it (bottom below it) that
+    # no daily close has crossed since it formed, and that was not traded yet, is the next buy (sell) level. Flat entries only.
+    old_used = set()
+
+    def older_lvl(i, kind, latest):
+        best = None
+        for ci, pi, k, v in PIV:
+            if ci > i - 1:
+                break
+            if k != kind or (kind == "T" and v <= latest) or (kind == "B" and v >= latest) or (k, v) in old_used:
+                continue
+            seg = c[pi + 1:i]
+            if (kind == "T" and len(seg) and seg.max() > v) or (kind == "B" and len(seg) and seg.min() < v):
+                continue
+            if best is None or (kind == "T" and v < best) or (kind == "B" and v > best):
+                best = v
+        return best
     pos, ent, ent_i, be_on = 0, 0.0, -1, False
     tr = []; cur = None
     nan = lambda x: x != x  # noqa: E731
@@ -80,6 +97,12 @@ def minute_engine(days, buf, long_only, sar=0, use_once=True, bpct=None, gap=GAP
         bb = bot * bpct / 100 if bpct is not None and not nan(bot) else buf
         buy = None if nan(top) or (use_once and top == used_T) else top + bt
         sell = None if nan(bot) or (use_once and bot == used_B) else bot - bb
+        alt_T = alt_B = None
+        if older and not pos:
+            if buy is None and not nan(top):
+                alt_T = older_lvl(i, "T", top)
+            if older == "both" and sell is None and not nan(bot):
+                alt_B = older_lvl(i, "B", bot)
         prot = sys_ = None
         if pos and ent_i < i:
             prot = ent * (1 - pos * MAX_SL / 100)
@@ -130,20 +153,28 @@ def minute_engine(days, buf, long_only, sar=0, use_once=True, bpct=None, gap=GAP
                     entered = False if sameday else entered
                 continue
             if not pos:
-                go_l = buy is not None and dh >= buy and not (use_once and top == used_T) and (long_ok is None or long_ok.get(D[i], False))
-                go_s = (not long_only) and sell is not None and dl <= sell and not (use_once and bot == used_B)
+                bl_ = buy if buy is not None else ((alt_T + (alt_T * bpct / 100 if bpct is not None else buf)) if alt_T is not None and ("T", alt_T) not in old_used else None)
+                sl_ = sell if sell is not None else ((alt_B - (alt_B * bpct / 100 if bpct is not None else buf)) if alt_B is not None and ("B", alt_B) not in old_used else None)
+                go_l = bl_ is not None and dh >= bl_ and (buy is None or not (use_once and top == used_T)) and (long_ok is None or long_ok.get(D[i], False))
+                go_s = (not long_only) and sl_ is not None and dl <= sl_ and (sell is None or not (use_once and bot == used_B))
                 if go_l and go_s:
-                    go_l = abs(o - buy) <= abs(o - sell); go_s = not go_l
+                    go_l = abs(o - bl_) <= abs(o - sl_); go_s = not go_l
                 if go_l:
-                    used_T = top
-                    if gap is not None and o > buy and (o - buy) / buy * 100 > gap:
+                    if buy is not None:
+                        used_T = top
+                    else:
+                        old_used.add(("T", alt_T))
+                    if gap is not None and o > bl_ and (o - bl_) / bl_ * 100 > gap:
                         done = True; continue
-                    px = max(o, buy); pos, ent, ent_i, be_on = 1, px, i, False; cur = (D[i], 1, px); entered = True; since = [px, px]; continue
+                    px = max(o, bl_); pos, ent, ent_i, be_on = 1, px, i, False; cur = (D[i], 1, px); entered = True; since = [px, px]; continue
                 elif go_s:
-                    used_B = bot
-                    if gap is not None and o < sell and (sell - o) / sell * 100 > gap:
+                    if sell is not None:
+                        used_B = bot
+                    else:
+                        old_used.add(("B", alt_B))
+                    if gap is not None and o < sl_ and (sl_ - o) / sl_ * 100 > gap:
                         done = True; continue
-                    px = min(o, sell); pos, ent, ent_i, be_on = -1, px, i, False; cur = (D[i], -1, px); entered = True; since = [px, px]; continue
+                    px = min(o, sl_); pos, ent, ent_i, be_on = -1, px, i, False; cur = (D[i], -1, px); entered = True; since = [px, px]; continue
         if pos and not entered and not stopped:
             fav = (dh - ent) / ent * 100 if pos > 0 else (ent - dl) / ent * 100
             if fav >= BE:
@@ -175,7 +206,7 @@ def analyse(dirp):
         if not cfg["long_only"]:
             for lab, kw in (("reentry", dict(use_once=False)), ("pct025", dict(bpct=0.25)), ("reentry_pct025", dict(use_once=False, bpct=0.25)),
                             ("gap2", dict(gap=2.0)), ("gapenter", dict(gap=None)), ("sameday", dict(sameday=True)),
-                            ("gapenter_sameday", dict(gap=None, sameday=True))):
+                            ("gapenter_sameday", dict(gap=None, sameday=True)), ("older_buy", dict(older="buy")), ("older_both", dict(older="both"))):
                 tr3, _ = minute_engine(days, cfg["buf"], False, **kw)
                 add(lab, [(t[0], t[3], t[1] * (t[4] - t[2])) for t in tr3])
             for nr in (1, 2):
