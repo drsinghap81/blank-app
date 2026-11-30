@@ -38,7 +38,7 @@ def main():
     codes = list(U.code); close = {}; high = {}; ohlc = {}
     for i in range(0, len(codes), 100):
         ch = [c + ".AX" for c in codes[i:i + 100]]
-        d = yf.download(ch, start="2000-01-01", auto_adjust=True, progress=False, group_by="column", threads=True)
+        d = yf.download(ch, start="2000-01-01", auto_adjust=False, progress=False, group_by="column", threads=True)   # split-adjusted, NOT dividend-adjusted: the highs TradingView shows (30 Nov: dividend adjusting lowered old highs and faked ATH breakouts)
         for t in ch:
             try:
                 c = d["Close"][t].dropna(); h = d["High"][t].dropna()
