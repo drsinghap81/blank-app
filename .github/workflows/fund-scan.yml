@@ -5,6 +5,7 @@ on:
   schedule:
     - cron: "30 21 * * 1-5"   # 03:00 IST / 08:30 AEDT: after AMFI NAVs (India) and the US close; ASX same day
   workflow_dispatch:
+concurrency: {group: fund-scan, cancel-in-progress: false}   # two runs at once conflict on super_md.json
 permissions:
   contents: write
 jobs:
