@@ -8,6 +8,9 @@ Exits (checked at Friday closes, sell next open):  red = the first week the stoc
 Variants: A green + rising; B = A and the sector Leading/Improving vs Nifty 50 that week; C = green but the line NOT rising (control).
 Universe: today's approximate Nifty 500 sector sets (tools/sector_weights.py nse_members; survivorship bias); a stock in several sectors
 is tested against each, one open trade per stock. Entries from START (default 1 Jun 2026); open trades marked at the last close.
+1 Dec 2026 (Amritpal: "Ok test reentry"): re-entry versions - R1 the stock goes Weakening -> Leading vs its sector (amber straight back to
+green); R2 = R1 and the line rising; R3 = any green turn while the SECTOR re-entered (Weakening -> Leading vs Nifty 50) in the last 2
+weeks; R4 = on the week the SECTOR re-enters, buy every member stock that is Leading or Improving vs the sector.
 Prints R| lines."""
 import os
 import sys
@@ -51,8 +54,14 @@ def main():
         bd = I[ix].reindex(C.index).ffill()
         for s in cols:
             q = Q[s]; r = rel[s]; wk = q.index
+            sqs = SQ[ix].reindex(wk) if ix in SQ.columns else pd.Series(index=wk, dtype=object)
+            sre = [(i >= 1 and sqs.iloc[i] == "L" and sqs.iloc[i - 1] == "W") for i in range(len(wk))]   # sector re-entry this week
             for i in range(5, len(wk)):
-                if wk[i] < START - pd.Timedelta(days=7) or q.iloc[i] != "L" or q.iloc[i - 1] == "L" or pd.isna(q.iloc[i - 1]):
+                if wk[i] < START - pd.Timedelta(days=7) or pd.isna(q.iloc[i - 1]):
+                    continue
+                turn = q.iloc[i] == "L" and q.iloc[i - 1] != "L"
+                r4 = sre[i] and q.iloc[i] in ("L", "I")
+                if not (turn or r4):
                     continue
                 d0 = nxt(wk[i])
                 if d0 is None or d0 < START or pd.isna(O.at[d0, s]):
@@ -72,24 +81,28 @@ def main():
                     ret = xp / px - 1 - COST
                     nr = nifty.asof(d1) / nifty.asof(d0 - pd.Timedelta(days=1)) - 1
                     sr = bd.asof(d1) / bd.asof(d0 - pd.Timedelta(days=1)) - 1
-                    rows.append(dict(s=s, sec=nm, d0=d0, d1=d1, ex=ex, rising=rising, sec_ok=sq in ("L", "I"), ret=ret, vn=ret - nr, vs=ret - sr, open=op,
+                    rows.append(dict(s=s, sec=nm, d0=d0, d1=d1, ex=ex, rising=rising, sec_ok=sq in ("L", "I"), turn=turn, re=turn and q.iloc[i - 1] == "W",
+                                     sre2=turn and any(sre[max(0, i - 1):i + 1]), r4=r4, ret=ret, vn=ret - nr, vs=ret - sr, open=op,
                                      wks=(d1 - d0).days / 7))
     T = pd.DataFrame(rows)
     if T.empty:
         print("R| no signals"); return
-    T = T.sort_values(["d0", "sec"]).drop_duplicates(["s", "d0", "ex"])            # one signal per stock per day
+    T = T.sort_values(["d0", "turn"], ascending=[True, False]).drop_duplicates(["s", "d0", "ex"])            # one signal per stock per day
     print(f"R| entries from {START.date()} to {last.date()}; Nifty 50 same span {(nifty.iloc[-1] / nifty.asof(START - pd.Timedelta(days=1)) - 1) * 100:+.1f}%", flush=True)
     for ex in ("red", "amber"):
         X = T[T.ex == ex]
-        for lab, Z in (("A green + rising", X[X.rising]), ("B A + sector L/I", X[X.rising & X.sec_ok]), ("C green, NOT rising", X[~X.rising]), ("all green turns", X)):
+        Tn = X[X.turn]
+        for lab, Z in (("A green + rising", Tn[Tn.rising]), ("B A + sector L/I", Tn[Tn.rising & Tn.sec_ok]), ("C green, NOT rising", Tn[~Tn.rising]), ("all green turns", Tn),
+                       ("R1 stock re-entry", Tn[Tn.re]), ("R2 R1 + rising", Tn[Tn.re & Tn.rising]), ("R1 + sector L/I", Tn[Tn.re & Tn.sec_ok]),
+                       ("green from blue/red", Tn[~Tn.re]), ("R3 green, sector re-ent", Tn[Tn.sre2]), ("R4 sector re-ent basket", X[X.r4])):
             if len(Z):
-                print(f"R| exit {ex:5} {lab:20} n {len(Z):4} (open {int(Z.open.sum()):3}) | avg {Z.ret.mean() * 100:+6.2f}% | vs Nifty {Z.vn.mean() * 100:+6.2f} | "
+                print(f"R| exit {ex:5} {lab:24} n {len(Z):4} (open {int(Z.open.sum()):3}) | avg {Z.ret.mean() * 100:+6.2f}% | vs Nifty {Z.vn.mean() * 100:+6.2f} | "
                       f"vs sector {Z.vs.mean() * 100:+6.2f} | up {(Z.ret > 0).mean() * 100:3.0f}% | beat Nifty {(Z.vn > 0).mean() * 100:3.0f}% | median {Z.ret.median() * 100:+.2f}% | "
                       f"hold {Z.wks.mean():.1f} wk", flush=True)
-        Z = X[X.rising & X.sec_ok]
+        Z = X[X.turn & X.re]
         if len(Z):
             Z = Z.assign(m=Z.d0.dt.to_period("M"))
-            print("R|   B by month of entry: " + " | ".join(f"{m} n {len(g)} {g.ret.mean() * 100:+.1f}%" for m, g in Z.groupby("m")), flush=True)
+            print("R|   R1 by month of entry: " + " | ".join(f"{m} n {len(g)} {g.ret.mean() * 100:+.1f}%" for m, g in Z.groupby("m")), flush=True)
 
 
 if __name__ == "__main__":
