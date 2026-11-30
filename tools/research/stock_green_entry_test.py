@@ -89,21 +89,39 @@ def main():
         print("R| no signals"); return
     T = T.sort_values(["d0", "turn"], ascending=[True, False]).drop_duplicates(["s", "d0", "ex"])            # one signal per stock per day
     print(f"R| entries from {START.date()} to {last.date()}; Nifty 50 same span {(nifty.iloc[-1] / nifty.asof(START - pd.Timedelta(days=1)) - 1) * 100:+.1f}%", flush=True)
-    for ex in ("red", "amber"):
-        X = T[T.ex == ex]
-        Tn = X[X.turn]
-        for lab, Z in (("A green + rising", Tn[Tn.rising]), ("B A + sector L/I", Tn[Tn.rising & Tn.sec_ok]), ("C green, NOT rising", Tn[~Tn.rising]), ("all green turns", Tn),
-                       ("R1 stock re-entry", Tn[Tn.re]), ("R2 R1 + rising", Tn[Tn.re & Tn.rising]), ("R1 + sector L/I", Tn[Tn.re & Tn.sec_ok]),
-                       ("green from blue/red", Tn[~Tn.re]), ("R3 green, sector re-ent", Tn[Tn.sre2]), ("R4 sector re-ent basket", X[X.r4])):
-            if len(Z):
-                print(f"R| exit {ex:5} {lab:24} n {len(Z):4} (open {int(Z.open.sum()):3}) | avg {Z.ret.mean() * 100:+6.2f}% | vs Nifty {Z.vn.mean() * 100:+6.2f} | "
-                      f"vs sector {Z.vs.mean() * 100:+6.2f} | up {(Z.ret > 0).mean() * 100:3.0f}% | beat Nifty {(Z.vn > 0).mean() * 100:3.0f}% | median {Z.ret.median() * 100:+.2f}% | "
-                      f"hold {Z.wks.mean():.1f} wk", flush=True)
-        Z = X[X.turn & X.re]
-        if len(Z):
-            Z = Z.assign(m=Z.d0.dt.to_period("M"))
-            print("R|   R1 by month of entry: " + " | ".join(f"{m} n {len(g)} {g.ret.mean() * 100:+.1f}%" for m, g in Z.groupby("m")), flush=True)
 
+    def line(lab, Z, ex):
+        if len(Z):
+            print(f"R| exit {ex:5} {lab:24} n {len(Z):4} (open {int(Z.open.sum()):3}) | avg {Z.ret.mean() * 100:+6.2f}% | vs Nifty {Z.vn.mean() * 100:+6.2f} | "
+                  f"vs sector {Z.vs.mean() * 100:+6.2f} | up {(Z.ret > 0).mean() * 100:3.0f}% | beat Nifty {(Z.vn > 0).mean() * 100:3.0f}% | median {Z.ret.median() * 100:+.2f}% | "
+                  f"hold {Z.wks.mean():.1f} wk", flush=True)
+    full = START < pd.Timestamp("2020-01-01")
+    pers = [(last - pd.DateOffset(years=2), "last 2y"), (pd.Timestamp("2023-01-01"), "2023+"), (START, "all")] if full else [(START, "pilot")]
+    for a_, plab in pers:
+        print(f"R| ---- {plab} (entries from {a_.date()}); Nifty 50 {(nifty.iloc[-1] / nifty.asof(a_) - 1) * 100:+.1f}%", flush=True)
+        for ex in ("red", "amber"):
+            X = T[(T.ex == ex) & (T.d0 >= a_)]
+            Tn = X[X.turn]
+            V = [("all green turns", Tn), ("R1 stock re-entry", Tn[Tn.re]), ("R3 green, sector re-ent", Tn[Tn.sre2]), ("R4 sector re-ent basket", X[X.r4])]
+            if not full:
+                V = [("A green + rising", Tn[Tn.rising]), ("B A + sector L/I", Tn[Tn.rising & Tn.sec_ok]), ("C green, NOT rising", Tn[~Tn.rising]),
+                     ("R2 R1 + rising", Tn[Tn.re & Tn.rising]), ("R1 + sector L/I", Tn[Tn.re & Tn.sec_ok]), ("green from blue/red", Tn[~Tn.re])] + V
+            for lab, Z in V:
+                line(lab, Z, ex)
+    if full:
+        for ex in ("red", "amber"):
+            X = T[T.ex == ex]
+            for lab, Z in (("all green", X[X.turn]), ("R1", X[X.turn & X.re]), ("R3", X[X.sre2]), ("R4", X[X.r4])):
+                Z = Z.assign(y=Z.d0.dt.year)
+                print(f"R|   {ex:5} {lab:9} by year (avg vs Nifty, n): " + " | ".join(f"{y} {g.vn.mean() * 100:+.1f} ({len(g)})" for y, g in Z.groupby("y")), flush=True)
+                P_ = Z.rename(columns={"d0": "d", "d1": "dx", "s": "sym"})
+                for a_, plab in pers:
+                    q = P_[P_.d >= a_]
+                    if len(q) > 5:
+                        cg, dd = AC.port(q)
+                        print(f"R|   {ex:5} {lab:9} 10-slot portfolio {plab:7}: {cg:+.1f}% a year, worst fall {dd:.1f}%", flush=True)
+        for a_, plab in pers:
+            print(f"R|   Nifty 50 {plab:7}: {((nifty.iloc[-1] / nifty.asof(a_)) ** (365.25 / max(1, (nifty.index[-1] - a_).days)) - 1) * 100:+.1f}% a year", flush=True)
 
 if __name__ == "__main__":
     main()
