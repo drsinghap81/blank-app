@@ -2009,3 +2009,11 @@ button.t3-tile[aria-pressed="true"], button.t3-rule[aria-pressed="true"] { outli
 .rt-ph td{text-align:right;padding:3px 4px;border-top:1px solid var(--line,#2a3352);white-space:nowrap}
 .rt-ph th:first-child,.rt-ph td:first-child,.rt-ph th:nth-child(2),.rt-ph td:nth-child(2){text-align:left}
 .rt-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
+
+.rt-sys{display:inline-flex;flex-wrap:wrap;gap:3px;justify-content:flex-end}
+.rt-sy{font-size:10.5px;font-weight:700;border-radius:8px;padding:1px 6px;border:1px solid currentColor;white-space:nowrap}
+.rt-s0{color:#3ddc97;background:rgba(61,220,151,.14)}
+.rt-s1{color:#8fb7ff}
+.rt-s2{color:#c9a54a;opacity:.85}
+.rt-pk{border:1px solid var(--line,#2a3352);border-radius:10px;padding:6px 9px;margin:5px 0;cursor:pointer}
+.rt-picks{border:1px solid rgba(61,220,151,.35);border-radius:12px;padding:4px 10px 6px;margin:6px 0 4px}

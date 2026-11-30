@@ -6573,19 +6573,38 @@ function rtRowHTML(r, key, open, extra, inner, cls = '') {
 }
 /* 1 Dec 2026 (Amritpal: "come a level down to stocks in each and replicate same graph"): the open sector lists its stocks vs the
    sector's own index (tools/rotation_stocks.py; weekly line), same row, same chart */
+/* 1 Dec 2026 (Amritpal: "put all systems on these stocks ... the flow would be this top down and then systems like 9/21, momentum ath
+   cups etc"): each stock row carries the live system chips from sysMap (same lists as the scans: lvl 0 buy now, 1 in a trade / on the
+   list, 2 near); the sector row counts its stocks with a buy or open trade; "Top-down picks" = sector Leading or Improving vs the
+   benchmark + stock Leading or Improving vs its sector + a system buy or open trade. Not backtested as a combined filter. */
+const RT_LV = ['rt-s0', 'rt-s1', 'rt-s2'];
+function rtSysChips(S, sym) {
+  const o = S && S.M[sym]; if (!o) return '';
+  return MXC.filter(([k]) => k !== 'st' && o[k]).sort((a, b) => o[a[0]].lvl - o[b[0]].lvl)
+    .map(([k, n, d]) => `<span class="rt-sy ${RT_LV[o[k].lvl] || ''}" title="${esc(d)}">${esc(n)}${o[k].txt === '✓' ? ' ✓' : ' ' + esc(o[k].txt.toLowerCase())}</span>`).join('');
+}
+const rtLive = (S, sym) => { const o = S && S.M[sym]; return !!o && MXC.some(([k]) => k !== 'st' && o[k] && o[k].lvl <= 1); };
+async function rtStockRows(mk) {
+  const D = await getJSON(MAIN + MKT[mk].path + 'rotation_stocks.json', 'rot_stocks_' + mk).catch(() => null);
+  return D;
+}
 async function rtStocks(el, G, mk, nm) {
   const box = el.querySelector('#rtst'); if (!box) return;
-  const D = await getJSON(MAIN + MKT[mk].path + 'rotation_stocks.json', 'rot_stocks_' + mk).catch(() => null); const X = D && D.rows && D.rows[nm];
+  const D = await rtStockRows(mk); const X = D && D.rows && D.rows[nm];
   if (!X) { box.innerHTML = '<p class="muted" style="font-size:12px">Stocks for this sector appear after tonight\'s scan.</p>'; return; }
   const R = Object.entries(X.stocks).map(([s, r]) => { const wk = r.wk.split(''), t = X.t;
     return { nm: s, now: r.now, weeks: r.weeks, stage: r.stage, path: r.path, since_imp: r.si, since_lead: r.sl, reentry: r.re,
       wk: wk.map((q, i) => [t[t.length - (X.wo || 0) - wk.length + i], RT_Q[q]]), line: r.line.map((v, i) => [t[t.length - r.line.length + i], v, r.px ? r.px[i] : null]) }; }).sort(rtSort);
+  const S = await sysMap(mk).catch(() => null); const nSig = R.filter((r) => rtLive(S, r.nm)).length; const only = state.rtSig && nSig;
+  const R2 = only ? R.filter((r) => rtLive(S, r.nm)) : R;
   const open = state.rtSOpen; const all = state.rtSAll === nm;
   const cnt = ['Leading', 'Improving', 'Weakening', 'Lagging'].map((q) => `<span style="color:${RRG_Q[q]};font-weight:700">${R.filter((r) => r.now === q).length} ${RT_AB[q]}</span>`).join(' · ');
   box.innerHTML = `<h5 style="margin:10px 0 2px">Stocks vs ${esc(X.bench)} <span class="muted">· ${R.length} largest</span></h5>
     <p class="muted" style="font-size:11.5px;margin:0 0 4px">${cnt}. Points = return vs the sector index. Weekly closes to ${esc(day(D.asof))}. Not backtested at stock level: information only.</p>
-    ${R.slice(0, all ? 99 : 8).map((r) => rtRowHTML(r, 'data-rts', open === r.nm, '', `<div class="rt-chart">${rtLine(r)}${rtPhases(r, 'sector')}<p class="muted" style="font-size:11px;margin:2px 0">Line = % vs ${esc(X.bench)} (weekly); shading = quadrant from the Friday it was confirmed; dates = colour changes.</p><button class="more" data-rtgo="${esc(r.nm)}">Open ${esc(r.nm)}</button></div>`, ' rt-st')).join('')}
-    ${R.length > 8 && !all ? `<button class="more" id="rtsall">Show all ${R.length} stocks</button>` : ''}`;
+    ${nSig ? `<div class="seg" id="rtsig" style="margin:4px 0"><button data-k="0" aria-selected="${!only}">All ${R.length}</button><button data-k="1" aria-selected="${!!only}">With a system buy / open trade · ${nSig}</button></div>` : '<p class="muted" style="font-size:11.5px;margin:0 0 4px">No system buy or open trade in this sector today.</p>'}
+    ${R2.slice(0, all || only ? 99 : 8).map((r) => rtRowHTML(r, 'data-rts', open === r.nm, `<span class="rt-sys">${rtSysChips(S, r.nm)}</span>`, `<div class="rt-chart">${rtLine(r)}${rtPhases(r, 'sector')}<p class="muted" style="font-size:11px;margin:2px 0">Line = % vs ${esc(X.bench)} (weekly); shading = quadrant from the Friday it was confirmed; dates = colour changes.</p><button class="more" data-rtgo="${esc(r.nm)}">Open ${esc(r.nm)}</button></div>`, ' rt-st')).join('')}
+    ${R2.length > 8 && !all && !only ? `<button class="more" id="rtsall">Show all ${R.length} stocks</button>` : ''}`;
+  box.querySelectorAll('#rtsig button').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); state.rtSig = b.dataset.k === '1'; rtStocks(el, G, mk, nm); }));
   box.querySelectorAll('[data-rts]').forEach((d) => d.addEventListener('click', (e) => { e.stopPropagation(); if (e.target.closest('[data-rtgo]')) return; state.rtSOpen = state.rtSOpen === d.dataset.rts ? null : d.dataset.rts; rtStocks(el, G, mk, nm); }));
   box.querySelectorAll('[data-rtgo]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); const s = b.dataset.rtgo; stockPage({ mk, sym: s, name: s, kind: 'stock' }, [{ t: 'Rotation', go: () => closeSheet(), done: true }, { t: nm, go: () => closeSheet(), done: true }, { t: s, on: true }]); }));
   const sa = box.querySelector('#rtsall'); if (sa) sa.addEventListener('click', (e) => { e.stopPropagation(); state.rtSAll = nm; rtStocks(el, G, mk, nm); });
@@ -6600,13 +6619,28 @@ async function rtMount(el, G, mk) {
   const open = state.rtOpen || null;
   const row = (r) => { const p = mk === 'NSE' && PS[RT_PULSE[r.nm]]; const f = F && F.rows[RT_FII[r.nm]];
     const extra = mk === 'NSE' ? `<span class="rt-x">${p ? `Pulse ${fmt(p.p1m, 0)}% <b class="${p.p1m > p.p1m_prev ? 'up' : 'down'}">${p.p1m > p.p1m_prev ? '▲' : '▼'}</b>` : ''}${f && f[1] != null ? ` · FII ${f[1] >= 0 ? '+' : ''}${fmt(f[1], 0, 'en-IN')} cr <b class="${f[1] > (f[0] || 0) ? 'up' : 'down'}">${f[1] > (f[0] || 0) ? '▲' : '▼'}</b>` : ''}</span>` : '';
-    return rtRowHTML(r, 'data-rt', open === r.nm, extra, `<div class="rt-chart">${rtLine(r)}${rtPhases(r, T.bench)}<p class="muted" style="font-size:11px;margin:2px 0">Line = % vs ${esc(T.bench)}; shading = the quadrant from the Friday it was confirmed (green Leading, blue Improving, amber Weakening, red Lagging); dates = when the colour changed.</p></div><div id="rtst"><p class="muted" style="font-size:12px">Loading stocks…</p></div>`); };
+    const ns = sig[r.nm] ? `<span class="rt-sy rt-s1">${sig[r.nm]} signal${sig[r.nm] > 1 ? 's' : ''}</span>` : '';
+    return rtRowHTML(r, 'data-rt', open === r.nm, ns + extra, `<div class="rt-chart">${rtLine(r)}${rtPhases(r, T.bench)}<p class="muted" style="font-size:11px;margin:2px 0">Line = % vs ${esc(T.bench)}; shading = the quadrant from the Friday it was confirmed (green Leading, blue Improving, amber Weakening, red Lagging); dates = when the colour changed.</p></div><div id="rtst"><p class="muted" style="font-size:12px">Loading stocks…</p></div>`); };
+  const [D, S] = await Promise.all([rtStockRows(mk), sysMap(mk).catch(() => null)]);
+  const sig = {}; if (D && D.rows) Object.entries(D.rows).forEach(([n, x]) => { sig[n] = Object.keys(x.stocks).filter((s) => rtLive(S, s)).length; });
+  const picks = []; const seen = new Set();
+  if (D && D.rows) R.filter((r) => r.now === 'Leading' || r.now === 'Improving').forEach((r) => { const x = D.rows[r.nm]; if (!x) return;
+    Object.entries(x.stocks).forEach(([s, v]) => { if (seen.has(s) || !(v.now === 'Leading' || v.now === 'Improving') || !rtLive(S, s)) return; seen.add(s);
+      const o = S.M[s]; const lv = Math.min(...MXC.filter(([k]) => k !== 'st' && o[k]).map(([k]) => o[k].lvl)); picks.push({ s, sec: r, v, lv }); }); });
+  picks.sort((a, b) => (a.lv - b.lv) || (RT_ORD[a.sec.now] - RT_ORD[b.sec.now]) || (RT_ORD[a.v.now] - RT_ORD[b.v.now]));
+  const pk = (x) => `<div class="rt-pk" data-rtpk="${esc(x.s)}" tabindex="0"><div class="rt-top"><b>${esc(x.s)}</b><span class="rt-sys">${rtSysChips(S, x.s)}</span></div>
+    <div class="rt-bot"><span><span style="color:${RRG_Q[x.sec.now]};font-weight:700">${esc(x.sec.nm)} ${RT_AB[x.sec.now]}</span> vs ${esc(T.bench)} › <span style="color:${RRG_Q[x.v.now]};font-weight:700">stock ${RT_AB[x.v.now]} wk ${x.v.weeks}</span> vs sector</span></div></div>`;
+  const pickHTML = D && S ? `<div class="rt-picks"><h5 style="margin:6px 0 2px">Top-down picks · ${picks.length}</h5>
+    <p class="muted" style="font-size:11.5px;margin:0 0 4px">Sector Leading or Improving › stock Leading or Improving inside it › a system buy or open trade. Buys first. Not backtested as a combined filter.</p>
+    ${picks.length ? picks.slice(0, state.rtPkAll ? 99 : 6).map(pk).join('') + (picks.length > 6 && !state.rtPkAll ? `<button class="more" id="rtpkall">Show all ${picks.length}</button>` : '') : '<p class="muted" style="font-size:12px">None today.</p>'}</div>` : '';
   const shown = R.slice(0, state.rtAll ? 99 : 6); if (open && !shown.some((r) => r.nm === open)) { const o = R.find((r) => r.nm === open); if (o) shown.push(o); }
   box.innerHTML = `<h2 class="x3-h" style="margin-bottom:2px">Sector rotation tracker</h2><h5 style="margin:0 0 2px;font-weight:500" class="muted">Weekly vs ${esc(T.bench)} <span class="muted">· to ${esc(day(T.asof))}</span></h5>
     <p class="muted" style="font-size:11.5px;margin:0 0 6px">Points = return vs ${esc(T.bench)} since that step, in the current cycle. ↻ Re-entry = Weakening → Leading: the one shift that beat the market in tests (India). Tap a sector for its line and its stocks.${F ? ` FII = NSDL fortnight to ${esc(day(F.asof))}.` : ''} Pulse and FII lag the cycle: information, not a filter.</p>
-    ${shown.map(row).join('')}${R.length > 6 && !state.rtAll ? `<button class="more" id="rtall">Show all ${R.length} sectors</button>` : ''}`;
+    ${pickHTML}<h5 style="margin:10px 0 2px">Sectors</h5>${shown.map(row).join('')}${R.length > 6 && !state.rtAll ? `<button class="more" id="rtall">Show all ${R.length} sectors</button>` : ''}`;
   const ra = box.querySelector('#rtall'); if (ra) ra.addEventListener('click', () => { state.rtAll = true; rtMount(el, G, mk); });
   box.querySelectorAll('[data-rt]').forEach((d) => d.addEventListener('click', () => { state.rtOpen = state.rtOpen === d.dataset.rt ? null : d.dataset.rt; state.rtSOpen = null; rtMount(el, G, mk); }));
+  box.querySelectorAll('[data-rtpk]').forEach((d) => d.addEventListener('click', () => { const s = d.dataset.rtpk; stockPage({ mk, sym: s, name: s, kind: 'stock' }, [{ t: 'Top-down picks', go: () => closeSheet(), done: true }, { t: s, on: true }]); }));
+  const pa = box.querySelector('#rtpkall'); if (pa) pa.addEventListener('click', () => { state.rtPkAll = true; rtMount(el, G, mk); });
   if (open) rtStocks(el, G, mk, open);
 }
 function rrgBlock(G, mk) {
