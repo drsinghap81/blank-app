@@ -240,7 +240,7 @@ async function loadSuper() {
   const nxt = +H.next || 0; const tot2 = total + nxt;
   const gap = codes.map((k) => [k, B.w[k] / 100 * tot2 - val(k)]).sort((a, b) => b[1] - a[1]);
   const buy = gap[0];
-  const reb = codes.map((k) => [k, B.w[k] / 100 * total - val(k)]).filter(([, g]) => Math.abs(g) >= 500);
+  const reb = codes.map((k) => [k, B.w[k] / 100 * total - val(k)]).filter(([, g]) => Math.abs(g) >= 1500);
   const A = (v) => 'A$' + fmt(v, 0, 'en-AU');
   const tr = codes.map((k) => `<tr><td><b>${k}</b></td><td>${B.w[k]}%</td><td>${k === 'CASH' ? '5.60% pa' : fmt(px(k), 2, 'en-AU')}</td>
     <td>${k === 'CASH' ? `<input class="supin" data-cash="1" inputmode="decimal" value="${esc(H.cash || '')}" placeholder="A$" style="width:90px">`
@@ -256,12 +256,12 @@ async function loadSuper() {
   el.innerHTML = `${invStrip('super')}
   <div class="card pad"><h3 style="margin:0 0 6px">Super basket (Member Direct)</h3>
     <select id="supbk" style="max-width:100%">${sel}</select>
-    <p class="muted" style="margin:6px 0">${esc(B.test)}. Rebalance at each quarter start (Jan, Apr, Jul, Oct). Fortnightly contributions wait in the Member Direct cash account (5.60% pa) and buy the most underweight ETF, one trade at a time.</p>
+    <p class="muted" style="margin:6px 0">${esc(B.test)}. Rebalance at each quarter start (Jan, Apr, Jul, Oct). Contributions can't go straight into Member Direct: they land in your PreMixed / DIY Mix choice, and you transfer cash across yourself (keep A$5,000 there; orders A$1,500+). Let them build to A$1,500+ in the cash account (5.60% pa), then buy the most underweight ETF. Below about A$50k, DIY Mix (about 70% International / 30% Australian shares) is cheaper and automatic.</p>
     <div style="overflow-x:auto"><table class="mini"><thead><tr><th>Code</th><th>Target</th><th>Price</th><th>You hold</th><th>Value</th><th>Now</th></tr></thead><tbody>${tr}</tbody></table></div>
     ${extra.length ? `<p class="muted">Also held (outside the basket): ${extra.map(esc).join(', ')}</p>` : ''}
     <p style="margin:8px 0 4px">Total ${A(total)} · next contribution(s) to invest <input class="supin" data-next="1" inputmode="decimal" value="${esc(H.next || '')}" placeholder="A$" style="width:90px"></p>
-    ${nxt > 0 && buy ? `<div class="status new">Next buy: <b>${buy[0]}</b> about ${A(Math.min(nxt, Math.max(buy[1], 0)))}${buy[0] !== 'CASH' && px(buy[0]) ? ' (≈ ' + fmt(Math.min(nxt, Math.max(buy[1], 0)) / px(buy[0]), 0) + ' units)' : ''}. Keep A$400 in cash (Member Direct minimum).</div>` : ''}
-    ${total > 0 ? `<div class="status ${reb.length ? 'open' : ''}">Quarterly rebalance${reb.length ? ': ' + reb.map(([k, g]) => `${g > 0 ? 'buy' : 'sell'} ${k} ${A(Math.abs(g))}`).join(' · ') : ': nothing over A$500 to trade'}. Sell first, then buy; A$10 a trade; gains held over 12 months are taxed 10% inside super.</div>` : ''}
+    ${nxt > 0 && buy ? `<div class="status new">Next buy: <b>${buy[0]}</b> about ${A(Math.min(nxt, Math.max(buy[1], 0)))}${buy[0] !== 'CASH' && px(buy[0]) ? ' (≈ ' + fmt(Math.min(nxt, Math.max(buy[1], 0)) / px(buy[0]), 0) + ' units)' : ''}. Keep A$400 in cash (Member Direct minimum).</div>` : ''}${nxt > 0 && nxt < 1500 ? '<div class="status">Under A$1,500: wait for more contributions (A$1,500 minimum order).</div>' : ''}
+    ${total > 0 ? `<div class="status ${reb.length ? 'open' : ''}">Quarterly rebalance${reb.length ? ': ' + reb.map(([k, g]) => `${g > 0 ? 'buy' : 'sell'} ${k} ${A(Math.abs(g))}`).join(' · ') : ': nothing over A$1,500 to trade'}. Member Direct orders are A$1,500 minimum. Sell first, then buy; A$10 a trade; gains held over 12 months are taxed 10% inside super.</div>` : ''}
     <p class="muted" style="font-size:12px">Your holdings stay on this phone only. General information, not advice.</p></div>
   <div class="card pad"><h3 style="margin:0 0 6px">Member Direct shortlist</h3>
     <div class="seg" id="supf">${[['all', 'All'], ['etf', 'ETFs'], ['sh', 'Shares & LICs']].map(([k, n]) => `<button data-f="${k}" aria-selected="${f === k}">${n}</button>`).join('')}</div>
