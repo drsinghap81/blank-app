@@ -1990,3 +1990,14 @@ button.t3-tile[aria-pressed="true"], button.t3-rule[aria-pressed="true"] { outli
 .st-brg small, .st-row small { display: block; color: var(--slate); font-size: 12px; }
 .st-dots { display: flex; gap: 3px; margin-top: 4px; } .st-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); } .st-dots i.on { background: var(--rise, #5fe3b0); }
 .st-sp svg { margin-top: 8px; }
+
+/* 1 Dec 2026: rotation tracker */
+.rt-row{border:1px solid var(--line,#2a3352);border-radius:12px;padding:8px 10px;margin:6px 0;cursor:pointer}
+.rt-row.rt-re{border-color:#0A7A55;box-shadow:0 0 0 1px #0A7A55 inset}
+.rt-top{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.rt-path{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin:6px 0 4px}
+.rt-ch{color:#fff;font-size:11px;font-weight:700;border-radius:9px;padding:2px 7px;white-space:nowrap}
+.rt-ar{opacity:.6;font-size:12px}
+.rt-bot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:12px}
+.rt-x{opacity:.9}
+.rt-chart{margin-top:6px}

@@ -10,7 +10,7 @@ import pandas as pd
 import yfinance as yf
 
 sys.path.insert(0, "tools")
-from sector_rrg import view, write_hist  # noqa: E402
+from sector_rrg import view, write_hist, write_tracker  # noqa: E402
 
 CFG = {
     "US": dict(bench=("^GSPC", "S&P 500"), out="data/scan/us/sector_rrg.json", names={
@@ -95,6 +95,8 @@ def main(mk, dry=False):
     if not dry:
         json.dump(out, open(cf["out"], "w"), separators=(",", ":"))
         write_hist(cf["out"].replace(".json", "_hist.json"), C, bench, W, BW, cf["names"])
+        if mk in ("US", "ASX"):     # 1 Dec 2026: rotation tracker (paths + phase lines) for the sector markets
+            write_tracker(cf["out"].replace("sector_rrg.json", "rotation_tracker.json"), C, bench, W, BW, cf["names"], part, bname)
 
 
 if __name__ == "__main__":

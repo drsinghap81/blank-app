@@ -6507,6 +6507,60 @@ function flowBlock(G, mk) {
     <h5 class="fl-h">Most net selling</h5><div class="fl-list">${bot.map(row).join('')}</div>
     <details class="info"><summary>How to read this</summary><p>Number = money traded on up days minus down days over the last 10 sessions, in a normal day's turnover (On-Balance Volume). Price = the industry vs ${esc(MX_BENCH[mk])} over the same days. Tap an industry for its stocks, chart and which of them are in our systems. Tested 2016–26 (NSE, 104 industries): both up → +1.3% vs Nifty over the next 4 weeks; both down → about 0%; "volume up, price lagging" +0.3% (below average) and "price up, volume down" +0.9% — divergence is not an early clue. Confirmation only; entries stay on the stock systems.</p></details></div>`;
 }
+/* 1 Dec 2026 (Amritpal: "show me in a way that I can read and track easily as they are progressing" -> "I like the line charts
+   progression"): rotation tracker. data/scan/[us|asx/]rotation_tracker.json (tools/sector_rrg.py tracker): each sector's weekly path with
+   dates, stage, points vs the benchmark since it turned Improving / Leading in the current cycle; tap -> its relative line shaded by the
+   weekly quadrant. Pulse (India sectors) and FII (NSDL fortnightly, India) are shown as information: both LAG the cycle and adding them
+   as a filter did not help (claude/rotation-confirmation-and-full-cycle-test.md). Re-entry (Weakening -> Leading) is the one shift with
+   an edge (India 2016-26: +2.3% vs +0.7% over 13 weeks, 57% beat; 2023+ +4.5% vs +2.0%, 68%). */
+const RT_AB = { Leading: 'Lead', Weakening: 'Weak', Lagging: 'Lag', Improving: 'Impr' };
+const RT_PULSE = { 'Bank Nifty': 'Financial Services', 'Pvt Bank': 'Financial Services', 'PSU Bank': 'Financial Services', 'Fin Services': 'Financial Services', 'Capital Mkts': 'Financial Services',
+  IT: 'Technology', Pharma: 'Healthcare', Healthcare: 'Healthcare', FMCG: 'Consumer Defensive', Auto: 'Consumer Cyclical', Metal: 'Basic Materials', Energy: 'Energy', 'Oil & Gas': 'Energy',
+  Realty: 'Real Estate', Media: 'Communication Services', Infra: 'Industrials', 'Cons Durables': 'Consumer Cyclical', Consumption: 'Consumer Cyclical', Defence: 'Industrials', CPSE: 'Industrials', PSE: 'Industrials' };
+const RT_FII = { 'Bank Nifty': 'Financial Services', 'Pvt Bank': 'Financial Services', 'PSU Bank': 'Financial Services', 'Fin Services': 'Financial Services', 'Capital Mkts': 'Financial Services',
+  IT: 'Information Technology', Pharma: 'Healthcare', Healthcare: 'Healthcare', FMCG: 'Fast Moving Consumer Goods', Auto: 'Automobile and Auto Components', Metal: 'Metals & Mining',
+  Energy: 'Oil Gas & Consumable Fuels', 'Oil & Gas': 'Oil Gas & Consumable Fuels', Realty: 'Realty', Media: 'Media Entertainment & Publication', Infra: 'Construction',
+  'Cons Durables': 'Consumer Durables', Consumption: 'Consumer Services', Defence: 'Capital Goods', CPSE: 'Capital Goods', PSE: 'Capital Goods' };
+function rtLine(r, W = 340, H = 190) {
+  const L = r.line || []; if (L.length < 3) return '';
+  const tx = (d) => Date.parse(d); const t0 = tx(L[0][0]), t1 = tx(L.at(-1)[0]); const vs = L.map((x) => x[1]); const lo = Math.min(0, ...vs), hi = Math.max(0, ...vs);
+  const X = (d) => 8 + (tx(d) - t0) / Math.max(1, t1 - t0) * (W - 16); const Y = (v) => 32 + (hi - v) / Math.max(0.01, hi - lo) * (H - 48);
+  const bands = (r.wk || []).map((w) => { const e = tx(w[0]) + 0.5 * 864e5, b = tx(w[0]) - 6.5 * 864e5; const x0 = Math.max(8, X(new Date(b).toISOString())), x1 = Math.min(W - 8, X(new Date(e).toISOString()));
+    return x1 > x0 ? `<rect x="${x0.toFixed(1)}" y="12" width="${(x1 - x0).toFixed(1)}" height="${H - 26}" fill="${RRG_Q[w[1]]}" opacity="0.3"/>` : ''; }).join('');
+  // gain in each run of the same quadrant, written on top of its band (the "progression")
+  const at = (t) => { let v = L[0][1]; for (const x of L) { if (tx(x[0]) <= t) v = x[1]; else break; } return v; };
+  const runs = []; (r.wk || []).forEach((w) => { const e = tx(w[0]), b = e - 7 * 864e5; if (runs.length && runs.at(-1).q === w[1]) runs.at(-1).e = e; else runs.push({ q: w[1], b, e }); });
+  const labs = runs.map((u) => { const x0 = Math.max(8, X(new Date(u.b).toISOString())), x1 = Math.min(W - 8, X(new Date(u.e).toISOString())); if (x1 - x0 < 26) return '';
+    const g = at(u.e) - at(u.b); return `<text x="${((x0 + x1) / 2).toFixed(1)}" y="24" font-size="9.5" font-weight="700" text-anchor="middle" fill="${RRG_Q[u.q]}">${RT_AB[u.q]} ${g >= 0 ? '+' : ''}${fmt(g, 1)}</text>`; }).join('');
+  const pts = L.map((x) => `${X(x[0]).toFixed(1)},${Y(x[1]).toFixed(1)}`).join(' ');
+  const end = L.at(-1); const ch = (L.at(-1)[1]);
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(r.nm)} vs the benchmark, shaded by weekly quadrant">${bands}${labs}
+    <line x1="8" x2="${W - 8}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="currentColor" opacity="0.3" stroke-dasharray="3 3"/>
+    <polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2"/>
+    <circle cx="${X(end[0]).toFixed(1)}" cy="${Y(end[1]).toFixed(1)}" r="3.5" fill="currentColor"/>
+    <text x="8" y="10" font-size="10" fill="currentColor" opacity="0.7">${esc(day(L[0][0]))}</text><text x="${W - 8}" y="10" font-size="10" text-anchor="end" fill="currentColor" opacity="0.7">${ch >= 0 ? '+' : ''}${fmt(ch, 1)}% vs bench</text>
+    <text x="${W - 8}" y="${H - 2}" font-size="10" text-anchor="end" fill="currentColor" opacity="0.7">${esc(day(end[0]))}</text></svg>`;
+}
+async function rtMount(el, G, mk) {
+  const box = el.querySelector('#rtbox'); if (!box) return;
+  const T = await getJSON(MAIN + MKT[mk].path + 'rotation_tracker.json', 'rot_tracker_' + mk).catch(() => null);
+  if (!T || !T.rows) { box.innerHTML = '<p class="muted" style="font-size:12px">The rotation tracker appears after tonight\'s scan.</p>'; return; }
+  const PS = Object.fromEntries(((G || {}).sectors || []).map((x) => [x.sector, x])); const F = mk === 'NSE' && T.fii ? T.fii : null;
+  const ord = { Leading: 0, Improving: 1, Weakening: 2, Lagging: 3 };
+  const R = Object.entries(T.rows).map(([nm, r]) => ({ nm, ...r })).sort((a, b) => (b.reentry - a.reentry) || (ord[a.now] - ord[b.now]) || (a.weeks - b.weeks));
+  const pv = (v) => (v == null ? '<span class="muted">–</span>' : `<b class="${v.pts > 0 ? 'up' : v.pts < 0 ? 'down' : ''}">${v.pts >= 0 ? '+' : ''}${fmt(v.pts, 1)}</b>`);
+  const open = state.rtOpen || null;
+  const row = (r) => { const p = mk === 'NSE' && PS[RT_PULSE[r.nm]]; const f = F && F.rows[RT_FII[r.nm]];
+    const path = r.path.slice(-4).map((x, i, a) => `<span class="rt-ch" style="background:${RRG_Q[x[1]]}${i === a.length - 1 ? '' : '99'}">${RT_AB[x[1]]} ${esc(day(x[0]))}</span>`).join('<span class="rt-ar">›</span>');
+    const extra = mk === 'NSE' ? `<span class="rt-x">${p ? `Pulse ${fmt(p.p1m, 0)}% <b class="${p.p1m > p.p1m_prev ? 'up' : 'down'}">${p.p1m > p.p1m_prev ? '▲' : '▼'}</b>` : ''}${f && f[1] != null ? ` · FII ${f[1] >= 0 ? '+' : ''}${fmt(f[1], 0, 'en-IN')} cr <b class="${f[1] > (f[0] || 0) ? 'up' : 'down'}">${f[1] > (f[0] || 0) ? '▲' : '▼'}</b>` : ''}</span>` : '';
+    return `<div class="rt-row${r.reentry ? ' rt-re' : ''}" data-rt="${esc(r.nm)}" tabindex="0"><div class="rt-top"><b>${r.reentry ? '↻ ' : ''}${esc(r.nm)}</b><span style="color:${RRG_Q[r.now]};font-weight:700">${esc(r.stage)} · wk ${r.weeks}</span></div>
+      <div class="rt-path">${path}</div><div class="rt-bot"><span>since Impr ${pv(r.since_imp)} · since Lead ${pv(r.since_lead)}</span>${extra}</div>
+      ${open === r.nm ? `<div class="rt-chart">${rtLine(r)}<p class="muted" style="font-size:11px;margin:2px 0">Line = % vs ${esc(T.bench)}; shading = that week's quadrant (green Leading, blue Improving, amber Weakening, red Lagging).</p></div>` : ''}</div>`; };
+  box.innerHTML = `<h5 style="margin:12px 0 2px">Rotation tracker · weekly vs ${esc(T.bench)} <span class="muted">· to ${esc(day(T.asof))}</span></h5>
+    <p class="muted" style="font-size:11.5px;margin:0 0 6px">Points = return vs ${esc(T.bench)} since that step, in the current cycle. ↻ Re-entry = Weakening → Leading: the one shift that beat the market in tests (India). Tap a row for its line.${F ? ` FII = NSDL fortnight to ${esc(day(F.asof))}.` : ''} Pulse and FII lag the cycle: information, not a filter.</p>
+    ${R.map(row).join('')}`;
+  box.querySelectorAll('[data-rt]').forEach((d) => d.addEventListener('click', () => { state.rtOpen = state.rtOpen === d.dataset.rt ? null : d.dataset.rt; rtMount(el, G, mk); }));
+}
 function rrgBlock(G, mk) {
   const S = (G.sectors || []).filter((r) => r.rrg); const I = rrgRows(G, mk);
   if (!S.length && !I.length && mk !== 'NSE') return '';
@@ -6518,6 +6572,7 @@ function rrgBlock(G, mk) {
   return `<div class="card" style="margin-top:12px"><h4 style="margin:0 0 4px">Rotation · sectors and industries vs the market</h4>
     <p class="muted" style="margin:0 0 6px;font-size:12.5px">Weekly, last 8 weeks (the dot is now). Right = stronger than the market, top = getting stronger. Groups usually turn clockwise: Improving → Leading → Weakening → Lagging. Riding rotation = catching Improving → Leading.</p>
     <div id="rrgbox" data-mk="${mk}"></div>
+    ${mk !== 'UK' ? '<div id="rtbox" data-mk="' + mk + '"></div>' : ''}
     <h5 style="margin:10px 0 2px">Industries by quadrant${mk === 'NSE' ? ' (NSE official)' : ''}</h5>${groups}
     <p class="muted" style="font-size:11.5px">Information only — rotation entries are not backtested yet.</p></div>`;
 }
@@ -6620,7 +6675,7 @@ async function loadMarkets() {
     el.querySelectorAll('[data-ig]').forEach((b) => b.addEventListener('click', () => { const g = G.rows.find((r) => r.group === b.dataset.ig); mxGo({ lvl: 'industry', sec: g ? g.sector : null, grp: b.dataset.ig }); }));
     el.querySelectorAll('[data-flg]').forEach((b) => b.addEventListener('click', () => mxGo({ lvl: 'industry', sec: b.dataset.fls || null, grp: b.dataset.flg })));
     el.querySelectorAll('[data-nb]').forEach((b) => b.addEventListener('click', () => nseIndOpen(((G.nse || {}).rows || []).find((r) => r.slug === b.dataset.nb))));
-    rrgMount(el, G, mk);
+    rrgMount(el, G, mk); rtMount(el, G, mk);
     mxTabShow(el); el.querySelectorAll('[data-mxt]').forEach((b) => b.addEventListener('click', () => { state.mxTab = b.dataset.mxt; try { localStorage.setItem('td.mxTab', state.mxTab); } catch (e) { /* */ } mxTabShow(el); }));
     el.querySelectorAll('[data-rrg]').forEach((b) => b.addEventListener('click', () => { const r = rrgRows(G, mk).find((x) => x.slug === b.dataset.rrg); if (r && b.dataset.rrg) wChart(b.dataset.rrg, mk, 'group_w_charts', indTv(r, mk)); }));
     return;
