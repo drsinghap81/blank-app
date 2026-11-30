@@ -6556,9 +6556,10 @@ async function rtMount(el, G, mk) {
     return `<div class="rt-row${r.reentry ? ' rt-re' : ''}" data-rt="${esc(r.nm)}" tabindex="0"><div class="rt-top"><b>${r.reentry ? '↻ ' : ''}${esc(r.nm)}</b><span style="color:${RRG_Q[r.now]};font-weight:700">${esc(r.stage)} · wk ${r.weeks}</span></div>
       <div class="rt-path">${path}</div><div class="rt-bot"><span>since Impr ${pv(r.since_imp)} · since Lead ${pv(r.since_lead)}</span>${extra}</div>
       ${open === r.nm ? `<div class="rt-chart">${rtLine(r)}<p class="muted" style="font-size:11px;margin:2px 0">Line = % vs ${esc(T.bench)}; shading = that week's quadrant (green Leading, blue Improving, amber Weakening, red Lagging).</p></div>` : ''}</div>`; };
-  box.innerHTML = `<h5 style="margin:12px 0 2px">Rotation tracker · weekly vs ${esc(T.bench)} <span class="muted">· to ${esc(day(T.asof))}</span></h5>
+  box.innerHTML = `<h2 class="x3-h" style="margin-bottom:2px">Sector rotation tracker</h2><h5 style="margin:0 0 2px;font-weight:500" class="muted">Weekly vs ${esc(T.bench)} <span class="muted">· to ${esc(day(T.asof))}</span></h5>
     <p class="muted" style="font-size:11.5px;margin:0 0 6px">Points = return vs ${esc(T.bench)} since that step, in the current cycle. ↻ Re-entry = Weakening → Leading: the one shift that beat the market in tests (India). Tap a row for its line.${F ? ` FII = NSDL fortnight to ${esc(day(F.asof))}.` : ''} Pulse and FII lag the cycle: information, not a filter.</p>
-    ${R.map(row).join('')}`;
+    ${R.slice(0, state.rtAll ? 99 : 6).map(row).join('')}${R.length > 6 && !state.rtAll ? `<button class="more" id="rtall">Show all ${R.length} sectors</button>` : ''}`;
+  const ra = box.querySelector('#rtall'); if (ra) ra.addEventListener('click', () => { state.rtAll = true; rtMount(el, G, mk); });
   box.querySelectorAll('[data-rt]').forEach((d) => d.addEventListener('click', () => { state.rtOpen = state.rtOpen === d.dataset.rt ? null : d.dataset.rt; rtMount(el, G, mk); }));
 }
 function rrgBlock(G, mk) {
@@ -6572,7 +6573,6 @@ function rrgBlock(G, mk) {
   return `<div class="card" style="margin-top:12px"><h4 style="margin:0 0 4px">Rotation · sectors and industries vs the market</h4>
     <p class="muted" style="margin:0 0 6px;font-size:12.5px">Weekly, last 8 weeks (the dot is now). Right = stronger than the market, top = getting stronger. Groups usually turn clockwise: Improving → Leading → Weakening → Lagging. Riding rotation = catching Improving → Leading.</p>
     <div id="rrgbox" data-mk="${mk}"></div>
-    ${mk !== 'UK' ? '<div id="rtbox" data-mk="' + mk + '"></div>' : ''}
     <h5 style="margin:10px 0 2px">Industries by quadrant${mk === 'NSE' ? ' (NSE official)' : ''}</h5>${groups}
     <p class="muted" style="font-size:11.5px">Information only — rotation entries are not backtested yet.</p></div>`;
 }
@@ -6675,7 +6675,7 @@ async function loadMarkets() {
     el.querySelectorAll('[data-ig]').forEach((b) => b.addEventListener('click', () => { const g = G.rows.find((r) => r.group === b.dataset.ig); mxGo({ lvl: 'industry', sec: g ? g.sector : null, grp: b.dataset.ig }); }));
     el.querySelectorAll('[data-flg]').forEach((b) => b.addEventListener('click', () => mxGo({ lvl: 'industry', sec: b.dataset.fls || null, grp: b.dataset.flg })));
     el.querySelectorAll('[data-nb]').forEach((b) => b.addEventListener('click', () => nseIndOpen(((G.nse || {}).rows || []).find((r) => r.slug === b.dataset.nb))));
-    rrgMount(el, G, mk); rtMount(el, G, mk);
+    rrgMount(el, G, mk);
     mxTabShow(el); el.querySelectorAll('[data-mxt]').forEach((b) => b.addEventListener('click', () => { state.mxTab = b.dataset.mxt; try { localStorage.setItem('td.mxTab', state.mxTab); } catch (e) { /* */ } mxTabShow(el); }));
     el.querySelectorAll('[data-rrg]').forEach((b) => b.addEventListener('click', () => { const r = rrgRows(G, mk).find((x) => x.slug === b.dataset.rrg); if (r && b.dataset.rrg) wChart(b.dataset.rrg, mk, 'group_w_charts', indTv(r, mk)); }));
     return;
@@ -9952,8 +9952,10 @@ async function mk3Hero() {
     const up = v.up; const word = up ? (v.below_now ? 'Careful' : 'Up') : 'Down';
     const hero = `<section class="x3-hero t3"><div class="t3-hero ${up && !v.below_now ? 'green' : up ? 'amber' : 'red'}"><span class="t3-word x3-w">${word}</span><div class="t3-hl"><b>${esc(MKT[mk].name)} · ${esc(MX_BENCH[mk])} ${v.ret_3m != null ? (v.ret_3m >= 0 ? '+' : '−') + fmt(Math.abs(v.ret_3m), 1) + '% in 3 months' : ''}</b>
       <span class="muted">${v.from_high != null ? fmt(Math.abs(v.from_high), 1) + '% below its high · ' : ''}${up ? 'above' : 'below'} its 30-week average</span></div></div>
+      ${mk !== 'UK' ? '<div id="rtbox" class="rt-front"></div>' : ''}
       <h2 class="x3-h">Industries this week</h2><p class="muted x3-sub">Bar = share of the industry's stocks trending this month. Tap an industry.</p><div class="x3-board">${board}</div></section>`;
     x3Fold(el, 'Sectors, rotation charts and full detail'); el.insertAdjacentHTML('afterbegin', hero);
+    rtMount(el, G, mk);  /* 1 Dec 2026 (Amritpal: "too deep in app, bring somewhere on front"): tracker on the market's first screen */
     el.querySelectorAll('[data-g3]').forEach((b) => b.addEventListener('click', () => { const g = (G.rows || []).find((r) => r.group === b.dataset.g3); mxGo({ lvl: 'industry', sec: g ? g.sector : null, grp: b.dataset.g3 }); }));
   }
 }
