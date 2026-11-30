@@ -19,7 +19,8 @@ import subprocess
 import sys
 
 OUT = "data/scan/today_calls.json"
-HOR = (1, 3, 5)
+HOR = (1, 3, 5, 21, 63)          # 30 Nov 2026: + 1 and 3 months (the index test: the edge builds over months)
+KEEP_PX = 70
 
 
 def nifty():
@@ -27,6 +28,17 @@ def nifty():
         return {r[0]: float(r[4]) for r in csv.reader(open("data/futures/NIFTY.csv")) if r and r[0][:2] == "20"}
     except Exception:  # noqa: BLE001
         return {}
+
+
+COMPOSITE = ("NIFTY 50", "NIFTY 500", "NIFTY 100", "NIFTY MIDCAP", "NIFTY SMALLCAP", "ESG", "LIQUID 15", "NIFTY IPO", "SHARIAH", "AHIMSA",
+             "CORPORATE GROUP", "MAATR", "MULTICAP", "NIFTY MNC", "CONGLOMERATE", "SERVICES SECTOR", "SME EMERGE", "REITS", "NIFTY NEXT 50",
+             "NIFTY 200", "NIFTY MICROCAP", "TOTAL MARKET")
+# 30 Nov 2026 (tools/research/index_flag_test.py): top-5 SECTOR/THEME flags beat Nifty 50 by +1.7 pts over 3 months (2023+ +3.2, 69%);
+# broad / composite indices mostly track the market, so the index call skips them.
+
+
+def composite(k):
+    return k in ("NIFTY 50", "NIFTY 500") or any(c in k for c in COMPOSITE[2:])
 
 
 SL_ORD = {"cup_breakout": 0, "new_high": 1, "breakout": 1, "cup_forming": 2, "near": 3, "trend": 4}   # app's Indices order
@@ -69,7 +81,7 @@ def calls_for(G, T, X=None):
         for t in (G.get("themes") or [])[:3]:
             out.append(dict(kind="theme", name=t["group"], syms=mem(t), note=f"Pulse 1w {t.get('p1w')}"))
     if X and G and X.get("asof") == G.get("asof"):             # 30 Nov: top 5 of the Invest > Indices shortlist (app order)
-        L = [(k, v) for k, v in (X.get("indices") or {}).items() if v.get("shortlist")]
+        L = [(k, v) for k, v in (X.get("indices") or {}).items() if v.get("shortlist") and not composite(k)]
         L.sort(key=lambda kv: (SL_ORD.get(kv[1]["shortlist"], 9), -(kv[1].get("tag") == "leading"), -(1 if kv[1].get("rs_6m_up") else 0),
                                -(kv[1].get("rs_6m") if kv[1].get("rs_6m") is not None else -999)))
         for k, v in L[:5]:
@@ -92,13 +104,16 @@ def update(S, G, T, N=None, NF=None, X=None):
     if not days or days[-1] != d:
         days.append(d)
     S.setdefault("px", {})[d] = px
-    for k in sorted(S["px"])[:-8]:
+    for k in sorted(S["px"])[:-KEEP_PX]:
         del S["px"][k]
     S["calls"] = [c for c in S.get("calls", []) if c["d"] != d]
+    recent = set(days[-21:-1])                              # first flag = not called in the previous 20 sessions
+    seen = {(c["kind"], c["name"]) for c in S["calls"] if c["d"] in recent}
     for c in calls_for(G, T if (T and T.get("asof") == d) else None, X):
         c0 = {s: px[s] for s in c["syms"] if s in px}
         if c0:
-            S["calls"].append(dict(d=d, kind=c["kind"], name=c["name"], note=c["note"], n=len(c0), c0=c0, nf0=NF.get(d), out={}))
+            S["calls"].append(dict(d=d, kind=c["kind"], name=c["name"], note=c["note"], n=len(c0), c0=c0, nf0=NF.get(d), out={},
+                                   first=(c["kind"], c["name"]) not in seen))
     for c in S["calls"]:                                   # fill outcomes
         if c["d"] not in days:
             continue
@@ -122,22 +137,23 @@ def update(S, G, T, N=None, NF=None, X=None):
 
 
 def summary(S):
-    sm = {}
-    for kind in ("top", "newlead", "sectop", "sector", "theme", "index", "buy"):
-        for h in HOR:
-            X = [c["out"][str(h)] for c in S.get("calls", []) if c["kind"] == kind and str(h) in c["out"]]
-            if X:
-                beat = [x for x in X if x["nifty"] is not None]
-                sm.setdefault(kind, {})[str(h)] = dict(n=len(X), avg=round(sum(x["r"] for x in X) / len(X), 2),
-                                                        vs=round(sum(x["r"] - x["nifty"] for x in beat) / len(beat), 2) if beat else None,
-                                                        beat=round(sum(x["r"] > x["nifty"] for x in beat) / len(beat) * 100) if beat else None,
-                                                        green=round(sum(x["r"] > 0 for x in X) / len(X) * 100))
-    S["summary"] = sm
+    for key, only_first in (("summary", False), ("summary_first", True)):
+        sm = {}
+        for kind in ("top", "newlead", "sectop", "sector", "theme", "index", "buy"):
+            for h in HOR:
+                X = [c["out"][str(h)] for c in S.get("calls", []) if c["kind"] == kind and str(h) in c["out"] and (c.get("first") or not only_first)]
+                if X:
+                    beat = [x for x in X if x["nifty"] is not None]
+                    sm.setdefault(kind, {})[str(h)] = dict(n=len(X), avg=round(sum(x["r"] for x in X) / len(X), 2),
+                                                            vs=round(sum(x["r"] - x["nifty"] for x in beat) / len(beat), 2) if beat else None,
+                                                            beat=round(sum(x["r"] > x["nifty"] for x in beat) / len(beat) * 100) if beat else None,
+                                                            green=round(sum(x["r"] > 0 for x in X) / len(X) * 100))
+        S[key] = sm
 
 
 def save(S):
     summary(S)
-    slim = dict(S); slim["calls"] = [{k: v for k, v in c.items() if k != "c0"} | {"syms": sorted(c["c0"])[:40]} for c in S["calls"]]
+    slim = {k: v for k, v in S.items() if k != "px"}; slim["calls"] = [{k: v for k, v in c.items() if k != "c0"} | {"syms": sorted(c["c0"])[:40]} for c in S["calls"]]
     json.dump(S, open(OUT + ".state", "w"), separators=(",", ":"))
     json.dump(slim, open(OUT, "w"), separators=(",", ":"))
 

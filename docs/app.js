@@ -4804,6 +4804,11 @@ const themeName = (k) => ixNames()[k] || k.replace('NIFTY ', '').replace('INDIA 
 const SL_ORD = { cup_breakout: 0, new_high: 1, breakout: 1, cup_forming: 2, near: 3, trend: 4 };
 const SL_TXT = { cup_breakout: 'Cup breakout (2-yr+ base)', new_high: 'New high', breakout: 'New high', cup_forming: 'Cup forming (≤5% below a 2-yr+ high)', near: 'Within 5% of high', trend: 'Uptrend, RS +' };
 const slSort = (a, b) => (SL_ORD[a.shortlist] - SL_ORD[b.shortlist]) || ((b.tag === 'leading') - (a.tag === 'leading')) || ((b.rs_6m_up ? 1 : 0) - (a.rs_6m_up ? 1 : 0)) || ((b.rs_6m ?? -999) - (a.rs_6m ?? -999));
+/* 30 Nov 2026 (tools/research/index_flag_test.py): broad / composite indices mostly track the market; the NSE shortlist shows sector and
+   theme indices only unless "Show broad & composite" is on. Their first top-5 flag beat Nifty 50 by ~1.7 pts over 3 months (2023+ ~3.2). */
+const IX_COMPOSITE = ['NIFTY 100', 'NIFTY MIDCAP', 'NIFTY SMALLCAP', 'ESG', 'LIQUID 15', 'NIFTY IPO', 'SHARIAH', 'AHIMSA', 'CORPORATE GROUP', 'MAATR', 'MULTICAP',
+  'NIFTY MNC', 'CONGLOMERATE', 'SERVICES SECTOR', 'SME EMERGE', 'REITS', 'NIFTY NEXT 50', 'NIFTY 200', 'NIFTY MICROCAP', 'TOTAL MARKET'];
+const ixComposite = (k) => k === 'NIFTY 50' || k === 'NIFTY 500' || IX_COMPOSITE.some((c) => String(k).includes(c));
 function ixKind(k) {
   const S = state.ath.sec;
   if ((S.broad || []).includes(k) || ['NIFTY 50', 'NIFTY 500', 'NIFTY MIDCAP 150', 'NIFTY SMALLCAP 250'].includes(k)) return 'Broad';
@@ -4813,7 +4818,7 @@ function ixKind(k) {
 function themeRows(countOnly) {
   const S = state.ath && state.ath.sec; if (!S || !S.indices) return [];
   const L0 = Object.keys(S.indices).map((k) => ({ ...S.indices[k], key: k, name: ixKind(k) === 'Sector' ? secName(k) : themeName(k), kind: ixKind(k) }));
-  const sl = L0.filter((r) => r.shortlist).sort(slSort);
+  const sl = L0.filter((r) => r.shortlist && (state.ath.ixBroad || AM() !== 'NSE' || !ixComposite(r.key))).sort(slSort);
   if (countOnly) return sl;
   const rest = L0.filter((r) => !r.shortlist).sort((a, b) => (b.rs_6m ?? -999) - (a.rs_6m ?? -999));
   let L = state.ath.ixAll ? sl.concat(rest) : sl;
@@ -5432,7 +5437,8 @@ function athList() {
       <div class="tags">${chip}</div></div><div></div><div class="num">${right}</div></li>`;
   }).join('') : `<li class="empty">${{ brk: 'No open breakouts this month or last.', near: 'Nothing within 5% of its trigger right now.', tracked: 'No signals in the last 18 months.', mclose: 'No stock closed last month above an all-time high that was at least a year old.', themes: 'Thematic index data appears after tonight\'s scan.', td: 'No ATH or IPO setups right now.', ipo: state.ath.ipo ? 'No running IPO signals and nothing near its post-listing high.' : 'The first IPO scan runs tonight after 20:45 IST.' }[tab]}</li>`)
     + (all.length > L.length ? `<li><button class="more" id="athmore">Show all ${all.length}</button></li>` : '')
-    + (tab === 'themes' && !state.ath.ixAll && !state.ath.q ? `<li><button class="more" id="ixall">Show all indices (${Object.keys(state.ath.sec.indices || {}).length})</button></li>` : '');
+    + (tab === 'themes' && !state.ath.ixAll && !state.ath.q ? `<li><button class="more" id="ixall">Show all indices (${Object.keys(state.ath.sec.indices || {}).length})</button></li>` : '')
+    + (tab === 'themes' && AM() === 'NSE' ? `<li><button class="more" id="ixbroad">${state.ath.ixBroad ? 'Hide broad & composite indices (Nifty 50, Midcap, ESG, IPO…)' : 'Show broad & composite indices in the shortlist'}</button></li>` : '');
   if (tab === 'wclose' || tab === 'dclose') {
     const IL = idxWdRows(tab); const has = ((state.fund && state.fund.rows) || []).some((r) => 'wclose' in r);
     $('#athlist').insertAdjacentHTML('beforeend', `<li class="muted pad">${AM() === 'NSE' ? 'Indices and ETFs' : 'ETFs'} below use index-style cups: ${tab === 'wclose' ? '10' : '8'}%+ deep (an index rarely falls 20%). Watch only, not tested. Tap one for its TradingView chart.${has ? '' : ' ETF lists appear after the next fund scan (nightly).'}</li>` + (IL.length ? wdListHtml(IL, tab) : `<li class="empty">No ${AM() === 'NSE' ? 'index or ETF' : 'ETF'} ${tab === 'wclose' ? 'week' : 'day'} closed above its cup high.</li>`));
@@ -5440,6 +5446,7 @@ function athList() {
   }
   const m = $('#athmore'); if (m) m.addEventListener('click', () => { state.ath.all = true; athList(); });
   const ia = $('#ixall'); if (ia) ia.addEventListener('click', () => { state.ath.ixAll = true; athList(); });
+  const ib = $('#ixbroad'); if (ib) ib.addEventListener('click', () => { state.ath.ixBroad = !state.ath.ixBroad; athList(); });
   $('#athlist').querySelectorAll('.row[data-i]').forEach((el) => {
     const open = () => (tab === 'mclose' || tab === 'wclose' || tab === 'dclose' ? mcloseSelect(L[+el.dataset.i]) : tab === 'td' && L[+el.dataset.i]._trend ? trendFromATH(L[+el.dataset.i]) : tab === 'themes' ? themeSelect(L[+el.dataset.i]) : tab === 'ipo' || (tab === 'td' && L[+el.dataset.i]._ipo) ? ipoSelect(L[+el.dataset.i]) : athSelect(L[+el.dataset.i]));
     el.addEventListener('click', open);
@@ -10140,11 +10147,12 @@ async function todayCalls(box) {
   if (!D || !D.calls || !D.calls.length) { box.innerHTML = ''; return; }
   const sg = (v) => (v == null ? '–' : `${v >= 0 ? '+' : ''}${fmt(v, 2)}%`);
   const cls = (v) => (v == null ? '' : v >= 0 ? 'up' : 'down');
-  const S = D.summary || {};
-  const head = `<tr><th></th>${['Next day', '3 days', '5 days'].map((h) => `<th>${h}</th>`).join('')}</tr>`;
-  const row = ([k, nm]) => `<tr><th>${nm}</th>${['1', '3', '5'].map((h) => { const x = S[k][h];
+  const first = state.tcFirst !== false && D.summary_first; const S = (first ? D.summary_first : D.summary) || {};
+  const HZ = [['1', 'Next day'], ['5', '5 days'], ['21', '1 month'], ['63', '3 months']];
+  const head = `<tr><th></th>${HZ.map(([, h]) => `<th>${h}</th>`).join('')}</tr>`;
+  const row = ([k, nm]) => `<tr><th>${nm}</th>${HZ.map(([h]) => h).map((h) => { const x = S[k][h];
     return x ? `<td><b class="${cls(x.avg)}">${sg(x.avg)}</b><small>${x.vs != null ? `${x.vs >= 0 ? '+' : ''}${fmt(x.vs, 2)} vs Nifty · beat ${x.beat}%` : ''} · n ${x.n}</small></td>` : '<td>–</td>'; }).join('')}</tr>`;
-  const body = TC_CAT.map(([cat, L]) => { const R = L.filter(([k]) => S[k]); return R.length ? `<tr class="tc-cat"><th colspan="4" style="text-align:left;padding-top:10px">${cat}</th></tr>${R.map(row).join('')}` : ''; }).join('');
+  const body = TC_CAT.map(([cat, L]) => { const R = L.filter(([k]) => S[k]); return R.length ? `<tr class="tc-cat"><th colspan="5" style="text-align:left;padding-top:10px">${cat}</th></tr>${R.map(row).join('')}` : ''; }).join('');
   const days = [...D.days].reverse().slice(0, 15);
   const dayRow = (d) => {
     const C = D.calls.filter((c) => c.d === d); if (!C.length) return '';
@@ -10154,11 +10162,14 @@ async function todayCalls(box) {
     return `<details class="tc-day"${d === days[0] || d === days[1] ? ' open' : ''}><summary><b>${esc(day(d))}</b> → ${to ? esc(day(to)) : 'next session'} <span class="${cls(nf)}">Nifty ${nf != null ? sg(nf) : to ? 'n/a' : 'waiting'}</span></summary>${grp}</details>`;
   };
   box.innerHTML = `<article class="pf-card tc"><h3>Today's calls · how they did</h3>
-    <p class="muted td-rs">What Today showed after each close, and how it moved in the next session (equal weight, close to close), against Nifty. Recorded nightly; since ${esc(day(D.days[0]))}.</p>
+    <p class="muted td-rs">What Today showed after each close, and how it moved afterwards (equal weight, close to close; indices = the index itself), against Nifty. Recorded nightly; since ${esc(day(D.days[0]))}. 1-month and 3-month columns fill as time passes. Index calls = sector and theme indices only (broad and composite ones skipped): in the 2016–26 test a first top-5 flag beat Nifty 50 by about 1.7 points over 3 months (2023+: 3.2 points, 69% of the time).</p>
+    ${D.summary_first ? `<div class="seg small" id="tcf"><button data-f="1" aria-selected="${!!first}">First flag only</button><button data-f="0" aria-selected="${!first}">Every day's list</button></div>` : ''}
     <div class="tc-tbl"><table>${head}${body}</table></div>
     <div class="tc-days">${days.map(dayRow).join('')}</div>
     <small class="muted">Groups and the buy list are information, not trades: the buy list is entered at the next open, so the real trade result is in the forward test above. Leading = weekly rotation, so it says where money has been moving, not what tomorrow does.</small></article>`;
 }
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('#tcf button'); if (!b) return;
+  state.tcFirst = b.dataset.f === '1'; const box = b.closest('.tc-wrap'); if (box) todayCalls(box); });
 { const PH2 = pf3Hero; pf3Hero = function () { PH2(); try { perfSection($('#view-pf')); } catch (e) { console.warn('perf', e); } }; }
 
 /* ------------------------------------------------------------------ Per-system trade drill-down (22 Nov 2026)
