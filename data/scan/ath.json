@@ -2,7 +2,7 @@
 "market": "NSE",
 "asof": "2026-11-30",
 "scan_date": "2026-12-01",
-"generated": "2026-11-30 19:37 UTC",
+"generated": "2026-11-30 20:42 UTC",
 "scanned": 2110,
 "rules": {
 "base_main": 24,
@@ -4256,7 +4256,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 82,
+"rs_rating": 83,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -12032,8 +12032,8 @@
 "sector_tag": null,
 "sector_rs": null,
 "rs_rating": 78,
-"group": "Electronics & Computer Distribution",
-"lane": "hold"
+"group": null,
+"lane": null
 },
 {
 "symbol": "PERSISTENT",
