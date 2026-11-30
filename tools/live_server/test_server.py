@@ -1832,3 +1832,35 @@ def test_moomoo_tb_stop_raised_in_place(tmp_path):
     p = J.st["pos"]["US"]["XLF"]
     assert p["stop_oid"] != stop and A.moomoo.orders[stop]["status"] == "CANCELLED_ALL" and A.moomoo.orders[p["stop_oid"]]["status"] == "SUBMITTED"
     os.environ.pop("TB_WORLD_FILE", None)
+
+
+def test_moomoo_tb_half_day_and_orphans(tmp_path):
+    """30 Nov 2026: 27 Nov US half day (close 13:00 ET). No late entries after the early close; a buy-stop moomoo queued for the next
+    session is cancelled (not forgotten) at the close / next pre-open; an untracked trenddesk-tb buy is cancelled before new orders."""
+    import json as _j
+    from datetime import datetime
+    W = dict(markets=dict(US=dict(asof="2026-11-26", symbols=dict(XLE=dict(date="2026-11-26", open=64, high=65, low=63.5, close=64.5, top=64.9,
+             bot=62.0, buy_lvl=64.99, bot_stop=61.97))), AU=dict(asof="2026-11-26", symbols={})))
+    wf = os.path.join(str(tmp_path), "tbw.json"); _j.dump(W, open(wf, "w")); os.environ["TB_WORLD_FILE"] = wf
+    A, c = client(tmp_path)
+    import mm_tb
+    J = A.mmtb_job(); J.live_on = lambda: True; J.auto_on = lambda mk: mk == "US"
+    J.set_cfg("US", capital=10000); J.st["cfg"]["US"]["symbols"] = ["XLE"]
+    tz = mm_tb.MKT["US"]["tz"]; clock = {"t": datetime(2026, 11, 27, 13, 30, tzinfo=tz)}
+    J.now = lambda mk: clock["t"] if mk == "US" else datetime(2026, 11, 22, 12, 0, tzinfo=mm_tb.MKT["AU"]["tz"])
+    J.step()                                                    # after the half-day close: nothing at all
+    assert not J.st["pos"]["US"] and not [o for o in A.moomoo.orders.values()]
+    # a pending buy-stop from a session that moomoo still holds -> next pre-open cancels it, then places today's one
+    clock["t"] = datetime(2026, 11, 27, 9, 10, tzinfo=tz); J.st["day"]["US"] = None; J.step()
+    old = J.st["pos"]["US"]["XLE"]["entry_oid"]; assert A.moomoo.orders[old]["status"] == "SUBMITTED"
+    # an orphan the book lost (as on 27 Nov)
+    orphan = A.moomoo.place("XLE", "BUY", 19, "STOP_LIMIT", 65.64, aux=64.99, remark="trenddesk-tb")
+    manual = A.moomoo.place("PG", "BUY", 2, "STOP_LIMIT", 180.43, aux=180.0, remark="trenddesk-manual")
+    clock["t"] = datetime(2026, 11, 30, 9, 10, tzinfo=tz); J.step()
+    assert A.moomoo.orders[old]["status"] == "CANCELLED_ALL" and A.moomoo.orders[orphan]["status"] == "CANCELLED_ALL"
+    assert A.moomoo.orders[manual]["status"] == "SUBMITTED"         # orders the bot didn't place are never touched
+    new = J.st["pos"]["US"]["XLE"]["entry_oid"]; assert new not in (old, orphan) and A.moomoo.orders[new]["status"] == "SUBMITTED"
+    # at the close an unfilled one is cancelled on moomoo too, not just dropped
+    clock["t"] = datetime(2026, 11, 30, 16, 1, tzinfo=tz); J.step()
+    assert not J.st["pos"]["US"] and A.moomoo.orders[new]["status"] == "CANCELLED_ALL"
+    os.environ.pop("TB_WORLD_FILE", None)

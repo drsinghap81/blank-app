@@ -685,7 +685,8 @@ class MoomooTrade(MoomooRO):
                 raise RuntimeError(str(d))
             return [dict(id=str(r.order_id), sym=str(r.code).split(".", 1)[-1], side="SELL" if "SELL" in str(r.trd_side) else "BUY",
                          qty=float(r.qty), price=float(r.price or 0), aux=float(getattr(r, "aux_price", 0) or 0), type=str(r.order_type),
-                         status=str(r.order_status), dealt=float(r.dealt_qty or 0), avg=float(r.dealt_avg_price or 0), time=str(r.create_time)[:19])
+                         status=str(r.order_status), dealt=float(r.dealt_qty or 0), avg=float(r.dealt_avg_price or 0), time=str(r.create_time)[:19],
+                         remark=str(getattr(r, "remark", "") or ""))
                     for r in d.itertuples()]
         finally:
             t.close()
@@ -749,7 +750,7 @@ class MockMoomoo:
         if getattr(self, "reject", None) and otype in self.reject:
             raise RuntimeError(f"order type {otype} not supported")
         if otype in ("STOP", "STOP_LIMIT"):
-            self.orders[oid] = dict(sym=sym, qty=qty, stop=aux, status="SUBMITTED", dealt=0.0, avg=0.0); return oid
+            self.orders[oid] = dict(sym=sym, qty=qty, stop=aux, status="SUBMITTED", dealt=0.0, avg=0.0, side=side, type=otype, remark=remark); return oid
         if side == "SELL" and getattr(self, "lock_by_stop", False) and any(o["sym"] == sym and o["status"] == "SUBMITTED" and o.get("stop") is not None
                                                                          for o in self.orders.values()):
             raise RuntimeError("insufficient sellable quantity")
@@ -760,8 +761,8 @@ class MockMoomoo:
         return 1e6
 
     def orders_today(self, mk="US"):
-        return [dict(id=k, sym=o["sym"], side="BUY", qty=o["qty"], price=0.0, aux=float(o.get("stop") or 0), type="?", status=o["status"],
-                     dealt=o["dealt"], avg=o["avg"], time="") for k, o in self.orders.items()]
+        return [dict(id=k, sym=o["sym"], side=o.get("side", "BUY"), qty=o["qty"], price=0.0, aux=float(o.get("stop") or 0), type=o.get("type", "?"),
+                     status=o["status"], dealt=o["dealt"], avg=o["avg"], time="", remark=o.get("remark", "")) for k, o in self.orders.items()]
 
     def positions(self, mk="US"):
         return [dict(sym=k, qty=float(v), cost=0.0, price=self.px.get(k, 100.0), pnl=0.0) for k, v in self.pos.items() if v]

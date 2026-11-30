@@ -47,6 +47,16 @@ MKT = {
     "US": dict(tz=ZoneInfo("America/New_York"), pre=(9, 5), open=(9, 30), close=(16, 0), cur="USD", name="US"),
     "AU": dict(tz=ZoneInfo("Australia/Sydney"), pre=(9, 35), open=(10, 0), close=(16, 0), cur="AUD", name="ASX"),
 }
+# 30 Nov 2026: exchange calendar. On 27 Nov (US half day, close 13:00 ET) the server still treated 13:00-16:00 as open: late buy-stops
+# placed after the close were QUEUED by moomoo for Monday, and at 16:00 the server dropped them from its book ("not filled today")
+# while they stayed live on moomoo -> orphans (fills with no stop) plus Monday's fresh copies. Holidays: no orders at all.
+HOLIDAYS = {"US": {"2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05",
+                   "2027-09-06", "2027-11-25", "2027-12-24"},
+            "AU": {"2026-12-25", "2026-12-28", "2027-01-01", "2027-01-26", "2027-03-26", "2027-03-29", "2027-04-26", "2027-06-14",
+                   "2027-12-27", "2027-12-28"}}
+EARLY_CLOSE = {"US": {"2026-11-27": (13, 0), "2026-12-24": (13, 0), "2027-11-26": (13, 0)}, "AU": {"2026-12-24": (14, 10), "2026-12-31": (14, 10),
+                                                                          "2027-12-24": (14, 10), "2027-12-31": (14, 10)}}
+TERMINAL = ("FILLED_ALL", "CANCELLED", "FAILED", "DELETED", "DISABLED", "TIMEOUT")
 DEFAULT_SYMS = {"US": ["QQQ", "SMH", "XLF", "XLE"], "AU": ["TECH", "HACK", "OZR", "ASIA"]}
 DAY_SL, MAX_SL, BE, GAP = 0.01, 0.02, 0.02, 0.01
 
@@ -152,9 +162,10 @@ class MMTB:
             self._save()
 
     def _step(self, mk):
-        n = self.now(mk); hm = (n.hour, n.minute); today = n.date().isoformat(); M = MKT[mk]
-        if n.weekday() >= 5:
+        n = self.now(mk); hm = (n.hour, n.minute); today = n.date().isoformat(); M = dict(MKT[mk])
+        if n.weekday() >= 5 or today in HOLIDAYS.get(mk, ()):
             return
+        M["close"] = EARLY_CLOSE.get(mk, {}).get(today, M["close"])
         if M["pre"] <= hm < (M["close"][0] - 1, M["close"][1]) and self.st["day"].get(mk) != today:
             # 27 Nov 2026: also when the server was down / restarting through the pre-open window - run it late (no chasing)
             self.st["day"][mk] = today; self._preopen(mk, n, late=hm >= M["open"])
@@ -187,7 +198,15 @@ class MMTB:
         for sym, p in list(P.items()):
             bar = S.get(sym)
             if p["state"] == "pending" or p["state"] == "watch":
-                P.pop(sym)                               # yesterday's day order expired at the close
+                # 30 Nov 2026: a day order is NOT assumed expired - one placed after an early close is queued for the next session.
+                o = self._order(mk, p["entry_oid"]) if p.get("entry_oid") and p["state"] == "pending" else dict(status="", dealt=0.0, avg=0.0)
+                if o["dealt"] > 0:
+                    self._cancel(mk, p["entry_oid"]); self._opened(mk, sym, p, o["avg"], o["dealt"], n)
+                    self.note(mk, f"{sym}: the previous session's buy had filled {o['dealt']:g} - now tracked, stop placed")
+                    continue
+                if p.get("entry_oid") and not any(t in o["status"] for t in TERMINAL):
+                    self._cancel(mk, p["entry_oid"]); self.note(mk, f"{sym}: cancelled the previous session's buy-stop ({o['status'] or 'still open'})")
+                P.pop(sym)
                 continue
             if p["state"] != "open" or not bar:
                 continue
@@ -207,8 +226,31 @@ class MMTB:
                 if p.get("stop_oid"):
                     self._move_stop(mk, sym, p, ns)
                 self.note(mk, f"{sym}: stop raised {old} -> {ns}{' (breakeven)' if p['be'] and ns >= e else ''}")
+        self._orphans(mk, n)
         if self.auto_on(mk):
             self._entries(mk, n, late=late)
+
+    def _orphans(self, mk, n):
+        """30 Nov 2026: open buy orders this bot placed on moomoo (remark trenddesk-tb) that its book no longer tracks - e.g. the 27 Nov
+        half-day ones queued for Monday. Cancelled before today's orders go in, so there is never a second copy or a fill without a stop.
+        One that already filled (part or all) is cancelled for the rest and reported: the shares need a stop set by hand."""
+        if not self.live_on():
+            return
+        try:
+            L = self.mm.orders_today(mk)
+        except Exception as ex:  # noqa: BLE001
+            self.note(mk, f"couldn't read moomoo's open orders ({str(ex)[:80]}) - stale-order check skipped"); return
+        mine = {str(p.get(k)) for p in self.st["pos"][mk].values() for k in ("entry_oid", "stop_oid", "exit_oid") if p.get(k)}
+        for o in L:
+            if o.get("remark") != "trenddesk-tb" or o.get("side") != "BUY" or str(o["id"]) in mine or any(t in o["status"] for t in TERMINAL):
+                continue
+            self._cancel(mk, o["id"])
+            if o.get("dealt", 0) > 0:
+                self.note(mk, f"{o['sym']}: untracked buy {o['id']} had filled {o['dealt']:g} @ {o.get('avg')} - rest cancelled; SET A STOP in moomoo")
+                self.alert(f"moomoo {o['sym']}: an old Top Bottom buy filled {o['dealt']:g} @ {o.get('avg')} outside the bot's book - "
+                           "set a stop in moomoo", key=f"mmtb:orph:{mk}:{o['id']}")
+            else:
+                self.note(mk, f"{o['sym']}: cancelled an old buy order the bot no longer tracked ({o['id']}, {o['status']})")
 
     def _entries(self, mk, n, late=False):
         """2. new entries (only with this market's automation on). late = placed during the session: skip ETFs already at / above
@@ -297,6 +339,8 @@ class MMTB:
                 if o["dealt"] > 0 and ("FILLED_ALL" in o["status"] or after_close or "CANCEL" in o["status"]):
                     self._opened(mk, sym, p, o["avg"], o["dealt"], n)
                 elif "CANCEL" in o["status"] or "FAIL" in o["status"] or "DELETED" in o["status"] or (after_close and o["dealt"] == 0):
+                    if after_close and not any(t in o["status"] for t in TERMINAL):
+                        self._cancel(mk, p["entry_oid"])          # 30 Nov 2026: never leave it live on moomoo once dropped here
                     P.pop(sym); self.note(mk, f"{sym}: buy-stop not filled today ({o['status']})")
             elif st == "watch":
                 q = (snap or {}).get(sym) or {}; last = q.get("last")
