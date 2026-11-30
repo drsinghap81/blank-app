@@ -1,7 +1,8 @@
 """Member Direct ETFs: monthly ATH (long-cup) breakouts, entered above the HIGH of the breakout month (30 Nov 2026, Amritpal: "test how
 these etf performed after breaking out of a monthly ath long cup by entering at high of the breakout candle").
 Universe: the 93 Member Direct ETFs + 5 LICs (data/universe/member_direct.csv) and, for more samples, the app's other ASX ETFs.
-Yahoo .AX daily, dividend-adjusted; data glitches cut (super_sip.load style).
+Yahoo .AX daily; signals on split-adjusted prices (TradingView's highs - 30 Nov: dividend-adjusted highs faked breakouts), P&L with
+dividends (total return); data glitches cut (super_sip.load style).
 Signal (app's month-close rule): a completed MONTH closes above the all-time high (highest high of all earlier months); base = months since
 that high. Kinds: BASE12 (>= 12 months), BASE24 (>= 24), LONGCUP (>= 36 months AND the low inside the cup >= 30% below the high).
 Entry: buy-stop at the breakout month's HIGH + 0.15%, live for the next 3 months, only while the last weekly close is above a rising
@@ -30,10 +31,11 @@ def load(codes):
     out = {}
     for i in range(0, len(codes), 80):
         ch = [c + ".AX" for c in codes[i:i + 80]]
-        d = yf.download(ch, start="2000-01-01", auto_adjust=True, progress=False, group_by="column", threads=True)
+        d = yf.download(ch, start="2000-01-01", auto_adjust=False, progress=False, group_by="column", threads=True)
         for t in ch:
-            try:
-                x = pd.DataFrame({k: d[k][t] for k in ("Open", "High", "Low", "Close")}).dropna()
+            try:   # signals on split-adjusted prices (what TradingView shows); F = dividend factor for total-return P&L
+                x = pd.DataFrame({k: d[k][t] for k in ("Open", "High", "Low", "Close", "Adj Close")}).dropna()
+                x["F"] = x["Adj Close"] / x["Close"]
             except Exception:  # noqa: BLE001
                 continue
             x = x[(x.Close > 0) & (x.High >= x.Low)]
@@ -86,7 +88,7 @@ def trades(code, x):
             open_ = xd is None
             if open_:
                 xd = len(D) - 1; xp = c[-1]
-            g = xp / px - 1 - COST; held = (D[xd] - D[j]).days
+            Fv = x.F.to_numpy(); g = (xp * Fv[xd]) / (px * Fv[j]) - 1 - COST; held = (D[xd] - D[j]).days
             net = g - (g * (0.10 if held >= 365 else 0.15) if g > 0 else 0)
             out.append(dict(code=code, kind=kind, entry=entry, month=str(M.index[k].date())[:7], base=base, depth=round(depth * 100),
                             ed=D[j], xd=D[xd], ret=g, net=net, days=held, open=open_))
@@ -135,7 +137,7 @@ def main():
     print("R| LONGCUP trades (Member Direct, entry above the breakout month's high): " + " | ".join(
         f"{r.code} {r.month} base {r.base}m cup {r.depth}% {r.ed:%Y-%m}->{'open' if r.open else format(r.xd, '%Y-%m')} {r.net * 100:+.0f}%" for r in L.itertuples()), flush=True)
     # satellite portfolio vs the basket, from 2016
-    Pc = pd.DataFrame({c: X[c].Close for c in X}).sort_index().ffill(limit=5)
+    Pc = pd.DataFrame({c: X[c]['Adj Close'] for c in X}).sort_index().ffill(limit=5)
     cash = SB.S.td_series(Pc.index)                                   # TD proxy (cash rate + 0.75%, taxed) ~ the cash account
     F = S.features(Pc.assign(TD=cash))
     for st in ("2016-01-01", "2021-01-01", "2023-01-01"):
