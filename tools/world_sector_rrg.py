@@ -67,6 +67,7 @@ CFG["FXINR"] = dict(bench=("INR", "Rupee (absolute)"), out="data/scan/fxinr_rrg.
     "USDINR=X": "US dollar", "EURINR=X": "Euro", "GBPINR=X": "Pound", "JPYINR=X": "Yen", "AUDINR=X": "Australian $", "SGDINR=X": "Singapore $",
     "AEDINR=X": "UAE dirham", "CNYINR=X": "Yuan", "CHFINR=X": "Swiss franc", "CADINR=X": "Canadian $", "NZDINR=X": "NZ $"})
 CFG["WORLDUSD"] = dict(bench=("USD", "US$ (absolute)"), out="data/scan/worldusd_rrg.json", names={"ACWI": "World stocks (ACWI)", **CFG["WORLD"]["names"]})
+CFG["WORLDUSD"]["tracker"] = "data/scan/world_tracker.json"   # 1 Dec 2026: World level of the line-chart drill-down (US$ price, absolute)
 
 
 def main(mk, dry=False):
@@ -95,6 +96,8 @@ def main(mk, dry=False):
     if not dry:
         json.dump(out, open(cf["out"], "w"), separators=(",", ":"))
         write_hist(cf["out"].replace(".json", "_hist.json"), C, bench, W, BW, cf["names"])
+        if cf.get("tracker"):
+            write_tracker(cf["tracker"], C, bench, W, BW, cf["names"], part, bname)
         if mk in ("US", "ASX"):     # 1 Dec 2026: rotation tracker (paths + phase lines) for the sector markets
             write_tracker(cf["out"].replace("sector_rrg.json", "rotation_tracker.json"), C, bench, W, BW, cf["names"], part, bname)
 
