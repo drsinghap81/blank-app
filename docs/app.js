@@ -3192,6 +3192,32 @@ function wireStyle(id, group, redraw) {
     setStyle(group, b.dataset.st); el.querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', x === b)); redraw();
   }));
 }
+/* 30 Nov 2026 (Amritpal: bullish divergence at the bottom before the steep charts took off; "You can take a judgement"): on daily
+   charts, the latest REGULAR bullish divergence of the close line (two 1-day V lows 3-40 sessions apart, the later one lower, RSI(14)
+   higher) is drawn as a green line joining the two lows, if the second low is within the last 20 sessions. Information only, not a
+   signal: tested on 218 F&O stocks 2016-26 it is followed by a steep climb no more often than any beaten-down day; on Top Bottom buys
+   the tagged trades did a little better per trade (PF 1.29 vs 1.21; last 12 months 1.55 vs 0.86) but are only ~5% of trades
+   (claude/bullish-divergence-at-bottoms-fno-test.md). */
+function bullDivLine(ch, rows) {
+  try {
+    if (!rows || rows.length < 60) return;
+    const tt = (t) => (typeof t === 'number' ? t * 1000 : typeof t === 'string' ? Date.parse(t) : Date.UTC(t.year, t.month - 1, t.day));
+    const n = rows.length; const gap = (tt(rows[n - 1].time) - tt(rows[n - 11].time)) / 864e5 / 10;
+    if (!(gap > 0.5 && gap < 2.5)) return;                         // daily bars only
+    const c = rows.map((r) => r.close); const R = rsiArr(c); const lows = [];
+    for (let i = 1; i < n - 1; i++) if (c[i] < c[i - 1] && c[i] < c[i + 1]) lows.push(i);   // confirmed by the next close turning up
+    for (let k = lows.length - 1; k > 0; k--) {
+      const p2 = lows[k], p1 = lows[k - 1];
+      if (n - 1 - p2 > 20) break;
+      if (p2 - p1 < 3 || p2 - p1 > 40 || R[p1] == null || R[p2] == null) continue;
+      if (c[p2] < c[p1] && R[p2] > R[p1]) {
+        const s = ch.addLineSeries({ color: '#16a34a', lineWidth: 3, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false,
+          title: `Bull div (RSI ${Math.round(R[p1])}→${Math.round(R[p2])})` });
+        s.setData([{ time: rows[p1].time, value: c[p1] }, { time: rows[p2].time, value: c[p2] }]); return;
+      }
+    }
+  } catch (e) { /* drawing aid only */ }
+}
 function priceSeries(ch, rows, group, sym) {
   /* 17 Nov 2026: sym = the stock this chart shows (the live bar used state.selected, which on the Bottoms / support / VCP
      charts was a different, earlier-selected stock - its live price appeared as a stray candle) */
@@ -3199,10 +3225,10 @@ function priceSeries(ch, rows, group, sym) {
   state._ps = { sym: sym !== undefined ? sym : state.selected, rows, line: v === 'line', s: null };
   if (v === 'line') {
     const s = ch.addLineSeries({ color: C.ink, lineWidth: 2, priceLineVisible: true, lastValueVisible: true });
-    s.setData(rows.map((r) => ({ time: r.time, value: r.close }))); state._ps.s = s; liveBar(); return s;
+    s.setData(rows.map((r) => ({ time: r.time, value: r.close }))); state._ps.s = s; liveBar(); bullDivLine(ch, rows); return s;
   }
   const s = ch.addCandlestickSeries({ upColor: C.rise, downColor: C.fall, borderVisible: false, wickUpColor: C.rise, wickDownColor: C.fall });
-  s.setData(rows); state._ps.s = s; liveBar(); return s;
+  s.setData(rows); state._ps.s = s; liveBar(); bullDivLine(ch, rows); return s;
 }
 
 const chartBase = () => ({ layout: { background: { color: C.card }, textColor: C.slate, fontFamily: getComputedStyle(document.body).fontFamily || 'Manrope, system-ui, sans-serif' },
