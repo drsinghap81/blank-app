@@ -135,11 +135,13 @@ def main():
         x = ohlc.get(code)
         if x is None or not len(x):
             continue
+        r = next(z for z in rows if z["code"] == code)
+        bm = (r.get("longcup") or r.get("longcup_near") or {}).get("base_m") or r.get("base_m") or 0
+        nw = max(260, int(bm * 4.35) + 40)                              # show the whole cup: back to its left lip and a bit before
         dd = x.iloc[-260:]; w = x.resample("W-FRI").agg({"o": "first", "h": "max", "l": "min", "c": "last"}).dropna()
-        w30 = w.c.rolling(30).mean(); w = w.iloc[-260:]; w30 = w30.iloc[-260:]
+        w30 = w.c.rolling(30).mean(); w = w.iloc[-nw:]; w30 = w30.iloc[-nw:]
         dp = 4 if float(x.c.iloc[-1]) < 2 else 3
         rd = lambda v: [round(float(z), dp) for z in v]
-        r = next(z for z in rows if z["code"] == code)
         json.dump(dict(code=code, d=dict(t=[str(t.date()) for t in dd.index], o=rd(dd.o), h=rd(dd.h), l=rd(dd.l), c=rd(dd.c)),
                        w=dict(t=[str(t.date()) for t in w.index], o=rd(w.o), h=rd(w.h), l=rd(w.l), c=rd(w.c),
                               s30=[None if np.isnan(z) else round(float(z), dp) for z in w30]),
