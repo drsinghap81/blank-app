@@ -72,7 +72,8 @@ def tracker(C, bench, W, BW, names, part=False, weeks=26):
         r = rel_d[k].loc[p.index[0] - pd.Timedelta(days=6):].dropna()
         if len(r) < 10:
             continue
-        line = [[str(i.date()), round(float((v / r.iloc[0] - 1) * 100), 2)] for i, v in r.items()]
+        px = C[k].reindex(r.index).ffill()   # 1 Dec 2026 (Amritpal: "also show percentage gain in price ... in each color phase"): own price, % since start
+        line = [[str(i.date()), round(float((v / r.iloc[0] - 1) * 100), 2), round(float((px.iloc[j] / px.iloc[0] - 1) * 100), 2)] for j, (i, v) in enumerate(r.items())]
 
         def since(q):
             """the current cycle only: the last entry into q with no Lagging step after it (a new Lagging starts a new cycle)"""

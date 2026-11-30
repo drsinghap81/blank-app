@@ -2004,3 +2004,8 @@ button.t3-tile[aria-pressed="true"], button.t3-rule[aria-pressed="true"] { outli
 .rt-row.rt-st{margin:5px 0;padding:6px 8px;background:rgba(255,255,255,.03)}
 .rt-row.rt-st .rt-top{font-size:13px}
 #rtst{cursor:default}
+.rt-ph{width:100%;border-collapse:collapse;font-size:11.5px;margin:2px 0 4px}
+.rt-ph th{font-weight:500;opacity:.65;text-align:right;padding:2px 4px}
+.rt-ph td{text-align:right;padding:3px 4px;border-top:1px solid var(--line,#2a3352);white-space:nowrap}
+.rt-ph th:first-child,.rt-ph td:first-child,.rt-ph th:nth-child(2),.rt-ph td:nth-child(2){text-align:left}
+.rt-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}

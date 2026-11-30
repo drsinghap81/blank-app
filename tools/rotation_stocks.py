@@ -33,7 +33,7 @@ def caps(path):
 
 
 def build(d, members, idx_of, names, bench_lab):
-    S = weekly_stocks(d); t = S.index
+    S = weekly_stocks(d); t = S.index; part = t[-1].weekday() != 4
     H = pd.read_csv(d + "sector_hist.csv.gz", parse_dates=["Date"]).pivot_table(index="Date", columns="INDEX", values="CLOSE").sort_index()
     mc = caps(d + "fundamentals.json")
     rows = {}
@@ -47,16 +47,16 @@ def build(d, members, idx_of, names, bench_lab):
             continue
         C = S[L]
         try:
-            T = tracker(C, b, C, b, {s: s for s in L}, part=False, weeks=26)
+            T = tracker(C, b, C, b, {s: s for s in L}, part=part, weeks=26)   # a part week (last date not a Friday) gets no quadrant yet
         except Exception as e:  # noqa: BLE001
             print("skip", nm, e); continue
         t26 = [str(x.date()) for x in t[-27:]]
         st = {}
         for s, r in T.items():
-            ln = [round(v, 1) for _, v in r["line"]][-27:]
+            ln = [round(x[1], 1) for x in r["line"]][-27:]; pl = [round(x[2], 1) for x in r["line"]][-27:]
             st[s] = dict(now=r["now"], weeks=r["weeks"], stage=r["stage"], path=r["path"][-4:], wk="".join(AB[q] for _, q in r["wk"]),
-                         line=ln, si=r["since_imp"], sl=r["since_lead"], re=r["reentry"])
-        rows[nm] = dict(index=ix, bench=bench_lab(nm), n=len(st), t=t26, stocks=st)
+                         line=ln, px=pl, si=r["since_imp"], sl=r["since_lead"], re=r["reentry"])
+        rows[nm] = dict(index=ix, bench=bench_lab(nm), n=len(st), t=t26, wo=int(part), stocks=st)   # wo = dates after the last quadrant week
     return dict(asof=str(t[-1].date()), method=__doc__, rows=rows)
 
 
