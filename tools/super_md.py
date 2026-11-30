@@ -66,7 +66,7 @@ def main():
     for _, u in U.iterrows():
         c = close.get(u.code)
         if c is None or len(c) < 30:
-            rows.append(dict(code=u.code, type=u.type, name=u.name, nodata=True)); continue
+            rows.append(dict(code=u.code, type=u.type, name=u["name"], nodata=True)); continue
         h = high[u.code]
         m_end = c.index[-1].to_period("M")
         done = c[c.index.to_period("M") < m_end]                          # completed months only
@@ -84,7 +84,7 @@ def main():
         ath = float(h.max()); near = bool(c.iloc[-1] >= 0.95 * ath)
         r6 = float(c.iloc[-1] / c.iloc[-127] - 1) * 100 if len(c) > 127 else None
         g = gp.get(u.code) if u.type != "etf" else None
-        rows.append(dict(code=u.code, type=u.type, name=u.name, close=round(float(c.iloc[-1]), 4), date=str(c.index[-1].date()),
+        rows.append(dict(code=u.code, type=u.type, name=u["name"], close=round(float(c.iloc[-1]), 4), date=str(c.index[-1].date()),
                          mclose=mclose, base_m=base, near=near, off_ath=round((c.iloc[-1] / ath - 1) * 100, 1), up30=up30,
                          sma30w=round(float(s30.iloc[-1]), 4) if len(W) > 30 else None, e921=bool(e9 > e21), r6=None if r6 is None else round(r6, 1),
                          group=g[0] if g else None, pulse=round(g[1]) if g else None, t921=u.code in tl))
