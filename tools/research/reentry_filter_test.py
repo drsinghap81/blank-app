@@ -9,6 +9,9 @@ sector containing the stock (today's approximate Nifty 500 sets - survivorship b
   rerun = a sector is Leading in a run that began with a re-entry (the quadrant before the run was Weakening)
 Versions: every signal (live) | A re2 only | B rerun only | A', B' = same but stocks with no sector still taken |
 C every signal, re-entry-sector signals first when several fill the same day (tilt, nothing skipped).
+1 Dec 2026 (Amritpal: "have you came in and out of a stock, with sector changing ... how you have exited" -> "yes do a pilot first"):
+hybrid exits - the system's own exit OR the sector turning red (Lagging) at a Friday close, whichever comes first (sell next open);
+and OR the sector leaving Leading/Improving (amber or red). Sector = the one that qualified (re-entry), else the stock's first tracker sector.
 Periods: START (default the last 2 years, the pilot); FULL=1 adds 2023+ and 2017+. Prints R| lines."""
 import os
 import sys
@@ -76,6 +79,31 @@ def main():
     T["has"] = [s in secs_of for s in T.sym]
     T["re2"] = [bool(flag(RE2, s, d)) for s, d in zip(T.sym, T.d)]
     T["rerun"] = [bool(flag(RUN, s, d)) for s, d in zip(T.sym, T.d)]
+    def sec_for(s, d):
+        ks = secs_of.get(s)
+        if not ks:
+            return None
+        i = SQ.index.searchsorted(d, side="left") - 1
+        for k in ks:
+            if i >= 0 and (bool(RE2[k].iloc[i]) or bool(RUN[k].iloc[i])):
+                return k
+        return ks[0]
+    T["sk"] = [sec_for(s, d) for s, d in zip(T.sym, T.d)]
+
+    def hybrid(r, bad):
+        if r.sk is None:
+            return r.dx, r.ret
+        q = SQ[r.sk]; o = P[r.sym].O
+        for w in q.index[(q.index >= r.d) & (q.index < r.dx)]:
+            if q.at[w] in bad:
+                j = o.index.searchsorted(w, side="right")
+                if j < len(o) and o.index[j] < r.dx:
+                    return o.index[j], o.iloc[j] / r.e - 1 - AC.COST
+                break
+        return r.dx, r.ret
+    for tag, bad in (("r", ("G",)), ("w", ("G", "W"))):
+        hx = [hybrid(r, bad) for r in T.itertuples()]
+        T["dx_" + tag] = [h[0] for h in hx]; T["ret_" + tag] = [h[1] for h in hx]
     last = T.dx.max()
     full = bool(os.environ.get("FULL"))
     start = pd.Timestamp(os.environ.get("START") or (last - pd.DateOffset(years=2)))
@@ -90,11 +118,17 @@ def main():
             V = [("every signal (live)", Z0, AC.port), ("A sector re-entered 2 wk", Z0[Z0.re2], AC.port), ("B sector in re-entry run", Z0[Z0.rerun], AC.port),
                  ("A' A + no-sector stocks", Z0[Z0.re2 | ~Z0.has], AC.port), ("B' B + no-sector stocks", Z0[Z0.rerun | ~Z0.has], AC.port),
                  ("C every signal, re-entry first", Z0, port_tilt)]
+            def hy(Z, t):
+                Z = Z.assign(dx=Z["dx_" + t], ret=Z["ret_" + t])
+                return Z.assign(vs=Z.ret - np.array([nf.asof(dx) / nf.asof(d - pd.Timedelta(days=1)) - 1 for d, dx in zip(Z.d, Z.dx)]))
+            V += [("live + exit sector red", hy(Z0, "r"), AC.port), ("live + exit sector amber/red", hy(Z0, "w"), AC.port),
+                  ("A + exit sector red", hy(Z0[Z0.re2], "r"), AC.port), ("B + exit sector red", hy(Z0[Z0.rerun], "r"), AC.port),
+                  ("A' + exit sector red", hy(Z0[Z0.re2 | ~Z0.has], "r"), AC.port)]
             for vlab, Z, pf in V:
                 if len(Z) < 3:
                     print(f"R| {sysn:8} {vlab:30} n {len(Z)}", flush=True); continue
                 cg, dd = pf(Z)
-                print(f"R| {sysn:8} {vlab:30} n {len(Z):4} ({len(Z) / yrs:5.0f}/yr) | {cg:+6.1f}% a year, worst fall {dd:6.1f}% | avg trade {Z.ret.mean() * 100:+6.2f}% "
+                print(f"R| {sysn:8} {vlab:30} n {len(Z):4} hold {(Z.dx - Z.d).dt.days.mean():4.0f}d ({len(Z) / yrs:5.0f}/yr) | {cg:+6.1f}% a year, worst fall {dd:6.1f}% | avg trade {Z.ret.mean() * 100:+6.2f}% "
                       f"vs Nifty {Z.vs.mean() * 100:+6.2f} | up {(Z.ret > 0).mean() * 100:3.0f}%", flush=True)
             for g, Z in (("in a re-entry sector", Z0[Z0.re2 | Z0.rerun]), ("sector, not re-entry", Z0[Z0.has & ~Z0.re2 & ~Z0.rerun]), ("no sector", Z0[~Z0.has])):
                 if len(Z):
