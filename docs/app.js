@@ -1951,11 +1951,20 @@ function botLiveHtml(bot, T) {
         <label class="lv-sub">₹ per trade <input data-bi type="number" min="1000" max="500000" step="1000" value="${c.inr}"></label>
         <label class="lv-sub">Leverage <input data-bv type="number" min="1" max="5" step="1" value="${c.lev}"></label>
         <input data-bp type="password" placeholder="App password"><input data-bc placeholder="Type LIVE" autocapitalize="characters">
-        <button class="lv-btn sell" data-bgo="${bot}:${coin}">Turn on live for ${coin}</button></div>`; }).join('');
+        <button class="lv-btn sell" data-bgo="${bot}:${coin}">Turn on live for ${coin}</button></div>`; }).join('')
+    + `<div style="margin-top:6px"><button class="more" data-dcxchk="1">Check my CoinDCX account (read-only)</button><div class="lv-sub" data-dcxout hidden></div></div>`;
 }
 
 function botLiveWire(box, T, reload) {
   const L = T.live || {};
+  /* 30 Nov 2026 ("how we will know that coindcx is taking real orders?"): read-only check of the real CoinDCX futures account */
+  box.querySelectorAll('[data-dcxchk]').forEach((b) => b.addEventListener('click', async () => { const o = b.parentElement.querySelector('[data-dcxout]'); o.hidden = false; o.textContent = 'Asking CoinDCX…';
+    try { const r = await lvApi('/api/crypto/coindcx'); const usd = (v) => (v == null || v === '' ? '–' : '$' + fmt(+v, +v >= 1000 ? 1 : 2, 'en-US'));
+      o.innerHTML = !r.keys ? 'No CoinDCX key on the server.' : !r.ok ? `<span class="down">CoinDCX did not accept the request: ${esc(r.error || '')}</span>`
+        : `<b class="up">CoinDCX accepted the key</b> (${esc(r.at)}). Live bot per coin: BTC ${esc(r.owners.BTC || 'none')}, ETH ${esc(r.owners.ETH || 'none')}.<br>`
+          + (r.positions.length ? 'Real open positions: ' + r.positions.map((x) => `${esc(x.pair)} ${x.side} ${x.qty} at ${usd(x.entry)} · stop ${usd(x.stop)} · ${x.lev || 1}x`).join(' · ')
+            : 'No open position on CoinDCX right now (the bots are flat, waiting for a signal). When a live entry fires you get an alert, the Log shows "LIVE … bought/sold … on CoinDCX", and the position appears here and in the CoinDCX app under Futures › Positions.');
+    } catch (e) { o.innerHTML = `<span class="down">${esc(e.message)}</span>`; } }));
   box.querySelectorAll('[data-bl]').forEach((b) => b.addEventListener('click', async () => { const [bot, coin] = b.dataset.bl.split(':'), c = L[coin] || {};
     if (c.on) { try { await lvApi('/api/crypto_bot/live', { method: 'POST', body: JSON.stringify({ bot, coin, live: false }) }); alertMsg(`${coin}: live OFF. No new CoinDCX orders; an open CoinDCX position keeps its stop there.`, true); reload(); } catch (e) { alertMsg(e.message); } return; }
     const f = box.querySelector(`[data-bf="${b.dataset.bl}"]`); f.hidden = !f.hidden; }));

@@ -5758,6 +5758,29 @@ def _crypto_live_owner(coin):
     return None
 
 
+@app.get("/api/crypto/coindcx")
+def coindcx_check(_=Depends(auth)):
+    """30 Nov 2026 (Amritpal: "how we will know that coindcx is taking real orders?"): READ-ONLY look at the CoinDCX futures account -
+    is the saved key accepted, which positions are open (size, entry, stop) and which bot owns each coin. Places nothing."""
+    import crypto_tb
+    out = dict(at=datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%d %b %H:%M:%S IST"), keys=False, ok=False,
+               positions=[], owners={c: _crypto_live_owner(c) for c in ("BTC", "ETH")})
+    try:
+        d = crypto_tb.DCX(); out["keys"] = d.has_keys()
+        if not out["keys"]:
+            out["error"] = "no CoinDCX key saved on the server"; return out
+        P = d.positions(); out["ok"] = True
+        for x in P or []:
+            q = float(x.get("active_pos") or 0)
+            if q:
+                out["positions"].append(dict(pair=x.get("pair"), qty=q, side="LONG" if q > 0 else "SHORT", entry=x.get("avg_price"),
+                                             stop=x.get("stop_loss_trigger"), liq=x.get("liquidation_price"), lev=x.get("leverage"),
+                                             margin=x.get("locked_margin")))
+    except Exception as ex:  # noqa: BLE001
+        out["error"] = str(ex)[:200]
+    return out
+
+
 class BotLive(BaseModel):
     bot: str
     coin: str
