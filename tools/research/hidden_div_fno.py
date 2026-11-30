@@ -65,7 +65,7 @@ def main():
                 t = SP.sim(o0, h0, l0, c0, c2, h0[c2] * 1.001, stop, mode, below10 if mode == "trail" else None, hold=15 if mode == "2R" else 60)
                 if t:
                     j0, k2, e, px, st = t
-                    TR.append(dict(sym=sym, d=D[j0], mode=mode, R=((px - e) / (e - st)) - COST * e / (e - st), pct=px / e - 1 - COST,
+                    TR.append(dict(sym=sym, d=D[j0], ex=mode, R=((px - e) / (e - st)) - COST * e / (e - st), pct=px / e - 1 - COST,
                                    rsi2=row["rsi2"], near=row["near"]))
     S = pd.DataFrame(S); B = pd.DataFrame(BASE); T = pd.DataFrame(TR)
     end = max(x.index[-1] for x in P.values())
@@ -81,7 +81,7 @@ def main():
             print(f"R|   hidden div {nm:20} n {len(z):5} | 5d {z.r5.mean() * 100:+.2f}% 10d {z.r10.mean() * 100:+.2f}% 20d {z.r20.mean() * 100:+.2f}% "
                   f"(up {(z.r20 > 0).mean() * 100:.0f}%) | vs Nifty 20d {z.x20.mean() * 100:+.2f} beat {(z.x20 > 0).mean() * 100:.0f}%", flush=True)
         for mode in ("2R", "trail"):
-            for nm, m in (("all", T.mode.eq(mode) & (T.d >= a)), ("RSI>=40 + near high", T.mode.eq(mode) & (T.d >= a) & (T.rsi2 >= 40) & T.near)):
+            for nm, m in (("all", T.ex.eq(mode) & (T.d >= a)), ("RSI>=40 + near high", T.ex.eq(mode) & (T.d >= a) & (T.rsi2 >= 40) & T.near)):
                 z = T[m]
                 if not len(z):
                     continue
