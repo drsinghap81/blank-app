@@ -2470,7 +2470,8 @@ async function trWorld(mk) {
   const idle = Math.max(0, C0 * 0.85 - top.reduce((a, r) => a + r.value, 0));
   const sw = lvRoomCut(lvSwingSize(P.swing || [], C0, idle, lvSR(mk), lvSwSel(mk, P.asof)), al, C0).filter((r) => !r.skip && r.qty > 0 && r.want !== false && bkOf(r) !== 'my');
   const pos = {}; ((B && B.positions) || []).forEach((p) => { pos[p.sym] = (pos[p.sym] || 0) + p.qty; });
-  const buys = top.concat(sw).filter((r) => !pos[r.symbol]).map((r) => { const E = r.trigger || r.price; const stopK = isStopK(r.kind) || r.kind === 'MY_GTT';
+  // 30 Nov 2026: WATCH rows (waiting for a confirming close) are not buys - PG/SIGI/BDX/ACGL went to moomoo as limits on 27 Nov
+  const buys = top.concat(sw).filter((r) => !pos[r.symbol] && r.kind !== 'WATCH' && r.order !== null && !r.vol_skip).map((r) => { const E = r.trigger || r.price; const stopK = isStopK(r.kind) || r.kind === 'MY_GTT';
     return { ...r, src: r, sys: TR_SYS[bkOf(r)] || r.system || '', value: r.qty * E, stopK,
       line: `${stopK ? `buy above ${f(r.trigger)}` : `limit ${f(r.price)}`} · stop ${f(r.stop)} · risk ${money(r.risk_amt || r.qty * (E - r.stop), mk)}`,
       block: mk === 'ASX' && B && B.env === 'SIMULATE' ? 'moomoo paper has no ASX shares: place it in the moomoo app' : '' }; });
@@ -2504,13 +2505,13 @@ async function trSend(L, mk, btn) {
       alertMsg((j.mode === 'LIVE' ? `Sent ${ok.length} of ${j.results.length} to Angel: ${ok.map((x) => x.symbol).join(', ')}. Buys get their stop after the fill.` : `Dry run: ${ok.length} of ${j.results.length} would be sent. Nothing went to Angel.`)
         + (bad.length ? ` Not sent: ${bad.map((x) => `${x.symbol || x.id} (${x.error})`).join('; ')}.` : ''), !bad.length);
     } else {
-      const mm = mk === 'US' ? 'US' : 'AU'; const out = [];
+      // 30 Nov 2026 (Amritpal: "I need gtt same way ... as angel"): plan rows go through the server's plan rules (/api/world/order):
+      // buy-stops as GTC stop-limits (moomoo's GTT) cancelled when the setup ends, protective stop placed after the fill, exits cancel it
+      const out = [];
       for (const r of L) {
         const side = r.sell ? 'SELL' : 'BUY'; const sym = r.symbol.replace('.AX', '');
-        const body = r.sell ? { market: mm, symbol: sym, side, qty: r.qty, price: 0, kind: 'LIMIT' }
-          : r.stopK ? { market: mm, symbol: sym, side, qty: r.qty, kind: 'STOP_LIMIT', trigger: +r.trigger, price: +(r.price > r.trigger ? r.price : r.trigger * 1.01).toFixed(2) }
-            : { market: mm, symbol: sym, side, qty: r.qty, price: +r.price, kind: 'LIMIT' };
-        try { await lvApi('/api/mm/order', { method: 'POST', body: JSON.stringify({ ...body, confirm: `${side} ${r.qty} ${sym}` }), timeout: 30000 }); out.push(`✓ ${side} ${r.qty} ${sym}`); }
+        try { const j = await lvApi('/api/world/order', { method: 'POST', body: JSON.stringify({ market: mk, id: r.id, qty: r.qty, confirm: `${side} ${r.qty} ${sym}` }), timeout: 30000 });
+          out.push(`${j.sent ? '✓' : '○'} ${j.msg}`); }
         catch (e) { out.push(`✗ ${sym}: ${e.message}`); }
       }
       alertMsg(out.join(' · '), !out.some((x) => x.startsWith('✗')));

@@ -2759,6 +2759,47 @@ def mmtb_job():
     return _mmtb["j"]
 
 
+_mmplan = {}
+
+
+def _plan_quote(sym, mk):
+    if mk == "US":
+        return float(moomoo.snapshot([sym], mk="US")[sym]["last"])
+    return yq(sym, "ASX").get("ltp")
+
+
+def mmplan_job():
+    """30 Nov 2026 (Amritpal: "I need gtt same way ... as angel"): US / ASX plan orders on moomoo with the Angel rules - tools/live_server/mm_plan.py"""
+    if "j" not in _mmplan:
+        import mm_plan
+        _mmplan["j"] = mm_plan.PlanOrders(moomoo, DATA, mkt_plan, _plan_quote, log=lambda ev, **kw: log(ev, **kw),
+                                          alert=lambda text, key=None: alert("mm_plan", "MOOMOO", text, key=key, mk="US"),
+                                          live_on=is_live, chase=CHASE, net=ATH_NET_PCT, max_value=MM_MAX_ORDER_VALUE)
+    return _mmplan["j"]
+
+
+class PlanOrderW(BaseModel):
+    market: str
+    id: str
+    qty: int
+    confirm: str = ""
+
+
+@app.post("/api/world/order")
+def world_order(body: PlanOrderW, _=Depends(auth)):
+    _mm_ready()
+    import mm_plan
+    try:
+        return mmplan_job().order(body.market.upper(), body.id, body.qty, body.confirm)
+    except mm_plan.Refused as ex:
+        raise HTTPException(400, str(ex))
+
+
+@app.get("/api/world/book")
+def world_book(_=Depends(auth)):
+    return mmplan_job().status()
+
+
 @app.get("/api/mmtb")
 def mmtb_get(_=Depends(auth)):
     return mmtb_job().status()
@@ -2944,6 +2985,10 @@ def _auto_loop():
             auto_trade()
             if n % 2 == 0:
                 mmtb_job().step()
+                try:
+                    mmplan_job().step()
+                except Exception as ex:  # noqa: BLE001
+                    log("mm_plan_loop_error", error=str(ex)[:200])
         except Exception as ex:  # noqa: BLE001
             log("auto_loop_error", error=str(ex)[:200])
         time.sleep(60)

@@ -1864,3 +1864,50 @@ def test_moomoo_tb_half_day_and_orphans(tmp_path):
     clock["t"] = datetime(2026, 11, 30, 16, 1, tzinfo=tz); J.step()
     assert not J.st["pos"]["US"] and A.moomoo.orders[new]["status"] == "CANCELLED_ALL"
     os.environ.pop("TB_WORLD_FILE", None)
+
+
+def test_moomoo_plan_orders_like_angel(tmp_path):
+    """30 Nov 2026 (Amritpal: "I need gtt same way ... as angel"): US plan rows on moomoo - WATCH refused; buy-stop below the trigger ->
+    GTC stop-limit, cancelled at month end; fill -> GTC protective stop (ATH: 15% under the plan stop); plan exit cancels the stop and
+    sells; a day limit not filled by its session close is cancelled."""
+    import json as _j
+    from datetime import datetime
+    import mm_plan
+    A, c = client(tmp_path)
+    h = {"Authorization": "Bearer " + c.post("/api/login", json={"password": "pw"}).json()["token"]}
+    P = dict(asof="2026-11-27", top=[
+        dict(id="WATCH-PG", symbol="PG", kind="WATCH", order=None, price=180.43, stop=151.02, note="signal = a month close"),
+        dict(id="CONF-ABC-50", symbol="ABC", kind="ATH_STOP", order="STOPLOSS_LIMIT", trigger=50.0, price=50.5, stop=40.0, ref=49.0, system="Monthly ATH"),
+        dict(id="ATH-GMAB", symbol="GMAB", kind="ATH_BRK", order="LIMIT", price=58.33, ref=57.75, stop=34.69, system="Monthly ATH")],
+        swing=[dict(id="T921-XYZ", symbol="XYZ", kind="T921", order="LIMIT", price=20.2, ref=20.0, stop=18.5, system="9/21 trend")], exits=[])
+    A.mkt_plan = lambda mk: P
+    A.is_live = lambda: True
+    tz = mm_plan.TZ["US"]; clock = {"t": datetime(2026, 11, 30, 2, 40, tzinfo=tz)}
+    J = A.mmplan_job(); J._now = lambda mk: clock["t"]; J.live_on = lambda: True
+    J.plan = lambda mk: P; J.quote = lambda sym, mk: A.moomoo.px.get(sym, 100.0)
+    A.moomoo.px.update(ABC=48.0, GMAB=57.9, XYZ=20.1)
+    r = c.post("/api/world/order", headers=h, json=dict(market="US", id="WATCH-PG", qty=2, confirm="BUY 2 PG"))
+    assert r.status_code == 400 and "watch" in r.json()["detail"]
+    r = c.post("/api/world/order", headers=h, json=dict(market="US", id="CONF-ABC-50", qty=10, confirm="BUY 10 ABC")).json()
+    assert r["sent"] and "GTC" in r["msg"]
+    e = J.st["US"]["ABC"]; o = A.moomoo.orders[e["oid"]]; assert e["gtc"] and e["state"] == "pending" and o["stop"] == 50.0 and o["status"] == "SUBMITTED"
+    # outside hours a normal row is a limit queued for the next open (mock fills it at once -> stop placed)
+    r = c.post("/api/world/order", headers=h, json=dict(market="US", id="ATH-GMAB", qty=2, confirm="BUY 2 GMAB")).json(); assert r["sent"]
+    J.step(); g = J.st["US"]["GMAB"]
+    assert g["state"] == "open" and g["stop_oid"] and abs(g["stop_px"] - 29.48) < 0.011   # 34.69 x 0.85
+    assert A.moomoo.orders[g["stop_oid"]]["status"] == "SUBMITTED"
+    # the buy-stop triggers later -> filled -> stop
+    A.moomoo.orders[e["oid"]].update(status="FILLED_ALL", dealt=10.0, avg=50.2); J.step()
+    assert J.st["US"]["ABC"]["state"] == "open" and J.st["US"]["ABC"]["stop_px"] == 34.0
+    # plan exit for GMAB -> the stop is cancelled and a sell goes in
+    P["exits"] = [dict(id="EXIT-ATH-GMAB", symbol="GMAB", system="Monthly ATH", side="SELL", ref=55.0, why="weekly close below the 30-week SMA")]
+    stop_id = g["stop_oid"]
+    r = c.post("/api/world/order", headers=h, json=dict(market="US", id="X-GMAB", qty=2, confirm="SELL 2 GMAB")).json(); assert r["sent"]
+    assert A.moomoo.orders[stop_id]["status"] == "CANCELLED_ALL"
+    J.step(); assert "GMAB" not in J.st["US"] and J.st["done"][-1]["sym"] == "GMAB"
+    # a new buy-stop that never triggers is cancelled when the month changes
+    P["top"].append(dict(id="CONF-DEF-30", symbol="DEF", kind="ATH_STOP", order="STOPLOSS_LIMIT", trigger=30.0, price=30.3, stop=25.0, ref=29.5))
+    A.moomoo.px["DEF"] = 29.0
+    c.post("/api/world/order", headers=h, json=dict(market="US", id="CONF-DEF-30", qty=5, confirm="BUY 5 DEF"))
+    oid = J.st["US"]["DEF"]["oid"]; clock["t"] = datetime(2026, 12, 1, 10, 0, tzinfo=tz); J.step()
+    assert "DEF" not in J.st["US"] and A.moomoo.orders[oid]["status"] == "CANCELLED_ALL"
