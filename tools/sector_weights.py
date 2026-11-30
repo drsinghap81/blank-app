@@ -37,7 +37,8 @@ def pct(groups, total=None):
     return {k: round(100 * v / tot, 2) for k, v in groups.items()}
 
 
-def nse():
+def nse_members():
+    """dot -> member set (approximate index membership within the Nifty 500), plus caps and the universe"""
     mc = caps("data/scan/fundamentals.json")
     n5 = pd.read_csv(U + "nifty500.csv"); n5 = n5[n5.Symbol.isin(mc)]
     univ = set(n5.Symbol); tot = sum(mc[s] for s in univ)
@@ -59,6 +60,11 @@ def nse():
         "Commodities": theme("commodities.csv"), "Cons Durables": by_ind("Consumer Durables"), "Consumption": theme("indiaconsumption.csv"),
         "Defence": theme("indiadefence.csv"), "CPSE": theme("cpse.csv"), "PSE": theme("pse.csv"), "MNC": theme("mnc.csv"),
         "Services": theme("servicessector.csv"), "Midcap 150": size("niftymidcap150.csv"), "Smallcap 250": size("niftysmallcap250.csv")}
+    return M, mc, univ
+
+
+def nse():
+    M, mc, univ = nse_members(); tot = sum(mc[s] for s in univ)
     PART = {"Fin Services", "IT", "Healthcare", "FMCG", "Auto", "Metal", "Oil & Gas", "Realty", "Media", "Cons Durables"}
     out = {k: dict(w=round(100 * sum(mc[s] for s in (v & univ)) / tot, 2), n=len(v & univ), part=k in PART) for k, v in M.items()}
     print("NSE: Nifty 500 caps", len(univ), "| partition covers", round(sum(o["w"] for o in out.values() if o["part"]), 1), "%")

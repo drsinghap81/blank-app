@@ -2001,3 +2001,6 @@ button.t3-tile[aria-pressed="true"], button.t3-rule[aria-pressed="true"] { outli
 .rt-bot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:12px}
 .rt-x{opacity:.9}
 .rt-chart{margin-top:6px}
+.rt-row.rt-st{margin:5px 0;padding:6px 8px;background:rgba(255,255,255,.03)}
+.rt-row.rt-st .rt-top{font-size:13px}
+#rtst{cursor:default}
