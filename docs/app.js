@@ -2403,7 +2403,7 @@ async function loadTrade() {
     ${buys.length ? `<div class="tr-list">${buys.map((r, i) => row(r, i, 'buy')).join('')}</div>` : `<p class="tr-none">No buy signals today.</p>`}
     <p class="tr-foot">Tap a stock for its chart. ${mk === 'NSE' ? '"2 of 5 good" = the stock is on 5 strategies today and 2 of them tested Good; buys are sorted by it. ' : ''}${esc(D.sizeTxt || '')}</p>
     ${(D.why || []).length ? `<details class="tr-hold"><summary>On Today but not sendable · ${D.why.length}</summary>${D.why.map((w) => `<div class="tr-hr"><b>${esc(w.symbol)}</b><span>${esc(w.why)}</span><i>${esc(w.sys)}</i></div>`).join('')}</details>` : ''}
-    <details class="tr-hold"><summary>Holding · ${D.hold.length}</summary>${D.hold.length ? D.hold.map((h) => `<div class="tr-hr"><b>${esc(h.symbol)}</b><span>${h.qty.toLocaleString(L)}${h.sys ? ` · ${esc(h.sys)}` : ''}</span>${h.pnl == null ? '<i></i>' : `<i class="${h.pnl >= 0 ? 'up' : 'down'}">${h.pnl >= 0 ? '+' : ''}${fmt(h.pnl, 1)}%</i>`}</div>`).join('') : '<p class="tr-none">Nothing held.</p>'}</details>
+    <details class="tr-hold"><summary>Holding · ${D.hold.length}</summary>${D.hold.length ? '<p class="tr-none">Trades the systems own: quantity and % from the app\'s own buy price. Other Angel stocks are under "Not in a system".</p>' : ''}${D.hold.length ? D.hold.map((h) => `<div class="tr-hr"><b>${esc(h.symbol)}</b><span>${h.qty.toLocaleString(L)}${h.sys ? ` · ${esc(h.sys)}` : ''}${h.ang != null && h.ang !== h.qty ? ` <small class="${h.ang < h.qty ? 'down' : 'muted'}">Angel ${h.ang.toLocaleString(L)}</small>` : ''}</span>${h.pnl == null ? '<i></i>' : `<i class="${h.pnl >= 0 ? 'up' : 'down'}">${h.pnl >= 0 ? '+' : ''}${fmt(h.pnl, 1)}%</i>`}</div>`).join('') : '<p class="tr-none">Nothing held.</p>'}</details>
     ${(D.other || []).length ? `<details class="tr-hold tr-oth"><summary>Not in any system · ${D.other.length} · ${money(D.other.reduce((a, h) => a + (h.value || 0), 0), mk)}</summary>
       <p class="tr-none">Holdings no system manages: no system stop and no exit signal. Tick the ones to square off (ETFs start unticked), or keep them as long-term holdings. Stocks a system manages are not listed here.</p>
       ${D.other.map((h, i) => `<label class="tr-hr tr-ock"><input type="checkbox" data-oth="${i}" ${h.etf ? '' : 'checked'}><b>${esc(h.symbol)}</b><span>${h.qty.toLocaleString(L)} · ${money(h.value || 0, mk)}</span>${h.pnl == null ? '<i></i>' : `<i class="${h.pnl >= 0 ? 'up' : 'down'}">${h.pnl >= 0 ? '+' : ''}${fmt(h.pnl, 1)}%</i>`}</label>`).join('')}
@@ -2448,7 +2448,11 @@ async function trIndia() {
     line: `exit: ${e.why || ''}`, auto: !!(A && A.stock_sell && sysT.has(e.symbol)) }));
   const why = (S.rows || []).filter((r) => r.tier !== 'more' && !r.local && bkOf(r) !== 'my' && r.kind !== 'MY_GTT' && (r.skip || !(r.qty > 0) || !((al[bkOf(r)] ?? 0) > 0)))
     .map((r) => ({ symbol: r.symbol, sys: TR_SYS[bkOf(r)] || r.system || '', why: r.skip || (!((al[bkOf(r)] ?? 0) > 0) ? 'system switched off in your split' : 'too small for your capital at this risk') }));
-  const hold = (S.trades || []).filter((t) => t.state === 'open').map((t) => ({ symbol: t.symbol, qty: t.qty, sys: TR_SYS[{ 'Monthly ATH': 'mom', 'Trend 9/21': 'tf' }[t.system]] || t.system, pnl: t.ltp && t.entry ? (t.ltp / t.entry - 1) * 100 : null }));
+  // 30 Nov 2026 (Amritpal: "Why can't I sync angel with app holdings, they are different"): this list is the app's SYSTEM trades
+  // (qty and entry the app bought at); when Angel holds a different quantity (extra shares bought outside the app, or fewer), say so
+  const angQ = Object.fromEntries((S.holdings || []).map((h) => [h.symbol, h.qty]));
+  const hold = (S.trades || []).filter((t) => t.state === 'open').map((t) => ({ symbol: t.symbol, qty: t.qty, sys: TR_SYS[{ 'Monthly ATH': 'mom', 'Trend 9/21': 'tf' }[t.system]] || t.system, pnl: t.ltp && t.entry ? (t.ltp / t.entry - 1) * 100 : null,
+    ang: angQ[t.symbol] == null ? null : angQ[t.symbol] }));
   /* 25 Nov 2026 (Amritpal: square off what no system owns and restart, "give me that option in app itself") */
   const sysAll = new Set((S.trades || []).filter((t) => ['open', 'pending', 'exiting'].includes(t.state)).map((t) => t.symbol));
   const other = (S.holdings || []).filter((h) => h.qty > 0 && !sysAll.has(h.symbol))
