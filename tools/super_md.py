@@ -35,7 +35,7 @@ BASKETS = {
 
 def main():
     U = pd.read_csv(os.path.join(ROOT, "data", "universe", "member_direct.csv"))
-    codes = list(U.code); close = {}; high = {}
+    codes = list(U.code); close = {}; high = {}; ohlc = {}
     for i in range(0, len(codes), 100):
         ch = [c + ".AX" for c in codes[i:i + 100]]
         d = yf.download(ch, start="2000-01-01", auto_adjust=True, progress=False, group_by="column", threads=True)
@@ -50,6 +50,10 @@ def main():
             if len(bad) and U.set_index("code").type.get(t[:-3]) != "share":      # ETF data glitch: keep the clean part
                 c = c[c.index > bad.index[-1]]; h = h[h.index > bad.index[-1]]
             close[t[:-3]] = c; high[t[:-3]] = h
+            try:
+                ohlc[t[:-3]] = pd.DataFrame({"o": d["Open"][t], "h": d["High"][t], "l": d["Low"][t], "c": d["Close"][t]}).dropna().loc[c.index[0]:]
+            except Exception:  # noqa: BLE001
+                pass
     gp = {}; tl = set()
     try:
         G = json.load(open(os.path.join(ROOT, "data", "scan", "asx", "group_pulse.json")))
@@ -118,6 +122,30 @@ def main():
         r["rs_rank"] = round(float(rk.get(r["code"], np.nan)), 0) if r["code"] in rk else None
         r["score"] = 4 * bool(r.get("longcup")) + 3 * r["mclose"] + r["near"] + 2 * r["up30"] + r["e921"] + (1 if (r.get("pulse") or 0) >= 60 else 0)
     rows.sort(key=lambda r: (-(r.get("score") or -1), -(r.get("r6") or -999)))
+    # charts for the shortlist (30 Nov 2026, "have you include all member direct shortlisted charts also"): top 40 ETFs, top 30 shares /
+    # LICs, the basket ETFs and every long cup / forming / month-close one. Daily (last 260 sessions) and weekly (last 260 weeks) OHLC.
+    cdir = os.path.join(ROOT, "data", "scan", "super_charts"); os.makedirs(cdir, exist_ok=True)
+    for f in os.listdir(cdir):
+        os.remove(os.path.join(cdir, f))
+    live = [r for r in rows if not r.get("nodata")]
+    want = [r["code"] for r in live if r["type"] == "etf"][:40] + [r["code"] for r in live if r["type"] != "etf"][:30]
+    want += [k for b in BASKETS.values() for k in b["w"] if k != "CASH"]
+    want += [r["code"] for r in live if r.get("longcup") or r.get("longcup_near") or r.get("mclose")]
+    for code in dict.fromkeys(want):
+        x = ohlc.get(code)
+        if x is None or not len(x):
+            continue
+        dd = x.iloc[-260:]; w = x.resample("W-FRI").agg({"o": "first", "h": "max", "l": "min", "c": "last"}).dropna()
+        w30 = w.c.rolling(30).mean(); w = w.iloc[-260:]; w30 = w30.iloc[-260:]
+        dp = 4 if float(x.c.iloc[-1]) < 2 else 3
+        rd = lambda v: [round(float(z), dp) for z in v]
+        r = next(z for z in rows if z["code"] == code)
+        json.dump(dict(code=code, d=dict(t=[str(t.date()) for t in dd.index], o=rd(dd.o), h=rd(dd.h), l=rd(dd.l), c=rd(dd.c)),
+                       w=dict(t=[str(t.date()) for t in w.index], o=rd(w.o), h=rd(w.h), l=rd(w.l), c=rd(w.c),
+                              s30=[None if np.isnan(z) else round(float(z), dp) for z in w30]),
+                       ath=round(float(high[code].max()), dp), trigger=(r.get("longcup") or {}).get("trigger")),
+                  open(os.path.join(cdir, f"{code}.json"), "w"), separators=(",", ":"))
+        r["chart"] = True
     px = {k: next((r["close"] for r in rows if r["code"] == k and not r.get("nodata")), None) for b in BASKETS.values() for k in b["w"]}
     out = dict(generated=datetime.now(timezone.utc).isoformat(timespec="seconds"), asof=max(r.get("date", "") for r in rows),
                n=len(rows), rows=rows, baskets=BASKETS, prices=px, cash_rate=5.60,

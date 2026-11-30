@@ -250,7 +250,7 @@ async function loadSuper() {
   const f = state.supF || 'all'; const R = (J.rows || []).filter((r) => !r.nodata && (f === 'all' || (f === 'etf' ? r.type === 'etf' : r.type !== 'etf')));
   const lim = state.supAll ? R.length : 30;
   const chip = (on, t, c) => (on ? `<span class="chip ${c || ''}">${t}</span> ` : '');
-  const rows = R.slice(0, lim).map((r) => `<tr><td><b>${esc(r.code)}</b><div class="muted" style="font-size:12px">${esc(r.name)}${r.group ? ' · ' + esc(r.group) : ''}</div></td>
+  const rows = R.slice(0, lim).map((r) => `<tr data-sc="${esc(r.code)}" style="cursor:pointer"><td><b>${esc(r.code)}</b>${r.chart ? ' <span class="muted" title="chart">📈</span>' : ''}<div class="muted" style="font-size:12px">${esc(r.name)}${r.group ? ' · ' + esc(r.group) : ''}</div></td>
     <td>${r.longcup ? `<span class="chip new">LONG CUP ${esc(r.longcup.month)}: ${r.longcup.base_m}-mo base, ${r.longcup.depth}% cup · ${r.longcup.hit ? 'bought above' : 'buy above'} ${fmt(r.longcup.trigger, 2, 'en-AU')}</span> ` : ''}${r.longcup_near && !r.longcup ? `<span class="chip">Long cup forming: ${fmt(r.longcup_near.gap, 1)}% under the ${r.longcup_near.base_m}-mo high</span> ` : ''}${chip(r.mclose, 'Month close ATH', 'new')}${chip(r.near && !r.mclose, 'Near ATH')}${chip(r.up30, 'Above rising 30-wk')}${chip(r.e921, '9/21')}${chip(r.t921, '9/21 list')}${chip((r.pulse || 0) >= 60, 'Pulse ' + r.pulse)}</td>
     <td>${r.r6 == null ? '–' : (r.r6 > 0 ? '+' : '') + fmt(r.r6, 0) + '%'}</td><td>${fmt(r.off_ath, 0)}%</td></tr>`).join('');
   el.innerHTML = `${invStrip('super')}
@@ -276,6 +276,40 @@ async function loadSuper() {
   el.querySelectorAll('.supin').forEach((i) => i.addEventListener('change', save));
   el.querySelectorAll('#supf button').forEach((b) => b.addEventListener('click', () => { state.supF = b.dataset.f; state.supAll = false; loadSuper(); }));
   const sa = $('#supall'); if (sa) sa.addEventListener('click', () => { state.supAll = true; loadSuper(); });
+  el.querySelectorAll('tr[data-sc]').forEach((tr) => tr.addEventListener('click', () => supChart((J.rows || []).find((r) => r.code === tr.dataset.sc))));
+}
+async function supChart(r) {
+  if (!r) return;
+  const tv = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent('ASX:' + r.code);
+  const f = [['Signals', [r.longcup ? 'Long cup breakout ' + r.longcup.month : '', r.longcup_near && !r.longcup ? 'Long cup forming' : '', r.mclose ? 'Month close ATH' : '', r.near ? 'Near ATH' : '', r.up30 ? 'Above rising 30-wk' : '', r.e921 ? '9/21 up' : ''].filter(Boolean).join(' · ') || 'none'],
+    ['From all-time high', fmt(r.off_ath, 1) + '%'], ['6-month return', r.r6 == null ? '–' : fmt(r.r6, 1) + '%'], ['30-week average', r.sma30w ? fmt(r.sma30w, 2, 'en-AU') : '–']];
+  if (r.longcup) f.push(['Long-cup buy level', `${fmt(r.longcup.trigger, 2, 'en-AU')} (${r.longcup.base_m}-month base, ${r.longcup.depth}% cup)`]);
+  if (r.longcup_near && !r.longcup) f.push(['Long cup would trigger', `a month closing above ${fmt(r.longcup_near.ath, 2, 'en-AU')} (${fmt(r.longcup_near.gap, 1)}% up)`]);
+  if (r.group) f.push(['Industry', `${esc(r.group)}${r.pulse != null ? ' · Pulse ' + r.pulse : ''}`]);
+  openPanel(`<div class="d-head no-push"><div><h2>${esc(r.code)}</h2><div class="co">${esc(r.name)} · Member Direct ${r.type === 'etf' ? 'ETF' : r.type === 'lic' ? 'LIC' : 'share'}</div></div><div class="d-price"><b>${fmt(r.close, r.close < 2 ? 3 : 2, 'en-AU')}</b></div></div>
+    <div class="seg-row"><div class="seg small" id="suptf"><button data-tf="w" aria-selected="true">Weekly + 30-wk avg</button><button data-tf="d" aria-selected="false">Daily</button></div></div>
+    <div class="chart" id="supc" style="height:300px"></div>
+    <p class="muted" style="margin:4px 16px;font-size:12px">Blue = 30-week average · dashed = all-time high${r.longcup ? ' · orange = long-cup buy level' : ''}. Watch only; prices from the last ASX close.</p>
+    <div class="facts">${f.map(([k, v]) => `<div class="fact"><span>${k}</span><b>${v}</b></div>`).join('')}</div>
+    <div class="links"><a href="${tv}" target="_blank" rel="noopener">Open in TradingView</a></div>`);
+  let D = null;
+  if (r.chart) { try { const res = await fetch(MAIN + 'data/scan/super_charts/' + encodeURIComponent(r.code) + '.json'); if (res.ok) D = await res.json(); } catch (e) { /* */ } }
+  const draw = (tf) => {
+    const box = $('#supc'); if (!box) return; box.innerHTML = '';
+    const b = D && D[tf];
+    if (!b) { box.innerHTML = '<p class="muted pad">No saved chart for this one (charts are kept for the top of the list, the basket and long cups). Use TradingView below.</p>'; return; }
+    const ch = window.LightweightCharts.createChart(box, { ...chartBase(), height: box.clientHeight, width: box.clientWidth });
+    const s = priceSeries(ch, b.t.map((t, i) => ({ time: t, open: b.o[i], high: b.h[i], low: b.l[i], close: b.c[i] })), 'ath');
+    if (tf === 'w' && b.s30) { const l = ch.addLineSeries({ color: C.e21, lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+      l.setData(b.t.map((t, i) => (b.s30[i] == null ? { time: t } : { time: t, value: b.s30[i] }))); }
+    if (r.close < 2) s.applyOptions({ priceFormat: { type: 'price', precision: 4, minMove: 0.0001 } });
+    if (D.ath) s.createPriceLine({ price: D.ath, color: C.slate || '#888', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'ATH' });
+    if (D.trigger) s.createPriceLine({ price: D.trigger, color: '#E8833A', lineWidth: 2, lineStyle: 0, axisLabelVisible: true, title: 'long-cup buy' });
+    ch.timeScale().fitContent();
+    new ResizeObserver(() => ch.applyOptions({ width: box.clientWidth })).observe(box);
+  };
+  $('#suptf').querySelectorAll('button').forEach((bt) => bt.addEventListener('click', () => { $('#suptf').querySelectorAll('button').forEach((y) => y.setAttribute('aria-selected', y === bt)); draw(bt.dataset.tf); }));
+  draw('w');
 }
 const INV_N = { imc: 'Month close', fund: 'ETF & fund signals', themes: 'Indices', top: 'Top-up zone', pie: 'Wealth pies', super: 'Super' };
 const invStrip = (cur, cnt = {}) => `<div class="seg invstrip" role="tablist" style="flex-wrap:wrap">${ATH_GRP.inv.map((k) => `<button data-t="${k}" aria-selected="${cur === k}">${INV_N[k]}${cnt[k] != null ? ' ' + cnt[k] : ''}</button>`).join('')}</div>`;
