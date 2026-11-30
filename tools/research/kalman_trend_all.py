@@ -7,7 +7,8 @@ Sides: BUY (long only, gate on buys) and BOTH (buys only in an uptrend, sells on
   1. BTC / ETH 4-hour on CoinDCX candles (what the live bot trades; hourly from 2022 -> 4-hour) and on Binance (2020 ->)
   2. 10 more coins, Binance 4-hour 2020 ->
   3. Indices / commodities daily (Yahoo 2007 ->): Nifty, Bank Nifty, Sensex, S&P 500, Nasdaq 100, gold, silver, crude
-  4. NSE stocks daily (>= Rs 10 cr/day, 2008 ->): per trade, and a 10-slot portfolio of the buys (sells need futures)
+  4. NSE stocks daily (>= Rs 10 cr/day, 2008 ->): per trade, and a 10-slot portfolio of the buys; SELLS only on F&O stocks
+     (data/universe/fno_stocks.csv = today's list, so some survivorship)
 One position at a time per asset, equity marked at each close. Costs: crypto 0.15%, index/commodity 0.05%, stocks 0.2%. Prints R| lines."""
 import os
 import sys
@@ -89,18 +90,20 @@ def main():
     if os.environ.get("PILOT"):
         return
     # 4. NSE stocks daily
-    data = E.load(); rows = {g: [] for g in G4}
+    fno = set(pd.read_csv(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "universe", "fno_stocks.csv")).Symbol)
+    data = E.load(); rows = {g: [] for g in G4}; nf = sum(1 for s in data if s in fno)
     for s, x in data.items():
         o, h, l, c = (x[k].to_numpy(float) for k in "OHLC"); D = x.index; G = BW.gates(c)
         val = (x.C * x.V).rolling(20).mean().to_numpy(); ok = (val >= 1e8) & (D >= pd.Timestamp("2008-01-01"))
         for g in G4:
             gl, gs = G[g]
-            for (j, k, side, e, px, _) in BW.kal(o, h, l, c, gl & ok, gs & ok):
+            gs2 = gs & ok if s in fno else np.zeros(len(c), bool)          # sells only on F&O stocks (futures)
+            for (j, k, side, e, px, _) in BW.kal(o, h, l, c, gl & ok, gs2):
                 rows[g].append((s, side, D[j], e, val[j - 1], D[k], side * (px / e - 1) - 0.002))
-    print(f"R| ===== NSE stocks daily ({len(data)} loaded, >= Rs 10 cr/day, 0.2% cost; BUY books also as a 10-slot portfolio)", flush=True)
+    print(f"R| ===== NSE stocks daily ({len(data)} loaded, sells only on the {nf} F&O stocks in today's list, >= Rs 10 cr/day, 0.2% cost; BUY books also as a 10-slot portfolio)", flush=True)
     for g in G4:
         T = pd.DataFrame(rows[g], columns=["sym", "side", "ed", "entry", "val", "xd", "ret"]); T["near"] = 0.0
-        for sd, lab in ((1, "buys "), (-1, "sells")):
+        for sd, lab in ((1, "buys "), (-1, "sells F&O")):
             Z = T[T.side == sd]
             if not len(Z):
                 continue
