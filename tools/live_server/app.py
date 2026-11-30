@@ -2768,13 +2768,24 @@ def _plan_quote(sym, mk):
     return yq(sym, "ASX").get("ltp")
 
 
+def _plan_candles(sym, mk):
+    y = sym.replace(".", "-") + (".AX" if mk == "ASX" else "")
+    r = requests.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{y}", params=dict(interval="1d", range="2y"),
+                     headers={"User-Agent": "Mozilla/5.0 (Trend Desk personal app)"}, timeout=20)
+    r.raise_for_status(); res = r.json()["chart"]["result"][0]
+    from zoneinfo import ZoneInfo
+    tz = ZoneInfo(MKT_TZ[mk][0])
+    return [(datetime.fromtimestamp(t, tz).date().isoformat(), c) for t, c in zip(res["timestamp"], res["indicators"]["quote"][0]["close"]) if c]
+
+
 def mmplan_job():
     """30 Nov 2026 (Amritpal: "I need gtt same way ... as angel"): US / ASX plan orders on moomoo with the Angel rules - tools/live_server/mm_plan.py"""
     if "j" not in _mmplan:
         import mm_plan
         _mmplan["j"] = mm_plan.PlanOrders(moomoo, DATA, mkt_plan, _plan_quote, log=lambda ev, **kw: log(ev, **kw),
                                           alert=lambda text, key=None: alert("mm_plan", "MOOMOO", text, key=key, mk="US"),
-                                          live_on=is_live, chase=CHASE, net=ATH_NET_PCT, max_value=MM_MAX_ORDER_VALUE)
+                                          live_on=is_live, chase=CHASE, net=TRAIL_GAP, max_value=MM_MAX_ORDER_VALUE,
+                                          candles=_plan_candles)
     return _mmplan["j"]
 
 

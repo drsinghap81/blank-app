@@ -1911,3 +1911,25 @@ def test_moomoo_plan_orders_like_angel(tmp_path):
     c.post("/api/world/order", headers=h, json=dict(market="US", id="CONF-DEF-30", qty=5, confirm="BUY 5 DEF"))
     oid = J.st["US"]["DEF"]["oid"]; clock["t"] = datetime(2026, 12, 1, 10, 0, tzinfo=tz); J.step()
     assert "DEF" not in J.st["US"] and A.moomoo.orders[oid]["status"] == "CANCELLED_ALL"
+
+
+def test_moomoo_plan_daily_stop_raise(tmp_path):
+    """30 Nov 2026: the US plan's Monthly ATH stop follows 15% under the 30-week SMA before the open, only up, once a day."""
+    from datetime import datetime, date, timedelta
+    import mm_plan
+    A, c = client(tmp_path)
+    J = A.mmplan_job(); tz = mm_plan.TZ["US"]; clock = {"t": datetime(2026, 11, 30, 8, 45, tzinfo=tz)}
+    J._now = lambda mk: clock["t"]; J.live_on = lambda: True
+    d0 = date(2026, 1, 2); closes = [(d0 + timedelta(days=i), 40 + i * 0.05) for i in range(330) if (d0 + timedelta(days=i)).weekday() < 5]
+    J.candles = lambda sym, mk: [(d.isoformat(), cl) for d, cl in closes]
+    sid = A.moomoo.place("GMAB", "SELL", 2, "STOP", 29.48, aux=29.48, tif="GTC")
+    J.st["US"]["GMAB"] = dict(state="open", system="Monthly ATH", kind="ATH_BRK", stop=34.69, stop_px=29.48, stop_oid=sid, qty=2.0, entry=57.9, filled="2026-11-30")
+    A.moomoo.pos["GMAB"] = 2
+    J.step(); e = J.st["US"]["GMAB"]
+    wk = {}
+    for d, cl in closes:
+        if d < date(2026, 11, 30):
+            wk[d + timedelta(days=(4 - d.weekday()) % 7)] = cl
+    ends = sorted(k for k in wk if k < date(2026, 11, 30)); sma = sum(wk[k] for k in ends[-30:]) / 30
+    assert abs(e["stop_px"] - int(sma * 0.85 * 100) / 100) < 0.011 and A.moomoo.orders[sid]["stop"] == e["stop_px"]
+    first = e["stop_px"]; J.step(); assert J.st["US"]["GMAB"]["stop_px"] == first        # once a day

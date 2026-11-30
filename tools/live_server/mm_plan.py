@@ -16,6 +16,7 @@ BUY
   Refused when the price is at/below the plan stop, the value is above the cap or your cash, or the stock is already in the book.
 AFTER THE FILL: a GTC STOP sell goes on at the protective level (plan stop for T921/RETEST/patterns/VCP; ATH/cup systems a safety
   net ATH_NET below the plan stop - their exit is the weekly close below the 30-week SMA, sold from the plan's exits). Refused -> alert.
+DAILY STOP RAISE (pre-open, as Angel's trail()): Monthly ATH -> ATH_NET below the 30-week SMA; Trend 9/21 -> below the EMA 21; up only.
 SELL (plan exits): the resting stop is cancelled, then a limit sell (1% under the price; outside hours 3% under the plan close, queued).
 Every 2 minutes: fills, stop fills, positions sold in moomoo, and the buy-stop checks above. State: var/mm_plan.json."""
 from __future__ import annotations
@@ -35,6 +36,8 @@ TERMINAL = mm_tb.TERMINAL
 MMK = {"US": "US", "ASX": "AU"}                     # plan market -> moomoo market
 TZ = {"US": ZoneInfo("America/New_York"), "ASX": ZoneInfo("Australia/Sydney")}
 HOURS = {"US": ((9, 30), (16, 0)), "ASX": ((10, 0), (16, 0))}
+TRAIL_AT = {"US": ((8, 30), (9, 29)), "ASX": ((9, 0), (9, 59))}     # the daily stop raise, before the open
+TRAIL_SYS = ("Monthly ATH", "Trend 9/21")
 
 
 class Refused(Exception):
@@ -42,8 +45,9 @@ class Refused(Exception):
 
 
 class PlanOrders:
-    def __init__(self, mm, data_dir, plan, quote, log, alert, live_on, chase=0.03, net=0.15, max_value=25000.0, now=None):
+    def __init__(self, mm, data_dir, plan, quote, log, alert, live_on, chase=0.03, net=0.15, max_value=25000.0, now=None, candles=None):
         self.mm, self.plan, self.quote, self.log, self.alert, self.live_on = mm, plan, quote, log, alert, live_on
+        self.candles = candles
         self.chase, self.net, self.max_value = chase, net, max_value
         self._now = now
         self.path = os.path.join(data_dir, "mm_plan.json"); self.lock = threading.Lock()
@@ -249,8 +253,61 @@ class PlanOrders:
         self.note(mk, f"{sym}: closed ({why}) at {px}")
         self.alert(f"moomoo {sym}: closed - {why}" + (f" at {float(px):.2f} ({rec.get('pct', 0):+.1f}%)" if px else ""), key=f"mmplan:closed:{sym}:{n.date()}")
 
+    # ------------------------------------------------------------------ daily stop raise (as Angel's trail(), 30 Nov 2026)
+    def _trail(self, mk, n):
+        """Monthly ATH: stop = net below the 30-week SMA of completed weekly closes; Trend 9/21: net below the daily EMA 21. Only ever
+        up, never within 3% of the last close. The systems still EXIT on closes (plan exits); this stop is the crash guard."""
+        m = MMK[mk]; today = n.date()
+        for sym, e in self.st[mk].items():
+            if e.get("state") != "open" or e.get("system") not in TRAIL_SYS or not e.get("stop_oid"):
+                continue
+            try:
+                C = [(date.fromisoformat(d), float(c)) for d, c in self.candles(sym, mk) if c]
+                C = [x for x in C if x[0] < today]
+                if e["system"] == "Monthly ATH":
+                    wk = {}
+                    for d, c in C:
+                        wk[d + timedelta(days=(4 - d.weekday()) % 7)] = c
+                    ends = sorted(k for k in wk if k < today)
+                    lvl = sum(wk[k] for k in ends[-30:]) / 30 if len(ends) >= 30 else None; name = "30-week SMA"
+                else:
+                    lvl = None; name = "EMA 21"
+                    if len(C) >= 60:
+                        a = 2 / 22; lvl = C[0][1]
+                        for _d, c in C[1:]:
+                            lvl = a * c + (1 - a) * lvl
+                if not lvl:
+                    continue
+                cur = float(e.get("stop_px") or 0); last = C[-1][1]; guard = mm_tb.down(lvl * (1 - self.net), m)
+                if guard <= cur * 1.002 or guard >= last * 0.97:
+                    continue
+                if not self.live_on():
+                    self.note(mk, f"{sym}: DRY RUN - would raise the stop {cur} -> {guard} ({name} {lvl:.2f})"); continue
+                try:
+                    self.mm.modify(e["stop_oid"], e["qty"], guard, aux=guard, mk=m)
+                except Exception as ex:  # noqa: BLE001
+                    self.note(mk, f"{sym}: stop modify refused ({str(ex)[:60]}) - placing a new one")
+                    try:
+                        new = self.mm.place(sym, "SELL", e["qty"], "STOP", guard, aux=guard, tif="GTC", mk=m, remark="trenddesk-plan")
+                    except Exception as ex2:  # noqa: BLE001
+                        self.note(mk, f"{sym}: new stop refused ({str(ex2)[:60]}) - the old one stays at {cur}"); continue
+                    try:
+                        self.mm.cancel(e["stop_oid"], mk=m)
+                    except Exception:  # noqa: BLE001
+                        pass
+                    e["stop_oid"] = new
+                e.setdefault("stop_log", []).append([today.isoformat(), guard, "raised"]); e["stop_px"] = guard
+                self.log("mm_plan_trail", mk=mk, symbol=sym, old=cur, new=guard, level=round(lvl, 2))
+                self.note(mk, f"{sym}: stop raised {cur} -> {guard} ({name} {lvl:.2f})")
+                self.alert(f"moomoo {sym}: stop raised to {guard} from {cur} ({name} {lvl:.2f} less {self.net * 100:.0f}%)", key=f"mmplan:raised:{sym}:{today}")
+            except Exception as ex:  # noqa: BLE001
+                self.note(mk, f"{sym}: stop raise error, left at {e.get('stop_px')} ({str(ex)[:80]})")
+
     def _step(self, mk):
         n = self.now(mk); m = MMK[mk]; trading, open_now, after = self.session(mk, n); today = n.date().isoformat(); B = self.st[mk]
+        tw = self.st.setdefault("trail_day", {})
+        if trading and self.candles and TRAIL_AT[mk][0] <= (n.hour, n.minute) < TRAIL_AT[mk][1] and tw.get(mk) != today:
+            tw[mk] = today; self._trail(mk, n)
         try:
             held = self._held(mk); held_ok = True
         except Exception:  # noqa: BLE001
