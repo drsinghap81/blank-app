@@ -1,19 +1,29 @@
 {
- "updated": "2026-11-30T21:26:18Z",
+ "updated": "2026-12-01T16:00:37Z",
  "start": "2026-11-27",
  "capital": 10000.0,
  "rules": "index 1/2/2, buffer 0.05%, cost 0.1%",
  "note": "Paper only - no orders. Daily UTC candles; trades from completed days.",
  "coins": {
   "BTC": {
-   "price": 58602.29,
-   "last_day": "2026-11-29",
+   "price": 60993.78,
+   "last_day": "2026-11-30",
    "both": {
-    "equity": 9854.9,
-    "ret_pct": -1.45,
-    "n": 1,
+    "equity": 9647.95,
+    "ret_pct": -3.52,
+    "n": 2,
     "wins": 0,
     "trades": [
+     {
+      "side": "BUY",
+      "entry_date": "2026-11-29",
+      "entry": 60524.96,
+      "exit_date": "2026-11-30",
+      "exit": 59314.46,
+      "why": "Max SL",
+      "pct": -2.1,
+      "pnl": -206.95
+     },
      {
       "side": "SELL",
       "entry_date": "2026-11-27",
@@ -25,48 +35,55 @@
       "pnl": -145.1
      }
     ],
-    "pos": {
-     "side": "BUY",
-     "entry_date": "2026-11-29",
-     "entry": 60524.96,
-     "stop": 59314.46,
-     "open_pct": -3.18,
-     "open_pnl": -313.06
-    },
-    "buy_lvl": null,
-    "sell_lvl": null,
-    "top": 60494.71,
+    "pos": null,
+    "buy_lvl": 59989.46,
+    "sell_lvl": 59291.76,
+    "top": 59959.48,
     "bot": 59321.42
    },
    "buy": {
-    "equity": 10000.0,
-    "ret_pct": 0.0,
-    "n": 0,
+    "equity": 9790.0,
+    "ret_pct": -2.1,
+    "n": 1,
     "wins": 0,
-    "trades": [],
-    "pos": {
-     "side": "BUY",
-     "entry_date": "2026-11-29",
-     "entry": 60524.96,
-     "stop": 59314.46,
-     "open_pct": -3.18,
-     "open_pnl": -317.67
-    },
-    "buy_lvl": null,
+    "trades": [
+     {
+      "side": "BUY",
+      "entry_date": "2026-11-29",
+      "entry": 60524.96,
+      "exit_date": "2026-11-30",
+      "exit": 59314.46,
+      "why": "Max SL",
+      "pct": -2.1,
+      "pnl": -210.0
+     }
+    ],
+    "pos": null,
+    "buy_lvl": 59989.46,
     "sell_lvl": null,
-    "top": 60494.71,
+    "top": 59959.48,
     "bot": 59321.42
    }
   },
   "ETH": {
-   "price": 1636.23,
-   "last_day": "2026-11-29",
+   "price": 1698.16,
+   "last_day": "2026-11-30",
    "both": {
-    "equity": 9890.0,
-    "ret_pct": -1.1,
-    "n": 1,
+    "equity": 9781.21,
+    "ret_pct": -2.19,
+    "n": 2,
     "wins": 0,
     "trades": [
+     {
+      "side": "SELL",
+      "entry_date": "2026-11-30",
+      "entry": 1645.17,
+      "exit_date": "2026-11-30",
+      "exit": 1661.62,
+      "why": "Entry-day SL",
+      "pct": -1.1,
+      "pnl": -108.79
+     },
      {
       "side": "BUY",
       "entry_date": "2026-11-27",
