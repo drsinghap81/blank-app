@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-01 05:31 UTC",
+"generated": "2026-12-01 05:45 UTC",
 "market": "NSE",
 "watch_only": false,
 "asof": "2026-11-30",
@@ -292,7 +292,7 @@
 "KRSNAA"
 ],
 "morning_rule": false,
-"r3m": 4.7,
+"r3m": 4.5,
 "mom_parts": {
 "stock": 61.2,
 "size": 53.9,
@@ -359,7 +359,7 @@
 "DABUR"
 ],
 "morning_rule": false,
-"r3m": 9.4,
+"r3m": 9.1,
 "mom_parts": {
 "stock": 63.2,
 "size": 53.9,
@@ -380,11 +380,11 @@
 "order": "LIMIT",
 "when": "next open (Monday after the Friday pick)",
 "side": "BUY",
-"price": 505.0,
-"ref": 500.0,
-"stop": 400.0,
+"price": 521.06,
+"ref": 515.9,
+"stop": 412.72,
 "exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry Private Sector Bank (top-10% Pulse + Leading/Improving), 3-month 24.5%, rank 5; equal weight; safety stop 20% below",
+"note": "industry Private Sector Bank (top-10% Pulse + Leading/Improving), 3-month 21.6%, rank None; equal weight; safety stop 20% below",
 "score": 0,
 "value_cr": null,
 "rank": 1,
@@ -413,7 +413,7 @@
 "J&KBANK"
 ],
 "morning_rule": true,
-"r3m": 21.3,
+"r3m": 21.6,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -433,11 +433,11 @@
 "order": "LIMIT",
 "when": "next open (Monday after the Friday pick)",
 "side": "BUY",
-"price": 366.63,
-"ref": 363.0,
-"stop": 290.4,
+"price": 376.78,
+"ref": 373.05,
+"stop": 298.44,
 "exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry E-Retail/ E-Commerce (top-10% Pulse + Leading/Improving), 3-month 9.7%, rank 18; equal weight; safety stop 20% below",
+"note": "industry E-Retail/ E-Commerce (top-10% Pulse + Leading/Improving), 3-month 13.6%, rank 10; equal weight; safety stop 20% below",
 "score": 0,
 "value_cr": null,
 "rank": 2,
@@ -455,7 +455,7 @@
 "CARTRADE"
 ],
 "morning_rule": true,
-"r3m": 13.7,
+"r3m": 13.5,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -508,7 +508,7 @@
 "BANKINDIA"
 ],
 "morning_rule": false,
-"r3m": 30.8,
+"r3m": 31.0,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -528,11 +528,11 @@
 "order": "LIMIT",
 "when": "next open (Monday after the Friday pick)",
 "side": "BUY",
-"price": 147.97,
-"ref": 146.5,
-"stop": 117.2,
+"price": 152.73,
+"ref": 151.22,
+"stop": 120.98,
 "exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry Public Sector Bank (top-10% Pulse + Leading/Improving), 3-month 26.4%, rank 3 \u00b7 NEW this week; equal weight; safety stop 20% below",
+"note": "industry Public Sector Bank (top-10% Pulse + Leading/Improving), 3-month 31.0%, rank None \u00b7 NEW this week; equal weight; safety stop 20% below",
 "score": 0,
 "value_cr": null,
 "rank": 3,
@@ -551,7 +551,7 @@
 "BANKINDIA"
 ],
 "morning_rule": true,
-"r3m": 30.8,
+"r3m": 31.0,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -641,11 +641,11 @@
 "order": "LIMIT",
 "when": "next open (Monday after the Friday pick)",
 "side": "BUY",
-"price": 1609.33,
-"ref": 1593.4,
-"stop": 1274.72,
+"price": 1662.46,
+"ref": 1646.0,
+"stop": 1316.8,
 "exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry Private Sector Bank (top-10% Pulse + Leading/Improving), 3-month 12.0%, rank 15; equal weight; safety stop 20% below",
+"note": "industry Private Sector Bank (top-10% Pulse + Leading/Improving), 3-month 14.1%, rank None; equal weight; safety stop 20% below",
 "score": 0,
 "value_cr": null,
 "rank": 4,
@@ -694,11 +694,11 @@
 "order": "LIMIT",
 "when": "next open (Monday after the Friday pick)",
 "side": "BUY",
-"price": 261.02,
-"ref": 258.44,
-"stop": 206.75,
+"price": 268.46,
+"ref": 265.8,
+"stop": 212.64,
 "exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry E-Retail/ E-Commerce (top-10% Pulse + Leading/Improving), 3-month 25.3%, rank 4; equal weight; safety stop 20% below",
+"note": "industry E-Retail/ E-Commerce (top-10% Pulse + Leading/Improving), 3-month 28.0%, rank 3; equal weight; safety stop 20% below",
 "score": 0,
 "value_cr": null,
 "rank": 5,
@@ -716,7 +716,7 @@
 "CARTRADE"
 ],
 "morning_rule": true,
-"r3m": 27.1,
+"r3m": 27.9,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -778,7 +778,7 @@
 "ITDC"
 ],
 "morning_rule": false,
-"r3m": 27.4,
+"r3m": 27.3,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -833,7 +833,7 @@
 "CANTABIL"
 ],
 "morning_rule": false,
-"r3m": 32.2,
+"r3m": 32.0,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -899,7 +899,7 @@
 "MEDANTA"
 ],
 "morning_rule": false,
-"r3m": 13.4,
+"r3m": 13.1,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -962,7 +962,7 @@
 "KIRLOSENG"
 ],
 "morning_rule": false,
-"r3m": 76.7,
+"r3m": 78.5,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY INFRASTRUCTURE",
 "mom_parts": {
@@ -982,11 +982,11 @@
 "order": "LIMIT",
 "when": "next open (Monday after the Friday pick)",
 "side": "BUY",
-"price": 1393.9,
-"ref": 1380.1,
-"stop": 1104.08,
+"price": 1428.04,
+"ref": 1413.9,
+"stop": 1131.12,
 "exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry Private Sector Bank (top-10% Pulse + Leading/Improving), 3-month 11.7%, rank 16; equal weight; safety stop 20% below",
+"note": "industry Private Sector Bank (top-10% Pulse + Leading/Improving), 3-month 12.6%, rank None; equal weight; safety stop 20% below",
 "score": 0,
 "value_cr": null,
 "rank": 6,
@@ -1015,7 +1015,7 @@
 "J&KBANK"
 ],
 "morning_rule": true,
-"r3m": 12.1,
+"r3m": 12.5,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1035,11 +1035,11 @@
 "order": "LIMIT",
 "when": "next open (Monday after the Friday pick)",
 "side": "BUY",
-"price": 58.7,
-"ref": 58.12,
-"stop": 46.5,
+"price": 59.42,
+"ref": 58.83,
+"stop": 47.06,
 "exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry Private Sector Bank (top-10% Pulse + Leading/Improving), 3-month 28.2%, rank 2; equal weight; safety stop 20% below",
+"note": "industry Private Sector Bank (top-10% Pulse + Leading/Improving), 3-month 28.6%, rank None; equal weight; safety stop 20% below",
 "score": 0,
 "value_cr": null,
 "rank": 7,
@@ -1128,7 +1128,7 @@
 "GARFIBRES"
 ],
 "morning_rule": false,
-"r3m": 17.8,
+"r3m": 17.6,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1285,7 +1285,7 @@
 "ASKAUTOLTD"
 ],
 "morning_rule": false,
-"r3m": 10.3,
+"r3m": 10.2,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY AUTO",
 "mom_parts": {
@@ -1305,11 +1305,11 @@
 "order": "LIMIT",
 "when": "next open (Monday after the Friday pick)",
 "side": "BUY",
-"price": 374.81,
-"ref": 371.1,
-"stop": 296.88,
+"price": 358.55,
+"ref": 355.0,
+"stop": 284.0,
 "exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry Private Sector Bank (top-10% Pulse + Leading/Improving), 3-month 7.3%, rank 20; equal weight; safety stop 20% below",
+"note": "industry Private Sector Bank (top-10% Pulse + Leading/Improving), 3-month 2.5%, rank None; equal weight; safety stop 20% below",
 "score": 0,
 "value_cr": null,
 "rank": 8,
@@ -1388,7 +1388,7 @@
 "HEGAM"
 ],
 "morning_rule": false,
-"r3m": 15.7,
+"r3m": 15.2,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1503,7 +1503,7 @@
 "J&KBANK"
 ],
 "morning_rule": false,
-"r3m": 3.0,
+"r3m": 3.1,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1523,11 +1523,11 @@
 "order": "LIMIT",
 "when": "next open (Monday after the Friday pick)",
 "side": "BUY",
-"price": 225.9,
-"ref": 223.66,
-"stop": 178.93,
+"price": 226.4,
+"ref": 224.16,
+"stop": 179.33,
 "exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry Private Sector Bank (top-10% Pulse + Leading/Improving), 3-month 7.9%, rank 19; equal weight; safety stop 20% below",
+"note": "industry Private Sector Bank (top-10% Pulse + Leading/Improving), 3-month 3.1%, rank None; equal weight; safety stop 20% below",
 "score": 0,
 "value_cr": null,
 "rank": 9,
@@ -1556,7 +1556,7 @@
 "J&KBANK"
 ],
 "morning_rule": true,
-"r3m": 3.0,
+"r3m": 3.1,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1607,7 +1607,7 @@
 "RBA"
 ],
 "morning_rule": false,
-"r3m": 11.2,
+"r3m": 11.4,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1657,7 +1657,7 @@
 "SATIN"
 ],
 "morning_rule": false,
-"r3m": 4.9,
+"r3m": 5.5,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1791,7 +1791,7 @@
 "MANAPPURAM"
 ],
 "morning_rule": false,
-"r3m": 4.5,
+"r3m": 5.1,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1811,11 +1811,11 @@
 "order": "LIMIT",
 "when": "next open (Monday after the Friday pick)",
 "side": "BUY",
-"price": 149.33,
-"ref": 147.85,
-"stop": 118.28,
+"price": 146.85,
+"ref": 145.4,
+"stop": 116.32,
 "exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry Castings & Forgings (top-10% Pulse + Leading/Improving), 3-month 28.7%, rank 1 \u00b7 NEW this week; equal weight; safety stop 20% below",
+"note": "industry Castings & Forgings (top-10% Pulse + Leading/Improving), 3-month 24.2%, rank None \u00b7 NEW this week; equal weight; safety stop 20% below",
 "score": 0,
 "value_cr": null,
 "rank": 10,
@@ -1832,7 +1832,7 @@
 "AIAENG"
 ],
 "morning_rule": true,
-"r3m": 24.7,
+"r3m": 24.3,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2238,7 +2238,7 @@
 "KRSNAA"
 ],
 "morning_rule": false,
-"r3m": 4.7,
+"r3m": 4.5,
 "mom_parts": {
 "stock": 61.2,
 "size": 53.9,
@@ -2522,7 +2522,7 @@
 "DABUR"
 ],
 "morning_rule": false,
-"r3m": 9.4,
+"r3m": 9.1,
 "mom_parts": {
 "stock": 63.2,
 "size": 53.9,
