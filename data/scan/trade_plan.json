@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-01 05:45 UTC",
+"generated": "2026-12-01 06:06 UTC",
 "market": "NSE",
 "watch_only": false,
 "asof": "2026-11-30",
@@ -232,7 +232,7 @@
 "AJANTPHARM"
 ],
 "morning_rule": false,
-"r3m": 17.7,
+"r3m": 17.8,
 "mom_parts": {
 "stock": 67.6,
 "size": 63.6,
@@ -292,7 +292,7 @@
 "KRSNAA"
 ],
 "morning_rule": false,
-"r3m": 4.5,
+"r3m": 3.6,
 "mom_parts": {
 "stock": 61.2,
 "size": 53.9,
@@ -359,7 +359,7 @@
 "DABUR"
 ],
 "morning_rule": false,
-"r3m": 9.1,
+"r3m": 9.3,
 "mom_parts": {
 "stock": 63.2,
 "size": 53.9,
@@ -413,7 +413,7 @@
 "J&KBANK"
 ],
 "morning_rule": true,
-"r3m": 21.6,
+"r3m": 21.8,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -508,7 +508,7 @@
 "BANKINDIA"
 ],
 "morning_rule": false,
-"r3m": 31.0,
+"r3m": 31.6,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -551,7 +551,7 @@
 "BANKINDIA"
 ],
 "morning_rule": true,
-"r3m": 31.0,
+"r3m": 31.6,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -716,7 +716,7 @@
 "CARTRADE"
 ],
 "morning_rule": true,
-"r3m": 27.9,
+"r3m": 27.0,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -778,7 +778,7 @@
 "ITDC"
 ],
 "morning_rule": false,
-"r3m": 27.3,
+"r3m": 27.7,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -833,7 +833,7 @@
 "CANTABIL"
 ],
 "morning_rule": false,
-"r3m": 32.0,
+"r3m": 31.6,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -899,7 +899,7 @@
 "MEDANTA"
 ],
 "morning_rule": false,
-"r3m": 13.1,
+"r3m": 12.2,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1015,7 +1015,7 @@
 "J&KBANK"
 ],
 "morning_rule": true,
-"r3m": 12.5,
+"r3m": 12.3,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1068,7 +1068,7 @@
 "J&KBANK"
 ],
 "morning_rule": true,
-"r3m": 28.6,
+"r3m": 28.3,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1128,7 +1128,7 @@
 "GARFIBRES"
 ],
 "morning_rule": false,
-"r3m": 17.6,
+"r3m": 17.4,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1210,7 +1210,7 @@
 "ASKAUTOLTD"
 ],
 "morning_rule": false,
-"r3m": 26.1,
+"r3m": 25.2,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY AUTO",
 "mom_parts": {
@@ -1285,7 +1285,7 @@
 "ASKAUTOLTD"
 ],
 "morning_rule": false,
-"r3m": 10.2,
+"r3m": 9.7,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY AUTO",
 "mom_parts": {
@@ -1338,7 +1338,7 @@
 "J&KBANK"
 ],
 "morning_rule": true,
-"r3m": 2.5,
+"r3m": 2.6,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1388,7 +1388,7 @@
 "HEGAM"
 ],
 "morning_rule": false,
-"r3m": 15.2,
+"r3m": 14.9,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1440,7 +1440,7 @@
 "V2RETAIL"
 ],
 "morning_rule": false,
-"r3m": 13.0,
+"r3m": 12.5,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1607,7 +1607,7 @@
 "RBA"
 ],
 "morning_rule": false,
-"r3m": 11.4,
+"r3m": 11.6,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1657,7 +1657,7 @@
 "SATIN"
 ],
 "morning_rule": false,
-"r3m": 5.5,
+"r3m": 5.2,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1720,7 +1720,7 @@
 "J&KBANK"
 ],
 "morning_rule": false,
-"r3m": 1.7,
+"r3m": 2.0,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1741,7 +1741,7 @@
 "when": "next open",
 "side": "BUY",
 "price": 508.94,
-"ref": 503.9,
+"ref": 503.8999938964844,
 "stop": 462.37,
 "target": 648.65,
 "exit_rule": "3R target 648.65 or the stop, max 120 days (as tested)",
@@ -1791,7 +1791,7 @@
 "MANAPPURAM"
 ],
 "morning_rule": false,
-"r3m": 5.1,
+"r3m": 5.3,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1832,7 +1832,7 @@
 "AIAENG"
 ],
 "morning_rule": true,
-"r3m": 24.3,
+"r3m": 24.2,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1848,7 +1848,7 @@
 "symbol": "CSBBANK",
 "name": "CSB Bank Limited",
 "typ": "DB",
-"close": 297.55,
+"close": 297.54998779296875,
 "neck": 321.29998779296875,
 "stop": 291.11,
 "signal_date": "2026-11-17",
@@ -1884,7 +1884,7 @@
 "symbol": "EIHOTEL",
 "name": "EIH Limited",
 "typ": "TB",
-"close": 349.15,
+"close": 349.1499938964844,
 "neck": 317.8999938964844,
 "stop": 277.5,
 "signal_date": "2026-11-20",
@@ -1932,7 +1932,7 @@
 "symbol": "BDL",
 "name": "Bharat Dynamics Limited",
 "typ": "TW",
-"close": 1119.55,
+"close": 1119.550048828125,
 "neck": 1109.6500244140625,
 "stop": 964.26,
 "signal_date": "2026-11-30",
@@ -1944,7 +1944,7 @@
 "symbol": "CIEINDIA",
 "name": "CIE Automotive India Limited",
 "typ": "TW",
-"close": 392.55,
+"close": 392.54998779296875,
 "neck": 378.25,
 "stop": 343.68,
 "signal_date": "2026-11-30",
@@ -1980,7 +1980,7 @@
 "symbol": "TATACHEM",
 "name": "Tata Chemicals Limited",
 "typ": "DB",
-"close": 670.4,
+"close": 670.4000244140625,
 "neck": 637.6500244140625,
 "stop": 564.35,
 "signal_date": "2026-11-17",
@@ -2016,7 +2016,7 @@
 "symbol": "JWL",
 "name": "Jupiter Wagons Limited",
 "typ": "DB",
-"close": 213.12,
+"close": 213.1199951171875,
 "neck": 213.42999267578125,
 "stop": 178.22,
 "signal_date": "2026-11-25",
@@ -2052,7 +2052,7 @@
 "symbol": "LAOPALA",
 "name": "La Opala RG Limited",
 "typ": "IHS",
-"close": 155.43,
+"close": 155.42999267578125,
 "neck": 157.66000366210938,
 "stop": 136.73,
 "signal_date": "2026-11-17",
@@ -2238,7 +2238,7 @@
 "KRSNAA"
 ],
 "morning_rule": false,
-"r3m": 4.5,
+"r3m": 3.6,
 "mom_parts": {
 "stock": 61.2,
 "size": 53.9,
@@ -2322,7 +2322,7 @@
 "AJANTPHARM"
 ],
 "morning_rule": false,
-"r3m": 17.7,
+"r3m": 17.8,
 "mom_parts": {
 "stock": 67.6,
 "size": 63.6,
@@ -2522,7 +2522,7 @@
 "DABUR"
 ],
 "morning_rule": false,
-"r3m": 9.1,
+"r3m": 9.3,
 "mom_parts": {
 "stock": 63.2,
 "size": 53.9,
