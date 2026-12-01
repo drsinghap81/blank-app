@@ -17,11 +17,16 @@ import pandas as pd
 import yfinance as yf
 
 COST = 0.001
+ALL = None
 
 
 def mf(q, must=("direct", "growth"), avoid=("idcw", "dividend", "bonus", "regular", "segregated", " pf ", "institutional")):
     """NAV history of the mfapi.in scheme matching q (direct growth) that is still reporting and has the longest history."""
-    r = json.load(urllib.request.urlopen("https://api.mfapi.in/mf/search?q=" + urllib.parse.quote(q), timeout=30))
+    global ALL
+    if ALL is None:                                       # the full AMFI scheme list (search returns 15 at most)
+        ALL = json.load(urllib.request.urlopen("https://api.mfapi.in/mf", timeout=120))
+    words = q.lower().split()
+    r = [x for x in ALL if all(w in x["schemeName"].lower() for w in words)][:60]
     best = None
     for s in r:
         nm = " " + s["schemeName"].lower().replace("-", " ") + " "
@@ -109,9 +114,9 @@ def main():
             if x is not None:
                 return x
         raise RuntimeError("no fund for " + qs[0])
-    D = {"LIQ": first("SBI Liquid", "HDFC Liquid", "Liquid"),
-         "STD": first("HDFC Short Term", "SBI Short Term Debt", "Aditya Birla Sun Life Short Term", "Kotak Bond Short Term", "Short Term"),
-         "GILT": first("ICICI Prudential Gilt Fund", "SBI Magnum Gilt", "HDFC Gilt", "Gilt")}
+    D = {"LIQ": first("SBI Liquid", "HDFC Liquid"),
+         "STD": first("HDFC Short Term Debt", "ICICI Prudential Short Term Fund", "Kotak Bond Short Term", "Aditya Birla Sun Life Short Term Fund"),
+         "GILT": first("ICICI Prudential Gilt Fund", "SBI Magnum Gilt Fund", "HDFC Gilt Fund")}
     P = Y.join(pd.DataFrame(D), how="left").ffill(limit=7)
     P = P[P.index.dayofweek < 5].rename(columns=lambda c: c.replace(".NS", ""))
     NB, GB, MN = "NIFTYBEES", "GOLDBEES", "MON100"
