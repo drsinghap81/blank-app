@@ -8925,7 +8925,7 @@ async function tdRender2c(el) {
   alertsCard($('#tdalert'), mk); tdTop5($('#tdtop5'), mk); tdMatrix($('#tdmx'), mk); tdTrack($('#tdtrack'), mk); if (mk === 'US') { tdPies($('#tdpies')); tdRsi2($('#tdrsi2')); }
   clearTimeout(state._t2clk); state._t2clk = setTimeout(() => { if (state.view === 'today' && !state.todayV1) { const c = el.querySelector('.t2-clock b'); if (c) { const k = mktClock(mk); c.textContent = k.txt; } } }, 60000);
 }
-async function loadToday() { $('#title').textContent = 'Today'; let v3 = true; try { v3 = localStorage.getItem('td.today3') !== '0'; } catch (e) { /* */ }
+async function loadToday() { $('#title').textContent = 'Today'; const v3 = !state.todayV2;   // 1 Dec 2026 (Amritpal: "still old page of today"): the one-list Today always opens; "old layout" is for this visit only
   return state.todayV1 ? tdRender($('#view-today'), false) : isClassic() ? tdRender2c($('#view-today')) : v3 ? tdRender3($('#view-today')) : tdRender2($('#view-today')); }
 
 /* ===================================================================== Today v2 (15 Nov 2026)
@@ -9958,7 +9958,7 @@ async function tdRender3(el) {
   el.querySelectorAll('[data-sp]').forEach((b) => b.addEventListener('click', () => stockPage({ mk, sym: C[+b.dataset.sp].r.symbol, name: C[+b.dataset.sp].r.name, kind: 'stock' })));
   el.querySelectorAll('[data-buy]').forEach((b) => b.addEventListener('click', () => tdChart(C[+b.dataset.buy].r, mk)));
   el.querySelectorAll('[data-sell]').forEach((b) => b.addEventListener('click', () => show(srvOn ? 'trade' : 'live')));
-  $('#t3v2').addEventListener('click', () => { try { localStorage.setItem('td.today3', '0'); } catch (e) { /* */ } tdRender2(el); });
+  $('#t3v2').addEventListener('click', () => { state.todayV2 = true; try { localStorage.removeItem('td.today3'); } catch (e) { /* */ } tdRender2(el); });
   $('#t3cls').addEventListener('click', () => setClassic(true));
   const mo = el.querySelector('.t3-more'); mo.addEventListener('toggle', () => { if (mo.open && !mo.dataset.done) { mo.dataset.done = 1; const box = document.createElement('div'); $('#t3old').appendChild(box); tdRender2(box); } });
 }
