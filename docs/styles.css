@@ -2029,3 +2029,6 @@ button.t3-tile[aria-pressed="true"], button.t3-rule[aria-pressed="true"] { outli
 .rt-fk small{font-size:10.5px;opacity:.7}
 .rt-tier{font-size:12px;margin:8px 0 2px;padding-left:6px;border-left:3px solid #8fb7ff}
 .rt-tier.t1{border-color:#3ddc97}.rt-tier.t2{border-color:#8fb7ff}.rt-tier.t3{border-color:#7a8199}.rt-tier.t4{border-color:#e0605a}
+.rt-tb{font-size:10.5px;font-weight:700;border-radius:8px;padding:1px 6px;margin-left:4px;white-space:nowrap}
+.rt-tb.t1{background:rgba(61,220,151,.18);color:#3ddc97}.rt-tb.t2{background:rgba(143,183,255,.16);color:#8fb7ff}.rt-tb.t4{background:rgba(224,96,90,.18);color:#e0605a}
+.rt-ind{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 8px;font-size:12.5px;padding:6px 2px;border-bottom:1px solid var(--line,#2a3352)}

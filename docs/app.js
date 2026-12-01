@@ -6612,8 +6612,10 @@ const rtSteps = (mk, sec, stk) => [{ t: 'World', go: () => { closeSheet(); mxGo(
 async function rtStockOpen(mk, sec, r, bench) {
   await stockPage({ mk, sym: r.nm, name: r.nm, kind: 'stock' }, rtSteps(mk, sec, r.nm));
   const box = $('#sheet-body'); if (!box || box.querySelector('.rt-stk')) return;
+  const it = rtTiers(await loadGP(mk).catch(() => null), mk)[r.nm];
+  const indL = it ? `<p style="margin:4px 0;font-size:12.5px">Industry <b>${esc(it.g)}</b>: <span style="color:${RRG_Q[it.q] || 'inherit'};font-weight:700">${esc(it.q || '–')}</span> · Q-Pulse ${it.ql} · ${esc(it.lane)} ${rtTierBadge(it)}</p>` : '';
   const html = `<div class="card rt-stk"><div class="rt-top"><b>${esc(r.nm)} vs ${esc(bench)}</b><span style="color:${RRG_Q[r.now]};font-weight:700">${esc(r.stage)} · wk ${r.weeks}</span></div>
-    ${rtLine(r)}${rtPhases(r, 'sector')}<p class="muted" style="font-size:11px;margin:2px 0">Line = % vs ${esc(bench)} (weekly); shading = quadrant from the Friday it was confirmed. The systems on this stock are below.</p></div>`;
+    ${indL}${rtLine(r)}${rtPhases(r, 'sector')}<p class="muted" style="font-size:11px;margin:2px 0">Line = % vs ${esc(bench)} (weekly); shading = quadrant from the Friday it was confirmed. The systems on this stock are below.</p></div>`;
   const tr = box.querySelector('.x3-trail'); if (tr) tr.insertAdjacentHTML('afterend', html); else box.insertAdjacentHTML('afterbegin', html);
 }
 /* industry tiers for every stock (NSE official industries for India, the scan's groups elsewhere); same rule as tools/rotation_picks_log.py */
@@ -6630,6 +6632,8 @@ function rtTiers(G, mk) {
     (r.members || []).forEach((m) => { out[m.symbol] = { g: r.g, q, ql, lane, tier, qr }; }); });
   return out;
 }
+const RT_TB = { 1: 'Genuine turn', 2: 'Strong breadth', 4: 'False dawn' };
+const rtTierBadge = (t) => (t && RT_TB[t.tier] ? `<span class="rt-tb t${t.tier}">${RT_TB[t.tier]}</span>` : '');
 /* Market level: top-down picks + its sectors; tap a sector -> its page */
 async function rtMount(el, G, mk) {
   const box = el.querySelector('#rtbox'); if (!box) return;
@@ -6704,15 +6708,22 @@ async function rsecPage(el, mk, nm) {
   const r = { nm, ...r0 }; const L = rtStockList(D, nm); const PS = Object.fromEntries(((G || {}).sectors || []).map((x) => [x.sector, x])); const p = mk === 'NSE' && PS[RT_PULSE[nm]];
   const f = mk === 'NSE' && T.fii && T.fii.rows[RT_FII[nm]];
   const only = state.rtSig; let list = '';
+  /* 1 Dec 2026 (Amritpal: "yes" - show the industry colour and tier beside the sector's): the NSE / scan industries of this sector's
+     stocks, equal weight, with colour, quarterly Pulse and tier - the level the genuine-turn test ran on */
+  const TT = rtTiers(G, mk); let indHTML = '';
+  if (L) { const by = {}; L.R.forEach((x) => { const t = TT[x.nm]; if (t) { (by[t.g] = by[t.g] || { t, n: 0 }).n++; } });
+    const I = Object.values(by).sort((a, b) => (a.t.tier - b.t.tier) || (b.n - a.n));
+    if (I.length) indHTML = `<h2 class="x3-h" style="margin-bottom:2px">Industries inside ${esc(nm)}</h2><p class="muted" style="font-size:11.5px;margin:0 0 4px">Equal weight, each industry vs ${esc(T.bench)} (the sector index above is weighted by company size, so the giants can turn it first). Tier = colour + quarterly Pulse: the level the genuine-turn test ran on.</p>
+      ${I.map((x) => `<div class="rt-ind"><span><b>${esc(x.t.g)}</b> <span class="muted">· ${x.n} of its stocks here</span></span><span><span style="color:${RRG_Q[x.t.q] || 'inherit'};font-weight:700">${esc(x.t.q || '–')}</span> · Q-Pulse ${x.t.ql} · ${esc(x.t.lane)} ${rtTierBadge(x.t)}</span></div>`).join('')}`; }
   if (L) { const nSig = L.R.filter((x) => rtLive(S, x.nm)).length; const R2 = only && nSig ? L.R.filter((x) => rtLive(S, x.nm)) : L.R;
     const cnt = ['Leading', 'Improving', 'Weakening', 'Lagging'].map((q) => `<span style="color:${RRG_Q[q]};font-weight:700">${L.R.filter((x) => x.now === q).length} ${RT_AB[q]}</span>`).join(' · ');
     list = `<h2 class="x3-h" style="margin-bottom:2px">Its stocks vs ${esc(L.X.bench)}</h2><p class="muted" style="font-size:11.5px;margin:0 0 4px">${cnt} · ${L.R.length} largest. Weekly closes to ${esc(day(D.asof))}. Tap a stock for its line and its systems.</p>
       ${nSig ? `<div class="seg" id="rtsig" style="margin:4px 0"><button data-k="0" aria-selected="${!(only && nSig)}">All ${L.R.length}</button><button data-k="1" aria-selected="${!!(only && nSig)}">System buy / open trade · ${nSig}</button></div>` : '<p class="muted" style="font-size:11.5px">No system buy or open trade in this sector today.</p>'}
-      ${R2.map((x) => rtRowHTML(x, 'data-rts', false, `<span class="rt-sys">${rtSysChips(S, x.nm)}</span>`, '', ' rt-st', true)).join('')}`; }
+      ${R2.map((x) => rtRowHTML(x, 'data-rts', false, `<span class="rt-sys">${rtTierBadge(TT[x.nm])}${rtSysChips(S, x.nm)}</span>`, '', ' rt-st', true)).join('')}`; }
   else list = '<p class="muted">Stocks for this sector appear after tonight\'s scan.</p>';
   el.innerHTML = `${x3Trail(steps)}<section class="x3-hero t3"><div class="t3-hero"><span class="t3-word x3-w" style="color:${RRG_Q[r.now]}">${esc(r.now)}</span><div class="t3-hl"><b>${esc(nm)} · ${esc(r.stage)} · week ${r.weeks}</b><span class="muted">vs ${esc(T.bench)} · since Impr ${rtPv(r.since_imp)} · since Lead ${rtPv(r.since_lead)}${p ? ` · Pulse ${fmt(p.p1m, 0)}%` : ''}${f && f[1] != null ? ` · FII ${f[1] >= 0 ? '+' : ''}${fmt(f[1], 0, 'en-IN')} cr` : ''}</span></div></div>
     <div class="card rt-chart">${rtLine(r)}${rtPhases(r, T.bench)}<p class="muted" style="font-size:11px;margin:2px 0">Line = % vs ${esc(T.bench)}; shading = quadrant from the Friday it was confirmed; dates = colour changes.</p></div>
-    ${list}</section>`;
+    ${indHTML}${list}</section>`;
   x3TrailWire(el, steps);
   el.querySelectorAll('[data-rts]').forEach((d) => d.addEventListener('click', () => { const x = L.R.find((y) => y.nm === d.dataset.rts); if (x) rtStockOpen(mk, nm, x, L.X.bench); }));
   el.querySelectorAll('#rtsig button').forEach((b) => b.addEventListener('click', () => { state.rtSig = b.dataset.k === '1'; rsecPage(el, mk, nm); }));
