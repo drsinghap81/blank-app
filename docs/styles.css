@@ -2037,3 +2037,4 @@ button.t3-tile[aria-pressed="true"], button.t3-rule[aria-pressed="true"] { outli
 .t3-tiers .tt b{font-size:17px;line-height:1.1}
 .t3-tiers .t1{background:#3ddc97}.t3-tiers .t2{background:#8fb7ff}.t3-tiers .t3{background:#9aa3b8}.t3-tiers .t4{background:#e0605a}
 .t3-nm .rt-tb{margin:2px 0 0;display:inline-block;width:max-content}
+.t3-buy.t3-held{color:#3ddc97;border-color:rgba(61,220,151,.5)}

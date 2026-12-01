@@ -9856,6 +9856,11 @@ async function tdRender3(el) {
     srvNo.forEach((x) => { if (/slot|cash/i.test(x.why || '')) { const c = C.find((q) => q.r.symbol === x.sym); if (c) c.room = /cash/i.test(x.why) ? 'Needs cash' : 'No free slot'; } });
     srvNo = srvNo.filter((x) => !/slot|cash/i.test(x.why || '') || !C.some((q) => q.r.symbol === x.sym));
     srvNo = srvNo.filter((x) => !/^watch only/i.test(x.why || ''));   // 26 Nov 2026: shown under "Close above to buy" / "Skipped" instead
+    /* 1 Dec 2026 (Amritpal: "show me full list, mark already holding"): every plan signal stays a card in Buy today; ones you hold
+       (system trade or other holding) say so, the rest show the server's reason instead of a Send button */
+    const heldS = new Set([...(SV.hold || []), ...(SV.other || [])].filter((h) => (h.qty ?? 1) > 0).map((h) => h.symbol));
+    C.forEach((c) => { c.held = heldS.has(c.r.symbol); c.why = wm[c.r.symbol] || null; c.full = !c.srv && !c.room && !/^watch only/i.test(c.why || ''); });
+    srvNo = srvNo.filter((x) => !C.some((c) => c.full && c.r.symbol === x.sym));
   }
   /* 26 Nov 2026 (Amritpal: "give me a replacement option - a stronger system buy for a non-system, weaker stock"): when system buys
      are blocked only by slots or cash, pair each with the weakest holding no system manages (Weak / Turning / Fading industry first,
@@ -9877,9 +9882,10 @@ async function tdRender3(el) {
     }
   }
   /* same slots as the plan: up to 6 Momentum + 4 Trader buys a day; the rest fold under "more signals" */
-  const ready = srvOn ? C.filter((c) => c.srv || c.room) : C.filter((c) => !c.wait), waits = srvOn ? [] : C.filter((c) => c.wait);
+  const ready = srvOn ? C.filter((c) => c.srv || c.room || c.full) : C.filter((c) => !c.wait), waits = srvOn ? [] : C.filter((c) => c.wait);
   const buys = srvOn ? ready.slice() : ready.filter((c) => c.inv).slice(0, 6).concat(ready.filter((c) => !c.inv).slice(0, 4)).sort((a, b) => C.indexOf(a) - C.indexOf(b));
-  buys.sort((a, b) => tierOf(a.r.symbol) - tierOf(b.r.symbol));   // stable: score order kept inside a tier
+  const act = (c) => (c.srv ? 0 : c.room ? 1 : c.held ? 3 : 2);
+  buys.sort((a, b) => tierOf(a.r.symbol) - tierOf(b.r.symbol) || act(a) - act(b));   // stable: score order kept inside a tier; to send first, held last
   const extraB = srvOn ? [] : ready.filter((c) => !buys.includes(c));
   const sells = srvOn ? (SV.sells || []).map((x) => ({ symbol: x.symbol, why: x.line || '' })) : (P.exits || []).filter((e) => H.has(e.symbol));
   const tot = buys.reduce((a, c) => a + (c.z ? c.z.val : 0), 0);
@@ -9894,14 +9900,14 @@ async function tdRender3(el) {
   const mode = state.t3Mode || 'all';
   const shown = buys.filter((c) => mode === 'all' || (mode === 'inv' ? c.inv : mode === 'tr' ? !c.inv : X.grp[c.r.symbol] === mode));
   const card = (c) => { const i = C.indexOf(c); const r = c.r;
-    return `<article class="t3-card"><div class="t3-ch"><span class="t3-g g${c.g}">${c.g}</span><span class="t3-nm" role="button" tabindex="0" data-sp="${i}"><b>${esc(r.symbol)}</b><small>${esc(BK_SHORT[bkOf(r)] || r.system)}${r.late_pct != null && r.late_pct > 5 ? ` · ${fmt(r.late_pct, 0)}% late` : ''}</small>${rtTierBadge(TT[r.symbol])}</span>
+    return `<article class="t3-card"><div class="t3-ch"><span class="t3-g g${c.g}">${c.g}</span><span class="t3-nm" role="button" tabindex="0" data-sp="${i}"><b>${esc(r.symbol)}</b><small>${esc(BK_SHORT[bkOf(r)] || r.system)}${r.late_pct != null && r.late_pct > 5 ? ` · ${fmt(r.late_pct, 0)}% late` : ''}</small>${c.held ? '<span class="rt-tb t2">Holding</span>' : ''}${rtTierBadge(TT[r.symbol])}</span>
       <span class="t3-amt"><b>${c.z ? Lk(c.z.val) : '–'}</b><small>${c.z ? c.z.q.toLocaleString(MKT[mk].loc) + ' sh' : 'set capital'}</small></span></div>
       ${t3Bars(c.ch)}
       <div class="t3-pills">${mk === 'NSE' ? stCheck(r) + stPills(r.symbol) : ''}${r.mom_score != null ? t3Pill(r.mom_score >= 60 ? 'ok' : '', `Momentum ${fmt(r.mom_score, 0)}`) : ''}${SDt && SDt.by[r.symbol] ? t3Pill(SDt.by[r.symbol].g ? 'ok' : '', `${SDt.by[r.symbol].g} of ${SDt.by[r.symbol].n} tested good`) : ''}${c.isNew ? t3Pill('ok', 'New today') : c.sd ? t3Pill('', 'Signal ' + esc(day(c.sd))) : ''}${t3Px(c.px)}${t3Yoy(c.y)}${t3Pill('bad', `Stop −${fmt(c.stopP, 0)}%`)}${mk === 'NSE' ? govChip(r.symbol, 'NSE') : ''}</div>
-      <div class="t3-act"><button class="t3-why" data-why="${i}">Why?</button>${c.room && !c.srv ? `<button class="t3-buy off" data-go3="trade">${c.room}${r.trigger ? ` · buy above ${Mz(c.e, 0)}` : ''} · ${c.room === 'Needs cash' ? 'MTF or swap' : 'swap below'}</button>` : c.srv ? `<button class="t3-buy" data-go3="trade">Send ${c.z.q.toLocaleString(MKT[mk].loc)} ${r.trigger ? 'above' : 'at'} ${Mz(c.e, 0)} on Trade Live</button>` : `<button class="t3-buy" data-buy="${i}">${c.z ? `Buy ${c.z.q.toLocaleString(MKT[mk].loc)} at ${Mz(c.e, mk === 'NSE' ? 0 : 2)}` : 'Chart & plan'}</button>`}</div></article>`; };
+      <div class="t3-act"><button class="t3-why" data-why="${i}">Why?</button>${c.held && !c.srv ? `<button class="t3-buy off t3-held" data-go3="trade">✓ Already holding</button>` : c.full ? `<button class="t3-buy off" data-go3="trade">${esc((c.why || 'Not for your account today').replace(/^./, (x) => x.toUpperCase()))}</button>` : c.room && !c.srv ? `<button class="t3-buy off" data-go3="trade">${c.room}${r.trigger ? ` · buy above ${Mz(c.e, 0)}` : ''} · ${c.room === 'Needs cash' ? 'MTF or swap' : 'swap below'}</button>` : c.srv ? `<button class="t3-buy" data-go3="trade">Send ${c.z.q.toLocaleString(MKT[mk].loc)} ${r.trigger ? 'above' : 'at'} ${Mz(c.e, 0)} on Trade Live</button>` : `<button class="t3-buy" data-buy="${i}">${c.z ? `Buy ${c.z.q.toLocaleString(MKT[mk].loc)} at ${Mz(c.e, mk === 'NSE' ? 0 : 2)}` : 'Chart & plan'}</button>`}</div></article>`; };
   el.innerHTML = `<div class="t3">
     <div class="t3-top">${seg}<span class="muted">${P.asof ? 'Plan from the ' + esc(new Date(P.asof + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })) + ' close' : ''}</span></div>
-    <section class="t3-tiles"><button class="t3-tile buy" data-show3="t3buys" aria-pressed="${state.t3Show === 't3buys'}"><small>Buy</small><b>${buys.length}</b><span>${buys.filter((c) => c.isNew).length} new · ${tot ? Lk(tot) : 'today'}</span></button>
+    <section class="t3-tiles"><button class="t3-tile buy" data-show3="t3buys" aria-pressed="${state.t3Show === 't3buys'}"><small>Buy</small><b>${buys.filter((c) => !c.full && !c.held).length}</b><span>${srvOn ? `of ${buys.length} signals · ${buys.filter((c) => c.held).length} held` : `${buys.filter((c) => c.isNew).length} new · ${tot ? Lk(tot) : 'today'}`}</span></button>
       <button class="t3-tile sell" data-show3="t3sells" aria-pressed="${state.t3Show === 't3sells'}"><small>Sell first</small><b>${sells.length}</b><span>${srvOn ? 'system exits' : H.size ? 'from your holdings' : 'load holdings'}</span></button>
       ${srvOn ? `<button class="t3-tile" data-go3="trade"><small>Holding</small><b>${(SV.hold || []).length}</b><span>open trades</span></button>` : `<button class="t3-tile" data-show3="t3wait" aria-pressed="${state.t3Show === 't3wait'}"><small>Waiting</small><b>${waits.length}</b><span>orders set</span></button>`}</section>
     ${sells.length ? `<section id="t3sells" class="t3-sec"><h2>Sell first</h2><div class="t3-sells">${sells.map((s) => `<button class="t3-sell" data-sell="${esc(s.symbol)}"><b>${esc(s.symbol)}</b><small>${esc(s.why || '')}</small></button>`).join('')}</div></section>` : ''}
