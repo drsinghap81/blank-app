@@ -2,8 +2,8 @@
 "market": "NSE",
 "asof": "2026-11-30",
 "scan_date": "2026-12-01",
-"generated": "2026-11-30 20:42 UTC",
-"scanned": 2110,
+"generated": "2026-12-01 05:30 UTC",
+"scanned": 2079,
 "rules": {
 "base_main": 24,
 "base_min": 12,
@@ -50,7 +50,7 @@
 "stock_rs_days": 250,
 "board": null,
 "name": "Greaves Cotton Limited",
-"size": "Large",
+"size": "Mid",
 "industry": "Capital Goods",
 "sector_index": "NIFTY INFRASTRUCTURE",
 "sector_tag": "leading",
@@ -112,7 +112,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 73,
+"rs_rating": 63,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -164,7 +164,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 91,
+"rs_rating": 90,
 "sector_pct": 16.0,
 "theme_pct": null
 },
@@ -216,7 +216,7 @@
 "theme_rs": 6.8782,
 "td_score": 2,
 "aligned": false,
-"rs_rating": 72,
+"rs_rating": 74,
 "sector_pct": 62.0,
 "theme_pct": 85.0
 },
@@ -268,7 +268,7 @@
 "theme_rs": -12.126,
 "td_score": 2,
 "aligned": true,
-"rs_rating": 85,
+"rs_rating": 86,
 "sector_pct": 87.0,
 "theme_pct": 10.0
 },
@@ -320,7 +320,7 @@
 "theme_rs": -3.8209,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 71,
+"rs_rating": 64,
 "sector_pct": 55.0,
 "theme_pct": 50.0
 },
@@ -353,7 +353,7 @@
 "tf_exit_price": null,
 "tf_stop0": 1411.7038,
 "ema9": 1615.3623,
-"ema21": 1560.4009,
+"ema21": 1560.4008,
 "sma30": 1396.1367,
 "value_cr": 2340.2266,
 "rs_bench": "NIFTY FINANCIAL SERVICES",
@@ -372,7 +372,7 @@
 "theme_rs": 2.944,
 "td_score": 3,
 "aligned": true,
-"rs_rating": 73,
+"rs_rating": 69,
 "sector_pct": 74.0,
 "theme_pct": 73.0
 }
@@ -410,7 +410,7 @@
 "theme_rs": 3.1909,
 "td_score": 3,
 "aligned": true,
-"rs_rating": 64,
+"rs_rating": 62,
 "sector_pct": 97.0,
 "theme_pct": 76.0
 },
@@ -446,7 +446,7 @@
 "theme_rs": 4.0916,
 "td_score": 3,
 "aligned": true,
-"rs_rating": 56,
+"rs_rating": 50,
 "sector_pct": 81.0,
 "theme_pct": 78.0
 },
@@ -482,7 +482,7 @@
 "theme_rs": -6.399,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 61,
+"rs_rating": 59,
 "sector_pct": 55.0,
 "theme_pct": 35.0
 },
@@ -518,7 +518,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 73,
+"rs_rating": 70,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -535,7 +535,7 @@
 "main": true,
 "value_cr": 63.1588,
 "ema21": 1983.3779,
-"ema9": 2003.9646,
+"ema9": 2003.9645,
 "level": 2041.5,
 "ath_high": 2041.5,
 "rs_bench": "NIFTY PHARMA",
@@ -590,7 +590,7 @@
 "theme_rs": -5.6476,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 85,
+"rs_rating": 83,
 "sector_pct": null,
 "theme_pct": 41.0
 },
@@ -626,7 +626,7 @@
 "theme_rs": null,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 46,
+"rs_rating": 41,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -662,7 +662,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 77,
+"rs_rating": 76,
 "sector_pct": 96.0,
 "theme_pct": null
 },
@@ -698,7 +698,7 @@
 "theme_rs": -3.8209,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 62,
+"rs_rating": 64,
 "sector_pct": 96.0,
 "theme_pct": 50.0
 },
@@ -734,7 +734,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 79,
+"rs_rating": 80,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -770,7 +770,7 @@
 "theme_rs": 3.1909,
 "td_score": 3,
 "aligned": true,
-"rs_rating": 62,
+"rs_rating": 60,
 "sector_pct": 74.0,
 "theme_pct": 76.0
 }
@@ -814,7 +814,7 @@
 "stock_rs_days": 250,
 "board": null,
 "name": "Greaves Cotton Limited",
-"size": "Large",
+"size": "Mid",
 "industry": "Capital Goods",
 "sector_index": "NIFTY INFRASTRUCTURE",
 "sector_tag": "leading",
@@ -876,7 +876,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 73,
+"rs_rating": 63,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -928,7 +928,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 91,
+"rs_rating": 90,
 "sector_pct": 16.0,
 "theme_pct": null
 },
@@ -980,7 +980,7 @@
 "theme_rs": 6.8782,
 "td_score": 2,
 "aligned": false,
-"rs_rating": 72,
+"rs_rating": 74,
 "sector_pct": 62.0,
 "theme_pct": 85.0
 },
@@ -1032,7 +1032,7 @@
 "theme_rs": -12.126,
 "td_score": 2,
 "aligned": true,
-"rs_rating": 85,
+"rs_rating": 86,
 "sector_pct": 87.0,
 "theme_pct": 10.0
 },
@@ -1084,7 +1084,7 @@
 "theme_rs": -3.8209,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 71,
+"rs_rating": 64,
 "sector_pct": 55.0,
 "theme_pct": 50.0
 },
@@ -1117,7 +1117,7 @@
 "tf_exit_price": null,
 "tf_stop0": 1411.7038,
 "ema9": 1615.3623,
-"ema21": 1560.4009,
+"ema21": 1560.4008,
 "sma30": 1396.1367,
 "value_cr": 2340.2266,
 "rs_bench": "NIFTY FINANCIAL SERVICES",
@@ -1136,7 +1136,7 @@
 "theme_rs": 2.944,
 "td_score": 3,
 "aligned": true,
-"rs_rating": 73,
+"rs_rating": 69,
 "sector_pct": 74.0,
 "theme_pct": 73.0
 },
@@ -1188,7 +1188,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 85,
+"rs_rating": 84,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -1240,7 +1240,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 94,
+"rs_rating": 93,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -1344,7 +1344,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 65,
+"rs_rating": 67,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -1396,7 +1396,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 91,
+"rs_rating": 89,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -1448,7 +1448,7 @@
 "theme_rs": null,
 "td_score": 2,
 "aligned": true,
-"rs_rating": 83,
+"rs_rating": 85,
 "sector_pct": 96.0,
 "theme_pct": null
 },
@@ -1552,7 +1552,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 68,
+"rs_rating": 66,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -1708,7 +1708,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 72,
+"rs_rating": 76,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -1760,7 +1760,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 91,
+"rs_rating": 92,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -1812,7 +1812,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 91,
+"rs_rating": 92,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -1916,7 +1916,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 66,
+"rs_rating": 74,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -1984,7 +1984,7 @@
 "status": "open",
 "exit_date": "NaT",
 "exit_price": null,
-"close": 2099.9,
+"close": 2099.8999,
 "ret": 0.0398,
 "peak": 0.0608,
 "weeks": 13,
@@ -2000,7 +2000,7 @@
 "tf_exit_date": "2026-09-17",
 "tf_exit_price": 1766.8,
 "tf_stop0": 1817.527,
-"ema9": 2064.3311,
+"ema9": 2064.331,
 "ema21": 2037.8334,
 "sma30": 1723.05,
 "value_cr": 392.6175,
@@ -2020,7 +2020,7 @@
 "theme_rs": 4.0916,
 "td_score": 3,
 "aligned": true,
-"rs_rating": 68,
+"rs_rating": 66,
 "sector_pct": 81.0,
 "theme_pct": 78.0
 },
@@ -2072,7 +2072,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 89,
+"rs_rating": 88,
 "sector_pct": 62.0,
 "theme_pct": null
 },
@@ -2156,7 +2156,7 @@
 "tf_exit_date": "2026-10-07",
 "tf_exit_price": 716.15,
 "tf_stop0": 599.4428,
-"ema9": 692.3782,
+"ema9": 692.3783,
 "ema21": 688.6366,
 "sma30": 638.5317,
 "value_cr": 43.7243,
@@ -2176,7 +2176,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 78,
+"rs_rating": 77,
 "sector_pct": 27.0,
 "theme_pct": null
 },
@@ -2478,7 +2478,7 @@
 "stock_rs_days": 250,
 "board": null,
 "name": "Filatex India Limited",
-"size": "Micro",
+"size": "Small",
 "industry": null,
 "sector_index": null,
 "sector_tag": null,
@@ -2488,7 +2488,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 94,
+"rs_rating": 93,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -2540,7 +2540,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 97,
+"rs_rating": 98,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -2592,7 +2592,7 @@
 "theme_rs": 9.4687,
 "td_score": 3,
 "aligned": true,
-"rs_rating": 84,
+"rs_rating": 83,
 "sector_pct": 87.0,
 "theme_pct": 94.0
 },
@@ -2644,7 +2644,7 @@
 "theme_rs": 2.0665,
 "td_score": 2,
 "aligned": false,
-"rs_rating": 91,
+"rs_rating": 90,
 "sector_pct": 55.0,
 "theme_pct": 70.0
 },
@@ -2748,7 +2748,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 94,
+"rs_rating": 93,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -2800,7 +2800,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 96,
+"rs_rating": 95,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -2852,7 +2852,7 @@
 "theme_rs": -3.8209,
 "td_score": 2,
 "aligned": true,
-"rs_rating": 92,
+"rs_rating": 91,
 "sector_pct": 96.0,
 "theme_pct": 50.0
 },
@@ -2904,7 +2904,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 88,
+"rs_rating": 89,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -2956,7 +2956,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 86,
+"rs_rating": 87,
 "sector_pct": 27.0,
 "theme_pct": null
 },
@@ -2993,7 +2993,7 @@
 "sma30": 164.208,
 "value_cr": 108.6646,
 "rs_bench": "NIFTY 500",
-"stock_rs": 86.12,
+"stock_rs": 86.1199,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "board": null,
@@ -3008,7 +3008,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 92,
+"rs_rating": 91,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -3112,7 +3112,7 @@
 "theme_rs": 3.1909,
 "td_score": 3,
 "aligned": true,
-"rs_rating": 74,
+"rs_rating": 77,
 "sector_pct": 74.0,
 "theme_pct": 76.0
 },
@@ -3144,7 +3144,7 @@
 "tf_exit_date": "NaT",
 "tf_exit_price": null,
 "tf_stop0": null,
-"ema9": 315.2418,
+"ema9": 315.2419,
 "ema21": 314.1873,
 "sma30": 238.39,
 "value_cr": 7.9558,
@@ -3216,7 +3216,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 93,
+"rs_rating": 92,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -3305,7 +3305,7 @@
 "sma30": 1220.755,
 "value_cr": 168.7237,
 "rs_bench": "NIFTY INFRASTRUCTURE",
-"stock_rs": 93.6213,
+"stock_rs": 93.6214,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "board": null,
@@ -3320,7 +3320,7 @@
 "theme_rs": -6.4646,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 92,
+"rs_rating": 93,
 "sector_pct": 27.0,
 "theme_pct": 33.0
 },
@@ -3372,7 +3372,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 86,
+"rs_rating": 84,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -3404,7 +3404,7 @@
 "tf_exit_date": "2026-07-24",
 "tf_exit_price": 1300.0,
 "tf_stop0": 1096.9123,
-"ema9": 1551.3188,
+"ema9": 1551.3187,
 "ema21": 1509.833,
 "sma30": 1407.4633,
 "value_cr": 41.0823,
@@ -3476,7 +3476,7 @@
 "theme_rs": null,
 "td_score": 2,
 "aligned": true,
-"rs_rating": 89,
+"rs_rating": 87,
 "sector_pct": 74.0,
 "theme_pct": null
 },
@@ -3580,7 +3580,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 86,
+"rs_rating": 84,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -3632,7 +3632,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 97,
+"rs_rating": 96,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -3892,7 +3892,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 96,
+"rs_rating": 97,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -3996,7 +3996,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 97,
+"rs_rating": 95,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -4152,7 +4152,7 @@
 "theme_rs": -3.8209,
 "td_score": 2,
 "aligned": true,
-"rs_rating": 97,
+"rs_rating": 96,
 "sector_pct": 96.0,
 "theme_pct": 50.0
 },
@@ -4256,7 +4256,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 83,
+"rs_rating": 84,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -4308,7 +4308,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 84,
+"rs_rating": 85,
 "sector_pct": 27.0,
 "theme_pct": null
 },
@@ -4412,7 +4412,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 89,
+"rs_rating": 92,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -4516,7 +4516,7 @@
 "theme_rs": -6.4971,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 60,
+"rs_rating": 61,
 "sector_pct": 7.0,
 "theme_pct": 32.0
 },
@@ -4568,7 +4568,7 @@
 "theme_rs": null,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 43,
+"rs_rating": 47,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -4584,7 +4584,7 @@
 "status": "exited",
 "exit_date": "2026-09-21",
 "exit_price": 4155.7002,
-"close": 3935.6,
+"close": 3935.6001,
 "ret": -0.1423,
 "peak": 0.0079,
 "weeks": 2,
@@ -4600,7 +4600,7 @@
 "tf_exit_date": "NaT",
 "tf_exit_price": null,
 "tf_stop0": null,
-"ema9": 3906.3297,
+"ema9": 3906.3298,
 "ema21": 3944.3884,
 "sma30": 4299.2567,
 "value_cr": 19.196,
@@ -4620,7 +4620,7 @@
 "theme_rs": null,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 55,
+"rs_rating": 52,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -4724,7 +4724,7 @@
 "theme_rs": null,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 51,
+"rs_rating": 49,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -4776,7 +4776,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 74,
+"rs_rating": 73,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -4828,7 +4828,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 64,
+"rs_rating": 66,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -4880,7 +4880,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 72,
+"rs_rating": 75,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -4932,7 +4932,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 85,
+"rs_rating": 87,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -4984,7 +4984,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 69,
+"rs_rating": 70,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -5036,7 +5036,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 71,
+"rs_rating": 74,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -5088,7 +5088,7 @@
 "theme_rs": null,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 52,
+"rs_rating": 56,
 "sector_pct": 62.0,
 "theme_pct": null
 },
@@ -5192,7 +5192,7 @@
 "theme_rs": -3.8209,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 63,
+"rs_rating": 59,
 "sector_pct": 96.0,
 "theme_pct": 50.0
 },
@@ -5244,7 +5244,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 73,
+"rs_rating": 71,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -5296,7 +5296,7 @@
 "theme_rs": null,
 "td_score": 2,
 "aligned": true,
-"rs_rating": 68,
+"rs_rating": 67,
 "sector_pct": 74.0,
 "theme_pct": null
 },
@@ -5452,7 +5452,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 79,
+"rs_rating": 80,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -5504,7 +5504,7 @@
 "theme_rs": null,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 55,
+"rs_rating": 59,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -5556,7 +5556,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 57,
+"rs_rating": 62,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -5660,7 +5660,7 @@
 "theme_rs": -6.399,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 88,
+"rs_rating": 87,
 "sector_pct": 6.0,
 "theme_pct": 35.0
 },
@@ -5764,7 +5764,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 76,
+"rs_rating": 74,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -5816,7 +5816,7 @@
 "theme_rs": 9.4687,
 "td_score": 3,
 "aligned": true,
-"rs_rating": 80,
+"rs_rating": 81,
 "sector_pct": 74.0,
 "theme_pct": 94.0
 },
@@ -5920,7 +5920,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 81,
+"rs_rating": 83,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -6024,7 +6024,7 @@
 "theme_rs": null,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 52,
+"rs_rating": 55,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -6128,7 +6128,7 @@
 "theme_rs": null,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 34,
+"rs_rating": 32,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -6388,7 +6388,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 86,
+"rs_rating": 85,
 "sector_pct": 62.0,
 "theme_pct": null
 },
@@ -6440,7 +6440,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 84,
+"rs_rating": 81,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -6596,7 +6596,7 @@
 "theme_rs": -0.7805,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 47,
+"rs_rating": 45,
 "sector_pct": 16.0,
 "theme_pct": 62.0
 },
@@ -6690,7 +6690,7 @@
 "stock_rs_days": 250,
 "board": null,
 "name": "R R Kabel Limited",
-"size": "Mid",
+"size": "Small",
 "industry": "Capital Goods",
 "sector_index": "NIFTY INFRASTRUCTURE",
 "sector_tag": "leading",
@@ -6700,7 +6700,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 78,
+"rs_rating": 76,
 "sector_pct": 27.0,
 "theme_pct": null
 },
@@ -6908,7 +6908,7 @@
 "theme_rs": null,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 39,
+"rs_rating": 35,
 "sector_pct": 27.0,
 "theme_pct": null
 },
@@ -6960,7 +6960,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 72,
+"rs_rating": 77,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -7012,7 +7012,7 @@
 "theme_rs": null,
 "td_score": 2,
 "aligned": true,
-"rs_rating": 57,
+"rs_rating": 58,
 "sector_pct": 73.0,
 "theme_pct": null
 },
@@ -7064,7 +7064,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 88,
+"rs_rating": 87,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -7116,7 +7116,7 @@
 "theme_rs": 2.944,
 "td_score": 3,
 "aligned": true,
-"rs_rating": 74,
+"rs_rating": 73,
 "sector_pct": 73.0,
 "theme_pct": 73.0
 },
@@ -7168,7 +7168,7 @@
 "theme_rs": -0.7805,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 57,
+"rs_rating": 56,
 "sector_pct": 16.0,
 "theme_pct": 62.0
 },
@@ -7184,7 +7184,7 @@
 "status": "exited",
 "exit_date": "2026-11-09",
 "exit_price": 2500.0,
-"close": 2439.6,
+"close": 2439.6001,
 "ret": 0.1616,
 "peak": 0.423,
 "weeks": 28,
@@ -7200,7 +7200,7 @@
 "tf_exit_date": "2026-06-02",
 "tf_exit_price": 1961.0,
 "tf_stop0": 1752.9533,
-"ema9": 2387.7717,
+"ema9": 2387.7718,
 "ema21": 2444.7568,
 "sma30": 2457.8133,
 "value_cr": 103.6508,
@@ -7220,7 +7220,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 82,
+"rs_rating": 84,
 "sector_pct": 27.0,
 "theme_pct": null
 },
@@ -7272,7 +7272,7 @@
 "theme_rs": null,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 34,
+"rs_rating": 37,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -7324,7 +7324,7 @@
 "theme_rs": -6.399,
 "td_score": 2,
 "aligned": true,
-"rs_rating": 81,
+"rs_rating": 82,
 "sector_pct": 73.0,
 "theme_pct": 35.0
 },
@@ -7376,7 +7376,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 76,
+"rs_rating": 74,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -7392,7 +7392,7 @@
 "status": "exited",
 "exit_date": "2026-10-12",
 "exit_price": 4106.5,
-"close": 4295.2,
+"close": 4295.2002,
 "ret": 0.3162,
 "peak": 0.5809,
 "weeks": 32,
@@ -7428,7 +7428,7 @@
 "theme_rs": -6.4646,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 81,
+"rs_rating": 83,
 "sector_pct": 27.0,
 "theme_pct": 33.0
 },
@@ -7584,7 +7584,7 @@
 "theme_rs": null,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 32,
+"rs_rating": 30,
 "sector_pct": 55.0,
 "theme_pct": null
 },
@@ -7636,7 +7636,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 63,
+"rs_rating": 65,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -7688,7 +7688,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 43,
+"rs_rating": 40,
 "sector_pct": 74.0,
 "theme_pct": null
 },
@@ -7740,7 +7740,7 @@
 "theme_rs": 3.1909,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 48,
+"rs_rating": 43,
 "sector_pct": 55.0,
 "theme_pct": 76.0
 },
@@ -7844,7 +7844,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 86,
+"rs_rating": 84,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -7896,7 +7896,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 61,
+"rs_rating": 64,
 "sector_pct": 7.0,
 "theme_pct": null
 },
@@ -7948,7 +7948,7 @@
 "theme_rs": 6.5307,
 "td_score": 2,
 "aligned": false,
-"rs_rating": 34,
+"rs_rating": 28,
 "sector_pct": 74.0,
 "theme_pct": 84.0
 },
@@ -8000,7 +8000,7 @@
 "theme_rs": 3.1909,
 "td_score": 2,
 "aligned": false,
-"rs_rating": 71,
+"rs_rating": 70,
 "sector_pct": 62.0,
 "theme_pct": 76.0
 },
@@ -8052,7 +8052,7 @@
 "theme_rs": -3.8209,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 74,
+"rs_rating": 70,
 "sector_pct": 3.0,
 "theme_pct": 50.0
 },
@@ -8068,7 +8068,7 @@
 "status": "exited",
 "exit_date": "2026-10-05",
 "exit_price": 4870.0,
-"close": 3786.1,
+"close": 3786.1001,
 "ret": 0.5744,
 "peak": 1.363,
 "weeks": 47,
@@ -8104,7 +8104,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 74,
+"rs_rating": 67,
 "sector_pct": 62.0,
 "theme_pct": null
 },
@@ -8156,7 +8156,7 @@
 "theme_rs": null,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 38,
+"rs_rating": 33,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -8208,7 +8208,7 @@
 "theme_rs": null,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 34,
+"rs_rating": 37,
 "sector_pct": 27.0,
 "theme_pct": null
 },
@@ -8260,7 +8260,7 @@
 "theme_rs": -6.4646,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 95,
+"rs_rating": 97,
 "sector_pct": 27.0,
 "theme_pct": 33.0
 },
@@ -8312,7 +8312,7 @@
 "theme_rs": 2.944,
 "td_score": 3,
 "aligned": true,
-"rs_rating": 66,
+"rs_rating": 62,
 "sector_pct": 74.0,
 "theme_pct": 73.0
 },
@@ -8364,7 +8364,7 @@
 "theme_rs": null,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 32,
+"rs_rating": 34,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -8416,7 +8416,7 @@
 "theme_rs": -5.9636,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 58,
+"rs_rating": 56,
 "sector_pct": 27.0,
 "theme_pct": 38.0
 },
@@ -8468,7 +8468,7 @@
 "theme_rs": -5.9636,
 "td_score": 2,
 "aligned": true,
-"rs_rating": 68,
+"rs_rating": 65,
 "sector_pct": 74.0,
 "theme_pct": 38.0
 },
@@ -8520,7 +8520,7 @@
 "theme_rs": 2.944,
 "td_score": 2,
 "aligned": false,
-"rs_rating": 46,
+"rs_rating": 44,
 "sector_pct": 74.0,
 "theme_pct": 73.0
 },
@@ -8536,7 +8536,7 @@
 "status": "exited",
 "exit_date": "2026-01-27",
 "exit_price": 3933.2,
-"close": 4283.8,
+"close": 4283.7998,
 "ret": -0.068,
 "peak": 0.4283,
 "weeks": 13,
@@ -8572,7 +8572,7 @@
 "theme_rs": -5.6323,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 52,
+"rs_rating": 51,
 "sector_pct": 27.0,
 "theme_pct": 42.0
 },
@@ -8874,7 +8874,7 @@
 "stock_rs_days": 250,
 "board": null,
 "name": "Poonawalla Fincorp Limited",
-"size": "Mid",
+"size": "Small",
 "industry": "Financial Services",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "sector_tag": "leading",
@@ -8884,7 +8884,7 @@
 "theme_rs": -5.6323,
 "td_score": 2,
 "aligned": true,
-"rs_rating": 60,
+"rs_rating": 61,
 "sector_pct": 74.0,
 "theme_pct": 42.0
 },
@@ -8936,7 +8936,7 @@
 "theme_rs": 2.944,
 "td_score": 3,
 "aligned": true,
-"rs_rating": 70,
+"rs_rating": 67,
 "sector_pct": 74.0,
 "theme_pct": 73.0
 },
@@ -9040,7 +9040,7 @@
 "theme_rs": null,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 8,
+"rs_rating": 11,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -9092,7 +9092,7 @@
 "theme_rs": null,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 50,
+"rs_rating": 53,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -9144,7 +9144,7 @@
 "theme_rs": -5.0702,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 21,
+"rs_rating": 18,
 "sector_pct": 7.0,
 "theme_pct": 45.0
 },
@@ -9196,7 +9196,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 56,
+"rs_rating": 53,
 "sector_pct": 16.0,
 "theme_pct": null
 },
@@ -9300,7 +9300,7 @@
 "theme_rs": null,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 47,
+"rs_rating": 49,
 "sector_pct": 3.0,
 "theme_pct": null
 },
@@ -9404,7 +9404,7 @@
 "theme_rs": -6.399,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 61,
+"rs_rating": 59,
 "sector_pct": 55.0,
 "theme_pct": 35.0
 },
@@ -9456,7 +9456,7 @@
 "theme_rs": null,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 31,
+"rs_rating": 32,
 "sector_pct": 27.0,
 "theme_pct": null
 },
@@ -9508,7 +9508,7 @@
 "theme_rs": 2.0665,
 "td_score": 2,
 "aligned": false,
-"rs_rating": 59,
+"rs_rating": 56,
 "sector_pct": 27.0,
 "theme_pct": 70.0
 },
@@ -9560,7 +9560,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 55,
+"rs_rating": 59,
 "sector_pct": 96.0,
 "theme_pct": null
 },
@@ -9612,7 +9612,7 @@
 "theme_rs": null,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 17,
+"rs_rating": 19,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -9649,7 +9649,7 @@
 "sma30": 409.1283,
 "value_cr": 13.6726,
 "rs_bench": "NIFTY 500",
-"stock_rs": 60.1469,
+"stock_rs": 60.1468,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "board": null,
@@ -9664,7 +9664,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 87,
+"rs_rating": 86,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -9716,7 +9716,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 34,
+"rs_rating": 32,
 "sector_pct": 81.0,
 "theme_pct": null
 },
@@ -9820,7 +9820,7 @@
 "theme_rs": -5.0702,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 31,
+"rs_rating": 28,
 "sector_pct": 7.0,
 "theme_pct": 45.0
 },
@@ -9924,7 +9924,7 @@
 "theme_rs": 6.5307,
 "td_score": 2,
 "aligned": false,
-"rs_rating": 88,
+"rs_rating": 86,
 "sector_pct": 27.0,
 "theme_pct": 84.0
 },
@@ -9976,7 +9976,7 @@
 "theme_rs": null,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 45,
+"rs_rating": 46,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -10028,7 +10028,7 @@
 "theme_rs": null,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 37,
+"rs_rating": 41,
 "sector_pct": 62.0,
 "theme_pct": null
 },
@@ -10132,7 +10132,7 @@
 "theme_rs": -5.6323,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 49,
+"rs_rating": 44,
 "sector_pct": 74.0,
 "theme_pct": 42.0
 },
@@ -10184,7 +10184,7 @@
 "theme_rs": -9.668,
 "td_score": 2,
 "aligned": true,
-"rs_rating": 77,
+"rs_rating": 73,
 "sector_pct": 74.0,
 "theme_pct": 15.0
 }
@@ -10215,7 +10215,7 @@
 "stock_rs_up": true,
 "stock_rs_days": 250,
 "name": "Greaves Cotton Limited",
-"size": "Large",
+"size": "Mid",
 "industry": "Capital Goods",
 "sector_index": "NIFTY INFRASTRUCTURE",
 "sector_tag": "leading",
@@ -10286,7 +10286,7 @@
 "sector_index": "NIFTY METAL",
 "sector_tag": "weak",
 "sector_rs": -20.0942,
-"rs_rating": 52
+"rs_rating": 51
 },
 {
 "symbol": "IMFA",
@@ -10317,7 +10317,7 @@
 "sector_index": "NIFTY METAL",
 "sector_tag": "weak",
 "sector_rs": -20.0942,
-"rs_rating": 23
+"rs_rating": 29
 },
 {
 "symbol": "TATAPOWER",
@@ -10348,7 +10348,7 @@
 "sector_index": "NIFTY ENERGY",
 "sector_tag": "weak",
 "sector_rs": -17.4284,
-"rs_rating": 33
+"rs_rating": 34
 },
 {
 "symbol": "PCBL",
@@ -10379,7 +10379,7 @@
 "sector_index": "NIFTY COMMODITIES",
 "sector_tag": "weak",
 "sector_rs": -17.0388,
-"rs_rating": 25
+"rs_rating": 29
 },
 {
 "symbol": "GNFC",
@@ -10410,7 +10410,7 @@
 "sector_index": "NIFTY COMMODITIES",
 "sector_tag": "weak",
 "sector_rs": -17.0388,
-"rs_rating": 42
+"rs_rating": 43
 },
 {
 "symbol": "THERMAX",
@@ -10441,7 +10441,7 @@
 "sector_index": "NIFTY INFRASTRUCTURE",
 "sector_tag": "leading",
 "sector_rs": -6.8079,
-"rs_rating": 44
+"rs_rating": 46
 },
 {
 "symbol": "ASTRAL",
@@ -10472,7 +10472,7 @@
 "sector_index": "NIFTY INFRASTRUCTURE",
 "sector_tag": "leading",
 "sector_rs": -6.8079,
-"rs_rating": 38
+"rs_rating": 34
 },
 {
 "symbol": "BORORENEW",
@@ -10503,7 +10503,7 @@
 "sector_index": "NIFTY INFRASTRUCTURE",
 "sector_tag": "leading",
 "sector_rs": -6.8079,
-"rs_rating": 9
+"rs_rating": 10
 },
 {
 "symbol": "KAYNES",
@@ -10565,7 +10565,7 @@
 "sector_index": "NIFTY INFRASTRUCTURE",
 "sector_tag": "leading",
 "sector_rs": -6.8079,
-"rs_rating": 45
+"rs_rating": 41
 },
 {
 "symbol": "SCHNEIDER",
@@ -10627,7 +10627,7 @@
 "sector_index": "NIFTY SERVICES SECTOR",
 "sector_tag": "leading",
 "sector_rs": 2.944,
-"rs_rating": 28
+"rs_rating": 25
 },
 {
 "symbol": "NEWGEN",
@@ -10689,7 +10689,7 @@
 "sector_index": "NIFTY PHARMA",
 "sector_tag": "leading",
 "sector_rs": 9.9078,
-"rs_rating": 32
+"rs_rating": 38
 },
 {
 "symbol": "ORIANA",
@@ -10751,7 +10751,7 @@
 "sector_index": null,
 "sector_tag": null,
 "sector_rs": null,
-"rs_rating": 10
+"rs_rating": 9
 },
 {
 "symbol": "3MINDIA",
@@ -10813,7 +10813,7 @@
 "sector_index": null,
 "sector_tag": null,
 "sector_rs": null,
-"rs_rating": 23
+"rs_rating": 25
 },
 {
 "symbol": "MAHSEAMLES",
@@ -10906,7 +10906,7 @@
 "sector_index": null,
 "sector_tag": null,
 "sector_rs": null,
-"rs_rating": 34
+"rs_rating": 37
 },
 {
 "symbol": "TCIEXP",
@@ -10937,7 +10937,7 @@
 "sector_index": null,
 "sector_tag": null,
 "sector_rs": null,
-"rs_rating": 9
+"rs_rating": 10
 },
 {
 "symbol": "PRAKASH",
@@ -10968,7 +10968,7 @@
 "sector_index": null,
 "sector_tag": null,
 "sector_rs": null,
-"rs_rating": 29
+"rs_rating": 28
 },
 {
 "symbol": "DCAL",
@@ -10999,7 +10999,7 @@
 "sector_index": null,
 "sector_tag": null,
 "sector_rs": null,
-"rs_rating": 3
+"rs_rating": 4
 },
 {
 "symbol": "POCL",
@@ -11030,7 +11030,7 @@
 "sector_index": null,
 "sector_tag": null,
 "sector_rs": null,
-"rs_rating": 15
+"rs_rating": 16
 },
 {
 "symbol": "VENKEYS",
@@ -11061,7 +11061,7 @@
 "sector_index": null,
 "sector_tag": null,
 "sector_rs": null,
-"rs_rating": 54
+"rs_rating": 55
 },
 {
 "symbol": "GENESYS",
@@ -11123,7 +11123,7 @@
 "sector_index": null,
 "sector_tag": null,
 "sector_rs": null,
-"rs_rating": 27
+"rs_rating": 23
 },
 {
 "symbol": "KPGEL.BO",
@@ -11185,7 +11185,7 @@
 "sector_index": null,
 "sector_tag": null,
 "sector_rs": null,
-"rs_rating": 11
+"rs_rating": 7
 },
 {
 "symbol": "TCI",
@@ -11216,7 +11216,7 @@
 "sector_index": null,
 "sector_tag": null,
 "sector_rs": null,
-"rs_rating": 10
+"rs_rating": 12
 }
 ],
 "day_short": [
@@ -11249,7 +11249,7 @@
 "sector_index": "NIFTY ENERGY",
 "sector_tag": "weak",
 "sector_rs": -17.4284,
-"rs_rating": 33
+"rs_rating": 34
 },
 {
 "symbol": "PCBL",
@@ -11280,7 +11280,7 @@
 "sector_index": "NIFTY COMMODITIES",
 "sector_tag": "weak",
 "sector_rs": -17.0388,
-"rs_rating": 25
+"rs_rating": 29
 },
 {
 "symbol": "PICCADIL",
@@ -11311,7 +11311,7 @@
 "sector_index": "NIFTY FMCG",
 "sector_tag": "mixed",
 "sector_rs": -9.5083,
-"rs_rating": 32
+"rs_rating": 31
 },
 {
 "symbol": "KIRLOSBROS",
@@ -11342,7 +11342,7 @@
 "sector_index": "NIFTY INFRASTRUCTURE",
 "sector_tag": "leading",
 "sector_rs": -6.8079,
-"rs_rating": 42
+"rs_rating": 40
 },
 {
 "symbol": "APLAPOLLO",
@@ -11373,7 +11373,7 @@
 "sector_index": "NIFTY INFRASTRUCTURE",
 "sector_tag": "leading",
 "sector_rs": -6.8079,
-"rs_rating": 45
+"rs_rating": 41
 },
 {
 "symbol": "RATNAMANI",
@@ -11404,7 +11404,7 @@
 "sector_index": "NIFTY INFRASTRUCTURE",
 "sector_tag": "leading",
 "sector_rs": -6.8079,
-"rs_rating": 51
+"rs_rating": 49
 },
 {
 "symbol": "KEC",
@@ -11430,7 +11430,7 @@
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "name": "KEC International Limited",
-"size": "Small",
+"size": "Mid",
 "industry": "Construction",
 "sector_index": "NIFTY INFRASTRUCTURE",
 "sector_tag": "leading",
@@ -11466,7 +11466,7 @@
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "sector_tag": "leading",
 "sector_rs": 3.0985,
-"rs_rating": 33
+"rs_rating": 34
 },
 {
 "symbol": "PRAKASH",
@@ -11497,7 +11497,7 @@
 "sector_index": null,
 "sector_tag": null,
 "sector_rs": null,
-"rs_rating": 29
+"rs_rating": 28
 },
 {
 "symbol": "GENESYS",
@@ -11559,7 +11559,7 @@
 "sector_index": null,
 "sector_tag": null,
 "sector_rs": null,
-"rs_rating": 10
+"rs_rating": 12
 },
 {
 "symbol": "JINDALPOLY",
@@ -11590,7 +11590,7 @@
 "sector_index": null,
 "sector_tag": null,
 "sector_rs": null,
-"rs_rating": 69
+"rs_rating": 70
 },
 {
 "symbol": "GRINFRA",
@@ -11621,7 +11621,7 @@
 "sector_index": null,
 "sector_tag": null,
 "sector_rs": null,
-"rs_rating": 12
+"rs_rating": 13
 },
 {
 "symbol": "MAHLOG",
@@ -11652,7 +11652,7 @@
 "sector_index": null,
 "sector_tag": null,
 "sector_rs": null,
-"rs_rating": 63
+"rs_rating": 66
 },
 {
 "symbol": "STYRENIX",
@@ -11683,7 +11683,7 @@
 "sector_index": null,
 "sector_tag": null,
 "sector_rs": null,
-"rs_rating": 33
+"rs_rating": 34
 },
 {
 "symbol": "TCIEXP",
@@ -11714,7 +11714,7 @@
 "sector_index": null,
 "sector_tag": null,
 "sector_rs": null,
-"rs_rating": 9
+"rs_rating": 10
 },
 {
 "symbol": "BHARATRAS",
@@ -11807,7 +11807,7 @@
 "sector_index": null,
 "sector_tag": null,
 "sector_rs": null,
-"rs_rating": 23
+"rs_rating": 25
 }
 ],
 "cup_watch": [
@@ -11839,7 +11839,7 @@
 "sector_index": null,
 "sector_tag": null,
 "sector_rs": null,
-"rs_rating": 85,
+"rs_rating": 84,
 "group": "Paper & Paper Products",
 "lane": "fade"
 },
@@ -11871,7 +11871,7 @@
 "sector_index": null,
 "sector_tag": null,
 "sector_rs": null,
-"rs_rating": 65,
+"rs_rating": 67,
 "group": "Luxury Goods",
 "lane": "fade"
 },
@@ -11898,7 +11898,7 @@
 "close": 334.38,
 "value_cr": 296.5433,
 "name": "Greaves Cotton Limited",
-"size": "Large",
+"size": "Mid",
 "industry": "Capital Goods",
 "sector_index": "NIFTY INFRASTRUCTURE",
 "sector_tag": "leading",
@@ -11935,7 +11935,7 @@
 "sector_index": "NIFTY MEDIA",
 "sector_tag": "uptrend",
 "sector_rs": 7.5198,
-"rs_rating": 84,
+"rs_rating": 83,
 "group": null,
 "lane": null
 },
@@ -11999,7 +11999,7 @@
 "sector_index": "NIFTY PHARMA",
 "sector_tag": "leading",
 "sector_rs": 9.9078,
-"rs_rating": 75,
+"rs_rating": 74,
 "group": "Drug Manufacturers - Specialty & Generic",
 "lane": "hold"
 },
@@ -12063,7 +12063,7 @@
 "sector_index": "NIFTY IT",
 "sector_tag": "leading",
 "sector_rs": 5.7701,
-"rs_rating": 56,
+"rs_rating": 50,
 "group": "Information Technology Services",
 "lane": "weak"
 },
@@ -12095,7 +12095,7 @@
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "sector_tag": "leading",
 "sector_rs": 3.0985,
-"rs_rating": 62,
+"rs_rating": 60,
 "group": "Asset Management",
 "lane": "mid"
 },
@@ -12159,7 +12159,7 @@
 "sector_index": "NIFTY COMMODITIES",
 "sector_tag": "weak",
 "sector_rs": -17.0388,
-"rs_rating": 62,
+"rs_rating": 61,
 "group": "Building Materials",
 "lane": "weak"
 },
@@ -12191,7 +12191,7 @@
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "sector_tag": "leading",
 "sector_rs": 3.0985,
-"rs_rating": 65,
+"rs_rating": 61,
 "group": "Banks - PSU",
 "lane": "mid"
 },
@@ -12223,7 +12223,7 @@
 "sector_index": "NIFTY COMMODITIES",
 "sector_tag": "weak",
 "sector_rs": -17.0388,
-"rs_rating": 61,
+"rs_rating": 64,
 "group": "Specialty Chemicals",
 "lane": "hold"
 },
@@ -12247,7 +12247,7 @@
 "to_trigger_pct": 5.3,
 "resistance": null,
 "ath": true,
-"close": 2304.1,
+"close": 2304.1001,
 "value_cr": 176.2795,
 "name": "Wockhardt Limited",
 "size": "Mid",
@@ -12255,7 +12255,7 @@
 "sector_index": "NIFTY PHARMA",
 "sector_tag": "leading",
 "sector_rs": 9.9078,
-"rs_rating": 90,
+"rs_rating": 91,
 "group": "Drug Manufacturers - Specialty & Generic",
 "lane": "hold"
 }
