@@ -1,6 +1,6 @@
 {
- "generated": "2026-11-27 23:24 UTC",
- "asof": "2026-11-27",
+ "generated": "2026-12-01 05:45 UTC",
+ "asof": "2026-12-01",
  "decided": "2026-11-27",
  "picks": [
   "KOTAKBANK",
@@ -28,162 +28,137 @@
   {
    "symbol": "KOTAKBANK",
    "industry": "Private Sector Bank",
-   "close": 500.0,
-   "r3m": 24.5,
-   "rank": 5,
+   "close": 515.9,
+   "r3m": 21.6,
+   "rank": null,
    "entry": 515.8,
    "entry_d": "2026-11-20",
-   "since": -3.06
+   "since": 0.02
   },
   {
    "symbol": "MEESHO",
    "industry": "E-Retail/ E-Commerce",
-   "close": 258.44,
-   "r3m": 25.3,
-   "rank": 4,
+   "close": 265.8,
+   "r3m": 28.0,
+   "rank": 3,
    "entry": 259.92,
    "entry_d": "2026-11-20",
-   "since": -0.57
+   "since": 2.26
   },
   {
    "symbol": "SOUTHBANK",
    "industry": "Private Sector Bank",
-   "close": 58.12,
-   "r3m": 28.2,
-   "rank": 2,
+   "close": 58.83,
+   "r3m": 28.6,
+   "rank": null,
    "entry": 58.62,
    "entry_d": "2026-11-20",
-   "since": -0.85
+   "since": 0.36
   },
   {
    "symbol": "DCBBANK",
    "industry": "Private Sector Bank",
-   "close": 223.66,
-   "r3m": 7.9,
-   "rank": 19,
+   "close": 224.16,
+   "r3m": 3.1,
+   "rank": null,
    "entry": 233.53,
    "entry_d": "2026-11-20",
-   "since": -4.23
+   "since": -4.01
   },
   {
    "symbol": "AXISBANK",
    "industry": "Private Sector Bank",
-   "close": 1380.1,
-   "r3m": 11.7,
-   "rank": 16,
+   "close": 1413.9,
+   "r3m": 12.6,
+   "rank": null,
    "entry": 1446.0,
    "entry_d": "2026-11-20",
-   "since": -4.56
+   "since": -2.22
   },
   {
    "symbol": "ICICIBANK",
    "industry": "Private Sector Bank",
-   "close": 1593.4,
-   "r3m": 12.0,
-   "rank": 15,
+   "close": 1646.0,
+   "r3m": 14.1,
+   "rank": null,
    "entry": 1640.0,
    "entry_d": "2026-11-20",
-   "since": -2.84
+   "since": 0.37
   },
   {
    "symbol": "KARURVYSYA",
    "industry": "Private Sector Bank",
-   "close": 371.1,
-   "r3m": 7.3,
-   "rank": 20,
+   "close": 355.0,
+   "r3m": 2.5,
+   "rank": null,
    "entry": 377.0,
    "entry_d": "2026-11-20",
-   "since": -1.56
+   "since": -5.84
   },
   {
    "symbol": "ETERNAL",
    "industry": "E-Retail/ E-Commerce",
-   "close": 363.0,
-   "r3m": 9.7,
-   "rank": 18,
+   "close": 373.05,
+   "r3m": 13.6,
+   "rank": 10,
    "entry": 364.0,
    "entry_d": "2026-11-20",
-   "since": -0.27
+   "since": 2.49
   },
   {
    "symbol": "NELCAST",
    "industry": "Castings & Forgings",
-   "close": 147.85,
-   "r3m": 28.7,
-   "rank": 1,
+   "close": 145.4,
+   "r3m": 24.2,
+   "rank": null,
    "entry": 147.85,
    "entry_d": "2026-11-27",
-   "since": 0.0
+   "since": -1.66
   },
   {
    "symbol": "PNB",
    "industry": "Public Sector Bank",
-   "close": 146.5,
-   "r3m": 26.4,
-   "rank": 3,
+   "close": 151.22,
+   "r3m": 31.0,
+   "rank": null,
    "entry": 146.5,
    "entry_d": "2026-11-27",
-   "since": 0.0
+   "since": 3.22
   }
  ],
  "ranked": [
-  "NELCAST",
-  "SOUTHBANK",
-  "PNB",
+  "ORIENTHOT",
+  "THELEELA",
   "MEESHO",
-  "KOTAKBANK",
+  "INDHOTEL",
   "BEML",
-  "PTCIL",
-  "HDFCBANK",
-  "MAHABANK",
+  "ITCHOTELS",
+  "EIHOTEL",
   "ACE",
-  "BANKBARODA",
-  "GPPL",
-  "UNIONBANK",
-  "BANKINDIA",
-  "ICICIBANK",
-  "AXISBANK",
-  "J&KBANK",
+  "LEMONTREE",
   "ETERNAL",
-  "DCBBANK",
-  "KARURVYSYA"
+  "URBANCO",
+  "NYKAA",
+  "ITDC"
  ],
  "industries": [
   {
-   "name": "Construction Vehicles",
-   "pulse": 49.2,
-   "momentum": 103.69,
-   "ratio": 103.09
-  },
-  {
-   "name": "Port & Port services",
-   "pulse": 71.4,
-   "momentum": 100.28,
-   "ratio": 97.05
-  },
-  {
-   "name": "Castings & Forgings",
-   "pulse": 50.8,
-   "momentum": 100.48,
-   "ratio": 94.47
-  },
-  {
    "name": "E-Retail/ E-Commerce",
-   "pulse": 47.6,
-   "momentum": 100.5,
-   "ratio": 93.24
+   "pulse": 51.0,
+   "momentum": 100.95,
+   "ratio": 97.26
   },
   {
-   "name": "Private Sector Bank",
-   "pulse": 49.5,
-   "momentum": 101.04,
-   "ratio": 97.32
+   "name": "Hotels & Resorts",
+   "pulse": 50.5,
+   "momentum": 100.43,
+   "ratio": 101.47
   },
   {
-   "name": "Public Sector Bank",
-   "pulse": 43.5,
-   "momentum": 101.87,
-   "ratio": 102.49
+   "name": "Construction Vehicles",
+   "pulse": 55.6,
+   "momentum": 102.92,
+   "ratio": 104.69
   }
  ],
  "ledger": [
@@ -286,11 +261,11 @@
   }
  ],
  "mark": {
-  "date": "2026-11-27",
+  "date": "2026-12-01",
   "since": "2026-11-20",
-  "ret": -2.07,
-  "nifty": 0.33,
-  "week": 0.0,
+  "ret": -0.78,
+  "nifty": 1.5,
+  "week": 1.32,
   "open": 10,
   "closed": 2,
   "closed_ret": -1.39
