@@ -19,23 +19,35 @@ import yfinance as yf
 COST = 0.001
 
 
-def mf(q, must=("direct", "growth"), avoid=("idcw", "dividend", "bonus", "regular", "segregated")):
-    """NAV history of the first mfapi.in scheme whose name matches q and the direct-growth words."""
+def mf(q, must=("direct", "growth"), avoid=("idcw", "dividend", "bonus", "regular", "segregated", " pf ", "institutional")):
+    """NAV history of the mfapi.in scheme matching q (direct growth) that is still reporting and has the longest history."""
     r = json.load(urllib.request.urlopen("https://api.mfapi.in/mf/search?q=" + urllib.parse.quote(q), timeout=30))
+    best = None
     for s in r:
-        nm = s["schemeName"].lower()
-        if all(w in nm for w in must) and not any(w in nm for w in avoid):
-            d = json.load(urllib.request.urlopen(f"https://api.mfapi.in/mf/{s['schemeCode']}", timeout=60))["data"]
-            x = pd.Series({pd.Timestamp(pd.to_datetime(v["date"], dayfirst=True)): float(v["nav"]) for v in d}).sort_index()
-            print(f"R| {q} -> {s['schemeName']} ({x.index[0].date()} -> {x.index[-1].date()})", flush=True)
-            return x
-    print(f"R| {q}: no direct-growth match in {len(r)} results: " + " | ".join(x["schemeName"] for x in r[:8]), flush=True)
+        nm = " " + s["schemeName"].lower().replace("-", " ") + " "
+        if not all(w in nm for w in must) or any(w in nm for w in avoid):
+            continue
+        d = json.load(urllib.request.urlopen(f"https://api.mfapi.in/mf/{s['schemeCode']}", timeout=60))["data"]
+        x = pd.Series({pd.to_datetime(v["date"], dayfirst=True): float(v["nav"]) for v in d}).sort_index()
+        if x.index[-1] >= pd.Timestamp.now() - pd.Timedelta(days=20) and (best is None or x.index[0] < best[1].index[0]):
+            best = (s["schemeName"], x)
+    if best:
+        print(f"R| {q} -> {best[0]} ({best[1].index[0].date()} -> {best[1].index[-1].date()})", flush=True)
+        return best[1]
+    print(f"R| {q}: no current direct-growth match in {len(r)} results", flush=True)
     return None
 
 
 def yh(codes):
     d = yf.download(codes, start="2009-01-01", auto_adjust=True, progress=False, threads=True)["Close"]
-    return d if isinstance(d, pd.DataFrame) else d.to_frame(codes[0])
+    d = d if isinstance(d, pd.DataFrame) else d.to_frame(codes[0])
+    for c in d.columns:                                   # Yahoo split / unit glitches: a one-day move over 25% is dropped
+        x = d[c].dropna(); r = x.pct_change()
+        bad = r.abs() > 0.25
+        if bad.any():
+            print(f"R| {c}: {int(bad.sum())} glitch days removed ({', '.join(str(i.date()) for i in r.index[bad][:4])})", flush=True)
+            r[bad] = 0; d[c] = (x.iloc[0] * (1 + r.fillna(0)).cumprod()).reindex(d.index)
+    return d
 
 
 def run(P, w, start):
@@ -97,9 +109,9 @@ def main():
             if x is not None:
                 return x
         raise RuntimeError("no fund for " + qs[0])
-    D = {"LIQ": first("ICICI Prudential Liquid", "SBI Liquid", "HDFC Liquid", "Liquid"),
-         "STD": first("HDFC Short Term Debt", "ICICI Prudential Short Term", "Short Term"),
-         "GILT": first("SBI Magnum Gilt", "ICICI Prudential Gilt", "Gilt")}
+    D = {"LIQ": first("SBI Liquid", "HDFC Liquid", "Liquid"),
+         "STD": first("HDFC Short Term", "SBI Short Term Debt", "Aditya Birla Sun Life Short Term", "Kotak Bond Short Term", "Short Term"),
+         "GILT": first("ICICI Prudential Gilt Fund", "SBI Magnum Gilt", "HDFC Gilt", "Gilt")}
     P = Y.join(pd.DataFrame(D), how="left").ffill(limit=7)
     P = P[P.index.dayofweek < 5].rename(columns=lambda c: c.replace(".NS", ""))
     NB, GB, MN = "NIFTYBEES", "GOLDBEES", "MON100"
