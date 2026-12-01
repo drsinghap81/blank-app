@@ -1,6 +1,6 @@
 {
-"generated": "2026-11-28T00:31+00:00",
-"asof": "2026-11-26",
+"generated": "2026-12-01T07:45+00:00",
+"asof": "2026-11-30",
 "market": "UK",
 "rules": "Uptrend (close > SMA50 > SMA200, SMA200 rising over 20 days). Level = old swing (zigzag 6% on closes, last 3 years) that price moved 8%+ above. 'Touched' = first return since: low within 3% of the level, close at or above it (last 5 sessions). 'Near' = close 0-5% above a level not yet revisited. Stop = level - 1 ATR(14). Square of 9: odd squares (1, 9, 25, 49, 81, 121 ...); 'on Sq9' = the level is within 1% of an odd square.",
 "backtest": "UK: not backtested yet - watch only.",
@@ -10,16 +10,16 @@
 "name": "Autotrader Group",
 "status": "touched",
 "touch_date": "2026-11-24",
-"days_ago": 2,
+"days_ago": 3,
 "level": 516.4,
 "level_kind": "breakout retest",
 "level_date": "2026-07-16",
-"close": 538.2000122070312,
-"above_pct": 4.221531131355838,
-"stop": 501.47,
-"risk_pct": 6.824863240767131,
-"resistance": 549.2,
-"room_r": 0.299471176414385,
+"close": 546.7999877929688,
+"above_pct": 5.886902002648009,
+"stop": 501.54,
+"risk_pct": 8.278039955002114,
+"resistance": 576.8,
+"room_r": 0.6627736599172324,
 "sq9": 529,
 "sq9_cross": "23\u00b2",
 "sq9_dist_pct": -2.38184793685019,
@@ -43,16 +43,16 @@
 "name": "Frasers Group",
 "status": "touched",
 "touch_date": "2026-11-23",
-"days_ago": 3,
+"days_ago": 4,
 "level": 882.0,
 "level_kind": "breakout retest",
 "level_date": "2024-09-19",
-"close": 939.5,
-"above_pct": 6.519274376417239,
-"stop": 850.69,
-"risk_pct": 9.45311321338882,
-"resistance": 981.5,
-"room_r": 0.4729090735852884,
+"close": 920.5,
+"above_pct": 4.365079365079372,
+"stop": 851.31,
+"risk_pct": 7.516241025506565,
+"resistance": 938.0,
+"room_r": 0.252937695579356,
 "sq9": 841,
 "sq9_cross": "29\u00b2",
 "sq9_dist_pct": 4.875148632580251,
@@ -76,16 +76,16 @@
 "name": "TBC Bank",
 "status": "touched",
 "touch_date": "2026-11-23",
-"days_ago": 3,
+"days_ago": 4,
 "level": 5070.0,
 "level_kind": "breakout retest",
 "level_date": "2025-08-07",
-"close": 5130.0,
-"above_pct": 1.183431952662728,
-"stop": 4862.22,
-"risk_pct": 5.219910806747762,
+"close": 5255.0,
+"above_pct": 3.6489151873767334,
+"stop": 4885.0,
+"risk_pct": 7.040831781169299,
 "resistance": 5415.0,
-"room_r": 1.064300859005848,
+"room_r": 0.4324374462519123,
 "sq9": 5041,
 "sq9_cross": "71\u00b2",
 "sq9_dist_pct": 0.5752826820075274,
@@ -103,171 +103,6 @@
 ]
 ],
 "sq9_match": true
-},
-{
-"symbol": "FCH",
-"name": "Funding Circle",
-"status": "touched",
-"touch_date": "2026-11-20",
-"days_ago": 4,
-"level": 230.5,
-"level_kind": "breakout retest",
-"level_date": "2026-07-22",
-"close": 236.5,
-"above_pct": 2.6030368763557465,
-"stop": 216.57,
-"risk_pct": 8.426457263666565,
-"resistance": 245.5,
-"room_r": 0.4516129032258067,
-"sq9": 225,
-"sq9_cross": "15\u00b2",
-"sq9_dist_pct": 2.444444444444449,
-"sq9_gap_pct": 28.44444444444445,
-"sq9_below": [
-[
-169,
-"13\u00b2"
-]
-],
-"sq9_above": [
-[
-289,
-"17\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "MONY",
-"name": "MONY Group",
-"status": "touched",
-"touch_date": "2026-11-20",
-"days_ago": 4,
-"level": 196.5,
-"level_kind": "old swing low",
-"level_date": "2026-07-31",
-"close": 206.1999969482422,
-"above_pct": 4.936385215390415,
-"stop": 189.37,
-"risk_pct": 8.16405484026208,
-"resistance": 208.8,
-"room_r": 0.1544471147620798,
-"sq9": 225,
-"sq9_cross": "15\u00b2",
-"sq9_dist_pct": -12.666666666666671,
-"sq9_gap_pct": 28.44444444444445,
-"sq9_below": [
-[
-169,
-"13\u00b2"
-]
-],
-"sq9_above": [
-[
-225,
-"15\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "MTRO",
-"name": "Metro Bank",
-"status": "touched",
-"touch_date": "2026-11-20",
-"days_ago": 4,
-"level": 168.6,
-"level_kind": "breakout retest",
-"level_date": "2026-10-27",
-"close": 171.39999389648438,
-"above_pct": 1.6607281682122998,
-"stop": 159.58,
-"risk_pct": 6.895893162528499,
-"resistance": 174.0,
-"room_r": 0.21997485544277115,
-"sq9": 169,
-"sq9_cross": "13\u00b2",
-"sq9_dist_pct": -0.23668277898484247,
-"sq9_gap_pct": 33.136094674556205,
-"sq9_below": [
-[
-121,
-"11\u00b2"
-]
-],
-"sq9_above": [
-[
-225,
-"15\u00b2"
-]
-],
-"sq9_match": true
-},
-{
-"symbol": "PAGE",
-"name": "Michael Page",
-"status": "touched",
-"touch_date": "2026-11-20",
-"days_ago": 4,
-"level": 227.8,
-"level_kind": "old swing low",
-"level_date": "2025-11-20",
-"close": 242.1999969482422,
-"above_pct": 6.321331739935321,
-"stop": 214.98,
-"risk_pct": 11.239233200209387,
-"resistance": 247.8,
-"room_r": 0.20572055373361142,
-"sq9": 225,
-"sq9_cross": "15\u00b2",
-"sq9_dist_pct": 1.2444458007812464,
-"sq9_gap_pct": 28.44444444444445,
-"sq9_below": [
-[
-169,
-"13\u00b2"
-]
-],
-"sq9_above": [
-[
-289,
-"17\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "WPP",
-"name": "WPP",
-"status": "touched",
-"touch_date": "2026-11-20",
-"days_ago": 4,
-"level": 384.2,
-"level_kind": "old swing low",
-"level_date": "2026-10-28",
-"close": 407.70001220703125,
-"above_pct": 6.116605740068715,
-"stop": 374.34,
-"risk_pct": 8.182223438025405,
-"resistance": 412.7,
-"room_r": 0.1498849215544131,
-"sq9": 361,
-"sq9_cross": "19\u00b2",
-"sq9_dist_pct": 6.426596179233024,
-"sq9_gap_pct": 22.160664819944607,
-"sq9_below": [
-[
-289,
-"17\u00b2"
-]
-],
-"sq9_above": [
-[
-441,
-"21\u00b2"
-]
-],
-"sq9_match": false
 }
 ]
 }
