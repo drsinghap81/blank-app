@@ -30,6 +30,9 @@ BASKETS = {
                         test="2016-25 after tax: +12.1%/yr, worst year -6.0%; smoother, about 2 points a year less"),
     "core": dict(name="Core", w={"IVV": 50, "STW": 25, "NDQ": 15, "GOLD": 10}, test="2016-25 after tax: +13.6%/yr, worst year -7.8%"),
     "world": dict(name="World", w={"VGS": 60, "STW": 25, "GOLD": 15}, test="2016-25 after tax: +11.7%/yr, worst year -6.1%"),
+    # 2 Dec 2026 (Amritpal: "test a mix of equal proportion for equity debt and gold" -> "Yes add"; claude/super-equity-debt-gold-thirds-test.md)
+    "thirds": dict(name="Thirds (shares / cash / gold)", w={"VGS": 34, "CASH": 33, "GOLD": 33},
+                   test="from 2016, A$1k a fortnight, after tax: +8.6%/yr, worst fall -9% (Growth +13.6%, -21%); about half the fall for 4-5 points a year less"),
 }
 
 
