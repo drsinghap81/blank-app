@@ -9831,12 +9831,12 @@ async function tdRender3(el) {
   const al = lvAlloc(mk, P, null); const seen = new Set();
   if (mk === 'NSE') await stLoad();
   const SDt = mk === 'NSE' ? await scoreData(false).catch(() => null) : null; const gOf = (sym) => (SDt && SDt.by[sym] ? SDt.by[sym].g : 0);   // 24 Nov 2026: Stock score
-  const rows = (P.top || []).concat(P.swing || []).filter((r) => { const b = bkOf(r); if (!ownK(b) || seen.has(r.symbol) || H.has(r.symbol)) return false;
+  const rows = (P.top || []).concat(P.swing || []).filter((r) => { const b = bkOf(r); if (!ownK(b) || seen.has(r.symbol)) return false;   // 1 Dec 2026: held stocks stay in the list, marked
     if (!((al[b] ?? 0) > 0) || r.lane_skip || r.vol_skip || r.kind === 'WATCH') return false;   /* 26 Nov 2026: skipped rows live in the folded Skipped list, waiting ones under "Close above to buy" */ seen.add(r.symbol); return r.stop && (r.trigger || r.price) > r.stop; });
   const red = L && L.lvl === 'red';
   const C = rows.map((r) => { const G = t3Grade(null, r, X); const e = r.trigger || r.price; const z = t2Shares(e, r.stop, mk);
     const sd = ((r.id || '').match(/(\d{4}-\d{2}-\d{2})$/) || [])[1] || null;   // 22 Nov 2026: signal date from the plan id
-    return { r, ...G, e, z, wait: !!r.trigger || (red && bkOf(r) === 'mom'), inv: bkOf(r) === 'mom', px: X.price(r.symbol), sd, isNew: (!!sd && sd >= P.asof) || /next session only/.test(r.when || '') }; })
+    return { r, ...G, e, z, held: H.has(r.symbol), wait: !!r.trigger || (red && bkOf(r) === 'mom'), inv: bkOf(r) === 'mom', px: X.price(r.symbol), sd, isNew: (!!sd && sd >= P.asof) || /next session only/.test(r.when || '') }; })
     .sort((a, b) => (a.wait - b.wait) || ((b.r.mom_score || 0) - (a.r.mom_score || 0)) || (gOf(b.r.symbol) - gOf(a.r.symbol)) || ('ABC'.indexOf(a.g) - 'ABC'.indexOf(b.g)) || ((b.r.score || 0) - (a.r.score || 0)));
   /* 25 Nov 2026 (Amritpal: "how will a newcomer see information that is consistent with what you actually trade"): one source of
      truth. With the server connected, Today shows the server's own list (the one Trade Live sends): same stocks, same quantities,
@@ -9859,7 +9859,7 @@ async function tdRender3(el) {
     /* 1 Dec 2026 (Amritpal: "show me full list, mark already holding"): every plan signal stays a card in Buy today; ones you hold
        (system trade or other holding) say so, the rest show the server's reason instead of a Send button */
     const heldS = new Set([...(SV.hold || []), ...(SV.other || [])].filter((h) => (h.qty ?? 1) > 0).map((h) => h.symbol));
-    C.forEach((c) => { c.held = heldS.has(c.r.symbol); c.why = wm[c.r.symbol] || null; c.full = !c.srv && !c.room && !/^watch only/i.test(c.why || ''); });
+    C.forEach((c) => { c.held = c.held || heldS.has(c.r.symbol); c.why = wm[c.r.symbol] || null; c.full = !c.srv && !c.room && !/^watch only/i.test(c.why || ''); });
     srvNo = srvNo.filter((x) => !C.some((c) => c.full && c.r.symbol === x.sym));
   }
   /* 26 Nov 2026 (Amritpal: "give me a replacement option - a stronger system buy for a non-system, weaker stock"): when system buys
