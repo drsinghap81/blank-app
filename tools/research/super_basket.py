@@ -135,16 +135,24 @@ def main():
          ("GROWTH+TD IVV35 NDQ15 STW20 GOLD15 TD15", fixed({"IVV": .35, "NDQ": .15, "STW": .20, "GOLD": .15, "TD": .15})),
          ("WORLD VGS60 STW25 GOLD15", fixed({"VGS": .60, "STW": .25, "GOLD": .15})),
          ("60/40 VGS40 STW20 VAF25 TD15", fixed({"VGS": .40, "STW": .20, "VAF": .25, "TD": .15})),
+         # 2 Dec 2026 (Amritpal: "test a mix of equal proportion for equity debt and gold"): thirds, rebalanced quarterly
+         ("THIRDS VGS33 VAF33 GOLD33", fixed({"VGS": 1 / 3, "VAF": 1 / 3, "GOLD": 1 / 3})),
+         ("THIRDS IVV33 VAF33 GOLD33", fixed({"IVV": 1 / 3, "VAF": 1 / 3, "GOLD": 1 / 3})),
+         ("THIRDS STW33 VAF33 GOLD33", fixed({"STW": 1 / 3, "VAF": 1 / 3, "GOLD": 1 / 3})),
+         ("THIRDS VGS33 TD33 GOLD33", fixed({"VGS": 1 / 3, "TD": 1 / 3, "GOLD": 1 / 3})),
+         ("THIRDS eq VGS22 STW11 / VAF33 / GOLD33", fixed({"VGS": 2 / 9, "STW": 1 / 9, "VAF": 1 / 3, "GOLD": 1 / 3})),
          ("TOP4 strength", strength(4)), ("TOP4 ATH", strength(4, "ATH")),
          ("CORE IVV50 STW20 + TOP2 x15%", strength(2, "UP", {"IVV": .50, "STW": .20}, .15))]
-    for st in ("2016-01-01", "2018-01-01", "2021-01-01", "2023-01-01"):
+    if os.environ.get("ONLY"):                      # e.g. ONLY=THIRDS,GROWTH,60/40,IVV 100
+        keep = os.environ["ONLY"].split(","); B = [b for b in B if any(b[0].startswith(k) for k in keep)]
+    for st in ("2023-01-01", "2021-01-01", "2018-01-01", "2016-01-01"):
         print(f"R| ===== started {st[:4]}: A${S.AMT:,.0f} a fortnight, quarterly rebalance, valued {P.index[-1]:%d %b %Y}", flush=True)
         for nm, fn in B:
             o = run(P, F, fn, pd.Timestamp(st))
             print(f"R|   {nm:40} | TWR {o['twr'] * 100:+6.1f}%/yr fall {o['dd'] * 100:6.1f}% XIRR {o['irr'] * 100:+6.1f}% value x{o['mult']:.2f} "
                   f"(x{o['mult_x']:.2f} after exit) tax {o['tax'] * 100:4.1f}% trades {o['trades']:4} | now: {o['hold']}", flush=True)
     y = len(P) - 1
-    for nm, fn in B[-3:]:
+    for nm, fn in [b for b in B if b[0].startswith(("TOP", "CORE"))]:
         print(f"R| today {nm}: " + ", ".join(f"{a} {w * 100:.0f}%" for a, w in fn(P, F, y).items()), flush=True)
 
 
