@@ -277,7 +277,7 @@ async function loadSuper() {
   el.querySelectorAll('.supin').forEach((i) => i.addEventListener('change', save));
   el.querySelectorAll('#supf button').forEach((b) => b.addEventListener('click', () => { state.supF = b.dataset.f; state.supAll = false; loadSuper(); }));
   const sa = $('#supall'); if (sa) sa.addEventListener('click', () => { state.supAll = true; loadSuper(); });
-  el.querySelectorAll('tr[data-sc]').forEach((tr) => tr.addEventListener('click', () => supChart((J.rows || []).find((r) => r.code === tr.dataset.sc))));
+  el.querySelectorAll('tr[data-sc], .sx[data-sc]').forEach((tr) => tr.addEventListener('click', () => supChart((J.rows || []).find((r) => r.code === tr.dataset.sc))));
   const ac = $('#supacct'); if (ac) ac.addEventListener('change', () => { const o = supGet(); o.acct = ac.value.trim(); supSet(o); loadSuper(); });
 }
 /* 1 Dec 2026 (Amritpal: "carefully check all and put them under a buy system as per app with position sizing"): every Member Direct code
@@ -294,15 +294,21 @@ function supSysCard(J, H, total) {
   const row = (r) => { const y = r.sys; const live = y.state === 'live'; const exitNow = live && /exit/.test(y.status || '');
     const px = r.close; const base = live ? px : y.buy_above; const st = y.system === 'Trend 9/21' ? Math.min(y.stop || base * 0.96, base * 0.96) : y.stop;
     const z = exitNow || !st ? null : supSize(base, st, acct);
-    const what = exitNow ? '<b class="down">Exit at next open</b>' : live ? `<b class="up">Live</b> since ${esc(day(y.date))} · entry ${P(y.entry)} · now ${y.ret >= 0 ? '+' : ''}${fmt(y.ret, 1)}%` : `<b>Buy above ${P(y.buy_above)}</b> · ${fmt(y.gap, 1)}% away · ${esc(y.note || '')}`;
-    const size = z ? `${z.u.toLocaleString('en-AU')} units ≈ ${A(z.v)}<br><small class="muted">risk ${A(z.risk)} (${fmt(z.rp, 1)}% to stop)${z.capped ? ' · capped at 20%' : ''}${z.small ? ' · under the A$1,500 minimum order' : ''}</small>` : exitNow ? '–' : '<small class="muted">enter your super balance</small>';
-    return `<tr data-sc="${esc(r.code)}" style="cursor:pointer"><td><b>${esc(r.code)}</b><div class="muted" style="font-size:11.5px">${esc(y.system)} · ${y.base_m}-mo base${r.type === 'etf' ? ' · ETF' : ''}</div></td>
-      <td style="font-size:12.5px">${what}<br><small class="muted">stop ${st ? P(st) : '–'} · exit: ${esc(y.exit_rule || (y.system === 'Momentum' ? 'weekly close below the 30-week average' : 'daily EMA 9 below EMA 21'))}</small></td><td style="font-size:12.5px">${size}</td></tr>`; };
+    const chipS = exitNow ? '<span class="sx-c bad">Exit next open</span>' : live ? `<span class="sx-c ok">Live ${y.ret >= 0 ? '+' : ''}${fmt(y.ret, 1)}%</span>` : `<span class="sx-c wait">Wait · ${fmt(y.gap, 1)}% away</span>`;
+    const line1 = live ? `Bought ${esc(day(y.date))} at ${P(y.entry)} · now ${P(px)}` : `Buy above <b>${P(y.buy_above)}</b> · ${esc(y.note || '')}`;
+    const big = exitNow ? '<b class="down">Don\'t buy: the system exits at the next open</b>'
+      : !z ? '<span class="muted">Enter your super balance above</span>'
+      : `<b>${z.small ? 'Min order A$1,500' : `Buy ${z.u.toLocaleString('en-AU')} units`}</b> <span class="muted">≈ ${A(z.small ? 1500 : z.v)}${z.small ? ` (${fmt(1500 / px, 0)} units, risk ${A(1500 * z.rp / 100)})` : ` · risk ${A(z.risk)}`}${z.capped ? ' · capped at 20%' : ''}</span>`;
+    return `<div class="sx" data-sc="${esc(r.code)}" role="button" tabindex="0"><div class="sx-h"><b>${esc(r.code)}</b><span class="sx-sys ${y.system === 'Momentum' ? 'm' : 't'}">${esc(y.system)}</span>${chipS}</div>
+      <div class="sx-l">${line1}</div><div class="sx-l">Stop ${st ? P(st) : '–'}${z ? ` · ${fmt(z.rp, 1)}% risk` : ''} · ${esc(y.base_m)}-month base${r.type === 'etf' ? ' · ETF' : ''}</div>
+      <div class="sx-b">${big}</div></div>`; };
   const live = R.filter((r) => r.sys.state === 'live'), wait = R.filter((r) => r.sys.state === 'wait').sort((a, b) => a.sys.gap - b.sys.gap);
   return `<div class="card pad"><h3 style="margin:0 0 4px">Buy systems in Member Direct · ${live.length} live, ${wait.length} waiting</h3>
     <p class="muted" style="margin:0 0 6px;font-size:12.5px">The app's Monthly ATH engine on every Member Direct code (same prices as TradingView, not dividend-adjusted). Base 24+ months = <b>Momentum</b> (exit on a weekly close below the 30-week average); 12–23 months = <b>Trend 9/21</b> (exit when EMA 9 falls below EMA 21). Live = the buy already triggered; you'd be buying late at today's price. Size = 1% of your super at risk to the stop, max 20% in one holding.</p>
     <p style="margin:4px 0 8px">Super balance for sizing <input id="supacct" class="supin" inputmode="decimal" value="${esc(H.acct || '')}" placeholder="${total ? Math.round(total) : 'A$'}" style="width:110px"> <small class="muted">${H.acct ? '' : total ? '(using your holdings above)' : ''}</small></p>
-    ${R.length ? `<div style="overflow-x:auto"><table class="mini"><thead><tr><th>Code</th><th>Status</th><th>Size</th></tr></thead><tbody>${live.concat(wait).map(row).join('')}</tbody></table></div>` : '<p class="muted">No live or waiting buys today.</p>'}
+    ${live.length ? `<h4 class="sx-hh">Live · bought already, you'd buy late (${live.length})</h4>${live.map(row).join('')}` : ''}
+    ${wait.length ? `<h4 class="sx-hh">Waiting · buy only above the level (${wait.length})</h4>${wait.map(row).join('')}` : ''}
+    ${R.length ? '<p class="muted" style="font-size:11.5px;margin:4px 0">Exit rules: Momentum = a weekly close below the 30-week average; Trend 9/21 = a daily close with EMA 9 below EMA 21. Tap a card for its chart.</p>' : '<p class="muted">No live or waiting buys today.</p>'}
     <p class="muted" style="font-size:11.5px;margin:6px 0 0">Tested caution: in super, ATH / long-cup ETF breakouts made about +4.7% a trade after tax (8 trades since 2008) and trailed the Growth basket; ASX systems didn't beat the ASX 200. Treat these as a small satellite. Holdings stay on this phone. General information, not advice.</p></div>`;
 }
 async function supChart(r) {
