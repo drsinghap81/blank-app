@@ -1,20 +1,7 @@
 {
-"generated": "2026-11-28 00:10 UTC",
-"asof": "2026-11-27",
-"rows": [
-{
-"symbol": "TFCILTD",
-"touch": "2026-11-13",
-"touch_low": 158.88,
-"swing_high": 172.0,
-"ema20": 166.58,
-"close": 173.97,
-"date": "2026-11-27",
-"status": "watch",
-"needs": "close above 172.00 on >= 1.5x volume",
-"vol20": 10564033.0
-}
-],
+"generated": "2026-12-01 06:18 UTC",
+"asof": "2026-12-01",
+"rows": [],
 "record": {
 "n": 0,
 "closed": 0,
