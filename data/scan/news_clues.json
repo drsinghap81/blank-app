@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-01 04:17 UTC",
+"generated": "2026-12-01 19:19 UTC",
 "method": "News clues: government / regulator actions that can move a whole industry (22 Nov 2026, Amritpal, after the PSU-bank look-back\nfound the 21 Oct \"FDI cap in PSU banks to 49%\" report a week before the rally: \"add all authentic news clues, especially similar\ntypes as for PSU\").\n\nSources (checked from GitHub Actions 22 Nov 2026):\n  official  RBI press releases + notifications (rbi.org.in RSS); government outlets in Google News (PIB, DD News, News On AIR)\n  reports   Google News RSS, India edition, ONLY from named financial / national outlets (OUTLETS) - shown as \"Report\"\nEvent types searched (TYPES): FDI / foreign-ownership caps, Cabinet approvals and outlays, PLI, anti-dumping / safeguard / customs\nduty, export bans / curbs, minimum import price, bank mergers, privatisation / stake sales, GST rate changes, MSP / FRP,\nDefence Acquisition Council approvals, ethanol blending, RBI rule changes, plus \"government plans / considering\" reports.\nEach item is matched to NSE basic industries by keywords (IND_KEYS). Direction is only marked where the words say it\n(denies / no plan / rollback / ban = negative). Nothing here is a tested signal - it tells you a story exists.\nWrites data/scan/news_clues.json (last 60 days, de-duplicated).",
 "items": [
 {
@@ -26,6 +26,92 @@
 "type": "Plans / reports",
 "industries": [
 "Breweries & Distilleries"
+],
+"neg": false
+},
+{
+"key": "freelpgcylindersacelectricbusesupcabinetapprovesmorethan30proposals",
+"date": "2026-12-01",
+"title": "Free LPG cylinders, AC electric buses: UP Cabinet approves more than 30 proposals",
+"url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQcnBjZEFtdkRJa3pzaDE3VFduZXVPYklqZ0dRYW52NUQ4UG14Q1RZWTBDQmZCTDEzX0VHVVJwQkM0UWgtYUdWcDZBeEprLV93VUpma0tpMVQ3cFQwQ05pNjRIVGdVemhuNTR1ZnJpU1JubWp1cGNyNTc0QzV3NGlqaU9CMmo3QmQwMUhMT1JJM1NTSFBPbFNRcDFWU1l3aDZNZ291U25aX2c?oc=5",
+"source": "DD News",
+"official": true,
+"type": "Cabinet approval",
+"industries": [
+"Oil Exploration & Production",
+"Refineries & Marketing",
+"LPG/CNG/PNG/LNG Supplier"
+],
+"neg": false
+},
+{
+"key": "maharashtracabinetapprovessoftloanstosugarmillsforclearingfrpdues",
+"date": "2026-12-01",
+"title": "Maharashtra Cabinet approves soft loans to sugar mills for clearing FRP dues",
+"url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOVXFQNFNQVTZaQXEwazRreTRQVXRrdFFVNkIwNS1rZWRuWlRlNTZfTVJjNlpld1Jwa0hEMEtGMHF6WTl1LTZlQTJyand2bWVPbF81VGVUMlA3MGUtejRZYlNrVEdlUHBENm1tVmdZdUhNWWhrMVloUDZmSlNGQXVVXzc1cFBjRXhObGJ6TnVtcmdHemJHcU9aUU5nNWQ3M2psLUJydg?oc=5",
+"source": "DD News",
+"official": true,
+"type": "Cabinet approval",
+"industries": [
+"Sugar",
+"Breweries & Distilleries"
+],
+"neg": false
+},
+{
+"key": "willensurestrongconnectivitypmmodihailscabinetdecisiononrailwayprojects",
+"date": "2026-12-01",
+"title": "\u2018Will ensure strong connectivity\u2019: PM Modi hails Cabinet decision on railway projects",
+"url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPeWcxUXFHdkhlWmxwUlBIT1I1Z2g4MmJwRmpRU2dRd09fa2oyNmFoVmxHTkpHYVNjSDl3OTZVUTdJX215MkFMa1dXTVRjMm5GQzhUSlFId0VyREtaTEthN3hMa212LWVqdDdGSy13UDE0bWl5RlBPVmh2UC1RbWlHZWJ0SkJUU3dqcWdxVFJoZWQ0M3BwZzUxQW9EMGlGbGhFbUpZWmlTS0h2bHZo?oc=5",
+"source": "DD News",
+"official": true,
+"type": "Cabinet approval",
+"industries": [
+"Railway Wagons",
+"Civil Construction"
+],
+"neg": false
+},
+{
+"key": "howindiaisbuildingitssemiconductorecosystemfromelectronicsmanufacturingtosemicon20",
+"date": "2026-12-01",
+"title": "How India is building its semiconductor ecosystem: From electronics manufacturing to Semicon 2.0",
+"url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPRl9aMURkdm1SS0ZESnJqbFBfX0RtaFFHRHprd1pmdmdyMTExbXhmako5ejhBSWRhbmJ3YmxZUWxlZEpoSDZqVVJkaEt3c3RTWEMzMjNRUHZKZDgtUFVkLWstb2ZPUE5BRkhXa3NZeTFadkRUcFdPZVp6VkRvMFA5M3N4bGJKbFZObC1TcXNGekdLSU9TcWV2Rk9wMVQ0WHFWU29Rc0tLNWR6cVMweEFkYUxsMnhyRkFzM1NNN1hR?oc=5",
+"source": "DD News",
+"official": true,
+"type": "Plans / reports",
+"industries": [
+"Computers Hardware & Equipments",
+"Consumer Electronics",
+"Industrial Products"
+],
+"neg": false
+},
+{
+"key": "govtlookstoexpandinvitmodelbeyondhighwayspowertomobilisecapitalforinfrastructuredipamsect",
+"date": "2026-12-01",
+"title": "Govt looks to expand InvIT model beyond highways, power to mobilise capital for infrastructure: DIPAM Sect",
+"url": "https://news.google.com/rss/articles/CBMihAJBVV95cUxOdTdLdmc3MUFXR1NNc0J3dFRIekRFZWxaNWJ1ODRKLUJMYjR2SzRUZlYzMHo2MHBXazlraHNjRnlSMzZRTHFFVXYtejBtUk1rdTVxLW9CQmYxUk13OVVfdVRZdWxQMVp4MnctS293cWRkaWstbm5Td0RiYmZUVVF1Nk1FODhQT2hwVzBIdk1WNFRPbHVsNTczSXRsanU1NmdpeDF1RGhqamkwRmZTaWJsT0JaWGZwNWVocVlmcmNBcm1RM1FKRzlCamh5S1FpQVBmcEs2TVpoeDk0SjRUUFNIZzdFWUU5QS03d0c0SkVxMkU4akdKVENra1k4NldFdEFtSlgzeNIBhAJBVV95cUxOdTdLdmc3MUFXR1NNc0J3dFRIekRFZWxaNWJ1ODRKLUJMYjR2SzRUZlYzMHo2MHBXazlraHNjRnlSMzZRTHFFVXYtejBtUk1rdTVxLW9CQmYxUk13OVVfdVRZdWxQMVp4MnctS293cWRkaWstbm5Td0RiYmZUVVF1Nk1FODhQT2hwVzBIdk1WNFRPbHVsNTczSXRsanU1NmdpeDF1RGhqamkwRmZTaWJsT0JaWGZwNWVocVlmcmNBcm1RM1FKRzlCamh5S1FpQVBmcEs2TVpoeDk0SjRUUFNIZzdFWUU5QS03d0c0SkVxMkU4akdKVENra1k4NldFdEFtSlgzeA?oc=5",
+"source": "BusinessLine",
+"official": false,
+"type": "Plans / reports",
+"industries": [
+"Civil Construction",
+"Road Assets - Toll Annuity Hybrid-Annuity"
+],
+"neg": false
+},
+{
+"key": "governmentplanstoexpandinvitmodelbeyondhighwaysandpowertoraisefundsforinfrastructure",
+"date": "2026-12-01",
+"title": "Government plans to expand InvIT model beyond highways and power to raise funds for infrastructure",
+"url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxNSkdxWlJ0S083MHYxd3E2LTB5a0pnQkY4LURRVTdzQzZjS1I4dFYwTUhINklteHN2ZXhsWW5qaHJrMHVpSW1HY1AxVXktMWo5c3YyM3U3ZV9xNDA2Nk5UcGZJYjdHTi1wMlhYNmR5LUtSeFpsQlcxZUV0aklIWHVwVDVqaUVtLWdLOGJZRFA2cE1sTXpkS09DVlh5ME5FcmUtX2F3enExZEJPRzhIMTlVOVFlSlRxNmpRcXNGOWtfUjg5eEluSWRQVXltNEphMGZpMDQ0RjViY3o?oc=5",
+"source": "Zee Business",
+"official": false,
+"type": "Plans / reports",
+"industries": [
+"Civil Construction",
+"Road Assets - Toll Annuity Hybrid-Annuity"
 ],
 "neg": false
 },
@@ -207,6 +293,20 @@
 "Aerospace & Defense",
 "Ship Building & Allied Services",
 "Explosives"
+],
+"neg": false
+},
+{
+"key": "plischemesstrengthenindiaspharmaceuticalbulkdrugsandmedicaldevicesmanufacturingecosystem",
+"date": "2026-11-30",
+"title": "PLI schemes strengthen India\u2019s pharmaceutical, bulk drugs and medical devices manufacturing ecosystem",
+"url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQbk80cVZnekdZSG84U1R2X0d5ZkkzT3RJdjZBM1kzajdaQmZVaXdOZGR1cGY1SDVvS09weHRPR2hOVmwzV3hmbEJydnFOS0hzS0hLUGx5aUR3c3VRZXVfYnFIQlZ2NTh4d1Q3MzJLcnRuSlFFYUVwQWU3TnQ2aVROci1SdTNGdHdaYXBzcGFDaWpvdGFfWmExdURCNkRVYlhTWDhPN2ZtbHBfOUo0WGt1OWV1V25yRTdxZnc1Uk50XzRnaXM?oc=5",
+"source": "DD News",
+"official": true,
+"type": "PLI / incentive",
+"industries": [
+"Pharmaceuticals",
+"Medical Equipment & Supplies"
 ],
 "neg": false
 },
@@ -3405,6 +3505,7 @@
 ],
 "Breweries & Distilleries": [
 "liquorpricesmayriseindelhiasgovtplansexcisedutyhikeindianews",
+"maharashtracabinetapprovessoftloanstosugarmillsforclearingfrpdues",
 "factcheckgovernmentrebutsmisconceptionsonethanolblendedpetrolcitesscientificvalidationandf",
 "karnatakagovtissuesshowcausenoticetoindianoilwhatethanolmeasurementdiscrepanciesdiditfind",
 "karnatakaissuesshowcausenoticetoiocterminaloverethanolblending",
@@ -3447,115 +3548,29 @@
 "sugarcanefarmerswelcomepanelbutwontendprotest",
 "governmentallows5841tonnesofsugarexporttoeuunderquotabaseddutyconcessionscheme"
 ],
-"Life Insurance": [
-"insurancemustexpandat152xgdpgrowthrateirdaichairmanajayseth",
-"unioncabinetapprovesprudentialsfdiproposalinbhartilifeinsurance",
-"carbikeinsurancerulesmaychangegovtplanshigherpremiumsnofuelwithoutinsuranceaspartofmaj",
-"blackstonebringsinformerhdfcergoceoriteshkumarforindiainsuranceventure"
-],
-"General Insurance": [
-"insurancemustexpandat152xgdpgrowthrateirdaichairmanajayseth",
-"unioncabinetapprovesprudentialsfdiproposalinbhartilifeinsurance",
-"carbikeinsurancerulesmaychangegovtplanshigherpremiumsnofuelwithoutinsuranceaspartofmaj",
-"blackstonebringsinformerhdfcergoceoriteshkumarforindiainsuranceventure"
-],
-"Aluminium": [
-"indianrecyclersseekzeroimportdutyonaluminiumscrapamideuexportcurbs",
-"aluminiumspolicydilemmaprotectproducersorgiverecyclerscheaperrawmaterial",
-"pmmodisremarksonhiringwagesechoinaluminiumindustryspleaformsmedutyrelief",
-"indianaluminiumbodyurgesgovernmenttohikeimportdutyto10regulatescrapconsignments",
-"aheadoffy27budgetaluminiumindustryseeksimportdutyhikeonprimarymetalscrapsfinishedproduct",
-"aluminiumrecyclersseekzerodutyonscrapproducerswantlevyretained",
-"aluminiumbodyseeksimportdutyhikesays4trillionpipelineatrisk",
-"aluminiumproductmakersseekzeroimportdutyonrawmetalaheadofbudget",
-"unionbudget2028aluminiumproductmakersseekdutyfreeimportsforprimarymetal",
-"indiamayimposedutiesoncheapaluminiumimports5stocksthatcouldbenefit",
-"budgetwishdownstreamaluminiumcompaniesseekbasiccustomsdutyscrapped",
-"dgtrinitiatesantidumpingprobeintoaluminiumextrusionimports"
-],
 "Oil Exploration & Production": [
+"freelpgcylindersacelectricbusesupcabinetapprovesmorethan30proposals",
 "indiasecures70ofcrudeoilimportsoutsidestraitofhormuzpetroleumministry",
 "over67000lpgcylindersseizedamidwestasiacrisisgovtassuresfuelsupplyboostssupportforkeysecto",
 "over508lakhlpgcylindersdeliveredin24hoursasgovernmentassuresfuelstabilityamidwestasiacrisi",
 "notsupportedbytestspetroleumministryrejectsover20ethanolblendinginkarnataka"
 ],
 "Refineries & Marketing": [
+"freelpgcylindersacelectricbusesupcabinetapprovesmorethan30proposals",
 "indiasecures70ofcrudeoilimportsoutsidestraitofhormuzpetroleumministry",
 "over67000lpgcylindersseizedamidwestasiacrisisgovtassuresfuelsupplyboostssupportforkeysecto",
 "over508lakhlpgcylindersdeliveredin24hoursasgovernmentassuresfuelstabilityamidwestasiacrisi",
 "notsupportedbytestspetroleumministryrejectsover20ethanolblendinginkarnataka"
 ],
 "LPG/CNG/PNG/LNG Supplier": [
+"freelpgcylindersacelectricbusesupcabinetapprovesmorethan30proposals",
 "indiasecures70ofcrudeoilimportsoutsidestraitofhormuzpetroleumministry",
 "over67000lpgcylindersseizedamidwestasiacrisisgovtassuresfuelsupplyboostssupportforkeysecto",
 "over508lakhlpgcylindersdeliveredin24hoursasgovernmentassuresfuelstabilityamidwestasiacrisi",
 "notsupportedbytestspetroleumministryrejectsover20ethanolblendinginkarnataka"
 ],
-"Non Banking Financial Company (NBFC)": [
-"sectoraldeploymentofcreditbynbfcoctober2026",
-"governorreservebankofindiameetsmanagingdirectorschiefexecutiveofficersofselectnbfcshfcsand",
-"reservebankofindianonbankingfinancialcompaniessecuritisationtransactionsamendmentdirection"
-],
-"Power Generation": [
-"cabinetapprovesrs5070crorepmsuryasarovaryojanatodevelop5000mwfloatingsolarcapacity",
-"cabinetclearsgreenenergycorridorphaseiiiwithrs186lakhcroreoutlay",
-"indiasdefenceboomentersitsnextphasewhybelandsolarindustriesareinfocus",
-"waareerenewablesharepricerallies14aftersecuring120mwpepcorder",
-"cabinetapproves186lakhcrorepmdharaschemeforgreenenergytransmission",
-"indiassolarmanufacturinghits116gwasplischemeboostsdomesticoutput",
-"chinaconsidersnewexportcurbsonsolaraibiotech"
-],
-"Other Electrical Equipment": [
-"cabinetapprovesrs5070crorepmsuryasarovaryojanatodevelop5000mwfloatingsolarcapacity",
-"cabinetclearsgreenenergycorridorphaseiiiwithrs186lakhcroreoutlay",
-"indiasdefenceboomentersitsnextphasewhybelandsolarindustriesareinfocus",
-"waareerenewablesharepricerallies14aftersecuring120mwpepcorder",
-"cabinetapproves186lakhcrorepmdharaschemeforgreenenergytransmission",
-"indiassolarmanufacturinghits116gwasplischemeboostsdomesticoutput",
-"chinaconsidersnewexportcurbsonsolaraibiotech"
-],
-"Railway Wagons": [
-"cabinetapproves78daysproductivitylinkedbonusforrailwayemployees",
-"cabinetapprovesindianrailwaysfirstsemihighspeedprojectbetweenahmedabadanddholera",
-"cabinetapprovesfourrailwaymultitrackingprojectsworthrs9450crore",
-"cabinetapprovesrailwaymultitrackingprojectsworthrs18509croreacrossfourstates",
-"tendersfloatedfor4299crorebikkavoluduvvadaraillinestoeasecongestionaroundvisakhapatnam",
-"cabinetclearsrs18662croreunderwaterroadrailtunnelunderbrahmaputrainassam",
-"jupiterwagonsformsjvwithsouthkoreaswoojinformetropropulsionbiz",
-"pmmodiapplaudsmajorrailwayprojectsboostingconnectivityacrosssixindianstates"
-],
-"Civil Construction": [
-"cabinetapproves78daysproductivitylinkedbonusforrailwayemployees",
-"cabinetapprovesindianrailwaysfirstsemihighspeedprojectbetweenahmedabadanddholera",
-"cabinetapprovesfourrailwaymultitrackingprojectsworthrs9450crore",
-"cabinetapprovesrailwaymultitrackingprojectsworthrs18509croreacrossfourstates",
-"cabinetapprovestwoflyoversondelhismbroad",
-"tendersfloatedfor4299crorebikkavoluduvvadaraillinestoeasecongestionaroundvisakhapatnam",
-"cabinetclearsrs18662croreunderwaterroadrailtunnelunderbrahmaputrainassam",
-"jupiterwagonsformsjvwithsouthkoreaswoojinformetropropulsionbiz",
-"pmmodiapplaudsmajorrailwayprojectsboostingconnectivityacrosssixindianstates"
-],
-"Telecom - Cellular & Fixed line services": [
-"cabinetapprovesrs62500croremobilephonemanufacturingschemetoboostproductionexportsandindian",
-"jefferiesseestelecomtariffhikeinaprilnextyearairteltoppick",
-"plischemetohelptelecomfirmsstaycompetitiveamidustariffsscindia",
-"plischemetohelptelecommanufacturersremaincompetitivescindia",
-"nitiaayogpraisesmobilephoneproductionlinkedincentivessayslaptopschemelosttimeindianews"
-],
-"Telecom - Equipment & Accessories": [
-"cabinetapprovesrs62500croremobilephonemanufacturingschemetoboostproductionexportsandindian",
-"jefferiesseestelecomtariffhikeinaprilnextyearairteltoppick",
-"plischemetohelptelecomfirmsstaycompetitiveamidustariffsscindia",
-"plischemetohelptelecommanufacturersremaincompetitivescindia",
-"nitiaayogpraisesmobilephoneproductionlinkedincentivessayslaptopschemelosttimeindianews"
-],
-"Pharmaceuticals": [
-"newbulkdrugincentiveschemewithhigherpayoutsintheworks",
-"pharmadepartmentseeks1yearextensionofimportpriceprotectionforkeyinputs",
-"stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
-"plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
-],
 "Sugar": [
+"maharashtracabinetapprovessoftloanstosugarmillsforclearingfrpdues",
 "factcheckgovernmentrebutsmisconceptionsonethanolblendedpetrolcitesscientificvalidationandf",
 "karnatakagovtissuesshowcausenoticetoindianoilwhatethanolmeasurementdiscrepanciesdiditfind",
 "karnatakaissuesshowcausenoticetoiocterminaloverethanolblending",
@@ -3596,6 +3611,122 @@
 "sugarcanefarmersprotestoverdelayinincreasingfrpobjecttoabsenceoffarmersrepresentativeinram",
 "sugarcanefarmerswelcomepanelbutwontendprotest",
 "governmentallows5841tonnesofsugarexporttoeuunderquotabaseddutyconcessionscheme"
+],
+"Railway Wagons": [
+"willensurestrongconnectivitypmmodihailscabinetdecisiononrailwayprojects",
+"cabinetapproves78daysproductivitylinkedbonusforrailwayemployees",
+"cabinetapprovesindianrailwaysfirstsemihighspeedprojectbetweenahmedabadanddholera",
+"cabinetapprovesfourrailwaymultitrackingprojectsworthrs9450crore",
+"cabinetapprovesrailwaymultitrackingprojectsworthrs18509croreacrossfourstates",
+"tendersfloatedfor4299crorebikkavoluduvvadaraillinestoeasecongestionaroundvisakhapatnam",
+"cabinetclearsrs18662croreunderwaterroadrailtunnelunderbrahmaputrainassam",
+"jupiterwagonsformsjvwithsouthkoreaswoojinformetropropulsionbiz",
+"pmmodiapplaudsmajorrailwayprojectsboostingconnectivityacrosssixindianstates"
+],
+"Civil Construction": [
+"willensurestrongconnectivitypmmodihailscabinetdecisiononrailwayprojects",
+"govtlookstoexpandinvitmodelbeyondhighwayspowertomobilisecapitalforinfrastructuredipamsect",
+"governmentplanstoexpandinvitmodelbeyondhighwaysandpowertoraisefundsforinfrastructure",
+"cabinetapproves78daysproductivitylinkedbonusforrailwayemployees",
+"cabinetapprovesindianrailwaysfirstsemihighspeedprojectbetweenahmedabadanddholera",
+"cabinetapprovesfourrailwaymultitrackingprojectsworthrs9450crore",
+"cabinetapprovesrailwaymultitrackingprojectsworthrs18509croreacrossfourstates",
+"cabinetapprovestwoflyoversondelhismbroad",
+"tendersfloatedfor4299crorebikkavoluduvvadaraillinestoeasecongestionaroundvisakhapatnam",
+"cabinetclearsrs18662croreunderwaterroadrailtunnelunderbrahmaputrainassam",
+"jupiterwagonsformsjvwithsouthkoreaswoojinformetropropulsionbiz",
+"pmmodiapplaudsmajorrailwayprojectsboostingconnectivityacrosssixindianstates"
+],
+"Computers Hardware & Equipments": [
+"howindiaisbuildingitssemiconductorecosystemfromelectronicsmanufacturingtosemicon20",
+"stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
+"plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
+],
+"Consumer Electronics": [
+"howindiaisbuildingitssemiconductorecosystemfromelectronicsmanufacturingtosemicon20",
+"stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
+"plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
+],
+"Industrial Products": [
+"howindiaisbuildingitssemiconductorecosystemfromelectronicsmanufacturingtosemicon20",
+"stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
+"plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
+],
+"Road Assets - Toll Annuity Hybrid-Annuity": [
+"govtlookstoexpandinvitmodelbeyondhighwayspowertomobilisecapitalforinfrastructuredipamsect",
+"governmentplanstoexpandinvitmodelbeyondhighwaysandpowertoraisefundsforinfrastructure",
+"cabinetapprovestwoflyoversondelhismbroad",
+"cabinetclearsrs18662croreunderwaterroadrailtunnelunderbrahmaputrainassam"
+],
+"Life Insurance": [
+"insurancemustexpandat152xgdpgrowthrateirdaichairmanajayseth",
+"unioncabinetapprovesprudentialsfdiproposalinbhartilifeinsurance",
+"carbikeinsurancerulesmaychangegovtplanshigherpremiumsnofuelwithoutinsuranceaspartofmaj",
+"blackstonebringsinformerhdfcergoceoriteshkumarforindiainsuranceventure"
+],
+"General Insurance": [
+"insurancemustexpandat152xgdpgrowthrateirdaichairmanajayseth",
+"unioncabinetapprovesprudentialsfdiproposalinbhartilifeinsurance",
+"carbikeinsurancerulesmaychangegovtplanshigherpremiumsnofuelwithoutinsuranceaspartofmaj",
+"blackstonebringsinformerhdfcergoceoriteshkumarforindiainsuranceventure"
+],
+"Aluminium": [
+"indianrecyclersseekzeroimportdutyonaluminiumscrapamideuexportcurbs",
+"aluminiumspolicydilemmaprotectproducersorgiverecyclerscheaperrawmaterial",
+"pmmodisremarksonhiringwagesechoinaluminiumindustryspleaformsmedutyrelief",
+"indianaluminiumbodyurgesgovernmenttohikeimportdutyto10regulatescrapconsignments",
+"aheadoffy27budgetaluminiumindustryseeksimportdutyhikeonprimarymetalscrapsfinishedproduct",
+"aluminiumrecyclersseekzerodutyonscrapproducerswantlevyretained",
+"aluminiumbodyseeksimportdutyhikesays4trillionpipelineatrisk",
+"aluminiumproductmakersseekzeroimportdutyonrawmetalaheadofbudget",
+"unionbudget2028aluminiumproductmakersseekdutyfreeimportsforprimarymetal",
+"indiamayimposedutiesoncheapaluminiumimports5stocksthatcouldbenefit",
+"budgetwishdownstreamaluminiumcompaniesseekbasiccustomsdutyscrapped",
+"dgtrinitiatesantidumpingprobeintoaluminiumextrusionimports"
+],
+"Non Banking Financial Company (NBFC)": [
+"sectoraldeploymentofcreditbynbfcoctober2026",
+"governorreservebankofindiameetsmanagingdirectorschiefexecutiveofficersofselectnbfcshfcsand",
+"reservebankofindianonbankingfinancialcompaniessecuritisationtransactionsamendmentdirection"
+],
+"Power Generation": [
+"cabinetapprovesrs5070crorepmsuryasarovaryojanatodevelop5000mwfloatingsolarcapacity",
+"cabinetclearsgreenenergycorridorphaseiiiwithrs186lakhcroreoutlay",
+"indiasdefenceboomentersitsnextphasewhybelandsolarindustriesareinfocus",
+"waareerenewablesharepricerallies14aftersecuring120mwpepcorder",
+"cabinetapproves186lakhcrorepmdharaschemeforgreenenergytransmission",
+"indiassolarmanufacturinghits116gwasplischemeboostsdomesticoutput",
+"chinaconsidersnewexportcurbsonsolaraibiotech"
+],
+"Other Electrical Equipment": [
+"cabinetapprovesrs5070crorepmsuryasarovaryojanatodevelop5000mwfloatingsolarcapacity",
+"cabinetclearsgreenenergycorridorphaseiiiwithrs186lakhcroreoutlay",
+"indiasdefenceboomentersitsnextphasewhybelandsolarindustriesareinfocus",
+"waareerenewablesharepricerallies14aftersecuring120mwpepcorder",
+"cabinetapproves186lakhcrorepmdharaschemeforgreenenergytransmission",
+"indiassolarmanufacturinghits116gwasplischemeboostsdomesticoutput",
+"chinaconsidersnewexportcurbsonsolaraibiotech"
+],
+"Telecom - Cellular & Fixed line services": [
+"cabinetapprovesrs62500croremobilephonemanufacturingschemetoboostproductionexportsandindian",
+"jefferiesseestelecomtariffhikeinaprilnextyearairteltoppick",
+"plischemetohelptelecomfirmsstaycompetitiveamidustariffsscindia",
+"plischemetohelptelecommanufacturersremaincompetitivescindia",
+"nitiaayogpraisesmobilephoneproductionlinkedincentivessayslaptopschemelosttimeindianews"
+],
+"Telecom - Equipment & Accessories": [
+"cabinetapprovesrs62500croremobilephonemanufacturingschemetoboostproductionexportsandindian",
+"jefferiesseestelecomtariffhikeinaprilnextyearairteltoppick",
+"plischemetohelptelecomfirmsstaycompetitiveamidustariffsscindia",
+"plischemetohelptelecommanufacturersremaincompetitivescindia",
+"nitiaayogpraisesmobilephoneproductionlinkedincentivessayslaptopschemelosttimeindianews"
+],
+"Pharmaceuticals": [
+"newbulkdrugincentiveschemewithhigherpayoutsintheworks",
+"plischemesstrengthenindiaspharmaceuticalbulkdrugsandmedicaldevicesmanufacturingecosystem",
+"pharmadepartmentseeks1yearextensionofimportpriceprotectionforkeyinputs",
+"stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
+"plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
 ],
 "Aerospace & Defense": [
 "defenceindexsurges5intwodayshaldynamatictechhit52weekhighs",
@@ -3670,6 +3801,15 @@
 "rajnathleddefencecouncilclearsrs21lakhcrproposalsforchoppersairdefencesystemsdronesra",
 "dronesgunshelicoptersdacclearsrs212lakhcroredefencebuys",
 "bigupdatefordefencestocksdacclearsrs212lakhcroreproposalshereswhyhalbelbdlotherscouldbenef"
+],
+"Medical Equipment & Supplies": [
+"plischemesstrengthenindiaspharmaceuticalbulkdrugsandmedicaldevicesmanufacturingecosystem",
+"governmentinvitesfreshapplicationsunderplischemeformedicaldevices",
+"govtinvitesfreshapplicationsunderplischemeformedicaldevicesakashvaninews",
+"centreinvitesfreshapplicationsunderplischemeformedicaldevicesextendsschemeto203536",
+"govtinvitesfreshapplicationsunderplischemeformedicaldevices",
+"medicaldeviceplischemeextendedby8yearsfocusshiftstocomponents",
+"govtextendsmedicaldevicesplischemetill203536scrapsminimumsalesthreshold"
 ],
 "Industrial Minerals": [
 "blackmasstoendchinasourcingdependenceevbatteryrecyclingtoboostindiascriticalmineralssuppl",
@@ -3931,18 +4071,6 @@
 "hyundaisamsungeyeindiasshipbuildingpushascentrelinesuprs69725crorepackage",
 "adanigroupsvizhinjamportstakesalekeralamassemblyrecordscontradictstatesclaimofbeingkeptint"
 ],
-"Computers Hardware & Equipments": [
-"stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
-"plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
-],
-"Consumer Electronics": [
-"stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
-"plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
-],
-"Industrial Products": [
-"stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
-"plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
-],
 "Fertilizers": [
 "cabinetapprovesrs62370crorenutrientbasedsubsidyforpkfertilisersforrabi202627",
 "governmentunveilsroadmapforgreenureaproductionpushes724lakhmtgreenammoniaprocurementundern",
@@ -3957,10 +4085,6 @@
 ],
 "Water Supply & Management": [
 "cabinetapprovesextensionofjaljeevanmissiontilldecember2028outlayraisedtors869lakhcrore"
-],
-"Road Assets - Toll Annuity Hybrid-Annuity": [
-"cabinetapprovestwoflyoversondelhismbroad",
-"cabinetclearsrs18662croreunderwaterroadrailtunnelunderbrahmaputrainassam"
 ],
 "Public Sector Bank": [
 "ciiwantsforeigninvestmentcapinpsubanksraisedto49",
@@ -3984,14 +4108,6 @@
 ],
 "Coal": [
 "govtclearscoalindiathreeothersforrareearthmagnetproduction"
-],
-"Medical Equipment & Supplies": [
-"governmentinvitesfreshapplicationsunderplischemeformedicaldevices",
-"govtinvitesfreshapplicationsunderplischemeformedicaldevicesakashvaninews",
-"centreinvitesfreshapplicationsunderplischemeformedicaldevicesextendsschemeto203536",
-"govtinvitesfreshapplicationsunderplischemeformedicaldevices",
-"medicaldeviceplischemeextendedby8yearsfocusshiftstocomponents",
-"govtextendsmedicaldevicesplischemetill203536scrapsminimumsalesthreshold"
 ],
 "Tyres & Rubber Products": [
 "gstreliefforfarmersastaxonretreadedtractortyrescutto5from1november"
