@@ -6633,6 +6633,7 @@ function rtTiers(G, mk) {
   return out;
 }
 const RT_TB = { 1: 'Genuine turn', 2: 'Strong breadth', 4: 'False dawn' };
+const rtSwapKey = (t) => (!t ? 2 : t.tier === 4 ? 0 : t.ql === 'low' ? 1 : 2);   // which non-system holding to sell first
 const rtTierBadge = (t) => (t && RT_TB[t.tier] ? `<span class="rt-tb t${t.tier}">${RT_TB[t.tier]}</span>` : '');
 /* Market level: top-down picks + its sectors; tap a sector -> its page */
 async function rtMount(el, G, mk) {
@@ -6657,8 +6658,8 @@ async function rtMount(el, G, mk) {
   const TN = { 1: ['Genuine turn', 'Improving industry with strong quarterly Pulse: +3 to +5 pts vs Nifty over 13 weeks in every test period'], 2: ['Strong breadth', 'Leading or Weakening industry with high quarterly Pulse'],
     3: ['Others', 'no top-down tailwind or no industry data - still valid system signals'], 4: ['False dawn', 'weak Pulse that suddenly rose: the worst group in every test - take last'] };
   const shown = picks.slice(0, state.rtPkAll ? 999 : 12); let lastT = 0;
-  const pickHTML = S ? `<div class="rt-picks"><h5 style="margin:6px 0 2px">Signals in top-down order · ${picks.length}</h5>
-    <p class="muted" style="font-size:11.5px;margin:0 0 4px">Every system buy or open trade, ordered by its industry: genuine turns first, false dawns last; buys before open trades. When you can't take them all, start at the top. Ordering only: tested at industry level in India (2017–26), information for other markets.</p>
+  const pickHTML = S ? `<div class="rt-picks"><h5 style="margin:6px 0 2px">Research · all signals and open trades, top-down · ${picks.length}</h5>
+    <p class="muted" style="font-size:11.5px;margin:0 0 4px">You trade from Today (your account's buys, in this same order). This shows everything the systems signal or already hold, ordered by industry: genuine turns first, false dawns last. Ordering only: tested at industry level in India (2017–26), information for other markets.</p>
     ${picks.length ? shown.map((x, i) => { const h = x.t.tier !== lastT ? `<div class="rt-tier t${x.t.tier}"><b>${x.t.tier} · ${TN[x.t.tier][0]}</b> <span class="muted">· ${picks.filter((y) => y.t.tier === x.t.tier).length} · ${TN[x.t.tier][1]}</span></div>` : ''; lastT = x.t.tier; return h + pk(x, i); }).join('')
       + (picks.length > 12 && !state.rtPkAll ? `<button class="more" id="rtpkall">Show all ${picks.length}</button>` : '') : '<p class="muted" style="font-size:12px">No system buy or open trade today.</p>'}</div>` : '';
   const row = (r) => { const p = mk === 'NSE' && PS[RT_PULSE[r.nm]]; const f = F && F.rows[RT_FII[r.nm]];
@@ -9859,6 +9860,9 @@ async function tdRender3(el) {
   /* 26 Nov 2026 (Amritpal: "give me a replacement option - a stronger system buy for a non-system, weaker stock"): when system buys
      are blocked only by slots or cash, pair each with the weakest holding no system manages (Weak / Turning / Fading industry first,
      then the biggest loss). Selling goes through the "Not in any system" card on Trade Live (password + typed SELL n). */
+  /* 1 Dec 2026 (Amritpal: "I need one list to work on ... keep it simple, infographic way"): Today is the one list - its buys are
+     ordered by the industry tier (genuine turn first, false dawn last) and the swap picks holdings in false-dawn / low-Pulse industries first */
+  const TT = rtTiers(await loadGP(mk).catch(() => null), mk); const tierOf = (sym) => (TT[sym] || {}).tier || 3;
   let swap = null;
   if (srvOn && mk === 'NSE') {
     const blocked = C.filter((c) => c.room && !c.srv);
@@ -9868,13 +9872,14 @@ async function tdRender3(el) {
       const shOf = {}; rowsG.forEach((r) => { shOf[r.group] = r.shift; }); const stk = (GP && GP.stock) || {};
       const W = { weak: 0, turn: 1, bounce: 1, fade: 2, mid: 3, hold: 4, build: 5 };
       const weak = oth.map((h) => { const g = (stk[h.symbol] || [])[0]; const sh = g ? shOf[g] : null; return { ...h, grp: g, lane: sh, w: sh ? W[sh] : 3 }; })
-        .sort((a, b) => ((a.w <= 2) ? 0 : 1) - ((b.w <= 2) ? 0 : 1) || ((a.pnl ?? 0) - (b.pnl ?? 0)));   // Weak / Turning / Fading industry first, then the biggest loss
+        .sort((a, b) => (rtSwapKey(TT[a.symbol]) - rtSwapKey(TT[b.symbol])) || ((a.w <= 2) ? 0 : 1) - ((b.w <= 2) ? 0 : 1) || ((a.pnl ?? 0) - (b.pnl ?? 0)));   // Weak / Turning / Fading industry first, then the biggest loss
       swap = blocked.slice(0, 3).map((c, i) => ({ c, h: weak[i] })).filter((x) => x.h);
     }
   }
   /* same slots as the plan: up to 6 Momentum + 4 Trader buys a day; the rest fold under "more signals" */
   const ready = srvOn ? C.filter((c) => c.srv || c.room) : C.filter((c) => !c.wait), waits = srvOn ? [] : C.filter((c) => c.wait);
   const buys = srvOn ? ready.slice() : ready.filter((c) => c.inv).slice(0, 6).concat(ready.filter((c) => !c.inv).slice(0, 4)).sort((a, b) => C.indexOf(a) - C.indexOf(b));
+  buys.sort((a, b) => tierOf(a.r.symbol) - tierOf(b.r.symbol));   // stable: score order kept inside a tier
   const extraB = srvOn ? [] : ready.filter((c) => !buys.includes(c));
   const sells = srvOn ? (SV.sells || []).map((x) => ({ symbol: x.symbol, why: x.line || '' })) : (P.exits || []).filter((e) => H.has(e.symbol));
   const tot = buys.reduce((a, c) => a + (c.z ? c.z.val : 0), 0);
@@ -9889,11 +9894,11 @@ async function tdRender3(el) {
   const mode = state.t3Mode || 'all';
   const shown = buys.filter((c) => mode === 'all' || (mode === 'inv' ? c.inv : mode === 'tr' ? !c.inv : X.grp[c.r.symbol] === mode));
   const card = (c) => { const i = C.indexOf(c); const r = c.r;
-    return `<article class="t3-card"><div class="t3-ch"><span class="t3-g g${c.g}">${c.g}</span><span class="t3-nm" role="button" tabindex="0" data-sp="${i}"><b>${esc(r.symbol)}</b><small>${esc(BK_SHORT[bkOf(r)] || r.system)}${r.late_pct != null && r.late_pct > 5 ? ` · ${fmt(r.late_pct, 0)}% late` : ''}</small></span>
+    return `<article class="t3-card"><div class="t3-ch"><span class="t3-g g${c.g}">${c.g}</span><span class="t3-nm" role="button" tabindex="0" data-sp="${i}"><b>${esc(r.symbol)}</b><small>${esc(BK_SHORT[bkOf(r)] || r.system)}${r.late_pct != null && r.late_pct > 5 ? ` · ${fmt(r.late_pct, 0)}% late` : ''}</small>${rtTierBadge(TT[r.symbol])}</span>
       <span class="t3-amt"><b>${c.z ? Lk(c.z.val) : '–'}</b><small>${c.z ? c.z.q.toLocaleString(MKT[mk].loc) + ' sh' : 'set capital'}</small></span></div>
       ${t3Bars(c.ch)}
       <div class="t3-pills">${mk === 'NSE' ? stCheck(r) + stPills(r.symbol) : ''}${r.mom_score != null ? t3Pill(r.mom_score >= 60 ? 'ok' : '', `Momentum ${fmt(r.mom_score, 0)}`) : ''}${SDt && SDt.by[r.symbol] ? t3Pill(SDt.by[r.symbol].g ? 'ok' : '', `${SDt.by[r.symbol].g} of ${SDt.by[r.symbol].n} tested good`) : ''}${c.isNew ? t3Pill('ok', 'New today') : c.sd ? t3Pill('', 'Signal ' + esc(day(c.sd))) : ''}${t3Px(c.px)}${t3Yoy(c.y)}${t3Pill('bad', `Stop −${fmt(c.stopP, 0)}%`)}${mk === 'NSE' ? govChip(r.symbol, 'NSE') : ''}</div>
-      <div class="t3-act"><button class="t3-why" data-why="${i}">Why?</button>${c.room && !c.srv ? `<button class="t3-buy off" data-go3="trade">${c.room}${r.trigger ? ` · buy above ${Mz(c.e, 0)}` : ''} · swap below</button>` : c.srv ? `<button class="t3-buy" data-go3="trade">Send ${c.z.q.toLocaleString(MKT[mk].loc)} ${r.trigger ? 'above' : 'at'} ${Mz(c.e, 0)} on Trade Live</button>` : `<button class="t3-buy" data-buy="${i}">${c.z ? `Buy ${c.z.q.toLocaleString(MKT[mk].loc)} at ${Mz(c.e, mk === 'NSE' ? 0 : 2)}` : 'Chart & plan'}</button>`}</div></article>`; };
+      <div class="t3-act"><button class="t3-why" data-why="${i}">Why?</button>${c.room && !c.srv ? `<button class="t3-buy off" data-go3="trade">${c.room}${r.trigger ? ` · buy above ${Mz(c.e, 0)}` : ''} · ${c.room === 'Needs cash' ? 'MTF or swap' : 'swap below'}</button>` : c.srv ? `<button class="t3-buy" data-go3="trade">Send ${c.z.q.toLocaleString(MKT[mk].loc)} ${r.trigger ? 'above' : 'at'} ${Mz(c.e, 0)} on Trade Live</button>` : `<button class="t3-buy" data-buy="${i}">${c.z ? `Buy ${c.z.q.toLocaleString(MKT[mk].loc)} at ${Mz(c.e, mk === 'NSE' ? 0 : 2)}` : 'Chart & plan'}</button>`}</div></article>`; };
   el.innerHTML = `<div class="t3">
     <div class="t3-top">${seg}<span class="muted">${P.asof ? 'Plan from the ' + esc(new Date(P.asof + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })) + ' close' : ''}</span></div>
     <section class="t3-tiles"><button class="t3-tile buy" data-show3="t3buys" aria-pressed="${state.t3Show === 't3buys'}"><small>Buy</small><b>${buys.length}</b><span>${buys.filter((c) => c.isNew).length} new · ${tot ? Lk(tot) : 'today'}</span></button>
@@ -9904,6 +9909,7 @@ async function tdRender3(el) {
       ${mk !== 'NSE' ? '' : srvOn ? `<p class="t3-src ok">✓ Your account${SV.real ? ' · real orders' : ' · dry run'}</p>` : `<p class="t3-src">Plan only · <button class="t3-link" data-go3="trade">log in on Trade Live</button> for your exact list${SV && SV.err ? ` <small>(${esc(SV.err)})</small>` : ''}</p>`}
       ${mode !== 'all' && mode !== 'inv' && mode !== 'tr' ? `<p class="t3-note">${esc(mode)} only · <button class="t3-link" data-m3="all">show all</button></p>` : ''}
       ${red ? '<p class="t3-note bad">Pause light: Momentum buys wait (tested: skipping red-light buys helped).</p>' : ''}
+      ${buys.length ? `<div class="t3-tiers" role="img" aria-label="Today's buys by industry tier">${[1, 2, 3, 4].map((t) => { const n = buys.filter((c) => tierOf(c.r.symbol) === t).length; return n ? `<span class="tt t${t}" style="flex:${n}"><b>${n}</b>${['', 'Genuine turn', 'Strong breadth', 'Others', 'False dawn'][t]}</span>` : ''; }).join('')}</div><p class="t3-note" style="margin:2px 0 6px">Best industry first. Take every buy; when money is short, start at the left.</p>` : ''}
       <div class="t3-grid">${shown.filter((c) => c.isNew).map(card).join('') || `<p class="empty">No new buy${shown.length ? ' · earlier ones below' : ''}.</p>`}</div>
       ${shown.some((c) => !c.isNew) ? `<details class="t3-old" ${shown.every((c) => !c.isNew) ? 'open' : ''}><summary>Still valid from earlier days (${shown.filter((c) => !c.isNew).length})</summary><div class="t3-grid">${shown.filter((c) => !c.isNew).map(card).join('')}</div></details>` : ''}
       <div class="t3-grid">${state.t3All ? extraB.filter((c) => mode === 'all' || (mode === 'inv' ? c.inv : mode === 'tr' ? !c.inv : X.grp[c.r.symbol] === mode)).map(card).join('') : ''}</div>
