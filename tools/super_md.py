@@ -14,6 +14,7 @@ Basket targets (tested, quarterly rebalance): GROWTH IVV 40 / NDQ 20 / STW 25 / 
 Watch only for the shortlist (ASX systems didn't beat the ASX 200; strength picking in super trailed the basket). Writes
 data/scan/super_md.json."""
 import json
+import sys
 import os
 from datetime import datetime, timezone
 
@@ -34,6 +35,57 @@ BASKETS = {
     "thirds": dict(name="Thirds (shares / cash / gold)", w={"VGS": 34, "CASH": 33, "GOLD": 33},
                    test="from 2016, A$1k a fortnight, after tax: +8.6%/yr, worst fall -9% (Growth +13.6%, -21%); about half the fall for 4-5 points a year less"),
 }
+
+
+POT, RISK = 20000.0, 0.01     # 2 Dec 2026: Member Direct pot A$20k, 1% risk a trade (Amritpal moved A$20k into Member Direct)
+
+
+def alerts(rows):
+    """2 Dec 2026 (Amritpal: "I have invested, notify me when next comes"): a WhatsApp / Telegram message (tools/notify.py) once per event:
+      - a Member Direct ETF or share closes a month above its all-time high after a LONG CUP (36+ month base, 30%+ fall)
+      - the price then trades above that month's high (the buy trigger), with a size at 1% of the A$20k pot
+      - a Member Direct ETF turns live in the Momentum system (monthly ATH, 24+ month base)
+    Keys already sent are kept in super_md.json 'alerted'; the first run only records what is already there."""
+    try:
+        prev = json.load(open(OUT)).get("alerted")
+    except Exception:  # noqa: BLE001
+        prev = None
+    sent = set(prev or []); msgs = []
+    for r in rows:
+        lc, sy, c = r.get("longcup") or {}, r.get("sys") or {}, r.get("close")
+        stop = sy.get("stop") or r.get("sma30w")
+        kind = "ETF" if r["type"] == "etf" else r["type"]
+        def size(px):
+            if not stop or not px or px <= stop:
+                return ""
+            n = int(POT * RISK / (px - stop))
+            return f" Stop {stop:.2f}; 1% of A${POT:,.0f} = {n} units (about A${n * px:,.0f}, min order A$1,500)."
+        if lc.get("month"):
+            k = f"lc:{r['code']}:{lc['month']}"
+            if k not in sent:
+                sent.add(k); msgs.append(f"{r['code']} ({kind}) closed {lc['month']} above its all-time high after a {lc.get('base_m')}-month long cup "
+                                         f"({lc.get('depth')}%). Buy above {lc.get('trigger'):.2f} (that month's high). Now {c}.")
+            if lc.get("hit"):
+                k = f"lchit:{r['code']}:{lc['month']}"
+                if k not in sent:
+                    sent.add(k); far = (c / lc["trigger"] - 1) * 100 if lc.get("trigger") else 0
+                    msgs.append(f"{r['code']} ({kind}) crossed its long-cup trigger {lc['trigger']:.2f}; now {c} ({far:+.1f}%)."
+                                + size(c) + (" Already over 3% above the trigger - check before buying." if far > 3 else ""))
+        if r["type"] == "etf" and sy.get("state") == "live" and sy.get("system") == "Momentum" and not lc:
+            k = f"mom:{r['code']}:{sy.get('date')}"
+            if k not in sent:
+                sent.add(k); msgs.append(f"{r['code']} (ETF) Momentum buy: entry {sy.get('entry'):.2f} on {sy.get('date')}, now {c}." + size(c))
+    if prev is None:
+        print(f"alerts: first run, recorded {len(sent)} existing signals without sending")
+    elif msgs:
+        try:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import notify
+            notify.send("Super (Member Direct) signals:\n" + "\n".join(msgs) + "\nGeneral information, not advice.")
+        except Exception as ex:  # noqa: BLE001
+            print("alert send failed", ex)
+        print("alerts sent:", *msgs, sep="\n  ")
+    return sorted(sent)
 
 
 def app_systems(rows, ohlc, today):
@@ -208,6 +260,7 @@ def main():
                n=len(rows), rows=rows, baskets=BASKETS, prices=px, cash_rate=5.60,
                note="Member Direct list as sent on 30 Nov 2026. Shortlist = watch only: ASX systems didn't beat the ASX 200 and strength picks "
                     "in super trailed the fixed basket (tools/research/super_sip.py, super_basket.py, super_compare.py).")
+    out["alerted"] = alerts(rows)
     json.dump(out, open(OUT, "w"), separators=(",", ":"))
     for r in rows:
         if r.get("longcup") or r.get("longcup_near"):
