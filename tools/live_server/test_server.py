@@ -2003,3 +2003,29 @@ def test_gtt_reconcile(tmp_path):
     assert "OTHER" in out["no_system"] and "RELIANCE" in out["no_system"]
     out2 = A.gtt_reconcile(force=True)
     assert not out2["cancelled"] and not out2["restopped"]                   # nothing left to fix
+
+
+def test_opt_stop_guard(tmp_path):
+    """1 Dec 2026 (SWIGGY 180 CE: the second lot sat on Angel with no stop after the 1R booking): a rejected / missing stop is placed
+    again with an alert (2 tries at most); a working stop is left alone; a lot closed by hand gets no stop."""
+    import opt_trader as O, brokers, time as tm
+    b = brokers.MockBroker({}, ".")
+    al = []
+    T = O.OptTrader(b, str(tmp_path), lambda: [], lambda: {}, log=lambda *a, **k: None, alert=lambda m, **k: al.append(m))
+    b.fo = [dict(tsym="SWIGGY29DEC26180CE", netqty=3650)]
+    so = b.nfo_order("SWIGGY29DEC26180CE", "S", "SELL", 3650, 9.0, trigger=9.5)
+    t = dict(key="SWIGGY|CE", symbol="SWIGGY", signal="x", tsym="SWIGGY29DEC26180CE", token="S", lot=3650, stop=9.5, entry=9.5,
+             state="open", live_entry=9.6, live_exit=None, live_stop_oid=so, live_stop=9.5)
+    T.st["trades"] = [t]
+    T.watch_exits(); assert t["live_stop_oid"] == so and not al                   # working stop: nothing to do
+    b.nfo[so].update(status="rejected", text="RMS: trigger price invalid")
+    T._stop_chk = 0; T.watch_exits()
+    assert t["live_stop_oid"] != so and b.nfo[t["live_stop_oid"]]["trigger"] == 9.5 and b.nfo[t["live_stop_oid"]]["qty"] == 3650
+    assert "placed it again" in al[-1] and "RMS" in al[-1]
+    b.nfo[t["live_stop_oid"]]["status"] = "rejected"; T._stop_chk = 0; T.watch_exits()
+    b.nfo[t["live_stop_oid"]]["status"] = "rejected"; T._stop_chk = 0; T.watch_exits()
+    assert "after 2 tries" in al[-1]
+    n = len(al); T._stop_chk = 0; T.watch_exits(); assert len(al) == n            # gave up: one alert, not every 20 s
+    t2 = dict(t, key="X|CE", tsym="X", live_stop_oid=None, stop_fix=0, stop_fix_gave_up=False)
+    T.st["trades"] = [t2]; b.fo = []
+    T._stop_chk = 0; T.watch_exits(); assert t2.get("live_gone") and t2["live_stop_oid"] is None   # sold by hand: no stop

@@ -48,6 +48,8 @@ CFG = dict(max_open=3, lots=1, day_loss=10000.0, lull=("11:00", "14:30"), last_e
 #             Angel fills it; a push alert if Angel still holds it 2 minutes after the paper exit. The 1R half-booking sells the same way.
 #   stocks  : each contract's spread / depth is recorded every 5 minutes; a stock whose options passed the check in under 40% of
 #             the checks over its last 10 days (3+ days seen) is left out of the next day's list (the next most-traded stock comes in).
+# 1 Dec 2026 (SWIGGY 180 CE: after the 1R booking the rest had no stop on Angel): while a live lot is held, every 20 s the app checks
+#             its stop order is working on Angel; missing / rejected -> Angel's reason, placed again (2 tries) and a push alert.
 LIQ = dict(index=dict(spread=0.005, depth_lots=5, vol_lots=50, min_prem=0.0, stop_cap=0.06),
            stock=dict(spread=0.01, depth_lots=2, vol_lots=20, min_prem=5.0, stop_cap=0.08))
 ROUND = {"BANKNIFTY": 500, "NIFTY": 100, "FINNIFTY": 100, "MIDCPNIFTY": 100}
@@ -128,7 +130,7 @@ class OptTrader:
         self.hp = os.path.join(data_dir, "opt_trader_hist.jsonl")
         self.cp = os.path.join(data_dir, "opt_trader_cfg.json"); self._load_cfg()
         self.st = self._load()
-        self.uni = None; self.uni_day = None; self.pcr = {}
+        self.uni = None; self.uni_day = None; self.pcr = {}; self._stop_chk = 0.0
         self.lock = threading.Lock(); self.thread = None; self.last_cycle = None; self.last_error = None
         self.stage = "starting"; self.stage_at = None; self.fast = None; self.hlock = threading.Lock()
 
@@ -468,7 +470,9 @@ class OptTrader:
         and alert if Angel still holds it 2 minutes after the paper exit; a 1R half-booking that has not filled is re-priced the same way."""
         due = [t for t in self.st.get("trades", []) if (t["state"] == "closed" and t.get("live_entry") is not None and t.get("live_exit") is None)
                or ((t.get("half") or {}).get("live_oid") and not (t.get("half") or {}).get("live_done"))]
-        if not due:
+        guard = [t for t in self.st.get("trades", []) if t["state"] == "open" and t.get("live_entry") is not None and t.get("live_exit") is None
+                 and not t.get("live_gone")] if time.time() - self._stop_chk >= 20 else []
+        if not due and not guard:
             return
         om = self.b.order_map()
         if not self.lock.acquire(timeout=8):
@@ -497,9 +501,57 @@ class OptTrader:
                         self.alert(f"{t['key']}: the paper trade closed at {t.get('exit')} but Angel still holds the live lot "
                                    f"({t.get('live_state') or 'sell not filled yet'}) - the app keeps re-pricing it every minute; check Angel",
                                    key=f"otr:late:{t['key']}:{t['signal']}")
+            if guard:
+                self._stop_chk = now
+                for t in guard:
+                    self._check_stop(t, om, now)
             self._save()
         finally:
             self.lock.release()
+
+    STOP_OK = ("open", "trigger pending", "open pending", "validation pending", "modify pending", "modified", "put order req received",
+               "after market order req received", "")
+
+    def _check_stop(self, t, om, now):
+        """1 Dec 2026 (Amritpal, SWIGGY 180 CE: after the 1R booking the second lot had NO stop on Angel - the new stop was taken and then
+        rejected, or never placed, and nothing checked): every 20 s while a live lot is held, the stop order must be working on Angel.
+        Missing / rejected / cancelled (not by the app) -> read Angel's reason, place it again (twice at most) and alert; a lot already
+        closed by hand gets nothing. A stop that filled is left to the normal exit path."""
+        so = t.get("live_stop_oid")
+        o = (om or {}).get(str(so)) if so else None
+        st = str((o or {}).get("status", "")).lower()
+        if so and o is None:                                  # a fresh order can take a moment to show in the order book
+            if now - t.setdefault("stop_missing_since", now) < 60:
+                return
+        elif so and (st in self.STOP_OK or st == "complete"):
+            t.pop("stop_missing_since", None); return
+        why = (f"Angel {st}: {str(o.get('text') or 'no reason given')[:100]}" if o else "not in Angel's order book") if so else "never placed"
+        try:
+            held = sum(int(p.get("netqty") or 0) for p in (self.b.fo_positions() or []) if str(p.get("tsym")) == str(t["tsym"]))
+        except Exception as ex:  # noqa: BLE001
+            self.alert(f"{t['key']}: the stop on Angel looks missing ({why}) and the position book could not be read - check Angel now: {str(ex)[:60]}",
+                       key=f"otr:stopchk:{t['key']}:{t['signal']}"); return
+        if held <= 0:
+            t["live_gone"] = True; t["live_state"] = "closed in Angel by hand"
+            self.note(f"{t['key']} no longer held on Angel (closed by hand) - no stop needed"); return
+        n = t.get("stop_fix", 0)
+        if n >= 2:
+            if not t.get("stop_fix_gave_up"):
+                t["stop_fix_gave_up"] = True; t["live_state"] = "NO STOP on Angel"
+                self.alert(f"{t['key']}: still NO stop on Angel after 2 tries ({why}) - put a stop at {t['stop']} for {held} in Angel now, or sell it",
+                           key=f"otr:stopgive:{t['key']}:{t['signal']}")
+            return
+        t["stop_fix"] = n + 1; t.pop("stop_missing_since", None)
+        qty = min(int(t["lot"]), held)
+        try:
+            t["live_stop_oid"] = self.b.nfo_order(t["tsym"], t["token"], "SELL", qty, rnd(t["stop"] * 0.95), trigger=t["stop"])
+            t["live_stop"] = t["stop"]; t["live_state"] = "stop placed again on Angel"
+            self.alert(f"{t['key']}: the stop on Angel was missing ({why}) - placed it again: {qty} at {t['stop']}", key=f"otr:restop2:{t['key']}:{t['signal']}:{n}")
+            self.note(f"{t['key']} stop on Angel missing ({why}) - placed again {qty} at {t['stop']}")
+        except Exception as ex:  # noqa: BLE001
+            t["live_stop_oid"] = None; t["live_state"] = "NO STOP on Angel"
+            self.alert(f"{t['key']}: the stop on Angel is missing ({why}) and Angel refused a new one ({str(ex)[:80]}) - put a stop at {t['stop']} in Angel now, or sell it",
+                       key=f"otr:restopfail:{t['key']}:{t['signal']}:{n}")
 
     def _live_filled(self, t, o):
         """Angel filled the live buy: record it and place the stop-limit sell right away (trigger = the trade's stop, limit 5% below)."""
