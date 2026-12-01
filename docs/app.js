@@ -2441,7 +2441,8 @@ async function loadTrade() {
       <p class="tr-none">Holdings no system manages: no system stop and no exit signal. Tick the ones to square off (ETFs start unticked), or keep them as long-term holdings. Stocks a system manages are not listed here.</p>
       ${D.other.map((h, i) => `<label class="tr-hr tr-ock"><input type="checkbox" data-oth="${i}" ${h.etf ? '' : 'checked'}><b>${esc(h.symbol)}</b><span>${h.qty.toLocaleString(L)} · ${money(h.value || 0, mk)}</span>${h.pnl == null ? '<i></i>' : `<i class="${h.pnl >= 0 ? 'up' : 'down'}">${h.pnl >= 0 ? '+' : ''}${fmt(h.pnl, 1)}%</i>`}</label>`).join('')}
       <div class="tr-pw" style="margin-top:8px"><input id="othpw" type="password" placeholder="App password"><input id="othcf" placeholder="Type SELL n" autocapitalize="characters"><button class="lv-btn sell" id="othgo">Sell ticked</button></div>
-      <p class="tr-none">Sells the whole holding of each ticked stock: in market hours a limit 0.5% under the live price; after 3:45 pm IST an after-market order 2% under the last price. ${D.real ? '<b>Real orders on Angel.</b>' : 'Dry run: nothing is sent.'}</p></details>` : ''}
+      <p class="tr-none">Sells the whole holding of each ticked stock: in market hours a limit 0.5% under the live price; after 3:45 pm IST an after-market order 2% under the last price. ${D.real ? '<b>Real orders on Angel.</b>' : 'Dry run: nothing is sent.'}</p>
+      ${mk === 'NSE' ? '<p class="tr-none"><b>Keeping one?</b> <button class="lv-link" id="tradopt">Adopt it into a system ›</button> gives it a system, a protective stop on Angel and an exit signal.</p>' : ''}</details>` : ''}
     <p class="tr-full"><button class="lv-link" id="trfull">Full view · settings, split and records</button></p>
     <div class="tr-bar"><button id="trsend" disabled>Tick stocks to send</button></div>`;
   wire(); alCard($('#tral'), mk);   // 27 Nov 2026: the alerts ticker (and "How alerts worked") on the Trade page too
@@ -2462,6 +2463,9 @@ async function loadTrade() {
   el.querySelectorAll('[data-all]').forEach((b) => b.addEventListener('click', () => { const L2 = b.dataset.all === 'sell' ? sells : buys; const all = L2.filter(sendable).every((r) => P[r.id]); L2.filter(sendable).forEach((r) => { P[r.id] = !all; }); upd(); }));
   el.querySelectorAll('[data-op]').forEach((b) => b.addEventListener('click', () => { const r = (b.dataset.s === 'sell' ? sells : buys)[+b.dataset.op]; trChart(r, mk, sendable(r) ? () => { P[r.id] = true; upd(); } : null, () => { P[r.id] = false; upd(); }); }));
   el.querySelector('#trfull').addEventListener('click', () => { state.lvMk = mk; show('live'); });
+  /* 1 Dec 2026 (Amritpal: "I don't see adopt here" - GRAPHITE bought by an orphan GTT): straight to the Adopt card in the full view */
+  const ta = el.querySelector('#tradopt'); if (ta) ta.addEventListener('click', () => { state.lvMk = mk; state.lvTab = 'hold'; try { sessionStorage.setItem('td.lvTab', 'hold'); } catch (e) { /* */ } show('live');
+    let k = 0; const go = () => { const b = $('#adoptcard'); if (b && b.closest('[hidden]') == null && typeof adoptCard === 'function') { adoptCard(true).then(() => b.scrollIntoView({ behavior: 'smooth', block: 'start' })); return; } if (++k < 40) setTimeout(go, 250); }; go(); });
   el.querySelector('#trsend').addEventListener('click', (ev) => trSend(nSel(), mk, ev.target));
   upd();
 }
