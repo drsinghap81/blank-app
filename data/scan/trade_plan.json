@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-01 04:58 UTC",
+"generated": "2026-12-01 05:31 UTC",
 "market": "NSE",
 "watch_only": false,
 "asof": "2026-11-30",
@@ -180,7 +180,7 @@
 "stock_rs": -16.4909,
 "aligned": false,
 "td_score": 1,
-"rs_rating": 62,
+"rs_rating": 64,
 "sector_pct": 96.0,
 "theme_pct": 50.0,
 "group": "Drug Manufacturers - Specialty & Generic",
@@ -232,7 +232,7 @@
 "AJANTPHARM"
 ],
 "morning_rule": false,
-"r3m": 18.0,
+"r3m": 17.7,
 "mom_parts": {
 "stock": 67.6,
 "size": 63.6,
@@ -292,7 +292,7 @@
 "KRSNAA"
 ],
 "morning_rule": false,
-"r3m": 5.0,
+"r3m": 4.7,
 "mom_parts": {
 "stock": 61.2,
 "size": 53.9,
@@ -327,7 +327,7 @@
 "stock_rs": 107.4767,
 "aligned": false,
 "td_score": 1,
-"rs_rating": 91,
+"rs_rating": 90,
 "sector_pct": 16.0,
 "theme_pct": null,
 "group": "Household & Personal Products",
@@ -359,7 +359,7 @@
 "DABUR"
 ],
 "morning_rule": false,
-"r3m": 9.6,
+"r3m": 9.4,
 "mom_parts": {
 "stock": 63.2,
 "size": 53.9,
@@ -413,7 +413,7 @@
 "J&KBANK"
 ],
 "morning_rule": true,
-"r3m": 21.2,
+"r3m": 21.3,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -455,7 +455,7 @@
 "CARTRADE"
 ],
 "morning_rule": true,
-"r3m": 14.4,
+"r3m": 13.7,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -508,7 +508,7 @@
 "BANKINDIA"
 ],
 "morning_rule": false,
-"r3m": 31.5,
+"r3m": 30.8,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -551,7 +551,7 @@
 "BANKINDIA"
 ],
 "morning_rule": true,
-"r3m": 31.5,
+"r3m": 30.8,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -588,7 +588,7 @@
 "stock_rs": 16.7938,
 "aligned": true,
 "td_score": 3,
-"rs_rating": 73,
+"rs_rating": 69,
 "sector_pct": 74.0,
 "theme_pct": 73.0,
 "group": "Banks - Private Large",
@@ -621,7 +621,7 @@
 "J&KBANK"
 ],
 "morning_rule": false,
-"r3m": 14.2,
+"r3m": 14.1,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -674,7 +674,7 @@
 "J&KBANK"
 ],
 "morning_rule": true,
-"r3m": 14.2,
+"r3m": 14.1,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -716,7 +716,7 @@
 "CARTRADE"
 ],
 "morning_rule": true,
-"r3m": 27.0,
+"r3m": 27.1,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -753,7 +753,7 @@
 "stock_rs": 22.4419,
 "aligned": false,
 "td_score": 2,
-"rs_rating": 72,
+"rs_rating": 74,
 "sector_pct": 62.0,
 "theme_pct": 85.0,
 "group": "Lodging",
@@ -778,7 +778,7 @@
 "ITDC"
 ],
 "morning_rule": false,
-"r3m": 27.5,
+"r3m": 27.4,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -833,7 +833,7 @@
 "CANTABIL"
 ],
 "morning_rule": false,
-"r3m": 32.1,
+"r3m": 32.2,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -870,7 +870,7 @@
 "stock_rs": 20.7938,
 "aligned": false,
 "td_score": 1,
-"rs_rating": 73,
+"rs_rating": 63,
 "sector_pct": null,
 "theme_pct": null,
 "group": "Medical Instruments & Supplies",
@@ -899,7 +899,7 @@
 "MEDANTA"
 ],
 "morning_rule": false,
-"r3m": 12.6,
+"r3m": 13.4,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -962,7 +962,7 @@
 "KIRLOSENG"
 ],
 "morning_rule": false,
-"r3m": 75.9,
+"r3m": 76.7,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY INFRASTRUCTURE",
 "mom_parts": {
@@ -1015,7 +1015,7 @@
 "J&KBANK"
 ],
 "morning_rule": true,
-"r3m": 11.7,
+"r3m": 12.1,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1068,7 +1068,7 @@
 "J&KBANK"
 ],
 "morning_rule": true,
-"r3m": 27.7,
+"r3m": 28.6,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1165,7 +1165,7 @@
 "stock_rs": 15.1403,
 "aligned": false,
 "td_score": 1,
-"rs_rating": 71,
+"rs_rating": 64,
 "sector_pct": 55.0,
 "theme_pct": 50.0,
 "group": "Auto Parts",
@@ -1210,7 +1210,7 @@
 "ASKAUTOLTD"
 ],
 "morning_rule": false,
-"r3m": 26.3,
+"r3m": 26.1,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY AUTO",
 "mom_parts": {
@@ -1285,7 +1285,7 @@
 "ASKAUTOLTD"
 ],
 "morning_rule": false,
-"r3m": 9.9,
+"r3m": 10.3,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY AUTO",
 "mom_parts": {
@@ -1338,7 +1338,7 @@
 "J&KBANK"
 ],
 "morning_rule": true,
-"r3m": 2.7,
+"r3m": 2.5,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1388,7 +1388,7 @@
 "HEGAM"
 ],
 "morning_rule": false,
-"r3m": 15.2,
+"r3m": 15.7,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1440,7 +1440,7 @@
 "V2RETAIL"
 ],
 "morning_rule": false,
-"r3m": 13.4,
+"r3m": 13.0,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1503,7 +1503,7 @@
 "J&KBANK"
 ],
 "morning_rule": false,
-"r3m": 2.7,
+"r3m": 3.0,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1556,7 +1556,7 @@
 "J&KBANK"
 ],
 "morning_rule": true,
-"r3m": 2.7,
+"r3m": 3.0,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1565,77 +1565,6 @@
 "sector": 63.1
 },
 "mom_score": 58.8
-},
-{
-"id": "RET-POONAWALLA-2026-11-27",
-"symbol": "POONAWALLA",
-"name": "Poonawalla Fincorp Limited",
-"system": "Breakout retest",
-"bucket": "rt",
-"kind": "RETEST",
-"order": "LIMIT",
-"when": "next open",
-"side": "BUY",
-"price": 508.94,
-"ref": 503.9,
-"stop": 462.37,
-"target": 648.65,
-"exit_rule": "3R target 648.65 or the stop, max 120 days (as tested)",
-"note": "retest of the old breakout level 479.40 on 2026-11-27, next resistance 532.30",
-"score": 2,
-"value_cr": null,
-"sector": null,
-"sector_rs": null,
-"theme": null,
-"theme_rs": null,
-"stock_rs": null,
-"aligned": false,
-"td_score": null,
-"group": "Credit Services",
-"lane": "mid",
-"group_pulse": 19.2,
-"group_rank": 39,
-"rank": 3,
-"risk_pct": 10.1,
-"ind": "Non Banking Financial Company (NBFC)",
-"ind_members": [
-"SUNDARMFIN",
-"AIIL",
-"POONAWALLA",
-"SHRIRAMFIN",
-"BAJFINANCE",
-"M&MFIN",
-"PAISALO",
-"SBICARD",
-"INDOSTAR",
-"ARMANFIN",
-"MANCREDIT",
-"CHOLAFIN",
-"TATACAP",
-"SBFC",
-"MUFIN",
-"FEDFINA",
-"NORTHARC",
-"SGFIN",
-"HDBFS",
-"CGCL",
-"FIVESTAR",
-"AYE",
-"PIRAMALFIN",
-"MUTHOOTFIN",
-"IIFL",
-"MANAPPURAM"
-],
-"morning_rule": false,
-"r3m": null,
-"size_index": "NIFTY SMALLCAP 250",
-"sector_index": "NIFTY FINANCIAL SERVICES",
-"mom_parts": {
-"stock": null,
-"size": 53.9,
-"sector": 63.1
-},
-"mom_score": 58.5
 },
 {
 "id": "RET-WESTLIFE-2026-11-27",
@@ -1666,7 +1595,7 @@
 "lane": "mid",
 "group_pulse": 19.0,
 "group_rank": 41,
-"rank": 4,
+"rank": 3,
 "risk_pct": 11.5,
 "ind": "Restaurants",
 "ind_members": [
@@ -1678,7 +1607,7 @@
 "RBA"
 ],
 "morning_rule": false,
-"r3m": 11.3,
+"r3m": 11.2,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1717,7 +1646,7 @@
 "lane": "mid",
 "group_pulse": 19.2,
 "group_rank": 39,
-"rank": 5,
+"rank": 4,
 "risk_pct": 6.1,
 "ind": "Microfinance Institutions",
 "ind_members": [
@@ -1728,7 +1657,7 @@
 "SATIN"
 ],
 "morning_rule": false,
-"r3m": 5.0,
+"r3m": 4.9,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1767,7 +1696,7 @@
 "lane": "build",
 "group_pulse": 54.0,
 "group_rank": 4,
-"rank": 6,
+"rank": 5,
 "risk_pct": 8.1,
 "ind": "Private Sector Bank",
 "ind_members": [
@@ -1791,7 +1720,7 @@
 "J&KBANK"
 ],
 "morning_rule": false,
-"r3m": 2.0,
+"r3m": 1.7,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1800,6 +1729,77 @@
 "sector": 63.1
 },
 "mom_score": 57.6
+},
+{
+"id": "RET-POONAWALLA-2026-11-27",
+"symbol": "POONAWALLA",
+"name": "Poonawalla Fincorp Limited",
+"system": "Breakout retest",
+"bucket": "rt",
+"kind": "RETEST",
+"order": "LIMIT",
+"when": "next open",
+"side": "BUY",
+"price": 508.94,
+"ref": 503.9,
+"stop": 462.37,
+"target": 648.65,
+"exit_rule": "3R target 648.65 or the stop, max 120 days (as tested)",
+"note": "retest of the old breakout level 479.40 on 2026-11-27, next resistance 532.30",
+"score": 2,
+"value_cr": null,
+"sector": null,
+"sector_rs": null,
+"theme": null,
+"theme_rs": null,
+"stock_rs": null,
+"aligned": false,
+"td_score": null,
+"group": "Credit Services",
+"lane": "mid",
+"group_pulse": 19.2,
+"group_rank": 39,
+"rank": 6,
+"risk_pct": 10.1,
+"ind": "Non Banking Financial Company (NBFC)",
+"ind_members": [
+"SUNDARMFIN",
+"AIIL",
+"POONAWALLA",
+"SHRIRAMFIN",
+"BAJFINANCE",
+"M&MFIN",
+"PAISALO",
+"SBICARD",
+"INDOSTAR",
+"ARMANFIN",
+"MANCREDIT",
+"CHOLAFIN",
+"TATACAP",
+"SBFC",
+"MUFIN",
+"FEDFINA",
+"NORTHARC",
+"SGFIN",
+"HDBFS",
+"CGCL",
+"FIVESTAR",
+"AYE",
+"PIRAMALFIN",
+"MUTHOOTFIN",
+"IIFL",
+"MANAPPURAM"
+],
+"morning_rule": false,
+"r3m": 4.5,
+"size_index": "NIFTY SMALLCAP 250",
+"sector_index": "NIFTY FINANCIAL SERVICES",
+"mom_parts": {
+"stock": 55.4,
+"size": 53.9,
+"sector": 63.1
+},
+"mom_score": 57.5
 },
 {
 "id": "PR-NELCAST-2026-11-27",
@@ -1832,7 +1832,7 @@
 "AIAENG"
 ],
 "morning_rule": true,
-"r3m": 24.6,
+"r3m": 24.7,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2109,7 +2109,7 @@
 "stock_rs": 18.2334,
 "aligned": false,
 "td_score": 1,
-"rs_rating": 73,
+"rs_rating": 70,
 "sector_pct": null,
 "theme_pct": null,
 "group": "Textile Manufacturing",
@@ -2142,7 +2142,7 @@
 "stock_rs": 36.5277,
 "aligned": false,
 "td_score": 1,
-"rs_rating": 79,
+"rs_rating": 80,
 "sector_pct": null,
 "theme_pct": null,
 "group": "Packaging & Containers",
@@ -2176,7 +2176,7 @@
 "stock_rs": 4.0986,
 "aligned": false,
 "td_score": 1,
-"rs_rating": 61,
+"rs_rating": 59,
 "sector_pct": 55.0,
 "theme_pct": 35.0,
 "group": "Auto Parts",
@@ -2238,7 +2238,7 @@
 "KRSNAA"
 ],
 "morning_rule": false,
-"r3m": 5.0,
+"r3m": 4.7,
 "mom_parts": {
 "stock": 61.2,
 "size": 53.9,
@@ -2270,7 +2270,7 @@
 "stock_rs": -16.4909,
 "aligned": false,
 "td_score": 1,
-"rs_rating": 62,
+"rs_rating": 64,
 "sector_pct": 96.0,
 "theme_pct": 50.0,
 "group": "Drug Manufacturers - Specialty & Generic",
@@ -2322,7 +2322,7 @@
 "AJANTPHARM"
 ],
 "morning_rule": false,
-"r3m": 18.0,
+"r3m": 17.7,
 "mom_parts": {
 "stock": 67.6,
 "size": 63.6,
@@ -2354,7 +2354,7 @@
 "stock_rs": 4.106,
 "aligned": true,
 "td_score": 3,
-"rs_rating": 62,
+"rs_rating": 60,
 "sector_pct": 74.0,
 "theme_pct": 76.0,
 "group": "Asset Management",
@@ -2387,7 +2387,7 @@
 "stock_rs": 49.6895,
 "aligned": false,
 "td_score": 1,
-"rs_rating": 85,
+"rs_rating": 83,
 "sector_pct": null,
 "theme_pct": 41.0,
 "group": "Lodging",
@@ -2420,7 +2420,7 @@
 "stock_rs": -8.4057,
 "aligned": false,
 "td_score": 0,
-"rs_rating": 46,
+"rs_rating": 41,
 "sector_pct": null,
 "theme_pct": null,
 "group": null,
@@ -2453,7 +2453,7 @@
 "stock_rs": 3.0038,
 "aligned": true,
 "td_score": 3,
-"rs_rating": 64,
+"rs_rating": 62,
 "sector_pct": 97.0,
 "theme_pct": 76.0,
 "group": "Real Estate - Diversified",
@@ -2490,7 +2490,7 @@
 "stock_rs": 107.4767,
 "aligned": false,
 "td_score": 1,
-"rs_rating": 91,
+"rs_rating": 90,
 "sector_pct": 16.0,
 "theme_pct": null,
 "group": "Household & Personal Products",
@@ -2522,7 +2522,7 @@
 "DABUR"
 ],
 "morning_rule": false,
-"r3m": 9.6,
+"r3m": 9.4,
 "mom_parts": {
 "stock": 63.2,
 "size": 53.9,
@@ -2553,7 +2553,7 @@
 "stock_rs": -0.4196,
 "aligned": false,
 "td_score": 1,
-"rs_rating": 77,
+"rs_rating": 76,
 "sector_pct": 96.0,
 "theme_pct": null,
 "group": null,
@@ -2586,7 +2586,7 @@
 "stock_rs": 12.8307,
 "aligned": true,
 "td_score": 3,
-"rs_rating": 56,
+"rs_rating": 50,
 "sector_pct": 81.0,
 "theme_pct": 78.0,
 "group": "Information Technology Services",
