@@ -1,5 +1,5 @@
 {
-"generated": "2026-11-30 20:43 UTC",
+"generated": "2026-12-01 04:58 UTC",
 "market": "NSE",
 "watch_only": false,
 "asof": "2026-11-30",
@@ -232,7 +232,7 @@
 "AJANTPHARM"
 ],
 "morning_rule": false,
-"r3m": 15.6,
+"r3m": 18.0,
 "mom_parts": {
 "stock": 67.6,
 "size": 63.6,
@@ -292,7 +292,7 @@
 "KRSNAA"
 ],
 "morning_rule": false,
-"r3m": 3.8,
+"r3m": 5.0,
 "mom_parts": {
 "stock": 61.2,
 "size": 53.9,
@@ -359,7 +359,7 @@
 "DABUR"
 ],
 "morning_rule": false,
-"r3m": 12.6,
+"r3m": 9.6,
 "mom_parts": {
 "stock": 63.2,
 "size": 53.9,
@@ -413,7 +413,7 @@
 "J&KBANK"
 ],
 "morning_rule": true,
-"r3m": 22.8,
+"r3m": 21.2,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -455,7 +455,7 @@
 "CARTRADE"
 ],
 "morning_rule": true,
-"r3m": 16.8,
+"r3m": 14.4,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -508,7 +508,7 @@
 "BANKINDIA"
 ],
 "morning_rule": false,
-"r3m": 28.1,
+"r3m": 31.5,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -551,7 +551,7 @@
 "BANKINDIA"
 ],
 "morning_rule": true,
-"r3m": 28.1,
+"r3m": 31.5,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -621,7 +621,7 @@
 "J&KBANK"
 ],
 "morning_rule": false,
-"r3m": 17.8,
+"r3m": 14.2,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -674,7 +674,7 @@
 "J&KBANK"
 ],
 "morning_rule": true,
-"r3m": 17.8,
+"r3m": 14.2,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -716,7 +716,7 @@
 "CARTRADE"
 ],
 "morning_rule": true,
-"r3m": 25.8,
+"r3m": 27.0,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -778,7 +778,7 @@
 "ITDC"
 ],
 "morning_rule": false,
-"r3m": 24.0,
+"r3m": 27.5,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -833,7 +833,7 @@
 "CANTABIL"
 ],
 "morning_rule": false,
-"r3m": 33.8,
+"r3m": 32.1,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -899,7 +899,7 @@
 "MEDANTA"
 ],
 "morning_rule": false,
-"r3m": 22.6,
+"r3m": 12.6,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -908,6 +908,69 @@
 "sector": null
 },
 "mom_score": 62.2
+},
+{
+"id": "TF-GREAVESCOT-2026-11-27",
+"symbol": "GREAVESCOT",
+"name": "Greaves Cotton Limited",
+"system": "Trend 9/21",
+"bucket": "tf",
+"kind": "TF_BRK",
+"order": "LIMIT",
+"when": "next open",
+"side": "BUY",
+"price": 337.72,
+"ref": 334.38,
+"stop": 259.14,
+"exit_rule": "daily close with EMA 9 below EMA 21 -> sell next open",
+"note": "cup breakout 2026-11-27, cup 23 m, +0.9% vs entry 331.50; stop = EMA 21 (min 4%)",
+"base_months": 23,
+"score": 2,
+"value_cr": 287.0183,
+"entry0": 331.5,
+"late_pct": 0.9,
+"sector": "Infrastructure",
+"sector_rs": -6.8079,
+"theme": "",
+"theme_rs": null,
+"stock_rs": 62.9479,
+"aligned": false,
+"td_score": 1,
+"rs_rating": 87,
+"sector_pct": 27.0,
+"theme_pct": null,
+"group": "Specialty Industrial Machinery",
+"lane": "hold",
+"group_pulse": 21.2,
+"group_rank": 38,
+"results_score": 0.64,
+"results_ind": "Compressors Pumps & Diesel Engines",
+"rank": 4,
+"risk_pct": 30.3,
+"ind": "Compressors Pumps & Diesel Engines",
+"ind_members": [
+"GREAVESCOT",
+"CUMMINSIND",
+"INGERRAND",
+"KIRLPNU",
+"OSWALPUMPS",
+"SHAKTIPUMP",
+"SWARAJENG",
+"ELGIEQUIP",
+"KIRLOSBROS",
+"KSB",
+"KIRLOSENG"
+],
+"morning_rule": false,
+"r3m": 75.9,
+"size_index": "NIFTY SMALLCAP 250",
+"sector_index": "NIFTY INFRASTRUCTURE",
+"mom_parts": {
+"stock": 74.2,
+"size": 53.9,
+"sector": 58.0
+},
+"mom_score": 62.0
 },
 {
 "id": "PR-AXISBANK-2026-11-27",
@@ -952,7 +1015,7 @@
 "J&KBANK"
 ],
 "morning_rule": true,
-"r3m": 10.8,
+"r3m": 11.7,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1005,7 +1068,7 @@
 "J&KBANK"
 ],
 "morning_rule": true,
-"r3m": 25.2,
+"r3m": 27.7,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1065,7 +1128,7 @@
 "GARFIBRES"
 ],
 "morning_rule": false,
-"r3m": 15.4,
+"r3m": 17.8,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1111,7 +1174,7 @@
 "group_rank": 20,
 "results_score": 0.98,
 "results_ind": "Auto Components & Equipments",
-"rank": 4,
+"rank": 5,
 "risk_pct": 7.8,
 "ind": "Auto Components & Equipments",
 "ind_members": [
@@ -1147,7 +1210,7 @@
 "ASKAUTOLTD"
 ],
 "morning_rule": false,
-"r3m": 24.5,
+"r3m": 26.3,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY AUTO",
 "mom_parts": {
@@ -1222,7 +1285,7 @@
 "ASKAUTOLTD"
 ],
 "morning_rule": false,
-"r3m": 8.6,
+"r3m": 9.9,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY AUTO",
 "mom_parts": {
@@ -1275,7 +1338,7 @@
 "J&KBANK"
 ],
 "morning_rule": true,
-"r3m": -0.8,
+"r3m": 2.7,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1325,7 +1388,7 @@
 "HEGAM"
 ],
 "morning_rule": false,
-"r3m": 15.5,
+"r3m": 15.2,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1440,7 +1503,7 @@
 "J&KBANK"
 ],
 "morning_rule": false,
-"r3m": 3.4,
+"r3m": 2.7,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1493,7 +1556,7 @@
 "J&KBANK"
 ],
 "morning_rule": true,
-"r3m": 3.4,
+"r3m": 2.7,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1502,6 +1565,77 @@
 "sector": 63.1
 },
 "mom_score": 58.8
+},
+{
+"id": "RET-POONAWALLA-2026-11-27",
+"symbol": "POONAWALLA",
+"name": "Poonawalla Fincorp Limited",
+"system": "Breakout retest",
+"bucket": "rt",
+"kind": "RETEST",
+"order": "LIMIT",
+"when": "next open",
+"side": "BUY",
+"price": 508.94,
+"ref": 503.9,
+"stop": 462.37,
+"target": 648.65,
+"exit_rule": "3R target 648.65 or the stop, max 120 days (as tested)",
+"note": "retest of the old breakout level 479.40 on 2026-11-27, next resistance 532.30",
+"score": 2,
+"value_cr": null,
+"sector": null,
+"sector_rs": null,
+"theme": null,
+"theme_rs": null,
+"stock_rs": null,
+"aligned": false,
+"td_score": null,
+"group": "Credit Services",
+"lane": "mid",
+"group_pulse": 19.2,
+"group_rank": 39,
+"rank": 3,
+"risk_pct": 10.1,
+"ind": "Non Banking Financial Company (NBFC)",
+"ind_members": [
+"SUNDARMFIN",
+"AIIL",
+"POONAWALLA",
+"SHRIRAMFIN",
+"BAJFINANCE",
+"M&MFIN",
+"PAISALO",
+"SBICARD",
+"INDOSTAR",
+"ARMANFIN",
+"MANCREDIT",
+"CHOLAFIN",
+"TATACAP",
+"SBFC",
+"MUFIN",
+"FEDFINA",
+"NORTHARC",
+"SGFIN",
+"HDBFS",
+"CGCL",
+"FIVESTAR",
+"AYE",
+"PIRAMALFIN",
+"MUTHOOTFIN",
+"IIFL",
+"MANAPPURAM"
+],
+"morning_rule": false,
+"r3m": null,
+"size_index": "NIFTY SMALLCAP 250",
+"sector_index": "NIFTY FINANCIAL SERVICES",
+"mom_parts": {
+"stock": null,
+"size": 53.9,
+"sector": 63.1
+},
+"mom_score": 58.5
 },
 {
 "id": "RET-WESTLIFE-2026-11-27",
@@ -1532,7 +1666,7 @@
 "lane": "mid",
 "group_pulse": 19.0,
 "group_rank": 41,
-"rank": 3,
+"rank": 4,
 "risk_pct": 11.5,
 "ind": "Restaurants",
 "ind_members": [
@@ -1544,7 +1678,7 @@
 "RBA"
 ],
 "morning_rule": false,
-"r3m": 11.1,
+"r3m": 11.3,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1583,7 +1717,7 @@
 "lane": "mid",
 "group_pulse": 19.2,
 "group_rank": 39,
-"rank": 4,
+"rank": 5,
 "risk_pct": 6.1,
 "ind": "Microfinance Institutions",
 "ind_members": [
@@ -1594,7 +1728,7 @@
 "SATIN"
 ],
 "morning_rule": false,
-"r3m": 6.2,
+"r3m": 5.0,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1633,7 +1767,7 @@
 "lane": "build",
 "group_pulse": 54.0,
 "group_rank": 4,
-"rank": 5,
+"rank": 6,
 "risk_pct": 8.1,
 "ind": "Private Sector Bank",
 "ind_members": [
@@ -1657,7 +1791,7 @@
 "J&KBANK"
 ],
 "morning_rule": false,
-"r3m": 1.4,
+"r3m": 2.0,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1666,203 +1800,6 @@
 "sector": 63.1
 },
 "mom_score": 57.6
-},
-{
-"id": "RET-POONAWALLA-2026-11-27",
-"symbol": "POONAWALLA",
-"name": "Poonawalla Fincorp Limited",
-"system": "Breakout retest",
-"bucket": "rt",
-"kind": "RETEST",
-"order": "LIMIT",
-"when": "next open",
-"side": "BUY",
-"price": 508.94,
-"ref": 503.9,
-"stop": 462.37,
-"target": 648.65,
-"exit_rule": "3R target 648.65 or the stop, max 120 days (as tested)",
-"note": "retest of the old breakout level 479.40 on 2026-11-27, next resistance 532.30",
-"score": 2,
-"value_cr": null,
-"sector": null,
-"sector_rs": null,
-"theme": null,
-"theme_rs": null,
-"stock_rs": null,
-"aligned": false,
-"td_score": null,
-"group": "Credit Services",
-"lane": "mid",
-"group_pulse": 19.2,
-"group_rank": 39,
-"rank": 6,
-"risk_pct": 10.1,
-"ind": "Non Banking Financial Company (NBFC)",
-"ind_members": [
-"SUNDARMFIN",
-"AIIL",
-"POONAWALLA",
-"SHRIRAMFIN",
-"BAJFINANCE",
-"M&MFIN",
-"PAISALO",
-"SBICARD",
-"INDOSTAR",
-"ARMANFIN",
-"MANCREDIT",
-"CHOLAFIN",
-"TATACAP",
-"SBFC",
-"MUFIN",
-"FEDFINA",
-"NORTHARC",
-"SGFIN",
-"HDBFS",
-"CGCL",
-"FIVESTAR",
-"AYE",
-"PIRAMALFIN",
-"MUTHOOTFIN",
-"IIFL",
-"MANAPPURAM"
-],
-"morning_rule": false,
-"r3m": 6.6,
-"size_index": "NIFTY SMALLCAP 250",
-"sector_index": "NIFTY FINANCIAL SERVICES",
-"mom_parts": {
-"stock": 55.4,
-"size": 53.9,
-"sector": 63.1
-},
-"mom_score": 57.5
-},
-{
-"id": "T921-TEXINFRA-2026-11-27",
-"symbol": "TEXINFRA",
-"name": "Texmaco Infrastructure & Holdings Limited",
-"system": "9/21 trend",
-"bucket": "t9",
-"kind": "T921",
-"order": "LIMIT",
-"when": "next open",
-"side": "BUY",
-"price": 127.12,
-"ref": 125.86,
-"stop": 117.1,
-"exit_rule": "Supertrend(10,3) turns red -> sell next open",
-"note": "EMA 9/21 cross 2026-11-27, stop 7.5% below",
-"score": 3,
-"value_cr": 8.99,
-"sector": null,
-"sector_rs": null,
-"theme": null,
-"theme_rs": null,
-"stock_rs": null,
-"aligned": false,
-"td_score": null,
-"group": "Real Estate Services",
-"lane": "weak",
-"group_pulse": 31.7,
-"group_rank": 21,
-"results_score": 0.68,
-"results_ind": "Diversified Commercial Services",
-"rank": 1,
-"risk_pct": 8.6,
-"ind": "Diversified Commercial Services",
-"ind_members": [
-"IGIL",
-"KAPSTON",
-"WEWORK",
-"UDS",
-"SOUTHWEST",
-"EFCIL",
-"TEAMLEASE",
-"NESCO",
-"SMARTWORKS",
-"HEMIPROP",
-"TEXINFRA",
-"CMSINFO",
-"QUESS",
-"INOXGREEN",
-"SANGHVIMOV",
-"BLUSPRING",
-"AWFIS"
-],
-"morning_rule": true,
-"r3m": 13.4,
-"size_index": "NIFTY SMALLCAP 250",
-"sector_index": null,
-"mom_parts": {
-"stock": 60.9,
-"size": 53.9,
-"sector": null
-},
-"mom_score": 57.4
-},
-{
-"id": "TF-GREAVESCOT-2026-11-27",
-"symbol": "GREAVESCOT",
-"name": "Greaves Cotton Limited",
-"system": "Trend 9/21",
-"bucket": "tf",
-"kind": "TF_BRK",
-"order": "LIMIT",
-"when": "next open",
-"side": "BUY",
-"price": 337.72,
-"ref": 334.38,
-"stop": 259.14,
-"exit_rule": "daily close with EMA 9 below EMA 21 -> sell next open",
-"note": "cup breakout 2026-11-27, cup 23 m, +0.9% vs entry 331.50; stop = EMA 21 (min 4%)",
-"base_months": 23,
-"score": 2,
-"value_cr": 287.0183,
-"entry0": 331.5,
-"late_pct": 0.9,
-"sector": "Infrastructure",
-"sector_rs": -6.8079,
-"theme": "",
-"theme_rs": null,
-"stock_rs": 62.9479,
-"aligned": false,
-"td_score": 1,
-"rs_rating": 87,
-"sector_pct": 27.0,
-"theme_pct": null,
-"group": "Specialty Industrial Machinery",
-"lane": "hold",
-"group_pulse": 21.2,
-"group_rank": 38,
-"results_score": 0.64,
-"results_ind": "Compressors Pumps & Diesel Engines",
-"rank": 5,
-"risk_pct": 30.3,
-"ind": "Compressors Pumps & Diesel Engines",
-"ind_members": [
-"GREAVESCOT",
-"CUMMINSIND",
-"INGERRAND",
-"KIRLPNU",
-"OSWALPUMPS",
-"SHAKTIPUMP",
-"SWARAJENG",
-"ELGIEQUIP",
-"KIRLOSBROS",
-"KSB",
-"KIRLOSENG"
-],
-"morning_rule": false,
-"r3m": null,
-"size_index": "NIFTY SMALLCAP 250",
-"sector_index": "NIFTY INFRASTRUCTURE",
-"mom_parts": {
-"stock": null,
-"size": 53.9,
-"sector": 58.0
-},
-"mom_score": 56.0
 },
 {
 "id": "PR-NELCAST-2026-11-27",
@@ -1895,7 +1832,7 @@
 "AIAENG"
 ],
 "morning_rule": true,
-"r3m": 26.8,
+"r3m": 24.6,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2301,7 +2238,7 @@
 "KRSNAA"
 ],
 "morning_rule": false,
-"r3m": 3.8,
+"r3m": 5.0,
 "mom_parts": {
 "stock": 61.2,
 "size": 53.9,
@@ -2385,7 +2322,7 @@
 "AJANTPHARM"
 ],
 "morning_rule": false,
-"r3m": 15.6,
+"r3m": 18.0,
 "mom_parts": {
 "stock": 67.6,
 "size": 63.6,
@@ -2585,7 +2522,7 @@
 "DABUR"
 ],
 "morning_rule": false,
-"r3m": 12.6,
+"r3m": 9.6,
 "mom_parts": {
 "stock": 63.2,
 "size": 53.9,
