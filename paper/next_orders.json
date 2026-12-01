@@ -1,42 +1,42 @@
 {
   "BANKNIFTY": {
-    "date": "2026-11-27 00:00:00",
-    "close": 63281.2,
+    "date": "2026-11-30 00:00:00",
+    "close": 64394.4,
     "prev_top": 63946.8,
-    "prev_bottom": 62600.8,
+    "prev_bottom": 63281.2,
     "position": "LONG from 54,403.00 (2026-10-28)",
     "orders": [
-      "HOLD long. Stop: Sell below 62,576 \u2014 system point (exit & REVERSE)",
+      "HOLD long. Stop: Sell below 63,256 \u2014 system point (exit & REVERSE)",
       "Gap > 1% beyond a level at the open: exit only, no new trade (let the market settle)"
     ],
     "lines": {
       "Entry": 54403.0,
-      "Stop-loss (reverse)": 62575.8
+      "Stop-loss (reverse)": 63256.2
     },
-    "open_pnl": 8878.2,
+    "open_pnl": 9991.4,
     "breakeven_active": "True",
     "futures_contract_expiry": "2026-12-29",
     "lot_size": 30,
-    "spot_close": 63040.9
+    "spot_close": 64787.15
   },
   "NIFTY": {
-    "date": "2026-11-27 00:00:00",
-    "close": 25699.3,
+    "date": "2026-11-30 00:00:00",
+    "close": 26135.2,
     "prev_top": 26029.4,
-    "prev_bottom": 25369.5,
+    "prev_bottom": 25699.3,
     "position": "LONG from 25,427.30 (2026-11-19)",
     "orders": [
-      "HOLD long. Stop: Sell below 25,427 \u2014 breakeven SL (exit only)",
+      "HOLD long. Stop: Sell below 25,687 \u2014 system point (exit & REVERSE)",
       "Gap > 1% beyond a level at the open: exit only, no new trade (let the market settle)"
     ],
     "lines": {
       "Entry": 25427.3,
-      "Stop-loss": 25427.3
+      "Stop-loss (reverse)": 25687.3
     },
-    "open_pnl": 272.0,
+    "open_pnl": 707.9,
     "breakeven_active": "True",
     "futures_contract_expiry": "2026-12-29",
     "lot_size": 65,
-    "spot_close": 25607.2
+    "spot_close": 26150.55
   }
 }
