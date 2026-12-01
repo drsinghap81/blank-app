@@ -26,7 +26,10 @@ def mf(q, must=("direct", "growth"), avoid=("idcw", "dividend", "bonus", "regula
     if ALL is None:                                       # the full AMFI scheme list (search returns 15 at most)
         ALL = json.load(urllib.request.urlopen("https://api.mfapi.in/mf", timeout=120))
     words = q.lower().split()
-    r = [x for x in ALL if all(w in x["schemeName"].lower() for w in words)][:60]
+    def ok(x):
+        nm = " " + x["schemeName"].lower().replace("-", " ") + " "
+        return all(w in nm for w in words) and all(w in nm for w in must) and not any(w in nm for w in avoid)
+    r = [x for x in ALL if ok(x)][:8]
     best = None
     for s in r:
         nm = " " + s["schemeName"].lower().replace("-", " ") + " "
