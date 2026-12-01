@@ -216,9 +216,15 @@ class AngelEquity:
             d = self._data(self._call(api.getMarketData, "FULL", {exchange: ids[i:i + 50]})) or {}
             for q in d.get("fetched") or []:
                 g = lambda *ks: next((float(q[k]) for k in ks if q.get(k) not in (None, "")), 0.0)  # noqa: E731  field names vary
+                # 1 Dec 2026 (BANKNIFTY 63300 CE: Rs 6,500 of an Rs 11,830 loss was spread / slippage): best bid / ask, their
+                # quantities and open interest from the FULL quote's depth, for the option trader's liquidity check
+                dp = q.get("depth") or {}; b0 = ((dp.get("buy") or [{}]) or [{}])[0] or {}; s0 = ((dp.get("sell") or [{}]) or [{}])[0] or {}
+                f = lambda o, k: float(o.get(k) or 0)  # noqa: E731
                 out[str(q.get("symbolToken"))] = dict(ltp=g("ltp"), high=g("high"), low=g("low"), open=g("open"),
                                                       vol=g("tradeVolume", "volume", "totalTradedVolume", "vtt"),
-                                                      atp=g("avgPrice", "averagePrice", "atp", "averageTradedPrice"))
+                                                      atp=g("avgPrice", "averagePrice", "atp", "averageTradedPrice"),
+                                                      bid=f(b0, "price"), bq=f(b0, "quantity"), ask=f(s0, "price"), aq=f(s0, "quantity"),
+                                                      oi=g("opnInterest", "openInterest", "oi"))
         return out
 
     def orders(self):
@@ -466,6 +472,25 @@ class AngelEquity:
                     and abs(float(x.get("strike") or 0) / 100 - float(strike)) < 0.01:
                 return str(x["token"]), x["symbol"]
         return None
+
+    def opt_strikes(self, name, expiry, exchange="NFO"):
+        """1 Dec 2026: every listed strike of `name` for that expiry (rupees, sorted) - to pick a round / most-traded strike near ATM."""
+        exp = expiry.strftime("%d%b%Y").upper()
+        return sorted({round(float(x.get("strike") or 0) / 100, 2) for x in self._master()
+                       if x.get("exch_seg") == exchange and x.get("name") == name and str(x.get("instrumenttype", "")).startswith("OPT")
+                       and str(x.get("expiry", "")).upper() == exp})
+
+    def gtt_list(self):
+        """1 Dec 2026 (GRAPHITE bought by a GTT buy left on Angel after its setup ended): active GTT rules on Angel ->
+        list of dict(id, symbol, side, qty, trigger, price, status)."""
+        api = self._session()
+        r = self._call(api.gttLists, ["NEW", "ACTIVE"], 1, 200, tries=2) or {}
+        out = []
+        for g_ in (self._data(r) or []):
+            out.append(dict(id=str(g_.get("id")), symbol=str(g_.get("tradingsymbol", "")).replace("-EQ", ""), side=g_.get("transactiontype"),
+                            qty=int(float(g_.get("qty") or 0)), trigger=float(g_.get("triggerprice") or 0), price=float(g_.get("price") or 0),
+                            status=g_.get("status")))
+        return out
 
     def candles_int(self, exchange, token, interval, days):
         """intraday candles (FIVE_MINUTE / FIFTEEN_MINUTE / ONE_HOUR): list of (iso time, o, h, l, c, v)."""
@@ -843,6 +868,13 @@ class MockBroker(AngelEquity):
 
     def opt_token(self, name, expiry, strike, typ, exchange="NFO"):
         return ("77", f"{name}{expiry:%d%b%y}{int(strike)}{typ}".upper())
+
+    def opt_strikes(self, name, expiry, exchange="NFO"):
+        return list(getattr(self, "strikes", {}).get(name, []))
+
+    def gtt_list(self):
+        return [dict(id=k, symbol=v["symbol"], side=v.get("side", "SELL"), qty=v["qty"], trigger=v["trigger"], price=v["price"], status="NEW")
+                for k, v in getattr(self, "gtts", {}).items() if v.get("active")]
 
     def candles_int(self, exchange, token, interval, days):
         return list(getattr(self, "icandles", []))

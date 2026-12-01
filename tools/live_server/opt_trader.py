@@ -34,6 +34,23 @@ CFG = dict(max_open=3, lots=1, day_loss=10000.0, lull=("11:00", "14:30"), last_e
 # 20 Nov 2026 (Amritpal "Yes" after tools/research/asx_metal_filter.py, 2016-26, 12 metal F&O stocks, 32k stock-days): when ASX
 # 200 Materials lags the ASX 200 by > 0.5% that day, Indian metal stocks rose open->close on only 38% of days (avg -0.49%); when it
 # leads by > 0.5%, 52% (+0.18%) vs 45% (-0.12%) on all days. So: no CE on a metal stock on a weak-ASX-materials day, no PE on a strong one.
+# 1 Dec 2026 (Amritpal, BANKNIFTY 29 Dec 63300 CE: bought 2,049.35 at the 1% cap over a 2,029.05 trigger, paper exit 1,940 at 09:45,
+# real sell 1,852.17 hours later - Rs 6,500 of the Rs 11,830 loss was execution; "Yes do it, I also suggest go with nearest whole
+# number like 63500 or 63000"):
+#   strike  : before the open each underlying's strike = the one with the most open interest (CE + PE) among the nightly ATM strike,
+#             its neighbours and the nearest ROUND strike (BANKNIFTY 500s, NIFTY / FINNIFTY / MIDCPNIFTY 100s, stocks the roundest
+#             strike within one step); ties go to the round one.
+#   entry   : the live order is only sent when the contract is liquid at the signal - bid-ask spread <= 0.5% of the premium (indices)
+#             or <= max(1 tick, 1%) (stocks), at least 5 / 2 lots at the best bid and ask, 50 / 20 lots traded today, premium >= Rs 5
+#             for stocks - and the stop (signal low) is within 6% (indices) / 8% (stocks) of the trigger. Otherwise the trade stays a
+#             paper record marked "skip_live" (it does not take a slot or count to the daily stop).
+#   exit    : the live sell goes at the best bid, re-priced every minute (1 tick lower each time, never under 95% of the stop) until
+#             Angel fills it; a push alert if Angel still holds it 2 minutes after the paper exit. The 1R half-booking sells the same way.
+#   stocks  : each contract's spread / depth is recorded every 5 minutes; a stock whose options passed the check in under 40% of
+#             the checks over its last 10 days (3+ days seen) is left out of the next day's list (the next most-traded stock comes in).
+LIQ = dict(index=dict(spread=0.005, depth_lots=5, vol_lots=50, min_prem=0.0, stop_cap=0.06),
+           stock=dict(spread=0.01, depth_lots=2, vol_lots=20, min_prem=5.0, stop_cap=0.08))
+ROUND = {"BANKNIFTY": 500, "NIFTY": 100, "FINNIFTY": 100, "MIDCPNIFTY": 100}
 METALS = {"TATASTEEL", "HINDALCO", "JSWSTEEL", "SAIL", "VEDL", "NMDC", "NATIONALUM", "JINDALSTEL", "HINDZINC", "COALINDIA", "JSL",
           "HINDCOPPER", "APLAPOLLO", "NIFTYMETAL"}
 
@@ -178,12 +195,20 @@ class OptTrader:
         self._stage("building today's contract list")
         rows = self.rows_fn() or []
         idx = [r for r in rows if r.get("kind") == "index"]
-        stk = sorted([r for r in rows if r.get("kind") != "index"], key=lambda r: -(r.get("atm_vol5") or 0))[:CFG["top"]]
+        bad = self._illiquid_names()
+        stk = [r for r in sorted([r for r in rows if r.get("kind") != "index"], key=lambda r: -(r.get("atm_vol5") or 0)) if r["symbol"] not in bad][:CFG["top"]]
+        if bad:
+            self.note(f"left out for thin options (under 40% liquid checks, last 10 days): {', '.join(sorted(bad))}")
         uni = []
         for r in idx + stk:
             try:
                 ex = date.fromisoformat(r["expiry"])
-                ce = self.b.opt_token(r["symbol"], ex, r["strike"], "CE"); pe = self.b.opt_token(r["symbol"], ex, r["strike"], "PE")
+                k0 = self._pick_strike(r, ex)
+                ce = self.b.opt_token(r["symbol"], ex, k0, "CE"); pe = self.b.opt_token(r["symbol"], ex, k0, "PE")
+                if k0 != r["strike"] and ce and pe:
+                    r = dict(r, strike=k0)
+                elif not (ce and pe):
+                    ce = self.b.opt_token(r["symbol"], ex, r["strike"], "CE"); pe = self.b.opt_token(r["symbol"], ex, r["strike"], "PE")
             except Exception:  # noqa: BLE001
                 ce = pe = None
             if ce and pe:
@@ -196,6 +221,131 @@ class OptTrader:
         self.uni, self.uni_day = uni, d
         self.note(f"contract list ready: {len(uni)} underlyings ({len(idx)} indices + {len(stk)} stocks), PCR for {len(self.pcr)}")
         return uni
+
+    @staticmethod
+    def _roundness(k):
+        """how round a strike is: 1000s > 500s > 100s > 50s > 10s > 5s > 1s > the rest (higher = rounder)"""
+        for n, u in enumerate((1000, 500, 100, 50, 10, 5, 1)):
+            if abs(k / u - round(k / u)) < 1e-6:
+                return 7 - n
+        return 0
+
+    def _pick_strike(self, r, ex):
+        """1 Dec 2026: the ATM strike from the nightly list, its neighbours and the nearest round strike - the one with the most open
+        interest (CE + PE, previous close) wins; ties go to the rounder strike. Falls back to the nightly strike on any problem."""
+        k0 = float(r["strike"])
+        try:
+            S = [float(x) for x in (self.b.opt_strikes(r["symbol"], ex) or [])]
+        except Exception:  # noqa: BLE001
+            S = []
+        if len(S) < 3 or k0 not in S:
+            return r["strike"]
+        i = S.index(k0); step = min(abs(S[i] - S[i - 1]) if i else 1e9, abs(S[i + 1] - S[i]) if i + 1 < len(S) else 1e9)
+        cand = {S[j] for j in (i - 1, i, i + 1) if 0 <= j < len(S)}
+        u = ROUND.get(r["symbol"])
+        if u:
+            kr = round(k0 / u) * u
+            if kr in S and abs(kr - k0) <= u / 2 + 1e-6:
+                cand.add(kr)
+        else:                                                  # stocks: the roundest listed strike within one step
+            near = [k for k in S if abs(k - k0) <= step + 1e-6]
+            if near:
+                cand.add(max(near, key=lambda k: (self._roundness(k), -abs(k - k0))))
+        toks = {}
+        for k in cand:
+            for typ in ("CE", "PE"):
+                try:
+                    tk = self.b.opt_token(r["symbol"], ex, k, typ)
+                except Exception:  # noqa: BLE001
+                    tk = None
+                if tk:
+                    toks.setdefault(k, []).append(str(tk[0]))
+        try:
+            Q = self.b.fo_quotes("NFO", [t for v in toks.values() for t in v]) if toks else {}
+        except Exception:  # noqa: BLE001
+            Q = {}
+        oi = {k: sum((Q.get(t) or {}).get("oi") or 0 for t in v) for k, v in toks.items() if len(v) == 2}
+        if not oi or max(oi.values()) <= 0:
+            return r["strike"]
+        best = max(oi, key=lambda k: (oi[k], self._roundness(k), -abs(k - k0)))
+        if best != k0:
+            self.note(f"{r['symbol']} strike {best:g} instead of {k0:g} (open interest {oi[best]:,.0f} vs {oi.get(k0, 0):,.0f})")
+        return int(best) if float(best).is_integer() else best
+
+    # ------------------------------------------------------------------ liquidity (1 Dec 2026)
+    def _liq(self, u, info, trig=None, sig_low=None):
+        """None if the contract can take a live order now, else the reason (spread, depth, volume, premium, stop width)."""
+        L = LIQ["index" if u.get("kind") == "index" else "stock"]
+        q = self.fq_last.get(str(info["token"])) or {}
+        if time.time() - self.feed_ok > 60 or not q:
+            return "no fresh quote"
+        bid, ask, ltp = q.get("bid") or 0, q.get("ask") or 0, q.get("ltp") or 0
+        lot1 = u.get("lot") or 1
+        if L["min_prem"] and ltp < L["min_prem"]:
+            return f"premium {ltp:g} under Rs {L['min_prem']:g}"
+        if bid <= 0 or ask <= 0 or ask < bid:
+            return "no two-sided quote"
+        mid = (bid + ask) / 2; sp = ask - bid
+        if sp > max(L["spread"] * mid, CFG["tick"] + 1e-9 if u.get("kind") != "index" else 0):
+            return f"spread {sp / mid * 100:.1f}%"
+        if (q.get("bq") or 0) < L["depth_lots"] * lot1 or (q.get("aq") or 0) < L["depth_lots"] * lot1:
+            return f"thin book ({(q.get('bq') or 0) / lot1:.0f} / {(q.get('aq') or 0) / lot1:.0f} lots at the best bid / ask)"
+        if (q.get("vol") or 0) < L["vol_lots"] * lot1:
+            return f"only {(q.get('vol') or 0) / lot1:.0f} lots traded today"
+        if trig and sig_low is not None and (trig - sig_low) / trig > L["stop_cap"]:
+            return f"stop {(trig - sig_low) / trig * 100:.1f}% away (cap {L['stop_cap'] * 100:.0f}%)"
+        return None
+
+    def _liq_record(self):
+        """every check: did each contract pass spread / depth now? Stored per day per underlying in opt_liq.json (last 30 days)."""
+        p = os.path.join(self.dir, "opt_liq.json"); day = str(now_ist().date())
+        try:
+            D = json.load(open(p))
+        except Exception:  # noqa: BLE001
+            D = {}
+        for u in self.uni or []:
+            for sd in ("ce", "pe"):
+                why = self._liq(u, u[sd])
+                if why == "no fresh quote":
+                    continue
+                d = D.setdefault(u["symbol"], {}).setdefault(day, [0, 0]); d[0] += why is None; d[1] += 1
+        for k in list(D):
+            D[k] = {d: v for d, v in sorted(D[k].items())[-30:]}
+        try:
+            tmp = p + ".tmp"; json.dump(D, open(tmp, "w")); os.replace(tmp, p)
+        except Exception:  # noqa: BLE001
+            pass
+
+    def _illiquid_names(self):
+        try:
+            D = json.load(open(os.path.join(self.dir, "opt_liq.json")))
+        except Exception:  # noqa: BLE001
+            return set()
+        out = set()
+        for k, v in D.items():
+            if k in ROUND:
+                continue
+            days = sorted(v.items())[-10:]
+            if len(days) >= 3:
+                ok, n = sum(x[0] for _, x in days), sum(x[1] for _, x in days)
+                if n and ok / n < 0.40:
+                    out.add(k)
+        return out
+
+    def _bid_px(self, t, step=0):
+        """sell price: best bid minus `step` ticks (fresh quote), never under 95% of the stop; last price - 2% when no bid."""
+        try:
+            q = (self.b.fo_quotes("NFO", [t["token"]]) or {}).get(str(t["token"])) or {}
+        except Exception:  # noqa: BLE001
+            q = {}
+        bid = q.get("bid") or 0
+        if bid <= 0:
+            ltp = q.get("ltp") or self.b.ltp_ex("NFO", t["tsym"], t["token"]) or t.get("exit") or t["entry"]
+            px = ltp * 0.98
+        else:
+            px = bid - step * CFG["tick"]
+        floor = (t.get("stop0") or t.get("stop") or 0) * 0.95
+        return rnd(max(px, floor, CFG["tick"]))
 
     # ------------------------------------------------------------------ loop
     def start(self):
@@ -286,6 +436,10 @@ class OptTrader:
                 self.watch_fills()
             except Exception as ex:  # noqa: BLE001
                 self.log("opt_trader_fast", error=str(ex)[:160])
+            try:
+                self.watch_exits()
+            except Exception as ex:  # noqa: BLE001
+                self.log("opt_trader_exits", error=str(ex)[:160])
 
     def watch_fills(self):
         want = [t for t in self.st.get("trades", []) if t.get("oid") and t.get("live_entry") is None and not t.get("live_rejected") and t["state"] in ("pending", "open")]
@@ -305,6 +459,44 @@ class OptTrader:
                         t["live_state"] = f"Angel rejected the buy: {why}"
                         self.alert(f"{t['key']}: Angel rejected the live buy: {why}", key=f"otr:rej2:{t['key']}:{t['signal']}")
                         self.note(f"{t['key']} live buy rejected by Angel: {why} (paper trade carries on)")
+            self._save()
+        finally:
+            self.lock.release()
+
+    def watch_exits(self):
+        """1 Dec 2026: a closed paper trade whose live lot is still on Angel - re-price the sell every 60 s (1 tick lower each time)
+        and alert if Angel still holds it 2 minutes after the paper exit; a 1R half-booking that has not filled is re-priced the same way."""
+        due = [t for t in self.st.get("trades", []) if (t["state"] == "closed" and t.get("live_entry") is not None and t.get("live_exit") is None)
+               or ((t.get("half") or {}).get("live_oid") and not (t.get("half") or {}).get("live_done"))]
+        if not due:
+            return
+        om = self.b.order_map()
+        if not self.lock.acquire(timeout=8):
+            return
+        try:
+            now = time.time()
+            for t in due:
+                h = t.get("half") or {}
+                if h.get("live_oid") and not h.get("live_done"):
+                    st_ = str((om.get(h["live_oid"]) or {}).get("status", "")).lower()
+                    if st_ == "complete":
+                        h["live_done"] = True; h["live_px"] = (om[h["live_oid"]].get("avg") or h.get("px"))
+                    elif now - h.get("sent", now) >= 60 and st_ not in ("rejected",) and h.get("tries", 0) < 10:
+                        try:
+                            self.b.cancel_order(h["live_oid"], "NORMAL")
+                            h["tries"] = h.get("tries", 0) + 1
+                            h["live_oid"] = self.b.nfo_order(t["tsym"], t["token"], "SELL", h["qty"], self._bid_px(t, h["tries"])); h["sent"] = now
+                        except Exception as ex:  # noqa: BLE001
+                            self.alert(f"{t['key']}: the 1R half-booking did not fill and could not be re-priced - check Angel: {str(ex)[:80]}",
+                                       key=f"otr:half2:{t['key']}:{t['signal']}")
+                            h["live_done"] = True
+                if t["state"] == "closed" and t.get("live_entry") is not None and t.get("live_exit") is None:
+                    self._live_exit(t, om)
+                    if not t.get("late_alert") and t.get("closed_wall") and now - t["closed_wall"] >= 120 and t.get("live_exit") is None:
+                        t["late_alert"] = True
+                        self.alert(f"{t['key']}: the paper trade closed at {t.get('exit')} but Angel still holds the live lot "
+                                   f"({t.get('live_state') or 'sell not filled yet'}) - the app keeps re-pricing it every minute; check Angel",
+                                   key=f"otr:late:{t['key']}:{t['signal']}")
             self._save()
         finally:
             self.lock.release()
@@ -468,6 +660,10 @@ class OptTrader:
             for t in self.st["trades"]:
                 if t["state"] == "closed" and t.get("live_entry") is not None and t.get("live_exit") is None:
                     self._live_exit(t, om)
+            try:
+                self._liq_record()
+            except Exception as ex:  # noqa: BLE001
+                self.log("opt_trader_liq", error=str(ex)[:120])
             first = self.last_cycle is None
             self.last_cycle = now_ist().strftime("%H:%M:%S")
             _n = now_ist(); _m = (_n.minute // 5 + 1) * 5
@@ -479,11 +675,11 @@ class OptTrader:
 
     # ------------------------------------------------------------------ one contract
     def _open_count(self):
-        return sum(1 for t in self.st["trades"] if t["state"] in ("pending", "open"))
+        return sum(1 for t in self.st["trades"] if t["state"] in ("pending", "open") and not t.get("skip_live"))
 
     def day_pnl(self):
-        return sum(t.get("pnl") or 0 for t in self.st["trades"] if t["state"] == "closed") + \
-            sum(t.get("upnl") or 0 for t in self.st["trades"] if t["state"] == "open")
+        return sum(t.get("pnl") or 0 for t in self.st["trades"] if t["state"] == "closed" and not t.get("skip_live")) + \
+            sum(t.get("upnl") or 0 for t in self.st["trades"] if t["state"] == "open" and not t.get("skip_live"))
 
     def _contract(self, u, side, A, B, idx, day, om):
         key = f"{u['symbol']}|{side.upper()}"; c = [x[4] for x in A]; n = len(A)
@@ -538,6 +734,9 @@ class OptTrader:
         t = dict(key=key, symbol=u["symbol"], side=side.upper(), tsym=info["tsym"], token=info["token"], lot=lot, lot1=u["lot"], lots_n=CFG["lots"], signal=A[i][0],
                  sig_low=A[i][3], trigger=trig, limit=lim, state="pending", bars_waited=0, pcr_q=q, nf=round(nf, 2), bn=round(bn, 2),
                  live=self.live())
+        why = self._liq(u, info, trig, A[i][3]) if t["live"] else None
+        if why:
+            t["live"] = False; t["skip_live"] = why; t["live_state"] = f"not sent: {why}"
         if t["live"]:
             try:
                 t["oid"] = self.b.nfo_order(info["tsym"], info["token"], "BUY", lot, lim, trigger=trig)
@@ -546,7 +745,7 @@ class OptTrader:
                 t["live_state"] = f"buy order rejected: {str(ex)[:120]}"
                 self.alert(f"{key}: Angel rejected the live buy: {str(ex)[:100]}", key=f"otr:rej:{key}:{A[i][0]}")
         self.st["trades"].append(t)
-        self.note(f"{key} signal {hm}: buy above {trig}{' (LIVE order sent)' if t.get('oid') else ''}")
+        self.note(f"{key} signal {hm}: buy above {trig}{' (LIVE order sent)' if t.get('oid') else ''}{f' - live skipped: {why} (paper record only)' if why else ''}")
 
     def _manage(self, t, A, e5, last, info, lot, om, atr=None):
         idx_of = {x[0]: k for k, x in enumerate(A)}
@@ -624,9 +823,8 @@ class OptTrader:
         if t.get("live_entry") is None or t.get("live_exit") is not None:
             return
         try:
-            ltp = self.b.ltp_ex("NFO", t["tsym"], t["token"]) or px
-            oid = self.b.nfo_order(t["tsym"], t["token"], "SELL", qh, rnd(ltp * 0.98))
-            t["half"].update(live_oid=oid); t["live_state"] = f"booked {qh} on Angel · rest running"
+            oid = self.b.nfo_order(t["tsym"], t["token"], "SELL", qh, self._bid_px(t))
+            t["half"].update(live_oid=oid, sent=time.time(), tries=0); t["live_state"] = f"booked {qh} on Angel · rest running"
         except Exception as ex:  # noqa: BLE001
             t["half"]["live_error"] = str(ex)[:100]
             self.alert(f"{t['key']}: the 1R booking SELL of {qh} failed ({str(ex)[:80]}) - the full stop stays on Angel", key=f"otr:half:{t['key']}:{t['signal']}")
@@ -671,7 +869,7 @@ class OptTrader:
         self.note(f"{t['key']} cancelled: {why}")
 
     def _close(self, t, px, at, why):
-        t.update(state="closed", exit=round(px, 2), exit_at=at, why=why, upnl=None)
+        t.update(state="closed", exit=round(px, 2), exit_at=at, why=why, upnl=None, closed_wall=time.time())
         t["pnl"] = round((t["exit"] - t["entry"] - 0.01 * t["entry"]) * t["lot"]) + int((t.get("half") or {}).get("pnl") or 0)
         if t.get("oid") and t.get("live_entry") is None:            # the live buy never filled: withdraw it
             try:
@@ -689,7 +887,7 @@ class OptTrader:
         try:
             with open(self.hp, "a") as f:
                 f.write(json.dumps({k: t.get(k) for k in ("key", "symbol", "side", "signal", "filled_at", "entry", "exit", "exit_at", "why",
-                                                           "pnl", "lot", "live", "live_entry", "live_exit", "pcr_q", "half")} | {"day": self.st["day"]}) + "\n")
+                                                           "pnl", "lot", "live", "live_entry", "live_exit", "pcr_q", "half", "skip_live")} | {"day": self.st["day"]}) + "\n")
         except Exception:  # noqa: BLE001
             pass
 
@@ -719,6 +917,8 @@ class OptTrader:
                 return
         if (so or eo) and om is None:                       # order book not visible: wait, never risk a double sell
             return
+        if eo and st(eo) not in ("cancelled", "rejected") and time.time() - t.get("exit_sent", 0) < 60:
+            return                                          # 1 Dec 2026: a working sell is re-priced once a minute, not sooner
         if eo and st(eo) not in ("cancelled", "rejected"):  # earlier sell still working: withdraw it before re-pricing
             try:
                 self.b.cancel_order(eo, "NORMAL")
@@ -741,8 +941,9 @@ class OptTrader:
                 self._hist(t)
             return
         try:
-            ltp = self.b.ltp_ex("NFO", t["tsym"], t["token"]) or t["exit"]
-            t["live_exit_oid"] = self.b.nfo_order(t["tsym"], t["token"], "SELL", min(t["lot"], held), rnd(ltp * 0.98)); t["live_state"] = "sell order on Angel"
+            t["exit_tries"] = t.get("exit_tries", -1) + 1; t["exit_sent"] = time.time()
+            px = self._bid_px(t, t["exit_tries"])
+            t["live_exit_oid"] = self.b.nfo_order(t["tsym"], t["token"], "SELL", min(t["lot"], held), px); t["live_state"] = f"sell order on Angel at {px}"
         except Exception as ex:  # noqa: BLE001
             t["live_state"] = f"SELL FAILED - stop kept on Angel; close it in Angel: {str(ex)[:80]}"
             self.alert(f"{t['key']}: the live SELL failed (stop still on Angel) - close it in Angel: {str(ex)[:80]}", key=f"otr:sellfail:{t['key']}:{t['signal']}")

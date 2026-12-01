@@ -2985,6 +2985,71 @@ def mm_cancel(body: MMCancel, _=Depends(auth)):
     return dict(ok=True)
 
 
+_RECON = {}
+
+
+@app.post("/api/gtt_reconcile")
+def gtt_reconcile_api(_=Depends(auth)):
+    """1 Dec 2026: run the Angel GTT check now (orphan GTT buys, missing stops, holdings with no system)."""
+    return gtt_reconcile(force=True)
+
+
+def gtt_reconcile(force=False):
+    """1 Dec 2026 (Amritpal: GRAPHITE was bought at the open by a GTT buy left on Angel after its setup ended; ANGELONE's stop raise
+    said "Order not found"): compare Angel's active GTTs with the journal, twice a market day (09:20 and 13:00 IST) or on demand.
+      - a BUY GTT the app placed that the journal no longer waits on (cancelled / ended / unknown pending) -> cancel it + alert
+      - a BUY GTT the app did not place -> alert once a day (it may be yours: cancel it in Angel if not)
+      - a system trade held on Angel whose stop GTT is not active -> place the stop again (the protective-stop path) + alert
+      - an Angel holding no system manages -> one alert a day listing them (Adopt gives them a system and a stop)
+    Live mode only; read-only on any error."""
+    if not is_live():
+        return dict(skipped="dry run")
+    try:
+        G = broker.gtt_list(); acc = broker.account()
+    except Exception as ex:  # noqa: BLE001
+        log("gtt_reconcile_error", error=str(ex)[:200]); return dict(error=str(ex)[:200])
+    J = journal(); today = ist_now().date().isoformat(); out = dict(cancelled=[], unknown_buys=[], restopped=[], no_system=[])
+    held = {h["symbol"]: h["qty"] for h in acc["holdings"] if h["qty"] > 0}
+    waiting = {str(e.get("gtt_buy_id")) for k, e in J.items() if not k.startswith("_") and e.get("state") == "pending" and e.get("gtt_buy_id")}
+    ours = {str(e.get("gtt_buy_id")) for e in list(J.values()) + list((J.get("_done") or {}).values()) if isinstance(e, dict) and e.get("gtt_buy_id")}
+    active_sell = {str(g["id"]) for g in G if str(g.get("side")).upper() == "SELL"}
+    for g in G:
+        if str(g.get("side")).upper() != "BUY" or str(g["id"]) in waiting:
+            continue
+        if str(g["id"]) in ours:
+            try:
+                broker.gtt_cancel(g["id"], g["symbol"]); out["cancelled"].append(g["symbol"])
+                log("gtt_orphan_cancel", symbol=g["symbol"], gtt_id=g["id"], trigger=g.get("trigger"))
+                alert("exit", g["symbol"], f"Old GTT buy at {g.get('trigger')} was still on Angel after its setup ended - cancelled now.",
+                      key=f"gttorphan:{g['id']}")
+            except Exception as ex:  # noqa: BLE001
+                alert("nostop", g["symbol"], f"An old GTT buy at {g.get('trigger')} is still on Angel and could not be cancelled "
+                      f"({str(ex)[:60]}) - cancel it in Angel.", key=f"gttorphanfail:{g['id']}:{today}")
+        else:
+            out["unknown_buys"].append(g["symbol"])
+            alert("info", g["symbol"], f"A GTT buy at {g.get('trigger')} on Angel was not placed by the app. Cancel it in Angel if it "
+                  f"is not yours - it would buy outside your systems.", key=f"gttunknown:{g['id']}:{today}")
+    changed = False
+    for sym, e in J.items():
+        if sym.startswith("_") or e.get("state") != "open" or held.get(sym, 0) <= 0 or not e.get("gtt_id"):
+            continue
+        if str(e["gtt_id"]) not in active_sell:
+            old = e.pop("gtt_id"); e["gtt_tries"] = 0; _protect(sym, e); changed = True; out["restopped"].append(sym)
+            log("gtt_restop", symbol=sym, old=old, new=e.get("gtt_id"))
+            alert("nostop", sym, f"The stop GTT for {sym} was missing on Angel"
+                  + (f" - placed again at {e.get('gtt_trigger')}." if e.get("gtt_id") else " and could NOT be placed again - put a stop in Angel now."),
+                  key=f"restop:{sym}:{today}")
+    if changed:
+        save_journal(J)
+    tracked = {k for k in J if not k.startswith("_")}
+    out["no_system"] = sorted(s_ for s_ in held if s_ not in tracked)
+    if out["no_system"]:
+        alert("info", "", f"Held on Angel with no system or stop: {', '.join(out['no_system'][:12])}. Trade Live > Not in any system > "
+              f"Adopt gives them a system and a stop.", key=f"nosys:{today}")
+    log("gtt_reconcile", **{k: v for k, v in out.items()})
+    return out
+
+
 def _auto_loop():
     n = 0
     while True:
@@ -2993,6 +3058,13 @@ def _auto_loop():
             t = ist_now()
             if t.weekday() < 5 and (9, 15) <= (t.hour, t.minute) <= (15, 30):
                 margin_check()
+                slot = "am" if (t.hour, t.minute) >= (9, 20) and t.hour < 13 else "pm" if t.hour >= 13 else None
+                if slot and _RECON.get(slot) != t.date():
+                    _RECON[slot] = t.date()
+                    try:
+                        gtt_reconcile()
+                    except Exception as ex:  # noqa: BLE001
+                        log("gtt_reconcile_error", error=str(ex)[:200])
             auto_trade()
             if n % 2 == 0:
                 mmtb_job().step()

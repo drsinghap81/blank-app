@@ -1094,8 +1094,12 @@ def test_opt_trader_paper_and_live(tmp_path):
     T = O.OptTrader(b, str(tmp_path), lambda: rows, lambda: {"rows": {"ABC": {"q": 5}, "NIFTY": {"q": 4}, "BANKNIFTY": {"q": 3}}}, log=lambda *a, **k: None)
     lull, now0 = O.CFG["lull"], O.now_ist
     O.CFG["lull"] = ("23:00", "23:30"); T.set_live(True); ex0 = O.CFG["exit"]; O.CFG["exit"] = "atr2"
+    import time as _tm
+    liq = {f"{n}{s}": dict(ltp=104.0, bid=104.0, ask=104.05, bq=1e6, aq=1e6, vol=1e7, oi=1e5) for n in ("NIFTY", "BANKNIFTY", "ABC") for s in ("CE", "PE")}
+    T.fq_last = liq; b.fq = liq                                      # 1 Dec 2026: liquid books, so the live orders go out
     try:
         for upto in range(10, 26):
+            T.feed_ok = _tm.time()
             T._bars = lambda token, u=upto: data[token[:-2]][token[-2:].lower()][:75 + u]
             O.now_ist = lambda u=upto: datetime.fromisoformat(D1 + "T09:15").replace(tzinfo=O.IST) + timedelta(minutes=5 * u + 5)
             T.cycle()
@@ -1117,6 +1121,8 @@ def test_opt_trader_paper_and_live(tmp_path):
         t0 = T.st["trades"][0]; hand = dict(id="H1", symbol=t0["tsym"], side="SELL", qty=t0["lot"], price=1, trigger="by hand", status="complete", avg=1, filled=t0["lot"])
         b.nfo["H1"] = hand
         T.flat_all()
+        for t in T.st["trades"]:
+            t["exit_sent"] = 0                                          # 1 Dec 2026: re-pricing waits 60 s; the test does not
         assert all(t["state"] == "closed" for t in T.st["trades"]) and T.st["stopped"]
         assert t0["live_state"].startswith("already closed in Angel") and not t0.get("live_exit_oid")
         hand["status"] = "cancelled"; t0.update(live_exit=None, live_state=None, live_exit_manual=None)
@@ -1933,3 +1939,67 @@ def test_moomoo_plan_daily_stop_raise(tmp_path):
     ends = sorted(k for k in wk if k < date(2026, 11, 30)); sma = sum(wk[k] for k in ends[-30:]) / 30
     assert abs(e["stop_px"] - int(sma * 0.85 * 100) / 100) < 0.011 and A.moomoo.orders[sid]["stop"] == e["stop_px"]
     first = e["stop_px"]; J.step(); assert J.st["US"]["GMAB"]["stop_px"] == first        # once a day
+
+
+def test_opt_liquidity_strike_and_exit(tmp_path):
+    """1 Dec 2026 (BANKNIFTY 63300 CE: Rs 6,500 of an Rs 11,830 loss was spread / slippage): the round / most-open-interest strike,
+    no live order into a thin book or with a too-wide stop, sells at the best bid re-priced a tick lower each minute, thin stocks left out."""
+    import opt_trader as O, brokers, time as tm, json as js
+    from datetime import date
+    b = brokers.MockBroker({}, ".")
+    b.strikes = {"BANKNIFTY": [63000 + 100 * i for i in range(11)], "XYZ": [95, 97.5, 100, 102.5, 105]}
+    b.opt_token = lambda n, e, k, t: (f"{n}{k:g}{t}", f"{n}{k:g}{t}")
+    oi = {63300: 1000, 63200: 900, 63400: 800, 63500: 5000, 100: 300, 97.5: 400, 102.5: 200, 105: 100}
+    b.fq = {f"{n}{k:g}{t}": dict(oi=v) for k, v in oi.items() for n in ("BANKNIFTY", "XYZ") for t in ("CE", "PE")}
+    T = O.OptTrader(b, str(tmp_path), lambda: [], lambda: {}, log=lambda *a, **k: None)
+    ex = date(2026, 12, 29)
+    assert T._pick_strike(dict(symbol="BANKNIFTY", strike=63300), ex) == 63500           # round 500 strike with the most OI
+    assert T._pick_strike(dict(symbol="XYZ", strike=100), ex) == 97.5                    # neighbour with more OI beats the round 100
+    oi[97.5] = 300; b.fq = {f"{n}{k:g}{t}": dict(oi=v) for k, v in oi.items() for n in ("BANKNIFTY", "XYZ") for t in ("CE", "PE")}
+    assert T._pick_strike(dict(symbol="XYZ", strike=100), ex) == 100                     # tie -> the rounder strike
+    # liquidity gate
+    u = dict(symbol="BANKNIFTY", kind="index", lot=30); info = dict(token="TK")
+    T.feed_ok = tm.time()
+    T.fq_last = {"TK": dict(ltp=2030, bid=2028, ask=2032, bq=300, aq=300, vol=10000)}
+    assert T._liq(u, info, 2030.0, 1990.0) is None
+    assert T._liq(u, info, 2030.0, 1800.0).startswith("stop")                            # 11% stop on an index: too wide
+    T.fq_last["TK"].update(bid=2000, ask=2040)
+    assert T._liq(u, info).startswith("spread")
+    T.fq_last["TK"].update(bid=2029, ask=2031, bq=30)
+    assert T._liq(u, info).startswith("thin book")
+    us = dict(symbol="SWIGGY", kind="stock", lot=3650)
+    T.fq_last["S"] = dict(ltp=10.1, bid=10.1, ask=10.15, bq=10000, aq=10000, vol=1e6)
+    assert T._liq(us, dict(token="S"), 10.16, 9.5) is None                               # 1 tick on a Rs 10 premium is fine
+    assert T._liq(us, dict(token="S"), 10.16, 8.9).startswith("stop")                    # today's SWIGGY stop (12%) would be skipped
+    T.feed_ok = 0
+    assert T._liq(u, info) == "no fresh quote"
+    # exit at the best bid, a tick lower each minute, never under 95% of the stop
+    t = dict(key="BANKNIFTY|CE", tsym="TK", token="TK", lot=60, entry=2049.35, stop=1803.3, stop0=1803.3, exit=1940.0)
+    b.fq = {"TK": dict(bid=1939.5, ltp=1940)}
+    assert T._bid_px(t) == 1939.5 and T._bid_px(t, 3) == 1939.35
+    b.fq = {"TK": dict(bid=1500.0, ltp=1500)}
+    assert T._bid_px(t) == round(1803.3 * 0.95 / 0.05) * 0.05 or abs(T._bid_px(t) - 1713.15) < 0.06
+    # thin stocks drop out of the next list
+    js.dump({"THIN": {f"2026-11-2{i}": [1, 10] for i in range(5)}, "OK": {f"2026-11-2{i}": [8, 10] for i in range(5)}}, open(tmp_path / "opt_liq.json", "w"))
+    assert T._illiquid_names() == {"THIN"}
+
+
+def test_gtt_reconcile(tmp_path):
+    """1 Dec 2026 (GRAPHITE, ANGELONE): an app GTT buy the journal no longer waits on is cancelled; an unknown GTT buy is only
+    reported; a system trade whose stop GTT vanished gets its stop again; holdings with no system are listed."""
+    A, c = client(tmp_path, live="1")
+    b = A.broker
+    b.gtts = {"OLD": dict(symbol="GRAPHITE", qty=90, trigger=812.65, price=820.77, side="BUY", active=True),
+              "MINE": dict(symbol="XYZ", qty=5, trigger=10, price=10.1, side="BUY", active=True)}
+    b.hold = {"RELIANCE": 10, "ANGELONE": 225, "OTHER": 3}
+    J = {"ANGELONE": dict(state="open", qty=225, entry=355.8, stop=313.0, system="Monthly ATH", kind="ATH", gtt_id="GONE", gtt_trigger=266.05),
+         "_done": {"GRAPHITE:2026-11-16": dict(state="cancelled", gtt_buy_id="OLD")}}
+    A.save_journal(J)
+    out = A.gtt_reconcile(force=True)
+    assert out["cancelled"] == ["GRAPHITE"] and b.gtts["OLD"]["active"] is False
+    assert out["unknown_buys"] == ["XYZ"] and b.gtts["MINE"]["active"] is True
+    assert out["restopped"] == ["ANGELONE"]
+    e = A.journal()["ANGELONE"]; assert e.get("gtt_id") and e["gtt_id"] != "GONE" and b.gtts[e["gtt_id"]]["active"]
+    assert "OTHER" in out["no_system"] and "RELIANCE" in out["no_system"]
+    out2 = A.gtt_reconcile(force=True)
+    assert not out2["cancelled"] and not out2["restopped"]                   # nothing left to fix
