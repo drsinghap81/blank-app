@@ -263,6 +263,7 @@ async function loadSuper() {
     ${nxt > 0 && buy ? `<div class="status new">Next buy: <b>${buy[0]}</b> about ${A(Math.min(nxt, Math.max(buy[1], 0)))}${buy[0] !== 'CASH' && px(buy[0]) ? ' (≈ ' + fmt(Math.min(nxt, Math.max(buy[1], 0)) / px(buy[0]), 0) + ' units)' : ''}. Keep A$400 in cash (Member Direct minimum).</div>` : ''}${nxt > 0 && nxt < 1500 ? '<div class="status">Under A$1,500: wait for more contributions (A$1,500 minimum order).</div>' : ''}
     ${total > 0 ? `<div class="status ${reb.length ? 'open' : ''}">Quarterly rebalance${reb.length ? ': ' + reb.map(([k, g]) => `${g > 0 ? 'buy' : 'sell'} ${k} ${A(Math.abs(g))}`).join(' · ') : ': nothing over A$1,500 to trade'}. Member Direct orders are A$1,500 minimum. Sell first, then buy; A$10 a trade; gains held over 12 months are taxed 10% inside super.</div>` : ''}
     <p class="muted" style="font-size:12px">Your holdings stay on this phone only. General information, not advice.</p></div>
+  ${supSysCard(J, H, total)}
   <div class="card pad"><h3 style="margin:0 0 6px">Member Direct shortlist</h3>
     <div class="seg" id="supf">${[['all', 'All'], ['etf', 'ETFs'], ['sh', 'Shares & LICs']].map(([k, n]) => `<button data-f="${k}" aria-selected="${f === k}">${n}</button>`).join('')}</div>
     <p class="muted" style="margin:6px 0">Every share, ETF and LIC you can buy in Member Direct, checked against the app's rules and sorted by how many it passes, then 6-month strength. <b>Long cup</b> (tested on Member Direct ETFs since 2008: 8 trades, 5 won, +4.7% each after tax, about one every 2 years: no real edge, so watch only): a month closed above an all-time high 3+ years old after a 30%+ fall; buy above that month's high within 3 months while above a rising 30-week average; sell after a weekly close below it. <b>Watch only:</b> ${esc(J.note)}</p>
@@ -277,6 +278,32 @@ async function loadSuper() {
   el.querySelectorAll('#supf button').forEach((b) => b.addEventListener('click', () => { state.supF = b.dataset.f; state.supAll = false; loadSuper(); }));
   const sa = $('#supall'); if (sa) sa.addEventListener('click', () => { state.supAll = true; loadSuper(); });
   el.querySelectorAll('tr[data-sc]').forEach((tr) => tr.addEventListener('click', () => supChart((J.rows || []).find((r) => r.code === tr.dataset.sc))));
+  const ac = $('#supacct'); if (ac) ac.addEventListener('change', () => { const o = supGet(); o.acct = ac.value.trim(); supSet(o); loadSuper(); });
+}
+/* 1 Dec 2026 (Amritpal: "carefully check all and put them under a buy system as per app with position sizing"): every Member Direct code
+   through the app's Monthly ATH engine (tools/super_md.py app_systems): live trades and waiting buys, sized at 1% of the super account at
+   risk to the system stop (Momentum: 30-week average; Trend 9/21: EMA 21, at least 4% below), max 20% in one holding, A$1,500 minimum. */
+function supSize(price, stop, acct) {
+  const rpu = price - stop; if (!(rpu > 0) || !(acct > 0)) return null;
+  let u = Math.floor(0.01 * acct / rpu); const cap = Math.floor(0.2 * acct / price); const capped = u > cap; u = Math.min(u, cap);
+  const v = u * price; return { u, v, risk: u * rpu, rp: rpu / price * 100, capped, small: v < 1500 };
+}
+function supSysCard(J, H, total) {
+  const R = (J.rows || []).filter((r) => r.sys); const acct = +H.acct || total || 0;
+  const A = (v) => 'A$' + fmt(v, 0, 'en-AU'); const P = (v) => fmt(v, v < 2 ? 3 : 2, 'en-AU');
+  const row = (r) => { const y = r.sys; const live = y.state === 'live'; const exitNow = live && /exit/.test(y.status || '');
+    const px = r.close; const base = live ? px : y.buy_above; const st = y.system === 'Trend 9/21' ? Math.min(y.stop || base * 0.96, base * 0.96) : y.stop;
+    const z = exitNow || !st ? null : supSize(base, st, acct);
+    const what = exitNow ? '<b class="down">Exit at next open</b>' : live ? `<b class="up">Live</b> since ${esc(day(y.date))} · entry ${P(y.entry)} · now ${y.ret >= 0 ? '+' : ''}${fmt(y.ret, 1)}%` : `<b>Buy above ${P(y.buy_above)}</b> · ${fmt(y.gap, 1)}% away · ${esc(y.note || '')}`;
+    const size = z ? `${z.u.toLocaleString('en-AU')} units ≈ ${A(z.v)}<br><small class="muted">risk ${A(z.risk)} (${fmt(z.rp, 1)}% to stop)${z.capped ? ' · capped at 20%' : ''}${z.small ? ' · under the A$1,500 minimum order' : ''}</small>` : exitNow ? '–' : '<small class="muted">enter your super balance</small>';
+    return `<tr data-sc="${esc(r.code)}" style="cursor:pointer"><td><b>${esc(r.code)}</b><div class="muted" style="font-size:11.5px">${esc(y.system)} · ${y.base_m}-mo base${r.type === 'etf' ? ' · ETF' : ''}</div></td>
+      <td style="font-size:12.5px">${what}<br><small class="muted">stop ${st ? P(st) : '–'} · exit: ${esc(y.exit_rule || (y.system === 'Momentum' ? 'weekly close below the 30-week average' : 'daily EMA 9 below EMA 21'))}</small></td><td style="font-size:12.5px">${size}</td></tr>`; };
+  const live = R.filter((r) => r.sys.state === 'live'), wait = R.filter((r) => r.sys.state === 'wait').sort((a, b) => a.sys.gap - b.sys.gap);
+  return `<div class="card pad"><h3 style="margin:0 0 4px">Buy systems in Member Direct · ${live.length} live, ${wait.length} waiting</h3>
+    <p class="muted" style="margin:0 0 6px;font-size:12.5px">The app's Monthly ATH engine on every Member Direct code (same prices as TradingView, not dividend-adjusted). Base 24+ months = <b>Momentum</b> (exit on a weekly close below the 30-week average); 12–23 months = <b>Trend 9/21</b> (exit when EMA 9 falls below EMA 21). Live = the buy already triggered; you'd be buying late at today's price. Size = 1% of your super at risk to the stop, max 20% in one holding.</p>
+    <p style="margin:4px 0 8px">Super balance for sizing <input id="supacct" class="supin" inputmode="decimal" value="${esc(H.acct || '')}" placeholder="${total ? Math.round(total) : 'A$'}" style="width:110px"> <small class="muted">${H.acct ? '' : total ? '(using your holdings above)' : ''}</small></p>
+    ${R.length ? `<div style="overflow-x:auto"><table class="mini"><thead><tr><th>Code</th><th>Status</th><th>Size</th></tr></thead><tbody>${live.concat(wait).map(row).join('')}</tbody></table></div>` : '<p class="muted">No live or waiting buys today.</p>'}
+    <p class="muted" style="font-size:11.5px;margin:6px 0 0">Tested caution: in super, ATH / long-cup ETF breakouts made about +4.7% a trade after tax (8 trades since 2008) and trailed the Growth basket; ASX systems didn't beat the ASX 200. Treat these as a small satellite. Holdings stay on this phone. General information, not advice.</p></div>`;
 }
 async function supChart(r) {
   if (!r) return;

@@ -33,6 +33,54 @@ BASKETS = {
 }
 
 
+def app_systems(rows, ohlc, today):
+    """1 Dec 2026 (Amritpal: "carefully check all and put them under a buy system as per app with position sizing"): every Member Direct
+    code through the app's own Monthly ATH engine (tools/ath_scan.py analyse, ASX settings, the same prices as above - split-adjusted,
+    not dividend-adjusted): base >= 24 months -> Momentum (exit: weekly close below the 30-week SMA); base 12-23 months -> Trend 9/21
+    (exit: daily EMA 9 below EMA 21; stop EMA 21, at least 4% below). Entry: a daily close above the level, then the next session above
+    that candle's high + 0.15% (CONFIRM). Liquidity floor A$0.2 m/day here (Member Direct ETFs are market-made; the ASX scan uses A$1 m).
+    row["sys"] = the live trade (open / exit next open) or the waiting buy level; sizing happens on the phone (1% of the super account at
+    risk to the stop, max 20% in one holding, A$1,500 minimum order)."""
+    import sys as _s
+    argv = _s.argv; _s.argv = [argv[0], "ASX"]
+    try:
+        import ath_scan as AS
+    finally:
+        _s.argv = argv
+    AS.MINVAL = 2e5
+    n_live = n_wait = 0
+    for r in rows:
+        x = ohlc.get(r["code"])
+        if r.get("nodata") or x is None or len(x) < 300:
+            continue
+        X = pd.DataFrame({"Open": x.o, "High": x.h, "Low": x.l, "Close": x.c, "Volume": x.v.fillna(0)})
+        try:
+            ev, near, _ = AS.analyse(r["code"], X, today.date())
+        except Exception as e:  # noqa: BLE001
+            print("  app system", r["code"], e); continue
+        live = [e for e in ev if e["status"] != "exited"]
+        if live:
+            e = live[-1]; mom = bool(e["main"])
+            st = e["status"] if mom else e.get("tf_status", e["status"])
+            if st == "exited":
+                continue
+            stop = (e.get("sma30") if mom else max(e.get("ema21") or 0, 0) or None)
+            r["sys"] = dict(state="live", system="Momentum" if mom else "Trend 9/21", status=st, date=str(pd.Timestamp(e["date"]).date()),
+                            entry=round(float(e["entry"]), 4), level=round(float(e["trigger"]), 4), base_m=int(e["base_months"]), kind=e["kind"],
+                            stop=round(float(stop), 4) if stop else None, ret=round(float(e["ret"]) * 100, 1), peak=round(float(e["peak"]) * 100, 1),
+                            exit_rule="weekly close below the 30-week average" if mom else "daily EMA 9 below EMA 21 (stop EMA 21)")
+            n_live += 1
+        elif near:
+            mom = bool(near.get("main"))
+            stop = near.get("sma30") if mom else (near.get("ema21") or None)
+            r["sys"] = dict(state="wait", system="Momentum" if mom else "Trend 9/21", kind=near.get("kind"), buy_above=round(float(near["trigger"]), 4),
+                            gap=round(float(near["gap_pct"]), 1), base_m=int(near.get("base_months") or 0), stop=round(float(stop), 4) if stop else None,
+                            note={"confirm": "closed above the level: buy next session above this", "wait": "traded above the level: needs a daily close above it",
+                                  "close": "needs a month close above the old high", "high": "buy when it trades above"}.get(near.get("kind"), ""))
+            n_wait += 1
+    print(f"  app systems: {n_live} live trades, {n_wait} waiting")
+
+
 def main():
     U = pd.read_csv(os.path.join(ROOT, "data", "universe", "member_direct.csv"))
     codes = list(U.code); close = {}; high = {}; ohlc = {}
@@ -51,7 +99,7 @@ def main():
                 c = c[c.index > bad.index[-1]]; h = h[h.index > bad.index[-1]]
             close[t[:-3]] = c; high[t[:-3]] = h
             try:
-                ohlc[t[:-3]] = pd.DataFrame({"o": d["Open"][t], "h": d["High"][t], "l": d["Low"][t], "c": d["Close"][t]}).dropna().loc[c.index[0]:]
+                ohlc[t[:-3]] = pd.DataFrame({"o": d["Open"][t], "h": d["High"][t], "l": d["Low"][t], "c": d["Close"][t], "v": d["Volume"][t]}).dropna(subset=["c"]).loc[c.index[0]:]
             except Exception:  # noqa: BLE001
                 pass
     gp = {}; tl = set()
@@ -116,13 +164,14 @@ def main():
                          mclose=mclose, base_m=base, near=near, off_ath=round((c.iloc[-1] / ath - 1) * 100, 1), up30=up30,
                          sma30w=round(float(s30.iloc[-1]), 4) if len(W) > 30 else None, e921=bool(e9 > e21), r6=None if r6 is None else round(r6, 1),
                          group=g[0] if g else None, pulse=round(g[1]) if g else None, t921=u.code in tl, longcup=lc, longcup_near=lc_near))
+    app_systems(rows, ohlc, today)
     ok = [r for r in rows if r.get("r6") is not None]
     rk = pd.Series({r["code"]: r["r6"] for r in ok}).rank(pct=True) * 100
     for r in rows:
         if r.get("nodata"):
             continue
         r["rs_rank"] = round(float(rk.get(r["code"], np.nan)), 0) if r["code"] in rk else None
-        r["score"] = 4 * bool(r.get("longcup")) + 3 * r["mclose"] + r["near"] + 2 * r["up30"] + r["e921"] + (1 if (r.get("pulse") or 0) >= 60 else 0)
+        r["score"] = 5 * bool((r.get("sys") or {}).get("state") == "live") + 2 * bool(r.get("sys")) + 4 * bool(r.get("longcup")) + 3 * r["mclose"] + r["near"] + 2 * r["up30"] + r["e921"] + (1 if (r.get("pulse") or 0) >= 60 else 0)
     rows.sort(key=lambda r: (-(r.get("score") or -1), -(r.get("r6") or -999)))
     # charts for the shortlist (30 Nov 2026, "have you include all member direct shortlisted charts also"): top 40 ETFs, top 30 shares /
     # LICs, the basket ETFs and every long cup / forming / month-close one. Daily (last 260 sessions) and weekly (last 260 weeks) OHLC.
@@ -133,6 +182,7 @@ def main():
     want = [r["code"] for r in live if r["type"] == "etf"][:40] + [r["code"] for r in live if r["type"] != "etf"][:30]
     want += [k for b in BASKETS.values() for k in b["w"] if k != "CASH"]
     want += [r["code"] for r in live if r.get("longcup") or r.get("longcup_near") or r.get("mclose")]
+    want += [r["code"] for r in live if r.get("sys")]
     for code in dict.fromkeys(want):
         x = ohlc.get(code)
         if x is None or not len(x):
