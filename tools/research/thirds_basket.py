@@ -29,7 +29,8 @@ def mf(q, must=("direct", "growth"), avoid=("idcw", "dividend", "bonus", "regula
             x = pd.Series({pd.Timestamp(pd.to_datetime(v["date"], dayfirst=True)): float(v["nav"]) for v in d}).sort_index()
             print(f"R| {q} -> {s['schemeName']} ({x.index[0].date()} -> {x.index[-1].date()})", flush=True)
             return x
-    raise RuntimeError("no scheme for " + q)
+    print(f"R| {q}: no direct-growth match in {len(r)} results: " + " | ".join(x["schemeName"] for x in r[:8]), flush=True)
+    return None
 
 
 def yh(codes):
@@ -87,7 +88,18 @@ def show(P, B, starts, cur):
 def main():
     # ---- India
     Y = yh(["NIFTYBEES.NS", "GOLDBEES.NS", "MON100.NS", "MID150BEES.NS"])
-    D = {"LIQ": mf("ICICI Prudential Liquid Fund"), "STD": mf("HDFC Short Term Debt Fund"), "GILT": mf("SBI Magnum Gilt Fund")}
+    def first(*qs):
+        for q in qs:
+            try:
+                x = mf(q)
+            except Exception as ex:  # noqa: BLE001
+                print(f"R| {q}: {ex}", flush=True); x = None
+            if x is not None:
+                return x
+        raise RuntimeError("no fund for " + qs[0])
+    D = {"LIQ": first("ICICI Prudential Liquid", "SBI Liquid", "HDFC Liquid", "Liquid"),
+         "STD": first("HDFC Short Term Debt", "ICICI Prudential Short Term", "Short Term"),
+         "GILT": first("SBI Magnum Gilt", "ICICI Prudential Gilt", "Gilt")}
     P = Y.join(pd.DataFrame(D), how="left").ffill(limit=7)
     P = P[P.index.dayofweek < 5].rename(columns=lambda c: c.replace(".NS", ""))
     NB, GB, MN = "NIFTYBEES", "GOLDBEES", "MON100"
