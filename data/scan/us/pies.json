@@ -1,6 +1,6 @@
 {
-"generated": "2026-11-28 04:56 UTC",
-"asof": "2026-11-27",
+"generated": "2026-12-01 12:08 UTC",
+"asof": "2026-11-30",
 "broker": "Trading 212 (Australia)",
 "note": "Rebalance on the first trading day after the month-end decision. FX fee 0.15% each way on Trading 212 AU. Pies have no stop-loss: the month-end check is the exit.",
 "pies": [
@@ -9,28 +9,28 @@
 "title": "US index rotation",
 "rule": "Each month-end: hold the best one of VOO / QQQ / MDY / IWM by 3-month return; SGOV (cash) if none is up.",
 "test": "2008-26: 11.4%/yr, worst fall -15.2% (S&P 500: 9.1%, -47.5%). Price-only series; ETFs add dividends.",
-"decided": "2026-10-31",
+"decided": "2026-11-30",
 "hold": [
 {
-"ticker": "VOO",
-"name": "S&P 500",
+"ticker": "SGOV",
+"name": "Cash (0-3 month T-bills)",
 "pct": 100.0
 }
 ],
-"changed": false,
+"changed": true,
 "before": [
 {
 "ticker": "VOO",
 "pct": 100.0
 }
 ],
-"provisional": [
-{
-"ticker": "SGOV",
-"pct": 100.0
-}
+"provisional": null,
+"record": [
+[
+"2026-11-30",
+-3.1
+]
 ],
-"record": [],
 "nav": [
 [
 "2026-11-02",
@@ -126,6 +126,11 @@
 "2026-11-27",
 0.96254,
 0.6636
+],
+[
+"2026-11-30",
+0.96693,
+0.66477
 ]
 ]
 },
@@ -134,11 +139,11 @@
 "title": "US sector breakouts",
 "rule": "Up to 3 sector/industry ETFs with a monthly cup breakout (12+ month base), rising 30-week SMA and 6-month RS > 0; each kept until a month-end close below its 30-week SMA. Empty slots: VOO while the S&P 500 is above its 10-month average, else SGOV.",
 "test": "2008-26: 9.9%/yr, worst fall -21.9% (S&P 500: 9.1%, -47.5%).",
-"decided": "2026-10-31",
+"decided": "2026-11-30",
 "hold": [
 {
-"ticker": "VOO",
-"name": "S&P 500",
+"ticker": "SGOV",
+"name": "Cash (0-3 month T-bills)",
 "pct": 66.7
 },
 {
@@ -150,33 +155,21 @@
 "changed": true,
 "before": [
 {
-"ticker": "SMH",
-"pct": 33.3
-},
-{
 "ticker": "XBI",
 "pct": 33.3
 },
 {
 "ticker": "VOO",
-"pct": 33.3
+"pct": 66.7
 }
 ],
-"provisional": [
-{
-"ticker": "XBI",
-"pct": 33.3
-},
-{
-"ticker": "XRT",
-"pct": 33.3
-},
-{
-"ticker": "SGOV",
-"pct": 33.3
-}
+"provisional": null,
+"record": [
+[
+"2026-11-30",
+-1.26
+]
 ],
-"record": [],
 "nav": [
 [
 "2026-11-02",
@@ -272,6 +265,11 @@
 "2026-11-27",
 0.9799,
 0.6636
+],
+[
+"2026-11-30",
+0.98658,
+0.66477
 ]
 ]
 }
@@ -285,16 +283,16 @@
 "title": "US index rotation",
 "rule": "Each month-end: hold the best one of the S&P 500 / Nasdaq 100 / S&P MidCap 400 / Russell 2000 UCITS ETFs by 3-month return; GBP cash ETF if none is up.",
 "test": "2008-26 (US$, same signals): 11.1%/yr, worst fall -15.5%. In GBP the returns also move with GBP/USD.",
-"decided": "2026-10-31",
+"decided": "2026-11-30",
 "hold": [
 {
-"ticker": "VUAG",
-"name": "Vanguard S&P 500 UCITS (Acc)",
+"ticker": "CSH2",
+"name": "Amundi Smart Overnight Return GBP (cash)",
 "pct": 100.0,
-"us": "VOO"
+"us": "SGOV"
 }
 ],
-"changed": false,
+"changed": true,
 "before": [
 {
 "ticker": "VUAG",
@@ -303,15 +301,13 @@
 "name": "Vanguard S&P 500 UCITS (Acc)"
 }
 ],
-"provisional": [
-{
-"ticker": "CSH2",
-"pct": 100.0,
-"us": "SGOV",
-"name": "Amundi Smart Overnight Return GBP (cash)"
-}
+"provisional": null,
+"record": [
+[
+"2026-11-30",
+-3.1
+]
 ],
-"record": [],
 "nav": [
 [
 "2026-11-02",
@@ -407,6 +403,11 @@
 "2026-11-27",
 0.96254,
 0.6636
+],
+[
+"2026-11-30",
+0.96693,
+0.66477
 ]
 ]
 },
@@ -415,13 +416,13 @@
 "title": "US sector breakouts",
 "rule": "Up to 3 of the 10 US sectors + semiconductors, biotech and gold miners (the ones with UCITS twins) with a monthly cup breakout (12+ month base), rising 30-week SMA and 6-month RS > 0; each kept until a month-end close below its 30-week SMA. Empty slots: the S&P 500 while it is above its 10-month average, else the cash ETF.",
 "test": "2008-26 (US$): 9.8%/yr, worst fall -20.0%; 70% rotation + 30% this pie: 10.8%, -16.0%.",
-"decided": "2026-10-31",
+"decided": "2026-11-30",
 "hold": [
 {
-"ticker": "VUAG",
-"name": "Vanguard S&P 500 UCITS (Acc)",
+"ticker": "CSH2",
+"name": "Amundi Smart Overnight Return GBP (cash)",
 "pct": 66.7,
-"us": "VOO"
+"us": "SGOV"
 },
 {
 "ticker": "BTEK",
@@ -433,12 +434,6 @@
 "changed": true,
 "before": [
 {
-"ticker": "SMGB",
-"pct": 33.3,
-"us": "SMH",
-"name": "VanEck Semiconductor UCITS"
-},
-{
 "ticker": "BTEK",
 "pct": 33.3,
 "us": "XBI",
@@ -446,26 +441,18 @@
 },
 {
 "ticker": "VUAG",
-"pct": 33.3,
+"pct": 66.7,
 "us": "VOO",
 "name": "Vanguard S&P 500 UCITS (Acc)"
 }
 ],
-"provisional": [
-{
-"ticker": "BTEK",
-"pct": 33.3,
-"us": "XBI",
-"name": "iShares Nasdaq US Biotechnology UCITS (close twin)"
-},
-{
-"ticker": "CSH2",
-"pct": 66.7,
-"us": "SGOV",
-"name": "Amundi Smart Overnight Return GBP (cash)"
-}
+"provisional": null,
+"record": [
+[
+"2026-11-30",
+-1.26
+]
 ],
-"record": [],
 "nav": [
 [
 "2026-11-02",
@@ -561,6 +548,11 @@
 "2026-11-27",
 0.9799,
 0.6636
+],
+[
+"2026-11-30",
+0.98658,
+0.66477
 ]
 ]
 }
