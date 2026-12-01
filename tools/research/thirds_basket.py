@@ -34,7 +34,7 @@ def mf(q, must=("direct", "growth"), avoid=("idcw", "dividend", "bonus", "regula
     if best:
         print(f"R| {q} -> {best[0]} ({best[1].index[0].date()} -> {best[1].index[-1].date()})", flush=True)
         return best[1]
-    print(f"R| {q}: no current direct-growth match in {len(r)} results", flush=True)
+    print(f"R| {q}: no current direct-growth match in {len(r)} results: " + " | ".join(x["schemeName"] for x in r), flush=True)
     return None
 
 
