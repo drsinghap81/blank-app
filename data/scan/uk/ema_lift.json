@@ -1,93 +1,9 @@
 {
- "generated": "2026-11-28T00:31+00:00",
- "asof": "2026-11-26",
+ "generated": "2026-12-01T07:43+00:00",
+ "asof": "2026-11-30",
  "market": "UK",
  "ema": 9,
- "rows": [
-  {
-   "symbol": "BA",
-   "index": false,
-   "status": "lift-off today",
-   "signal": "2026-11-26",
-   "signal_close": 1896.0,
-   "gain": 0.0,
-   "days": 0,
-   "ema": 1863.47,
-   "close": 1896.0,
-   "low": 1865.5
-  },
-  {
-   "symbol": "MKS",
-   "index": false,
-   "status": "left below",
-   "signal": "2026-09-28",
-   "signal_close": 377.59,
-   "gain": 17.6,
-   "days": 43,
-   "ema": 451.53,
-   "close": 444.2
-  },
-  {
-   "symbol": "NXT",
-   "index": false,
-   "status": "riding",
-   "signal": "2026-10-13",
-   "signal_close": 14800.0,
-   "gain": 7.8,
-   "days": 32,
-   "ema": 15864.96,
-   "close": 15950.0,
-   "low": 15880.0
-  },
-  {
-   "symbol": "BRBY",
-   "index": false,
-   "status": "riding",
-   "signal": "2026-11-05",
-   "signal_close": 1127.5,
-   "gain": 6.3,
-   "days": 15,
-   "ema": 1160.65,
-   "close": 1199.0,
-   "low": 1178.0
-  },
-  {
-   "symbol": "EXPN",
-   "index": false,
-   "status": "riding",
-   "signal": "2026-11-25",
-   "signal_close": 3000.0,
-   "gain": 1.4,
-   "days": 1,
-   "ema": 2941.49,
-   "close": 3042.0,
-   "low": 2989.0
-  },
-  {
-   "symbol": "IAG",
-   "index": false,
-   "status": "riding",
-   "signal": "2026-11-04",
-   "signal_close": 436.3,
-   "gain": 1.2,
-   "days": 16,
-   "ema": 444.27,
-   "close": 441.4,
-   "low": 438.2
-  },
-  {
-   "symbol": "CCH",
-   "index": false,
-   "status": "riding",
-   "signal": "2026-11-25",
-   "signal_close": 4326.0,
-   "gain": 0.9,
-   "days": 1,
-   "ema": 4319.42,
-   "close": 4364.0,
-   "low": 4284.0
-  }
- ],
+ "rows": [],
  "test": "Tested 2007\u201326: indices +0.30% vs +0.32% holding any 16 days; top-50 stocks +0.03% vs +0.40%. No edge in the UK: reference only.",
  "rule": "EMA 9 lift-off alert (19 Nov 2026, Amritpal: \"can an alert be generated if a candle leaves a rising EMA\").\nINFORMATION ONLY. Tested in tools/research/ema_liftoff.py (project doc ema-liftoff-candle-test), daily futures 2007-26:\n  lift-off = first candle whose LOW is above a RISING EMA 9 (EMA above its value 3 sessions ago), none in the previous 10 sessions\n  ride until the first candle whose HIGH is below EMA 9 (\"left below\") -> out next open\n  Bank Nifty: 5 trades/yr, 42% win, avg +1.95% (median -0.6%), profit factor 2.1; 2017-26 avg +0.94%. Nifty avg +0.96%, PF 2.0.\n  53 F&O stocks: avg +1.46%, PF 1.6. The candle alone does not predict direction (10-day return = any day); the gain comes from\n  riding the few big trends. Short side (candle fully below a falling EMA) LOST money - not alerted as a short."
 }
