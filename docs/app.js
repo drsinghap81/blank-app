@@ -6616,6 +6616,20 @@ async function rtStockOpen(mk, sec, r, bench) {
     ${rtLine(r)}${rtPhases(r, 'sector')}<p class="muted" style="font-size:11px;margin:2px 0">Line = % vs ${esc(bench)} (weekly); shading = quadrant from the Friday it was confirmed. The systems on this stock are below.</p></div>`;
   const tr = box.querySelector('.x3-trail'); if (tr) tr.insertAdjacentHTML('afterend', html); else box.insertAdjacentHTML('afterbegin', html);
 }
+/* industry tiers for every stock (NSE official industries for India, the scan's groups elsewhere); same rule as tools/rotation_picks_log.py */
+function rtTiers(G, mk) {
+  if (!G) return {};
+  const rows = (mk === 'NSE' && G.nse && G.nse.rows ? G.nse.rows.map((r) => ({ g: r.basic, nl: r.n_liquid, ...r })) : (G.rows || []).map((r) => ({ g: r.group, nl: r.n, ...r })))
+    .filter((r) => (r.nl || 0) >= 4 && r.p1q != null && r.p1m != null && r.p1w != null);
+  const pr = (k) => { const v = rows.map((r) => r[k]).sort((a, b) => a - b); return (x) => { let lo = 0; while (lo < v.length && v[lo] < x) lo++; return v.length > 1 ? lo / (v.length - 1) : 0.5; }; };
+  const PQ = pr('p1q'), PM = pr('p1m'); const out = {};
+  rows.forEach((r) => { const qr = PQ(r.p1q), mr = PM(r.p1m); const bld = r.p1w > r.p1m && r.p1m > r.p1q && r.p1w - r.p1q >= 10; const fad = r.p1w < r.p1m && r.p1m < r.p1q && r.p1q - r.p1w >= 10;
+    const lane = mr <= 0.4 ? (bld ? 'Weak rising' : 'Weak') : bld ? 'Building' : fad ? 'Fading' : mr >= 0.6 ? 'Steady' : 'Mid';
+    const q = (r.rrg || {}).now; const ql = qr >= 0.6 ? 'high' : qr <= 0.4 ? 'low' : 'mid';
+    const tier = lane === 'Weak rising' ? 4 : q === 'Improving' && (lane === 'Steady' || ql === 'high') ? 1 : (q === 'Leading' || q === 'Weakening') && ql === 'high' ? 2 : 3;
+    (r.members || []).forEach((m) => { out[m.symbol] = { g: r.g, q, ql, lane, tier, qr }; }); });
+  return out;
+}
 /* Market level: top-down picks + its sectors; tap a sector -> its page */
 async function rtMount(el, G, mk) {
   const box = el.querySelector('#rtbox'); if (!box) return;
@@ -6625,16 +6639,24 @@ async function rtMount(el, G, mk) {
   const R = Object.entries(T.rows).map(([nm, r]) => ({ nm, ...r })).sort(rtSort);
   const [D, S] = await Promise.all([rtStockRows(mk), sysMap(mk).catch(() => null)]);
   const sig = {}; if (D && D.rows) Object.entries(D.rows).forEach(([n, x]) => { sig[n] = Object.keys(x.stocks).filter((s) => rtLive(S, s)).length; });
-  const picks = []; const seen = new Set();
-  if (D && D.rows) R.filter((r) => r.now === 'Leading' || r.now === 'Improving').forEach((r) => { const L = rtStockList(D, r.nm); if (!L) return;
-    L.R.forEach((v) => { if (seen.has(v.nm) || !(v.now === 'Leading' || v.now === 'Improving') || !rtLive(S, v.nm)) return; seen.add(v.nm);
-      const o = S.M[v.nm]; const lv = Math.min(...MXC.filter(([k]) => k !== 'st' && o[k]).map(([k]) => o[k].lvl)); picks.push({ s: v.nm, sec: r, v, lv, bench: L.X.bench }); }); });
-  picks.sort((a, b) => (a.lv - b.lv) || (RT_ORD[a.sec.now] - RT_ORD[b.sec.now]) || (RT_ORD[a.v.now] - RT_ORD[b.v.now]));
+  /* 1 Dec 2026 (Amritpal: "so app provides me a list to trade based on this"): every live system signal, in top-down order by its
+     INDUSTRY (claude/pulse-inside-rotation-colours-test.md, 114 NSE industries 2017-26): 1 genuine turn = Improving with strong
+     quarterly / steady Pulse; 2 strong breadth = Leading or Weakening with high quarterly Pulse; 3 the rest; 4 false dawn = weak Pulse
+     that suddenly rises. Buys before open trades inside a tier. Ordering only - every signal stays a signal. */
+  const TT = rtTiers(G, mk); const vIn = {};
+  if (D && D.rows) Object.values(D.rows).forEach((x) => { const L = rtStockList(D, Object.keys(D.rows).find((k) => D.rows[k] === x)); if (L) L.R.forEach((v) => { if (!vIn[v.nm]) vIn[v.nm] = { v, bench: L.X.bench, sec: Object.keys(D.rows).find((k) => D.rows[k] === x) }; }); });
+  const picks = S ? Object.keys(S.M).filter((s) => rtLive(S, s)).map((s) => { const o = S.M[s]; const lv = Math.min(...MXC.filter(([k]) => k !== 'st' && o[k]).map(([k]) => o[k].lvl));
+    const t = TT[s] || { tier: 3, g: null }; return { s, lv, t, x: vIn[s] }; }) : [];
+  picks.sort((a, b) => (a.t.tier - b.t.tier) || (a.lv - b.lv) || ((b.t.qr ?? -1) - (a.t.qr ?? -1)));
   const pk = (x, i) => `<div class="rt-pk" data-rtpk="${i}" tabindex="0" role="button"><div class="rt-g"><div class="rt-l"><div class="rt-top"><b>${esc(x.s)}</b><span class="rt-sys">${rtSysChips(S, x.s)}</span></div>
-    <div class="rt-bot"><span><span style="color:${RRG_Q[x.sec.now]};font-weight:700">${esc(x.sec.nm)} ${RT_AB[x.sec.now]}</span> › <span style="color:${RRG_Q[x.v.now]};font-weight:700">stock ${RT_AB[x.v.now]} wk ${x.v.weeks}</span></span></div></div><div class="rt-m">${rtMini(x.v)}</div></div></div>`;
-  const pickHTML = D && S ? `<div class="rt-picks"><h5 style="margin:6px 0 2px">Top-down picks · ${picks.length}</h5>
-    <p class="muted" style="font-size:11.5px;margin:0 0 4px">Sector Leading or Improving › stock Leading or Improving inside it › a system buy or open trade. Buys first. Not backtested as a combined filter.</p>
-    ${picks.length ? picks.slice(0, state.rtPkAll ? 99 : 5).map(pk).join('') + (picks.length > 5 && !state.rtPkAll ? `<button class="more" id="rtpkall">Show all ${picks.length}</button>` : '') : '<p class="muted" style="font-size:12px">None today.</p>'}</div>` : '';
+    <div class="rt-bot"><span>${x.t.g ? `${esc(x.t.g)} · <span style="color:${RRG_Q[x.t.q] || 'inherit'};font-weight:700">${RT_AB[x.t.q] || '–'}</span> · Q-Pulse ${x.t.ql}${x.t.lane ? ' · ' + esc(x.t.lane) : ''}` : '<span class="muted">no industry data</span>'}</span></div></div>${x.x ? `<div class="rt-m">${rtMini(x.x.v)}</div>` : ''}</div></div>`;
+  const TN = { 1: ['Genuine turn', 'Improving industry with strong quarterly Pulse: +3 to +5 pts vs Nifty over 13 weeks in every test period'], 2: ['Strong breadth', 'Leading or Weakening industry with high quarterly Pulse'],
+    3: ['Others', 'no top-down tailwind or no industry data - still valid system signals'], 4: ['False dawn', 'weak Pulse that suddenly rose: the worst group in every test - take last'] };
+  const shown = picks.slice(0, state.rtPkAll ? 999 : 12); let lastT = 0;
+  const pickHTML = S ? `<div class="rt-picks"><h5 style="margin:6px 0 2px">Signals in top-down order · ${picks.length}</h5>
+    <p class="muted" style="font-size:11.5px;margin:0 0 4px">Every system buy or open trade, ordered by its industry: genuine turns first, false dawns last; buys before open trades. When you can't take them all, start at the top. Ordering only: tested at industry level in India (2017–26), information for other markets.</p>
+    ${picks.length ? shown.map((x, i) => { const h = x.t.tier !== lastT ? `<div class="rt-tier t${x.t.tier}"><b>${x.t.tier} · ${TN[x.t.tier][0]}</b> <span class="muted">· ${picks.filter((y) => y.t.tier === x.t.tier).length} · ${TN[x.t.tier][1]}</span></div>` : ''; lastT = x.t.tier; return h + pk(x, i); }).join('')
+      + (picks.length > 12 && !state.rtPkAll ? `<button class="more" id="rtpkall">Show all ${picks.length}</button>` : '') : '<p class="muted" style="font-size:12px">No system buy or open trade today.</p>'}</div>` : '';
   const row = (r) => { const p = mk === 'NSE' && PS[RT_PULSE[r.nm]]; const f = F && F.rows[RT_FII[r.nm]];
     const extra = mk === 'NSE' ? `<span class="rt-x">${p ? `Pulse ${fmt(p.p1m, 0)}% <b class="${p.p1m > p.p1m_prev ? 'up' : 'down'}">${p.p1m > p.p1m_prev ? '▲' : '▼'}</b>` : ''}${f && f[1] != null ? ` · FII ${f[1] >= 0 ? '+' : ''}${fmt(f[1], 0, 'en-IN')} cr <b class="${f[1] > (f[0] || 0) ? 'up' : 'down'}">${f[1] > (f[0] || 0) ? '▲' : '▼'}</b>` : ''}</span>` : '';
     const ns = sig[r.nm] ? `<span class="rt-sy rt-s1">${sig[r.nm]} signal${sig[r.nm] > 1 ? 's' : ''}</span>` : '';
@@ -6643,7 +6665,7 @@ async function rtMount(el, G, mk) {
     ${pickHTML}<div id="rtfwd"></div>${R.map(row).join('')}`;
   rtFwd(el, mk);
   box.querySelectorAll('[data-rt]').forEach((d) => d.addEventListener('click', () => mxGo({ lvl: 'rsec', m: mk, rs: d.dataset.rt })));
-  box.querySelectorAll('[data-rtpk]').forEach((d) => d.addEventListener('click', () => { const x = picks[+d.dataset.rtpk]; rtStockOpen(mk, x.sec.nm, x.v, x.bench); }));
+  box.querySelectorAll('[data-rtpk]').forEach((d) => d.addEventListener('click', () => { const x = picks[+d.dataset.rtpk]; if (x.x) rtStockOpen(mk, x.x.sec, x.x.v, x.x.bench); else stockPage({ mk, sym: x.s, name: x.s, kind: 'stock' }); }));
   const pa = box.querySelector('#rtpkall'); if (pa) pa.addEventListener('click', () => { state.rtPkAll = true; rtMount(el, G, mk); });
 }
 /* 1 Dec 2026 (Amritpal: "I need a forward testing tracker"): tools/rotation_picks_log.py logs the picks each night from that night's
@@ -6667,9 +6689,9 @@ async function rtFwd(el, mk) {
   const ent = P.entries.slice().sort((a, b) => (a.out ? 1 : 0) - (b.out ? 1 : 0) || (b.d0 > a.d0 ? 1 : -1)).slice(0, 60).map((e) => { const p1 = e.p1 ?? e.pl ?? e.p0, b1 = e.b1 ?? e.bl ?? e.b0; const r = (p1 / e.p0 - 1) * 100, v = r - (b1 / e.b0 - 1) * 100;
     return `<tr><td><b>${esc(e.s)}</b><br><small class="muted">${esc(e.sec)}</small></td><td class="muted">${esc(day(e.d0).replace(/ \d{4}$/, ''))}${e.out ? ' → ' + esc(day(e.out).replace(/ \d{4}$/, '')) : ' → now'}</td><td>${sg(r)}</td><td>${sg(v, '')}</td></tr>`; }).join('');
   box.innerHTML = `<div class="rt-fwd"><h5 style="margin:6px 0 2px">Forward test · since ${esc(day(sp.since || L.last))} · ${sp.days || 1} night${(sp.days || 1) > 1 ? 's' : ''}</h5>
-    <div class="rt-fk"><span><small>Picks basket</small>${sg(sp.basket)}</span><span><small>Signals, no rotation</small>${sg(sc.basket)}</span><span><small>${esc(L.bench)}</small>${sg(sp.bench)}</span></div>
+    <div class="rt-fk"><span><small>Tiers 1–2 basket</small>${sg(sp.basket)}</span><span><small>Tiers 3–4 (other signals)</small>${sg(sc.basket)}</span><span><small>${esc(L.bench)}</small>${sg(sp.bench)}</span></div>
     ${rtFwdChart(P, C)}
-    <p class="muted" style="font-size:11px;margin:2px 0">Green = picks, amber = the other system buys / open trades in the same stocks (control), dashed = ${esc(L.bench)}. Equal weight, from each night's close; a stock leaves at the close of the night it drops off the list. ${sp.n || 0} entries so far · ${fmt(sp.win || 0, 0)}% up · ${fmt(sp.beat || 0, 0)}% beat ${esc(L.bench)}.</p>
+    <p class="muted" style="font-size:11px;margin:2px 0">Green = signals in tiers 1–2 (genuine turn, strong breadth), amber = every other system buy / open trade (control), dashed = ${esc(L.bench)}. Equal weight, from each night's close; a stock leaves at the close of the night it drops off the list. ${sp.n || 0} entries so far · ${fmt(sp.win || 0, 0)}% up · ${fmt(sp.beat || 0, 0)}% beat ${esc(L.bench)}.</p>
     <details class="t3-more"><summary>Every entry</summary><table class="rt-ph"><thead><tr><th>Stock</th><th>In → out</th><th>Price</th><th>vs ${esc(L.bench)}</th></tr></thead><tbody>${ent}</tbody></table></details></div>`;
 }
 /* Sector level: its line + phases, then its stocks (mini lines + system chips); tap a stock -> stock level */

@@ -2,11 +2,10 @@
 forward testing tracker"). Runs each night after tools/rotation_stocks.py (group-pulse.yml); no look-back, every number is what the app
 showed that night.
 
-Picks (same rule as the app's Markets screen): sector Leading or Improving vs the market index (rotation_tracker.json) > stock Leading or
-Improving vs its sector (rotation_stocks.json) > a system buy or open trade on the stock (lvl 0/1 of the app's sysMap: ATH breakout /
-open trade / month-week-day cup close, 9/21 new or open, tight-base breakout or broke out, IPO cup open, growth + momentum list).
-Control ("Signals, no rotation"): every other stock in the same universe (the 40 largest per sector) with a system buy or open trade -
-so the test answers "does the rotation chain pick better trades than taking the systems' signals anyway".
+Picks (1 Dec 2026, replaces the first sector-chain rule): live system signals (lvl 0/1 of the app's sysMap: ATH breakout / open trade /
+month-week-day cup close, 9/21 new or open, tight-base breakout or broke out, IPO cup open, growth + momentum list) whose INDUSTRY is
+tier 1 (genuine turn) or 2 (strong breadth) - the top of the app's "Signals in top-down order". Control: every other live signal
+(tiers 3-4), so the test answers "do the top tiers beat the systems' other signals".
 
 Two measures, both equal weight, prices = the latest close in <mk>/stock_weekly.json:
   basket  : a daily index of the stocks on each list (rebalanced nightly: a stock that drops off the list leaves at that close)
@@ -65,22 +64,39 @@ def live_systems(d, mk):
     return M
 
 
+def tiers(d, mk):
+    """1 Dec 2026 (Amritpal: "so app provides me a list to trade based on this"): the app's rtTiers - industry tier per stock.
+    1 genuine turn (Improving + strong quarterly / steady Pulse), 2 strong breadth (Leading/Weakening + high quarterly Pulse), 3 rest,
+    4 false dawn (weak Pulse that suddenly rose). India = NSE official industries, others = the scan's groups; >= 4 liquid members."""
+    G = load(d + "group_pulse.json") or {}
+    src = [dict(r, g=r["basic"], nl=r.get("n_liquid")) for r in (G.get("nse") or {}).get("rows", [])] if mk == "NSE" else [dict(r, g=r["group"], nl=r.get("n")) for r in G.get("rows", [])]
+    rows = [r for r in src if (r.get("nl") or 0) >= 4 and all(r.get(k) is not None for k in ("p1w", "p1m", "p1q"))]
+    if not rows:
+        return {}
+    def pr(k):
+        v = sorted(r[k] for r in rows)
+        return lambda x: (sum(1 for y in v if y < x) / (len(v) - 1)) if len(v) > 1 else 0.5
+    PQ, PM = pr("p1q"), pr("p1m"); out = {}
+    for r in rows:
+        qr, mr = PQ(r["p1q"]), PM(r["p1m"]); w, m, q3 = r["p1w"], r["p1m"], r["p1q"]
+        bld = w > m > q3 and w - q3 >= 10; fad = w < m < q3 and q3 - w >= 10
+        lane = ("Weak rising" if bld else "Weak") if mr <= 0.4 else "Building" if bld else "Fading" if fad else "Steady" if mr >= 0.6 else "Mid"
+        q = (r.get("rrg") or {}).get("now"); ql = "high" if qr >= 0.6 else "low" if qr <= 0.4 else "mid"
+        tier = 4 if lane == "Weak rising" else 1 if q == "Improving" and (lane == "Steady" or ql == "high") else 2 if q in ("Leading", "Weakening") and ql == "high" else 3
+        for mbr in r.get("members", []):
+            out[mbr["symbol"]] = dict(sec=r["g"], sq=q, q=ql, tier=tier)
+    return out
+
+
 def lists(d, mk):
-    T = load(d + "rotation_tracker.json"); D = load(d + "rotation_stocks.json")
-    if not T or not D:
+    """picks = live system signals in tiers 1-2 (the top of the app's 'Signals in top-down order'); control = the other live signals"""
+    sysm = live_systems(d, mk); T = tiers(d, mk)
+    if not sysm:
         return None
-    sysm = live_systems(d, mk)
     picks, ctrl = {}, {}
-    order = {"Leading": 0, "Improving": 1, "Weakening": 2, "Lagging": 3}
-    for sec, x in sorted(D["rows"].items(), key=lambda kv: order.get((T["rows"].get(kv[0]) or {}).get("now"), 9)):
-        sq = (T["rows"].get(sec) or {}).get("now")
-        for s, v in x["stocks"].items():
-            if s not in sysm or s in picks:
-                continue
-            if sq in GOOD and v["now"] in GOOD:
-                picks[s] = dict(sec=sec, sq=sq, q=v["now"], sys=sysm[s]); ctrl.pop(s, None)
-            elif s not in ctrl:
-                ctrl[s] = dict(sec=sec, sq=sq, q=v["now"], sys=sysm[s])
+    for s, sy in sysm.items():
+        t = T.get(s) or dict(sec="", sq=None, q=None, tier=3)
+        (picks if t["tier"] in (1, 2) else ctrl)[s] = dict(sec=t["sec"], sq=t["sq"], q=t["q"], sys=sy, tier=t["tier"])
     return picks, ctrl
 
 
@@ -133,7 +149,7 @@ def summary(B):
 
 def main():
     for mk, (d, ix, bl) in MK.items():
-        if not os.path.exists(d + "rotation_stocks.json"):
+        if not os.path.exists(d + "group_pulse.json"):
             continue
         got = lists(d, mk)
         if not got:
