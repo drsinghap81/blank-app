@@ -1,0 +1,33 @@
+# 2 Dec 2026: strength baskets through Momentum + Cup 9/21 - paper tracking + charts (tools/strength_baskets.py)
+name: strength-baskets
+on:
+  push:
+    paths: [".github/workflows/strength-baskets.yml", "tools/strength_baskets.py"]
+  schedule:
+    - cron: "10 14 * * 1-5"   # 19:40 IST, after the NSE close
+  workflow_dispatch:
+concurrency: { group: strength-baskets, cancel-in-progress: false }
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: |
+          pip install -q yfinance pandas numpy requests lxml
+          python tools/strength_baskets.py 2>&1 | grep -v -i "warn\|delisted\|failed download\|possibly\|YFRateLimit\|R| loaded" | tail -20
+      - run: |
+          git config user.name "strength-baskets bot"; git config user.email "actions@users.noreply.github.com"
+          P="data/scan/strength_baskets.json data/scan/strength_baskets_log.json data/scan/sbasket_charts"
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --mixed origin/main
+            git add -A $P || true
+            git diff --cached --quiet && exit 0
+            git commit -qm "Strength baskets $(date -u +%F)" && git push -q origin HEAD:main && exit 0
+            sleep $((i*7))
+          done
+          exit 1
