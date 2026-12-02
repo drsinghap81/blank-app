@@ -33,7 +33,12 @@ from sector_weights import nse_members  # noqa: E402
 ROOT = os.path.join(HERE, ".."); OUT = os.path.join(ROOT, "data", "scan", "strength_baskets.json")
 LOG = os.path.join(ROOT, "data", "scan", "strength_baskets_log.json"); CDIR = os.path.join(ROOT, "data", "scan", "sbasket_charts")
 START = pd.Timestamp("2026-12-02"); PAPER = "6m-top20"; SLOTS = 3
-VARIANTS = [("6m-top20", 126, 20), ("12m-top20", 252, 20), ("12m-top10", 252, 10)]
+VARIANTS = [("6m-top20", 126, 20, "sector"), ("12m-top20", 252, 20, "sector"), ("12m-top10", 252, 10, "sector"),
+            # 2 Dec 2026 (Amritpal: "If you club 4-5 of them into a basket" -> "Show me all such for each month in app, and shortlist ... what
+            # are now available to trade"; claude/small-industry-theme-baskets-test.md): the 5 strongest stocks (6-month return) per Nifty
+            # theme / NSE industry. Test 2019-26, 5 slots: theme +32.9%/yr -2.5% (35 signals), industry +17.9% -7.5% (53); last 2 years flat.
+            ("theme-5str", 126, 5, "theme"), ("ind-5str", 126, 5, "ind")]
+FRESH = (-3.0, 5.0)   # a live basket is "buy now" while it is within -3% / +5% of its entry (the stock systems' late-entry window)
 TL.KEEP_OPEN = True; TL.MINV, TL.COST = 0, 0.004
 
 
@@ -55,6 +60,11 @@ def main():
         me.append(C.index[-1])
     M, _mc, _u = nse_members(); groups = {k: [s for s in v if s in C.columns] for k, v in M.items()}
     groups = {k: v for k, v in groups.items() if len(v) >= 15}; groups["Whole market"] = list(C.columns)
+    G = json.load(open(os.path.join(ROOT, "data", "scan", "group_pulse.json")))
+    IND = {r["basic"]: [m["symbol"] for m in r["members"] if m["symbol"] in C.columns] for r in G["nse"]["rows"]}
+    th = pd.read_csv(os.path.join(ROOT, "data", "universe", "themes.csv"))
+    TH = {k.title().replace("Nifty500", "Nifty 500"): [s for s in g.Symbol if s in C.columns] for k, g in th.groupby("Theme")}
+    GS = dict(sector=groups, theme={k: v for k, v in TH.items() if len(v) >= 6}, ind={k: v for k, v in IND.items() if len(v) >= 6})
     os.makedirs(CDIR, exist_ok=True)
     for f in os.listdir(CDIR):
         os.remove(os.path.join(CDIR, f))
@@ -63,8 +73,8 @@ def main():
     except Exception:  # noqa: BLE001
         log = dict(start=str(START.date()), trades={})
     rows = []; hist = []; last = C.index[-1]
-    for vname, L, N in VARIANTS:
-        for g, cols in groups.items():
+    for vname, L, N, gset in VARIANTS:
+        for g, cols in GS[gset].items():
             ret = pd.Series(0.0, index=C.index); prev = set(); picks = {}
             for i, d in enumerate(me[:-1]):
                 lk = LK[L].loc[d, cols]; ok = LQ.loc[d, cols] & lk.notna()
@@ -98,7 +108,7 @@ def main():
             if len(op):
                 o = op.sort_values("d").iloc[-1]
                 st = dict(state="live", system="Cup 9/21" if o.sys == "tf" else "Momentum", since=str(o.d.date()), entry=round(float(o.e), 2),
-                          ret=round(float(o.ret) * 100, 1), base_m=int(o.base))
+                          ret=round(float(o.ret) * 100, 1), base_m=int(o.base), buy_now=bool(FRESH[0] <= float(o.ret) * 100 <= FRESH[1]))
             elif base >= 12 and wk_ok:
                 st = dict(state="wait", system=sysk, base_m=int(base), trigger=round(trig, 2), gap=round((trig / close - 1) * 100, 1))
             else:
@@ -142,16 +152,17 @@ def main():
                 ret=round(sum(e["ret"] for e in E if e.get("taken")) / SLOTS, 2), open=sum(1 for e in E if e.get("taken") and e["open"]))
     # 2 Dec 2026: what each combination did as a 3-slot book from 2010 (backtest, same rules)
     books = {}
-    for vname, _L, _N in VARIANTS:
+    for vname, _L, _N, _g in VARIANTS:
         H = sorted([h for h in hist if h["variant"] == vname], key=lambda h: (h["d"], h["id"]))
+        SL = 5 if _g in ("theme", "ind") else SLOTS          # the theme / industry 5-stock baskets were tested with 5 slots
         eq = 1.0; peak = 1.0; mdd = 0.0; op = []; curve = {}; taken = []
         for h in H:
             d = h["d"]
             for o in sorted([o for o in op if (o[0] or "9999") <= d]):
                 eq += o[1]; peak = max(peak, eq); mdd = min(mdd, eq / peak - 1); curve[o[0]] = eq
             op = [o for o in op if (o[0] or "9999") > d]
-            if len(op) < SLOTS:
-                op.append((h["dx"], eq * h["ret"] / 100 / SLOTS)); taken.append(h)
+            if len(op) < SL:
+                op.append((h["dx"], eq * h["ret"] / 100 / SL)); taken.append(h)
         for o in sorted(op, key=lambda o: o[0] or "9999"):
             eq += o[1]; peak = max(peak, eq); mdd = min(mdd, eq / peak - 1); curve[o[0] or str(last.date())] = eq
         yrs = max((last - pd.Timestamp("2010-01-01")).days / 365.25, 1)
@@ -163,13 +174,13 @@ def main():
             yr[y] = round((ys[y] / pv - 1) * 100, 1); pv = ys[y]
         books[vname] = dict(cagr=round((eq ** (1 / yrs) - 1) * 100, 1), worst=round(mdd * 100, 1), trades=len(taken), signals=len(H),
                             win=round(100 * sum(1 for h in taken if h["ret"] > 0) / max(1, len(taken))), avg=round(sum(h["ret"] for h in taken) / max(1, len(taken)), 1),
-                            total=round((eq - 1) * 100, 1), years=yr)
+                            total=round((eq - 1) * 100, 1), years=yr, slots=SL)
     order = {"live": 0, "wait": 1, "none": 2}
     rows.sort(key=lambda r: (order[r["state"]], r.get("gap", 99) if r["state"] == "wait" else -(r.get("ret") or 0), r["variant"] != PAPER))
     json.dump(log, open(LOG, "w"), separators=(",", ":"))
     json.dump(dict(generated=datetime.now(timezone.utc).isoformat(timespec="seconds"), asof=str(last.date()), paper=book, books=books,
                    history=sorted(hist, key=lambda h: h["d"], reverse=True),
-                   rows=rows, variants=[dict(id=v, months=L // 21, top=N) for v, L, N in VARIANTS],
+                   rows=rows, variants=[dict(id=v, months=L // 21, top=N, groups=gs) for v, L, N, gs in VARIANTS],
                    test="Walk-forward (tools/research/rule_baskets_test.py): 6m-top20, 3 slots - 2010-18 +6.7%/yr -4%; 2019-26 +15.1%/yr -4% (23 signals); last 2 years -2.2%. Live stock systems 2019-26 +33%/yr -18%.",
                    note="Paper / watch only. Baskets use today's sector lists; the line's high = its close."),
               open(OUT, "w"), separators=(",", ":"))
