@@ -35,6 +35,19 @@ TF_SYS = "Trend 9/21"
 LEGACY_921 = True      # 9/21 on any trend stock (trend_scan.json): its own bucket, on the cash the others leave idle
 
 
+def cupq(r):
+    """2 Dec 2026: cup-quality tags from tools/ath_scan.py cup_quality (clean / U-shape / handle) carried onto plan rows"""
+    return {k: r.get(k) for k in ("cup_clean", "cup_shape", "cup_handle", "cup_depth") if r.get(k) is not None}
+
+
+def cup_rank(c):
+    """2 Dec 2026 (Amritpal: "yes" to ranking clean / handle setups first; tools/research/clean_cup_test.py): Momentum with a handle
+    first (2007+: avg trade +28%, 55% won, worst fall -9% vs -26%), then clean cups (no poke above the old high before the breakout;
+    best in the last 2 years). Cup 9/21: a handle did not help, so only 'clean' counts. A ranking only - no buy is blocked."""
+    mom = c.get("bucket") == "mom" or c.get("system") == "Monthly ATH"
+    return (2 if mom and c.get("cup_handle") else 0) + (1 if c.get("cup_clean") else 0)
+
+
 def buckets(mk):
     """Live systems as capital buckets. pct = the most of your capital the bucket may hold; buckets share one cash pool,
     Momentum first; the other stock buckets leave 15% of capital in cash for new Momentum breakouts.
@@ -214,14 +227,14 @@ def main(mk="NSE"):
                           exit_rule="daily close with EMA 9 below EMA 21 -> sell next open",
                           note=f"{'close ' if r.get('kind') == 'close' else ''}cup breakout {r.get('date')}, cup {r.get('base_months')} m, "
                                f"{late * 100:+.1f}% vs entry {entry:.2f}; stop = EMA 21 (min 4%)",
-                          base_months=r.get("base_months"), score=sc, value_cr=num(r.get("value_cr")), entry0=round(entry, 2), late_pct=round(late * 100, 1), **t))
+                          base_months=r.get("base_months"), score=sc, value_cr=num(r.get("value_cr")), entry0=round(entry, 2), late_pct=round(late * 100, 1), **t, **cupq(r)))
             continue
         C.append(dict(id=f"ATH-{r['symbol']}-{r.get('date')}", symbol=r["symbol"], name=r.get("name", ""), system="Monthly ATH", bucket="mom",
                       kind="ATH_BRK", order="LIMIT", when="next open", side="BUY", price=round(close * 1.01, 2), ref=close,
                       stop=round(stop, 2), exit_rule="weekly close below the 30-week SMA",
                       note=f"{'close ' if r.get('kind') == 'close' else ''}breakout {r.get('date')}, base {r.get('base_months')} m, "
                            f"{late * 100:+.1f}% vs entry {entry:.2f}",
-                      base_months=r.get("base_months"), score=sc, value_cr=num(r.get("value_cr")), entry0=round(entry, 2), late_pct=round(late * 100, 1), **t))
+                      base_months=r.get("base_months"), score=sc, value_cr=num(r.get("value_cr")), entry0=round(entry, 2), late_pct=round(late * 100, 1), **t, **cupq(r)))
     for r in ath.get("near") or []:
         trig, close, stop = num(r.get("trigger")), num(r.get("close")), num(r.get("sma30"))
         if not trig or not stop or trig <= stop:
@@ -233,7 +246,7 @@ def main(mk="NSE"):
                           bucket="tf" if wick_rule else "mom", kind="WATCH", order=None, when="daily close", side="BUY", price=round(lvl, 2), ref=close,
                           stop=round(stop, 2), note=(f"waiting for a daily CLOSE above {lvl:.2f} ({'the highest wick so far' if wick_rule else 'the ATH-month high'}), "
                                                       f"then buy next session above that day's high + 0.15%"),
-                          base_months=r.get("base_months"), score=-99, value_cr=num(r.get("value_cr")), **t))
+                          base_months=r.get("base_months"), score=-99, value_cr=num(r.get("value_cr")), **t, **cupq(r)))
             continue
         if r.get("kind") == "confirm":   # 25 Nov 2026: confirmed at the last close -> buy-stop for the NEXT session only
             sc = 3 + (1 if r.get("main") else 0)
@@ -247,7 +260,7 @@ def main(mk="NSE"):
                               trigger=round(trig, 2), price=round(trig * 1.01, 2), ref=close, stop=round(s9, 2),
                               exit_rule="daily close with EMA 9 below EMA 21 -> sell next open",
                               note=f"closed above the wick high {lvl:.2f}; buy above today's high + 0.15% = {trig:.2f}, cup {r.get('base_months')} m; stop = EMA 21 (min 4%)",
-                              base_months=r.get("base_months"), score=sc, value_cr=num(r.get("value_cr")), **t))
+                              base_months=r.get("base_months"), score=sc, value_cr=num(r.get("value_cr")), **t, **cupq(r)))
             elif india and r.get("vol_x") is not None and float(r["vol_x"]) < MOM_VOL_X:
                 # 26 Nov 2026 (Amritpal: "breakout candle volume should be extraordinary"; tools/research/breakout_volume_test.py):
                 # Momentum confirms on less than 1.5x the 50-day volume are skipped. NSE 2017-26 with the lane: 31.0%/yr, worst fall
@@ -256,20 +269,20 @@ def main(mk="NSE"):
                               order=None, when="daily close", side="BUY", price=round(trig, 2), ref=close, stop=round(stop, 2), vol_skip=True,
                               note=f"closed above the ATH-month high {lvl:.2f} on only {float(r['vol_x']):.1f}x the 50-day volume - "
                                    f"skipped (Momentum needs {MOM_VOL_X:g}x on the breakout candle)",
-                              base_months=r.get("base_months"), score=-99, value_cr=num(r.get("value_cr")), **t))
+                              base_months=r.get("base_months"), score=-99, value_cr=num(r.get("value_cr")), **t, **cupq(r)))
             else:
                 C.append(dict(id=f"CONF-{r['symbol']}-{trig}", symbol=r["symbol"], name=r.get("name", ""), system="Monthly ATH", bucket="mom",
                               kind="ATH_STOP", order="STOPLOSS_LIMIT", when="next session only (lapses if not triggered)", side="BUY",
                               trigger=round(trig, 2), price=round(trig * 1.01, 2), ref=close, stop=round(stop, 2),
                               exit_rule="weekly close below the 30-week SMA",
                               note=f"closed above the ATH-month high {lvl:.2f}; buy above today's high + 0.15% = {trig:.2f}, base {r.get('base_months')} m",
-                              base_months=r.get("base_months"), score=sc, value_cr=num(r.get("value_cr")), **t))
+                              base_months=r.get("base_months"), score=sc, value_cr=num(r.get("value_cr")), **t, **cupq(r)))
             continue
         if r.get("kind") == "close":
             C.append(dict(id=f"WATCH-{r['symbol']}", symbol=r["symbol"], name=r.get("name", ""), system="Monthly ATH", kind="WATCH",
                           order=None, when="month close", side="BUY", price=trig, ref=close, stop=round(stop, 2),
                           note=f"signal = a month CLOSE above {trig:.2f} (old ATH close), then buy next month's open",
-                          base_months=r.get("base_months"), score=-99, value_cr=num(r.get("value_cr")), **t))
+                          base_months=r.get("base_months"), score=-99, value_cr=num(r.get("value_cr")), **t, **cupq(r)))
             continue
         sc = 2 + (1 if r.get("main") else 0) - 1
         if india:
@@ -281,14 +294,14 @@ def main(mk="NSE"):
                           trigger=round(trig, 2), price=round(trig * 1.01, 2), ref=close, stop=round(s9, 2),
                           exit_rule="daily close with EMA 9 below EMA 21 -> sell next open",
                           note=f"buy-stop at the cup high {trig:.2f} ({r.get('gap_pct', 0):.1f}% above), cup {r.get('base_months')} m; stop = EMA 21 (min 4%)",
-                          base_months=r.get("base_months"), score=sc, value_cr=num(r.get("value_cr")), **t))
+                          base_months=r.get("base_months"), score=sc, value_cr=num(r.get("value_cr")), **t, **cupq(r)))
             continue
         C.append(dict(id=f"STOP-{r['symbol']}-{r.get('trigger')}", symbol=r["symbol"], name=r.get("name", ""), system="Monthly ATH", bucket="mom",
                       kind="ATH_STOP", order="STOPLOSS_LIMIT", when="day order, re-place each morning", side="BUY",
                       trigger=round(trig, 2), price=round(trig * 1.01, 2), ref=close, stop=round(stop, 2),
                       exit_rule="weekly close below the 30-week SMA",
                       note=f"buy-stop at the ATH-month high {trig:.2f} ({r.get('gap_pct', 0):.1f}% above), base {r.get('base_months')} m",
-                      base_months=r.get("base_months"), score=sc, value_cr=num(r.get("value_cr")), **t))
+                      base_months=r.get("base_months"), score=sc, value_cr=num(r.get("value_cr")), **t, **cupq(r)))
     for r in (tr.get("early") or []) if LEGACY_921 else []:   # old 9/21 (any trend stock): replaced by Trend Following 9/21 on 9 Nov 2026
         if not str(r.get("status", "")).startswith("NEW - buy"):
             continue
@@ -624,7 +637,7 @@ def main(mk="NSE"):
                 parts = dict(stock=srsi.get(c_["symbol"]), size=wr_.get(szi), sector=wr_.get(sx) if sx else None)
                 vals = [v for v in parts.values() if v is not None]
                 c_.update(size_index=szi, sector_index=sx, mom_parts=parts, mom_score=round(sum(vals) / len(vals), 1) if vals else None)
-            mk_ = lambda c_: (c_.get("kind") == "WATCH", -(c_.get("mom_score") or 0))  # noqa: E731
+            mk_ = lambda c_: (c_.get("kind") == "WATCH", -cup_rank(c_), -(c_.get("mom_score") or 0))  # noqa: E731
             trades.sort(key=mk_); swing.sort(key=mk_)
             seen2 = {}
             for L_ in (trades, swing):

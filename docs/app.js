@@ -2731,6 +2731,28 @@ async function triangleWatch(box) {
 /* 2 Dec 2026 (Amritpal: "yes paper track, make such baskets as of today that are on both systems with different combination of
    stocks. I want to see their charts with 9/21 ema and ATH markings"): strength baskets per NSE sector (top 10 / 20 by 6 / 12-month
    return, rebuilt monthly) run through Momentum + Cup 9/21 on the basket's own line - tools/strength_baskets.py, nightly. Paper only. */
+/* 2 Dec 2026 (Amritpal: "yes" - rank clean / handle cups first; tools/research/clean_cup_test.py): same order as tools/trade_plan.py
+   cup_rank - Momentum with a handle 2, clean cup (no poke above the old high before the breakout) 1. Ranking only. */
+const cupRank = (r) => (r && (r.bucket === 'mom' || r.system === 'Monthly ATH') && r.cup_handle ? 2 : 0) + (r && r.cup_clean ? 1 : 0);
+const cupPills = (r) => ((r.bucket === 'mom' || r.system === 'Monthly ATH') && r.cup_handle ? t3Pill('ok', 'Cup with handle') : '') + (r.cup_clean ? t3Pill('ok', 'Clean cup') : '');
+/* 2 Dec 2026 (Amritpal: "yes" to a calmer Momentum book): Momentum breakouts (24+ month base) that formed a handle before breaking
+   out - NSE 2007-26 +16.1%/yr, worst fall -8.7% vs all Momentum +16.5%, -25.7% (claude/clean-cup-handle-filter-test.md). Paper only:
+   built from the scan's tracked signals (ath.json), 10 slots of 10%, from 2 Dec 2026; the last 18 months shown for reference. */
+async function handleBook(box) {
+  if (!box) return;
+  const A = await getJSON(MAIN + 'data/scan/ath.json', 'ath').catch(() => null);
+  const T = ((A && A.tracked) || []).filter((r) => r.main && 'cup_handle' in r);
+  const H = T.filter((r) => r.cup_handle).sort((a, z) => (a.date < z.date ? 1 : -1)); const START = '2026-12-02';
+  const book = H.filter((r) => r.date >= START); const bret = book.reduce((a, r) => a + (r.ret || 0), 0) / 10 * 100;
+  const st = (L) => (L.length ? `${L.length} trades · avg ${fmt(L.reduce((a, r) => a + r.ret, 0) / L.length * 100, 1)}% · ${Math.round(L.filter((r) => r.ret > 0).length / L.length * 100)}% up` : 'none');
+  const row = (r) => `<li class="cb-r"><div><b>${esc(r.symbol)}</b><small>${esc(r.name || '')} · ${r.base_months}-month base</small><span class="cb-t"><i>bought ${day(r.date)} ${String(r.date).slice(0, 4)}</i><i>${r.status === 'exited' ? 'sold ' + day(r.exit_date) : r.status === 'open' ? 'open · stop: weekly close < 30-wk avg' : esc(r.status)}</i>${r.cup_clean ? '<i>clean cup</i>' : ''}</span></div>
+    <div class="cb-a"><span class="${r.ret >= 0 ? 'up' : 'down'}"><b>${r.ret >= 0 ? '+' : ''}${fmt(r.ret * 100, 1)}%</b><small>${r.status === 'exited' ? 'trade' : 'so far'}</small></span></div></li>`;
+  box.innerHTML = `<article class="bs-c"><div class="bs-h"><span class="bs-n">◡</span><div><b>Momentum with handle · paper</b><small>Momentum breakouts (24+ month base) that made a handle first: tested 2007–26 +16.1%/yr with a worst fall of −8.7% (all Momentum −25.7%).</small></div></div>
+    ${A && T.length ? `<p class="bs-note"><b>Paper book since ${day(START)}</b> (10 slots): ${book.length} trades, ${bret >= 0 ? '+' : ''}${fmt(bret, 2)}%. In the live plan these setups are ranked first; nothing is blocked.</p>
+    <p class="bs-p"><b>Last 18 months</b> · with a handle: ${st(H)} | all Momentum: ${st(T)}</p>
+    <ul class="cb-l">${H.slice(0, 15).map(row).join('') || '<li class="cb-none">None in the last 18 months</li>'}</ul>`
+    : '<p class="bs-note">Appears after the next evening scan (the cup / handle tags are new).</p>'}</article>`;
+}
 async function strengthBaskets(box) {
   if (!box) return;
   const J = await getJSON(MAIN + 'data/scan/strength_baskets.json', 'sbk').catch(() => null);
@@ -2926,9 +2948,9 @@ async function loadBasket() {
     return `<article class="bs-c${on ? ' act' : ''}"><div class="bs-h"><span class="bs-n">${i + 1}</span><div><b>${esc(b.n)}</b>${on ? '<em>active</em>' : ''}<small>${esc(b.how)}</small></div>
       ${b.ret != null ? `<span class="bs-r"><b class="up">${b.ret}%</b><small>a year</small><b class="down">${b.dd}%</b><small>worst fall</small></span>` : '<span class="bs-r"><b>🛡</b><small>hedge</small></span>'}</div>
       ${b.note ? `<p class="bs-note">${esc(b.note)}</p>` : ''}${b.hedgeOnly ? '' : paperLine(b.id)}${list(b)}${body}<div class="bs-f">${mode}</div><div class="bs-arm" data-arm="${b.id}" hidden></div></article>`; };
-  el.innerHTML = `<div id="sbk"></div><p class="bs-top">India stock baskets (${BASKETS.map((b, i) => b.al ? i + 1 : 0).filter(Boolean).join(', ')}) share your Angel account, so one is active at a time. <b>Use</b> sets its capital and split on your server, and Trade Live then lists that basket's orders. <b>Bot</b> lets the server place them; <b>Manual</b> means you Send them.</p>
+  el.innerHTML = `<div id="sbk"></div><div id="hbk"></div><p class="bs-top">India stock baskets (${BASKETS.map((b, i) => b.al ? i + 1 : 0).filter(Boolean).join(', ')}) share your Angel account, so one is active at a time. <b>Use</b> sets its capital and split on your server, and Trade Live then lists that basket's orders. <b>Bot</b> lets the server place them; <b>Manual</b> means you Send them.</p>
     ${BASKETS.map(card).join('')}<div id="cupb" data-pl="${esc(paperLine('lc'))}"></div><div id="emab"></div><div id="triw"></div><div id="stw"></div><p class="bs-top">Figures are backtests (NSE 2017–26, US ETFs 2011–26), before tax.</p>`;
-  strengthBaskets(el.querySelector('#sbk')); cupBasket(el.querySelector('#cupb')); emaBounce(el.querySelector('#emab')); triangleWatch(el.querySelector('#triw')); stWatch(el.querySelector('#stw'));
+  strengthBaskets(el.querySelector('#sbk')); handleBook(el.querySelector('#hbk')); cupBasket(el.querySelector('#cupb')); emaBounce(el.querySelector('#emab')); triangleWatch(el.querySelector('#triw')); stWatch(el.querySelector('#stw'));
   { const sa = el.querySelector('[data-sendall]'); if (sa) sa.addEventListener('click', () => trSend(OD.list, 'NSE', sa).then(() => setTimeout(loadBasket, 3000))); }
   el.querySelectorAll('[data-trade]').forEach((x) => x.addEventListener('click', () => { state.trMk = 'NSE'; show('trade'); }));
   el.querySelectorAll('[data-use]').forEach((x) => x.addEventListener('click', async () => { const b = BASKETS.find((y) => y.id === x.dataset.use); const cap0 = +el.querySelector(`[data-cap="${b.id}"]`).value || 0; if (b.hedge && !cap0) { alertMsg('Enter your capital: 80% goes to the stock systems, 10% gold, 10% dollar.'); return; }
@@ -9951,7 +9973,7 @@ async function tdRender3(el) {
   const C = rows.map((r) => { const G = t3Grade(null, r, X); const e = r.trigger || r.price; const z = t2Shares(e, r.stop, mk);
     const sd = ((r.id || '').match(/(\d{4}-\d{2}-\d{2})$/) || [])[1] || null;   // 22 Nov 2026: signal date from the plan id
     return { r, ...G, e, z, held: H.has(r.symbol), wait: !!r.trigger || (red && bkOf(r) === 'mom'), inv: bkOf(r) === 'mom', px: X.price(r.symbol), sd, isNew: (!!sd && sd >= P.asof) || /next session only/.test(r.when || '') }; })
-    .sort((a, b) => (a.wait - b.wait) || ((b.r.mom_score || 0) - (a.r.mom_score || 0)) || (gOf(b.r.symbol) - gOf(a.r.symbol)) || ('ABC'.indexOf(a.g) - 'ABC'.indexOf(b.g)) || ((b.r.score || 0) - (a.r.score || 0)));
+    .sort((a, b) => (a.wait - b.wait) || (cupRank(b.r) - cupRank(a.r)) || ((b.r.mom_score || 0) - (a.r.mom_score || 0)) || (gOf(b.r.symbol) - gOf(a.r.symbol)) || ('ABC'.indexOf(a.g) - 'ABC'.indexOf(b.g)) || ((b.r.score || 0) - (a.r.score || 0)));
   /* 25 Nov 2026 (Amritpal: "how will a newcomer see information that is consistent with what you actually trade"): one source of
      truth. With the server connected, Today shows the server's own list (the one Trade Live sends): same stocks, same quantities,
      and every other signal under "Not today" with the server's reason. Without the server: the plan only, clearly labelled. */
@@ -10017,7 +10039,7 @@ async function tdRender3(el) {
     return `<article class="t3-card"><div class="t3-ch"><span class="t3-g g${c.g}">${c.g}</span><span class="t3-nm" role="button" tabindex="0" data-sp="${i}"><b>${esc(r.symbol)}</b><small>${esc(BK_SHORT[bkOf(r)] || r.system)}${r.late_pct != null && r.late_pct > 5 ? ` · ${fmt(r.late_pct, 0)}% late` : ''}</small>${c.held ? '<span class="rt-tb t2">Holding</span>' : ''}${rtTierBadge(TT[r.symbol])}</span>
       <span class="t3-amt"><b>${c.z ? Lk(c.z.val) : '–'}</b><small>${c.z ? c.z.q.toLocaleString(MKT[mk].loc) + ' sh' : 'set capital'}</small></span></div>
       ${t3Bars(c.ch)}
-      <div class="t3-pills">${mk === 'NSE' ? stCheck(r) + stPills(r.symbol) : ''}${r.mom_score != null ? t3Pill(r.mom_score >= 60 ? 'ok' : '', `Momentum ${fmt(r.mom_score, 0)}`) : ''}${SDt && SDt.by[r.symbol] ? t3Pill(SDt.by[r.symbol].g ? 'ok' : '', `${SDt.by[r.symbol].g} of ${SDt.by[r.symbol].n} tested good`) : ''}${c.isNew ? t3Pill('ok', 'New today') : c.sd ? t3Pill('', 'Signal ' + esc(day(c.sd))) : ''}${t3Px(c.px)}${t3Yoy(c.y)}${t3Pill('bad', `Stop −${fmt(c.stopP, 0)}%`)}${mk === 'NSE' ? govChip(r.symbol, 'NSE') : ''}</div>
+      <div class="t3-pills">${cupPills(r)}${mk === 'NSE' ? stCheck(r) + stPills(r.symbol) : ''}${r.mom_score != null ? t3Pill(r.mom_score >= 60 ? 'ok' : '', `Momentum ${fmt(r.mom_score, 0)}`) : ''}${SDt && SDt.by[r.symbol] ? t3Pill(SDt.by[r.symbol].g ? 'ok' : '', `${SDt.by[r.symbol].g} of ${SDt.by[r.symbol].n} tested good`) : ''}${c.isNew ? t3Pill('ok', 'New today') : c.sd ? t3Pill('', 'Signal ' + esc(day(c.sd))) : ''}${t3Px(c.px)}${t3Yoy(c.y)}${t3Pill('bad', `Stop −${fmt(c.stopP, 0)}%`)}${mk === 'NSE' ? govChip(r.symbol, 'NSE') : ''}</div>
       <div class="t3-act"><button class="t3-why" data-why="${i}">Why?</button>${c.held && !c.srv ? `<button class="t3-buy off t3-held" data-go3="trade">✓ Already holding</button>` : c.full ? `<button class="t3-buy off" data-go3="trade">${esc((c.why || 'Not for your account today').replace(/^./, (x) => x.toUpperCase()))}</button>` : c.room && !c.srv ? `<button class="t3-buy off" data-go3="trade">${c.room}${r.trigger ? ` · buy above ${Mz(c.e, 0)}` : ''} · ${c.room === 'Needs cash' ? 'MTF or swap' : 'swap below'}</button>` : c.srv ? `<button class="t3-buy" data-go3="trade">Send ${c.z.q.toLocaleString(MKT[mk].loc)} ${r.trigger ? 'above' : 'at'} ${Mz(c.e, 0)} on Trade Live</button>` : `<button class="t3-buy" data-buy="${i}">${c.z ? `Buy ${c.z.q.toLocaleString(MKT[mk].loc)} at ${Mz(c.e, mk === 'NSE' ? 0 : 2)}` : 'Chart & plan'}</button>`}</div></article>`; };
   el.innerHTML = `<div class="t3">
     <div class="t3-top">${seg}<span class="muted">${P.asof ? 'Plan from the ' + esc(new Date(P.asof + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })) + ' close' : ''}</span></div>
@@ -10043,7 +10065,7 @@ async function tdRender3(el) {
          they become buys the morning after that close. Strongest top-down momentum first. */
       const seenW = new Set(); const W = ['top', 'more', 'swing'].flatMap((k) => P[k] || []).filter((r) => r.kind === 'WATCH' && !r.lane_skip && !r.vol_skip && !H.has(r.symbol)
         && (al[bkOf(r)] ?? 0) > 0 && !seenW.has(r.symbol) && seenW.add(r.symbol)).sort((a, b) => ((stDist(a, a.price) ?? 99) - (stDist(b, b.price) ?? 99)) || ((b.mom_score || 0) - (a.mom_score || 0)));   /* 28 Nov 2026: nearest to buy first */
-      return W.length ? `<section class="t3-sec"><h2>Close above to buy <small class="muted">nearest first</small></h2><div class="t3-nolist">${W.map((r) => `<div class="t3-no"><span class="t3-nw"><b>${esc(r.symbol)}</b> <small>${esc(BK_SHORT[bkOf(r)] || r.system || '')}${r.mom_score != null ? ` · momentum ${fmt(r.mom_score, 0)}` : ''}</small></span><span class="t3-ns">daily close above <b>${Mz(r.price, 2)}</b>${r.ref ? ` · ${fmt((r.price / r.ref - 1) * 100, 1)}% away` : ''}</span></div>`).join('')}</div></section>` : ''; })()}
+      return W.length ? `<section class="t3-sec"><h2>Close above to buy <small class="muted">nearest first</small></h2><div class="t3-nolist">${W.map((r) => `<div class="t3-no"><span class="t3-nw"><b>${esc(r.symbol)}</b> <small>${esc(BK_SHORT[bkOf(r)] || r.system || '')}${r.cup_handle && bkOf(r) === 'mom' ? ' · handle' : ''}${r.cup_clean ? ' · clean cup' : ''}${r.mom_score != null ? ` · momentum ${fmt(r.mom_score, 0)}` : ''}</small></span><span class="t3-ns">daily close above <b>${Mz(r.price, 2)}</b>${r.ref ? ` · ${fmt((r.price / r.ref - 1) * 100, 1)}% away` : ''}</span></div>`).join('')}</div></section>` : ''; })()}
     ${srvOn && srvNo.length ? (() => { const G = {}; srvNo.forEach((x) => { (G[x.why] = G[x.why] || []).push(x); });
       return `<details class="t3-old t3-nod"><summary>Also signalled by the systems, not for you today (${srvNo.length}) · why</summary>
         <p class="t3-lbl">The systems fired on these too, but your account can't take them now. Nothing to do: they come back if the reason clears.</p>

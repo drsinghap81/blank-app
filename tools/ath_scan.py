@@ -142,6 +142,41 @@ def add_state(x, W, Wc, dt, w_entry, exit_dt):
                 test_week=str(tested_week.end_time.date()))
 
 
+def cup_quality(x, athm, upto, trig):
+    """2 Dec 2026 (Amritpal: "I need perfect cups long term or a cup and handle"; tools/research/clean_cup_test.py, NSE 2007-26):
+    base = after the ATH month up to the first close above the trigger (or up to `upto`).
+      cup_clean  : no intraday high above the trigger inside the base (the price never poked above the old high first)
+      cup_shape  : the base's lowest low 15-60% under the trigger, sitting in the middle 20-80% of the base
+      cup_handle : in the 60 sessions before the breakout the price came back to >= 90% of the trigger, then pulled back 4-15% over
+                   5-50 sessions, staying in the upper half of the cup
+    Test: Momentum with a handle 2007+ +16.1%/yr, worst fall -8.7% (all Momentum +16.5%, -25.7%); clean setups did best in the last
+    2 years (+24.4%/yr -14% vs +15.8% -24%). Used to RANK buys (handle / clean first); nothing is blocked."""
+    try:
+        if not athm or trig is None or not np.isfinite(trig):
+            return {}
+        start = pd.Period(str(athm), "M").end_time
+        w = x[(x.index > start) & (x.index < upto)]
+        if len(w) < 20:
+            return {}
+        above = w.index[w.Close > trig]
+        sig = above[0] if len(above) else upto
+        b = w[w.index < sig]
+        if len(b) < 20:
+            return {}
+        lo = float(b.Low.min()); depth = 1 - lo / trig; pos = int(np.argmin(b.Low.values)) / max(1, len(b) - 1)
+        t = b.iloc[-60:]; hnd = False
+        if len(t) >= 10:
+            z = t.iloc[:-3] if len(t) > 13 else t
+            ri = int(np.argmax(z.High.values)); rh = float(z.High.values[ri]); after = t.iloc[ri + 1:]
+            if rh >= 0.90 * trig and 5 <= len(after) <= 50:
+                hl = float(after.Low.min()); hd = 1 - hl / rh
+                hnd = bool(0.04 <= hd <= 0.15 and hl > trig - (trig - lo) / 2)
+        return dict(cup_clean=bool(not (b.High > trig * 1.001).any()), cup_shape=bool(0.15 <= depth <= 0.60 and 0.2 <= pos <= 0.8),
+                    cup_handle=hnd, cup_depth=round(depth * 100, 1))
+    except Exception:  # noqa: BLE001
+        return {}
+
+
 def analyse(sym, x, today, lookback_days=550):
     """x: daily OHLCV (DatetimeIndex). Returns (events, near_row or None, chart dict) ."""
     from session import drop_partial
@@ -275,7 +310,7 @@ def analyse(sym, x, today, lookback_days=550):
                            ema9=float(e9.iloc[-1]) if np.isfinite(e9.iloc[-1]) else None,
                            ema21=float(e21.iloc[-1]) if np.isfinite(e21.iloc[-1]) else None,
                            sma30=float(W.sma.loc[last_complete]) if np.isfinite(W.sma.loc[last_complete]) else None,
-                           value_cr=float(r.val) / UNIT))
+                           value_cr=float(r.val) / UNIT, **cup_quality(x, r.ath_month, dt, float(r.trig))))
     # near trigger (current month, not crossed yet)
     near = None
     t_now = d.trig.iloc[-1]
@@ -319,6 +354,8 @@ def analyse(sym, x, today, lookback_days=550):
                 near = dict(symbol=sym, kind="wait", trigger=lvl_now, level=lvl_now, ath_high=float(d.trig.iloc[-1]), close=c_,
                             gap_pct=(lvl_now / c_ - 1) * 100, ath_month=d.ath_month.iloc[-1], base_months=int(d.age.iloc[-1]),
                             depth=d.depth.iloc[-1], main=bool(d.age.iloc[-1] >= BASE_MAIN), **common)
+    if near:
+        near.update(cup_quality(x, near.get("ath_month"), x.index[-1] + pd.Timedelta(days=1), float(near.get("ath_high") or near.get("trigger") or np.nan)))
     # month-end close list (15 Nov 2026): the last COMPLETED month closed above the old all-time closing high after a base
     # >= BASE_MIN months. Long cup = base >= 36 m and a fall of >= 30% inside the base. NSE 2017-26 (buy next month's open,
     # weekly SMA30 exit, 10 stocks): base >= 24 m 26.7%/yr -40% (equal wt) / 21.4% -39% (2% risk); long cups 24.4% -27% /
