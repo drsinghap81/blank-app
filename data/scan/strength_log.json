@@ -7,7 +7,7 @@
 "result": "open",
 "entry_day": "2026-11-30",
 "entry": 355.65,
-"now_pct": -4.82
+"now_pct": -3.02
 },
 {
 "symbol": "MENONBE",
@@ -17,7 +17,7 @@
 "result": "open",
 "entry_day": "2026-11-30",
 "entry": 334.7,
-"now_pct": 1.19
+"now_pct": 1.77
 },
 {
 "symbol": "ROSSTECH",
@@ -27,7 +27,7 @@
 "result": "open",
 "entry_day": "2026-11-30",
 "entry": 1518.2,
-"now_pct": -0.22
+"now_pct": 3.95
 },
 {
 "symbol": "MARINE",
@@ -37,7 +37,7 @@
 "result": "open",
 "entry_day": "2026-11-30",
 "entry": 418.3,
-"now_pct": 1.41
+"now_pct": 7.7
 },
 {
 "symbol": "ACMESOLAR",
@@ -47,7 +47,7 @@
 "result": "open",
 "entry_day": "2026-11-30",
 "entry": 433.8,
-"now_pct": -1.65
+"now_pct": -5.41
 },
 {
 "symbol": "PARAS",
@@ -57,7 +57,7 @@
 "result": "open",
 "entry_day": "2026-11-30",
 "entry": 1399.9,
-"now_pct": 2.41
+"now_pct": 1.41
 },
 {
 "symbol": "QPOWER",
@@ -67,7 +67,7 @@
 "result": "open",
 "entry_day": "2026-11-30",
 "entry": 1581.6,
-"now_pct": 0.35
+"now_pct": 3.36
 },
 {
 "symbol": "ASTRAMICRO",
@@ -77,7 +77,7 @@
 "result": "open",
 "entry_day": "2026-11-30",
 "entry": 1742.3,
-"now_pct": 0.73
+"now_pct": -1.96
 },
 {
 "symbol": "BEML",
@@ -87,7 +87,7 @@
 "result": "open",
 "entry_day": "2026-11-30",
 "entry": 2370.8,
-"now_pct": -0.13
+"now_pct": -0.07
 },
 {
 "symbol": "BALRAMCHIN",
@@ -97,7 +97,7 @@
 "result": "open",
 "entry_day": "2026-11-30",
 "entry": 669.1,
-"now_pct": 3.21
+"now_pct": 0.73
 },
 {
 "symbol": "BHEL",
@@ -107,7 +107,7 @@
 "result": "open",
 "entry_day": "2026-11-30",
 "entry": 434.5,
-"now_pct": -0.32
+"now_pct": 2.26
 },
 {
 "symbol": "AVADHSUGAR",
@@ -117,7 +117,7 @@
 "result": "open",
 "entry_day": "2026-11-27",
 "entry": 875.3,
-"now_pct": 3.16
+"now_pct": 6.52
 },
 {
 "symbol": "KROSS",
@@ -127,7 +127,7 @@
 "result": "open",
 "entry_day": "2026-11-27",
 "entry": 273.75,
-"now_pct": 3.61
+"now_pct": -2.05
 },
 {
 "symbol": "PAYTM",
@@ -137,7 +137,7 @@
 "result": "open",
 "entry_day": "2026-11-27",
 "entry": 1741.9,
-"now_pct": 3.29
+"now_pct": -0.21
 },
 {
 "symbol": "PNB",
@@ -147,7 +147,7 @@
 "result": "open",
 "entry_day": "2026-11-27",
 "entry": 146.5,
-"now_pct": 2.94
+"now_pct": 1.77
 },
 {
 "symbol": "DHAMPURSUG",
@@ -157,7 +157,7 @@
 "result": "open",
 "entry_day": "2026-11-27",
 "entry": 195.46,
-"now_pct": 3.1
+"now_pct": 0.72
 },
 {
 "symbol": "SHAILY",
@@ -167,7 +167,7 @@
 "result": "open",
 "entry_day": "2026-11-27",
 "entry": 3350.5,
-"now_pct": 2.34
+"now_pct": -0.37
 },
 {
 "symbol": "AETHER",
@@ -177,7 +177,7 @@
 "result": "open",
 "entry_day": "2026-11-26",
 "entry": 1700.8,
-"now_pct": 5.03
+"now_pct": 12.25
 },
 {
 "symbol": "ISGEC",
@@ -187,7 +187,7 @@
 "result": "open",
 "entry_day": "2026-11-26",
 "entry": 1028.3,
-"now_pct": -2.95
+"now_pct": -4.14
 },
 {
 "symbol": "SWARAJ",
@@ -197,7 +197,7 @@
 "result": "open",
 "entry_day": "2026-11-30",
 "entry": 427.9,
-"now_pct": -3.61
+"now_pct": 1.45
 },
 {
 "symbol": "JAGRAN",
@@ -207,7 +207,7 @@
 "result": "open",
 "entry_day": "2026-11-30",
 "entry": 64.89,
-"now_pct": -0.78
+"now_pct": -3.55
 },
 {
 "symbol": "SWARAJ",
@@ -217,35 +217,47 @@
 "result": "open",
 "entry_day": "2026-11-27",
 "entry": 397.5,
-"now_pct": 3.8
+"now_pct": 9.25
 },
 {
 "symbol": "SETL",
 "list": "leaders",
 "day": "2026-12-01",
 "gate": true,
-"result": "waiting"
+"result": "open",
+"entry_day": "2026-12-02",
+"entry": 383.9,
+"now_pct": -0.5
 },
 {
 "symbol": "MARINE",
 "list": "leaders",
 "day": "2026-12-01",
 "gate": true,
-"result": "waiting"
+"result": "open",
+"entry_day": "2026-12-02",
+"entry": 452.6,
+"now_pct": -0.5
 },
 {
 "symbol": "NRBBEARING",
 "list": "leaders",
 "day": "2026-12-01",
 "gate": true,
-"result": "waiting"
+"result": "open",
+"entry_day": "2026-12-02",
+"entry": 470.85,
+"now_pct": -0.5
 },
 {
 "symbol": "HAPPYFORGE",
 "list": "leaders",
 "day": "2026-12-01",
 "gate": true,
-"result": "waiting"
+"result": "open",
+"entry_day": "2026-12-02",
+"entry": 1894.9,
+"now_pct": -0.5
 },
 {
 "symbol": "NRL",
@@ -254,8 +266,8 @@
 "gate": true,
 "result": "open",
 "entry_day": "2026-12-01",
-"entry": 181.6,
-"now_pct": -0.5
+"entry": 183.71,
+"now_pct": -3.82
 },
 {
 "symbol": "SIGMAADV",
@@ -265,7 +277,7 @@
 "result": "open",
 "entry_day": "2026-12-01",
 "entry": 1023.6,
-"now_pct": -0.5
+"now_pct": 2.57
 },
 {
 "symbol": "BLISSGVS",
@@ -274,8 +286,8 @@
 "gate": true,
 "result": "open",
 "entry_day": "2026-12-01",
-"entry": 660.0,
-"now_pct": -0.5
+"entry": 647.95,
+"now_pct": -0.63
 },
 {
 "symbol": "WHEELS",
@@ -284,8 +296,8 @@
 "gate": true,
 "result": "open",
 "entry_day": "2026-12-01",
-"entry": 2257.7,
-"now_pct": -0.5
+"entry": 2262.3,
+"now_pct": -1.58
 },
 {
 "symbol": "SYRMA",
@@ -294,8 +306,8 @@
 "gate": true,
 "result": "open",
 "entry_day": "2026-12-01",
-"entry": 1622.0,
-"now_pct": -0.5
+"entry": 1616.0,
+"now_pct": -1.86
 },
 {
 "symbol": "KAPSTON",
@@ -304,8 +316,8 @@
 "gate": true,
 "result": "open",
 "entry_day": "2026-12-01",
-"entry": 572.6,
-"now_pct": -0.5
+"entry": 572.5,
+"now_pct": 1.54
 },
 {
 "symbol": "STEELCAS",
@@ -314,8 +326,8 @@
 "gate": true,
 "result": "open",
 "entry_day": "2026-12-01",
-"entry": 359.9,
-"now_pct": -0.5
+"entry": 357.95,
+"now_pct": 1.16
 },
 {
 "symbol": "BLSE",
@@ -324,8 +336,8 @@
 "gate": true,
 "result": "open",
 "entry_day": "2026-12-01",
-"entry": 152.01,
-"now_pct": -0.5
+"entry": 151.04,
+"now_pct": -3.15
 },
 {
 "symbol": "BIL",
@@ -334,8 +346,8 @@
 "gate": true,
 "result": "open",
 "entry_day": "2026-12-01",
-"entry": 1077.4,
-"now_pct": -0.5
+"entry": 1033.5,
+"now_pct": 0.65
 },
 {
 "symbol": "DELTACORP",
@@ -344,8 +356,8 @@
 "gate": true,
 "result": "open",
 "entry_day": "2026-12-01",
-"entry": 79.8,
-"now_pct": -0.5
+"entry": 80.12,
+"now_pct": -5.79
 },
 {
 "symbol": "MSTCLTD",
@@ -354,8 +366,8 @@
 "gate": true,
 "result": "open",
 "entry_day": "2026-12-01",
-"entry": 678.6,
-"now_pct": -0.5
+"entry": 672.2,
+"now_pct": -0.36
 },
 {
 "symbol": "WELENT",
@@ -364,8 +376,8 @@
 "gate": true,
 "result": "open",
 "entry_day": "2026-12-01",
-"entry": 710.8,
-"now_pct": -0.5
+"entry": 713.2,
+"now_pct": 0.45
 },
 {
 "symbol": "GLAND",
@@ -374,8 +386,8 @@
 "gate": true,
 "result": "open",
 "entry_day": "2026-12-01",
-"entry": 3464.4,
-"now_pct": -0.5
+"entry": 3506.8,
+"now_pct": -2.32
 },
 {
 "symbol": "BOSCHLTD",
@@ -384,8 +396,8 @@
 "gate": true,
 "result": "open",
 "entry_day": "2026-12-01",
-"entry": 53600.0,
-"now_pct": -0.5
+"entry": 53800.0,
+"now_pct": -0.48
 },
 {
 "symbol": "FEDERALBNK",
@@ -394,8 +406,8 @@
 "gate": true,
 "result": "open",
 "entry_day": "2026-12-01",
-"entry": 364.15,
-"now_pct": -0.5
+"entry": 363.0,
+"now_pct": -2.15
 },
 {
 "symbol": "MOTHERSON",
@@ -404,8 +416,8 @@
 "gate": true,
 "result": "open",
 "entry_day": "2026-12-01",
-"entry": 167.52,
-"now_pct": -0.5
+"entry": 166.22,
+"now_pct": 0.27
 },
 {
 "symbol": "MANKIND",
@@ -414,8 +426,8 @@
 "gate": true,
 "result": "open",
 "entry_day": "2026-12-01",
-"entry": 2723.8,
-"now_pct": -0.5
+"entry": 2748.9,
+"now_pct": -1.44
 },
 {
 "symbol": "TORNTPHARM",
@@ -424,8 +436,8 @@
 "gate": true,
 "result": "open",
 "entry_day": "2026-12-01",
-"entry": 5016.0,
-"now_pct": -0.5
+"entry": 5070.0,
+"now_pct": -0.4
 },
 {
 "symbol": "HAL",
@@ -434,7 +446,96 @@
 "gate": true,
 "result": "open",
 "entry_day": "2026-12-01",
-"entry": 5343.5,
+"entry": 5410.0,
+"now_pct": 0.42
+},
+{
+"symbol": "KABRAEXTRU",
+"list": "leaders",
+"day": "2026-12-02",
+"gate": true,
+"result": "waiting"
+},
+{
+"symbol": "CYIENTDLM",
+"list": "leaders",
+"day": "2026-12-02",
+"gate": true,
+"result": "waiting"
+},
+{
+"symbol": "MARINE",
+"list": "leaders",
+"day": "2026-12-02",
+"gate": true,
+"result": "waiting"
+},
+{
+"symbol": "INDNIPPON",
+"list": "leaders",
+"day": "2026-12-02",
+"gate": true,
+"result": "waiting"
+},
+{
+"symbol": "63MOONS",
+"list": "leaders",
+"day": "2026-12-02",
+"gate": true,
+"result": "waiting"
+},
+{
+"symbol": "VSSL",
+"list": "leaders",
+"day": "2026-12-02",
+"gate": true,
+"result": "waiting"
+},
+{
+"symbol": "BIL",
+"list": "leaders",
+"day": "2026-12-02",
+"gate": true,
+"result": "waiting"
+},
+{
+"symbol": "SKYGOLD",
+"list": "leaders",
+"day": "2026-12-01",
+"gate": true,
+"result": "open",
+"entry_day": "2026-12-02",
+"entry": 950.4,
+"now_pct": -0.5
+},
+{
+"symbol": "VADILALIND",
+"list": "tight",
+"day": "2026-12-01",
+"gate": true,
+"result": "open",
+"entry_day": "2026-12-02",
+"entry": 7849.0,
+"now_pct": -0.5
+},
+{
+"symbol": "BOSCHLTD",
+"list": "tight",
+"day": "2026-12-01",
+"gate": true,
+"result": "open",
+"entry_day": "2026-12-02",
+"entry": 53810.0,
+"now_pct": -0.5
+},
+{
+"symbol": "HAL",
+"list": "tight",
+"day": "2026-12-01",
+"gate": true,
+"result": "open",
+"entry_day": "2026-12-02",
+"entry": 5460.0,
 "now_pct": -0.5
 }
 ]
