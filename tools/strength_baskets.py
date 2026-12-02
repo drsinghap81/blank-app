@@ -123,7 +123,7 @@ def main():
             rows.append(dict(id=bid, group=g, variant=vname, close=round(close, 2), e921=bool(e9.iloc[-1] > e21.iloc[-1]), up30=wk_ok,
                              ath_close=round(athc, 2), ath_high=round(trig, 2), ath_month=str(mon.index[am].date())[:7], off_ath=round((close / athc - 1) * 100, 1),
                              r6=round(float(x.C.iloc[-1] / x.C.iloc[-127] - 1) * 100, 1) if len(x) > 127 else None,
-                             members=mem, px=[round(float(C[m_].iloc[-1]), 2) for m_ in mem], n_signals=int(len(T)), **st))
+                             members=mem, px=[round(float(C[m_].dropna().iloc[-1]), 2) if C[m_].notna().any() else None for m_ in mem], n_signals=int(len(T)), **st))
             for t in (T.itertuples() if len(T) else []):            # 2 Dec 2026: full history for the 'till today' view
                 if t.d >= pd.Timestamp("2010-01-01"):
                     hist.append(dict(id=bid, group=g, variant=vname, system="Cup 9/21" if t.sys == "tf" else "Momentum", d=str(t.d.date()),

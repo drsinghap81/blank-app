@@ -2803,7 +2803,7 @@ async function strengthBaskets(box) {
     const old = h && h.d < new Date(Date.now() - 700 * 864e5).toISOString().slice(0, 10); sbkChart((J.rows || []).find((r) => r.id === li.dataset.sbh), old ? 'w' : 'd', h); }));
 }
 /* 2 Dec 2026: a TradingView formula for a basket - each stock divided by today's price, averaged x 100 (equal weight, 100 = today) */
-const tvBasket = (r) => { if (!r || !r.px || r.px.length !== r.members.length || !r.members.length) return null;
+const tvBasket = (r) => { if (!r || !r.px || r.px.length !== r.members.length || !r.members.length || r.px.some((v) => !v)) return null;
   const f = `(${r.members.map((m, i) => `${tvSym(m, 'NSE')}/${r.px[i]}`).join('+')})*${fmt(100 / r.members.length, 4).replace(/,/g, '')}`;
   return 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(f); };
 async function sbkChart(r, tf0, h) {
