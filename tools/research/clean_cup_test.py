@@ -52,7 +52,7 @@ def features(x, d):
         if rh >= 0.90 * trig and len(after) >= 5 and len(after) <= 50:
             hl = float(after.L.min()); hd = 1 - hl / rh
             hnd = 0.04 <= hd <= 0.15 and hl > trig - (trig - lo) / 2
-    return dict(clean=not poke, depth=depth, pos=pos, shape=(0.15 <= depth <= 0.60 and 0.2 <= pos <= 0.8), handle=hnd)
+    return dict(clean=not poke, depth=depth, pos=pos, cupok=(0.15 <= depth <= 0.60 and 0.2 <= pos <= 0.8), handle=hnd)
 
 
 def main():
@@ -76,9 +76,9 @@ def main():
                 rows.append({**t, **f})
     T = pd.DataFrame(rows)
     print(f"R| trades with cup features: {len(T)} ({(T.sys == 'mom').sum()} Momentum, {(T.sys == 'tf').sum()} 9/21); clean {T.clean.mean() * 100:.0f}%, "
-          f"clean+shape {(T.clean & T.shape).mean() * 100:.0f}%, handle {T.handle.mean() * 100:.0f}%, clean+shape+handle {(T.clean & T.shape & T.handle).mean() * 100:.0f}%", flush=True)
+          f"clean+shape {(T.clean & T.cupok).mean() * 100:.0f}%, handle {T.handle.mean() * 100:.0f}%, clean+shape+handle {(T.clean & T.cupok & T.handle).mean() * 100:.0f}%", flush=True)
     V = [("live (all)", lambda Z: Z), ("clean (no poke above old high)", lambda Z: Z[Z.clean]),
-         ("clean + cup shape", lambda Z: Z[Z.clean & Z.shape]), ("clean + shape + handle", lambda Z: Z[Z.clean & Z.shape & Z.handle]),
+         ("clean + cup shape", lambda Z: Z[Z.clean & Z.cupok]), ("clean + shape + handle", lambda Z: Z[Z.clean & Z.cupok & Z.handle]),
          ("handle (any shape)", lambda Z: Z[Z.handle]), ("NOT clean (poked first)", lambda Z: Z[~Z.clean])]
     last = T.dx.max()
     for a, lab in ((last - pd.DateOffset(years=2), "last 2y"), (pd.Timestamp("2021-01-01"), "2021+"), (pd.Timestamp("2007-01-01"), "2007+")):
