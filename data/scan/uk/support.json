@@ -1,28 +1,61 @@
 {
-"generated": "2026-12-01T07:45+00:00",
-"asof": "2026-11-30",
+"generated": "2026-12-02T14:27+00:00",
+"asof": "2026-12-01",
 "market": "UK",
 "rules": "Uptrend (close > SMA50 > SMA200, SMA200 rising over 20 days). Level = old swing (zigzag 6% on closes, last 3 years) that price moved 8%+ above. 'Touched' = first return since: low within 3% of the level, close at or above it (last 5 sessions). 'Near' = close 0-5% above a level not yet revisited. Stop = level - 1 ATR(14). Square of 9: odd squares (1, 9, 25, 49, 81, 121 ...); 'on Sq9' = the level is within 1% of an odd square.",
 "backtest": "UK: not backtested yet - watch only.",
 "rows": [
 {
-"symbol": "AUTO",
-"name": "Autotrader Group",
+"symbol": "FRAS",
+"name": "Frasers Group",
 "status": "touched",
-"touch_date": "2026-11-24",
+"touch_date": "2026-11-26",
 "days_ago": 3,
-"level": 516.4,
+"level": 839.5,
 "level_kind": "breakout retest",
-"level_date": "2026-07-16",
-"close": 546.7999877929688,
-"above_pct": 5.886902002648009,
-"stop": 501.54,
-"risk_pct": 8.278039955002114,
-"resistance": 576.8,
-"room_r": 0.6627736599172324,
+"level_date": "2024-02-19",
+"close": 896.5,
+"above_pct": 6.789755807027986,
+"stop": 806.81,
+"risk_pct": 10.004127009457664,
+"resistance": 938.0,
+"room_r": 0.462720356678201,
+"sq9": 841,
+"sq9_cross": "29\u00b2",
+"sq9_dist_pct": -0.178359096313907,
+"sq9_gap_pct": 14.26872770511296,
+"sq9_below": [
+[
+729,
+"27\u00b2"
+]
+],
+"sq9_above": [
+[
+961,
+"31\u00b2"
+]
+],
+"sq9_match": true
+},
+{
+"symbol": "RMV",
+"name": "Rightmove",
+"status": "near",
+"touch_date": null,
+"days_ago": null,
+"level": 508.6,
+"level_kind": "old swing low",
+"level_date": "2026-10-28",
+"close": 531.2000122070312,
+"above_pct": 4.443571732658569,
+"stop": 489.16,
+"risk_pct": 7.914696444240987,
+"resistance": 559.6,
+"room_r": 0.6755001361002734,
 "sq9": 529,
 "sq9_cross": "23\u00b2",
-"sq9_dist_pct": -2.38184793685019,
+"sq9_dist_pct": -3.8563315494299366,
 "sq9_gap_pct": 18.14744801512287,
 "sq9_below": [
 [
@@ -37,72 +70,6 @@
 ]
 ],
 "sq9_match": false
-},
-{
-"symbol": "FRAS",
-"name": "Frasers Group",
-"status": "touched",
-"touch_date": "2026-11-23",
-"days_ago": 4,
-"level": 882.0,
-"level_kind": "breakout retest",
-"level_date": "2024-09-19",
-"close": 920.5,
-"above_pct": 4.365079365079372,
-"stop": 851.31,
-"risk_pct": 7.516241025506565,
-"resistance": 938.0,
-"room_r": 0.252937695579356,
-"sq9": 841,
-"sq9_cross": "29\u00b2",
-"sq9_dist_pct": 4.875148632580251,
-"sq9_gap_pct": 14.26872770511296,
-"sq9_below": [
-[
-729,
-"27\u00b2"
-]
-],
-"sq9_above": [
-[
-961,
-"31\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "TBCG",
-"name": "TBC Bank",
-"status": "touched",
-"touch_date": "2026-11-23",
-"days_ago": 4,
-"level": 5070.0,
-"level_kind": "breakout retest",
-"level_date": "2025-08-07",
-"close": 5255.0,
-"above_pct": 3.6489151873767334,
-"stop": 4885.0,
-"risk_pct": 7.040831781169299,
-"resistance": 5415.0,
-"room_r": 0.4324374462519123,
-"sq9": 5041,
-"sq9_cross": "71\u00b2",
-"sq9_dist_pct": 0.5752826820075274,
-"sq9_gap_pct": 5.713152152350731,
-"sq9_below": [
-[
-4761,
-"69\u00b2"
-]
-],
-"sq9_above": [
-[
-5329,
-"73\u00b2"
-]
-],
-"sq9_match": true
 }
 ]
 }
