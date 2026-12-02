@@ -56,7 +56,9 @@ def main():
     reg = (nif > nif.rolling(200).mean()).to_dict()
     P = AC.load()
     C = pd.DataFrame({s: x.C for s, x in P.items()}).sort_index(); V = pd.DataFrame({s: x.V for s, x in P.items()}).reindex(C.index)
-    C = C[C.index >= "2006-01-01"]; V = V.reindex(C.index)
+    C = C[C.index >= "2006-01-01"]
+    from session import drop_partial                    # 2 Dec 2026: a run during NSE hours must not use today's unfinished bar
+    C = drop_partial(C, "NSE"); V = V.reindex(C.index)
     LQ = ((C * V).rolling(60, min_periods=40).median() >= 2e7).fillna(False)
     R1 = (C / C.shift(1) - 1).clip(-0.2, 0.2)
     # 2 Dec 2026 (Amritpal: "Show me candlestick"): basket candles = the members' average open / high / low vs their previous close
