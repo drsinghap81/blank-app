@@ -37,7 +37,12 @@ VARIANTS = [("6m-top20", 126, 20, "sector"), ("12m-top20", 252, 20, "sector"), (
             # 2 Dec 2026 (Amritpal: "If you club 4-5 of them into a basket" -> "Show me all such for each month in app, and shortlist ... what
             # are now available to trade"; claude/small-industry-theme-baskets-test.md): the 5 strongest stocks (6-month return) per Nifty
             # theme / NSE industry. Test 2019-26, 5 slots: theme +32.9%/yr -2.5% (35 signals), industry +17.9% -7.5% (53); last 2 years flat.
-            ("theme-5str", 126, 5, "theme"), ("ind-5str", 126, 5, "ind")]
+            ("theme-5str", 126, 5, "theme"), ("ind-5str", 126, 5, "ind"),
+            # 2 Dec 2026 (Amritpal, after the TradingView formula chart differed: "No I need baskets that satisfy monthly cup ath and 9/21"):
+            # FIXED baskets - each theme's / industry's 5 most-traded liquid stocks today, held as TradingView draws a formula (each stock / its
+            # price today, averaged x 100; no re-picks, no rebalancing), so the app chart and the TradingView chart are the same line. The
+            # systems run on that line. History uses today's members (hindsight / survivorship) - read the past trades with that in mind.
+            ("theme-5lead", 0, 5, "theme"), ("ind-5lead", 0, 5, "ind")]
 FRESH = (-3.0, 5.0)   # a live basket is "buy now" while it is within -3% / +5% of its entry (the stock systems' late-entry window)
 TL.KEEP_OPEN = True; TL.MINV, TL.COST = 0, 0.004
 
@@ -57,7 +62,9 @@ def main():
     # 2 Dec 2026 (Amritpal: "Show me candlestick"): basket candles = the members' average open / high / low vs their previous close
     # (an index-style approximation: members' highs and lows don't all happen at the same moment). Chart only; the systems use closes.
     Cp = C.shift(1)
-    RO, RH, RL = ((pd.DataFrame({s: getattr(x, k) for s, x in P.items()}).reindex(C.index) / Cp).clip(0.8, 1.2) for k in ("O", "H", "L"))
+    OD, HD, LD = (pd.DataFrame({s: getattr(x, k) for s, x in P.items()}).reindex(C.index) for k in ("O", "H", "L"))
+    RO, RH, RL = ((D_ / Cp).clip(0.8, 1.2) for D_ in (OD, HD, LD))
+    VAL_NOW = (C * V).rolling(60, min_periods=40).median().iloc[-1]
     LK = {L: C / C.shift(L) - 1 for L in (126, 252)}
     me = list(C.groupby(C.index.to_period("M")).tail(1).index)
     if me[-1] != C.index[-1]:
@@ -79,9 +86,20 @@ def main():
     rows = []; hist = []; last = C.index[-1]
     for vname, L, N, gset in VARIANTS:
         for g, cols in GS[gset].items():
-            ret = pd.Series(0.0, index=C.index); prev = set(); picks = {}
+            ret = pd.Series(0.0, index=C.index); prev = set(); picks = {}; Kfix = None
             ro, rh, rl = (pd.Series(np.nan, index=C.index) for _ in range(3))
-            for i, d in enumerate(me[:-1]):
+            if L == 0:                                          # fixed basket = today's most traded, drawn like a TradingView formula
+                okc = [c_ for c_ in cols if bool(LQ[c_].iloc[-1]) and np.isfinite(VAL_NOW.get(c_, np.nan))]
+                pick = list(VAL_NOW[okc].sort_values(ascending=False).head(N).index)
+                if len(pick) < N:
+                    continue
+                Cf = C[pick].ffill(limit=5).dropna()
+                if len(Cf) < 400:
+                    continue
+                p0 = Cf.iloc[-1]; lvf = (Cf / p0).mean(axis=1) * 100
+                Kfix = pd.DataFrame({k_: (D_[pick].reindex(lvf.index).fillna(Cf) / p0).mean(axis=1) * 100 for k_, D_ in (("o", OD), ("h", HD), ("l", LD))})
+                Kfix["c"] = lvf; picks = {lvf.index[0]: pick}
+            for i, d in enumerate(me[:-1] if L else []):
                 lk = LK[L].loc[d, cols]; ok = LQ.loc[d, cols] & lk.notna()
                 pick = list(lk[ok].sort_values(ascending=False).head(N).index)
                 if len(pick) < max(5, N // 2):
@@ -94,8 +112,10 @@ def main():
                 prev = set(pick)
             if not picks:
                 continue
-            first = min(picks); lv = 100 * (1 + ret[ret.index >= first]).cumprod()
+            first = min(picks); lv = Kfix["c"] if Kfix is not None else 100 * (1 + ret[ret.index >= first]).cumprod()
             x = pd.DataFrame({"O": lv, "H": lv, "L": lv, "C": lv, "V": 1e12})
+            if Kfix is not None:                                # fixed baskets: real candles, so the ATH month high is the wick high as on TradingView
+                x = pd.DataFrame({"O": Kfix.o, "H": Kfix[["o", "h", "c"]].max(axis=1), "L": Kfix[["o", "l", "c"]].min(axis=1), "C": lv, "V": 1e12})
             if len(x) < 400:
                 continue
             bid = f"{slug(g)}--{vname}"
@@ -140,7 +160,7 @@ def main():
                 log["trades"][key] = e
             # chart
             pv = lv.shift(1)
-            K = pd.DataFrame({"o": (pv * ro).fillna(lv), "h": (pv * rh).fillna(lv), "l": (pv * rl).fillna(lv), "c": lv}, index=lv.index)
+            K = Kfix.copy() if Kfix is not None else pd.DataFrame({"o": (pv * ro).fillna(lv), "h": (pv * rh).fillna(lv), "l": (pv * rl).fillna(lv), "c": lv}, index=lv.index)
             K["h"] = K[["o", "h", "c"]].max(axis=1); K["l"] = K[["o", "l", "c"]].min(axis=1)
             KW = K.resample("W-FRI").agg({"o": "first", "h": "max", "l": "min", "c": "last"}).dropna()
             dd = x.iloc[-520:]; kd = K.iloc[-520:]; w = wk; ws = s30      # weekly = full history (every basket trade is on it)

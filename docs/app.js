@@ -2753,7 +2753,7 @@ async function handleBook(box) {
     <ul class="cb-l">${H.slice(0, 15).map(row).join('') || '<li class="cb-none">None in the last 18 months</li>'}</ul>`
     : '<p class="bs-note">Appears after the next evening scan (the cup / handle tags are new).</p>'}</article>`;
 }
-const SBK_VN = { '6m-top20': 'Sector · 6-month top 20', '12m-top20': 'Sector · 12-month top 20', '12m-top10': 'Sector · 12-month top 10', 'theme-5str': 'Theme · 5 strongest', 'ind-5str': 'Industry · 5 strongest' };
+const SBK_VN = { '6m-top20': 'Sector · 6-month top 20', '12m-top20': 'Sector · 12-month top 20', '12m-top10': 'Sector · 12-month top 10', 'theme-5str': 'Theme · 5 strongest', 'ind-5str': 'Industry · 5 strongest', 'theme-5lead': 'Theme · 5 leaders (fixed)', 'ind-5lead': 'Industry · 5 leaders (fixed)' };
 async function strengthBaskets(box) {
   if (!box) return;
   const J = await getJSON(MAIN + 'data/scan/strength_baskets.json', 'sbk').catch(() => null);
@@ -2817,7 +2817,7 @@ async function sbkChart(r, tf0, h) {
     <p class="muted" style="margin:4px 16px;font-size:12px">Orange = EMA 9 · blue = EMA 21 (daily) / 30-week average (weekly) · dashed = all-time-high close (${esc(r.ath_month)}) · solid = that month's high (the trigger) · arrows = system buys and sells.</p>
     <div class="facts">${[['Now', st], ['Base', r.base_m + ' months since the ATH month'], ['All-time-high close', `${fmt(r.ath_close, 2)} (${esc(r.ath_month)})`], ['6-month change', r.r6 == null ? '–' : fmt(r.r6, 1) + '%'],
       ['Above a rising 30-week average', r.up30 ? 'yes' : 'no'], ['Stocks in the basket now', r.members.map((m) => `<a href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym(m, 'NSE'))}" target="_blank" rel="noopener">${esc(m)}</a>`).join(', ')]].map(([k, x]) => `<div class="fact"><span>${k}</span><b>${x}</b></div>`).join('')}</div>
-    ${tvBasket(r) ? `<div class="links"><a href="${tvBasket(r)}" target="_blank" rel="noopener">Open the basket in TradingView ↗</a></div><p class="muted" style="margin:4px 16px;font-size:12px">TradingView draws today's ${r.members.length} stocks in equal weight (100 = today). Its history doesn't include the monthly re-picks, so older parts differ from the chart above. Tap a stock name for its own chart.</p>` : ''}`);
+    ${tvBasket(r) ? `<div class="links"><a href="${tvBasket(r)}" target="_blank" rel="noopener">Open the basket in TradingView ↗</a></div><p class="muted" style="margin:4px 16px;font-size:12px">${/5lead$/.test(r.variant) ? 'Fixed basket: TradingView draws exactly this line (each stock ÷ its price today, averaged × 100). Use the daily or monthly timeframe there.' : `TradingView draws today's ${r.members.length} stocks in equal weight (100 = today). This basket re-picks its stocks monthly, so TradingView's history differs from the chart above - the "5 leaders (fixed)" baskets match TradingView exactly.`} Tap a stock name for its own chart.</p>` : ''}`);
   let D = null; try { const res = await fetch(MAIN + 'data/scan/sbasket_charts/' + encodeURIComponent(r.id) + '.json'); if (res.ok) D = await res.json(); } catch (e) { /* */ }
   const draw = (tf) => {
     const box = $('#sbkc'); if (!box) return; box.innerHTML = '';
