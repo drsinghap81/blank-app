@@ -1,8 +1,8 @@
 {
-"generated": "2026-12-02 05:03 UTC",
+"generated": "2026-12-02 12:40 UTC",
 "market": "NSE",
 "watch_only": false,
-"asof": "2026-11-30",
+"asof": "2026-12-02",
 "rules": {
 "risk_pct": 1.0,
 "max_pos_pct": 20.0,
@@ -232,7 +232,7 @@
 "AJANTPHARM"
 ],
 "morning_rule": false,
-"r3m": 15.3,
+"r3m": 15.9,
 "mom_parts": {
 "stock": 67.6,
 "size": 63.6,
@@ -292,7 +292,7 @@
 "KRSNAA"
 ],
 "morning_rule": false,
-"r3m": 6.6,
+"r3m": 3.3,
 "mom_parts": {
 "stock": 61.2,
 "size": 53.9,
@@ -359,7 +359,7 @@
 "DABUR"
 ],
 "morning_rule": false,
-"r3m": 14.2,
+"r3m": 14.5,
 "mom_parts": {
 "stock": 63.2,
 "size": 53.9,
@@ -413,7 +413,7 @@
 "J&KBANK"
 ],
 "morning_rule": true,
-"r3m": 21.8,
+"r3m": 22.6,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -455,7 +455,7 @@
 "CARTRADE"
 ],
 "morning_rule": true,
-"r3m": 13.2,
+"r3m": 13.9,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -498,7 +498,7 @@
 "BANKINDIA"
 ],
 "morning_rule": true,
-"r3m": 28.3,
+"r3m": 29.8,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -568,7 +568,7 @@
 "J&KBANK"
 ],
 "morning_rule": false,
-"r3m": 15.2,
+"r3m": 16.0,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -621,7 +621,7 @@
 "J&KBANK"
 ],
 "morning_rule": true,
-"r3m": 15.2,
+"r3m": 16.0,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -663,7 +663,7 @@
 "CARTRADE"
 ],
 "morning_rule": true,
-"r3m": 23.5,
+"r3m": 24.0,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -725,7 +725,7 @@
 "ITDC"
 ],
 "morning_rule": false,
-"r3m": 29.1,
+"r3m": 30.4,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -791,7 +791,7 @@
 "MEDANTA"
 ],
 "morning_rule": false,
-"r3m": 9.5,
+"r3m": 8.3,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -832,7 +832,7 @@
 "group_rank": 19,
 "rank": 1,
 "risk_pct": 10.6,
-"r3m": 28.1,
+"r3m": 26.6,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -895,7 +895,7 @@
 "KIRLOSENG"
 ],
 "morning_rule": false,
-"r3m": 82.7,
+"r3m": 78.1,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY INFRASTRUCTURE",
 "mom_parts": {
@@ -948,7 +948,7 @@
 "J&KBANK"
 ],
 "morning_rule": true,
-"r3m": 10.7,
+"r3m": 11.4,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1155,7 +1155,7 @@
 "ASKAUTOLTD"
 ],
 "morning_rule": false,
-"r3m": 24.6,
+"r3m": 24.2,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY AUTO",
 "mom_parts": {
@@ -1208,7 +1208,7 @@
 "J&KBANK"
 ],
 "morning_rule": true,
-"r3m": 3.1,
+"r3m": 1.9,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1271,7 +1271,7 @@
 "J&KBANK"
 ],
 "morning_rule": false,
-"r3m": 6.8,
+"r3m": 5.3,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1324,7 +1324,7 @@
 "J&KBANK"
 ],
 "morning_rule": true,
-"r3m": 6.8,
+"r3m": 5.3,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1437,7 +1437,7 @@
 "J&KBANK"
 ],
 "morning_rule": false,
-"r3m": 4.3,
+"r3m": 6.5,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1446,6 +1446,82 @@
 "sector": 63.1
 },
 "mom_score": 57.6
+},
+{
+"id": "T921-BANCOINDIA-2026-12-02",
+"symbol": "BANCOINDIA",
+"name": "Banco Products (I) Limited",
+"system": "9/21 trend",
+"bucket": "t9",
+"kind": "T921",
+"order": "LIMIT",
+"when": "next open",
+"side": "BUY",
+"price": 714.78,
+"ref": 707.7,
+"stop": 676.3,
+"exit_rule": "Supertrend(10,3) turns red -> sell next open",
+"note": "EMA 9/21 cross 2026-12-02, stop 4.6% below",
+"score": 3,
+"value_cr": 29.67,
+"sector": null,
+"sector_rs": null,
+"theme": null,
+"theme_rs": null,
+"stock_rs": null,
+"aligned": false,
+"td_score": null,
+"group": "Auto Parts",
+"lane": "hold",
+"group_pulse": 32.3,
+"group_rank": 20,
+"results_score": 0.98,
+"results_ind": "Auto Components & Equipments",
+"rank": 1,
+"risk_pct": 5.7,
+"ind": "Auto Components & Equipments",
+"ind_members": [
+"NRBBEARING",
+"BOSCHLTD",
+"LUMAXTECH",
+"MOTHERSON",
+"TALBROAUTO",
+"SHARDAMOTR",
+"WHEELS",
+"CIEINDIA",
+"TIINDIA",
+"SJS",
+"SONACOMS",
+"SHRIPISTON",
+"ROLEXRINGS",
+"BHARATFORG",
+"SSWL",
+"ZFCVINDIA",
+"SEDEMAC",
+"RACLGEAR",
+"RML",
+"UNOMINDA",
+"PRICOLLTD",
+"SANSERA",
+"TENNIND",
+"BELRISE",
+"ASAHIINDIA",
+"KROSS",
+"DIVGIITTS",
+"FIEMIND",
+"MINDACORP",
+"ASKAUTOLTD"
+],
+"morning_rule": true,
+"r3m": 14.8,
+"size_index": "NIFTY SMALLCAP 250",
+"sector_index": "NIFTY AUTO",
+"mom_parts": {
+"stock": 57.7,
+"size": 53.9,
+"sector": 56.3
+},
+"mom_score": 56.0
 },
 {
 "id": "PR-NELCAST-2026-11-27",
@@ -1478,7 +1554,7 @@
 "AIAENG"
 ],
 "morning_rule": true,
-"r3m": 31.6,
+"r3m": 27.1,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1487,6 +1563,62 @@
 "sector": null
 },
 "mom_score": 55.9
+},
+{
+"id": "T921-CANTABIL-2026-12-02",
+"symbol": "CANTABIL",
+"name": "Cantabil Retail India Limited",
+"system": "9/21 trend",
+"bucket": "t9",
+"kind": "T921",
+"order": "LIMIT",
+"when": "next open",
+"side": "BUY",
+"price": 264.69,
+"ref": 262.07,
+"stop": 247.6,
+"exit_rule": "Supertrend(10,3) turns red -> sell next open",
+"note": "EMA 9/21 cross 2026-12-02, stop 5.8% below",
+"score": 3,
+"value_cr": 4.72,
+"sector": null,
+"sector_rs": null,
+"theme": null,
+"theme_rs": null,
+"stock_rs": null,
+"aligned": false,
+"td_score": null,
+"group": "Apparel Manufacturing",
+"lane": "mid",
+"group_pulse": 24.7,
+"group_rank": 30,
+"results_score": 0.39,
+"results_ind": "Garments & Apparels",
+"rank": 2,
+"risk_pct": 6.9,
+"ind": "Garments & Apparels",
+"ind_members": [
+"KITEX",
+"PGIL",
+"SPAL",
+"SBC",
+"IRISDOREME",
+"ARVIND",
+"GOKEX",
+"LUXIND",
+"PAGEIND",
+"CANTABIL"
+],
+"morning_rule": true,
+"r3m": 7.6,
+"size_index": "NIFTY SMALLCAP 250",
+"sector_index": null,
+"mom_parts": {
+"stock": 52.5,
+"size": 53.9,
+"sector": null
+},
+"mom_score": 53.2
 }
 ],
 "pattern_watch": [
@@ -1884,7 +2016,7 @@
 "KRSNAA"
 ],
 "morning_rule": false,
-"r3m": 6.6,
+"r3m": 3.3,
 "mom_parts": {
 "stock": 61.2,
 "size": 53.9,
@@ -1968,7 +2100,7 @@
 "AJANTPHARM"
 ],
 "morning_rule": false,
-"r3m": 15.3,
+"r3m": 15.9,
 "mom_parts": {
 "stock": 67.6,
 "size": 63.6,
@@ -2168,7 +2300,7 @@
 "DABUR"
 ],
 "morning_rule": false,
-"r3m": 14.2,
+"r3m": 14.5,
 "mom_parts": {
 "stock": 63.2,
 "size": 53.9,
