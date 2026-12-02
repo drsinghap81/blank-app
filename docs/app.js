@@ -2789,56 +2789,49 @@ const B5MK = [['NSE', '🇮🇳', 'India'], ['US', '🇺🇸', 'US'], ['ASX', '�
 const b5Spark = (v, w = 120, h = 34, col) => { const a = (v || []).filter((x) => x != null); if (a.length < 2) return '';
   const lo = Math.min(...a), hi = Math.max(...a), r = hi - lo || 1; const up = a[a.length - 1] >= a[0]; const c = col || (up ? 'var(--rise)' : 'var(--fall)');
   const pts = a.map((x, i) => `${(i / (a.length - 1) * w).toFixed(1)},${(h - 2 - (x - lo) / r * (h - 4)).toFixed(1)}`).join(' ');
-  return `<svg class="b5-sp" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round" points="${pts}"/></svg>`; };
+  return `<svg class="bk5-sp" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round" points="${pts}"/></svg>`; };
 const b5Bars = (ys) => { const E = Object.entries(ys || {}).slice(-10); if (!E.length) return ''; const m = Math.max(...E.map(([, v]) => Math.abs(v)), 1);
-  return `<div class="b5-bars">${E.map(([y, v]) => `<div class="b5-bar"><i style="height:${Math.max(2, Math.abs(v) / m * 44)}px" class="${v >= 0 ? 'up' : 'dn'}"></i><small>${String(y).slice(2)}</small><b class="${v >= 0 ? 'up' : 'down'}">${v >= 0 ? '+' : ''}${fmt(v, 0)}</b></div>`).join('')}</div>`; };
+  return `<div class="bk5-bars">${E.map(([y, v]) => `<div class="bk5-bar"><i style="height:${Math.max(2, Math.abs(v) / m * 44)}px" class="${v >= 0 ? 'up' : 'dn'}"></i><small>${String(y).slice(2)}</small><b class="${v >= 0 ? 'up' : 'down'}">${v >= 0 ? '+' : ''}${fmt(v, 0)}</b></div>`).join('')}</div>`; };
 const b5Pct = (v, d = 1) => (v == null ? '–' : `${v >= 0 ? '+' : ''}${fmt(v, d)}%`);
 async function basket5View(box) {
   if (!box) return;
   const mk = state.b5Mk || 'NSE'; const isIN = mk === 'NSE';
   const J = await getJSON(MAIN + (isIN ? 'data/scan/strength_baskets.json' : MKT[mk].path + 'baskets5.json'), isIN ? 'sbk' : 'b5_' + mk).catch(() => null);
   let SW = {}; try { SW = (await lvApi('/api/basket5', { timeout: 6000 })) || {}; } catch (e) { SW = null; }
-  const tabs = `<div class="b5-mk" role="tablist" aria-label="Market">${B5MK.map(([k, f, n]) => `<button role="tab" data-b5mk="${k}" aria-selected="${mk === k}"><span>${f}</span>${n}</button>`).join('')}</div>`;
-  if (!J) { box.innerHTML = `<section class="b5">${tabs}<p class="b5-empty">The ${MKT[mk].name} baskets appear after tonight's scan.</p></section>`; b5Wire(box); return; }
+  const tabs = `<div class="bk5-mk" role="tablist" aria-label="Market">${B5MK.map(([k, f, n]) => `<button role="tab" data-b5mk="${k}" aria-selected="${mk === k}"><span>${f}</span>${n}</button>`).join('')}</div>`;
+  if (!J) { box.innerHTML = `<section class="b5">${tabs}<p class="bk5-empty">The ${MKT[mk].name} baskets appear after tonight's scan.</p></section>`; b5Wire(box); return; }
   const VA = isIN ? ['theme-5str', 'ind-5str'] : (J.variants || ['ind-5str', 'sec-5str']);
   const R = (J.rows || []).filter((r) => VA.includes(r.variant)).map((r) => ({ ...r, _mk: mk, _cdir: isIN ? 'data/scan/sbasket_charts/' : MKT[mk].path + 'sbasket_charts/' }));
   const buy = R.filter((r) => r.state === 'live' && r.buy_now), run = R.filter((r) => r.state === 'live' && !r.buy_now), near = R.filter((r) => r.state === 'wait' && r.gap <= 5).sort((a, z) => a.gap - z.gap);
   const BK = J.books || {}; const best = VA.map((v) => [v, BK[v]]).filter(([, b]) => b);
   const MB = J.market_basket; const PA = isIN ? J.paper5 : J.paper; const sw = (SW && SW[mk]) || {};
-  const tog = (k, on, dis) => `<button class="b5-sw${on ? ' on' : ''}" data-b5sw="${k}" aria-pressed="${!!on}" ${dis ? 'disabled' : ''}><i></i>${on ? 'Live ON' : 'Paper'}</button>`;
+  const tog = (k, on, dis) => `<button class="bk5-sw${on ? ' on' : ''}" data-b5sw="${k}" aria-pressed="${!!on}" ${dis ? 'disabled' : ''}><i></i>${on ? 'Live ON' : 'Paper'}</button>`;
   const noBroker = mk === 'UK'; const cur = MKT[mk].cur;
-  const chip = (m, extra) => `<span class="b5-chip">${esc(m)}${extra != null ? `<b class="${extra >= 0 ? 'up' : 'down'}">${b5Pct(extra, 0)}</b>` : ''}</span>`;
-  const card = (r, tag, cls) => `<button class="b5-card ${cls}" data-b5c="${esc(r.id)}"><div class="b5-ct"><span class="b5-pill ${cls}">${tag}</span><small>${esc((SBK_VN[r.variant] || r.variant).split(' · ')[0])}</small></div>
-      <b class="b5-gn">${esc(r.group)}</b>${b5Spark(r.spark, 140, 34)}
-      <div class="b5-mem">${r.members.slice(0, 5).map((m) => `<span>${esc(m)}</span>`).join('')}</div></button>`;
-  const grid = (L, f) => L.length ? `<div class="b5-grid">${L.map(f).join('')}</div>` : '';
+  const chip = (m, extra) => `<span class="bk5-chip">${esc(m)}${extra != null ? `<b class="${extra >= 0 ? 'up' : 'down'}">${b5Pct(extra, 0)}</b>` : ''}</span>`;
+  const card = (r, tag, cls) => `<button class="bk5-card ${cls}" data-b5c="${esc(r.id)}"><div class="bk5-ct"><span class="bk5-pill ${cls}">${tag}</span><small>${esc((SBK_VN[r.variant] || r.variant).split(' · ')[0])}</small></div>
+      <b class="bk5-gn">${esc(r.group)}</b>${b5Spark(r.spark, 140, 34)}
+      <div class="bk5-mem">${r.members.slice(0, 5).map((m) => `<span>${esc(m)}</span>`).join('')}</div></button>`;
+  const grid = (L, f) => L.length ? `<div class="bk5-grid">${L.map(f).join('')}</div>` : '';
   box.innerHTML = `<section class="b5">${tabs}
-    <div class="b5-hero">
-      <article class="b5-tile b5-b">
-        <header><span class="b5-ic">◉</span><div><b>Market top 5</b><small>always held · swapped monthly</small></div>${tog('B', sw.B && sw.B.on, noBroker)}</header>
-        ${MB ? `<div class="b5-kpi"><div><b class="up">${b5Pct(MB.since2010 && MB.since2010.cagr)}</b><small>a year since ${esc(((MB.since2010 && MB.since2010.start) || '2010').slice(0, 4))}</small></div><div><b class="down">${b5Pct(MB.since2010 && MB.since2010.worst, 0)}</b><small>worst fall</small></div>${MB.bench ? `<div><b>${b5Pct(MB.bench.cagr)}</b><small>index</small></div>` : ''}</div>
-          ${b5Spark(((MB.curve && MB.curve.v) || []).map((x) => (x > 0 ? Math.log(x) : null)), 300, 56, 'var(--accent)')}
-          <div class="b5-hold">${(MB.members || []).map((m) => `<div class="b5-h1"><span>${esc(m.symbol)}</span><i style="width:${Math.min(100, Math.max(6, (m.r6 || 0) / Math.max(...MB.members.map((x) => x.r6 || 1)) * 100))}%"></i><b>${b5Pct(m.r6, 0)}</b></div>`).join('')}</div>
-          <div class="b5-foot"><span>Next swap <b>${day(MB.next_rebalance)}</b></span><span>Paper <b class="${(MB.paper && MB.paper.ret) >= 0 ? 'up' : 'down'}">${b5Pct(MB.paper && MB.paper.ret, 2)}</b></span><span>2 yrs <b>${b5Pct(MB.last2y && MB.last2y.cagr)}</b>/yr</span></div>
-          ${b5Bars(MB.years)}` : '<p class="b5-empty">After tonight\'s scan.</p>'}
-      </article>
-      <article class="b5-tile b5-a">
-        <header><span class="b5-ic">▦</span><div><b>Group baskets</b><small>5 strongest per ${isIN ? 'theme / industry' : 'industry / sector'} · bought on breakout</small></div>${tog('A', sw.A && sw.A.on, noBroker)}</header>
-        <div class="b5-kpi">${best.map(([v, b]) => `<div><b class="${b.cagr >= 0 ? 'up' : 'down'}">${b5Pct(b.cagr)}</b><small>${esc((SBK_VN[v] || v).split(' · ')[0])} /yr since ${esc((b.start || '2010').slice(0, 4))} · fall ${fmt(b.worst, 0)}%</small></div>`).join('')}</div>
-        <div class="b5-cnt"><div class="go"><b>${buy.length}</b><small>buy now</small></div><div class="run"><b>${run.length}</b><small>in a trade</small></div><div class="wait"><b>${near.length}</b><small>near trigger</small></div><div><b>${R.length}</b><small>baskets</small></div></div>
-        <div class="b5-foot"><span>Paper since ${PA ? day(PA.start) : '–'}</span><span><b>${PA ? PA.taken : 0}</b> trades</span><span><b class="${(PA && PA.ret) >= 0 ? 'up' : 'down'}">${b5Pct(PA && PA.ret, 2)}</b></span></div>
+    <div class="bk5-hero">
+      <article class="bk5-tile bk5-a">
+        <header><span class="bk5-ic">▦</span><div><b>Breakout baskets</b><small>5 strongest per ${isIN ? 'theme / industry' : 'industry / sector'} · monthly ATH cup (Momentum) or Cup 9/21 on the basket's chart</small></div>${tog('A', sw.A && sw.A.on, noBroker)}</header>
+        <div class="bk5-kpi">${best.map(([v, b]) => `<div><b class="${b.cagr >= 0 ? 'up' : 'down'}">${b5Pct(b.cagr)}</b><small>${esc((SBK_VN[v] || v).split(' · ')[0])} /yr since ${esc((b.start || '2010').slice(0, 4))} · worst fall ${fmt(b.worst, 0)}%</small></div>`).join('')}</div>
+        ${best[0] && best[0][1].curve ? b5Spark((best[0][1].curve || []).map((x) => (x > 0 ? Math.log(x) : null)), 300, 56, 'var(--rise)') + `<small class="bk5-cap">${esc((SBK_VN[best[0][0]] || best[0][0]).split(' · ')[0])} book, 5 slots, valued daily since ${esc((best[0][1].start || '2010').slice(0, 4))}</small>` : ''}
+        ${best[0] ? b5Bars(best[0][1].years) : ''}
+        <div class="bk5-cnt"><div class="go"><b>${buy.length}</b><small>buy now</small></div><div class="run"><b>${run.length}</b><small>in a trade</small></div><div class="wait"><b>${near.length}</b><small>near trigger</small></div><div><b>${R.length}</b><small>baskets</small></div></div>
+        <div class="bk5-foot"><span>Paper since ${PA ? day(PA.start) : '–'}</span><span><b>${PA ? PA.taken : 0}</b> trades</span><span><b class="${(PA && PA.ret) >= 0 ? 'up' : 'down'}">${b5Pct(PA && PA.ret, 2)}</b></span></div>
       </article>
     </div>
-    ${SW === null ? '<p class="b5-note">Connect your server (Trade Live) to use the Live switches.</p>' : noBroker ? '<p class="b5-note">UK: paper only (no broker connected).</p>' : (sw.A && sw.A.on) || (sw.B && sw.B.on) ? '<p class="b5-note">Live switch saved. Orders start once basket trading is enabled on the server (next step).</p>' : ''}
-    ${buy.length ? `<h3 class="b5-h">Buy now</h3>${grid(buy, (r) => card(r, `${b5Pct(r.ret)} · ${r.system === 'Momentum' ? 'Mom' : '9/21'}`, 'go'))}` : ''}
-    ${near.length ? `<h3 class="b5-h">Near the trigger</h3>${grid(near.slice(0, 8), (r) => card(r, r.gap <= 0 ? 'confirming' : fmt(r.gap, 1) + '% away', 'wait'))}` : ''}
-    ${run.length ? `<h3 class="b5-h">Already in a trade</h3>${grid(run.slice(0, 8), (r) => card(r, b5Pct(r.ret), 'run'))}` : ''}
-    ${!buy.length && !near.length && !run.length ? '<p class="b5-empty">No group basket near a trigger today.</p>' : ''}
-    <details class="b5-more"><summary>How it works</summary><ul class="b5-how">
-      <li><b>◉ Market top 5</b> · the 5 strongest stocks of the whole market (6-month return), equal weight, held all the time; swapped at each month-end.</li>
-      <li><b>▦ Group baskets</b> · each ${isIN ? 'theme / industry' : 'industry / sector'}'s 5 strongest, re-picked monthly. Buy all 5 when the basket's chart triggers Momentum or Cup 9/21; sell together on its exit.</li>
+    ${SW === null ? '<p class="bk5-note">Connect your server (Trade Live) to use the Live switch.</p>' : noBroker ? '<p class="bk5-note">UK: paper only (no broker connected).</p>' : (sw.A && sw.A.on) ? '<p class="bk5-note">Live switch saved. Orders start once basket trading is enabled on the server (next step).</p>' : ''}
+    ${buy.length ? `<h3 class="bk5-h">Buy now</h3>${grid(buy, (r) => card(r, `${b5Pct(r.ret)} · ${r.system === 'Momentum' ? 'Mom' : '9/21'}`, 'go'))}` : ''}
+    ${near.length ? `<h3 class="bk5-h">Near the trigger</h3>${grid(near.slice(0, 8), (r) => card(r, r.gap <= 0 ? 'confirming' : fmt(r.gap, 1) + '% away', 'wait'))}` : ''}
+    ${run.length ? `<h3 class="bk5-h">Already in a trade</h3>${grid(run.slice(0, 8), (r) => card(r, b5Pct(r.ret), 'run'))}` : ''}
+    ${!buy.length && !near.length && !run.length ? '<p class="bk5-empty">No group basket near a trigger today.</p>' : ''}
+    <details class="bk5-more"><summary>How it works</summary><ul class="bk5-how">
+      <li><b>▦ Breakout baskets</b> · each ${isIN ? 'theme / industry' : 'industry / sector'}'s 5 strongest, re-picked monthly. Buy all 5 when the basket's chart triggers Momentum or Cup 9/21; sell together on its exit.</li>
       <li>Backtests use today's listed stocks, so they look better than reality. Paper first; Live places orders only after you switch it on.</li></ul></details>
-    <p class="b5-asof">Scan ${esc(J.asof || '')}</p></section>`;
+    <p class="bk5-asof">Scan ${esc(J.asof || '')}</p></section>`;
   b5Wire(box, R, mk);
 }
 function b5Wire(box, R = [], mk) {
@@ -2846,7 +2839,7 @@ function b5Wire(box, R = [], mk) {
   box.querySelectorAll('[data-b5c]').forEach((b) => b.addEventListener('click', () => sbkChart(R.find((r) => r.id === b.dataset.b5c))));
   box.querySelectorAll('[data-b5sw]').forEach((b) => b.addEventListener('click', async () => {
     const k = b.dataset.b5sw, on = b.getAttribute('aria-pressed') !== 'true';
-    const nm = k === 'A' ? 'Group baskets' : 'Market top 5';
+    const nm = k === 'A' ? 'Breakout baskets' : 'Market top 5';
     let cap = 0;
     if (on) { const v = window.prompt(`${nm} · ${MKT[mk].name}: capital for this basket (${MKT[mk].cur.trim()})?`); if (v == null) return; cap = +String(v).replace(/[^0-9.]/g, '') || 0;
       if (!cap) { alertMsg('Enter a capital amount.'); return; }
@@ -3066,7 +3059,7 @@ async function loadBasket() {
     return `<article class="bs-c${on ? ' act' : ''}"><div class="bs-h"><span class="bs-n">${i + 1}</span><div><b>${esc(b.n)}</b>${on ? '<em>active</em>' : ''}<small>${esc(b.how)}</small></div>
       ${b.ret != null ? `<span class="bs-r"><b class="up">${b.ret}%</b><small>a year</small><b class="down">${b.dd}%</b><small>worst fall</small></span>` : '<span class="bs-r"><b>🛡</b><small>hedge</small></span>'}</div>
       ${b.note ? `<p class="bs-note">${esc(b.note)}</p>` : ''}${b.hedgeOnly ? '' : paperLine(b.id)}${list(b)}${body}<div class="bs-f">${mode}</div><div class="bs-arm" data-arm="${b.id}" hidden></div></article>`; };
-  el.innerHTML = `<div id="b5"></div><details class="b5-old"><summary>More baskets, strategies &amp; watch lists</summary><div id="sbk"></div><div id="cspb"></div><div id="hbk"></div><p class="bs-top">India stock baskets (${BASKETS.map((b, i) => b.al ? i + 1 : 0).filter(Boolean).join(', ')}) share your Angel account, so one is active at a time. <b>Use</b> sets its capital and split on your server, and Trade Live then lists that basket's orders. <b>Bot</b> lets the server place them; <b>Manual</b> means you Send them.</p>
+  el.innerHTML = `<div id="b5"></div><details class="bk5-old"><summary>More baskets, strategies &amp; watch lists</summary><div id="sbk"></div><div id="cspb"></div><div id="hbk"></div><p class="bs-top">India stock baskets (${BASKETS.map((b, i) => b.al ? i + 1 : 0).filter(Boolean).join(', ')}) share your Angel account, so one is active at a time. <b>Use</b> sets its capital and split on your server, and Trade Live then lists that basket's orders. <b>Bot</b> lets the server place them; <b>Manual</b> means you Send them.</p>
     ${BASKETS.map(card).join('')}<div id="cupb" data-pl="${esc(paperLine('lc'))}"></div><div id="emab"></div><div id="triw"></div><div id="stw"></div><p class="bs-top">Figures are backtests (NSE 2017–26, US ETFs 2011–26), before tax.</p></details>`;
   basket5View(el.querySelector('#b5')); strengthBaskets(el.querySelector('#sbk')); cspBasket(el.querySelector('#cspb')); handleBook(el.querySelector('#hbk')); cupBasket(el.querySelector('#cupb')); emaBounce(el.querySelector('#emab')); triangleWatch(el.querySelector('#triw')); stWatch(el.querySelector('#stw'));
   { const sa = el.querySelector('[data-sendall]'); if (sa) sa.addEventListener('click', () => trSend(OD.list, 'NSE', sa).then(() => setTimeout(loadBasket, 3000))); }

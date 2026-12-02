@@ -86,7 +86,7 @@ def main():
         log = json.load(open(LOG))
     except Exception:  # noqa: BLE001
         log = dict(start=str(START.date()), trades={})
-    rows = []; hist = []; last = C.index[-1]
+    rows = []; hist = []; last = C.index[-1]; LINES = {}
     for vname, L, N, gset in VARIANTS:
         for g, cols in GS[gset].items():
             ret = pd.Series(0.0, index=C.index); prev = set(); picks = {}; Kfix = None
@@ -121,7 +121,7 @@ def main():
                 x = pd.DataFrame({"O": Kfix.o, "H": Kfix[["o", "h", "c"]].max(axis=1), "L": Kfix[["o", "l", "c"]].min(axis=1), "C": lv, "V": 1e12})
             if len(x) < 400:
                 continue
-            bid = f"{slug(g)}--{vname}"
+            bid = f"{slug(g)}--{vname}"; LINES[bid] = lv
             T = pd.DataFrame(TL.trades_for(bid, x, reg, "live"))
             if len(T):
                 T = T[((T.sys == "tf") & (T.v == "B")) | ((T.sys == "mom") & (T.v == "C"))]
@@ -209,6 +209,9 @@ def main():
         books[vname] = dict(cagr=round((eq ** (1 / yrs) - 1) * 100, 1), worst=round(mdd * 100, 1), trades=len(taken), signals=len(H),
                             win=round(100 * sum(1 for h in taken if h["ret"] > 0) / max(1, len(taken))), avg=round(sum(h["ret"] for h in taken) / max(1, len(taken)), 1),
                             total=round((eq - 1) * 100, 1), years=yr, slots=SL)
+    for vname, _L, _N, _g in VARIANTS:                     # 3 Dec 2026: worst fall from the book valued every day (open-trade dips count)
+        if _g in ("theme", "ind"):
+            books[vname] = B5.book_daily(hist, vname, LINES)
     order = {"live": 0, "wait": 1, "none": 2}
     rows.sort(key=lambda r: (order[r["state"]], r.get("gap", 99) if r["state"] == "wait" else -(r.get("ret") or 0), r["variant"] != PAPER))
     json.dump(log, open(LOG, "w"), separators=(",", ":"))

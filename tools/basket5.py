@@ -70,7 +70,7 @@ def build_a(C, O, H, L, LQ, GS, variants, reg, cdir, start, log, mkt_label=""):
     os.makedirs(cdir, exist_ok=True)
     for f in os.listdir(cdir):
         os.remove(os.path.join(cdir, f))
-    rows, hist = [], []; last = C.index[-1]
+    rows, hist = [], []; last = C.index[-1]; LINES = {}
     for vname, gset in variants:
         for g, cols in GS[gset].items():
             cols = [c for c in cols if c in C.columns]
@@ -83,7 +83,7 @@ def build_a(C, O, H, L, LQ, GS, variants, reg, cdir, start, log, mkt_label=""):
             x = pd.DataFrame({"O": lv, "H": lv, "L": lv, "C": lv, "V": 1e12})
             if len(x) < 400:
                 continue
-            bid = f"{slug(g)}--{vname}"
+            bid = f"{slug(g)}--{vname}"; LINES[bid] = lv
             T = pd.DataFrame(TL.trades_for(bid, x, reg, "live"))
             if len(T):
                 T = T[((T.sys == "tf") & (T.v == "B")) | ((T.sys == "mom") & (T.v == "C"))]
@@ -134,10 +134,39 @@ def build_a(C, O, H, L, LQ, GS, variants, reg, cdir, start, log, mkt_label=""):
                       open(os.path.join(cdir, bid + ".json"), "w"), separators=(",", ":"))
     books = {}
     for vname, _g in variants:
-        books[vname] = book(hist, vname, last, first=max(pd.Timestamp("2010-01-01"), C.index[0] + pd.Timedelta(days=400)))
+        books[vname] = book_daily(hist, vname, LINES, first=max(pd.Timestamp("2010-01-01"), C.index[0] + pd.Timedelta(days=400)))
     order = {"live": 0, "wait": 1, "none": 2}
     rows.sort(key=lambda r: (order[r["state"]], r.get("gap", 99) if r["state"] == "wait" else -(r.get("ret") or 0)))
     return rows, sorted(hist, key=lambda h: h["d"], reverse=True), log, books
+
+
+def book_daily(hist, vname, lines, slots=5, first=pd.Timestamp("2010-01-01")):
+    """3 Dec 2026: the slot book valued EVERY DAY on the basket lines (an open trade's dip counts), 0.2% a side.
+    Trades taken in entry order while a slot is free; each takes 1/slots of the book's value on its entry day."""
+    H = sorted([h for h in hist if h["variant"] == vname and h["id"] in lines and pd.Timestamp(h["d"]) >= first], key=lambda h: (h["d"], h["id"]))
+    if not H:
+        return dict(cagr=0.0, worst=0.0, trades=0, signals=0, win=0, avg=0.0, total=0.0, years={}, slots=slots, start=str(first.date()))
+    days = sorted(set().union(*[set(lines[h["id"]].index) for h in H])); days = pd.DatetimeIndex([d for d in days if d >= first])
+    L = pd.DataFrame({k: lines[k] for k in {h["id"] for h in H}}).reindex(days).ffill()
+    ent = {}
+    for h in H:
+        ent.setdefault(pd.Timestamp(h["d"]), []).append(h)
+    cash = 1.0; pos = []; eq = []; taken = []
+    for d in days:
+        for p_ in [p_ for p_ in pos if p_["dx"] is not None and p_["dx"] <= d]:
+            cash += p_["u"] * L.at[p_["dx"], p_["id"]] * 0.998; pos.remove(p_)
+        val = cash + sum(p_["u"] * L.at[d, p_["id"]] for p_ in pos)
+        for h in ent.get(d, []):
+            if len(pos) < slots and np.isfinite(L.at[d, h["id"]]):
+                amt = min(val / slots, cash); cash -= amt
+                pos.append(dict(id=h["id"], u=amt * 0.998 / L.at[d, h["id"]], dx=pd.Timestamp(h["dx"]) if h["dx"] else None)); taken.append(h)
+        eq.append(cash + sum(p_["u"] * L.at[d, p_["id"]] for p_ in pos))
+    e = pd.Series(eq, index=days); yrs = max((days[-1] - first).days / 365.25, 1)
+    ys = e.resample("YE").last(); yr = {str(k.year): round(float(v / pv - 1) * 100, 1) for k, v, pv in zip(ys.index, ys.values, np.r_[1.0, ys.values[:-1]])}
+    return dict(cagr=round(float(e.iloc[-1] ** (1 / yrs) - 1) * 100, 1), worst=round(float((e / e.cummax() - 1).min()) * 100, 1), trades=len(taken), signals=len(H),
+                win=round(100 * sum(1 for h in taken if h["ret"] > 0) / max(1, len(taken))), avg=round(sum(h["ret"] for h in taken) / max(1, len(taken)), 1),
+                total=round(float(e.iloc[-1] - 1) * 100, 1), years=yr, slots=slots, start=str(first.date()), daily=True,
+                curve=r2((e.resample("ME").last() * 100).values), curve_t=[str(z.date())[:7] for z in e.resample("ME").last().index])
 
 
 def book(hist, vname, last, slots=5, first=pd.Timestamp("2010-01-01")):
