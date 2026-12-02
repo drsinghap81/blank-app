@@ -103,6 +103,7 @@ def frames(C, O, H, L):
     return R1, RO, RH, RL
 
 
+XTIERS = 8
 XNAME = {"theme": "themes", "ind": "industries", "sector": "sectors"}
 
 
@@ -120,7 +121,9 @@ def build_a(C, O, H, L, LQ, GS, variants, reg, cdir, start, log, mkt_label="", c
     for vname, gset in variants:
         if gset.startswith("x-"):
             base = gset[2:]; GG = {g: [c for c in v if c in C.columns] for g, v in GS[base].items()}
-            items = {f"Strong across {XNAME.get(base, base)} · 1-5": (GG, 0), f"Strong across {XNAME.get(base, base)} · 6-10": (GG, 5)}
+            # 3 Dec 2026 (Amritpal: "keep these whenever they trigger and proceed on to next in the ranks and continue till we have a few
+            # baskets"): rank tiers 1-5, 6-10 ... 36-40 of the strong list, each its own basket and chart
+            items = {f"Strong across {XNAME.get(base, base)} · {k * 5 + 1}-{k * 5 + 5}": (GG, k * 5) for k in range(XTIERS)}
         else:
             items = {g: (None, 0) for g in GS[gset]}
         for g, (GG_, skip) in items.items():
