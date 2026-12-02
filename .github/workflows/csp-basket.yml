@@ -1,0 +1,32 @@
+# 2 Dec 2026: cash-secured put basket at the next support - strikes + paper book (tools/csp_basket.py)
+name: csp-basket
+on:
+  push:
+    paths: [".github/workflows/csp-basket.yml", "tools/csp_basket.py"]
+  schedule:
+    - cron: "5 15 * * 1-5"   # 20:35 IST, after the NSE F&O bhavcopy is out
+  workflow_dispatch:
+concurrency: { group: csp-basket, cancel-in-progress: false }
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: |
+          pip install -q yfinance pandas numpy requests
+          python tools/csp_basket.py 2>&1 | grep -v -i "warn\|delisted\|failed download\|possibly" | tail -20
+      - run: |
+          git config user.name "csp-basket bot"; git config user.email "actions@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --mixed origin/main
+            git add -A data/scan/csp_basket.json || true
+            git diff --cached --quiet && exit 0
+            git commit -qm "CSP basket $(date -u +%F)" && git push -q origin HEAD:main && exit 0
+            sleep $((i*7))
+          done
+          exit 1
