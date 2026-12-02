@@ -62,7 +62,7 @@ def main():
         log = json.load(open(LOG))
     except Exception:  # noqa: BLE001
         log = dict(start=str(START.date()), trades={})
-    rows = []; last = C.index[-1]
+    rows = []; hist = []; last = C.index[-1]
     for vname, L, N in VARIANTS:
         for g, cols in groups.items():
             ret = pd.Series(0.0, index=C.index); prev = set(); picks = {}
@@ -108,6 +108,11 @@ def main():
                              ath_close=round(athc, 2), ath_high=round(trig, 2), ath_month=str(mon.index[am].date())[:7], off_ath=round((close / athc - 1) * 100, 1),
                              r6=round(float(x.C.iloc[-1] / x.C.iloc[-127] - 1) * 100, 1) if len(x) > 127 else None,
                              members=mem, n_signals=int(len(T)), **st))
+            for t in (T.itertuples() if len(T) else []):            # 2 Dec 2026: full history for the 'till today' view
+                if t.d >= pd.Timestamp("2010-01-01"):
+                    hist.append(dict(id=bid, group=g, variant=vname, system="Cup 9/21" if t.sys == "tf" else "Momentum", d=str(t.d.date()),
+                                     dx=None if t.open else str(t.dx.date()), open=bool(t.open), ret=round(float(t.ret) * 100, 2), base_m=int(t.base),
+                                     members=picks[max(p for p in picks if p <= t.d)][:20]))
             # paper log: trades that open from START
             for t in (T.itertuples() if len(T) else []):
                 if t.d < START:
@@ -135,15 +140,42 @@ def main():
             held.append(e)
     book = dict(start=str(START.date()), slots=SLOTS, variant=PAPER, trades=len(E), taken=sum(1 for e in E if e.get("taken")),
                 ret=round(sum(e["ret"] for e in E if e.get("taken")) / SLOTS, 2), open=sum(1 for e in E if e.get("taken") and e["open"]))
+    # 2 Dec 2026: what each combination did as a 3-slot book from 2010 (backtest, same rules)
+    books = {}
+    for vname, _L, _N in VARIANTS:
+        H = sorted([h for h in hist if h["variant"] == vname], key=lambda h: (h["d"], h["id"]))
+        eq = 1.0; peak = 1.0; mdd = 0.0; op = []; curve = {}; taken = []
+        for h in H:
+            d = h["d"]
+            for o in sorted([o for o in op if (o[0] or "9999") <= d]):
+                eq += o[1]; peak = max(peak, eq); mdd = min(mdd, eq / peak - 1); curve[o[0]] = eq
+            op = [o for o in op if (o[0] or "9999") > d]
+            if len(op) < SLOTS:
+                op.append((h["dx"], eq * h["ret"] / 100 / SLOTS)); taken.append(h)
+        for o in sorted(op, key=lambda o: o[0] or "9999"):
+            eq += o[1]; peak = max(peak, eq); mdd = min(mdd, eq / peak - 1); curve[o[0] or str(last.date())] = eq
+        yrs = max((last - pd.Timestamp("2010-01-01")).days / 365.25, 1)
+        ys = {}; prev = 1.0
+        for dd_, v in sorted(curve.items()):
+            ys[dd_[:4]] = v
+        yr = {}; pv = 1.0
+        for y in sorted(ys):
+            yr[y] = round((ys[y] / pv - 1) * 100, 1); pv = ys[y]
+        books[vname] = dict(cagr=round((eq ** (1 / yrs) - 1) * 100, 1), worst=round(mdd * 100, 1), trades=len(taken), signals=len(H),
+                            win=round(100 * sum(1 for h in taken if h["ret"] > 0) / max(1, len(taken))), avg=round(sum(h["ret"] for h in taken) / max(1, len(taken)), 1),
+                            total=round((eq - 1) * 100, 1), years=yr)
     order = {"live": 0, "wait": 1, "none": 2}
     rows.sort(key=lambda r: (order[r["state"]], r.get("gap", 99) if r["state"] == "wait" else -(r.get("ret") or 0), r["variant"] != PAPER))
     json.dump(log, open(LOG, "w"), separators=(",", ":"))
-    json.dump(dict(generated=datetime.now(timezone.utc).isoformat(timespec="seconds"), asof=str(last.date()), paper=book,
+    json.dump(dict(generated=datetime.now(timezone.utc).isoformat(timespec="seconds"), asof=str(last.date()), paper=book, books=books,
+                   history=sorted(hist, key=lambda h: h["d"], reverse=True),
                    rows=rows, variants=[dict(id=v, months=L // 21, top=N) for v, L, N in VARIANTS],
                    test="Walk-forward (tools/research/rule_baskets_test.py): 6m-top20, 3 slots - 2010-18 +6.7%/yr -4%; 2019-26 +15.1%/yr -4% (23 signals); last 2 years -2.2%. Live stock systems 2019-26 +33%/yr -18%.",
                    note="Paper / watch only. Baskets use today's sector lists; the line's high = its close."),
               open(OUT, "w"), separators=(",", ":"))
     n = {s: sum(1 for r in rows if r["state"] == s) for s in order}
+    for k, b in books.items():
+        print(f"book {k}: {b['cagr']}%/yr worst {b['worst']}% trades {b['trades']}/{b['signals']} win {b['win']}% avg {b['avg']}% total {b['total']}% years {b['years']}")
     print(f"strength baskets {last.date()}: {len(rows)} baskets, live {n['live']}, waiting {n['wait']}; paper trades {book['trades']}")
     for r in rows[:12]:
         print(" ", r["state"], r["id"], r.get("system"), r.get("since") or r.get("gap"))
