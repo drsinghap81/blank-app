@@ -117,6 +117,10 @@ def main():
                 continue
             first = min(picks); lv = Kfix["c"] if Kfix is not None else 100 * (1 + ret[ret.index >= first]).cumprod()
             x = pd.DataFrame({"O": lv, "H": lv, "L": lv, "C": lv, "V": 1e12})
+            if ro.notna().any():                                # 3 Dec 2026 (Amritpal: "yellow line has not crossed previous 2025 cup ATH"):
+                pv0 = lv.shift(1)                               # the systems use the basket's candle highs (members' average high), like
+                o0, h0, l0 = (pv0 * ro).fillna(lv), (pv0 * rh).fillna(lv), (pv0 * rl).fillna(lv)       # a stock's wicks, not only its closes
+                x = pd.DataFrame({"O": o0, "H": pd.concat([o0, h0, lv], axis=1).max(axis=1), "L": pd.concat([o0, l0, lv], axis=1).min(axis=1), "C": lv, "V": 1e12})
             if Kfix is not None:                                # fixed baskets: real candles, so the ATH month high is the wick high as on TradingView
                 x = pd.DataFrame({"O": Kfix.o, "H": Kfix[["o", "h", "c"]].max(axis=1), "L": Kfix[["o", "l", "c"]].min(axis=1), "C": lv, "V": 1e12})
             if len(x) < 400:
@@ -126,7 +130,7 @@ def main():
             if len(T):
                 T = T[((T.sys == "tf") & (T.v == "B")) | ((T.sys == "mom") & (T.v == "C"))]
             # current setup on the line (same definitions as the engine)
-            mon = x.C.resample("ME").agg(["max", "last"]); mc, mh = mon["last"].to_numpy(), mon["max"].to_numpy()
+            mon = pd.DataFrame({"max": x.H.resample("ME").max(), "last": x.C.resample("ME").last()}); mc, mh = mon["last"].to_numpy(), mon["max"].to_numpy()
             k = len(mon) - 1; am = int(np.argmax(mc[:k])) if k > 0 else 0
             base = k - am; trig = float(mh[am]); athc = float(mc[am])
             wk = x.C.resample("W-FRI").last(); s30 = wk.rolling(30).mean()
