@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-01 05:45 UTC",
- "asof": "2026-12-01",
+ "generated": "2026-12-02 13:05 UTC",
+ "asof": "2026-12-02",
  "decided": "2026-11-27",
  "picks": [
   "KOTAKBANK",
@@ -28,137 +28,147 @@
   {
    "symbol": "KOTAKBANK",
    "industry": "Private Sector Bank",
-   "close": 515.9,
-   "r3m": 21.6,
+   "close": 519.35,
+   "r3m": 22.6,
    "rank": null,
    "entry": 515.8,
    "entry_d": "2026-11-20",
-   "since": 0.02
+   "since": 0.69
   },
   {
    "symbol": "MEESHO",
    "industry": "E-Retail/ E-Commerce",
-   "close": 265.8,
-   "r3m": 28.0,
-   "rank": 3,
+   "close": 258.7,
+   "r3m": 24.0,
+   "rank": 4,
    "entry": 259.92,
    "entry_d": "2026-11-20",
-   "since": 2.26
+   "since": -0.47
   },
   {
    "symbol": "SOUTHBANK",
    "industry": "Private Sector Bank",
-   "close": 58.83,
-   "r3m": 28.6,
+   "close": 58.27,
+   "r3m": 28.4,
    "rank": null,
    "entry": 58.62,
    "entry_d": "2026-11-20",
-   "since": 0.36
+   "since": -0.6
   },
   {
    "symbol": "DCBBANK",
    "industry": "Private Sector Bank",
-   "close": 224.16,
-   "r3m": 3.1,
+   "close": 224.34,
+   "r3m": 5.3,
    "rank": null,
    "entry": 233.53,
    "entry_d": "2026-11-20",
-   "since": -4.01
+   "since": -3.94
   },
   {
    "symbol": "AXISBANK",
    "industry": "Private Sector Bank",
-   "close": 1413.9,
-   "r3m": 12.6,
+   "close": 1408.8,
+   "r3m": 11.4,
    "rank": null,
    "entry": 1446.0,
    "entry_d": "2026-11-20",
-   "since": -2.22
+   "since": -2.57
   },
   {
    "symbol": "ICICIBANK",
    "industry": "Private Sector Bank",
-   "close": 1646.0,
-   "r3m": 14.1,
+   "close": 1650.0,
+   "r3m": 16.0,
    "rank": null,
    "entry": 1640.0,
    "entry_d": "2026-11-20",
-   "since": 0.37
+   "since": 0.61
   },
   {
    "symbol": "KARURVYSYA",
    "industry": "Private Sector Bank",
-   "close": 355.0,
-   "r3m": 2.5,
+   "close": 352.7,
+   "r3m": 1.9,
    "rank": null,
    "entry": 377.0,
    "entry_d": "2026-11-20",
-   "since": -5.84
+   "since": -6.45
   },
   {
    "symbol": "ETERNAL",
    "industry": "E-Retail/ E-Commerce",
-   "close": 373.05,
-   "r3m": 13.6,
+   "close": 373.6,
+   "r3m": 13.9,
    "rank": 10,
    "entry": 364.0,
    "entry_d": "2026-11-20",
-   "since": 2.49
+   "since": 2.64
   },
   {
    "symbol": "NELCAST",
    "industry": "Castings & Forgings",
-   "close": 145.4,
-   "r3m": 24.2,
+   "close": 152.35,
+   "r3m": 27.1,
    "rank": null,
    "entry": 147.85,
    "entry_d": "2026-11-27",
-   "since": -1.66
+   "since": 3.04
   },
   {
    "symbol": "PNB",
    "industry": "Public Sector Bank",
-   "close": 151.22,
-   "r3m": 31.0,
+   "close": 149.83,
+   "r3m": 29.8,
    "rank": null,
    "entry": 146.5,
    "entry_d": "2026-11-27",
-   "since": 3.22
+   "since": 2.27
   }
  ],
  "ranked": [
   "ORIENTHOT",
+  "INDHOTEL",
   "THELEELA",
   "MEESHO",
-  "INDHOTEL",
-  "BEML",
   "ITCHOTELS",
   "EIHOTEL",
+  "BEML",
   "ACE",
   "LEMONTREE",
   "ETERNAL",
+  "ADANIPORTS",
   "URBANCO",
+  "GPPL",
   "NYKAA",
-  "ITDC"
+  "ITDC",
+  "JSWINFRA",
+  "CHALET"
  ],
  "industries": [
   {
    "name": "E-Retail/ E-Commerce",
-   "pulse": 51.0,
-   "momentum": 100.95,
-   "ratio": 97.26
+   "pulse": 52.4,
+   "momentum": 101.08,
+   "ratio": 97.62
   },
   {
    "name": "Hotels & Resorts",
-   "pulse": 50.5,
-   "momentum": 100.43,
-   "ratio": 101.47
+   "pulse": 52.9,
+   "momentum": 100.6,
+   "ratio": 101.96
   },
   {
    "name": "Construction Vehicles",
-   "pulse": 55.6,
-   "momentum": 102.92,
-   "ratio": 104.69
+   "pulse": 58.7,
+   "momentum": 103.02,
+   "ratio": 105.02
+  },
+  {
+   "name": "Port & Port services",
+   "pulse": 76.2,
+   "momentum": 100.01,
+   "ratio": 97.1
   }
  ],
  "ledger": [
@@ -261,11 +271,11 @@
   }
  ],
  "mark": {
-  "date": "2026-12-01",
+  "date": "2026-12-02",
   "since": "2026-11-20",
-  "ret": -0.78,
-  "nifty": 1.5,
-  "week": 1.32,
+  "ret": -0.75,
+  "nifty": 0.58,
+  "week": 1.34,
   "open": 10,
   "closed": 2,
   "closed_ret": -1.39
