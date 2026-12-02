@@ -2793,6 +2793,13 @@ const b5Spark = (v, w = 120, h = 34, col) => { const a = (v || []).filter((x) =>
 const b5Bars = (ys) => { const E = Object.entries(ys || {}).slice(-10); if (!E.length) return ''; const m = Math.max(...E.map(([, v]) => Math.abs(v)), 1);
   return `<div class="bk5-bars">${E.map(([y, v]) => `<div class="bk5-bar"><i style="height:${Math.max(2, Math.abs(v) / m * 44)}px" class="${v >= 0 ? 'up' : 'dn'}"></i><small>${String(y).slice(2)}</small><b class="${v >= 0 ? 'up' : 'down'}">${v >= 0 ? '+' : ''}${fmt(v, 0)}</b></div>`).join('')}</div>`; };
 const b5Pct = (v, d = 1) => (v == null ? '–' : `${v >= 0 ? '+' : ''}${fmt(v, d)}%`);
+/* 3 Dec 2026 (Amritpal: "add how much to buy as per risk reward"): basket size = risk % of capital / the system's stop distance
+   (Momentum: 30-week average, Cup 9/21: EMA 21; at least 4%), at most 20% of capital (5 slots); split equally over the 5 stocks. */
+const b5Get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : +v; } catch (e) { return d; } };
+const b5Size = (r, mk) => { const cap = b5Get('td.b5cap.' + mk, 0), rk = b5Get('td.b5risk', 1); if (!cap || !r.risk_pct) return null;
+  const amt = Math.min(cap * rk / 100 / (r.risk_pct / 100), cap * 0.2); const n = r.members.length || 5; const per = amt / n; const pence = MKT[mk] && MKT[mk].pence;
+  return { cap, rk, amt, per, risk: amt * r.risk_pct / 100, capped: amt >= cap * 0.2 - 1, qty: r.members.map((m, i) => { const px = (r.px || [])[i]; return px ? Math.floor(per / (pence ? px / 100 : px)) : null; }) }; };
+const b5Money = (v, mk) => `${(MKT[mk] && MKT[mk].pence) ? '£' : MKT[mk].cur}${fmt(v, 0, MKT[mk].loc)}`;
 async function basket5View(box) {
   if (!box) return;
   const mk = state.b5Mk || 'NSE'; const isIN = mk === 'NSE';
@@ -2810,7 +2817,9 @@ async function basket5View(box) {
   const chip = (m, extra) => `<span class="bk5-chip">${esc(m)}${extra != null ? `<b class="${extra >= 0 ? 'up' : 'down'}">${b5Pct(extra, 0)}</b>` : ''}</span>`;
   const card = (r, tag, cls) => `<button class="bk5-card ${cls}" data-b5c="${esc(r.id)}"><div class="bk5-ct"><span class="bk5-pill ${cls}">${tag}</span><small>${esc((SBK_VN[r.variant] || r.variant).split(' · ')[0])}</small></div>
       <b class="bk5-gn">${esc(r.group)}</b>${b5Spark(r.spark, 140, 34)}
-      <div class="bk5-mem">${r.members.slice(0, 5).map((m) => `<span>${esc(m)}</span>`).join('')}</div></button>`;
+      <div class="bk5-mem">${r.members.slice(0, 5).map((m) => `<span>${esc(m)}</span>`).join('')}</div>
+      ${(() => { const z = b5Size(r, mk); return z ? `<div class="bk5-buy"><b>${b5Money(z.amt, mk)}</b><small>5 × ${b5Money(z.per, mk)} · risk ${b5Money(z.risk, mk)} to the ${r.system === 'Momentum' ? '30-wk avg' : 'EMA 21'} (${fmt(r.risk_pct, 1)}%)${z.capped ? ' · capped at 20%' : ''}</small></div>`
+        : r.risk_pct ? `<div class="bk5-buy"><small>Stop ${fmt(r.risk_pct, 1)}% away · enter capital above for amounts</small></div>` : ''; })()}</button>`;
   const grid = (L, f) => L.length ? `<div class="bk5-grid">${L.map(f).join('')}</div>` : '';
   box.innerHTML = `<section class="b5">${tabs}
     <div class="bk5-hero">
@@ -2820,6 +2829,8 @@ async function basket5View(box) {
         ${best[0] && best[0][1].curve ? b5Spark((best[0][1].curve || []).map((x) => (x > 0 ? Math.log(x) : null)), 300, 56, 'var(--rise)') + `<small class="bk5-cap">${esc((SBK_VN[best[0][0]] || best[0][0]).split(' · ')[0])} book, 5 slots, valued daily since ${esc((best[0][1].start || '2010').slice(0, 4))}</small>` : ''}
         ${best[0] ? b5Bars(best[0][1].years) : ''}
         <div class="bk5-cnt"><div class="go"><b>${buy.length}</b><small>buy now</small></div><div class="run"><b>${run.length}</b><small>in a trade</small></div><div class="wait"><b>${near.length}</b><small>near trigger</small></div><div><b>${R.length}</b><small>baskets</small></div></div>
+        <div class="bk5-size"><label>Capital ${(MKT[mk].pence ? '£' : MKT[mk].cur).trim()} <input type="number" inputmode="numeric" data-b5cap value="${b5Get('td.b5cap.' + mk, 0) || ''}" placeholder="e.g. 1000000"></label>
+          <label>Risk <select data-b5risk>${[0.5, 1, 1.5, 2].map((x) => `<option value="${x}" ${b5Get('td.b5risk', 1) === x ? 'selected' : ''}>${x}%</option>`).join('')}</select></label></div>
         <div class="bk5-foot"><span>Paper since ${PA ? day(PA.start) : '–'}</span><span><b>${PA ? PA.taken : 0}</b> trades</span><span><b class="${(PA && PA.ret) >= 0 ? 'up' : 'down'}">${b5Pct(PA && PA.ret, 2)}</b></span></div>
       </article>
     </div>
@@ -2835,6 +2846,8 @@ async function basket5View(box) {
   b5Wire(box, R, mk);
 }
 function b5Wire(box, R = [], mk) {
+  { const ci = box.querySelector('[data-b5cap]'); if (ci) ci.addEventListener('change', () => { try { localStorage.setItem('td.b5cap.' + mk, String(+ci.value || 0)); } catch (e) { /* */ } basket5View(box); }); }
+  { const rs = box.querySelector('[data-b5risk]'); if (rs) rs.addEventListener('change', () => { try { localStorage.setItem('td.b5risk', rs.value); } catch (e) { /* */ } basket5View(box); }); }
   box.querySelectorAll('[data-b5mk]').forEach((b) => b.addEventListener('click', () => { state.b5Mk = b.dataset.b5mk; basket5View(box); }));
   box.querySelectorAll('[data-b5c]').forEach((b) => b.addEventListener('click', () => sbkChart(R.find((r) => r.id === b.dataset.b5c))));
   box.querySelectorAll('[data-b5sw]').forEach((b) => b.addEventListener('click', async () => {
@@ -2910,6 +2923,10 @@ async function sbkChart(r, tf0, h) {
     <div class="seg-row"><div class="seg small" id="sbktf"><button data-tf="d" aria-selected="${tf0 !== 'w'}">Daily + EMA 9/21 (2 years)</button><button data-tf="w" aria-selected="${tf0 === 'w'}">Weekly + 30-wk avg (all)</button></div></div>
     <div class="chart" id="sbkc" style="height:320px"></div>
     <p class="muted" style="margin:4px 16px;font-size:12px">Orange = EMA 9 · blue = EMA 21 (daily) / 30-week average (weekly) · dashed = all-time-high close (${esc(r.ath_month)}) · solid = that month's high (the trigger) · arrows = system buys and sells.</p>
+    ${(() => { const mk = r._mk || 'NSE'; const z = b5Size(r, mk); if (!r.risk_pct) return '';
+      return `<div class="bk5-plan"><b>How much to buy</b>${z ? `<small>${b5Money(z.amt, mk)} in total (${z.rk}% risk = ${b5Money(z.risk, mk)} to the ${r.system === 'Momentum' ? '30-week average' : 'EMA 21'}, ${fmt(r.risk_pct, 1)}% away${z.capped ? '; capped at 20% of capital' : ''}) · equal amounts:</small>
+        <div class="bk5-q">${r.members.map((m, i) => `<span><b>${z.qty[i] != null ? fmt(z.qty[i], 0) : '–'}</b> ${esc(m)}<small>${(r.px || [])[i] != null ? '@ ' + fmt(r.px[i], 2) : ''}</small></span>`).join('')}</div>`
+        : `<small>Stop ${fmt(r.risk_pct, 1)}% below. Enter your capital on the Baskets page to see amounts.</small>`}</div>`; })()}
     <div class="facts">${[['Now', st], ['Base', r.base_m + ' months since the ATH month'], ['All-time-high close', `${fmt(r.ath_close, 2)} (${esc(r.ath_month)})`], ['6-month change', r.r6 == null ? '–' : fmt(r.r6, 1) + '%'],
       ['Above a rising 30-week average', r.up30 ? 'yes' : 'no'], ['Stocks in the basket now', r.members.map((m) => `<a href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym(m, r._mk || 'NSE'))}" target="_blank" rel="noopener">${esc(m)}</a>`).join(', ')]].map(([k, x]) => `<div class="fact"><span>${k}</span><b>${x}</b></div>`).join('')}</div>
     ${/5lead$/.test(r.variant) && tvBasket(r) ? `<div class="links"><a href="${tvBasket(r)}" target="_blank" rel="noopener">Open the basket in TradingView ↗</a></div><p class="muted" style="margin:4px 16px;font-size:12px">Fixed basket: TradingView draws exactly this line (each stock ÷ its price today, averaged × 100).</p>`

@@ -111,6 +111,14 @@ def build_a(C, O, H, L, LQ, GS, variants, reg, cdir, start, log, mkt_label=""):
             else:
                 st = dict(state="none", base_m=int(base), why="base under 12 months" if base < 12 else "below a rising 30-week average")
             mem = picks[max(picks)]
+            # 3 Dec 2026 (Amritpal: "add how much to buy as per risk reward"): the system's stop on the basket line - Momentum: the
+            # 30-week average (exit on a weekly close below it); Cup 9/21: EMA 21 (exit when EMA 9 closes under it). Risk is measured
+            # from today's close for a live basket and from the trigger for a waiting one (at least 4%, like the stock systems' adds).
+            _sys = st.get("system")
+            if _sys:
+                _stop = float(s30.iloc[-1]) if _sys == "Momentum" else float(e21.iloc[-1])
+                _ref = float(st.get("trigger") or close) if st["state"] == "wait" else close
+                st["stop"] = round(_stop, 2); st["risk_pct"] = round(max((_ref - _stop) / _ref * 100, 4.0), 1) if _ref > 0 else None
             rows.append(dict(id=bid, group=g, variant=vname, close=round(close, 2), e921=bool(e9.iloc[-1] > e21.iloc[-1]), up30=wk_ok,
                              ath_close=round(athc, 2), ath_high=round(trig, 2), ath_month=str(mon.index[am].date())[:7], off_ath=round((close / athc - 1) * 100, 1),
                              r6=round(float(x.C.iloc[-1] / x.C.iloc[-127] - 1) * 100, 1) if len(x) > 127 else None,
