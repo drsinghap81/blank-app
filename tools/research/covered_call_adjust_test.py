@@ -114,7 +114,7 @@ def sim(nm, g, y, ver):
         cash -= x["n"] * CH.px(d, x["e"], x["t"], x["k"], F) * (1 + SLIP); pos.remove(x)
 
     for i, d in enumerate(days):
-        F = float(near.loc[d, "CLOSE"])
+        F = float(near.loc[d, "CLOSE"]); kday = 1.0
         if i:
             r = y.loc[d] / y.loc[pd_] - 1 if np.isfinite(y.loc[d] / y.loc[pd_]) else 0.0     # since the last day WITH option data
             if abs(F / prevF - (1 + r)) > 0.15 and abs(F / prevF - 1) <= 0.25:
@@ -122,7 +122,7 @@ def sim(nm, g, y, ver):
             if abs(F / prevF - (1 + r)) > 0.25:                          # split / bonus / demerger: close options, rescale to the new units
                 for x in list(pos):
                     cash -= x["n"] * CH.px(pd_, x["e"], x["t"], x["k"], prevF) * (1 + SLIP); pos.remove(x)
-                kf = F / (prevF * (1 + r)); cash *= kf; SV *= kf
+                kf = F / (prevF * (1 + r)); cash *= kf; SV *= kf; kday = kf
             SV *= 1 + r
             if ver == "WHEEL" and cash > 0:
                 cash += cash * LIQ / 252
@@ -176,13 +176,13 @@ def sim(nm, g, y, ver):
         n_short = sum(x["n"] for x in pos if x["t"] == "CE"); maxn = max(maxn, n_short)
         opt_val = sum(x["n"] * CH.px(d, x["e"], x["t"], x["k"], F) for x in pos)
         eq = cash + SV - opt_val
-        out.append((d, eq, F))
+        out.append((d, eq, F, kday))
         prevF = F; pd_ = d
         if eq <= 0:
             ruin = True; break
-    s = pd.DataFrame(out, columns=["d", "val", "F"]).set_index("d")
+    s = pd.DataFrame(out, columns=["d", "val", "F", "k"]).set_index("d")
     base = s.F.iloc[0] if ver != "WHEEL" else s.val.iloc[0]
-    s["ret"] = s.val.pct_change().fillna(0)
+    s["ret"] = (s.val / (s.val.shift(1) * s.k) - 1).fillna(0)      # a split / bonus day changes the units, not the wealth
     # equity can go <= 0 for the martingale: cap the damage at -100% of the stock unit
     s["ret"] = s.ret.clip(lower=-1.0)
     if ruin:
