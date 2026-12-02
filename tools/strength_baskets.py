@@ -54,6 +54,10 @@ def main():
     C = C[C.index >= "2006-01-01"]; V = V.reindex(C.index)
     LQ = ((C * V).rolling(60, min_periods=40).median() >= 2e7).fillna(False)
     R1 = (C / C.shift(1) - 1).clip(-0.2, 0.2)
+    # 2 Dec 2026 (Amritpal: "Show me candlestick"): basket candles = the members' average open / high / low vs their previous close
+    # (an index-style approximation: members' highs and lows don't all happen at the same moment). Chart only; the systems use closes.
+    Cp = C.shift(1)
+    RO, RH, RL = ((pd.DataFrame({s: getattr(x, k) for s, x in P.items()}).reindex(C.index) / Cp).clip(0.8, 1.2) for k in ("O", "H", "L"))
     LK = {L: C / C.shift(L) - 1 for L in (126, 252)}
     me = list(C.groupby(C.index.to_period("M")).tail(1).index)
     if me[-1] != C.index[-1]:
@@ -76,6 +80,7 @@ def main():
     for vname, L, N, gset in VARIANTS:
         for g, cols in GS[gset].items():
             ret = pd.Series(0.0, index=C.index); prev = set(); picks = {}
+            ro, rh, rl = (pd.Series(np.nan, index=C.index) for _ in range(3))
             for i, d in enumerate(me[:-1]):
                 lk = LK[L].loc[d, cols]; ok = LQ.loc[d, cols] & lk.notna()
                 pick = list(lk[ok].sort_values(ascending=False).head(N).index)
@@ -83,6 +88,7 @@ def main():
                     continue
                 seg = (C.index > d) & (C.index <= me[i + 1]); fd = C.index[seg]
                 ret[seg] = R1.loc[seg, pick].mean(axis=1).fillna(0)
+                ro[seg] = RO.loc[seg, pick].mean(axis=1); rh[seg] = RH.loc[seg, pick].mean(axis=1); rl[seg] = RL.loc[seg, pick].mean(axis=1)
                 if len(fd):
                     ret[fd[0]] -= 0.004 * (1.0 if not prev else len(set(pick) - prev) / len(pick)); picks[fd[0]] = pick
                 prev = set(pick)
@@ -117,7 +123,7 @@ def main():
             rows.append(dict(id=bid, group=g, variant=vname, close=round(close, 2), e921=bool(e9.iloc[-1] > e21.iloc[-1]), up30=wk_ok,
                              ath_close=round(athc, 2), ath_high=round(trig, 2), ath_month=str(mon.index[am].date())[:7], off_ath=round((close / athc - 1) * 100, 1),
                              r6=round(float(x.C.iloc[-1] / x.C.iloc[-127] - 1) * 100, 1) if len(x) > 127 else None,
-                             members=mem, n_signals=int(len(T)), **st))
+                             members=mem, px=[round(float(C[m_].iloc[-1]), 2) for m_ in mem], n_signals=int(len(T)), **st))
             for t in (T.itertuples() if len(T) else []):            # 2 Dec 2026: full history for the 'till today' view
                 if t.d >= pd.Timestamp("2010-01-01"):
                     hist.append(dict(id=bid, group=g, variant=vname, system="Cup 9/21" if t.sys == "tf" else "Momentum", d=str(t.d.date()),
@@ -133,12 +139,16 @@ def main():
                 e.update(ret=round(float(t.ret) * 100, 2), open=bool(t.open), dx=None if t.open else str(t.dx.date()), exit=None if t.open else round(float(t.x), 2))
                 log["trades"][key] = e
             # chart
-            dd = x.iloc[-520:]; w = wk; ws = s30                          # weekly = full history (every basket trade is on it)
+            pv = lv.shift(1)
+            K = pd.DataFrame({"o": (pv * ro).fillna(lv), "h": (pv * rh).fillna(lv), "l": (pv * rl).fillna(lv), "c": lv}, index=lv.index)
+            K["h"] = K[["o", "h", "c"]].max(axis=1); K["l"] = K[["o", "l", "c"]].min(axis=1)
+            KW = K.resample("W-FRI").agg({"o": "first", "h": "max", "l": "min", "c": "last"}).dropna()
+            dd = x.iloc[-520:]; kd = K.iloc[-520:]; w = wk; ws = s30      # weekly = full history (every basket trade is on it)
             r2 = lambda v: [None if (z is None or np.isnan(z)) else round(float(z), 2) for z in v]  # noqa: E731
             mk = [dict(t=str(t.d.date()), k="buy", s="9/21" if t.sys == "tf" else "Mom") for t in (T.itertuples() if len(T) else [])]
             mk += [dict(t=str(t.dx.date()), k="sell") for t in (T.itertuples() if len(T) else []) if not t.open]
-            json.dump(dict(id=bid, group=g, variant=vname, d=dict(t=[str(z.date()) for z in dd.index], c=r2(dd.C), e9=r2(e9.iloc[-520:]), e21=r2(e21.iloc[-520:])),
-                           w=dict(t=[str(z.date()) for z in w.index], c=r2(w), s30=r2(ws)), ath_close=round(athc, 2), ath_high=round(trig, 2),
+            json.dump(dict(id=bid, group=g, variant=vname, d=dict(t=[str(z.date()) for z in dd.index], o=r2(kd.o), h=r2(kd.h), l=r2(kd.l), c=r2(dd.C), e9=r2(e9.iloc[-520:]), e21=r2(e21.iloc[-520:])),
+                           w=dict(t=[str(z.date()) for z in w.index], o=r2(KW.o.reindex(w.index)), h=r2(KW.h.reindex(w.index)), l=r2(KW.l.reindex(w.index)), c=r2(w), s30=r2(ws)), ath_close=round(athc, 2), ath_high=round(trig, 2),
                            ath_month=str(mon.index[am].date())[:7], marks=mk), open(os.path.join(CDIR, bid + ".json"), "w"), separators=(",", ":"))
     # paper book: 6m-top20 trades from START, 3 slots x 33%, in entry order
     E = sorted([e for e in log["trades"].values() if e["variant"] == PAPER], key=lambda e: (e["d"], e["id"]))

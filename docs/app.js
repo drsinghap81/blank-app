@@ -2802,6 +2802,10 @@ async function strengthBaskets(box) {
   box.querySelectorAll('[data-sbh]').forEach((li) => li.addEventListener('click', () => { const h = act(mon).find((x) => x.id === li.dataset.sbh);
     const old = h && h.d < new Date(Date.now() - 700 * 864e5).toISOString().slice(0, 10); sbkChart((J.rows || []).find((r) => r.id === li.dataset.sbh), old ? 'w' : 'd', h); }));
 }
+/* 2 Dec 2026: a TradingView formula for a basket - each stock divided by today's price, averaged x 100 (equal weight, 100 = today) */
+const tvBasket = (r) => { if (!r || !r.px || r.px.length !== r.members.length || !r.members.length) return null;
+  const f = `(${r.members.map((m, i) => `${tvSym(m, 'NSE')}/${r.px[i]}`).join('+')})*${fmt(100 / r.members.length, 4).replace(/,/g, '')}`;
+  return 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(f); };
 async function sbkChart(r, tf0, h) {
   if (!r) return;
   const VN = SBK_VN;
@@ -2812,14 +2816,17 @@ async function sbkChart(r, tf0, h) {
     <div class="chart" id="sbkc" style="height:320px"></div>
     <p class="muted" style="margin:4px 16px;font-size:12px">Orange = EMA 9 · blue = EMA 21 (daily) / 30-week average (weekly) · dashed = all-time-high close (${esc(r.ath_month)}) · solid = that month's high (the trigger) · arrows = system buys and sells.</p>
     <div class="facts">${[['Now', st], ['Base', r.base_m + ' months since the ATH month'], ['All-time-high close', `${fmt(r.ath_close, 2)} (${esc(r.ath_month)})`], ['6-month change', r.r6 == null ? '–' : fmt(r.r6, 1) + '%'],
-      ['Above a rising 30-week average', r.up30 ? 'yes' : 'no'], ['Stocks in the basket now', r.members.map(esc).join(', ')]].map(([k, x]) => `<div class="fact"><span>${k}</span><b>${x}</b></div>`).join('')}</div>`);
+      ['Above a rising 30-week average', r.up30 ? 'yes' : 'no'], ['Stocks in the basket now', r.members.map((m) => `<a href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym(m, 'NSE'))}" target="_blank" rel="noopener">${esc(m)}</a>`).join(', ')]].map(([k, x]) => `<div class="fact"><span>${k}</span><b>${x}</b></div>`).join('')}</div>
+    ${tvBasket(r) ? `<div class="links"><a href="${tvBasket(r)}" target="_blank" rel="noopener">Open the basket in TradingView ↗</a></div><p class="muted" style="margin:4px 16px;font-size:12px">TradingView draws today's ${r.members.length} stocks in equal weight (100 = today). Its history doesn't include the monthly re-picks, so older parts differ from the chart above. Tap a stock name for its own chart.</p>` : ''}`);
   let D = null; try { const res = await fetch(MAIN + 'data/scan/sbasket_charts/' + encodeURIComponent(r.id) + '.json'); if (res.ok) D = await res.json(); } catch (e) { /* */ }
   const draw = (tf) => {
     const box = $('#sbkc'); if (!box) return; box.innerHTML = '';
     const b = D && D[tf]; if (!b) { box.innerHTML = '<p class="muted pad">Chart not saved yet.</p>'; return; }
     const ch = window.LightweightCharts.createChart(box, { ...chartBase(), height: box.clientHeight, width: box.clientWidth });
-    const s = ch.addLineSeries({ color: C.ink, lineWidth: 2, priceLineVisible: false, lastValueVisible: true });
-    s.setData(b.t.map((t, i) => (b.c[i] == null ? { time: t } : { time: t, value: b.c[i] })));
+    // 2 Dec 2026 (Amritpal: "Show me candlestick"): candles when the scan saved open / high / low (members' average vs their previous close)
+    const s = b.o ? ch.addCandlestickSeries({ upColor: C.rise, downColor: C.fall, borderVisible: false, wickUpColor: C.rise, wickDownColor: C.fall, lastValueVisible: true, priceLineVisible: false })
+      : ch.addLineSeries({ color: C.ink, lineWidth: 2, priceLineVisible: false, lastValueVisible: true });
+    s.setData(b.t.map((t, i) => (b.c[i] == null ? { time: t } : b.o ? { time: t, open: b.o[i] ?? b.c[i], high: b.h[i] ?? b.c[i], low: b.l[i] ?? b.c[i], close: b.c[i] } : { time: t, value: b.c[i] })));
     const add = (k, col) => { if (!b[k]) return; const l = ch.addLineSeries({ color: col, lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
       l.setData(b.t.map((t, i) => (b[k][i] == null ? { time: t } : { time: t, value: b[k][i] }))); };
     if (tf === 'd') { add('e9', C.e9); add('e21', C.e21); } else add('s30', C.e21);
