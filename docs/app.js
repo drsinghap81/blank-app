@@ -2810,7 +2810,7 @@ async function sbkChart(r, tf0, h) {
   if (!r) return;
   const VN = SBK_VN;
   const st = r.state === 'live' ? `${r.system} since ${day(r.since)} at ${fmt(r.entry, 2)} · ${r.ret >= 0 ? '+' : ''}${fmt(r.ret, 1)}%`
-    : r.state === 'wait' ? `${r.system}: buy above ${fmt(r.trigger, 2)} (${fmt(r.gap, 1)}% away)` : `No setup: ${r.why || ''}`;
+    : r.state === 'wait' ? (r.gap <= 0 ? `${r.system}: over the trigger ${fmt(r.trigger, 2)}; the buy comes the day after a confirming daily close (above that day's high)` : `${r.system}: buy above ${fmt(r.trigger, 2)} (${fmt(r.gap, 1)}% away)`) : `No setup: ${r.why || ''}`;
   openPanel(`<div class="d-head no-push"><div><h2>${esc(r.group)}</h2><div class="co" data-notv>Strength basket · ${VN[r.variant] || r.variant} · paper</div></div><div class="d-price"><b>${fmt(r.close, 2)}</b><small>basket index</small></div></div>
     <div class="seg-row"><div class="seg small" id="sbktf"><button data-tf="d" aria-selected="${tf0 !== 'w'}">Daily + EMA 9/21 (2 years)</button><button data-tf="w" aria-selected="${tf0 === 'w'}">Weekly + 30-wk avg (all)</button></div></div>
     <div class="chart" id="sbkc" style="height:320px"></div>
