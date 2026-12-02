@@ -2751,23 +2751,23 @@ async function strengthBaskets(box) {
         : r.state === 'wait' ? `<div class="cb-a"><span>${esc(r.system)} above <b>${fmt(r.trigger, 2)}</b><small>${fmt(r.gap, 1)}% away</small></span></div>`
         : `<div class="cb-a"><span>No setup<small>${esc(r.why || '')}</small></span></div>`}</li>`;
   box.innerHTML = `<article class="bs-c"><div class="bs-h"><span class="bs-n">▤</span><div><b>Strength baskets · paper</b><small>Each sector's strongest stocks as one basket; Momentum + Cup 9/21 run on the basket's own chart. Tap one for its chart.</small></div></div>
-    <p class="bs-note"><b>Paper only.</b> ${esc(J.test || '')} Paper book since ${day(pb.start)} (${esc(VN[pb.variant] || '')}, ${pb.slots} slots): ${pb.taken || 0} trades, ${pb.ret >= 0 ? '+' : ''}${fmt(pb.ret || 0, 2)}%.</p>
+    <p class="bs-note"><b>Paper only.</b> Tested 2019–26: about +15% a year, worst fall −4%, about 3 trades a year. Paper book since ${day(pb.start)}: ${pb.taken || 0} trades, ${pb.ret >= 0 ? '+' : ''}${fmt(pb.ret || 0, 2)}%.</p>
     <div class="seg cb-seg" role="tablist">${[['all', 'All']].concat((J.variants || []).map((x) => [x.id, VN[x.id] || x.id])).map(([k, n]) => `<button data-sbv="${k}" aria-selected="${v === k}">${n}</button>`).join('')}</div>
-    <p class="bs-p"><b>In a system now · ${live.length}</b></p><ul class="cb-l">${live.map(row).join('') || '<li class="cb-none">None right now</li>'}</ul>
-    <p class="bs-p"><b>Waiting for a breakout · ${R.filter((r) => r.state === 'wait').length}</b> (nearest first)</p><ul class="cb-l">${wait.map(row).join('') || '<li class="cb-none">None right now</li>'}</ul>
-    ${J.books ? `<details ${state.sbkOpen ? 'open' : ''} id="sbkhist"><summary class="bs-p"><b>Backtest till today</b> · pick a month to see the basket trades running in it</summary>
-      <div class="bs-ord">${Object.entries(J.books).map(([k, b]) => `<span><b>${VN[k] || k}: ${b.cagr >= 0 ? '+' : ''}${fmt(b.cagr, 1)}%/yr</b><small>3-slot book since 2010 · worst fall ${fmt(b.worst, 1)}% · ${b.trades} trades taken of ${b.signals} · ${b.win}% won · avg ${b.avg >= 0 ? '+' : ''}${fmt(b.avg, 1)}%</small></span>`).join('')}</div>
+    ${J.books ? `<div id="sbkhist"><p class="bs-p"><b>Past basket trades</b> · pick a month</p>
       <label class="bs-in">Month <select id="sbkmon">${months.map((m) => `<option value="${m}" ${m === mon ? 'selected' : ''}>${new Date(m + '-01T00:00:00').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}${act(m).length ? ' · ' + act(m).length : ''}</option>`).join('')}</select></label>
       <p class="bs-p"><b>${act(mon).length ? act(mon).length + ' basket trade' + (act(mon).length > 1 ? 's' : '') + ' running in this month' : 'No basket trade running in this month'}</b></p>
       <ul class="cb-l">${act(mon).map((h) => `<li class="cb-r sbk-r" data-sbh="${esc(h.id)}"><div><b>${esc(h.group)}</b><small>${VN[h.variant] || h.variant} · ${esc(h.system)} · ${h.base_m}-month base</small>
         <span class="cb-t"><i>bought ${day(h.d)} ${h.d.slice(0, 4)}</i><i>${h.open ? 'still open' : 'sold ' + day(h.dx) + ' ' + h.dx.slice(0, 4)}</i><i>${esc(h.system === 'Momentum' ? 'exit: weekly close < 30-wk avg' : 'exit: EMA 9 < EMA 21')}</i></span>
-        <small>${(h.members || []).slice(0, 20).map(esc).join(', ')}</small></div><div class="cb-a"><span class="${h.ret >= 0 ? 'up' : 'down'}"><b>${h.ret >= 0 ? '+' : ''}${fmt(h.ret, 1)}%</b><small>${h.open ? 'so far' : 'trade return'}</small></span></div></li>`).join('')}</ul></details>` : ''}
+        <small>${(h.members || []).slice(0, 20).map(esc).join(', ')}</small></div><div class="cb-a"><span class="${h.ret >= 0 ? 'up' : 'down'}"><b>${h.ret >= 0 ? '+' : ''}${fmt(h.ret, 1)}%</b><small>${h.open ? 'so far' : 'trade return'}</small></span></div></li>`).join('')}</ul>
+      <details><summary class="bs-p">Backtest summary since 2010 (3-slot book per combination)</summary><div class="bs-ord">${Object.entries(J.books).map(([k, b]) => `<span><b>${VN[k] || k}: ${b.cagr >= 0 ? '+' : ''}${fmt(b.cagr, 1)}%/yr</b><small>3-slot book since 2010 · worst fall ${fmt(b.worst, 1)}% · ${b.trades} trades taken of ${b.signals} · ${b.win}% won · avg ${b.avg >= 0 ? '+' : ''}${fmt(b.avg, 1)}%</small></span>`).join('')}</div>
+</details></div>` : ''}
+    <p class="bs-p"><b>In a system now · ${live.length}</b></p><ul class="cb-l">${live.map(row).join('') || '<li class="cb-none">None right now</li>'}</ul>
+    <p class="bs-p"><b>Waiting for a breakout · ${R.filter((r) => r.state === 'wait').length}</b> (nearest first)</p><ul class="cb-l">${wait.map(row).join('') || '<li class="cb-none">None right now</li>'}</ul>
     <details><summary class="bs-p"><b>Other baskets · ${R.filter((r) => r.state === 'none').length}</b> (no setup yet - mostly still making new highs, so no 12-month base)</summary><ul class="cb-l">${R.filter((r) => r.state === 'none').map(row).join('')}</ul></details>
     <p class="bs-note">Scan ${esc(J.asof || '')}. ${esc(J.note || '')}</p></article>`;
   box.querySelectorAll('[data-sbv]').forEach((b) => b.addEventListener('click', () => { state.sbkVar = b.dataset.sbv; strengthBaskets(box); }));
   box.querySelectorAll('[data-sbk]').forEach((li) => li.addEventListener('click', () => sbkChart((J.rows || []).find((r) => r.id === li.dataset.sbk))));
   { const ms = box.querySelector('#sbkmon'); if (ms) ms.addEventListener('change', () => { state.sbkMon = ms.value; state.sbkOpen = true; strengthBaskets(box); }); }
-  { const dh = box.querySelector('#sbkhist'); if (dh) dh.addEventListener('toggle', () => { state.sbkOpen = dh.open; }); }
   box.querySelectorAll('[data-sbh]').forEach((li) => li.addEventListener('click', () => { const h = act(mon).find((x) => x.id === li.dataset.sbh);
     const old = h && h.d < new Date(Date.now() - 700 * 864e5).toISOString().slice(0, 10); sbkChart((J.rows || []).find((r) => r.id === li.dataset.sbh), old ? 'w' : 'd', h); }));
 }
