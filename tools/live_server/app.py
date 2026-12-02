@@ -5593,6 +5593,33 @@ def otr_paper_public():
     return dict(days=days, lots=lots)
 
 
+@app.get("/api/public/opt_spread")
+def otr_spread_public():
+    """2 Dec 2026: the option trader's measured bid-ask spreads (every 5 min, last 10 days) per underlying - median / quartiles as % of
+    the premium, the median premium, and how often the live liquidity check passed. Market quotes only, no account data."""
+    import statistics as st
+    d = otr_job().dir
+    try:
+        S = json.load(open(os.path.join(d, "opt_spread.json")))
+    except Exception:  # noqa: BLE001
+        S = {}
+    try:
+        L = json.load(open(os.path.join(d, "opt_liq.json")))
+    except Exception:  # noqa: BLE001
+        L = {}
+    out = []
+    for k, days in S.items():
+        v = sorted(x[1] for dd in days.values() for x in dd); pr = [x[2] for dd in days.values() for x in dd]
+        if len(v) < 4:
+            continue
+        q = st.quantiles(v, n=4); lv = sorted((L.get(k) or {}).items())[-10:]
+        ok, n = sum(x[0] for _, x in lv), sum(x[1] for _, x in lv)
+        out.append(dict(symbol=k, n=len(v), days=len(days), med=round(st.median(v), 2), p25=round(q[0], 2), p75=round(q[2], 2),
+                        under1=round(sum(x <= 1 for x in v) / len(v) * 100), under15=round(sum(x <= 1.5 for x in v) / len(v) * 100),
+                        under2=round(sum(x <= 2 for x in v) / len(v) * 100), prem=round(st.median(pr), 2), pass_pct=round(ok / n * 100) if n else None))
+    return dict(rows=sorted(out, key=lambda r: r["med"]))
+
+
 @app.post("/api/opt/trader/mode")
 def otr_mode(body: Mode, request: Request, _=Depends(auth)):
     """paper is always on; LIVE (real orders on Angel) needs the app password + typing LIVE. Turning it off is one tap."""

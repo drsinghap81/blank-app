@@ -305,12 +305,26 @@ class OptTrader:
             D = json.load(open(p))
         except Exception:  # noqa: BLE001
             D = {}
+        sp = os.path.join(self.dir, "opt_spread.json")
+        try:
+            S = json.load(open(sp))
+        except Exception:  # noqa: BLE001
+            S = {}
         for u in self.uni or []:
             for sd in ("ce", "pe"):
                 why = self._liq(u, u[sd])
                 if why == "no fresh quote":
                     continue
                 d = D.setdefault(u["symbol"], {}).setdefault(day, [0, 0]); d[0] += why is None; d[1] += 1
+                q = self.fq_last.get(str(u[sd]["token"])) or {}; b, a = q.get("bid") or 0, q.get("ask") or 0
+                if b > 0 and a >= b:                                   # 2 Dec 2026: keep the actual spread too (% of mid, premium)
+                    S.setdefault(u["symbol"], {}).setdefault(day, []).append([sd, round((a - b) / ((a + b) / 2) * 100, 2), round((a + b) / 2, 2)])
+        for k in list(S):
+            S[k] = {d: v for d, v in sorted(S[k].items())[-10:]}
+        try:
+            tmp = sp + ".tmp"; json.dump(S, open(tmp, "w"), separators=(",", ":")); os.replace(tmp, sp)
+        except Exception:  # noqa: BLE001
+            pass
         for k in list(D):
             D[k] = {d: v for d, v in sorted(D[k].items())[-30:]}
         try:

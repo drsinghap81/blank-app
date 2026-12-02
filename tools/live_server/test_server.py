@@ -2029,3 +2029,19 @@ def test_opt_stop_guard(tmp_path):
     t2 = dict(t, key="X|CE", tsym="X", live_stop_oid=None, stop_fix=0, stop_fix_gave_up=False)
     T.st["trades"] = [t2]; b.fo = []
     T._stop_chk = 0; T.watch_exits(); assert t2.get("live_gone") and t2["live_stop_oid"] is None   # sold by hand: no stop
+
+
+def test_opt_spread_record(tmp_path):
+    """2 Dec 2026 (CDSL PE skipped at a 1.5% spread): every liquidity check also keeps the actual spread, summarised read-only."""
+    import opt_trader as O, brokers, time as tm, json as js
+    b = brokers.MockBroker({}, ".")
+    T = O.OptTrader(b, str(tmp_path), lambda: [], lambda: {}, log=lambda *a, **k: None)
+    T.feed_ok = tm.time()
+    T.uni = [dict(symbol="CDSL", kind="stock", lot=475, ce=dict(token="C1"), pe=dict(token="P1"))]
+    T.fq_last = {"C1": dict(bid=50.0, ask=50.5, ltp=50.2, bq=5000, aq=5000, vol=50000), "P1": dict(bid=76.0, ask=77.15, ltp=76.6, bq=5000, aq=5000, vol=50000)}
+    for _ in range(3):
+        T._liq_record()
+    S = js.load(open(tmp_path / "opt_spread.json"))["CDSL"]
+    v = list(S.values())[0]; assert len(v) == 6 and {x[0] for x in v} == {"ce", "pe"}
+    assert any(abs(x[1] - 1.0) < 0.02 for x in v) and any(abs(x[1] - 1.5) < 0.02 for x in v)
+    L = js.load(open(tmp_path / "opt_liq.json"))["CDSL"]; assert list(L.values())[0] == [3, 6]

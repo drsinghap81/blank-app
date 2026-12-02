@@ -6,10 +6,11 @@ jobs:
     steps:
       - run: |
           mkdir out
-          for u in health opt/today_basket research/optbt/summary public/opt_paper research/arb/summary public/crypto_tb public/crypto_ut public/crypto_kb public/crypto_kb4 research/tbmin/summary research/tbmcx/summary ; do
+          for u in health public/opt_spread opt/today_basket research/optbt/summary public/opt_paper research/arb/summary public/crypto_tb public/crypto_ut public/crypto_kb public/crypto_kb4 research/tbmin/summary research/tbmcx/summary ; do
             f=out/$(echo $u | tr / _).json
             curl -sS -m 30 "https://13-126-118-48.sslip.io/api/$u" -o "$f" -w "== $u HTTP %{http_code} in %{time_total}s, %{size_download} bytes\n"; done
           head -c 600 out/health.json; echo
+          echo "== option spreads"; python3 -c "import json;[print('S|',json.dumps(r)) for r in json.load(open('out/public_opt_spread.json')).get('rows',[])]" || true
           echo "== crypto"; head -c 3000 out/public_crypto_tb.json; echo
           echo "== crypto_ut"; head -c 3000 out/public_crypto_ut.json; echo
           echo "== crypto_kb"; head -c 3000 out/public_crypto_kb.json; echo
