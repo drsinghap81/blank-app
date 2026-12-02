@@ -123,10 +123,10 @@ def main():
                 e.update(ret=round(float(t.ret) * 100, 2), open=bool(t.open), dx=None if t.open else str(t.dx.date()), exit=None if t.open else round(float(t.x), 2))
                 log["trades"][key] = e
             # chart
-            dd = x.iloc[-520:]; w = wk.iloc[-260:]; ws = s30.iloc[-260:]
+            dd = x.iloc[-520:]; w = wk; ws = s30                          # weekly = full history (every basket trade is on it)
             r2 = lambda v: [None if (z is None or np.isnan(z)) else round(float(z), 2) for z in v]  # noqa: E731
-            mk = [dict(t=str(t.d.date()), k="buy", s="9/21" if t.sys == "tf" else "Mom") for t in (T.itertuples() if len(T) else []) if t.d >= dd.index[0]]
-            mk += [dict(t=str(t.dx.date()), k="sell") for t in (T.itertuples() if len(T) else []) if not t.open and t.dx >= dd.index[0]]
+            mk = [dict(t=str(t.d.date()), k="buy", s="9/21" if t.sys == "tf" else "Mom") for t in (T.itertuples() if len(T) else [])]
+            mk += [dict(t=str(t.dx.date()), k="sell") for t in (T.itertuples() if len(T) else []) if not t.open]
             json.dump(dict(id=bid, group=g, variant=vname, d=dict(t=[str(z.date()) for z in dd.index], c=r2(dd.C), e9=r2(e9.iloc[-520:]), e21=r2(e21.iloc[-520:])),
                            w=dict(t=[str(z.date()) for z in w.index], c=r2(w), s30=r2(ws)), ath_close=round(athc, 2), ath_high=round(trig, 2),
                            ath_month=str(mon.index[am].date())[:7], marks=mk), open(os.path.join(CDIR, bid + ".json"), "w"), separators=(",", ":"))
