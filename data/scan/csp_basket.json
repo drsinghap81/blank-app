@@ -24,15 +24,7 @@
    "support": 1925.6,
    "support_date": "2026-01-30",
    "support_kind": "daily swing low",
-   "left": 20,
-   "held": {
-    "strike": 1920.0,
-    "expiry": "2026-12-29",
-    "premium": 3.8,
-    "now": null,
-    "since": "2026-12-01",
-    "roll": false
-   }
+   "left": 20
   },
   {
    "symbol": "SBIN",
@@ -54,15 +46,7 @@
    "support": 1000.8,
    "support_date": "2026-07-24",
    "support_kind": "daily swing low",
-   "left": 20,
-   "held": {
-    "strike": 1000.0,
-    "expiry": "2026-12-29",
-    "premium": 1.5,
-    "now": null,
-    "since": "2026-12-01",
-    "roll": false
-   }
+   "left": 20
   },
   {
    "symbol": "TATASTEEL",
@@ -84,15 +68,7 @@
    "support": 145.26,
    "support_date": null,
    "support_kind": "none 3-15% under: 10% under the price",
-   "left": 20,
-   "held": {
-    "strike": 145.0,
-    "expiry": "2026-12-29",
-    "premium": 0.75,
-    "now": null,
-    "since": "2026-12-01",
-    "roll": false
-   }
+   "left": 20
   },
   {
    "symbol": "COALINDIA",
@@ -114,15 +90,7 @@
    "support": 352.89,
    "support_date": null,
    "support_kind": "none 3-15% under: 10% under the price",
-   "left": 20,
-   "held": {
-    "strike": 350.0,
-    "expiry": "2026-12-29",
-    "premium": 0.25,
-    "now": null,
-    "since": "2026-12-01",
-    "roll": false
-   }
+   "left": 20
   },
   {
    "symbol": "ITC",
@@ -144,15 +112,7 @@
    "support": 287.0,
    "support_date": "2026-03-30",
    "support_kind": "daily swing low",
-   "left": 20,
-   "held": {
-    "strike": 285.0,
-    "expiry": "2026-12-29",
-    "premium": 0.85,
-    "now": null,
-    "since": "2026-12-01",
-    "roll": false
-   }
+   "left": 20
   },
   {
    "symbol": "HINDALCO",
@@ -174,15 +134,7 @@
    "support": 881.0,
    "support_date": "2026-02-17",
    "support_kind": "daily swing low",
-   "left": 20,
-   "held": {
-    "strike": 880.0,
-    "expiry": "2026-12-29",
-    "premium": 9.75,
-    "now": null,
-    "since": "2026-12-01",
-    "roll": false
-   }
+   "left": 20
   },
   {
    "symbol": "SUNPHARMA",
@@ -204,15 +156,7 @@
    "support": 1828.0,
    "support_date": "2026-09-15",
    "support_kind": "daily swing low",
-   "left": 20,
-   "held": {
-    "strike": 1820.0,
-    "expiry": "2026-12-29",
-    "premium": 9.3,
-    "now": null,
-    "since": "2026-12-01",
-    "roll": false
-   }
+   "left": 20
   },
   {
    "symbol": "DRREDDY",
@@ -234,15 +178,7 @@
    "support": 1248.4,
    "support_date": "2026-06-04",
    "support_kind": "daily swing low",
-   "left": 20,
-   "held": {
-    "strike": 1240.0,
-    "expiry": "2026-12-29",
-    "premium": 2.6,
-    "now": null,
-    "since": "2026-12-01",
-    "roll": false
-   }
+   "left": 20
   },
   {
    "symbol": "M&M",
@@ -264,15 +200,7 @@
    "support": 3282.8,
    "support_date": "2026-01-30",
    "support_kind": "daily swing low",
-   "left": 20,
-   "held": {
-    "strike": 3250.0,
-    "expiry": "2026-12-29",
-    "premium": 36.15,
-    "now": null,
-    "since": "2026-12-01",
-    "roll": false
-   }
+   "left": 20
   },
   {
    "symbol": "EICHERMOT",
@@ -294,15 +222,7 @@
    "support": 7013.5,
    "support_date": "2025-12-18",
    "support_kind": "daily swing low",
-   "left": 20,
-   "held": {
-    "strike": 7000.0,
-    "expiry": "2026-12-29",
-    "premium": 13.9,
-    "now": null,
-    "since": "2026-12-01",
-    "roll": false
-   }
+   "left": 20
   },
   {
    "symbol": "ICICIBANK",
@@ -348,97 +268,5 @@
    "support_kind": "daily swing low",
    "left": 20
   }
- ],
- "book": {
-  "start": "2026-12-01",
-  "pos": {
-   "BHARTIARTL": {
-    "day": "2026-12-01",
-    "expiry": "2026-12-29",
-    "strike": 1920.0,
-    "premium": 3.8,
-    "lot": 475,
-    "support": 1925.6
-   },
-   "SBIN": {
-    "day": "2026-12-01",
-    "expiry": "2026-12-29",
-    "strike": 1000.0,
-    "premium": 1.5,
-    "lot": 750,
-    "support": 1000.8
-   },
-   "TATASTEEL": {
-    "day": "2026-12-01",
-    "expiry": "2026-12-29",
-    "strike": 145.0,
-    "premium": 0.75,
-    "lot": 2750,
-    "support": 145.26
-   },
-   "COALINDIA": {
-    "day": "2026-12-01",
-    "expiry": "2026-12-29",
-    "strike": 350.0,
-    "premium": 0.25,
-    "lot": 1350,
-    "support": 352.89
-   },
-   "ITC": {
-    "day": "2026-12-01",
-    "expiry": "2026-12-29",
-    "strike": 285.0,
-    "premium": 0.85,
-    "lot": 1725,
-    "support": 287.0
-   },
-   "HINDALCO": {
-    "day": "2026-12-01",
-    "expiry": "2026-12-29",
-    "strike": 880.0,
-    "premium": 9.75,
-    "lot": 700,
-    "support": 881.0
-   },
-   "SUNPHARMA": {
-    "day": "2026-12-01",
-    "expiry": "2026-12-29",
-    "strike": 1820.0,
-    "premium": 9.3,
-    "lot": 350,
-    "support": 1828.0
-   },
-   "DRREDDY": {
-    "day": "2026-12-01",
-    "expiry": "2026-12-29",
-    "strike": 1240.0,
-    "premium": 2.6,
-    "lot": 625,
-    "support": 1248.4
-   },
-   "M&M": {
-    "day": "2026-12-01",
-    "expiry": "2026-12-29",
-    "strike": 3250.0,
-    "premium": 36.15,
-    "lot": 200,
-    "support": 3282.8
-   },
-   "EICHERMOT": {
-    "day": "2026-12-01",
-    "expiry": "2026-12-29",
-    "strike": 7000.0,
-    "premium": 13.9,
-    "lot": 100,
-    "support": 7013.5
-   }
-  },
-  "closed": [],
-  "cash_pnl": 0.0,
-  "asof": "2026-12-01",
-  "open_pnl": 0,
-  "collateral": 6402875,
-  "total_pnl": 0,
-  "ret_pct": 0.0
- }
+ ]
 }

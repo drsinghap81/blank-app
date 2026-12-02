@@ -2754,6 +2754,33 @@ async function handleBook(box) {
     : '<p class="bs-note">Appears after the next evening scan (the cup / handle tags are new).</p>'}</article>`;
 }
 const SBK_VN = { '6m-top20': 'Sector · 6-month top 20', '12m-top20': 'Sector · 12-month top 20', '12m-top10': 'Sector · 12-month top 10', 'theme-5str': 'Theme · 5 strongest', 'ind-5str': 'Industry · 5 strongest', 'theme-5lead': 'Theme · 5 leaders (fixed)', 'ind-5lead': 'Industry · 5 leaders (fixed)' };
+// 2 Dec 2026: cash-secured puts at the next support (tools/csp_basket.py -> data/scan/csp_basket.json). Paper / watch only.
+async function cspBasket(box) {
+  if (!box) return;
+  const J = await getJSON(MAIN + 'data/scan/csp_basket.json', 'csp').catch(() => null);
+  if (!J) { box.innerHTML = ''; return; }
+  const inr = (v) => '₹' + fmt(v, 0, 'en-IN');
+  const B = J.book || null; const main = (J.rows || []).filter((r) => !r.alt), alt = (J.rows || []).filter((r) => r.alt);
+  const flag = (r) => [r.uptrend ? '' : '<i class="down">below 200-day avg</i>', r.prem_pct < 0.25 ? '<i class="down">tiny premium</i>' : '',
+    r.vol < 100 ? '<i class="down">thin trading</i>' : '', r.held && r.held.roll ? '<i class="down">ROLL: closed under the strike</i>' : ''].join('');
+  const tr = (r) => `<li class="cb-r sbk-r"><div><b>${esc(r.symbol)}</b> <small>${fmt(r.close, 2)}</small>
+      <small class="sbk-mem">Support ${fmt(r.support, 1)} (${r.support_date ? day(r.support_date) + ' swing low' : 'no swing low: 10% under'})${r.wk_support ? ` · weekly ${fmt(r.wk_support, 1)}` : ''}</small>
+      <small class="sbk-mem">Cash ${inr(r.cash_lot)} a lot (${r.lot}) · vol ${fmt(r.vol, 0)} · OI ${fmt(r.oi, 0)}</small>
+      <span class="cb-t">${flag(r) || '<i>ok</i>'}</span></div>
+      <div class="cb-a"><span>Sell <b>${fmt(r.strike, 0)} PE</b><small>${day(r.expiry)} · ${fmt(r.dist, 1)}% under</small><small>${fmt(r.premium, 2)} = ${fmt(r.prem_pct, 2)}% · ${inr(r.prem_lot)}/lot</small></span></div></li>`;
+  const tbl = (L) => `<ul class="cb-l">${L.map(tr).join('')}</ul>`;
+  const tot = main.reduce((a, r) => [a[0] + r.cash_lot, a[1] + r.prem_lot], [0, 0]);
+  const cl = (B && B.closed || []).slice(-8).reverse();
+  box.innerHTML = `<article class="bs-c"><div class="bs-h"><span class="bs-n">⛁</span><div><b>Cash-secured puts at support · paper</b><small>Sell 1 put per stock at the strike at or under its nearest daily support; keep strike × lot in a liquid fund. Prices of ${day(J.asof)}.</small></div></div>
+    <p class="bs-note"><b>Rules.</b> Support = nearest daily swing low 3–15% under the price (none: 10% under). Strike = the highest put strike at or under it, this month's expiry (next month in the last 4 sessions). <b>Roll</b> when a daily close is under the strike (2+ sessions left): buy it back, sell next month's put at the new support. Never take delivery. ${esc(J.test || '')}</p>
+    ${tbl(main)}
+    <p class="bs-p">All 10, 1 lot each: cash ${inr(tot[0])} · premium now ${inr(tot[1])} (${fmt(tot[1] / tot[0] * 100, 2)}% for the month, before costs)</p>
+    ${alt.length ? `<p class="bs-p"><b>Alternatives</b></p>${tbl(alt)}` : ''}
+    ${B ? `<p class="bs-p"><b>Paper book</b> since ${day(B.start)} · ${Object.keys(B.pos || {}).length} puts open · collateral ${inr(B.collateral)} · P&amp;L ${inr(B.total_pnl)} (${fmt(B.ret_pct, 2)}%)</p>
+      ${cl.length ? `<ul class="cb-l">${cl.map((c) => `<li class="cb-r"><div><b>${esc(c.symbol)} ${fmt(c.strike, 0)} PE</b><small>sold ${day(c.sold)} at ${fmt(c.premium, 2)} · ${esc(c.why)}</small></div><div class="cb-a"><span class="${c.pnl >= 0 ? 'up' : 'down'}">${inr(c.pnl)}</span></div></li>`).join('')}</ul>` : ''}` : '<p class="bs-p">Paper book starts with tonight\'s run.</p>'}
+    <p class="bs-note">Watch only - nothing is ordered. Not financial advice. Small premiums (under ~0.25% of the strike) barely cover costs and the bid-ask spread; check the live bid before selling.</p></article>`;
+}
+
 async function strengthBaskets(box) {
   if (!box) return;
   const J = await getJSON(MAIN + 'data/scan/strength_baskets.json', 'sbk').catch(() => null);
@@ -2964,9 +2991,9 @@ async function loadBasket() {
     return `<article class="bs-c${on ? ' act' : ''}"><div class="bs-h"><span class="bs-n">${i + 1}</span><div><b>${esc(b.n)}</b>${on ? '<em>active</em>' : ''}<small>${esc(b.how)}</small></div>
       ${b.ret != null ? `<span class="bs-r"><b class="up">${b.ret}%</b><small>a year</small><b class="down">${b.dd}%</b><small>worst fall</small></span>` : '<span class="bs-r"><b>🛡</b><small>hedge</small></span>'}</div>
       ${b.note ? `<p class="bs-note">${esc(b.note)}</p>` : ''}${b.hedgeOnly ? '' : paperLine(b.id)}${list(b)}${body}<div class="bs-f">${mode}</div><div class="bs-arm" data-arm="${b.id}" hidden></div></article>`; };
-  el.innerHTML = `<div id="sbk"></div><div id="hbk"></div><p class="bs-top">India stock baskets (${BASKETS.map((b, i) => b.al ? i + 1 : 0).filter(Boolean).join(', ')}) share your Angel account, so one is active at a time. <b>Use</b> sets its capital and split on your server, and Trade Live then lists that basket's orders. <b>Bot</b> lets the server place them; <b>Manual</b> means you Send them.</p>
+  el.innerHTML = `<div id="sbk"></div><div id="cspb"></div><div id="hbk"></div><p class="bs-top">India stock baskets (${BASKETS.map((b, i) => b.al ? i + 1 : 0).filter(Boolean).join(', ')}) share your Angel account, so one is active at a time. <b>Use</b> sets its capital and split on your server, and Trade Live then lists that basket's orders. <b>Bot</b> lets the server place them; <b>Manual</b> means you Send them.</p>
     ${BASKETS.map(card).join('')}<div id="cupb" data-pl="${esc(paperLine('lc'))}"></div><div id="emab"></div><div id="triw"></div><div id="stw"></div><p class="bs-top">Figures are backtests (NSE 2017–26, US ETFs 2011–26), before tax.</p>`;
-  strengthBaskets(el.querySelector('#sbk')); handleBook(el.querySelector('#hbk')); cupBasket(el.querySelector('#cupb')); emaBounce(el.querySelector('#emab')); triangleWatch(el.querySelector('#triw')); stWatch(el.querySelector('#stw'));
+  strengthBaskets(el.querySelector('#sbk')); cspBasket(el.querySelector('#cspb')); handleBook(el.querySelector('#hbk')); cupBasket(el.querySelector('#cupb')); emaBounce(el.querySelector('#emab')); triangleWatch(el.querySelector('#triw')); stWatch(el.querySelector('#stw'));
   { const sa = el.querySelector('[data-sendall]'); if (sa) sa.addEventListener('click', () => trSend(OD.list, 'NSE', sa).then(() => setTimeout(loadBasket, 3000))); }
   el.querySelectorAll('[data-trade]').forEach((x) => x.addEventListener('click', () => { state.trMk = 'NSE'; show('trade'); }));
   el.querySelectorAll('[data-use]').forEach((x) => x.addEventListener('click', async () => { const b = BASKETS.find((y) => y.id === x.dataset.use); const cap0 = +el.querySelector(`[data-cap="${b.id}"]`).value || 0; if (b.hedge && !cap0) { alertMsg('Enter your capital: 80% goes to the stock systems, 10% gold, 10% dollar.'); return; }
