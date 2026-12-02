@@ -2085,3 +2085,15 @@ def test_swing_add(tmp_path):
     # a waiting add GTT is cancelled when the trade ends
     e2 = dict(state="open", add=dict(gtt_buy_id="G9", trigger=1.0)); A.broker.gtts["G9"] = dict(symbol="X", side="BUY", active=True)
     A._cancel_add("X", e2, "test"); assert "add" not in e2
+
+
+def test_basket5_switch(tmp_path):
+    A, c = client(tmp_path, live="1")
+    tok = c.post("/api/login", json={"password": "pw"}).json()["token"]; h = {"Authorization": "Bearer " + tok}
+    assert c.get("/api/basket5", headers=h).json() == {}
+    assert c.post("/api/basket5", headers=h, json={"market": "NSE", "basket": "B", "on": True, "capital": 0}).status_code == 400
+    assert c.post("/api/basket5", headers=h, json={"market": "UK", "basket": "A", "on": True, "capital": 1000}).status_code == 400
+    d = c.post("/api/basket5", headers=h, json={"market": "NSE", "basket": "B", "on": True, "capital": 500000}).json()
+    assert d["NSE"]["B"]["on"] and d["NSE"]["B"]["capital"] == 500000
+    d = c.post("/api/basket5", headers=h, json={"market": "NSE", "basket": "B", "on": False}).json()
+    assert not d["NSE"]["B"]["on"] and d["NSE"]["B"]["capital"] == 500000

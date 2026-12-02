@@ -1302,6 +1302,44 @@ def adopted_exits(J, held):
     return out
 
 
+@app.get("/api/basket5")
+def basket5_get(_=Depends(auth)):
+    """3 Dec 2026: the Live / Paper switch and capital per market for the 5-stock baskets (A = group baskets on breakout, B = market
+    top 5 always held). Stage 1 only stores the choice - no orders are placed from it yet."""
+    try:
+        return json.load(open(os.path.join(DATA, "basket5.json")))
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+class B5Body(BaseModel):
+    market: str
+    basket: str
+    on: bool
+    capital: float = 0.0
+
+
+@app.post("/api/basket5")
+def basket5_set(body: B5Body, _=Depends(auth)):
+    mk, bk = body.market.upper(), body.basket.upper()
+    if mk not in ("NSE", "US", "ASX", "UK") or bk not in ("A", "B"):
+        raise HTTPException(400, "unknown market / basket")
+    if body.on and mk == "UK":
+        raise HTTPException(400, "UK baskets are paper only (no broker connected)")
+    if body.on and body.capital <= 0:
+        raise HTTPException(400, "enter a capital amount")
+    p = os.path.join(DATA, "basket5.json")
+    try:
+        d = json.load(open(p))
+    except Exception:  # noqa: BLE001
+        d = {}
+    d.setdefault(mk, {})[bk] = dict(on=bool(body.on), capital=float(body.capital or (d.get(mk, {}).get(bk) or {}).get("capital") or 0),
+                                     at=ist_now().isoformat(timespec="seconds"))
+    tmp = p + ".tmp"; json.dump(d, open(tmp, "w")); os.replace(tmp, p)
+    log("basket5_switch", market=mk, basket=bk, on=body.on, capital=body.capital)
+    return d
+
+
 @app.get("/api/add_levels")
 def add_levels_get(_=Depends(auth)):
     return add_levels_load()

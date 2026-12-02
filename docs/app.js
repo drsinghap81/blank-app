@@ -2753,7 +2753,7 @@ async function handleBook(box) {
     <ul class="cb-l">${H.slice(0, 15).map(row).join('') || '<li class="cb-none">None in the last 18 months</li>'}</ul>`
     : '<p class="bs-note">Appears after the next evening scan (the cup / handle tags are new).</p>'}</article>`;
 }
-const SBK_VN = { '6m-top20': 'Sector · 6-month top 20', '12m-top20': 'Sector · 12-month top 20', '12m-top10': 'Sector · 12-month top 10', 'theme-5str': 'Theme · 5 strongest', 'ind-5str': 'Industry · 5 strongest', 'theme-5lead': 'Theme · 5 leaders (fixed)', 'ind-5lead': 'Industry · 5 leaders (fixed)' };
+const SBK_VN = { '6m-top20': 'Sector · 6-month top 20', '12m-top20': 'Sector · 12-month top 20', '12m-top10': 'Sector · 12-month top 10', 'theme-5str': 'Theme · 5 strongest', 'ind-5str': 'Industry · 5 strongest', 'theme-5lead': 'Theme · 5 leaders (fixed)', 'ind-5lead': 'Industry · 5 leaders (fixed)', 'sec-5str': 'Sector · 5 strongest' };
 // 2 Dec 2026: cash-secured puts at the next support (tools/csp_basket.py -> data/scan/csp_basket.json). Paper / watch only.
 async function cspBasket(box) {
   if (!box) return;
@@ -2781,6 +2781,81 @@ async function cspBasket(box) {
     <p class="bs-note">Watch only - nothing is ordered. Not financial advice. Small premiums (under ~0.25% of the strike) barely cover costs and the bid-ask spread; check the live bid before selling.</p></article>`;
 }
 
+/* 3 Dec 2026 (Amritpal: "make it infographic, I want to start of 5 stock basket that will be rebalanced monthly. Apply for all markets"
+   -> both options, paper + an ON button): the 5-stock baskets for India / US / ASX / UK.
+   A = 5 strongest per theme / industry / sector, bought when the basket's own chart triggers Momentum or Cup 9/21 (tools/basket5.py).
+   B = the whole market's 5 strongest, always held, swapped at each month-end. Data: strength_baskets.json (India), <mkt>/baskets5.json. */
+const B5MK = [['NSE', '🇮🇳', 'India'], ['US', '🇺🇸', 'US'], ['ASX', '🇦🇺', 'ASX'], ['UK', '🇬🇧', 'UK']];
+const b5Spark = (v, w = 120, h = 34, col) => { const a = (v || []).filter((x) => x != null); if (a.length < 2) return '';
+  const lo = Math.min(...a), hi = Math.max(...a), r = hi - lo || 1; const up = a[a.length - 1] >= a[0]; const c = col || (up ? 'var(--rise)' : 'var(--fall)');
+  const pts = a.map((x, i) => `${(i / (a.length - 1) * w).toFixed(1)},${(h - 2 - (x - lo) / r * (h - 4)).toFixed(1)}`).join(' ');
+  return `<svg class="b5-sp" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round" points="${pts}"/></svg>`; };
+const b5Bars = (ys) => { const E = Object.entries(ys || {}).slice(-10); if (!E.length) return ''; const m = Math.max(...E.map(([, v]) => Math.abs(v)), 1);
+  return `<div class="b5-bars">${E.map(([y, v]) => `<div class="b5-bar"><i style="height:${Math.max(2, Math.abs(v) / m * 44)}px" class="${v >= 0 ? 'up' : 'dn'}"></i><small>${String(y).slice(2)}</small><b class="${v >= 0 ? 'up' : 'down'}">${v >= 0 ? '+' : ''}${fmt(v, 0)}</b></div>`).join('')}</div>`; };
+const b5Pct = (v, d = 1) => (v == null ? '–' : `${v >= 0 ? '+' : ''}${fmt(v, d)}%`);
+async function basket5View(box) {
+  if (!box) return;
+  const mk = state.b5Mk || 'NSE'; const isIN = mk === 'NSE';
+  const J = await getJSON(MAIN + (isIN ? 'data/scan/strength_baskets.json' : MKT[mk].path + 'baskets5.json'), isIN ? 'sbk' : 'b5_' + mk).catch(() => null);
+  let SW = {}; try { SW = (await lvApi('/api/basket5', { timeout: 6000 })) || {}; } catch (e) { SW = null; }
+  const tabs = `<div class="b5-mk" role="tablist" aria-label="Market">${B5MK.map(([k, f, n]) => `<button role="tab" data-b5mk="${k}" aria-selected="${mk === k}"><span>${f}</span>${n}</button>`).join('')}</div>`;
+  if (!J) { box.innerHTML = `<section class="b5">${tabs}<p class="b5-empty">The ${MKT[mk].name} baskets appear after tonight's scan.</p></section>`; b5Wire(box); return; }
+  const VA = isIN ? ['theme-5str', 'ind-5str'] : (J.variants || ['ind-5str', 'sec-5str']);
+  const R = (J.rows || []).filter((r) => VA.includes(r.variant)).map((r) => ({ ...r, _mk: mk, _cdir: isIN ? 'data/scan/sbasket_charts/' : MKT[mk].path + 'sbasket_charts/' }));
+  const buy = R.filter((r) => r.state === 'live' && r.buy_now), run = R.filter((r) => r.state === 'live' && !r.buy_now), near = R.filter((r) => r.state === 'wait' && r.gap <= 5).sort((a, z) => a.gap - z.gap);
+  const BK = J.books || {}; const best = VA.map((v) => [v, BK[v]]).filter(([, b]) => b);
+  const MB = J.market_basket; const PA = isIN ? J.paper5 : J.paper; const sw = (SW && SW[mk]) || {};
+  const tog = (k, on, dis) => `<button class="b5-sw${on ? ' on' : ''}" data-b5sw="${k}" aria-pressed="${!!on}" ${dis ? 'disabled' : ''}><i></i>${on ? 'Live ON' : 'Paper'}</button>`;
+  const noBroker = mk === 'UK'; const cur = MKT[mk].cur;
+  const chip = (m, extra) => `<span class="b5-chip">${esc(m)}${extra != null ? `<b class="${extra >= 0 ? 'up' : 'down'}">${b5Pct(extra, 0)}</b>` : ''}</span>`;
+  const card = (r, tag, cls) => `<button class="b5-card ${cls}" data-b5c="${esc(r.id)}"><div class="b5-ct"><span class="b5-pill ${cls}">${tag}</span><small>${esc((SBK_VN[r.variant] || r.variant).split(' · ')[0])}</small></div>
+      <b class="b5-gn">${esc(r.group)}</b>${b5Spark(r.spark, 140, 34)}
+      <div class="b5-mem">${r.members.slice(0, 5).map((m) => `<span>${esc(m)}</span>`).join('')}</div></button>`;
+  const grid = (L, f) => L.length ? `<div class="b5-grid">${L.map(f).join('')}</div>` : '';
+  box.innerHTML = `<section class="b5">${tabs}
+    <div class="b5-hero">
+      <article class="b5-tile b5-b">
+        <header><span class="b5-ic">◉</span><div><b>Market top 5</b><small>always held · swapped monthly</small></div>${tog('B', sw.B && sw.B.on, noBroker)}</header>
+        ${MB ? `<div class="b5-kpi"><div><b class="up">${b5Pct(MB.since2010 && MB.since2010.cagr)}</b><small>a year since 2010</small></div><div><b class="down">${b5Pct(MB.since2010 && MB.since2010.worst, 0)}</b><small>worst fall</small></div>${MB.bench ? `<div><b>${b5Pct(MB.bench.cagr)}</b><small>index</small></div>` : ''}</div>
+          ${b5Spark(((MB.curve && MB.curve.v) || []).map((x) => (x > 0 ? Math.log(x) : null)), 300, 56, 'var(--accent)')}
+          <div class="b5-hold">${(MB.members || []).map((m) => `<div class="b5-h1"><span>${esc(m.symbol)}</span><i style="width:${Math.min(100, Math.max(6, (m.r6 || 0) / Math.max(...MB.members.map((x) => x.r6 || 1)) * 100))}%"></i><b>${b5Pct(m.r6, 0)}</b></div>`).join('')}</div>
+          <div class="b5-foot"><span>Next swap <b>${day(MB.next_rebalance)}</b></span><span>Paper <b class="${(MB.paper && MB.paper.ret) >= 0 ? 'up' : 'down'}">${b5Pct(MB.paper && MB.paper.ret, 2)}</b></span><span>2 yrs <b>${b5Pct(MB.last2y && MB.last2y.cagr)}</b>/yr</span></div>
+          ${b5Bars(MB.years)}` : '<p class="b5-empty">After tonight\'s scan.</p>'}
+      </article>
+      <article class="b5-tile b5-a">
+        <header><span class="b5-ic">▦</span><div><b>Group baskets</b><small>5 strongest per ${isIN ? 'theme / industry' : 'industry / sector'} · bought on breakout</small></div>${tog('A', sw.A && sw.A.on, noBroker)}</header>
+        <div class="b5-kpi">${best.map(([v, b]) => `<div><b class="${b.cagr >= 0 ? 'up' : 'down'}">${b5Pct(b.cagr)}</b><small>${esc((SBK_VN[v] || v).split(' · ')[0])} /yr · fall ${fmt(b.worst, 0)}%</small></div>`).join('')}</div>
+        <div class="b5-cnt"><div class="go"><b>${buy.length}</b><small>buy now</small></div><div class="run"><b>${run.length}</b><small>in a trade</small></div><div class="wait"><b>${near.length}</b><small>near trigger</small></div><div><b>${R.length}</b><small>baskets</small></div></div>
+        <div class="b5-foot"><span>Paper since ${PA ? day(PA.start) : '–'}</span><span><b>${PA ? PA.taken : 0}</b> trades</span><span><b class="${(PA && PA.ret) >= 0 ? 'up' : 'down'}">${b5Pct(PA && PA.ret, 2)}</b></span></div>
+      </article>
+    </div>
+    ${SW === null ? '<p class="b5-note">Connect your server (Trade Live) to use the Live switches.</p>' : noBroker ? '<p class="b5-note">UK: paper only (no broker connected).</p>' : (sw.A && sw.A.on) || (sw.B && sw.B.on) ? '<p class="b5-note">Live switch saved. Orders start once basket trading is enabled on the server (next step).</p>' : ''}
+    ${buy.length ? `<h3 class="b5-h">Buy now</h3>${grid(buy, (r) => card(r, `${b5Pct(r.ret)} · ${r.system === 'Momentum' ? 'Mom' : '9/21'}`, 'go'))}` : ''}
+    ${near.length ? `<h3 class="b5-h">Near the trigger</h3>${grid(near.slice(0, 8), (r) => card(r, r.gap <= 0 ? 'confirming' : fmt(r.gap, 1) + '% away', 'wait'))}` : ''}
+    ${run.length ? `<h3 class="b5-h">Already in a trade</h3>${grid(run.slice(0, 8), (r) => card(r, b5Pct(r.ret), 'run'))}` : ''}
+    ${!buy.length && !near.length && !run.length ? '<p class="b5-empty">No group basket near a trigger today.</p>' : ''}
+    <details class="b5-more"><summary>How it works</summary><ul class="b5-how">
+      <li><b>◉ Market top 5</b> · the 5 strongest stocks of the whole market (6-month return), equal weight, held all the time; swapped at each month-end.</li>
+      <li><b>▦ Group baskets</b> · each ${isIN ? 'theme / industry' : 'industry / sector'}'s 5 strongest, re-picked monthly. Buy all 5 when the basket's chart triggers Momentum or Cup 9/21; sell together on its exit.</li>
+      <li>Backtests use today's listed stocks, so they look better than reality. Paper first; Live places orders only after you switch it on.</li></ul></details>
+    <p class="b5-asof">Scan ${esc(J.asof || '')}</p></section>`;
+  b5Wire(box, R, mk);
+}
+function b5Wire(box, R = [], mk) {
+  box.querySelectorAll('[data-b5mk]').forEach((b) => b.addEventListener('click', () => { state.b5Mk = b.dataset.b5mk; basket5View(box); }));
+  box.querySelectorAll('[data-b5c]').forEach((b) => b.addEventListener('click', () => sbkChart(R.find((r) => r.id === b.dataset.b5c))));
+  box.querySelectorAll('[data-b5sw]').forEach((b) => b.addEventListener('click', async () => {
+    const k = b.dataset.b5sw, on = b.getAttribute('aria-pressed') !== 'true';
+    const nm = k === 'A' ? 'Group baskets' : 'Market top 5';
+    let cap = 0;
+    if (on) { const v = window.prompt(`${nm} · ${MKT[mk].name}: capital for this basket (${MKT[mk].cur.trim()})?`); if (v == null) return; cap = +String(v).replace(/[^0-9.]/g, '') || 0;
+      if (!cap) { alertMsg('Enter a capital amount.'); return; }
+      if (!window.confirm(`Switch ${nm} (${MKT[mk].name}) to LIVE with ${MKT[mk].cur}${fmt(cap, 0, MKT[mk].loc)}?\nReal orders on your broker once basket trading is enabled.`)) return; }
+    b.disabled = true;
+    try { await lvApi('/api/basket5', { method: 'POST', body: JSON.stringify({ market: mk, basket: k, on, capital: cap }) }); alertMsg(on ? `${nm} switched to Live.` : `${nm} back to Paper.`, true); basket5View(box); }
+    catch (e) { alertMsg(e.message); b.disabled = false; }
+  }));
+}
 async function strengthBaskets(box) {
   if (!box) return;
   const J = await getJSON(MAIN + 'data/scan/strength_baskets.json', 'sbk').catch(() => null);
@@ -2831,21 +2906,21 @@ async function strengthBaskets(box) {
 }
 /* 2 Dec 2026: a TradingView formula for a basket - each stock divided by today's price, averaged x 100 (equal weight, 100 = today) */
 const tvBasket = (r) => { if (!r || !r.px || r.px.length !== r.members.length || !r.members.length || r.px.some((v) => !v)) return null;
-  const f = `(${r.members.map((m, i) => `${tvSym(m, 'NSE')}/${r.px[i]}`).join('+')})*${fmt(100 / r.members.length, 4).replace(/,/g, '')}`;
+  const f = `(${r.members.map((m, i) => `${tvSym(m, r._mk || 'NSE')}/${r.px[i]}`).join('+')})*${fmt(100 / r.members.length, 4).replace(/,/g, '')}`;
   return 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(f); };
 async function sbkChart(r, tf0, h) {
   if (!r) return;
   const VN = SBK_VN;
   const st = r.state === 'live' ? `${r.system} since ${day(r.since)} at ${fmt(r.entry, 2)} · ${r.ret >= 0 ? '+' : ''}${fmt(r.ret, 1)}%`
     : r.state === 'wait' ? (r.gap <= 0 ? `${r.system}: over the trigger ${fmt(r.trigger, 2)}; the buy comes the day after a confirming daily close (above that day's high)` : `${r.system}: buy above ${fmt(r.trigger, 2)} (${fmt(r.gap, 1)}% away)`) : `No setup: ${r.why || ''}`;
-  openPanel(`<div class="d-head no-push"><div><h2>${esc(r.group)}</h2><div class="co" data-notv>Strength basket · ${VN[r.variant] || r.variant} · paper</div></div><div class="d-price"><b>${fmt(r.close, 2)}</b><small>basket index</small></div></div>
+  openPanel(`<div class="d-head no-push"><div><h2>${esc(r.group)}</h2><div class="co" data-notv>${r._mk && r._mk !== 'NSE' ? MKT[r._mk].name + ' · ' : ''}5-stock basket · ${VN[r.variant] || r.variant} · paper</div></div><div class="d-price"><b>${fmt(r.close, 2)}</b><small>basket index</small></div></div>
     <div class="seg-row"><div class="seg small" id="sbktf"><button data-tf="d" aria-selected="${tf0 !== 'w'}">Daily + EMA 9/21 (2 years)</button><button data-tf="w" aria-selected="${tf0 === 'w'}">Weekly + 30-wk avg (all)</button></div></div>
     <div class="chart" id="sbkc" style="height:320px"></div>
     <p class="muted" style="margin:4px 16px;font-size:12px">Orange = EMA 9 · blue = EMA 21 (daily) / 30-week average (weekly) · dashed = all-time-high close (${esc(r.ath_month)}) · solid = that month's high (the trigger) · arrows = system buys and sells.</p>
     <div class="facts">${[['Now', st], ['Base', r.base_m + ' months since the ATH month'], ['All-time-high close', `${fmt(r.ath_close, 2)} (${esc(r.ath_month)})`], ['6-month change', r.r6 == null ? '–' : fmt(r.r6, 1) + '%'],
-      ['Above a rising 30-week average', r.up30 ? 'yes' : 'no'], ['Stocks in the basket now', r.members.map((m) => `<a href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym(m, 'NSE'))}" target="_blank" rel="noopener">${esc(m)}</a>`).join(', ')]].map(([k, x]) => `<div class="fact"><span>${k}</span><b>${x}</b></div>`).join('')}</div>
+      ['Above a rising 30-week average', r.up30 ? 'yes' : 'no'], ['Stocks in the basket now', r.members.map((m) => `<a href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym(m, r._mk || 'NSE'))}" target="_blank" rel="noopener">${esc(m)}</a>`).join(', ')]].map(([k, x]) => `<div class="fact"><span>${k}</span><b>${x}</b></div>`).join('')}</div>
     ${tvBasket(r) ? `<div class="links"><a href="${tvBasket(r)}" target="_blank" rel="noopener">Open the basket in TradingView ↗</a></div><p class="muted" style="margin:4px 16px;font-size:12px">${/5lead$/.test(r.variant) ? 'Fixed basket: TradingView draws exactly this line (each stock ÷ its price today, averaged × 100). Use the daily or monthly timeframe there.' : `TradingView draws today's ${r.members.length} stocks in equal weight (100 = today). This basket re-picks its stocks monthly, so TradingView's history differs from the chart above - the "5 leaders (fixed)" baskets match TradingView exactly.`} Tap a stock name for its own chart.</p>` : ''}`);
-  let D = null; try { const res = await fetch(MAIN + 'data/scan/sbasket_charts/' + encodeURIComponent(r.id) + '.json'); if (res.ok) D = await res.json(); } catch (e) { /* */ }
+  let D = null; try { const res = await fetch(MAIN + (r._cdir || 'data/scan/sbasket_charts/') + encodeURIComponent(r.id) + '.json'); if (res.ok) D = await res.json(); } catch (e) { /* */ }
   const draw = (tf) => {
     const box = $('#sbkc'); if (!box) return; box.innerHTML = '';
     const b = D && D[tf]; if (!b) { box.innerHTML = '<p class="muted pad">Chart not saved yet.</p>'; return; }
@@ -2991,9 +3066,9 @@ async function loadBasket() {
     return `<article class="bs-c${on ? ' act' : ''}"><div class="bs-h"><span class="bs-n">${i + 1}</span><div><b>${esc(b.n)}</b>${on ? '<em>active</em>' : ''}<small>${esc(b.how)}</small></div>
       ${b.ret != null ? `<span class="bs-r"><b class="up">${b.ret}%</b><small>a year</small><b class="down">${b.dd}%</b><small>worst fall</small></span>` : '<span class="bs-r"><b>🛡</b><small>hedge</small></span>'}</div>
       ${b.note ? `<p class="bs-note">${esc(b.note)}</p>` : ''}${b.hedgeOnly ? '' : paperLine(b.id)}${list(b)}${body}<div class="bs-f">${mode}</div><div class="bs-arm" data-arm="${b.id}" hidden></div></article>`; };
-  el.innerHTML = `<div id="sbk"></div><div id="cspb"></div><div id="hbk"></div><p class="bs-top">India stock baskets (${BASKETS.map((b, i) => b.al ? i + 1 : 0).filter(Boolean).join(', ')}) share your Angel account, so one is active at a time. <b>Use</b> sets its capital and split on your server, and Trade Live then lists that basket's orders. <b>Bot</b> lets the server place them; <b>Manual</b> means you Send them.</p>
-    ${BASKETS.map(card).join('')}<div id="cupb" data-pl="${esc(paperLine('lc'))}"></div><div id="emab"></div><div id="triw"></div><div id="stw"></div><p class="bs-top">Figures are backtests (NSE 2017–26, US ETFs 2011–26), before tax.</p>`;
-  strengthBaskets(el.querySelector('#sbk')); cspBasket(el.querySelector('#cspb')); handleBook(el.querySelector('#hbk')); cupBasket(el.querySelector('#cupb')); emaBounce(el.querySelector('#emab')); triangleWatch(el.querySelector('#triw')); stWatch(el.querySelector('#stw'));
+  el.innerHTML = `<div id="b5"></div><details class="b5-old"><summary>More baskets, strategies &amp; watch lists</summary><div id="sbk"></div><div id="cspb"></div><div id="hbk"></div><p class="bs-top">India stock baskets (${BASKETS.map((b, i) => b.al ? i + 1 : 0).filter(Boolean).join(', ')}) share your Angel account, so one is active at a time. <b>Use</b> sets its capital and split on your server, and Trade Live then lists that basket's orders. <b>Bot</b> lets the server place them; <b>Manual</b> means you Send them.</p>
+    ${BASKETS.map(card).join('')}<div id="cupb" data-pl="${esc(paperLine('lc'))}"></div><div id="emab"></div><div id="triw"></div><div id="stw"></div><p class="bs-top">Figures are backtests (NSE 2017–26, US ETFs 2011–26), before tax.</p></details>`;
+  basket5View(el.querySelector('#b5')); strengthBaskets(el.querySelector('#sbk')); cspBasket(el.querySelector('#cspb')); handleBook(el.querySelector('#hbk')); cupBasket(el.querySelector('#cupb')); emaBounce(el.querySelector('#emab')); triangleWatch(el.querySelector('#triw')); stWatch(el.querySelector('#stw'));
   { const sa = el.querySelector('[data-sendall]'); if (sa) sa.addEventListener('click', () => trSend(OD.list, 'NSE', sa).then(() => setTimeout(loadBasket, 3000))); }
   el.querySelectorAll('[data-trade]').forEach((x) => x.addEventListener('click', () => { state.trMk = 'NSE'; show('trade'); }));
   el.querySelectorAll('[data-use]').forEach((x) => x.addEventListener('click', async () => { const b = BASKETS.find((y) => y.id === x.dataset.use); const cap0 = +el.querySelector(`[data-cap="${b.id}"]`).value || 0; if (b.hedge && !cap0) { alertMsg('Enter your capital: 80% goes to the stock systems, 10% gold, 10% dollar.'); return; }
