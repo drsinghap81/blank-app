@@ -223,7 +223,9 @@ def main():
             pr = P.mean(axis=1); eq = (1 + pr).cumprod(); yrs = max((pr.index[-1] - pr.index[0]).days / 365.25, 0.5)
             per = {k: ((1 + P[k]).prod() ** (1 / yrs) - 1) * 100 for k in P}
             wst = min(per.values())
-            print(f"R|   {NMV[v]:40} | {(eq.iloc[-1] ** (1 / yrs) - 1) * 100:+6.1f}%/yr worst fall {(eq / eq.cummax() - 1).min() * 100:6.1f}% | "
+            dd_ = eq / eq.cummax() - 1; tr = dd_.idxmin(); pk = eq[:tr].idxmax(); rc = eq[tr:][eq[tr:] >= eq[pk]]
+            print(f"R|   {NMV[v]:40} | {(eq.iloc[-1] ** (1 / yrs) - 1) * 100:+6.1f}%/yr worst fall {(eq / eq.cummax() - 1).min() * 100:6.1f}% "
+                  f"(high {pk.date()} -> low {tr.date()}, back by {rc.index[0].date() if len(rc) else 'not yet'}) | "
                   f"worst stock {min(per, key=per.get)} {wst:+.0f}%/yr" + (f" | most lots short {max(MX[v].values())}" if v.startswith("MART") else ""), flush=True)
     for v in VERS:
         if not R[v]:
