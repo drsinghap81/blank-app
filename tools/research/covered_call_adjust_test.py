@@ -213,7 +213,7 @@ def main():
     D = load()
     Y = yf.download([n + ".NS" for n in NAMES if n != "TATAMOTORS"] + ["TMPV.NS"], start="2010-01-01", auto_adjust=True, progress=False)["Close"]
     Y.columns = [c.replace(".NS", "") for c in Y.columns]; Y["TATAMOTORS"] = Y["TMPV"]
-    VERS = ["HOLD", "ROLL", "HALF", "WHEEL", "PUTSUP", "PUTSUPX", "PUT5"]
+    VERS = ["HOLD", "ROLL", "HALF", "PUTSUP", "PUTSUPX", "PUT5"]
     R = {v: {} for v in VERS}; MX = {v: {} for v in VERS}
     for nm in NAMES:
         g = D[D.SYMBOL == nm]; y = Y[nm].dropna() if nm in Y else None
@@ -248,6 +248,30 @@ def main():
             print(f"R|   {NMV[v]:40} | {(eq.iloc[-1] ** (1 / yrs) - 1) * 100:+6.1f}%/yr worst fall {(eq / eq.cummax() - 1).min() * 100:6.1f}% "
                   f"(high {pk.date()} -> low {tr.date()}, back by {rc.index[0].date() if len(rc) else 'not yet'}) | "
                   f"worst stock {min(per, key=per.get)} {wst:+.0f}%/yr" + (f" | most lots short {max(MX[v].values())}" if v.startswith("MART") else ""), flush=True)
+    for v in VERS:                                                       # 2 Dec 2026: how it feels day to day (2011+ and last 2 years)
+        if not R[v]:
+            continue
+        for a, lab in ((pd.Timestamp("2011-01-01"), "2011+"), (last - pd.DateOffset(years=2), "last 2y")):
+            P = pd.DataFrame({k: s[s.index >= a] for k, s in R[v].items() if (s.index >= a).any()}).fillna(0).mean(axis=1)
+            eq = (1 + P).cumprod(); hi = eq.cummax(); under = eq < hi * 0.9999
+            runs, cur, start = [], 0, None
+            for d_, u in under.items():
+                if u:
+                    cur += 1; start = start or d_
+                else:
+                    if cur:
+                        runs.append((cur, start, d_))
+                    cur, start = 0, None
+            if cur:
+                runs.append((cur, start, None))
+            lr = max(runs, key=lambda x: x[0]) if runs else (0, None, None)
+            w5 = P.nsmallest(3)
+            wk = (1 + P).resample("W-FRI").prod() - 1; mo = (1 + P).resample("ME").prod() - 1
+            print(f"R| daily {lab} {NMV[v]}: worst days " + ", ".join(f"{d_.date()} {x * 100:+.1f}%" for d_, x in w5.items())
+                  + f" | red days {(P < 0).mean() * 100:.0f}% | days down >1% {(P < -0.01).sum() / max(len(P) / 252, 0.5):.0f} a year"
+                  + f" | worst week {wk.min() * 100:+.1f}% worst month {mo.min() * 100:+.1f}%, red months {(mo < 0).mean() * 100:.0f}%"
+                  + f" | longest below its high {lr[0]} sessions ({lr[1].date() if lr[1] is not None else '-'} -> "
+                  + f"{lr[2].date() if lr[2] is not None else 'still below'})", flush=True)
     for v in VERS:
         if not R[v]:
             continue
