@@ -77,8 +77,20 @@ def sim(nm, g, y, ver):
     CH = Chain(g); yr = y.pct_change()
     pos = []            # short options: dict(t, k, e, n, p)
     F0 = float(near.loc[days[0], "CLOSE"])
-    stock = 0.0 if ver == "WHEEL" else 1.0
-    cash = F0 if ver == "WHEEL" else 0.0
+    PUTV = ver.startswith("PUT")
+    stock = 0.0 if ver == "WHEEL" or PUTV else 1.0
+    cash = F0 if ver == "WHEEL" or PUTV else 0.0
+    LO = near.reindex(days).LOW.astype(float).values                     # near-future daily lows (same units as the strikes)
+
+    def support(i, F):
+        """2 Dec 2026: the next major support below the price = the nearest daily swing low (lowest of 10 sessions each side, last 250
+        sessions, known 10 sessions later) at least 3% under the price and within 15%; none -> 10% under."""
+        best = None
+        for j in range(max(10, i - 250), i - 9):
+            lj = LO[j]
+            if np.isfinite(lj) and lj == np.nanmin(LO[j - 10:j + 11]) and F * 0.85 <= lj <= F * 0.97:
+                best = lj if best is None else max(best, lj)
+        return best if best is not None else F * 0.90
     mult = 1; maxn = 1; out = []; prevF = F0; pd_ = days[0]; ruin = False
     SV = stock * F0                                                      # stock value (moves with Yahoo's daily return, dividends in)
     DA = np.array(days, dtype="datetime64[ns]")
@@ -124,7 +136,7 @@ def sim(nm, g, y, ver):
                     cash -= x["n"] * CH.px(pd_, x["e"], x["t"], x["k"], prevF) * (1 + SLIP); pos.remove(x)
                 kf = F / (prevF * (1 + r)); cash *= kf; SV *= kf; kday = kf
             SV *= 1 + r
-            if ver == "WHEEL" and cash > 0:
+            if (ver == "WHEEL" or PUTV) and cash > 0:
                 cash += cash * LIQ / 252
         # expiries today
         expired = [x for x in pos if x["e"] <= d]
@@ -153,6 +165,11 @@ def sim(nm, g, y, ver):
             for x in list(pos):
                 if CH.px(d, x["e"], "CE", x["k"], F) <= 0.5 * x["p"] and left(x) >= 1:
                     lf = left(x); buyback(d, F, x); sell(d, F, "CE", F * 1.05, "up", 1, min_sess=8 if lf >= 8 else lf + 1)
+        if ver in ("PUTSUP", "PUT5"):                                    # roll down and out when a close breaks the strike, never take delivery
+            for x in list(pos):
+                if F < x["k"] and left(x) >= 2:
+                    lf = left(x); buyback(d, F, x)
+                    sell(d, F, "PE", support(i, F) if ver == "PUTSUP" else F * 0.95, "down", 1, min_sess=lf + 1)
         if mart and not ver.startswith("MARTEXP"):
             if pos and F > pos[0]["k"] and left(pos[0]) >= 2:
                 lf = left(pos[0])
@@ -164,6 +181,8 @@ def sim(nm, g, y, ver):
         if not pos and i + 1 < len(days):
             if ver == "HOLD":
                 pass
+            elif PUTV:
+                sell(d, F, "PE", support(i, F) if ver.startswith("PUTSUP") else F * 0.95, "down", 1, min_sess=5)
             elif ver == "WHEEL":
                 if stock > 0:
                     sell(d, F, "CE", F * 1.02, "up", 1, min_sess=5)
@@ -181,7 +200,7 @@ def sim(nm, g, y, ver):
         if eq <= 0:
             ruin = True; break
     s = pd.DataFrame(out, columns=["d", "val", "F", "k"]).set_index("d")
-    base = s.F.iloc[0] if ver != "WHEEL" else s.val.iloc[0]
+    base = s.F.iloc[0] if ver != "WHEEL" and not PUTV else s.val.iloc[0]
     s["ret"] = (s.val / (s.val.shift(1) * s.k) - 1).fillna(0)      # a split / bonus day changes the units, not the wealth
     # equity can go <= 0 for the martingale: cap the damage at -100% of the stock unit
     s["ret"] = s.ret.clip(lower=-1.0)
@@ -194,7 +213,7 @@ def main():
     D = load()
     Y = yf.download([n + ".NS" for n in NAMES if n != "TATAMOTORS"] + ["TMPV.NS"], start="2010-01-01", auto_adjust=True, progress=False)["Close"]
     Y.columns = [c.replace(".NS", "") for c in Y.columns]; Y["TATAMOTORS"] = Y["TMPV"]
-    VERS = ["HOLD", "CCATM", "CC5", "ROLL", "HALF", "WHEEL", "MARTATM", "MART5", "MART5C8", "MARTEXP5"]
+    VERS = ["HOLD", "ROLL", "HALF", "WHEEL", "PUTSUP", "PUTSUPX", "PUT5"]
     R = {v: {} for v in VERS}; MX = {v: {} for v in VERS}
     for nm in NAMES:
         g = D[D.SYMBOL == nm]; y = Y[nm].dropna() if nm in Y else None
@@ -210,7 +229,9 @@ def main():
         print(f"R| {nm} done", flush=True)
     NMV = dict(HOLD="hold the stock", CCATM="covered call ATM, hold to expiry", CC5="covered call 5% OTM, hold to expiry",
                ROLL="5% OTM + roll up & out when ITM", HALF="5% OTM + close at 50%, sell again", WHEEL="wheel (put -> stock -> call), 2% OTM",
-               MARTATM="martingale ATM (2x lots when ITM)", MART5="martingale 5% OTM (2x lots when ITM)", MART5C8="martingale 5% OTM, max 8 lots", MARTEXP5="2x lots next month after an ITM expiry, 5% OTM")
+               MARTATM="martingale ATM (2x lots when ITM)", MART5="martingale 5% OTM (2x lots when ITM)", MART5C8="martingale 5% OTM, max 8 lots", MARTEXP5="2x lots next month after an ITM expiry, 5% OTM",
+               PUTSUP="put at next support, roll down when broken", PUTSUPX="put at next support, pay & re-sell at expiry",
+               PUT5="put 5% below, roll down when broken")
     last = max(s.index.max() for s in R["HOLD"].values())
     for a, lab in ((last - pd.DateOffset(years=2), "last 2y"), (pd.Timestamp("2019-01-01"), "2019+"), (pd.Timestamp("2011-01-01"), "2011+")):
         print(f"R| ===== {lab}", flush=True)
