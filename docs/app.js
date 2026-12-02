@@ -2728,6 +2728,64 @@ async function triangleWatch(box) {
     const open = b.querySelector('.tw-ch'); if (open) { open.remove(); return; }
     b.insertAdjacentHTML('beforeend', `<div class="tw-ch" style="width:100%;margin-top:8px">${triSvg(r) || '<small class="muted">Chart appears after the next evening scan.</small>'}<button class="t3-link" data-twp>Stock page ↗</button></div>`); }));
 }
+/* 2 Dec 2026 (Amritpal: "yes paper track, make such baskets as of today that are on both systems with different combination of
+   stocks. I want to see their charts with 9/21 ema and ATH markings"): strength baskets per NSE sector (top 10 / 20 by 6 / 12-month
+   return, rebuilt monthly) run through Momentum + Cup 9/21 on the basket's own line - tools/strength_baskets.py, nightly. Paper only. */
+async function strengthBaskets(box) {
+  if (!box) return;
+  const J = await getJSON(MAIN + 'data/scan/strength_baskets.json', 'sbk').catch(() => null);
+  if (!J) { box.innerHTML = '<article class="bs-c"><div class="bs-h"><span class="bs-n">▤</span><div><b>Strength baskets · paper</b><small>Appears after the first evening run.</small></div></div></article>'; return; }
+  const v = state.sbkVar || 'all'; const R = (J.rows || []).filter((r) => v === 'all' || r.variant === v);
+  const live = R.filter((r) => r.state === 'live'), wait = R.filter((r) => r.state === 'wait').slice(0, 25);
+  const VN = { '6m-top20': '6-month top 20', '12m-top20': '12-month top 20', '12m-top10': '12-month top 10' };
+  const pb = J.paper || {};
+  const row = (r) => `<li class="cb-r sbk-r" data-sbk="${esc(r.id)}"><div><b>${esc(r.group)}</b><small>${VN[r.variant] || r.variant}${r.variant === pb.variant ? ' · paper book' : ''} · ${r.members.length} stocks</small>
+      <span class="cb-t"><i>${r.base_m}-month base</i>${r.e921 ? '<i>9/21 up</i>' : '<i>9/21 down</i>'}<i>${r.off_ath >= 0 ? 'at ATH' : fmt(r.off_ath, 1) + '% from ATH'}</i></span></div>
+      ${r.state === 'live' ? `<div class="cb-a"><span><b>${esc(r.system)}</b><small>since ${day(r.since)} · ${r.ret >= 0 ? '+' : ''}${fmt(r.ret, 1)}%</small></span></div>`
+        : r.state === 'wait' ? `<div class="cb-a"><span>${esc(r.system)} above <b>${fmt(r.trigger, 2)}</b><small>${fmt(r.gap, 1)}% away</small></span></div>`
+        : `<div class="cb-a"><span>No setup<small>${esc(r.why || '')}</small></span></div>`}</li>`;
+  box.innerHTML = `<article class="bs-c"><div class="bs-h"><span class="bs-n">▤</span><div><b>Strength baskets · paper</b><small>Each sector's strongest stocks as one basket; Momentum + Cup 9/21 run on the basket's own chart. Tap one for its chart.</small></div></div>
+    <p class="bs-note"><b>Paper only.</b> ${esc(J.test || '')} Paper book since ${day(pb.start)} (${esc(VN[pb.variant] || '')}, ${pb.slots} slots): ${pb.taken || 0} trades, ${pb.ret >= 0 ? '+' : ''}${fmt(pb.ret || 0, 2)}%.</p>
+    <div class="seg cb-seg" role="tablist">${[['all', 'All']].concat((J.variants || []).map((x) => [x.id, VN[x.id] || x.id])).map(([k, n]) => `<button data-sbv="${k}" aria-selected="${v === k}">${n}</button>`).join('')}</div>
+    <p class="bs-p"><b>In a system now · ${live.length}</b></p><ul class="cb-l">${live.map(row).join('') || '<li class="cb-none">None right now</li>'}</ul>
+    <p class="bs-p"><b>Waiting for a breakout · ${R.filter((r) => r.state === 'wait').length}</b> (nearest first)</p><ul class="cb-l">${wait.map(row).join('') || '<li class="cb-none">None right now</li>'}</ul>
+    <details><summary class="bs-p"><b>Other baskets · ${R.filter((r) => r.state === 'none').length}</b> (no setup yet - mostly still making new highs, so no 12-month base)</summary><ul class="cb-l">${R.filter((r) => r.state === 'none').map(row).join('')}</ul></details>
+    <p class="bs-note">Scan ${esc(J.asof || '')}. ${esc(J.note || '')}</p></article>`;
+  box.querySelectorAll('[data-sbv]').forEach((b) => b.addEventListener('click', () => { state.sbkVar = b.dataset.sbv; strengthBaskets(box); }));
+  box.querySelectorAll('[data-sbk]').forEach((li) => li.addEventListener('click', () => sbkChart((J.rows || []).find((r) => r.id === li.dataset.sbk))));
+}
+async function sbkChart(r) {
+  if (!r) return;
+  const VN = { '6m-top20': '6-month top 20', '12m-top20': '12-month top 20', '12m-top10': '12-month top 10' };
+  const st = r.state === 'live' ? `${r.system} since ${day(r.since)} at ${fmt(r.entry, 2)} · ${r.ret >= 0 ? '+' : ''}${fmt(r.ret, 1)}%`
+    : r.state === 'wait' ? `${r.system}: buy above ${fmt(r.trigger, 2)} (${fmt(r.gap, 1)}% away)` : `No setup: ${r.why || ''}`;
+  openPanel(`<div class="d-head no-push"><div><h2>${esc(r.group)}</h2><div class="co" data-notv>Strength basket · ${VN[r.variant] || r.variant} · paper</div></div><div class="d-price"><b>${fmt(r.close, 2)}</b><small>basket index</small></div></div>
+    <div class="seg-row"><div class="seg small" id="sbktf"><button data-tf="d" aria-selected="true">Daily + EMA 9/21</button><button data-tf="w" aria-selected="false">Weekly + 30-wk avg</button></div></div>
+    <div class="chart" id="sbkc" style="height:320px"></div>
+    <p class="muted" style="margin:4px 16px;font-size:12px">Orange = EMA 9 · blue = EMA 21 (daily) / 30-week average (weekly) · dashed = all-time-high close (${esc(r.ath_month)}) · solid = that month's high (the trigger) · arrows = system buys and sells.</p>
+    <div class="facts">${[['Now', st], ['Base', r.base_m + ' months since the ATH month'], ['All-time-high close', `${fmt(r.ath_close, 2)} (${esc(r.ath_month)})`], ['6-month change', r.r6 == null ? '–' : fmt(r.r6, 1) + '%'],
+      ['Above a rising 30-week average', r.up30 ? 'yes' : 'no'], ['Stocks in the basket now', r.members.map(esc).join(', ')]].map(([k, x]) => `<div class="fact"><span>${k}</span><b>${x}</b></div>`).join('')}</div>`);
+  let D = null; try { const res = await fetch(MAIN + 'data/scan/sbasket_charts/' + encodeURIComponent(r.id) + '.json'); if (res.ok) D = await res.json(); } catch (e) { /* */ }
+  const draw = (tf) => {
+    const box = $('#sbkc'); if (!box) return; box.innerHTML = '';
+    const b = D && D[tf]; if (!b) { box.innerHTML = '<p class="muted pad">Chart not saved yet.</p>'; return; }
+    const ch = window.LightweightCharts.createChart(box, { ...chartBase(), height: box.clientHeight, width: box.clientWidth });
+    const s = ch.addLineSeries({ color: C.ink, lineWidth: 2, priceLineVisible: false, lastValueVisible: true });
+    s.setData(b.t.map((t, i) => (b.c[i] == null ? { time: t } : { time: t, value: b.c[i] })));
+    const add = (k, col) => { if (!b[k]) return; const l = ch.addLineSeries({ color: col, lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+      l.setData(b.t.map((t, i) => (b[k][i] == null ? { time: t } : { time: t, value: b[k][i] }))); };
+    if (tf === 'd') { add('e9', C.e9); add('e21', C.e21); } else add('s30', C.e21);
+    s.createPriceLine({ price: D.ath_close, color: C.slate, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'ATH close ' + D.ath_month });
+    s.createPriceLine({ price: D.ath_high, color: '#E8833A', lineWidth: 2, lineStyle: 0, axisLabelVisible: true, title: 'trigger' });
+    const t0 = b.t[0]; const near = (t) => (tf === 'd' ? t : (b.t.find((x) => x >= t) || b.t[b.t.length - 1]));
+    const mk = (D.marks || []).filter((m) => m.t >= t0).map((m) => ({ time: near(m.t), position: m.k === 'buy' ? 'belowBar' : 'aboveBar', color: m.k === 'buy' ? C.rise : C.fall,
+      shape: m.k === 'buy' ? 'arrowUp' : 'arrowDown', text: m.k === 'buy' ? 'Buy ' + (m.s || '') : 'Sell' })).sort((a, z) => (a.time < z.time ? -1 : 1));
+    if (mk.length) s.setMarkers(mk);
+    ch.timeScale().fitContent(); new ResizeObserver(() => ch.applyOptions({ width: box.clientWidth })).observe(box);
+  };
+  $('#sbktf').querySelectorAll('button').forEach((bt) => bt.addEventListener('click', () => { $('#sbktf').querySelectorAll('button').forEach((y) => y.setAttribute('aria-selected', y === bt)); draw(bt.dataset.tf); }));
+  draw('d');
+}
 async function cupBasket(box) {
   if (!box) return;
   // 28 Nov 2026 (Amritpal: "I need a watch on cup closes breaking high with 9/21 momentum"): India / US / Australia, and a
@@ -2850,8 +2908,8 @@ async function loadBasket() {
       ${b.ret != null ? `<span class="bs-r"><b class="up">${b.ret}%</b><small>a year</small><b class="down">${b.dd}%</b><small>worst fall</small></span>` : '<span class="bs-r"><b>🛡</b><small>hedge</small></span>'}</div>
       ${b.note ? `<p class="bs-note">${esc(b.note)}</p>` : ''}${b.hedgeOnly ? '' : paperLine(b.id)}${list(b)}${body}<div class="bs-f">${mode}</div><div class="bs-arm" data-arm="${b.id}" hidden></div></article>`; };
   el.innerHTML = `<p class="bs-top">India stock baskets (${BASKETS.map((b, i) => b.al ? i + 1 : 0).filter(Boolean).join(', ')}) share your Angel account, so one is active at a time. <b>Use</b> sets its capital and split on your server, and Trade Live then lists that basket's orders. <b>Bot</b> lets the server place them; <b>Manual</b> means you Send them.</p>
-    ${BASKETS.map(card).join('')}<div id="cupb" data-pl="${esc(paperLine('lc'))}"></div><div id="emab"></div><div id="triw"></div><div id="stw"></div><p class="bs-top">Figures are backtests (NSE 2017–26, US ETFs 2011–26), before tax.</p>`;
-  cupBasket(el.querySelector('#cupb')); emaBounce(el.querySelector('#emab')); triangleWatch(el.querySelector('#triw')); stWatch(el.querySelector('#stw'));
+    ${BASKETS.map(card).join('')}<div id="sbk"></div><div id="cupb" data-pl="${esc(paperLine('lc'))}"></div><div id="emab"></div><div id="triw"></div><div id="stw"></div><p class="bs-top">Figures are backtests (NSE 2017–26, US ETFs 2011–26), before tax.</p>`;
+  strengthBaskets(el.querySelector('#sbk')); cupBasket(el.querySelector('#cupb')); emaBounce(el.querySelector('#emab')); triangleWatch(el.querySelector('#triw')); stWatch(el.querySelector('#stw'));
   { const sa = el.querySelector('[data-sendall]'); if (sa) sa.addEventListener('click', () => trSend(OD.list, 'NSE', sa).then(() => setTimeout(loadBasket, 3000))); }
   el.querySelectorAll('[data-trade]').forEach((x) => x.addEventListener('click', () => { state.trMk = 'NSE'; show('trade'); }));
   el.querySelectorAll('[data-use]').forEach((x) => x.addEventListener('click', async () => { const b = BASKETS.find((y) => y.id === x.dataset.use); const cap0 = +el.querySelector(`[data-cap="${b.id}"]`).value || 0; if (b.hedge && !cap0) { alertMsg('Enter your capital: 80% goes to the stock systems, 10% gold, 10% dollar.'); return; }
