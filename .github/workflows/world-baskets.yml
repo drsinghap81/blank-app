@@ -1,0 +1,32 @@
+# 3 Dec 2026: 5-stock baskets for the US, ASX and UK (tools/world_baskets.py + tools/basket5.py). India runs in strength-baskets.yml.
+name: world-baskets
+on:
+  push:
+    paths: [".github/workflows/world-baskets.yml", "tools/world_baskets.py", "tools/basket5.py"]
+  schedule:
+    - cron: "15 22 * * 1-5"   # after the US close (ASX / UK use their latest close)
+  workflow_dispatch:
+concurrency: { group: world-baskets, cancel-in-progress: true }
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: |
+          pip install -q yfinance pandas numpy requests
+          python tools/world_baskets.py US ASX UK 2>&1 | grep -v -i "warn\|delisted\|failed download\|possibly\|YFRateLimit\|YFTz" | tail -30
+      - run: |
+          git config user.name "world-baskets bot"; git config user.email "actions@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --mixed origin/main
+            for m in us asx uk; do git add -A data/scan/$m/baskets5.json data/scan/$m/baskets5_log.json data/scan/$m/sbasket_charts 2>/dev/null || true; done
+            git diff --cached --quiet && exit 0
+            git commit -qm "World baskets $(date -u +%F)" && git push -q origin HEAD:main && exit 0
+            sleep $((i*7))
+          done
+          exit 1

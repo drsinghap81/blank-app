@@ -28,6 +28,7 @@ import yfinance as yf
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, "research"))
 import ath_confirm_test as AC  # noqa: E402
 import tf921_long_base_test as TL  # noqa: E402
+import basket5 as B5  # noqa: E402
 from sector_weights import nse_members  # noqa: E402
 
 ROOT = os.path.join(HERE, ".."); OUT = os.path.join(ROOT, "data", "scan", "strength_baskets.json")
@@ -145,7 +146,8 @@ def main():
             rows.append(dict(id=bid, group=g, variant=vname, close=round(close, 2), e921=bool(e9.iloc[-1] > e21.iloc[-1]), up30=wk_ok,
                              ath_close=round(athc, 2), ath_high=round(trig, 2), ath_month=str(mon.index[am].date())[:7], off_ath=round((close / athc - 1) * 100, 1),
                              r6=round(float(x.C.iloc[-1] / x.C.iloc[-127] - 1) * 100, 1) if len(x) > 127 else None,
-                             members=mem, px=[round(float(C[m_].dropna().iloc[-1]), 2) if C[m_].notna().any() else None for m_ in mem], n_signals=int(len(T)), **st))
+                             members=mem, px=[round(float(C[m_].dropna().iloc[-1]), 2) if C[m_].notna().any() else None for m_ in mem], n_signals=int(len(T)),
+                             spark=B5.r2(x.C.iloc[-260::5]), **st))
             for t in (T.itertuples() if len(T) else []):            # 2 Dec 2026: full history for the 'till today' view
                 if t.d >= pd.Timestamp("2010-01-01"):
                     hist.append(dict(id=bid, group=g, variant=vname, system="Cup 9/21" if t.sys == "tf" else "Momentum", d=str(t.d.date()),
@@ -210,7 +212,17 @@ def main():
     order = {"live": 0, "wait": 1, "none": 2}
     rows.sort(key=lambda r: (order[r["state"]], r.get("gap", 99) if r["state"] == "wait" else -(r.get("ret") or 0), r["variant"] != PAPER))
     json.dump(log, open(LOG, "w"), separators=(",", ":"))
-    json.dump(dict(generated=datetime.now(timezone.utc).isoformat(timespec="seconds"), asof=str(last.date()), paper=book, books=books,
+    # 3 Dec 2026 (Amritpal: "start of 5 stock basket ... rebalanced monthly. Apply for all markets" -> both options): B = the whole
+    # market's 5 strongest, always held (tools/basket5.py), and the A paper book (theme / industry 5-strongest, 5 slots) from 2 Dec.
+    try:
+        nmx = pd.read_csv(os.path.join(ROOT, "data", "universe", "niftytotalmarket.csv")); NM = dict(zip(nmx.Symbol, nmx["Company Name"]))
+    except Exception:  # noqa: BLE001
+        NM = {}
+    mbk = B5.build_b(C, LQ, pd.Timestamp("2026-12-03"), NM, nif)
+    pap5 = B5.paper_a(log, ["theme-5str", "ind-5str"], START)
+    for r in rows:
+        r["names"] = [NM.get(m, m) for m in r["members"]]
+    json.dump(dict(market_basket=mbk, paper5=pap5, generated=datetime.now(timezone.utc).isoformat(timespec="seconds"), asof=str(last.date()), paper=book, books=books,
                    history=sorted(hist, key=lambda h: h["d"], reverse=True),
                    rows=rows, variants=[dict(id=v, months=L // 21, top=N, groups=gs) for v, L, N, gs in VARIANTS],
                    test="Walk-forward (tools/research/rule_baskets_test.py): 6m-top20, 3 slots - 2010-18 +6.7%/yr -4%; 2019-26 +15.1%/yr -4% (23 signals); last 2 years -2.2%. Live stock systems 2019-26 +33%/yr -18%.",
