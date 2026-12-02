@@ -120,6 +120,7 @@ def build_a(C, O, H, L, LQ, GS, variants, reg, cdir, start, log, mkt_label="", c
                 pv0 = lv.shift(1)                               # the systems use the basket's candle highs (members' average high), like
                 o0, h0, l0 = (pv0 * ro).fillna(lv), (pv0 * rh).fillna(lv), (pv0 * rl).fillna(lv)       # a stock's wicks, not only its closes
                 x = pd.DataFrame({"O": o0, "H": pd.concat([o0, h0, lv], axis=1).max(axis=1), "L": pd.concat([o0, l0, lv], axis=1).min(axis=1), "C": lv, "V": 1e12})
+            x = x.reindex(lv.index)                             # 3 Dec 2026: only the line's own days (the o/h/l frames span the whole data)
             if len(x) < 400:
                 continue
             bid = f"{slug(g)}--{vname}"; LINES[bid] = lv

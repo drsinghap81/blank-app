@@ -126,6 +126,7 @@ def main():
                 x = pd.DataFrame({"O": o0, "H": pd.concat([o0, h0, lv], axis=1).max(axis=1), "L": pd.concat([o0, l0, lv], axis=1).min(axis=1), "C": lv, "V": 1e12})
             if Kfix is not None:                                # fixed baskets: real candles, so the ATH month high is the wick high as on TradingView
                 x = pd.DataFrame({"O": Kfix.o, "H": Kfix[["o", "h", "c"]].max(axis=1), "L": Kfix[["o", "l", "c"]].min(axis=1), "C": lv, "V": 1e12})
+            x = x.reindex(lv.index)                             # 3 Dec 2026: only the line's own days (the o/h/l frames span the whole data)
             if len(x) < 400:
                 continue
             bid = f"{slug(g)}--{vname}"; LINES[bid] = lv
