@@ -105,7 +105,7 @@ ALLOC_V = 3         # 24 Nov 2026 (Amritpal: "Remove capital split"): no caps on
 SYS_BUCKET = {"Monthly ATH": "mom", "Trend 9/21": "tf", "9/21 trend": "t9", "Breakout retest": "rt", "Bottom pattern": "pt", "VCP": "vcp", "My pick": "my", "Pulse rotation": "pr", "Flag breakout": "fl", "Gold": "gd"}
 GOLD_SYM = ENV.get("GOLD_SYM", "GOLDBEES")
 GOLD_BAND = 0.85     # 26 Nov 2026: the Gold sleeve is topped up when it is under 85% of its target (your % of capital)
-STOP_KINDS = ("ATH_STOP", "TF_STOP", "VCP_STOP", "PAT_STOP")   # buy-stop rows (stop-limit day orders); PAT_STOP 25 Nov 2026
+STOP_KINDS = ("ATH_STOP", "TF_STOP", "VCP_STOP", "PAT_STOP", "ADD_STOP")   # buy-stop rows (stop-limit day orders); PAT_STOP 25 Nov 2026; ADD_STOP 2 Dec 2026
 
 
 def alloc() -> dict:
@@ -732,6 +732,40 @@ def sync(acc=None):
                     e["entry"] = round((q0 * float(e.get("entry") or a_) + f_ * a_) / (q0 + f_), 2) if q0 + f_ else a_
                     e["qty"] = q0 + f_; log("topup_filled", symbol=sym, qty=f_, total=e["qty"])
                 e.pop("topup", None); changed = True
+        ad = e.get("add") if isinstance(e, dict) and st == "open" else None
+        if ad:                                           # 2 Dec 2026: a swing-high add -> more shares in the same trade, stop resized
+            f_ = 0; a_ = float(ad.get("trigger") or ad.get("price") or 0); fin = False
+            if ad.get("order_id"):
+                o_ = book.get(str(ad["order_id"]))
+                s_ = str((o_ or {}).get("status", "")).lower()
+                if o_ and s_ in ("complete", "cancelled", "rejected"):
+                    f_ = int(o_.get("filled") or 0); a_ = float(o_.get("avg") or a_); fin = True
+                elif not o_ and ad.get("day", today) < today:
+                    fin = True                                                          # the day order lapsed unseen
+            elif ad.get("gtt_buy_id") and held.get(sym, 0) > int(e.get("qty") or 0):
+                f_ = int(held[sym]) - int(e.get("qty") or 0); fin = True
+            if fin:
+                e.pop("add", None); changed = True
+                if f_ > 0:
+                    q0 = int(e.get("qty") or 0)
+                    e["entry"] = round((q0 * float(e.get("entry") or a_) + f_ * a_) / (q0 + f_), 2) if q0 + f_ else a_
+                    e.update(qty=q0 + f_, add_done=today, add_qty=f_, add_px=round(a_, 2)); log("add_filled", symbol=sym, qty=f_, total=e["qty"])
+                    ok_ = True
+                    if e.get("gtt_id") and e.get("oco"):
+                        try:
+                            broker.gtt_cancel(e["gtt_id"], sym); e.pop("gtt_id", None); _protect(sym, e); ok_ = bool(e.get("gtt_id"))
+                        except Exception as ex:  # noqa: BLE001
+                            ok_ = False; log("gtt_error", symbol=sym, error=str(ex)[:200])
+                    elif e.get("gtt_id") and e.get("gtt_trigger"):
+                        try:
+                            gid, _p = broker.gtt_modify(e["gtt_id"], sym, e["qty"], e["gtt_trigger"], e["gtt_trigger"] * (1 - GTT_LIMIT_GAP)); e["gtt_id"] = gid
+                        except Exception as ex:  # noqa: BLE001
+                            ok_ = False; log("gtt_error", symbol=sym, error=str(ex)[:200])
+                    alert("filled", sym, f"Added {f_} shares to {sym} at about ₹{a_:,.2f} (swing-high add); now {e['qty']} shares. "
+                          + ("The stop on Angel now covers all of them." if ok_ else "Resizing the stop on Angel FAILED - set it for all shares in Angel."),
+                          key=f"addfill:{sym}:{today}")
+                else:
+                    e["add_done"] = "not filled " + today; log("add_not_filled", symbol=sym)
         o = book.get(str(e.get("order_id"))) if st in ("pending", "exiting") else None
         stat = str((o or {}).get("status", "")).lower()
         if st == "open" and e.get("qty") and 0 < held.get(sym, 0) < e["qty"]:
@@ -771,7 +805,7 @@ def sync(acc=None):
                 and time.time() - e.get("gtt_last", 0) > 600:
             _protect(sym, e); changed = True                                          # retry a failed protective stop
         elif st == "exiting" and o and stat == "complete":
-            px = float(o.get("avg") or e.get("exit_px") or 0); record_exit(sym, px); log("sold", symbol=sym, price=px)
+            px = float(o.get("avg") or e.get("exit_px") or 0); record_exit(sym, px); log("sold", symbol=sym, price=px); _cancel_add(sym, e, "trade sold")
             alert("sold", sym, f"Sold {e.get('qty')} at ₹{px:,.2f}.", key=f"sold:{sym}:{today}")
             J.pop(sym); J.setdefault("_done", {})[f"{sym}:{today}"] = dict(e, state="sold", exit=px, ended=today); changed = True
             in_journal_from_app(sym, e, px, today, "sold (app)", est=False)
@@ -801,7 +835,7 @@ def sync(acc=None):
                     px = e["target"] * 0.9975
             if real_px:
                 px = round(real_px, 2)
-            record_exit(sym, px); log("gone", symbol=sym, assumed_px=px, target=hit_tgt)
+            record_exit(sym, px); log("gone", symbol=sym, assumed_px=px, target=hit_tgt); _cancel_add(sym, e, "trade ended on Angel")
             # 25 Nov 2026 (Amritpal: "when I sell in Angel will the GTT be cancelled automatically?"): sold by hand -> the app's stop
             # GTT is still waiting on Angel; cancel it (a GTT that already fired is simply gone - the cancel error is ignored)
             if e.get("gtt_id") and real_px:
@@ -908,6 +942,139 @@ def trail(force=False):
             log("gtt_trail_error", symbol=sym, error=str(ex)[:200])
     save_journal(J)
     json.dump(dict(day=today, at=ist_now().strftime("%H:%M"), live=live, results=out), open(path, "w"))
+    return out
+
+
+# ------------------------------------------------------------------ swing-high add (2 Dec 2026)
+# Amritpal: "I want to add on second attempt to cross swing high" -> "Yes build with auto add too". Tested in
+# tools/research/swing_add_test.py / swing_add_alloc.py (claude/swing-high-second-attempt-add-test.md): NSE 2007-26 with live sizing
+# 15.3% -> 19.0%/yr (2017+ 20.9% -> 25.1%, last 2y 14.5% -> 20.2%), worst fall 2-5 points deeper.
+# Inside an open Momentum / Trend 9/21 trade (daily candles from the fill date):
+#   swing high  = a daily high above the 5 highs before and the 5 after (known 5 days later)
+#   first try   = a later swing high within 0.97-1.02x of an earlier one, with no daily close above the earlier one in between
+#   add         = buy above the higher of the two + 0.15% (GTT buy waiting on Angel), ONCE per trade; 1% risk to the system's
+#                 line (Momentum 30-week SMA, Trend 9/21 EMA 21; at least 4% under the trigger), the stock topped at MAX_POS_PCT,
+#                 sold with the trade. A level already crossed before the app saw it is left (the add is missed, not chased).
+ADD_K = 5
+ADD_BUF = 0.0015
+
+
+def swing_add_level(c, since):
+    """c: completed daily candles [(date, o, h, l, close)], since: the trade's fill date -> dict(state=armed|crossed|none, ...)."""
+    D = [x[0] for x in c]; h = [x[2] for x in c]; cl = [x[4] for x in c]; n = len(c)
+    i0 = next((i for i, d in enumerate(D) if d >= since), None)
+    if i0 is None:
+        return dict(state="none", why="no candles since the entry")
+    sh = []; lvl = None; first = second = None
+    for j in range(i0 + 1, n):
+        if lvl is not None and h[j] > lvl * (1 + ADD_BUF):
+            return dict(state="crossed", level=round(lvl, 2), first=first, second=second, crossed=D[j])
+        s_ = j - ADD_K
+        if s_ > i0 and s_ - ADD_K >= 0 and h[s_] >= max(h[s_ - ADD_K:j + 1]):
+            new = h[s_]; since_hi = max(h[s_ + 1:j + 1])
+            if lvl is None:
+                for pi, pv in reversed(sh):
+                    if 0.97 * pv <= new <= 1.02 * pv and max(cl[pi + 1:s_ + 1]) <= pv:
+                        L = max(pv, new)
+                        if since_hi <= L * (1 + ADD_BUF):
+                            lvl = L; first = [D[pi], round(pv, 2)]; second = [D[s_], round(new, 2)]
+                        break
+            sh.append((s_, new))
+    if lvl is None:
+        return dict(state="none", swing_highs=[[D[i], round(v, 2)] for i, v in sh[-3:]])
+    return dict(state="armed", level=round(lvl, 2), first=first, second=second)
+
+
+def _addp():
+    return os.path.join(DATA, "add_levels.json")
+
+
+def add_levels_load():
+    try:
+        return json.load(open(_addp()))
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def add_levels(force=False):
+    """once a morning (with the stop raise) or from the app: the add level of every open Momentum / Trend 9/21 trade."""
+    today = ist_now().date().isoformat(); old = add_levels_load()
+    if not force and old.get("day") == today:
+        return old
+    J = journal(); rows = {}
+    for sym, e in J.items():
+        if sym.startswith("_") or not isinstance(e, dict) or e.get("state") != "open" or e.get("system") not in TRAIL_SYS:
+            continue
+        if e.get("add_done"):
+            rows[sym] = dict(state="done", on=e["add_done"]); continue
+        try:
+            c = broker.daily_candles(sym)
+            a = swing_add_level(c, e.get("filled") or e.get("since") or today)
+            if a["state"] == "armed":
+                ref = _weekly_sma30(c) if e["system"] == "Monthly ATH" else _ema21(c)
+                trig = round(a["level"] * (1 + ADD_BUF), 2)
+                a.update(trigger=trig, stop=round(min(ref or trig * 0.96, trig * 0.96), 2), ref=round(ref, 2) if ref else None,
+                         ref_name="30-wk SMA" if e["system"] == "Monthly ATH" else "EMA 21", close=round(c[-1][4], 2))
+            rows[sym] = a
+        except Exception as ex:  # noqa: BLE001
+            rows[sym] = dict(state="error", why=str(ex)[:120])
+    d = dict(day=today, at=ist_now().strftime("%H:%M"), rows=rows)
+    try:
+        tmp = _addp() + ".tmp"; json.dump(d, open(tmp, "w")); os.replace(tmp, _addp())
+    except Exception:  # noqa: BLE001
+        pass
+    log("add_levels", armed=[k for k, v in rows.items() if v.get("state") == "armed"])
+    return d
+
+
+def _cancel_add(sym, e, why):
+    """a pending add GTT goes when its trade ends (sold / stopped) - never leave a buy behind for a closed trade."""
+    a = e.get("add") if isinstance(e, dict) else None
+    if not a or not a.get("gtt_buy_id"):
+        return
+    try:
+        broker.gtt_cancel(a["gtt_buy_id"], sym); log("add_gtt_cancel", symbol=sym, gtt_id=a["gtt_buy_id"], why=why)
+    except Exception as ex:  # noqa: BLE001
+        log("add_gtt_cancel_error", symbol=sym, error=str(ex)[:160])
+        alert("nostop", sym, f"The add GTT buy for {sym} ({a.get('trigger')}) could not be cancelled after the trade ended - cancel it in Angel.",
+              key=f"addcancel:{sym}:{ist_now().date()}")
+    e.pop("add", None)
+
+
+def add_rows(J, held, ltp, cap, RK, left, sw_left):
+    """plan rows for the armed adds (after the new entries have taken their cash)."""
+    out = []; AD = (add_levels_load().get("rows") or {})
+    for sym, a in AD.items():
+        e = J.get(sym)
+        if a.get("state") != "armed" or not e or e.get("state") != "open" or held.get(sym, 0) <= 0 or e.get("system") not in TRAIL_SYS:
+            continue
+        bk = SYS_BUCKET.get(e["system"], "mom"); E = float(a["trigger"]); stop = float(a["stop"])
+        cur = held.get(sym, 0) * float(ltp.get(sym) or e.get("entry") or 0)
+        why = ""; q = 0
+        if e.get("add"):
+            why = "add order sent - waiting for the fill"
+        elif e.get("add_done"):
+            why = "already added once to this trade"
+        elif cur >= MAX_POS_PCT * cap * 0.98:
+            why = f"already {cur / cap * 100:.0f}% of capital in {sym} (max {MAX_POS_PCT * 100:.0f}%)"
+        elif E > stop > 0:
+            avail = left if bk == "mom" else sw_left
+            q = math.floor(min(RK * cap / (E - stop), (MAX_POS_PCT * cap - cur) / E, MAX_ORDER_VALUE / E, max(0.0, avail) / E))
+            if q <= 0:
+                why = "not enough cash for the add" + ("" if bk == "mom" else f" ({SWING_RESERVE * 100:.0f}% kept for Momentum)")
+        f_, s_ = a.get("first") or ["", 0], a.get("second") or ["", 0]
+        out.append(dict(id=f"ADD-{sym}-{a['level']}", symbol=sym, name="", system=e["system"], bucket=bk, tier="swing" if bk == "tf" else "top",
+                        kind="ADD_STOP", order="STOPLOSS_LIMIT", side="BUY", when="GTT buy at the trigger (waits on Angel until it trades there)",
+                        trigger=E, price=round(E * 1.01, 2), ref=a.get("close"), stop=stop, exit_rule="sold with the trade (the system's exit)",
+                        note=(f"Add to your {sym} ({e['system']}): swing high {f_[1]} on {f_[0]}, second try {s_[1]} on {s_[0]} failed; "
+                              f"buy above {a['level']} + 0.15% = {E}; 1% risk to the {a.get('ref_name')} ({stop}); once per trade"),
+                        risk_pct=round((1 - stop / E) * 100, 1), add=True, qty=max(0, q), value=round(max(0, q) * E, 0),
+                        risk_amt=round(max(0, q) * (E - stop), 0), pct_cap=round(max(0, q) * E / cap * 100, 1) if cap else None, skip=why, surv=False))
+        if q > 0:
+            if bk == "mom":
+                left -= q * E
+            else:
+                sw_left -= q * E
     return out
 
 
@@ -1133,6 +1300,16 @@ def adopted_exits(J, held):
             out.append(dict(id=f"EXIT-ADOPT-{sym}", symbol=sym, system=e["system"], side="SELL", order="LIMIT", when="next open", ref=cl,
                             why="daily close with EMA 9 below EMA 21"))
     return out
+
+
+@app.get("/api/add_levels")
+def add_levels_get(_=Depends(auth)):
+    return add_levels_load()
+
+
+@app.post("/api/add_levels")
+def add_levels_now(_=Depends(auth)):
+    return add_levels(force=True)
 
 
 @app.post("/api/trail")
@@ -1525,6 +1702,10 @@ def sized(acc=None):
     ex += [dict(x, qty=held.get(x["symbol"], 0)) for x in adopted_exits(J, held) if x["symbol"] not in have]
     have = {x["symbol"] for x in ex}
     ex += [dict(x, qty=min(held.get(x["symbol"], 0), int(J[x["symbol"]].get("qty") or 0) or held.get(x["symbol"], 0))) for x in flag_exits(J, held) if x["symbol"] not in have]
+    try:
+        rows += add_rows(J, held, ltp, cap, RK, left, sw_left)
+    except Exception as ex:  # noqa: BLE001
+        log("add_rows_error", error=str(ex)[:200])
     if G["status"] == "paused":
         for r in rows:
             if not r["skip"]:
@@ -1774,6 +1955,8 @@ def order(body: Order, _=Depends(auth)):
                 broker.gtt_cancel(e0["gtt_id"], sym); log("gtt_cancel", symbol=sym, gtt_id=e0["gtt_id"])
             except Exception as ex:  # noqa: BLE001
                 log("gtt_cancel_error", symbol=sym, error=str(ex)[:200])
+        if e0.get("add"):
+            _cancel_add(sym, e0, "sold from the app"); save_journal(J0)
     if p.get("gtt") == "BUY":
         try:
             gid, gp = broker.gtt_buy(sym, body.qty, row["trigger"], row["price"])
@@ -1784,6 +1967,12 @@ def order(body: Order, _=Depends(auth)):
             raise HTTPException(502, f"Angel rejected the GTT for {sym}: {angel_msg(e)}")
         log("gtt_buy", gtt_id=gid, **rec)
         J = journal()
+        if row["kind"] == "ADD_STOP":
+            J[sym]["add"] = dict(gtt_buy_id=gid, qty=body.qty, trigger=float(row["trigger"]), day=t.date().isoformat(), plan_id=row.get("id"))
+            save_journal(J)
+            return dict(ok=True, mode="LIVE", sent=True, gtt_id=gid, order=gp, protect=None,
+                        msg=f"Add GTT buy placed on Angel at {float(row['trigger']):.2f}: it waits there until the price trades above the level. "
+                            "After the fill the stop on Angel is resized to cover all your shares.")
         if row["kind"] == "MY_GTT":
             mp0 = mypicks().get(sym) or {}; R0 = float(row["trigger"]) - float(row.get("stop") or 0)
             J[sym] = dict(since=t.date().isoformat(), system="My pick", kind="MY_GTT", stop=row.get("stop"), entry=float(row["trigger"]),
@@ -1814,6 +2003,10 @@ def order(body: Order, _=Depends(auth)):
         surv_mark(sym, False)
     log("order", order_id=oid, **rec)
     J = journal()
+    if side == "BUY" and row.get("kind") == "ADD_STOP" and sym in J:
+        J[sym]["add"] = dict(order_id=str(oid), qty=body.qty, price=float(p["price"]), day=t.date().isoformat(), plan_id=row.get("id"))
+        save_journal(J)
+        return dict(ok=True, mode="LIVE", sent=True, order_id=oid, order=p, protect=None)
     if side == "BUY" and row.get("kind") == "GOLD" and (J.get(sym) or {}).get("system") == "Gold" and J[sym].get("state") == "open":
         J[sym]["topup"] = dict(order_id=str(oid), qty=body.qty, price=float(p["price"]), day=t.date().isoformat())   # 26 Nov 2026: added on the fill (sync)
     elif side == "BUY":
@@ -3011,6 +3204,8 @@ def gtt_reconcile(force=False):
     J = journal(); today = ist_now().date().isoformat(); out = dict(cancelled=[], unknown_buys=[], restopped=[], no_system=[])
     held = {h["symbol"]: h["qty"] for h in acc["holdings"] if h["qty"] > 0}
     waiting = {str(e.get("gtt_buy_id")) for k, e in J.items() if not k.startswith("_") and e.get("state") == "pending" and e.get("gtt_buy_id")}
+    waiting |= {str(e["add"]["gtt_buy_id"]) for k, e in J.items() if not k.startswith("_") and isinstance(e, dict) and e.get("state") == "open"
+                and (e.get("add") or {}).get("gtt_buy_id")}
     ours = {str(e.get("gtt_buy_id")) for e in list(J.values()) + list((J.get("_done") or {}).values()) if isinstance(e, dict) and e.get("gtt_buy_id")}
     active_sell = {str(g["id"]) for g in G if str(g.get("side")).upper() == "SELL"}
     for g in G:
@@ -5027,6 +5222,9 @@ def _loop():
             if t.weekday() < 5 and (8, 40) <= (t.hour, t.minute) <= (9, 10) and (last_trail() or {}).get("day") != t.date().isoformat() \
                     and any(not k.startswith("_") for k in journal()):
                 trail()
+            if t.weekday() < 5 and (8, 45) <= (t.hour, t.minute) <= (9, 12) and add_levels_load().get("day") != t.date().isoformat() \
+                    and any(not k.startswith("_") for k in journal()):
+                add_levels()
             if ((21, 45) <= (t.hour, t.minute) <= (22, 30) or (8, 30) <= (t.hour, t.minute) <= (8, 50)) and t.weekday() < 6 \
                     and t.minute % 10 < 2:
                 exit_alerts()

@@ -918,7 +918,7 @@ class MockBroker(AngelEquity):
         return gid, self.gtts[gid]
 
     def gtt_modify(self, rule_id, symbol, qty, trigger, limit):
-        self.gtts[rule_id].update(trigger=round(trigger, 2), price=round(limit, 2)); return rule_id, self.gtts[rule_id]
+        self.gtts[rule_id].update(qty=qty, trigger=round(trigger, 2), price=round(limit, 2)); return rule_id, self.gtts[rule_id]
 
     def daily_candles(self, symbol, days=420):
         # steady uptrend 50 -> ~150 over 300 sessions (weekdays), so the averages rise under the price

@@ -2045,3 +2045,43 @@ def test_opt_spread_record(tmp_path):
     v = list(S.values())[0]; assert len(v) == 6 and {x[0] for x in v} == {"ce", "pe"}
     assert any(abs(x[1] - 1.0) < 0.02 for x in v) and any(abs(x[1] - 1.5) < 0.02 for x in v)
     L = js.load(open(tmp_path / "opt_liq.json"))["CDSL"]; assert list(L.values())[0] == [3, 6]
+
+
+def test_swing_add(tmp_path):
+    """2 Dec 2026: add on the second attempt to cross a swing high - the level (RATNAVEER 358 / 359), the plan row sized at 1% risk
+    and topped at 10% a stock, the GTT add kept inside the open trade, the fill resizing the stop, once per trade, cancelled with the trade."""
+    import json as js
+    A, c = client(tmp_path, live="1")
+    d = js.load(open(os.path.join(HERE, "..", "..", "data", "scan", "ath_charts", "RATNAVEER.json")))["d"]
+    C = list(zip(d["t"], d["o"], d["h"], d["l"], d["c"]))
+    upto = [x for x in C if x[0] <= "2026-10-29"]
+    a = A.swing_add_level(upto, "2026-08-28")
+    assert a["state"] == "armed" and abs(a["level"] - 358.8) < 0.5 and a["first"][0] == "2026-10-05" and a["second"][0] == "2026-10-19", a
+    b = A.swing_add_level(C, "2026-08-28"); assert b["state"] == "crossed" and b["crossed"] == "2026-10-30"
+    assert A.swing_add_level(C, "2026-11-20")["state"] == "none"
+    tok = c.post("/api/login", json={"password": "pw"}).json()["token"]; h = {"Authorization": "Bearer " + tok}
+    J = A.journal(); J["RELIANCE"] = dict(state="open", system="Monthly ATH", kind="ATH_STOP", qty=10, entry=90.0, stop=80.0, since="2026-11-01",
+                                          filled="2026-11-01"); A.save_journal(J)
+    A._protect("RELIANCE", J["RELIANCE"]); A.save_journal(J); gid = J["RELIANCE"]["gtt_id"]
+    js.dump(dict(day="2026-12-02", rows={"RELIANCE": dict(state="armed", level=100.85, trigger=101.0, stop=90.0, ref=90.0, ref_name="30-wk SMA",
+                                                          close=100.0, first=["2026-11-10", 100.5], second=["2026-11-20", 100.85])}),
+            open(tmp_path / "add_levels.json", "w"))
+    P = c.get("/api/plan", headers=h).json()
+    r = next(x for x in P["rows"] if x["id"].startswith("ADD-RELIANCE"))
+    assert r["kind"] == "ADD_STOP" and not r["skip"] and r["qty"] > 0
+    assert r["qty"] * (101 - 90) <= 0.01 * P["capital"] + 101 and (r["qty"] + 10) * 101 <= 0.10 * P["capital"] + 101
+    o = c.post("/api/order", headers=h, json={"id": r["id"], "qty": r["qty"], "confirm": f"BUY {r['qty']} RELIANCE"}).json()
+    assert o["sent"] and A.broker.gtts[o["gtt_id"]]["side"] == "BUY"
+    J = A.journal(); assert J["RELIANCE"]["state"] == "open" and J["RELIANCE"]["qty"] == 10 and J["RELIANCE"]["add"]["gtt_buy_id"] == o["gtt_id"]
+    rec = A.gtt_reconcile() if hasattr(A.broker, "gtt_list") else None                     # the waiting add is not an orphan
+    assert "RELIANCE" not in ((rec or {}).get("cancelled") or [])
+    A.broker.hold["RELIANCE"] = 10 + r["qty"]; A._OB["d"] = None
+    A.sync()
+    e = A.journal()["RELIANCE"]
+    assert e["qty"] == 10 + r["qty"] and e["add_done"] and "add" not in e and A.broker.gtts[gid]["qty"] == e["qty"]
+    assert 90 < e["entry"] < 101
+    P = c.get("/api/plan", headers=h).json()
+    r2 = next(x for x in P["rows"] if x["id"].startswith("ADD-RELIANCE")); assert r2["skip"].startswith("already added")
+    # a waiting add GTT is cancelled when the trade ends
+    e2 = dict(state="open", add=dict(gtt_buy_id="G9", trigger=1.0)); A.broker.gtts["G9"] = dict(symbol="X", side="BUY", active=True)
+    A._cancel_add("X", e2, "test"); assert "add" not in e2
