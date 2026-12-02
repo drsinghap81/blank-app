@@ -1,7 +1,21 @@
 {
-"generated": "2026-12-01 19:19 UTC",
+"generated": "2026-12-02 12:00 UTC",
 "method": "News clues: government / regulator actions that can move a whole industry (22 Nov 2026, Amritpal, after the PSU-bank look-back\nfound the 21 Oct \"FDI cap in PSU banks to 49%\" report a week before the rally: \"add all authentic news clues, especially similar\ntypes as for PSU\").\n\nSources (checked from GitHub Actions 22 Nov 2026):\n  official  RBI press releases + notifications (rbi.org.in RSS); government outlets in Google News (PIB, DD News, News On AIR)\n  reports   Google News RSS, India edition, ONLY from named financial / national outlets (OUTLETS) - shown as \"Report\"\nEvent types searched (TYPES): FDI / foreign-ownership caps, Cabinet approvals and outlays, PLI, anti-dumping / safeguard / customs\nduty, export bans / curbs, minimum import price, bank mergers, privatisation / stake sales, GST rate changes, MSP / FRP,\nDefence Acquisition Council approvals, ethanol blending, RBI rule changes, plus \"government plans / considering\" reports.\nEach item is matched to NSE basic industries by keywords (IND_KEYS). Direction is only marked where the words say it\n(denies / no plan / rollback / ban = negative). Nothing here is a tested signal - it tells you a story exists.\nWrites data/scan/news_clues.json (last 60 days, de-duplicated).",
 "items": [
+{
+"key": "insurancesectorroundupbiggestmadealsof2026",
+"date": "2026-12-02",
+"title": "Insurance sector round-up: Biggest M&A deals of 2026",
+"url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPQm5udDB4R1ZlZVJMMTAzekFSeHY5b3hxa2hZUzU1ZVVOMUIwYTNIa3AtWnE1dzhVUlg4UFpGZzdZQmRxWFBBZzVzWC1kYm5wVnQxVkI1Nk5PS2xWT21Eb09mbGhYQU5TU2VMdkhEbTJEdERKaHRWSjJEa3MxOHNBSlpzcmxKZmE3Y0l3eTZmd2tYbjhyRi10dHNpUnAtd0hpSmZzMXZKTEZtN0hrX0VYa1V6c3TSAbQBQVVfeXFMT0JubnQweEdWZWVSTDEwM3pBUnh2OW94cWtoWVM1NWVVTjFCMGEzSGtwLVpxNXc4VVJYOFBaRmc3WUJkcVhQQWc1c1gtZGJucFZ0MVZCNTZOT0tsVk9tRG9PZmxoWEFOU1NlTHZIRG0yRHRESmh0VkoyRGtzMThzQUpac3JsSmZhN2NJd3k2ZndrWG44ckYtdHRzaVJwLXdIaUpmczF2SkxGbTdIa19FWGtVenN0?oc=5",
+"source": "Moneycontrol.com",
+"official": false,
+"type": "FDI / foreign cap",
+"industries": [
+"Life Insurance",
+"General Insurance"
+],
+"neg": false
+},
 {
 "key": "batexitsitchotelswithrs2367crorestakesale",
 "date": "2026-12-01",
@@ -307,6 +321,19 @@
 "industries": [
 "Pharmaceuticals",
 "Medical Equipment & Supplies"
+],
+"neg": false
+},
+{
+"key": "intheworksbulkdrugschemewithhigherincentives",
+"date": "2026-11-30",
+"title": "In the works: Bulk drug scheme with \u2018higher\u2019 incentives",
+"url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOLVY2dUFRTF9Dck1sZ2YtWjAwaGhraW44bEZEQzBBbWlyRFl6aHRXMVRwSjRNQm4xMnZuN0NNeXl3RHlsN1pTQmUzRU5fX1Rkb0hhVkdfYmlUQ0I1M2gtOXFWb2s1SWVadEVPWkIzZVlDcXRIOXFiY2txOWpORzQ4UzhiMW1XLWxvZk83bVVhU1c4aklWSUJoaC1UTU1CT3FvcUZITnV4TWVvb2ZQTnBYdWZVTWdPTUZESWxvSldaWkdzbG_SAcoBQVVfeXFMUE5KdF81cmJlVnpkdl85bnVCQjRjNGlMN29OT2R1MV9wOXM4RmJBQ3RSU1pVU3VXQll4T2ZiWXlPbjBncl80bnpIeHFQbk1vaGJuU004ODJVVkJqNDZta2dEbTVFNllaVm9LMkRNVHNMaGhhYlJxYklkb0FoMl9zdUY4ZHUzQUFscXN1SDR0Qjh5d3hBd29VSVVHREhnaExFcndqdG5xQWRlZnhNbFFRSUljVGh2UkxkWVFBU3c3RDkxVnEza2RjS1NnQQ?oc=5",
+"source": "The Financial Express",
+"official": false,
+"type": "Plans / reports",
+"industries": [
+"Pharmaceuticals"
 ],
 "neg": false
 },
@@ -3491,6 +3518,20 @@
 }
 ],
 "by_industry": {
+"Life Insurance": [
+"insurancesectorroundupbiggestmadealsof2026",
+"insurancemustexpandat152xgdpgrowthrateirdaichairmanajayseth",
+"unioncabinetapprovesprudentialsfdiproposalinbhartilifeinsurance",
+"carbikeinsurancerulesmaychangegovtplanshigherpremiumsnofuelwithoutinsuranceaspartofmaj",
+"blackstonebringsinformerhdfcergoceoriteshkumarforindiainsuranceventure"
+],
+"General Insurance": [
+"insurancesectorroundupbiggestmadealsof2026",
+"insurancemustexpandat152xgdpgrowthrateirdaichairmanajayseth",
+"unioncabinetapprovesprudentialsfdiproposalinbhartilifeinsurance",
+"carbikeinsurancerulesmaychangegovtplanshigherpremiumsnofuelwithoutinsuranceaspartofmaj",
+"blackstonebringsinformerhdfcergoceoriteshkumarforindiainsuranceventure"
+],
 "Hotels & Resorts": [
 "batexitsitchotelswithrs2367crorestakesale",
 "itchotelssharesinfocusasbateyescompleteexitthroughrs2286croreblockdeal",
@@ -3658,18 +3699,6 @@
 "cabinetapprovestwoflyoversondelhismbroad",
 "cabinetclearsrs18662croreunderwaterroadrailtunnelunderbrahmaputrainassam"
 ],
-"Life Insurance": [
-"insurancemustexpandat152xgdpgrowthrateirdaichairmanajayseth",
-"unioncabinetapprovesprudentialsfdiproposalinbhartilifeinsurance",
-"carbikeinsurancerulesmaychangegovtplanshigherpremiumsnofuelwithoutinsuranceaspartofmaj",
-"blackstonebringsinformerhdfcergoceoriteshkumarforindiainsuranceventure"
-],
-"General Insurance": [
-"insurancemustexpandat152xgdpgrowthrateirdaichairmanajayseth",
-"unioncabinetapprovesprudentialsfdiproposalinbhartilifeinsurance",
-"carbikeinsurancerulesmaychangegovtplanshigherpremiumsnofuelwithoutinsuranceaspartofmaj",
-"blackstonebringsinformerhdfcergoceoriteshkumarforindiainsuranceventure"
-],
 "Aluminium": [
 "indianrecyclersseekzeroimportdutyonaluminiumscrapamideuexportcurbs",
 "aluminiumspolicydilemmaprotectproducersorgiverecyclerscheaperrawmaterial",
@@ -3724,6 +3753,7 @@
 "Pharmaceuticals": [
 "newbulkdrugincentiveschemewithhigherpayoutsintheworks",
 "plischemesstrengthenindiaspharmaceuticalbulkdrugsandmedicaldevicesmanufacturingecosystem",
+"intheworksbulkdrugschemewithhigherincentives",
 "pharmadepartmentseeks1yearextensionofimportpriceprotectionforkeyinputs",
 "stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
 "plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
