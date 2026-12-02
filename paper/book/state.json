@@ -19,9 +19,9 @@
 "sh": 109,
 "avg": 1871.0,
 "cost": 204500.21463562502,
-"last": 1873.5,
+"last": 1904.0,
 "stop": 1687.9,
-"checked": "2026-12-01",
+"checked": "2026-12-02",
 "sell_next": false,
 "stop_note": "stop 1687.9, then Supertrend red"
 },
@@ -32,9 +32,9 @@
 "sh": 291,
 "avg": 683.7,
 "cost": 199504.20396881254,
-"last": 724.5999755859375,
+"last": 720.25,
 "stop": 615.2,
-"checked": "2026-12-01",
+"checked": "2026-12-02",
 "sell_next": false,
 "stop_note": "stop 615.2, then Supertrend red"
 },
@@ -45,9 +45,9 @@
 "sh": 66,
 "avg": 3070.0,
 "cost": 203177.5849125,
-"last": 3499.60009765625,
+"last": 3443.10009765625,
 "stop": 2769.8,
-"checked": "2026-12-01",
+"checked": "2026-12-02",
 "sell_next": false,
 "stop_note": "stop 2769.8, then Supertrend red"
 },
@@ -69,9 +69,9 @@
 "sh": 955,
 "avg": 303.9,
 "cost": 291023.1615459375,
-"last": 334.04998779296875,
+"last": 331.3999938964844,
 "stop": 283.25,
-"checked": "2026-12-01",
+"checked": "2026-12-02",
 "sell_next": false,
 "stop_note": "stop 283.25, then Supertrend red"
 },
@@ -82,9 +82,9 @@
 "sh": 621,
 "avg": 363.0,
 "cost": 226043.335918125,
-"last": 356.8999938964844,
+"last": 363.8999938964844,
 "stop": 331.3,
-"checked": "2026-12-01",
+"checked": "2026-12-02",
 "sell_next": false,
 "stop_note": "stop 331.3, then Supertrend red"
 },
@@ -139,7 +139,7 @@
 "sh": 106,
 "avg": 1577.0,
 "cost": 167622.00892875,
-"last": 1685.1,
+"last": 1650.0,
 "stop_note": "weekly close < 30-wk SMA (1396.1367)",
 "added": false
 },
@@ -150,7 +150,7 @@
 "sh": 14,
 "avg": 1100.7987,
 "cost": 15453.591445915878,
-"last": 1181.7,
+"last": 1180.9,
 "stop_note": "weekly close < 30-wk SMA (935.9433)",
 "added": false
 }
@@ -177,17 +177,21 @@
 "921:SANGAMIND:2026-11-09",
 "921:SIMPLEXCAS.BO:2026-11-05",
 "921:SIMPLEXINF:2026-11-03",
+"921:SMSPHARMA:2026-12-01",
 "921:SWANDEF:2026-11-09",
 "921:TCS:2026-11-23",
 "921:TEXINFRA:2026-11-27",
 "ath:AGARWALEYE:2026-11-26",
 "ath:ANGELONE:2026-11-13",
 "ath:ASAHIINDIA:2026-11-11",
+"ath:BEML:2026-12-01",
 "ath:DCBBANK:2026-11-12",
 "ath:DRREDDY:2026-11-13",
 "ath:GREAVESCOT:2026-11-27",
 "ath:GUFICBIO:2026-11-09",
+"ath:HAL:2026-12-01",
 "ath:HEGAM:2026-11-05",
+"ath:HEGAM:2026-12-02",
 "ath:HONASA:2026-11-23",
 "ath:HONASA:2026-11-25",
 "ath:INDHOTEL:2026-11-06",
@@ -238,5 +242,5 @@
 "why": "stop"
 }
 ],
-"tb_total": 278567.5384615385
+"tb_total": -1867.8461538461538
 }
