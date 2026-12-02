@@ -46,7 +46,24 @@ ASX_ETFS = {"VAS": "ASX 300 (Vanguard)", "A200": "ASX 200 (Betashares)", "IOZ": 
             "VAF": "Australian bonds", "IAF": "Australian bonds (iShares)", "AAA": "Cash (high interest)",
             # 30 Nov 2026: the rest of AustralianSuper Member Direct's ETF list (data/universe/member_direct.csv)
             "XARO": "Real outcome bonds (Ardea, active)", "GLOB": "Global shares (Barrow Hanley, active)", "OZBD": "Australian composite bonds", "FAIR": "Australian sustainability leaders", "ATEC": "ASX technology", "BNDS": "Australian bonds (Western Asset, active)", "BSUB": "Major bank subordinated debt", "AQLT": "Australian quality", "HGBL": "Global shares, A$ hedged (Betashares)", "BGBL": "Global shares (Betashares)", "URNM": "Uranium miners", "DACE": "Australian core equity (Dimensional)", "FSML": "Australian small companies (Firetrail, active)", "ACDC": "Battery tech & lithium", "ESTX": "Euro Stoxx 50", "TECH": "Global technology (Morningstar)", "ROBO": "Robotics & automation", "HYGG": "Global growth (Hyperion, active)", "MQAE": "Australian equity (Macquarie, active)", "MICH": "Global infrastructure, hedged (Magellan)", "PMGOLD": "Gold (Perth Mint, unhedged)", "PGA1": "Global alpha (Plato, active)", "RCAP": "Global property (Resolution, active)", "SYI": "Australian high dividend (SPDR)", "WDIV": "Global dividend (SPDR)", "SFY": "ASX 50 (SPDR)", "DJRE": "Global real estate (SPDR)", "MVA": "Australian property (VanEck)", "IFRA": "Global infrastructure, hedged (VanEck)", "GRNV": "Australian sustainable equity", "ESGI": "International sustainable equity", "EMKT": "Emerging markets multifactor", "REIT": "International property, hedged", "GDX": "Gold miners (VanEck)", "QHAL": "World quality, A$ hedged", "VACF": "Australian corporate bonds", "VGB": "Australian government bonds", "VDBA": "Diversified balanced (Vanguard)", "VDCO": "Diversified conservative (Vanguard)", "VDGR": "Diversified growth (Vanguard)", "VVLU": "Global value (Vanguard, active)", "VCF": "International credit, hedged", "VIF": "International bonds, hedged", "VLC": "Australian large companies", "VSO": "Australian small companies", "WCMQ": "Global quality growth (WCM, active)", "GLIN": "Global infrastructure, hedged (iShares)", "IESG": "Australia ESG leaders", "IJH": "US mid-cap (S&P 400)", "IOO": "Global 100", "IXI": "Global consumer staples", "IXJ": "Global healthcare", "ILB": "Australian inflation-linked bonds", "IVE": "EAFE developed (iShares)", "IJR": "US small-cap (S&P 600)", "ILC": "ASX 20", "IHD": "ASX high dividend (iShares)"}
-ASX_NO_TOPUP = {"GOLD", "QAU", "ETPMAG", "VAF", "IAF", "AAA", "PMGOLD", "GDX", "URNM", "XARO", "OZBD", "BNDS", "BSUB", "VACF", "VGB", "VCF", "VIF", "ILB"}; US_NO_TOPUP = {"GLD", "SLV", "GDX", "USO", "DBC", "TLT", "IEF", "SHY", "LQD", "HYG", "IBIT"}
+# 2 Dec 2026 (Amritpal: "Put all such world inverse etfs into our app systems"): inverse (bear) ETFs - they rise when the market falls.
+# Daily-reset products: they track the inverse of ONE day's move and lose value in choppy markets, so no top-up rule on them.
+INVERSE_US = {"SH": "Inverse S&P 500 -1x", "PSQ": "Inverse Nasdaq 100 -1x", "DOG": "Inverse Dow 30 -1x", "RWM": "Inverse Russell 2000 -1x",
+              "EUM": "Inverse emerging markets -1x", "EFZ": "Inverse EAFE developed -1x", "SEF": "Inverse US financials -1x", "TBF": "Inverse US 20y govt debt -1x",
+              "SJB": "Inverse US high-yield -1x", "BITI": "Inverse Bitcoin -1x",
+              "SDS": "Inverse S&P 500 -2x", "QID": "Inverse Nasdaq 100 -2x", "DXD": "Inverse Dow 30 -2x", "TWM": "Inverse Russell 2000 -2x",
+              "SKF": "Inverse US financials -2x", "EEV": "Inverse emerging markets -2x", "FXP": "Inverse China large-cap -2x", "REW": "Inverse US technology -2x",
+              "SRS": "Inverse US real estate -2x", "TBT": "Inverse US 20y govt debt -2x", "GLL": "Inverse gold -2x", "ZSL": "Inverse silver -2x",
+              "SCO": "Inverse crude oil -2x", "SBIT": "Inverse Bitcoin -2x",
+              "SPXU": "Inverse S&P 500 -3x", "SQQQ": "Inverse Nasdaq 100 -3x", "SDOW": "Inverse Dow 30 -3x", "TZA": "Inverse Russell 2000 -3x",
+              "SOXS": "Inverse semiconductors -3x", "FAZ": "Inverse US financials -3x", "TECS": "Inverse US technology -3x", "LABD": "Inverse biotech -3x",
+              "YANG": "Inverse China large-cap -3x", "EDZ": "Inverse emerging markets -3x", "DRV": "Inverse US real estate -3x", "ERY": "Inverse US energy -3x",
+              "DUST": "Inverse gold miners -2x", "TMV": "Inverse US 20y govt debt -3x"}
+INVERSE_ASX = {"BEAR": "Inverse ASX 200 -1x (Betashares)", "BBOZ": "Inverse ASX 200 strong -2x to -2.75x (Betashares)",
+               "BBUS": "Inverse S&P 500 strong -2x to -2.75x (Betashares)"}
+US_ETFS.update(INVERSE_US); ASX_ETFS.update(INVERSE_ASX)
+INVERSE = set(INVERSE_US) | set(INVERSE_ASX)
+ASX_NO_TOPUP = {"GOLD", "QAU", "ETPMAG", "VAF", "IAF", "AAA", "PMGOLD", "GDX", "URNM", "XARO", "OZBD", "BNDS", "BSUB", "VACF", "VGB", "VCF", "VIF", "ILB"} | set(INVERSE_ASX); US_NO_TOPUP = {"GLD", "SLV", "GDX", "USO", "DBC", "TLT", "IEF", "SHY", "LQD", "HYG", "IBIT"} | set(INVERSE_US)
 
 
 def rsi(c, n=14):
@@ -384,6 +401,8 @@ def main():
                 r, ch = metrics(x.Close, f"{mkt}:{k}", nm, kind, "ETF", x, market=mkt, no_topup=nt | {f"{mkt}:{z}" for z in nt})
                 if r:
                     r["symbol"] = k; rows.append(r); charts[r["key"]] = ch
+                    if k in INVERSE:
+                        r["inverse"] = True                     # 2 Dec 2026: bear ETF (rises when its market falls; daily reset)
                 else:
                     print("skip", mkt, k, len(x))
             except Exception as e:  # noqa: BLE001
