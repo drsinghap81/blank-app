@@ -41,7 +41,7 @@ CFG = dict(max_open=3, lots=1, day_loss=10000.0, lull=("11:00", "14:30"), last_e
 #             its neighbours and the nearest ROUND strike (BANKNIFTY 500s, NIFTY / FINNIFTY / MIDCPNIFTY 100s, stocks the roundest
 #             strike within one step); ties go to the round one.
 #   entry   : the live order is only sent when the contract is liquid at the signal - bid-ask spread <= 0.5% of the premium (indices)
-#             or <= max(1 tick, 1%) (stocks), at least 5 / 2 lots at the best bid and ask, 50 / 20 lots traded today, premium >= Rs 5
+#             or <= max(1 tick, 1.5%) (stocks; 1% until 2 Dec 2026), at least 5 / 2 lots at the best bid and ask, 50 / 20 lots traded today, premium >= Rs 5
 #             for stocks - and the stop (signal low) is within 6% (indices) / 8% (stocks) of the trigger. Otherwise the trade stays a
 #             paper record marked "skip_live" (it does not take a slot or count to the daily stop).
 #   exit    : the live sell goes at the best bid, re-priced every minute (1 tick lower each time, never under 95% of the stop) until
@@ -51,7 +51,7 @@ CFG = dict(max_open=3, lots=1, day_loss=10000.0, lull=("11:00", "14:30"), last_e
 # 1 Dec 2026 (SWIGGY 180 CE: after the 1R booking the rest had no stop on Angel): while a live lot is held, every 20 s the app checks
 #             its stop order is working on Angel; missing / rejected -> Angel's reason, placed again (2 tries) and a push alert.
 LIQ = dict(index=dict(spread=0.005, depth_lots=5, vol_lots=50, min_prem=0.0, stop_cap=0.06),
-           stock=dict(spread=0.01, depth_lots=2, vol_lots=20, min_prem=5.0, stop_cap=0.08))
+           stock=dict(spread=0.015, depth_lots=2, vol_lots=20, min_prem=5.0, stop_cap=0.08))
 ROUND = {"BANKNIFTY": 500, "NIFTY": 100, "FINNIFTY": 100, "MIDCPNIFTY": 100}
 METALS = {"TATASTEEL", "HINDALCO", "JSWSTEEL", "SAIL", "VEDL", "NMDC", "NATIONALUM", "JINDALSTEL", "HINDZINC", "COALINDIA", "JSL",
           "HINDCOPPER", "APLAPOLLO", "NIFTYMETAL"}
