@@ -116,7 +116,7 @@ def sim(nm, g, y, ver):
     for i, d in enumerate(days):
         F = float(near.loc[d, "CLOSE"])
         if i:
-            r = yr.loc[d] if np.isfinite(yr.loc[d]) else 0.0
+            r = y.loc[d] / y.loc[pd_] - 1 if np.isfinite(y.loc[d] / y.loc[pd_]) else 0.0     # since the last day WITH option data
             if abs(F / prevF - (1 + r)) > 0.15 and abs(F / prevF - 1) <= 0.25:
                 r = F / prevF - 1                                        # a bad Yahoo print: use the futures move that day
             if abs(F / prevF - (1 + r)) > 0.25:                          # split / bonus / demerger: close options, rescale to the new units
