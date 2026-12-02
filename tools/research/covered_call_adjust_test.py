@@ -131,6 +131,10 @@ def sim(nm, g, y, ver):
             r = y.loc[d] / y.loc[pd_] - 1 if np.isfinite(y.loc[d] / y.loc[pd_]) else 0.0     # since the last day WITH option data
             if abs(F / prevF - (1 + r)) > 0.15 and abs(F / prevF - 1) <= 0.25:
                 r = F / prevF - 1                                        # a bad Yahoo print: use the futures move that day
+            if abs(F / prevF - 1) > 0.25 and abs(F / prevF - (1 + r)) <= 0.25 and pos and \
+                    all(x["k"] not in CH.q.get((d, x["e"], x["t"]), {}) for x in pos):
+                r = 0.0                                                  # 2 Dec 2026: Yahoo not adjusted for a split / bonus the
+                                                                         # exchange already applied (BAJFINANCE, HAL): open strikes are gone
             if abs(F / prevF - (1 + r)) > 0.25:                          # split / bonus / demerger: close options, rescale to the new units
                 for x in list(pos):
                     cash -= x["n"] * CH.px(pd_, x["e"], x["t"], x["k"], prevF) * (1 + SLIP); pos.remove(x)
