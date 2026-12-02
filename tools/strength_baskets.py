@@ -44,6 +44,7 @@ VARIANTS = [("6m-top20", 126, 20, "sector"), ("12m-top20", 252, 20, "sector"), (
             # price today, averaged x 100; no re-picks, no rebalancing), so the app chart and the TradingView chart are the same line. The
             # systems run on that line. History uses today's members (hindsight / survivorship) - read the past trades with that in mind.
             ("theme-5lead", 0, 5, "theme"), ("ind-5lead", 0, 5, "ind")]
+XVAR = [("x-theme", "x-theme"), ("x-ind", "x-ind")]
 FRESH = (-3.0, 5.0)   # a live basket is "buy now" while it is within -3% / +5% of its entry (the stock systems' late-entry window)
 TL.KEEP_OPEN = True; TL.MINV, TL.COST = 0, 0.004
 
@@ -188,6 +189,10 @@ def main():
             json.dump(dict(id=bid, group=g, variant=vname, d=dict(t=[str(z.date()) for z in dd.index], o=r2(kd.o), h=r2(kd.h), l=r2(kd.l), c=r2(dd.C), e9=r2(e9.iloc[-520:]), e21=r2(e21.iloc[-520:])),
                            w=dict(t=[str(z.date()) for z in w.index], o=r2(KW.o.reindex(w.index)), h=r2(KW.h.reindex(w.index)), l=r2(KW.l.reindex(w.index)), c=r2(w), s30=r2(ws)), ath_close=round(athc, 2), ath_high=round(trig, 2),
                            ath_month=str(mon.index[am].date())[:7], marks=mk), open(os.path.join(CDIR, bid + ".json"), "w"), separators=(",", ":"))
+    # 3 Dec 2026 (Amritpal: "these are stocks from same theme ... can you also create inter theme basket with same logic too"): cross-group
+    # baskets - the strongest stock of each of the 5 strongest themes / industries (and of ranks 6-10), re-picked monthly, same systems.
+    XR, XH, log, XB = B5.build_a(C, OD, HD, LD, LQ, GS, XVAR, reg, CDIR, START, log, clear=False)
+    rows += XR; hist += XH
     # paper book: 6m-top20 trades from START, 3 slots x 33%, in entry order
     E = sorted([e for e in log["trades"].values() if e["variant"] == PAPER], key=lambda e: (e["d"], e["id"]))
     eq = 1.0; held = []
@@ -226,6 +231,7 @@ def main():
     for vname, _L, _N, _g in VARIANTS:                     # 3 Dec 2026: worst fall from the book valued every day (open-trade dips count)
         if _g in ("theme", "ind"):
             books[vname] = B5.book_daily(hist, vname, LINES)
+    books.update(XB)
     order = {"live": 0, "wait": 1, "none": 2}
     rows.sort(key=lambda r: (order[r["state"]], r.get("gap", 99) if r["state"] == "wait" else -(r.get("ret") or 0), r["variant"] != PAPER))
     json.dump(log, open(LOG, "w"), separators=(",", ":"))
@@ -236,7 +242,7 @@ def main():
     except Exception:  # noqa: BLE001
         NM = {}
     mbk = B5.build_b(C, LQ, pd.Timestamp("2026-12-03"), NM, nif)
-    pap5 = B5.paper_a(log, ["theme-5str", "ind-5str"], START)
+    pap5 = B5.paper_a(log, ["theme-5str", "ind-5str", "x-theme", "x-ind"], START)
     for r in rows:
         r["names"] = [NM.get(m, m) for m in r["members"]]
     json.dump(B5.clean(dict(market_basket=mbk, paper5=pap5, generated=datetime.now(timezone.utc).isoformat(timespec="seconds"), asof=str(last.date()), paper=book, books=books,

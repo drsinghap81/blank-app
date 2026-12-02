@@ -2753,7 +2753,7 @@ async function handleBook(box) {
     <ul class="cb-l">${H.slice(0, 15).map(row).join('') || '<li class="cb-none">None in the last 18 months</li>'}</ul>`
     : '<p class="bs-note">Appears after the next evening scan (the cup / handle tags are new).</p>'}</article>`;
 }
-const SBK_VN = { '6m-top20': 'Sector · 6-month top 20', '12m-top20': 'Sector · 12-month top 20', '12m-top10': 'Sector · 12-month top 10', 'theme-5str': 'Theme · 5 strongest', 'ind-5str': 'Industry · 5 strongest', 'theme-5lead': 'Theme · 5 leaders (fixed)', 'ind-5lead': 'Industry · 5 leaders (fixed)', 'sec-5str': 'Sector · 5 strongest' };
+const SBK_VN = { '6m-top20': 'Sector · 6-month top 20', '12m-top20': 'Sector · 12-month top 20', '12m-top10': 'Sector · 12-month top 10', 'theme-5str': 'Theme · 5 strongest', 'ind-5str': 'Industry · 5 strongest', 'theme-5lead': 'Theme · 5 leaders (fixed)', 'ind-5lead': 'Industry · 5 leaders (fixed)', 'sec-5str': 'Sector · 5 strongest', 'x-theme': 'Across themes · top stock of each strongest theme', 'x-ind': 'Across industries · top stock of each strongest industry', 'x-sec': 'Across sectors · top stock of each strongest sector' };
 // 2 Dec 2026: cash-secured puts at the next support (tools/csp_basket.py -> data/scan/csp_basket.json). Paper / watch only.
 async function cspBasket(box) {
   if (!box) return;
@@ -2807,7 +2807,7 @@ async function basket5View(box) {
   let SW = {}; try { SW = (await lvApi('/api/basket5', { timeout: 6000 })) || {}; } catch (e) { SW = null; }
   const tabs = `<div class="bk5-mk" role="tablist" aria-label="Market">${B5MK.map(([k, f, n]) => `<button role="tab" data-b5mk="${k}" aria-selected="${mk === k}"><span>${f}</span>${n}</button>`).join('')}</div>`;
   if (!J) { box.innerHTML = `<section class="b5">${tabs}<p class="bk5-empty">The ${MKT[mk].name} baskets appear after tonight's scan.</p></section>`; b5Wire(box); return; }
-  const VA = isIN ? ['theme-5str', 'ind-5str'] : (J.variants || ['ind-5str', 'sec-5str']);
+  const VA = isIN ? ['theme-5str', 'ind-5str', 'x-theme', 'x-ind'] : (J.variants || ['ind-5str', 'sec-5str', 'x-ind', 'x-sec']);
   const R = (J.rows || []).filter((r) => VA.includes(r.variant)).map((r) => ({ ...r, _mk: mk, _cdir: isIN ? 'data/scan/sbasket_charts/' : MKT[mk].path + 'sbasket_charts/' }));
   const buy = R.filter((r) => r.state === 'live' && r.buy_now), run = R.filter((r) => r.state === 'live' && !r.buy_now), near = R.filter((r) => r.state === 'wait' && r.gap <= 5).sort((a, z) => a.gap - z.gap);
   const BK = J.books || {}; const best = VA.map((v) => [v, BK[v]]).filter(([, b]) => b);

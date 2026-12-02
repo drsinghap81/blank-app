@@ -22,7 +22,7 @@ import group_pulse as GP  # noqa: E402
 from session import drop_partial  # noqa: E402
 
 START = pd.Timestamp("2026-12-03")
-VARIANTS = [("ind-5str", "ind"), ("sec-5str", "sector")]
+VARIANTS = [("ind-5str", "ind"), ("sec-5str", "sector"), ("x-ind", "x-ind"), ("x-sec", "x-sector")]
 
 
 def download(tickers, period="12y"):

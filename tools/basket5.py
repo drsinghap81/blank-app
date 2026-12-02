@@ -38,13 +38,35 @@ def r2(v):
     return [None if (z is None or (isinstance(z, float) and np.isnan(z))) else round(float(z), 2) for z in v]
 
 
-def line(C, R1, LQ, LK, cols, me, N=5, RO=None, RH=None, RL=None):
-    """monthly re-picked equal-weight line over `cols` -> (ret series, picks {first day: members}, o/h/l ratios)"""
+def cross_pick(LQ, LK, d, groups, N=5, skip=0):
+    """3 Dec 2026 (Amritpal: "can you also create inter theme basket with same logic"): rank the groups by the average 6-month return of
+    their 5 strongest liquid stocks; from the groups ranked skip+1 .. take the single strongest stock of each (no repeats) until N."""
+    sc = []
+    for g, cols in groups.items():
+        lk = LK.loc[d, cols]; ok = LQ.loc[d, cols] & lk.notna(); top = lk[ok].sort_values(ascending=False).head(5)
+        if len(top) >= 5:
+            sc.append((float(top.mean()), g, list(top.index)))
+    sc.sort(reverse=True); out = []
+    for _, g, top in sc[skip:]:
+        s_ = next((x for x in top if x not in out), None)
+        if s_:
+            out.append(s_)
+        if len(out) >= N:
+            break
+    return out
+
+
+def line(C, R1, LQ, LK, cols, me, N=5, RO=None, RH=None, RL=None, groups=None, skip=0):
+    """monthly re-picked equal-weight line over `cols` -> (ret series, picks {first day: members}, o/h/l ratios).
+    groups: cross-group basket (cross_pick) instead of the top N of `cols`."""
     ret = pd.Series(0.0, index=C.index); prev = set(); picks = {}; gaps = []
     ro, rh, rl = (pd.Series(np.nan, index=C.index) for _ in range(3))
     for i, d in enumerate(me[:-1]):
-        lk = LK.loc[d, cols]; ok = LQ.loc[d, cols] & lk.notna()
-        pick = list(lk[ok].sort_values(ascending=False).head(N).index)
+        if groups is not None:
+            pick = cross_pick(LQ, LK, d, groups, N, skip)
+        else:
+            lk = LK.loc[d, cols]; ok = LQ.loc[d, cols] & lk.notna()
+            pick = list(lk[ok].sort_values(ascending=False).head(N).index)
         if len(pick) < N:
             if picks:
                 gaps.append(d)                                  # a month the basket could not be formed (its line goes flat)
@@ -67,19 +89,29 @@ def frames(C, O, H, L):
     return R1, RO, RH, RL
 
 
-def build_a(C, O, H, L, LQ, GS, variants, reg, cdir, start, log, mkt_label=""):
-    """GS = {group-set name: {group: [symbols]}}, variants = [(name, set)] -> rows, hist, log (updated), books"""
+XNAME = {"theme": "themes", "ind": "industries", "sector": "sectors"}
+
+
+def build_a(C, O, H, L, LQ, GS, variants, reg, cdir, start, log, mkt_label="", clear=True):
+    """GS = {group-set name: {group: [symbols]}}, variants = [(name, set)] -> rows, hist, log (updated), books.
+    A set "x-<set>" = cross-group baskets: the strongest stock of each of the 5 strongest groups (ranks 1-5) and of ranks 6-10."""
     R1, RO, RH, RL = frames(C, O, H, L); LK = C / C.shift(126) - 1; me = month_ends(C)
     os.makedirs(cdir, exist_ok=True)
-    for f in os.listdir(cdir):
-        os.remove(os.path.join(cdir, f))
+    if clear:
+        for f in os.listdir(cdir):
+            os.remove(os.path.join(cdir, f))
     rows, hist = [], []; last = C.index[-1]; LINES = {}
     for vname, gset in variants:
-        for g, cols in GS[gset].items():
-            cols = [c for c in cols if c in C.columns]
+        if gset.startswith("x-"):
+            base = gset[2:]; GG = {g: [c for c in v if c in C.columns] for g, v in GS[base].items()}
+            items = {f"Across {XNAME.get(base, base)} · ranks 1-5": (GG, 0), f"Across {XNAME.get(base, base)} · ranks 6-10": (GG, 5)}
+        else:
+            items = {g: (None, 0) for g in GS[gset]}
+        for g, (GG_, skip) in items.items():
+            cols = list(C.columns) if GG_ is not None else [c for c in GS[gset][g] if c in C.columns]
             if len(cols) < 6:
                 continue
-            ret, picks, ro, rh, rl = line(C, R1, LQ, LK, cols, me, 5, RO, RH, RL)
+            ret, picks, ro, rh, rl = line(C, R1, LQ, LK, cols, me, 5, RO, RH, RL, groups=GG_, skip=skip)
             if not picks or any(g_ >= C.index[-1] - pd.DateOffset(years=3) for g_ in line.gaps):
                 continue                                        # 3 Dec 2026: skip groups that lacked 5 liquid stocks in the last 3 years
             first = min(picks); lv = 100 * (1 + ret[ret.index >= first]).cumprod()
