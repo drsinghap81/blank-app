@@ -2046,3 +2046,4 @@ button.t3-tile[aria-pressed="true"], button.t3-rule[aria-pressed="true"] { outli
 .sx-hh{margin:10px 0 2px;font-size:13px}
 /* 2 Dec 2026: strength baskets card rows open a chart */
 .sbk-r{cursor:pointer}
+.sbk-r small.sbk-mem{white-space:normal;overflow:visible;text-overflow:clip;display:block;line-height:1.35;margin-top:2px}
