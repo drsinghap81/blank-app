@@ -134,13 +134,13 @@ def build_a(C, O, H, L, LQ, GS, variants, reg, cdir, start, log, mkt_label=""):
                       open(os.path.join(cdir, bid + ".json"), "w"), separators=(",", ":"))
     books = {}
     for vname, _g in variants:
-        books[vname] = book(hist, vname, last)
+        books[vname] = book(hist, vname, last, first=max(pd.Timestamp("2010-01-01"), C.index[0] + pd.Timedelta(days=400)))
     order = {"live": 0, "wait": 1, "none": 2}
     rows.sort(key=lambda r: (order[r["state"]], r.get("gap", 99) if r["state"] == "wait" else -(r.get("ret") or 0)))
     return rows, sorted(hist, key=lambda h: h["d"], reverse=True), log, books
 
 
-def book(hist, vname, last, slots=5):
+def book(hist, vname, last, slots=5, first=pd.Timestamp("2010-01-01")):
     H = sorted([h for h in hist if h["variant"] == vname], key=lambda h: (h["d"], h["id"]))
     eq = 1.0; peak = 1.0; mdd = 0.0; op = []; curve = {}; taken = []
     for h in H:
@@ -152,7 +152,7 @@ def book(hist, vname, last, slots=5):
             op.append((h["dx"], eq * h["ret"] / 100 / slots)); taken.append(h)
     for o in sorted(op, key=lambda o: o[0] or "9999"):
         eq += o[1]; peak = max(peak, eq); mdd = min(mdd, eq / peak - 1); curve[o[0] or str(last.date())] = eq
-    yrs = max((last - pd.Timestamp("2010-01-01")).days / 365.25, 1)
+    yrs = max((last - first).days / 365.25, 1)
     ys = {}
     for dd_, v in sorted(curve.items()):
         ys[dd_[:4]] = v
@@ -161,7 +161,7 @@ def book(hist, vname, last, slots=5):
         yr[y] = round((ys[y] / pv - 1) * 100, 1); pv = ys[y]
     return dict(cagr=round((eq ** (1 / yrs) - 1) * 100, 1), worst=round(mdd * 100, 1), trades=len(taken), signals=len(H),
                 win=round(100 * sum(1 for h in taken if h["ret"] > 0) / max(1, len(taken))), avg=round(sum(h["ret"] for h in taken) / max(1, len(taken)), 1),
-                total=round((eq - 1) * 100, 1), years=yr, slots=slots)
+                total=round((eq - 1) * 100, 1), years=yr, slots=slots, start=str(first.date()))
 
 
 def paper_a(log, variants, start, slots=5):
@@ -193,25 +193,40 @@ def build_b(C, LQ, start, names=None, bench=None):
         if len(z) < 60:
             return None
         e = (1 + z).cumprod(); yrs = max((z.index[-1] - z.index[0]).days / 365.25, 0.25)
-        return dict(cagr=round((e.iloc[-1] ** (1 / yrs) - 1) * 100, 1), worst=round((e / e.cummax() - 1).min() * 100, 1))
+        return dict(cagr=round(float(e.iloc[-1] ** (1 / yrs) - 1) * 100, 1), worst=round(float((e / e.cummax() - 1).min()) * 100, 1), start=str(z.index[0].date()))
     last = C.index[-1]
     ys = (1 + r).groupby(r.index.year).prod() - 1
     # the 5 to hold now = the pick at the last completed month-end
     d_now = max(d for d in me if d.to_period("M") < last.to_period("M"))       # the pick made at the last completed month-end
     lk = LK.loc[d_now]; ok = LQ.loc[d_now] & lk.notna(); hold = list(lk[ok].sort_values(ascending=False).head(5).index)
-    mem = [dict(symbol=s, name=(names or {}).get(s, s), r6=round(float(lk[s]) * 100, 1), px=round(float(C[s].dropna().iloc[-1]), 2),
-                mtd=round(float(C[s].iloc[-1] / C[s].loc[:d_now].dropna().iloc[-1] - 1) * 100, 1)) for s in hold]
+    def mtd(s):
+        a_, b_ = C[s].dropna(), C[s].loc[:d_now].dropna()
+        return round(float(a_.iloc[-1] / b_.iloc[-1] - 1) * 100, 1) if len(a_) and len(b_) else None
+    mem = [dict(symbol=s, name=str((names or {}).get(s, s)), r6=round(float(lk[s]) * 100, 1), px=round(float(C[s].dropna().iloc[-1]), 2), mtd=mtd(s)) for s in hold]
     nxt = last + pd.offsets.MonthEnd(0)                                          # re-picked at this month's last close
     pap = eq[eq.index >= start]
     bst = None
     if bench is not None:
         b = bench.reindex(r.index).ffill(); br = b.pct_change().fillna(0)
-        bst = dict(cagr=round((((1 + br).prod()) ** (1 / max((r.index[-1] - r.index[0]).days / 365.25, 1)) - 1) * 100, 1),
-                   worst=round(((1 + br).cumprod() / (1 + br).cumprod().cummax() - 1).min() * 100, 1))
+        bst = dict(cagr=round(float(((1 + br).prod()) ** (1 / max((r.index[-1] - r.index[0]).days / 365.25, 1)) - 1) * 100, 1),
+                   worst=round(float(((1 + br).cumprod() / (1 + br).cumprod().cummax() - 1).min()) * 100, 1))
     curve = eq.resample("ME").last()
-    return dict(members=mem, picked=str(d_now.date()), next_rebalance=str(nxt.date()),
+    return clean(dict(members=mem, picked=str(d_now.date()), next_rebalance=str(nxt.date()),
                 since2010=stats(first), since2019=stats(pd.Timestamp("2019-01-01")), last2y=stats(last - pd.DateOffset(years=2)),
                 years={str(k): round(float(v) * 100, 1) for k, v in ys.items()}, bench=bst,
                 curve=dict(t=[str(z.date())[:7] for z in curve.index], v=r2(curve.values * 100)),
                 paper=dict(start=str(start.date()), ret=round((float(pap.iloc[-1] / pap.iloc[0]) - 1) * 100, 2) if len(pap) > 1 else 0.0),
-                rule="The 5 strongest liquid stocks of the whole market by 6-month return, equal weight, held all the time; swapped at each month-end (0.4% cost x turnover).")
+                rule="The 5 strongest liquid stocks of the whole market by 6-month return, equal weight, held all the time; swapped at each month-end (0.4% cost x turnover)."))
+
+
+def clean(o):
+    """no NaN / inf in the JSON (a single NaN makes the whole file unreadable in the browser)"""
+    if isinstance(o, dict):
+        return {k: clean(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [clean(v) for v in o]
+    if isinstance(o, (float, np.floating)):
+        return None if not np.isfinite(o) else float(o)
+    if isinstance(o, np.integer):
+        return int(o)
+    return o

@@ -94,7 +94,7 @@ def run(mkt):
                variants=[v for v, _ in VARIANTS], rows=rows, history=hist[:300], books=books, paper=B5.paper_a(log, [v for v, _ in VARIANTS], START),
                market_basket=bk, groups={k: len(v) for k, v in GS.items()}, stocks=int(C.shape[1]),
                note="Today's listed stocks only (survivorship flatters the backtests). Paper / watch only.")
-    json.dump(res, open(os.path.join(out, "baskets5.json"), "w"), separators=(",", ":"))
+    json.dump(B5.clean(res), open(os.path.join(out, "baskets5.json"), "w"), separators=(",", ":"), allow_nan=False)
     n = {s: sum(1 for r in rows if r["state"] == s) for s in ("live", "wait", "none")}
     print(f"{mkt} {res['asof']}: {C.shape[1]} stocks, {len(rows)} baskets {n}; books " + "; ".join(f"{k} {b['cagr']}%/yr {b['worst']}% ({b['trades']})" for k, b in books.items()))
     if bk:

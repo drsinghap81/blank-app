@@ -2816,7 +2816,7 @@ async function basket5View(box) {
     <div class="b5-hero">
       <article class="b5-tile b5-b">
         <header><span class="b5-ic">◉</span><div><b>Market top 5</b><small>always held · swapped monthly</small></div>${tog('B', sw.B && sw.B.on, noBroker)}</header>
-        ${MB ? `<div class="b5-kpi"><div><b class="up">${b5Pct(MB.since2010 && MB.since2010.cagr)}</b><small>a year since 2010</small></div><div><b class="down">${b5Pct(MB.since2010 && MB.since2010.worst, 0)}</b><small>worst fall</small></div>${MB.bench ? `<div><b>${b5Pct(MB.bench.cagr)}</b><small>index</small></div>` : ''}</div>
+        ${MB ? `<div class="b5-kpi"><div><b class="up">${b5Pct(MB.since2010 && MB.since2010.cagr)}</b><small>a year since ${esc(((MB.since2010 && MB.since2010.start) || '2010').slice(0, 4))}</small></div><div><b class="down">${b5Pct(MB.since2010 && MB.since2010.worst, 0)}</b><small>worst fall</small></div>${MB.bench ? `<div><b>${b5Pct(MB.bench.cagr)}</b><small>index</small></div>` : ''}</div>
           ${b5Spark(((MB.curve && MB.curve.v) || []).map((x) => (x > 0 ? Math.log(x) : null)), 300, 56, 'var(--accent)')}
           <div class="b5-hold">${(MB.members || []).map((m) => `<div class="b5-h1"><span>${esc(m.symbol)}</span><i style="width:${Math.min(100, Math.max(6, (m.r6 || 0) / Math.max(...MB.members.map((x) => x.r6 || 1)) * 100))}%"></i><b>${b5Pct(m.r6, 0)}</b></div>`).join('')}</div>
           <div class="b5-foot"><span>Next swap <b>${day(MB.next_rebalance)}</b></span><span>Paper <b class="${(MB.paper && MB.paper.ret) >= 0 ? 'up' : 'down'}">${b5Pct(MB.paper && MB.paper.ret, 2)}</b></span><span>2 yrs <b>${b5Pct(MB.last2y && MB.last2y.cagr)}</b>/yr</span></div>
@@ -2824,7 +2824,7 @@ async function basket5View(box) {
       </article>
       <article class="b5-tile b5-a">
         <header><span class="b5-ic">▦</span><div><b>Group baskets</b><small>5 strongest per ${isIN ? 'theme / industry' : 'industry / sector'} · bought on breakout</small></div>${tog('A', sw.A && sw.A.on, noBroker)}</header>
-        <div class="b5-kpi">${best.map(([v, b]) => `<div><b class="${b.cagr >= 0 ? 'up' : 'down'}">${b5Pct(b.cagr)}</b><small>${esc((SBK_VN[v] || v).split(' · ')[0])} /yr · fall ${fmt(b.worst, 0)}%</small></div>`).join('')}</div>
+        <div class="b5-kpi">${best.map(([v, b]) => `<div><b class="${b.cagr >= 0 ? 'up' : 'down'}">${b5Pct(b.cagr)}</b><small>${esc((SBK_VN[v] || v).split(' · ')[0])} /yr since ${esc((b.start || '2010').slice(0, 4))} · fall ${fmt(b.worst, 0)}%</small></div>`).join('')}</div>
         <div class="b5-cnt"><div class="go"><b>${buy.length}</b><small>buy now</small></div><div class="run"><b>${run.length}</b><small>in a trade</small></div><div class="wait"><b>${near.length}</b><small>near trigger</small></div><div><b>${R.length}</b><small>baskets</small></div></div>
         <div class="b5-foot"><span>Paper since ${PA ? day(PA.start) : '–'}</span><span><b>${PA ? PA.taken : 0}</b> trades</span><span><b class="${(PA && PA.ret) >= 0 ? 'up' : 'down'}">${b5Pct(PA && PA.ret, 2)}</b></span></div>
       </article>

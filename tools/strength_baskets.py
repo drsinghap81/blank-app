@@ -222,12 +222,12 @@ def main():
     pap5 = B5.paper_a(log, ["theme-5str", "ind-5str"], START)
     for r in rows:
         r["names"] = [NM.get(m, m) for m in r["members"]]
-    json.dump(dict(market_basket=mbk, paper5=pap5, generated=datetime.now(timezone.utc).isoformat(timespec="seconds"), asof=str(last.date()), paper=book, books=books,
+    json.dump(B5.clean(dict(market_basket=mbk, paper5=pap5, generated=datetime.now(timezone.utc).isoformat(timespec="seconds"), asof=str(last.date()), paper=book, books=books,
                    history=sorted(hist, key=lambda h: h["d"], reverse=True),
                    rows=rows, variants=[dict(id=v, months=L // 21, top=N, groups=gs) for v, L, N, gs in VARIANTS],
                    test="Walk-forward (tools/research/rule_baskets_test.py): 6m-top20, 3 slots - 2010-18 +6.7%/yr -4%; 2019-26 +15.1%/yr -4% (23 signals); last 2 years -2.2%. Live stock systems 2019-26 +33%/yr -18%.",
-                   note="Paper / watch only. Baskets use today's sector lists; the line's high = its close."),
-              open(OUT, "w"), separators=(",", ":"))
+                   note="Paper / watch only. Baskets use today's sector lists; the line's high = its close.")),
+              open(OUT, "w"), separators=(",", ":"), allow_nan=False)
     n = {s: sum(1 for r in rows if r["state"] == s) for s in order}
     for k, b in books.items():
         print(f"book {k}: {b['cagr']}%/yr worst {b['worst']}% trades {b['trades']}/{b['signals']} win {b['win']}% avg {b['avg']}% total {b['total']}% years {b['years']}")
