@@ -117,6 +117,8 @@ def sim(nm, g, y, ver):
         F = float(near.loc[d, "CLOSE"])
         if i:
             r = yr.loc[d] if np.isfinite(yr.loc[d]) else 0.0
+            if abs(F / prevF - (1 + r)) > 0.15 and abs(F / prevF - 1) <= 0.25:
+                r = F / prevF - 1                                        # a bad Yahoo print: use the futures move that day
             if abs(F / prevF - (1 + r)) > 0.25:                          # split / bonus / demerger: close options, rescale to the new units
                 for x in list(pos):
                     cash -= x["n"] * CH.px(pd_, x["e"], x["t"], x["k"], prevF) * (1 + SLIP); pos.remove(x)
@@ -215,7 +217,9 @@ def main():
         for v in VERS:
             if not R[v]:
                 continue
-            P = pd.DataFrame({k: s[s.index >= a] for k, s in R[v].items()}).fillna(0)
+            P = pd.DataFrame({k: s[s.index >= a] for k, s in R[v].items() if (s.index >= a).any()}).fillna(0)
+            if P.empty:
+                print(f"R|   {NMV[v]:40} | every stock wiped out before this period", flush=True); continue
             pr = P.mean(axis=1); eq = (1 + pr).cumprod(); yrs = max((pr.index[-1] - pr.index[0]).days / 365.25, 0.5)
             per = {k: ((1 + P[k]).prod() ** (1 / yrs) - 1) * 100 for k in P}
             wst = min(per.values())
