@@ -191,8 +191,9 @@ def main():
                            w=dict(t=[str(z.date()) for z in w.index], o=r2(KW.o.reindex(w.index)), h=r2(KW.h.reindex(w.index)), l=r2(KW.l.reindex(w.index)), c=r2(w), s30=r2(ws)), ath_close=round(athc, 2), ath_high=round(trig, 2),
                            ath_month=str(mon.index[am].date())[:7], marks=mk), open(os.path.join(CDIR, bid + ".json"), "w"), separators=(",", ":"))
     # 3 Dec 2026 (Amritpal: "these are stocks from same theme ... can you also create inter theme basket with same logic too"): cross-group
-    # baskets - the strongest stock of each of the 5 strongest themes / industries (and of ranks 6-10), re-picked monthly, same systems.
-    XR, XH, log, XB = B5.build_a(C, OD, HD, LD, LQ, GS, XVAR, reg, CDIR, START, log, clear=False)
+    # baskets - "Basket chart must break out" + "RS + stage 2 + 30-wk up": the 5 strongest stocks on RS vs Nifty in stage 2, one per
+    # theme / industry (and the next 5), re-picked monthly; traded only when the basket's own chart triggers Momentum / Cup 9/21.
+    XR, XH, log, XB = B5.build_a(C, OD, HD, LD, LQ, GS, XVAR, reg, CDIR, START, log, clear=False, bench=nif)
     rows += XR; hist += XH
     # paper book: 6m-top20 trades from START, 3 slots x 33%, in entry order
     E = sorted([e for e in log["trades"].values() if e["variant"] == PAPER], key=lambda e: (e["d"], e["id"]))

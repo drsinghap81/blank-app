@@ -85,7 +85,7 @@ def run(mkt):
         log = json.load(open(logp))
     except Exception:  # noqa: BLE001
         log = dict(start=str(START.date()), trades={})
-    rows, hist, log, books = B5.build_a(C, O, H, L, LQ, GS, VARIANTS, reg, cdir, START, log)
+    rows, hist, log, books = B5.build_a(C, O, H, L, LQ, GS, VARIANTS, reg, cdir, START, log, bench=bench)
     for r in rows:
         r["names"] = [names.get(m, m) for m in r["members"]]
     bk = B5.build_b(C, LQ, START, names, bench)

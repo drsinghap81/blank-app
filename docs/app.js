@@ -2753,7 +2753,7 @@ async function handleBook(box) {
     <ul class="cb-l">${H.slice(0, 15).map(row).join('') || '<li class="cb-none">None in the last 18 months</li>'}</ul>`
     : '<p class="bs-note">Appears after the next evening scan (the cup / handle tags are new).</p>'}</article>`;
 }
-const SBK_VN = { '6m-top20': 'Sector · 6-month top 20', '12m-top20': 'Sector · 12-month top 20', '12m-top10': 'Sector · 12-month top 10', 'theme-5str': 'Theme · 5 strongest', 'ind-5str': 'Industry · 5 strongest', 'theme-5lead': 'Theme · 5 leaders (fixed)', 'ind-5lead': 'Industry · 5 leaders (fixed)', 'sec-5str': 'Sector · 5 strongest', 'x-theme': 'Across themes · top stock of each strongest theme', 'x-ind': 'Across industries · top stock of each strongest industry', 'x-sec': 'Across sectors · top stock of each strongest sector' };
+const SBK_VN = { '6m-top20': 'Sector · 6-month top 20', '12m-top20': 'Sector · 12-month top 20', '12m-top10': 'Sector · 12-month top 10', 'theme-5str': 'Theme · 5 strongest', 'ind-5str': 'Industry · 5 strongest', 'theme-5lead': 'Theme · 5 leaders (fixed)', 'ind-5lead': 'Industry · 5 leaders (fixed)', 'sec-5str': 'Sector · 5 strongest', 'x-theme': 'Strong across themes · RS + stage 2, one per theme', 'x-ind': 'Strong across industries · RS + stage 2, one per industry', 'x-sec': 'Strong across sectors · RS + stage 2, one per sector' };
 // 2 Dec 2026: cash-secured puts at the next support (tools/csp_basket.py -> data/scan/csp_basket.json). Paper / watch only.
 async function cspBasket(box) {
   if (!box) return;

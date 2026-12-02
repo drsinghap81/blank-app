@@ -38,22 +38,36 @@ def r2(v):
     return [None if (z is None or (isinstance(z, float) and np.isnan(z))) else round(float(z), 2) for z in v]
 
 
-def cross_pick(LQ, LK, d, groups, N=5, skip=0):
-    """3 Dec 2026 (Amritpal: "can you also create inter theme basket with same logic"): rank the groups by the average 6-month return of
-    their 5 strongest liquid stocks; from the groups ranked skip+1 .. take the single strongest stock of each (no repeats) until N."""
-    sc = []
+def strength_frame(C, bench=None):
+    """3 Dec 2026 (Amritpal: "not picking a high return stock but picking the ones what are good on strength" -> RS + stage 2 + 30-wk up):
+    score = Mansfield RS (stock / index vs its own 52-week average), kept only in stage 2 (close above a rising 30-week ~ 150-day
+    average) and with RS above zero. No index -> the equal-weight market line."""
+    if bench is None:
+        idx = (1 + (C / C.shift(1) - 1).clip(-0.2, 0.2).mean(axis=1).fillna(0)).cumprod()
+    else:
+        idx = pd.Series(bench).reindex(C.index).ffill()
+    rel = C.div(idx, axis=0); mrs = rel / rel.rolling(250, min_periods=200).mean() - 1
+    s150 = C.rolling(150, min_periods=120).mean(); st2 = (C > s150) & (s150 > s150.shift(20))
+    return mrs.where(st2 & (mrs > 0))
+
+
+def cross_pick(LQ, SC, d, groups, N=5, skip=0):
+    """the strongest stocks by SC (strength_frame) across all groups, at most one per group (a pick blocks every group it belongs to);
+    skip=0 -> picks 1-5, skip=5 -> picks 6-10."""
+    of = {}
     for g, cols in groups.items():
-        lk = LK.loc[d, cols]; ok = LQ.loc[d, cols] & lk.notna(); top = lk[ok].sort_values(ascending=False).head(5)
-        if len(top) >= 5:
-            sc.append((float(top.mean()), g, list(top.index)))
-    sc.sort(reverse=True); out = []
-    for _, g, top in sc[skip:]:
-        s_ = next((x for x in top if x not in out), None)
-        if s_:
-            out.append(s_)
-        if len(out) >= N:
+        for c in cols:
+            of.setdefault(c, set()).add(g)
+    sc = SC.loc[d]; ok = LQ.loc[d] & sc.notna(); cand = sc[ok].sort_values(ascending=False)
+    used, out = set(), []
+    for s_ in cand.index:
+        gs = of.get(s_)
+        if not gs or gs & used:
+            continue
+        out.append(s_); used |= gs
+        if len(out) >= N + skip:
             break
-    return out
+    return out[skip:skip + N]
 
 
 def line(C, R1, LQ, LK, cols, me, N=5, RO=None, RH=None, RL=None, groups=None, skip=0):
@@ -63,7 +77,7 @@ def line(C, R1, LQ, LK, cols, me, N=5, RO=None, RH=None, RL=None, groups=None, s
     ro, rh, rl = (pd.Series(np.nan, index=C.index) for _ in range(3))
     for i, d in enumerate(me[:-1]):
         if groups is not None:
-            pick = cross_pick(LQ, LK, d, groups, N, skip)
+            pick = cross_pick(LQ, line.SC, d, groups, N, skip)
         else:
             lk = LK.loc[d, cols]; ok = LQ.loc[d, cols] & lk.notna()
             pick = list(lk[ok].sort_values(ascending=False).head(N).index)
@@ -92,10 +106,12 @@ def frames(C, O, H, L):
 XNAME = {"theme": "themes", "ind": "industries", "sector": "sectors"}
 
 
-def build_a(C, O, H, L, LQ, GS, variants, reg, cdir, start, log, mkt_label="", clear=True):
+def build_a(C, O, H, L, LQ, GS, variants, reg, cdir, start, log, mkt_label="", clear=True, bench=None):
     """GS = {group-set name: {group: [symbols]}}, variants = [(name, set)] -> rows, hist, log (updated), books.
-    A set "x-<set>" = cross-group baskets: the strongest stock of each of the 5 strongest groups (ranks 1-5) and of ranks 6-10."""
+    A set "x-<set>" = cross-group baskets: the 5 strongest stocks on RS + stage 2 (strength_frame), one per group (and the next 5)."""
     R1, RO, RH, RL = frames(C, O, H, L); LK = C / C.shift(126) - 1; me = month_ends(C)
+    if any(gs_.startswith("x-") for _, gs_ in variants):
+        line.SC = strength_frame(C, bench)
     os.makedirs(cdir, exist_ok=True)
     if clear:
         for f in os.listdir(cdir):
@@ -104,7 +120,7 @@ def build_a(C, O, H, L, LQ, GS, variants, reg, cdir, start, log, mkt_label="", c
     for vname, gset in variants:
         if gset.startswith("x-"):
             base = gset[2:]; GG = {g: [c for c in v if c in C.columns] for g, v in GS[base].items()}
-            items = {f"Across {XNAME.get(base, base)} · ranks 1-5": (GG, 0), f"Across {XNAME.get(base, base)} · ranks 6-10": (GG, 5)}
+            items = {f"Strong across {XNAME.get(base, base)} · 1-5": (GG, 0), f"Strong across {XNAME.get(base, base)} · 6-10": (GG, 5)}
         else:
             items = {g: (None, 0) for g in GS[gset]}
         for g, (GG_, skip) in items.items():
@@ -112,7 +128,7 @@ def build_a(C, O, H, L, LQ, GS, variants, reg, cdir, start, log, mkt_label="", c
             if len(cols) < 6:
                 continue
             ret, picks, ro, rh, rl = line(C, R1, LQ, LK, cols, me, 5, RO, RH, RL, groups=GG_, skip=skip)
-            if not picks or any(g_ >= C.index[-1] - pd.DateOffset(years=3) for g_ in line.gaps):
+            if not picks or (GG_ is None and any(g_ >= C.index[-1] - pd.DateOffset(years=3) for g_ in line.gaps)):   # strong-across: a gap = too few strong stocks -> flat (cash)
                 continue                                        # 3 Dec 2026: skip groups that lacked 5 liquid stocks in the last 3 years
             first = min(picks); lv = 100 * (1 + ret[ret.index >= first]).cumprod()
             x = pd.DataFrame({"O": lv, "H": lv, "L": lv, "C": lv, "V": 1e12})
