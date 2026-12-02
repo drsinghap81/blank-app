@@ -1,0 +1,31 @@
+name: fetch-optcc
+# 2 Dec 2026 (Amritpal: covered call + put on dips on the top large caps): CE and PE, strikes 0.85-1.15 x the near future, nearest 3
+# expiries, 2011-2026, only RELIANCE HDFCBANK ICICIBANK TCS INFY BHARTIARTL ITC LT SBIN KOTAKBANK TATASTEEL TATAMOTORS (TMPV after the demerger)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  chunk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        typ: ["CE", "PE"]
+        year: ["2011", "2012", "2013", "2014", "2015", "2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q pandas requests
+      - run: |
+          T="${{ matrix.typ }}"; Y="${{ matrix.year }}"
+          mkdir -p occ && OPTWIN=data/optwin_cc.csv OPT_TYPE=$T STRIKE_LO=0.85 STRIKE_HI=1.15 python tools/fetch_optstk.py $Y-01-01 $Y-12-31 occ/occ_${T}_${Y}.csv 2>&1 | tail -3 | tee occ/log_${T}_${Y}.txt
+          gzip -f occ/occ_${T}_${Y}.csv
+          echo "TAG=${T}-${Y}" >> $GITHUB_ENV
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898499+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan optcc-$TAG; git rm -rq --cached . ; git add -f occ; git commit -qm "optcc $TAG" || exit 0
+          for i in 1 2 3; do git push -f origin optcc-$TAG && break; sleep 10; done
