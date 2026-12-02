@@ -48,8 +48,19 @@ def adds_for(x, t):
 
     sh = []                       # confirmed swing highs: (index, price)
     lvl1 = lvl2 = None; pend2c = None
-    armed = False; hh = h[i0]
+    armed = False; hh = h[i0]; pe21 = None
     for j in range(i0 + 1, i1):
+        # 2 Dec 2026 (Amritpal: "add near 21 ema"): a pullback that tests and holds the daily EMA 21 (low within 1%, close at or above)
+        #   E21C buy that day's close; E21B buy the next 3 days above that day's high + 0.15% (the bounce)
+        if pe21 is not None and "E21B" not in out:
+            if j <= pe21[1] and h[j] > pe21[0]:
+                rec("E21B", j, max(o[j], pe21[0])); pe21 = None
+            elif j > pe21[1]:
+                pe21 = None
+        if j - i0 >= 5 and l[j] <= e21[j] * 1.01 and c[j] >= e21[j]:
+            rec("E21C", j, c[j])
+            if pe21 is None and "E21B" not in out:
+                pe21 = (h[j] * (1 + BUF), j + 3)
         # ADDHH (10 Nov rule): armed by a low that tests and holds the EMA21 / 30-week SMA, then a trade above the highest high since entry
         if armed and h[j] > hh * (1 + BUF):
             rec("ADDHH", j, max(o[j], hh * (1 + BUF)))
@@ -78,6 +89,9 @@ def adds_for(x, t):
             if "ADD1" not in out and crossed_since <= new * (1 + BUF):
                 lvl1 = new
             sh.append((s_, new))
+    for k in ("ADD2", "E21B"):                    # either rule, whichever comes first (still one add per trade)
+        if k in out and ("EITHER" not in out or out[k]["da"] < out["EITHER"]["da"]):
+            out["EITHER"] = out[k]
     return out
 
 

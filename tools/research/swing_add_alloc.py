@@ -55,14 +55,14 @@ def main():
             for k, v in a.items():
                 pr = ref[ref.index < v["da"]]
                 r0 = float(pr.iloc[-1]) if len(pr) and np.isfinite(pr.iloc[-1]) else v["pa"] * 0.96
-                t[k] = (v["da"], v["pa"], min(r0, v["pa"] * 0.96))
+                t[k] = (v["da"], v["pa"], min(r0, v["pa"] * 0.96), v["ra"], v["R"])
             T.append(t)
     T = pd.DataFrame(T).reset_index(drop=True)
     syms = sorted(T.sym.unique())
     C = pd.DataFrame({s: P[s].C for s in syms}).sort_index(); C = C[C.index >= "2006-06-01"].ffill()
     days = C.index; col = {s: i for i, s in enumerate(syms)}; CA = C.to_numpy(float)
     print(f"R| trades {len(T)}; days {len(days)}", flush=True)
-    VAR = ["none", "ADD2", "ADD2C", "ADD1", "ADDHH"]
+    VAR = ["none", "ADD2", "E21C", "E21B", "EITHER", "ADDHH"]
 
     def run(a, var, seed):
         rng = np.random.default_rng(seed)
@@ -101,7 +101,7 @@ def main():
                 if val < 0.01 * eq:
                     nskip += 1; continue
                 cash -= val; pos[r.Index] = dict(sym=r.sym, sys=r.sys, sh=val * (1 - SIDE) / r.e, last=r.e)
-            for k, (da, pa, ref) in adds.get(d, []):
+            for k, (da, pa, ref, *_x) in adds.get(d, []):
                 if k not in pos:
                     continue
                 p = pos[k]; px_ = CA[i, col[p["sym"]]]
@@ -122,7 +122,7 @@ def main():
 
     last = days[-1]
     NM = dict(none="no adds", ADD2="2nd attempt, trade above", ADD2C="2nd attempt, close above + next day", ADD1="1st cross of any swing high",
-              ADDHH="10 Nov rule")
+              ADDHH="10 Nov rule", E21C="near EMA 21: buy the close", E21B="near EMA 21: buy above that day's high", EITHER="2nd attempt OR near EMA 21 (first)")
     for a, lab in ((last - pd.DateOffset(years=2), "last 2y"), (pd.Timestamp("2021-01-01"), "2021+"), (pd.Timestamp("2017-01-01"), "2017+"),
                    (pd.Timestamp("2007-01-01"), "2007+")):
         print(f"R| ===== {lab}", flush=True)
@@ -130,7 +130,10 @@ def main():
             res = [run(a, var, s) for s in (1, 2, 3)]
             cg = [r[0] for r in res]; dd_ = [r[1] for r in res]; na = np.mean([r[2] for r in res])
             e = res[0][3]; ys = e.resample("YE").last(); yr = (ys / ys.shift(1).fillna(1.0) - 1) * 100
-            print(f"R|   {NM[var]:38} | {np.mean(cg):+6.1f}%/yr (seeds {min(cg):+.1f}..{max(cg):+.1f}) worst fall {np.mean(dd_):6.1f}% | adds {na:.0f}"
+            ad = [v for v in (T[var] if var in T else []) if isinstance(v, tuple) and v[0] >= a] if var != "none" else []
+            st = (f" | per add n {len(ad)} avg {np.mean([v[3] for v in ad]) * 100:+.1f}% win {np.mean([v[3] > 0 for v in ad]) * 100:.0f}% "
+                  f"R {np.nanmean([v[4] for v in ad]):+.2f}") if ad else ""
+            print(f"R|   {NM[var]:38}{st} | {np.mean(cg):+6.1f}%/yr (seeds {min(cg):+.1f}..{max(cg):+.1f}) worst fall {np.mean(dd_):6.1f}% | adds {na:.0f}"
                   + (" | by year " + " ".join(f"{y.year}:{v:+.0f}" for y, v in yr.items()) if lab == "2017+" else ""), flush=True)
 
 
