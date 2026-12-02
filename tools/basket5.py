@@ -40,12 +40,14 @@ def r2(v):
 
 def line(C, R1, LQ, LK, cols, me, N=5, RO=None, RH=None, RL=None):
     """monthly re-picked equal-weight line over `cols` -> (ret series, picks {first day: members}, o/h/l ratios)"""
-    ret = pd.Series(0.0, index=C.index); prev = set(); picks = {}
+    ret = pd.Series(0.0, index=C.index); prev = set(); picks = {}; gaps = []
     ro, rh, rl = (pd.Series(np.nan, index=C.index) for _ in range(3))
     for i, d in enumerate(me[:-1]):
         lk = LK.loc[d, cols]; ok = LQ.loc[d, cols] & lk.notna()
         pick = list(lk[ok].sort_values(ascending=False).head(N).index)
         if len(pick) < N:
+            if picks:
+                gaps.append(d)                                  # a month the basket could not be formed (its line goes flat)
             continue
         seg = (C.index > d) & (C.index <= me[i + 1]); fd = C.index[seg]
         ret[seg] = R1.loc[seg, pick].mean(axis=1).fillna(0)
@@ -55,6 +57,7 @@ def line(C, R1, LQ, LK, cols, me, N=5, RO=None, RH=None, RL=None):
             ret[fd[0]] -= TURN * (1.0 if not prev else len(set(pick) - prev) / len(pick)); picks[fd[0]] = pick
         prev = set(pick)
     # the pick for the coming month (made at the last completed month-end) - what to hold now
+    line.gaps = gaps
     return ret, picks, ro, rh, rl
 
 
@@ -77,8 +80,8 @@ def build_a(C, O, H, L, LQ, GS, variants, reg, cdir, start, log, mkt_label=""):
             if len(cols) < 6:
                 continue
             ret, picks, ro, rh, rl = line(C, R1, LQ, LK, cols, me, 5, RO, RH, RL)
-            if not picks:
-                continue
+            if not picks or any(g_ >= C.index[-1] - pd.DateOffset(years=3) for g_ in line.gaps):
+                continue                                        # 3 Dec 2026: skip groups that lacked 5 liquid stocks in the last 3 years
             first = min(picks); lv = 100 * (1 + ret[ret.index >= first]).cumprod()
             x = pd.DataFrame({"O": lv, "H": lv, "L": lv, "C": lv, "V": 1e12})
             if ro.notna().any():                                # 3 Dec 2026 (Amritpal: "yellow line has not crossed previous 2025 cup ATH"):

@@ -90,7 +90,7 @@ def main():
     for vname, L, N, gset in VARIANTS:
         for g, cols in GS[gset].items():
             ret = pd.Series(0.0, index=C.index); prev = set(); picks = {}; Kfix = None
-            ro, rh, rl = (pd.Series(np.nan, index=C.index) for _ in range(3))
+            ro, rh, rl = (pd.Series(np.nan, index=C.index) for _ in range(3)); gaps = []
             if L == 0:                                          # fixed basket = today's most traded, drawn like a TradingView formula
                 okc = [c_ for c_ in cols if bool(LQ[c_].iloc[-1]) and np.isfinite(VAL_NOW.get(c_, np.nan))]
                 pick = list(VAL_NOW[okc].sort_values(ascending=False).head(N).index)
@@ -106,6 +106,8 @@ def main():
                 lk = LK[L].loc[d, cols]; ok = LQ.loc[d, cols] & lk.notna()
                 pick = list(lk[ok].sort_values(ascending=False).head(N).index)
                 if len(pick) < max(5, N // 2):
+                    if picks:
+                        gaps.append(d)                          # 3 Dec 2026: a month the basket could not be formed (flat line)
                     continue
                 seg = (C.index > d) & (C.index <= me[i + 1]); fd = C.index[seg]
                 ret[seg] = R1.loc[seg, pick].mean(axis=1).fillna(0)
@@ -113,8 +115,8 @@ def main():
                 if len(fd):
                     ret[fd[0]] -= 0.004 * (1.0 if not prev else len(set(pick) - prev) / len(pick)); picks[fd[0]] = pick
                 prev = set(pick)
-            if not picks:
-                continue
+            if not picks or (L and any(g_ >= C.index[-1] - pd.DateOffset(years=3) for g_ in gaps)):
+                continue                                        # 3 Dec 2026 (Dairy's flat stretch): skip groups that lacked 5 liquid stocks in the last 3 years
             first = min(picks); lv = Kfix["c"] if Kfix is not None else 100 * (1 + ret[ret.index >= first]).cumprod()
             x = pd.DataFrame({"O": lv, "H": lv, "L": lv, "C": lv, "V": 1e12})
             if ro.notna().any():                                # 3 Dec 2026 (Amritpal: "yellow line has not crossed previous 2025 cup ATH"):
