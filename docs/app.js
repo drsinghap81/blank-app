@@ -2178,7 +2178,10 @@ async function loadAuto() {
       ${nOn ? '<button class="au2-big stop" id="aupause">⏸ Pause all</button>' : (A.snapshot ? '<button class="au2-big" id="auresume">▶ Resume all</button>' : '')}</div>
     <div id="ausheet" class="au2-arm" hidden><b id="ausheett"></b><input id="aupw" type="password" placeholder="App password"><input id="aucf" autocapitalize="characters"><button class="au2-big" id="augo">Turn on</button><button class="au2-x" id="aucancel" aria-label="Cancel">✕</button></div>
     ${ROWS.map(([g, rs]) => `<h3 class="au3-h">${g}</h3><div class="au3-list">${rs.map(row).join('')}</div>`).join('')}
-    <p class="au3-foot">ON needs your app password. OFF and Pause all are one tap. Pausing never closes a position: open trades keep their stops. Tap a row for its settings.</p></div>`;
+    <p class="au3-foot">ON needs your app password. OFF and Pause all are one tap. Pausing never closes a position: open trades keep their stops. Tap a row for its settings.</p>
+    <h3 class="au3-h">Emergency · India (Angel)</h3>
+    <div class="au3-kill"><button class="au2-big stop" id="aukbots">Square off bot positions</button><button class="au2-big stop kill" id="aukall">⛔ Kill switch</button></div>
+    <p class="au3-foot">Square off: closes only what the bots hold (Top Bottom, Turtle, option trader), cancels their orders, turns them off. Kill switch: pauses everything, cancels EVERY order and GTT on Angel and closes every futures, options, MCX and intraday position; your delivery holdings are kept unless you choose to sell them too. Both show the list first and need your password.</p></div>`;
   const sheet = el.querySelector('#ausheet'); let want = null;
   const word = () => 'AUTO';
   const call = async (r, on, pw, cf) => {
@@ -2194,6 +2197,30 @@ async function loadAuto() {
   el.querySelectorAll('[data-sw]').forEach((b) => b.addEventListener('click', async () => { const r = all.find((x) => x.id === b.dataset.sw);
     if (!r.on) return ask(r);
     try { await call(r, false); alertMsg(`${r.n}: OFF`, true); loadAuto(); } catch (e) { alertMsg(e.message); } }));
+  // 3 Dec 2026 (Amritpal: "square off all bot positions button. And a kill button ... also remove all orders including gtt")
+  const killRun = async (level) => {
+    try {
+      let hold = false;
+      if (level === 'all') hold = window.confirm('Kill switch: ALSO SELL your delivery holdings (long-term stocks, ETFs)?\n\nOK = sell them too\nCancel = keep your holdings (recommended)');
+      const pv = await lvApi('/api/kill/preview', { method: 'POST', body: JSON.stringify({ level, holdings: hold }) });
+      const L = [];
+      L.push(pv.positions.length ? `Close ${pv.positions.length} position(s):\n` + pv.positions.map((p) => `• ${p.side} ${Math.abs(p.netqty)} ${p.tsym}${p.bot ? ' (' + p.bot + ')' : ''}${p.open ? '' : ' - market shut, not now'}`).join('\n') : 'No positions to close.');
+      L.push(pv.orders.length ? `Cancel ${pv.orders.length} open order(s): ` + pv.orders.map((o) => `${o.side} ${o.symbol}`).join(', ') : 'No open orders.');
+      if (level === 'all') L.push(pv.gtts.length ? `Cancel ${pv.gtts.length} GTT(s): ` + pv.gtts.map((g) => `${g.side} ${g.symbol}`).join(', ') : 'No GTTs.');
+      if (pv.sell_holdings && pv.sell_holdings.length) L.push(`SELL ${pv.sell_holdings.length} holding(s): ` + pv.sell_holdings.map((h) => `${h.qty} ${h.symbol}`).join(', '));
+      L.push('Automation: ' + pv.automation);
+      if (!window.confirm((level === 'all' ? '⛔ KILL SWITCH\n\n' : 'SQUARE OFF BOT POSITIONS\n\n') + L.join('\n\n') + '\n\nContinue?')) return;
+      const pw = window.prompt('App password'); if (!pw) return;
+      const cf = window.prompt(`Type ${pv.confirm} to go ahead`); if (cf == null) return;
+      let ch = '';
+      if (hold) { ch = window.prompt('Type SELL HOLDINGS to sell your delivery holdings too') || ''; }
+      const r = await lvApi('/api/kill', { method: 'POST', body: JSON.stringify({ level, holdings: hold, password: pw, confirm: cf, confirm_holdings: ch }) });
+      const msg = [`${r.dry ? 'DRY RUN (Live orders is off): nothing was sent. ' : ''}Sent ${r.sent.length} square-off(s)`, `cancelled ${r.cancelled.length} order(s)` + (level === 'all' ? `, ${r.gtt_cancelled.length} GTT(s)` : ''),
+        r.holdings_sent.length ? `${r.holdings_sent.length} holding sell(s)` : '', r.not_sent.length ? `not sent (market shut): ${r.not_sent.join('; ')}` : '', r.errors.length ? `PROBLEMS: ${r.errors.join('; ')}` : ''].filter(Boolean).join(' · ');
+      alertMsg(msg + '. A summary of what filled follows in about a minute.', !r.errors.length); loadAuto();
+    } catch (e) { alertMsg(e.message); }
+  };
+  { const kb = el.querySelector('#aukbots'); if (kb) kb.addEventListener('click', () => killRun('bots')); const ka = el.querySelector('#aukall'); if (ka) ka.addEventListener('click', () => killRun('all')); }
   const pz = el.querySelector('#aupause'); if (pz) pz.addEventListener('click', async () => { try { await lvApi('/api/auto/manual', { method: 'POST', body: '{}' }); alertMsg('Paused: nothing trades by itself. Open trades keep their stops.', true); loadAuto(); } catch (e) { alertMsg(e.message); } });
   const rs = el.querySelector('#auresume'); if (rs) rs.addEventListener('click', () => ask({ id: 'resume', n: 'everything that was ON before', kind: 'resume' }));
   // settings, only when a row is opened

@@ -2141,3 +2141,40 @@ def test_basket_gtt_push(tmp_path, monkeypatch):
     A.basket_auto()                                      # once a day
     c.post("/api/auto/manual", headers=h)
     assert not A._b5_cfg()["NSE"]["A"]["on"]
+
+
+def test_kill_switch(tmp_path, monkeypatch):
+    """3 Dec 2026: preview + square off bot positions (bots only) and the full kill (all orders, all GTTs, every F&O/MCX position,
+    holdings only with SELL HOLDINGS); password + typed confirm; closed markets get no order."""
+    A, c = client(tmp_path, live="1")
+    tok = c.post("/api/login", json={"password": "pw"}).json()["token"]; h = {"Authorization": "Bearer " + tok}
+    from datetime import datetime as _dt
+    monkeypatch.setattr(A, "ist_now", lambda: _dt(2026, 12, 4, 11, 0))
+    b = A.broker
+    b.apos = [dict(exchange="MCX", tsym="GOLDPETAL31DEC26FUT", token="1", netqty=1, product="CARRYFORWARD", ltp=12758.0),
+              dict(exchange="NFO", tsym="NIFTY26DECFUT", token="2", netqty=-65, product="CARRYFORWARD", ltp=26000.0),
+              dict(exchange="NSE", tsym="TCS-EQ", token="3", netqty=5, product="DELIVERY", ltp=4000.0)]
+    b.nfo["X1"] = dict(id="X1", symbol="GOLDPETAL31DEC26FUT", side="SELL", qty=1, price=12300, trigger=12410, status="open", avg=0.0, filled=0)
+    b.nfo["X2"] = dict(id="X2", symbol="INFY", side="BUY", qty=3, price=1500, trigger=None, status="open", avg=0.0, filled=0)
+    b.gtt_stop("RELIANCE", 10, 1200, 1190)
+    monkeypatch.setattr(A, "_bot_contracts", lambda: {"GOLDPETAL31DEC26FUT": "Top Bottom Gold petal"})
+    pv = c.post("/api/kill/preview", headers=h, json={"level": "bots"}).json()
+    assert [p["tsym"] for p in pv["positions"]] == ["GOLDPETAL31DEC26FUT"] and [o["id"] for o in pv["orders"]] == ["X1"] and pv["gtts"] == []
+    assert c.post("/api/kill", headers=h, json={"level": "bots", "password": "pw", "confirm": "KILL"}).status_code == 400
+    assert c.post("/api/kill", headers=h, json={"level": "bots", "password": "no", "confirm": "SQUARE OFF"}).status_code == 401
+    r = c.post("/api/kill", headers=h, json={"level": "bots", "password": "pw", "confirm": "SQUARE OFF"}).json()
+    assert len(r["sent"]) == 1 and "GOLDPETAL" in r["sent"][0] and len(r["cancelled"]) == 1 and b.nfo["X1"]["status"] == "cancelled"
+    assert b.nfo["X2"]["status"] == "open"                   # your own order untouched
+    sq = [o for o in b.nfo.values() if o["id"].startswith("K")]; assert sq[0]["side"] == "SELL" and sq[0]["qty"] == 1
+    # full kill: NIFTY short bought back, every order + GTT cancelled, the delivery position kept without SELL HOLDINGS
+    pv = c.post("/api/kill/preview", headers=h, json={"level": "all"}).json()
+    assert {p["tsym"] for p in pv["positions"]} == {"GOLDPETAL31DEC26FUT", "NIFTY26DECFUT"} and len(pv["gtts"]) == 1
+    assert c.post("/api/kill", headers=h, json={"level": "all", "holdings": True, "password": "pw", "confirm": "KILL"}).status_code == 400
+    r = c.post("/api/kill", headers=h, json={"level": "all", "password": "pw", "confirm": "KILL"}).json()
+    assert any("NIFTY26DECFUT BUY 65" in x for x in r["sent"]) and len(r["gtt_cancelled"]) == 1 and b.nfo["X2"]["status"] == "cancelled"
+    assert not any("TCS" in x for x in r["sent"])
+    assert A.auto_cfg().get("manual_at")
+    # MCX after 23:30 / NSE after 15:30: no order, listed to close at the next open
+    monkeypatch.setattr(A, "ist_now", lambda: _dt(2026, 12, 4, 23, 45))
+    r = c.post("/api/kill", headers=h, json={"level": "all", "password": "pw", "confirm": "KILL"}).json()
+    assert not r["sent"] and len(r["not_sent"]) == 2

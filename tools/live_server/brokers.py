@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import glob
 import json
+import math
 import os
 import time
 from datetime import date, datetime, timedelta, timezone
@@ -501,6 +502,56 @@ class AngelEquity:
         time.sleep(0.4)
         return [(str(x[0]), float(x[1]), float(x[2]), float(x[3]), float(x[4]), float(x[5] if len(x) > 5 else 0)) for x in (self._data(r) or [])]
 
+    # ---- kill switch (3 Dec 2026, Amritpal: "square off all bot positions button and a kill button where everything on angel gets
+    # squared off ... it should also remove all orders including gtt")
+    def all_positions(self):
+        """every open position in Angel's position book, any exchange (NSE intraday / delivery bought today, NFO, BFO, MCX, CDS)."""
+        api = self._session(); out = []
+        for p in (self._data(self._call(api.position)) or []):
+            nq = int(float(p.get("netqty") or 0))
+            if nq:
+                out.append(dict(exchange=p.get("exchange"), tsym=p.get("tradingsymbol"), token=str(p.get("symboltoken")), netqty=nq,
+                                product=str(p.get("producttype") or "").upper(), ltp=float(p.get("ltp") or 0)))
+        return out
+
+    def open_orders(self):
+        """orders still working on Angel (anything not complete / rejected / cancelled)."""
+        return [o for o in self.orders() if str(o.get("status") or "").lower() not in ("complete", "rejected", "cancelled", "")]
+
+    def tick_of(self, exchange, token):
+        if exchange == "NSE":
+            for _sym, t in (self.tokens or {}).items():
+                if str(t.get("token")) == str(token):
+                    return t.get("tick") or 0.05
+            return 0.05
+        try:
+            for x in self._master():
+                if x.get("exch_seg") == exchange and str(x.get("token")) == str(token):
+                    return (float(x.get("tick_size") or 5) / 100) or 0.05
+        except Exception:  # noqa: BLE001
+            pass
+        return 0.05
+
+    def square_off_order(self, pos, pct=0.01):
+        """close one position with a marketable LIMIT (SEBI 2026: no market orders): pct beyond the last price, inside today's band,
+        same product as the position. -> order id (raises with Angel's message if refused)."""
+        api = self._session(); side = "SELL" if pos["netqty"] > 0 else "BUY"; tick = self.tick_of(pos["exchange"], pos["token"])
+        ltp = pos.get("ltp") or self.ltp_ex(pos["exchange"], pos["tsym"], pos["token"])
+        if not ltp:
+            raise RuntimeError("no price")
+        px = ltp * (1 - pct) if side == "SELL" else ltp * (1 + pct)
+        b = self.band_ex(pos["exchange"], pos["token"])
+        if b:
+            px = max(px, b[0] + tick) if side == "SELL" else min(px, b[1] - tick)
+        n = px / tick; px = round((math.floor(n) if side == "SELL" else math.ceil(n)) * tick, 2)
+        p = dict(variety="NORMAL", tradingsymbol=pos["tsym"], symboltoken=str(pos["token"]), transactiontype=side, exchange=pos["exchange"],
+                 ordertype="LIMIT", producttype=pos.get("product") or "CARRYFORWARD", duration="DAY", price=f"{px:.2f}", quantity=str(abs(int(pos["netqty"]))))
+        r = self._call(api.placeOrderFullResponse, p, tries=1) or {}
+        d = r.get("data") or {}
+        if r.get("status") and d.get("orderid"):
+            return str(d["orderid"]), px
+        raise RuntimeError(f"{r.get('message') or 'no order id'} [{r.get('errorcode') or '?'}]")
+
     def band_ex(self, exchange, token):
         """3 Dec 2026: today's exchange price band (lower, upper circuit) from Angel's FULL quote, or None."""
         try:
@@ -879,6 +930,22 @@ class MockBroker(AngelEquity):
 
     def band_ex(self, exchange, token):
         return getattr(self, "fband", None)
+
+    def all_positions(self):
+        return [dict(x) for x in getattr(self, "apos", [])]
+
+    def tick_of(self, exchange, token):
+        return 0.05
+
+    def open_orders(self):
+        return [dict(id=k, symbol=o["symbol"], side=o["side"], status=o["status"], variety="STOPLOSS" if o.get("trigger") else "NORMAL",
+                     qty=o["qty"], price=o.get("price"), trigger=o.get("trigger")) for k, o in self.nfo.items() if o["status"] == "open"]
+
+    def square_off_order(self, pos, pct=0.01):
+        oid = f"K{len(self.nfo) + 1}"; side = "SELL" if pos["netqty"] > 0 else "BUY"
+        self.nfo[oid] = dict(id=oid, symbol=pos["tsym"], side=side, qty=abs(pos["netqty"]), price=pos.get("ltp"), status="open", avg=0.0, filled=0,
+                             exchange=pos["exchange"], product=pos.get("product"))
+        return oid, pos.get("ltp")
 
     def opt_token(self, name, expiry, strike, typ, exchange="NFO"):
         return ("77", f"{name}{expiry:%d%b%y}{int(strike)}{typ}".upper())

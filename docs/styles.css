@@ -2129,3 +2129,7 @@ button.t3-tile[aria-pressed="true"], button.t3-rule[aria-pressed="true"] { outli
 .bk5-push:disabled{opacity:.5;cursor:default}
 .bk5-push:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .bk5-pushed{font-size:12px;text-align:center;color:var(--muted,#888);padding:6px}
+/* 3 Dec 2026: emergency square off / kill switch in the Auto tab */
+.au3-kill{display:flex;gap:8px;flex-wrap:wrap}
+.au3-kill .au2-big{flex:1 1 160px}
+.au3-kill .kill{background:#b42318;color:#fff}

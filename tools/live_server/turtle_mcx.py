@@ -90,6 +90,20 @@ class TurtleMCX:
             self._save()
         threading.Thread(target=self.run_once, daemon=True).start()
 
+    def kill_clear(self, prices=None, why="kill switch"):
+        """3 Dec 2026 (kill switch / square off bot positions): the app has sent the square-off itself - book each open Turtle position
+        at the given price (else its entry), drop its orders, disarm every market and go to dry run, so nothing re-places a stop on a
+        now-flat account. -> list of closed names."""
+        out = []
+        with self.lock:
+            for name, pos in list(self.st.get("pos", {}).items()):
+                px = (prices or {}).get(pos["contract"]["tsym"]) or pos["entry"]
+                self._closed(name, pos, float(px), why); out.append(name)
+            self.st["orders"] = {}; self.st["armed"] = {}; self.st["live"] = False
+            self.note(f"{why}: positions booked {out or 'none'}, all markets disarmed, dry run")
+            self._save()
+        return out
+
     def status(self):
         return dict(live=self.st.get("live", False), armed=self.st.get("armed", {}), pos=self.st.get("pos", {}), orders=self.st.get("orders", {}),
                     plan=self.st.get("plan", {}), hist=self.st.get("hist", [])[-20:], notes=self.st.get("notes", [])[-15:],
