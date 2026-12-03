@@ -502,7 +502,7 @@ def protect_level(kind, stop):
         return None
     if kind == "GOLD":
         return None                                      # 26 Nov 2026: the gold hedge has no stop (as tested)
-    return stop if kind in ("T921", "RETEST", "PATTERN", "PAT_STOP", "VCP", "VCP_STOP", "MY_GTT", "PR", "FLAG") else stop * (1 - ATH_NET_PCT)
+    return stop if kind in ("T921", "RETEST", "PATTERN", "PAT_STOP", "VCP", "VCP_STOP", "MY_GTT", "PR", "FLAG", "BASKET") else stop * (1 - ATH_NET_PCT)
 
 
 def _slog(e, px, why):
@@ -1317,10 +1317,13 @@ class B5Body(BaseModel):
     basket: str
     on: bool
     capital: float = 0.0
+    risk: float = 1.0
+    password: str = ""
+    confirm: str = ""
 
 
 @app.post("/api/basket5")
-def basket5_set(body: B5Body, _=Depends(auth)):
+def basket5_set(body: B5Body, request: Request, _=Depends(auth)):
     mk, bk = body.market.upper(), body.basket.upper()
     if mk not in ("NSE", "US", "ASX", "UK") or bk not in ("A", "B"):
         raise HTTPException(400, "unknown market / basket")
@@ -1328,16 +1331,156 @@ def basket5_set(body: B5Body, _=Depends(auth)):
         raise HTTPException(400, "UK baskets are paper only (no broker connected)")
     if body.on and body.capital <= 0:
         raise HTTPException(400, "enter a capital amount")
+    if body.on and mk == "NSE" and bk == "A":            # 3 Dec 2026: India ON = automatic GTT baskets on Angel -> same lock as Automation
+        ip = request.client.host if request.client else "?"; n, t0 = FAILS.get(ip, (0, 0))
+        if n >= 5 and time.time() - t0 < 900:
+            raise HTTPException(429, "too many attempts, wait 15 minutes")
+        if body.confirm.strip().upper() != "AUTO":
+            raise HTTPException(400, "type AUTO to confirm")
+        if not check_pw(body.password):
+            FAILS[ip] = (n + 1, time.time()); raise HTTPException(401, "wrong password")
+        if not (0 < body.risk <= 3):
+            raise HTTPException(400, "risk must be up to 3%")
     p = os.path.join(DATA, "basket5.json")
     try:
         d = json.load(open(p))
     except Exception:  # noqa: BLE001
         d = {}
-    d.setdefault(mk, {})[bk] = dict(on=bool(body.on), capital=float(body.capital or (d.get(mk, {}).get(bk) or {}).get("capital") or 0),
-                                     at=ist_now().isoformat(timespec="seconds"))
+    prev = d.get(mk, {}).get(bk) or {}
+    d.setdefault(mk, {})[bk] = dict(prev, on=bool(body.on), capital=float(body.capital or prev.get("capital") or 0),
+                                     risk=float(body.risk or prev.get("risk") or 1.0), at=ist_now().isoformat(timespec="seconds"))
     tmp = p + ".tmp"; json.dump(d, open(tmp, "w")); os.replace(tmp, p)
     log("basket5_switch", market=mk, basket=bk, on=body.on, capital=body.capital)
     return d
+
+
+# 3 Dec 2026 (Amritpal: "I want auto push button where app places the order live of baskets in the basket feature of angel" ->
+# "with GTT"; chose: Buy-now baskets only, GTT stop + basket exit, a button per basket card). Angel's API has no basket list, so a
+# basket goes on Angel as one GTT buy per stock (+0.15% above the price, limit +1%), sized from your capital and risk on the
+# basket's stop. After a fill the usual protective GTT stop goes on at the basket's risk % below the entry; when the basket's own
+# system exits (its row in the nightly scan is no longer in a trade) every stock bought for it is listed as a sell (basket_exits).
+BASKET_URL = ENV.get("BASKET_URL", "https://raw.githubusercontent.com/drsinghap81/blank-app/main/data/scan/strength_baskets.json")
+_bsk = {"t": 0, "d": None}
+
+
+def basket_json():
+    if time.time() - _bsk["t"] > 300 or _bsk["d"] is None:
+        r = requests.get(BASKET_URL, timeout=30); r.raise_for_status(); _bsk.update(t=time.time(), d=r.json())
+    return _bsk["d"]
+
+
+def basket_exits(J, held):
+    out = []; ent = [(s_, e) for s_, e in J.items() if not s_.startswith("_") and e.get("kind") == "BASKET" and e.get("state") == "open" and held.get(s_, 0) > 0]
+    if not ent:
+        return out
+    try:
+        rows = {r["id"]: r for r in basket_json().get("rows") or []}
+    except Exception:  # noqa: BLE001
+        return out
+    for sym, e in ent:
+        r = rows.get(e.get("basket"))
+        if r and r.get("state") == "live":
+            continue
+        why = "the basket left the scan" if not r else f"the basket's {e.get('basket_system') or 'system'} exit fired (basket no longer in a trade)"
+        out.append(dict(id=f"EXIT-BK-{sym}", symbol=sym, system="Basket", side="SELL", order="LIMIT", when="next open",
+                        ref=float((r or {}).get("close") or 0) or None, why=f"{e.get('basket_name') or 'basket'}: {why}"))
+    return out
+
+
+class BasketPush(BaseModel):
+    id: str
+    capital: float
+    risk: float = 1.0
+    confirm: str = ""
+
+
+def _basket_plan(body):
+    J0 = basket_json(); r = next((x for x in J0.get("rows") or [] if x.get("id") == body.id), None)
+    if not r:
+        raise HTTPException(404, "basket not in tonight's scan")
+    if not (r.get("state") == "live" and r.get("buy_now")):
+        raise HTTPException(400, "only baskets in 'Buy now' can be pushed (broken out, within -3% / +5% of the entry)")
+    rp = float(r.get("risk_pct") or 0)
+    if rp <= 0:
+        raise HTTPException(400, "no stop level for this basket")
+    if body.capital <= 0 or not (0 < body.risk <= 3):
+        raise HTTPException(400, "enter your capital and a risk of up to 3%")
+    acc = account_cached(); cash = float(acc.get("cash") or 0)
+    amt = min(body.capital * body.risk / 100 / (rp / 100), body.capital * 0.2, cash)
+    J = journal(); held = held_map(acc)
+    mem = list(r.get("members") or [])[:5]; per = amt / max(1, len(mem)); legs = []
+    for m in mem:
+        leg = dict(symbol=m)
+        if held.get(m, 0) > 0 or (m in J and J[m].get("state") in ("open", "pending", "exiting")):
+            legs.append(dict(leg, skip="already held or in another trade")); continue
+        try:
+            lt = float(broker.ltp(m) or 0)
+        except Exception:  # noqa: BLE001
+            lt = 0.0
+        if lt <= 0:
+            legs.append(dict(leg, skip="no price from Angel")); continue
+        trig = round(lt * 1.0015, 2); lim = round(lt * 1.01, 2); q = int(min(per, MAX_ORDER_VALUE) // lim)
+        if q < 1:
+            legs.append(dict(leg, skip=f"one share ({lim:,.2f}) is more than its share of the basket ({per:,.0f})")); continue
+        legs.append(dict(leg, qty=q, ltp=lt, trigger=trig, limit=lim, value=round(q * lim, 0), stop=round(trig * (1 - rp / 100), 2), skip=""))
+    return r, rp, amt, legs
+
+
+@app.post("/api/basket5/preview")
+def basket5_preview(body: BasketPush, _=Depends(auth)):
+    r, rp, amt, legs = _basket_plan(body); n = sum(1 for g in legs if not g["skip"])
+    return dict(mode="LIVE" if is_live() else "DRY RUN", basket=r["group"], system=r.get("system"), risk_pct=rp, amount=round(amt, 0), legs=legs,
+                confirm=f"PUSH {n} GTT", note="GTT buys +0.15% above today's price (limit +1%); after each fill a GTT stop "
+                f"{rp:.1f}% below; the app lists all of them as sells when the basket's system exits.")
+
+
+def _b5_cfg():
+    try:
+        return json.load(open(os.path.join(DATA, "basket5.json")))
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def _b5_mark(bid, day):
+    p = os.path.join(DATA, "basket5.json"); d = _b5_cfg(); a = d.setdefault("NSE", {}).setdefault("A", {})
+    pu = a.setdefault("pushed", {}); pu[bid] = day
+    a["pushed"] = dict(sorted(pu.items(), key=lambda kv: kv[1])[-60:])
+    tmp = p + ".tmp"; json.dump(d, open(tmp, "w")); os.replace(tmp, p)
+
+
+@app.post("/api/basket5/push")
+def basket5_push(body: BasketPush, _=Depends(auth)):
+    r, rp, amt, legs = _basket_plan(body); go = [g for g in legs if not g["skip"]]
+    if r["id"] in ((_b5_cfg().get("NSE") or {}).get("A") or {}).get("pushed", {}):
+        raise HTTPException(409, "this basket's GTTs were already placed")
+    if not go:
+        raise HTTPException(400, "nothing to send: " + "; ".join(f"{g['symbol']} {g['skip']}" for g in legs))
+    if body.confirm.strip().upper() != f"PUSH {len(go)} GTT":
+        raise HTTPException(400, f'confirm must be "PUSH {len(go)} GTT"')
+    done = today_log(); n_today = len([x for x in done if x.get("kind") in ("order", "gtt_buy")])
+    if n_today + len(go) > MAX_ORDERS_DAY:
+        raise HTTPException(429, f"daily limit of {MAX_ORDERS_DAY} orders: {n_today} sent today")
+    if not is_live():
+        log("dry", basket=r["id"], legs=go)
+        return dict(ok=True, mode="DRY RUN", sent=False, legs=legs, msg="Dry run: these GTTs would be placed. Switch to Live orders to send for real.")
+    t = ist_now(); J = journal(); out = []
+    for g in go:
+        sym = g["symbol"]
+        try:
+            gid, gp = broker.gtt_buy(sym, g["qty"], g["trigger"], g["limit"])
+        except Exception as e:  # noqa: BLE001
+            log("order_error", symbol=sym, basket=r["id"], error=str(e)[:200]); out.append(dict(g, sent=False, error=angel_msg(e))); continue
+        log("gtt_buy", symbol=sym, qty=g["qty"], gtt_id=gid, basket=r["id"], trigger=g["trigger"])
+        J[sym] = dict(since=t.date().isoformat(), system="Basket", kind="BASKET", basket=r["id"], basket_name=r.get("group"), basket_system=r.get("system"),
+                      stop=g["stop"], entry=g["trigger"], qty=g["qty"], order_id=None, gtt_buy_id=gid, state="pending")
+        out.append(dict(g, sent=True, gtt_id=gid))
+    save_journal(J); _acc["d"] = None; _OB["d"] = None
+    ok = sum(1 for o in out if o.get("sent"))
+    if ok:
+        _b5_mark(r["id"], t.date().isoformat())
+    alert("basket", r["id"], f"Basket {r.get('group')}: {ok} of {len(go)} GTT buys placed on Angel.", key=f"bk:{r['id']}:{t.date()}")
+    return dict(ok=ok > 0, mode="LIVE", sent=ok > 0, legs=out, msg=f"{ok} of {len(go)} GTT buys placed on Angel. Each gets its GTT stop "
+                f"{rp:.1f}% below after it fills; when the basket's system exits they are listed as sells.")
 
 
 @app.get("/api/add_levels")
@@ -1740,6 +1883,8 @@ def sized(acc=None):
     ex += [dict(x, qty=held.get(x["symbol"], 0)) for x in adopted_exits(J, held) if x["symbol"] not in have]
     have = {x["symbol"] for x in ex}
     ex += [dict(x, qty=min(held.get(x["symbol"], 0), int(J[x["symbol"]].get("qty") or 0) or held.get(x["symbol"], 0))) for x in flag_exits(J, held) if x["symbol"] not in have]
+    have = {x["symbol"] for x in ex}
+    ex += [dict(x, qty=min(held.get(x["symbol"], 0), int(J[x["symbol"]].get("qty") or 0) or held.get(x["symbol"], 0))) for x in basket_exits(J, held) if x["symbol"] not in have]
     try:
         rows += add_rows(J, held, ltp, cap, RK, left, sw_left)
     except Exception as ex:  # noqa: BLE001
@@ -2858,6 +3003,13 @@ def auto_manual(_=Depends(auth)):
             tmcx_job().arm(name, 1, False)
         except Exception as ex:  # noqa: BLE001
             log("auto_manual_turtle", name=name, error=str(ex)[:120])
+    try:                                                 # 3 Dec 2026: the India automatic GTT baskets go off too
+        d5 = _b5_cfg()
+        if ((d5.get("NSE") or {}).get("A") or {}).get("on"):
+            d5["NSE"]["A"]["on"] = False; snap["basket5"] = True
+            p5 = os.path.join(DATA, "basket5.json"); json.dump(d5, open(p5 + ".tmp", "w")); os.replace(p5 + ".tmp", p5)
+    except Exception as ex:  # noqa: BLE001
+        log("auto_manual_b5", error=str(ex)[:120])
     c["manual_at"] = ist_now().isoformat(timespec="minutes"); _auto_save(c); log("auto_manual", snapshot=snap)
     alert("auto", "MANUAL", "MANUAL mode: no automatic entries. Stock buys/sells, Top Bottom auto-approve, option trader (paper now) and Turtle "
           "are off. Open positions keep their stops. Resume automation from Live when you want it back.", key=f"auto:manual:{time.time():.0f}")
@@ -2966,6 +3118,45 @@ def auto_trade():
             time.sleep(0.5)
         log("auto_buy", results=res)
         alert("auto", "AUTO BUY", ("Automatic system buys: " + "; ".join(res)) if res else "Automatic buys: nothing to buy today.", key=f"autobuy:{day}")
+
+
+B5_AUTO_VARIANTS = ("theme-5str", "ind-5str", "x-theme", "x-ind")
+
+
+def basket_auto():
+    """3 Dec 2026 (Amritpal: "when I put Auto ON it should do automatically as and when comes"): with the India basket switch ON
+    (password + AUTO) and Live orders on, every weekday 09:20-09:45 IST each new 'Buy now' basket from the nightly scan goes on Angel
+    as GTT buys (same path and checks as the Push button), once per basket. MANUAL NOW switches it off."""
+    t = ist_now(); hm = (t.hour, t.minute)
+    if t.weekday() >= 5 or not ((9, 20) <= hm <= (9, 45)):
+        return
+    d = _b5_cfg(); a = (d.get("NSE") or {}).get("A") or {}; day = t.date().isoformat()
+    if not a.get("on") or not a.get("capital") or a.get("done") == day or not is_live():
+        return
+    a["done"] = day; d.setdefault("NSE", {})["A"] = a; p = os.path.join(DATA, "basket5.json"); tmp = p + ".tmp"
+    json.dump(d, open(tmp, "w")); os.replace(tmp, p)
+    blk = margin_block("cash_block")
+    if blk:
+        alert("auto", "AUTO BASKETS", f"No automatic baskets today: {blk}.", key=f"autobk:{day}"); return
+    try:
+        rows = [r for r in basket_json().get("rows") or [] if r.get("state") == "live" and r.get("buy_now") and r.get("variant") in B5_AUTO_VARIANTS
+                and r["id"] not in (a.get("pushed") or {})]
+    except Exception as ex:  # noqa: BLE001
+        log("basket_auto_error", error=str(ex)[:200]); return
+    res = []
+    for r in rows:
+        try:
+            pv = basket5_preview(BasketPush(id=r["id"], capital=float(a["capital"]), risk=float(a.get("risk") or 1)), True)
+            o = basket5_push(BasketPush(id=r["id"], capital=float(a["capital"]), risk=float(a.get("risk") or 1), confirm=pv["confirm"]), True)
+            res.append(f"{r['group']}: {o.get('msg', '')[:60]}")
+        except HTTPException as ex:
+            res.append(f"{r['group']} not sent ({ex.detail})")
+        except Exception as ex:  # noqa: BLE001
+            res.append(f"{r['group']} error ({angel_msg(ex)})")
+        time.sleep(0.5)
+    log("basket_auto", results=res)
+    if res:
+        alert("auto", "AUTO BASKETS", "Automatic baskets: " + "; ".join(res), key=f"autobk:{day}")
 
 
 # ------------------------------------------------------------------ Top Bottom on moomoo (24 Nov 2026), tools/live_server/mm_tb.py
@@ -3299,6 +3490,10 @@ def _auto_loop():
                     except Exception as ex:  # noqa: BLE001
                         log("gtt_reconcile_error", error=str(ex)[:200])
             auto_trade()
+            try:
+                basket_auto()
+            except Exception as ex:  # noqa: BLE001
+                log("basket_auto_error", error=str(ex)[:200])
             if n % 2 == 0:
                 mmtb_job().step()
                 try:

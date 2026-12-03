@@ -2122,3 +2122,10 @@ button.t3-tile[aria-pressed="true"], button.t3-rule[aria-pressed="true"] { outli
 .bk5-q{display:flex;flex-wrap:wrap;gap:6px}
 .bk5-q span{background:var(--paper);border-radius:8px;padding:5px 8px;font-size:12.5px}
 .bk5-q small{color:var(--slate);margin-left:4px}
+/* 3 Dec 2026: Push GTTs to Angel under each India Buy-now basket */
+.bk5-wrap{display:flex;flex-direction:column;gap:6px}
+.bk5-wrap>.bk5-card{flex:1}
+.bk5-push{border:0;border-radius:10px;padding:9px 10px;font:inherit;font-weight:700;background:var(--rise,#1f9d55);color:#fff;cursor:pointer}
+.bk5-push:disabled{opacity:.5;cursor:default}
+.bk5-push:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.bk5-pushed{font-size:12px;text-align:center;color:var(--muted,#888);padding:6px}

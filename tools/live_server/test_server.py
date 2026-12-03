@@ -2097,3 +2097,47 @@ def test_basket5_switch(tmp_path):
     assert d["NSE"]["B"]["on"] and d["NSE"]["B"]["capital"] == 500000
     d = c.post("/api/basket5", headers=h, json={"market": "NSE", "basket": "B", "on": False}).json()
     assert not d["NSE"]["B"]["on"] and d["NSE"]["B"]["capital"] == 500000
+
+
+def test_basket_gtt_push(tmp_path, monkeypatch):
+    """3 Dec 2026: Buy-now basket -> 5 GTT buys on Angel, journal kind BASKET (stop at the basket risk %), no double push,
+    basket exit -> sells; India Auto switch needs password + AUTO; the morning job pushes new Buy-now baskets once."""
+    A, c = client(tmp_path, live="1")
+    tok = c.post("/api/login", json={"password": "pw"}).json()["token"]; h = {"Authorization": "Bearer " + tok}
+    BJ = {"rows": [dict(id="b1", group="Test basket", variant="theme-5str", state="live", buy_now=True, system="Cup 9/21", risk_pct=8.0, close=100,
+                        members=["AAA", "BBB", "CCC", "DDD", "EEE"]),
+                   dict(id="b2", group="Waiting", variant="ind-5str", state="wait", members=["FFF"], risk_pct=5)]}
+    monkeypatch.setattr(A, "basket_json", lambda: BJ)
+    assert c.post("/api/basket5/push", headers=h, json={"id": "b2", "capital": 1000000, "risk": 1, "confirm": "x"}).status_code == 400
+    pv = c.post("/api/basket5/preview", headers=h, json={"id": "b1", "capital": 1000000, "risk": 1}).json()
+    assert pv["confirm"] == "PUSH 5 GTT" and len([g for g in pv["legs"] if not g["skip"]]) == 5
+    assert pv["amount"] <= 200000 + 1                      # 1% of 10 lakh / 8% = 1.25 lakh, under the 20% cap
+    assert c.post("/api/basket5/push", headers=h, json={"id": "b1", "capital": 1000000, "risk": 1, "confirm": "PUSH 4 GTT"}).status_code == 400
+    r = c.post("/api/basket5/push", headers=h, json={"id": "b1", "capital": 1000000, "risk": 1, "confirm": "PUSH 5 GTT"}).json()
+    assert r["sent"] and sum(1 for g in r["legs"] if g.get("sent")) == 5
+    J = A.journal()
+    assert J["AAA"]["kind"] == "BASKET" and J["AAA"]["state"] == "pending" and J["AAA"]["basket"] == "b1"
+    assert abs(J["AAA"]["stop"] - J["AAA"]["entry"] * 0.92) < 0.05 and A.protect_level("BASKET", J["AAA"]["stop"]) == J["AAA"]["stop"]
+    assert c.post("/api/basket5/push", headers=h, json={"id": "b1", "capital": 1000000, "risk": 1, "confirm": "PUSH 5 GTT"}).status_code == 409
+    # basket exit: open + held, basket no longer live -> a sell row
+    for s_ in ("AAA",):
+        J[s_]["state"] = "open"
+    BJ["rows"][0]["state"] = "none"
+    ex = A.basket_exits(J, {"AAA": 3})
+    assert ex and ex[0]["symbol"] == "AAA" and ex[0]["id"] == "EXIT-BK-AAA"
+    # India Auto switch: password + AUTO
+    assert c.post("/api/basket5", headers=h, json={"market": "NSE", "basket": "A", "on": True, "capital": 500000}).status_code == 400
+    assert c.post("/api/basket5", headers=h, json={"market": "NSE", "basket": "A", "on": True, "capital": 500000, "confirm": "AUTO", "password": "no"}).status_code == 401
+    d = c.post("/api/basket5", headers=h, json={"market": "NSE", "basket": "A", "on": True, "capital": 500000, "risk": 1, "confirm": "AUTO", "password": "pw"}).json()
+    assert d["NSE"]["A"]["on"] and d["NSE"]["A"]["risk"] == 1 and d["NSE"]["A"]["pushed"]["b1"]
+    # morning job: a new Buy-now basket gets pushed once
+    BJ["rows"].append(dict(id="b3", group="New one", variant="x-ind", state="live", buy_now=True, system="Momentum", risk_pct=10.0, close=50,
+                           members=["GGG", "HHH", "III", "JJJ", "KKK"]))
+    from datetime import datetime as _dt
+    monkeypatch.setattr(A, "ist_now", lambda: _dt(2026, 12, 4, 9, 25)); monkeypatch.setattr(A, "margin_block", lambda k="block": "")
+    A.basket_auto()
+    J = A.journal(); assert J["GGG"]["basket"] == "b3"
+    assert A._b5_cfg()["NSE"]["A"]["pushed"]["b3"] == "2026-12-04"
+    A.basket_auto()                                      # once a day
+    c.post("/api/auto/manual", headers=h)
+    assert not A._b5_cfg()["NSE"]["A"]["on"]

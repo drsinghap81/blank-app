@@ -2815,7 +2815,7 @@ async function basket5View(box) {
   const setup = R.filter((r) => r.state === 'wait' && !(r.gap <= 5)).sort((a, z) => (a.gap ?? 99) - (z.gap ?? 99));
   const BK = J.books || {}; const best = VA.map((v) => [v, BK[v]]).filter(([, b]) => b);
   const MB = J.market_basket; const PA = isIN ? J.paper5 : J.paper; const sw = (SW && SW[mk]) || {};
-  const tog = (k, on, dis) => `<button class="bk5-sw${on ? ' on' : ''}" data-b5sw="${k}" aria-pressed="${!!on}" ${dis ? 'disabled' : ''}><i></i>${on ? 'Live ON' : 'Paper'}</button>`;
+  const tog = (k, on, dis) => `<button class="bk5-sw${on ? ' on' : ''}" data-b5sw="${k}" aria-pressed="${!!on}" ${dis ? 'disabled' : ''}><i></i>${on ? (isIN && k === 'A' ? 'Auto ON' : 'Live ON') : (isIN && k === 'A' ? 'Auto off' : 'Paper')}</button>`;
   const noBroker = mk === 'UK'; const cur = MKT[mk].cur;
   const chip = (m, extra) => `<span class="bk5-chip">${esc(m)}${extra != null ? `<b class="${extra >= 0 ? 'up' : 'down'}">${b5Pct(extra, 0)}</b>` : ''}</span>`;
   const card = (r, tag, cls) => `<button class="bk5-card ${cls}" data-b5c="${esc(r.id)}"><div class="bk5-ct"><span class="bk5-pill ${cls}">${tag}</span><small>${esc((SBK_VN[r.variant] || r.variant).split(' · ')[0])}</small></div>
@@ -2838,7 +2838,7 @@ async function basket5View(box) {
       </article>
     </div>
     ${SW === null ? '<p class="bk5-note">Connect your server (Trade Live) to use the Live switch.</p>' : noBroker ? '<p class="bk5-note">UK: paper only (no broker connected).</p>' : (sw.A && sw.A.on) ? '<p class="bk5-note">Live switch saved. Orders start once basket trading is enabled on the server (next step).</p>' : ''}
-    ${buy.length ? `<h3 class="bk5-h">Buy now</h3>${grid(buy, (r) => card(r, `${b5Pct(r.ret)} · ${r.system === 'Momentum' ? 'Mom' : '9/21'}`, 'go'))}` : ''}
+    ${buy.length ? `<h3 class="bk5-h">Buy now</h3>${grid(buy, (r) => `<div class="bk5-wrap">${card(r, `${b5Pct(r.ret)} · ${r.system === 'Momentum' ? 'Mom' : '9/21'}`, 'go')}${isIN ? (((sw.A || {}).pushed || {})[r.id] ? `<span class="bk5-pushed">GTTs placed ${esc(day(sw.A.pushed[r.id]))}</span>` : `<button class="bk5-push" data-b5push="${esc(r.id)}">Push GTTs to Angel</button>`) : ''}</div>`)}` : ''}
     ${near.length ? `<h3 class="bk5-h">Near the trigger</h3>${grid(near.slice(0, 8), (r) => card(r, r.gap <= 0 ? 'confirming' : fmt(r.gap, 1) + '% away', 'wait'))}` : ''}
     ${setup.length ? `<h3 class="bk5-h">Setting up</h3><p class="bk5-sub">In a cup above a rising 30-week average · more than 5% below the trigger</p>${grid(setup, (r) => card(r, fmt(r.gap, 1) + '% away · ' + (r.system === 'Momentum' ? 'Mom' : '9/21'), 'wait'))}` : ''}
     ${run.length ? `<h3 class="bk5-h">Already in a trade</h3>${grid(run.slice(0, 8), (r) => card(r, b5Pct(r.ret), 'run'))}` : ''}
@@ -2850,6 +2850,19 @@ async function basket5View(box) {
   b5Wire(box, R, mk);
 }
 function b5Wire(box, R = [], mk) {
+  box.querySelectorAll('[data-b5push]').forEach((b) => b.addEventListener('click', async () => {
+    const cap = b5Get('td.b5cap.' + mk, 0), rk = b5Get('td.b5risk', 1);
+    if (!cap) { alertMsg('Enter your capital in the Breakout baskets tile first.'); return; }
+    b.disabled = true;
+    try {
+      const pv = await lvApi('/api/basket5/preview', { method: 'POST', body: JSON.stringify({ id: b.dataset.b5push, capital: cap, risk: rk }) });
+      const L = pv.legs.map((g) => g.skip ? `${g.symbol}: skipped (${g.skip})` : `${g.symbol}: ${g.qty} × GTT buy ${fmt(g.trigger, 2)} (limit ${fmt(g.limit, 2)}), stop ${fmt(g.stop, 2)}`).join('\n');
+      const cf = window.prompt(`${pv.mode} · ${pv.basket} (${pv.system})\n₹${fmt(pv.amount, 0)} · stop ${fmt(pv.risk_pct, 1)}% below\n\n${L}\n\nType ${pv.confirm} to place them on Angel`);
+      if (cf == null) { b.disabled = false; return; }
+      const r = await lvApi('/api/basket5/push', { method: 'POST', body: JSON.stringify({ id: b.dataset.b5push, capital: cap, risk: rk, confirm: cf }) });
+      alertMsg(r.msg, true); basket5View(box);
+    } catch (e) { alertMsg(e.message); b.disabled = false; }
+  }));
   { const ci = box.querySelector('[data-b5cap]'); if (ci) ci.addEventListener('change', () => { try { localStorage.setItem('td.b5cap.' + mk, String(+ci.value || 0)); } catch (e) { /* */ } basket5View(box); }); }
   { const rs = box.querySelector('[data-b5risk]'); if (rs) rs.addEventListener('change', () => { try { localStorage.setItem('td.b5risk', rs.value); } catch (e) { /* */ } basket5View(box); }); }
   box.querySelectorAll('[data-b5mk]').forEach((b) => b.addEventListener('click', () => { state.b5Mk = b.dataset.b5mk; basket5View(box); }));
@@ -2858,6 +2871,19 @@ function b5Wire(box, R = [], mk) {
     const k = b.dataset.b5sw, on = b.getAttribute('aria-pressed') !== 'true';
     const nm = k === 'A' ? 'Breakout baskets' : 'Market top 5';
     let cap = 0;
+    // 3 Dec 2026 (Amritpal: "when I put Auto ON it should do automatically as and when comes"): India A ON = every new Buy-now
+    // basket goes on Angel as GTT buys each weekday 09:20-09:45 IST (needs Live orders on); password + AUTO, like Automation
+    if (on && mk === 'NSE' && k === 'A') {
+      const c0 = b5Get('td.b5cap.NSE', 0); const v = window.prompt(`Auto baskets on Angel: capital for the baskets (₹)?`, c0 ? String(c0) : ''); if (v == null) return;
+      cap = +String(v).replace(/[^0-9.]/g, '') || 0; if (!cap) { alertMsg('Enter a capital amount.'); return; }
+      const rk = b5Get('td.b5risk', 1);
+      const pw = window.prompt(`Auto ON: each new Buy-now basket goes on Angel as 5 GTT buys (risk ${rk}% of ₹${fmt(cap, 0)} per basket, at most 20% of it), each with a GTT stop after the fill; the app sells them when the basket's system exits.\n\nApp password:`); if (!pw) return;
+      const cf = window.prompt('Type AUTO to switch it on'); if (cf == null) return;
+      b.disabled = true;
+      try { await lvApi('/api/basket5', { method: 'POST', body: JSON.stringify({ market: mk, basket: k, on: true, capital: cap, risk: rk, password: pw, confirm: cf }) }); alertMsg('Auto baskets ON: new Buy-now baskets go to Angel as GTTs each morning 09:20-09:45 IST.', true); basket5View(box); }
+      catch (e) { alertMsg(e.message); b.disabled = false; }
+      return;
+    }
     if (on) { const v = window.prompt(`${nm} · ${MKT[mk].name}: capital for this basket (${MKT[mk].cur.trim()})?`); if (v == null) return; cap = +String(v).replace(/[^0-9.]/g, '') || 0;
       if (!cap) { alertMsg('Enter a capital amount.'); return; }
       if (!window.confirm(`Switch ${nm} (${MKT[mk].name}) to LIVE with ${MKT[mk].cur}${fmt(cap, 0, MKT[mk].loc)}?\nReal orders on your broker once basket trading is enabled.`)) return; }
