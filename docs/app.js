@@ -2443,7 +2443,7 @@ async function termLoad(el, chips, wire, quiet) {
   // 3 Dec 2026 ("Fetch is aborted" right after a server restart: the first plan read took 40 s): wait up to 100 s, try once more
   let T; try { T = await lvApi('/api/terminal', { timeout: 100000 }); }
   catch (e) { if (!/abort/i.test(e.message)) throw e; T = await lvApi('/api/terminal', { timeout: 100000 }).catch(() => { throw new Error('the server is slow to answer (it may be starting up after an update) - tap Try again in a minute'); }); }
-  TM.T = T; termRender(el, chips, wire);
+  TM.T = T; TM.at = Date.now(); termRender(el, chips, wire);
   clearTimeout(TM.timer);
   const tick = () => { if (state.view !== 'trade' || state.trMk !== 'NSE' || trClassic()) return;
     if (document.hidden || TM.sel || $('#tmtk.open')) { TM.timer = setTimeout(tick, 15000); return; }    // a ticket is open: don't reset what you typed
@@ -2544,7 +2544,10 @@ function termClose() { const s = $('#tmtk'); if (s) { s.classList.remove('open')
 /* one order ticket for every row: the system's own qty / price / stop; one confirm; the button names what is really sent */
 function termTicket(r, el, chips, wire, keepScroll) {
   TM.sel = r.id; document.querySelectorAll('.tm-r').forEach((x) => x.classList.toggle('sel', x.dataset.tk === r.id || x.dataset.pos === r.symbol && r._t === 'pos'));
-  const desk = window.matchMedia('(min-width: 1100px)').matches;
+  const desk = !!el && window.matchMedia('(min-width: 1100px)').matches && !!$('#tmdock');
+  if (!desk && !$('#tmtk')) {      // opened from a system list or a stock page: the same ticket as a sheet over the page
+    document.body.insertAdjacentHTML('beforeend', '<div class="tm-sheet" id="tmtk" aria-hidden="true"><div class="tm-sh-bg" data-x="1"></div><div class="tm-sh" role="dialog" aria-label="Order ticket"></div></div>');
+    $('#tmtk [data-x]').addEventListener('click', () => termClose()); }
   const host = desk ? $('#tmdock') : $('#tmtk .tm-sh'); if (!host) return;
   const T = TM.T;
   const kind = r._t === 'exit' ? 'exit' : r._t === 'pos' ? 'pos' : r.action ? 'buy' : 'info';
@@ -2598,7 +2601,7 @@ function termTicket(r, el, chips, wire, keepScroll) {
       const j = kind === 'pos' ? await lvApi('/api/term/sell', { method: 'POST', body: JSON.stringify({ symbol: r.symbol, qty: qq, confirm: conf }), timeout: 30000 })
         : await lvApi('/api/order', { method: 'POST', body: JSON.stringify({ id: r.id, qty: qq, confirm: conf }), timeout: 30000 });
       alertMsg(j.msg || (j.sent ? `Sent to Angel: ${conf}` : `Dry run: ${conf} would be sent. Nothing went to Angel.`), true);
-      termClose(); state._planC = null; setTimeout(() => termLoad(el, chips, wire).catch((e) => alertMsg(e.message)), 1500);
+      termClose(); state._planC = null; TM.at = 0; if (el) setTimeout(() => termLoad(el, chips, wire).catch((e) => alertMsg(e.message)), 1500);
     } catch (e) { alertMsg('Not sent: ' + e.message); go.disabled = false; go.textContent = lab; }
   });
   const st = host.querySelector('#tkset');
@@ -2607,8 +2610,33 @@ function termTicket(r, el, chips, wire, keepScroll) {
     st.disabled = true; st.textContent = 'Saving…';
     try { const L = await lvApi('/api/mypicks'); const m = (L.rows || []).find((x) => x.symbol === r.symbol) || {};
       await lvApi('/api/mypicks', { method: 'POST', body: JSON.stringify({ symbol: r.symbol, trigger: nt, stop: m.stop || stop, target: m.target && m.target > nt ? m.target : null, note: m.note || '', src: m.src || '', name: m.name || '' }) });
-      alertMsg(`${r.symbol}: trigger now ${tmIN(nt, 2)}. The ticket updates with the new action.`, true); termClose(); state._planC = null; termLoad(el, chips, wire).catch((e) => alertMsg(e.message)); }
+      alertMsg(`${r.symbol}: trigger now ${tmIN(nt, 2)}. The ticket updates with the new action.`, true); termClose(); state._planC = null; TM.at = 0; if (el) termLoad(el, chips, wire).catch((e) => alertMsg(e.message)); }
     catch (e) { alertMsg(e.message); st.disabled = false; st.textContent = 'Set new trigger'; } });
+}
+/* live terminal state for any India stock, outside the Trade screen (3 Dec 2026, Amritpal: "Why app pages not looking like this" -
+   the mock-ups: each system list shows BUY NOW / GTT / NEAR / HELD / EXIT / BLOCKED with a Buy button, and the stock page has the
+   trade button docked). One /api/terminal read, kept 45 s; system trades only (My picks are left off, as on the Trade screen). */
+async function termData(maxAge = 45000) {
+  const c = lvCfg(); if (!c.url || !c.token || state._termNA) return null;
+  if (TM.T && Date.now() - (TM.at || 0) < maxAge) return TM.T;
+  if (TM.busy) return TM.busy;
+  TM.busy = lvApi('/api/terminal', { timeout: 100000 }).then((T) => { TM.T = T; TM.at = Date.now(); return T; })
+    .catch((e) => { if (/not found|404/i.test(e.message)) state._termNA = true; return null; }).finally(() => { TM.busy = null; });
+  return TM.busy;
+}
+function termTag(T, sym) {
+  if (!T) return null;
+  const sys = (b) => b.kind !== 'MY_GTT';
+  const x = T.exits.find((e) => e.symbol === sym); if (x) return { t: 'EXIT', c: 'x', row: { ...x, _t: 'exit' }, btn: 'Sell' };
+  const b = T.buys.find((r) => r.symbol === sym && sys(r));
+  if (b) { if (b.action === 'limit' || b.action === 'amo') return { t: 'BUY NOW', c: 'g', row: { ...b, _t: 'buy' }, btn: 'Buy' };
+    if (b.action === 'gtt') return { t: 'GTT', c: 'w', row: { ...b, _t: 'buy' }, btn: 'GTT' };
+    if (b.action === 'wait_open') return { t: 'OPENS 09:15', c: 'm', row: { ...b, _t: 'buy' }, btn: 'Buy' };
+    if (b.action === 'blocked') return { t: 'BLOCKED', c: 'x', row: { ...b, _t: 'buy' }, why: b.action_text }; }
+  const p = T.positions.find((r) => r.symbol === sym); if (p) return { t: 'HELD', c: 'g', row: { ...p, _t: 'pos', id: 'POS-' + p.symbol }, btn: 'Sell' };
+  const n = T.near.find((r) => r.symbol === sym && sys(r)); if (n) return { t: 'NEAR', c: 'w', row: { ...n, _t: 'near' }, why: `${tmIN(n.gap, 1)}% to the trigger` };
+  const k = T.blocked.find((r) => r.symbol === sym && sys(r)); if (k) return { t: 'BLOCKED', c: 'x', row: k, why: k.why };
+  return null;
 }
 async function loadTrade() {
   $('#title').textContent = 'Trade Live'; $('#asof').textContent = '';
@@ -10816,7 +10844,14 @@ async function stockPage(e, trail) {
       <button class="t3-buy" id="spbuy">${c && c.z ? `Buy ${c.z.q.toLocaleString(MKT[mk].loc)} at ${Mz(c.e)} · stop ${Mz(pr.stop)}` : 'Full chart & plan'}</button></div></div>`);
   const box = $('#sheet-body'); x3TrailWire(box, trailSteps);
   const full = () => { if (pr) tdChart(pr, mk); else if (S) mxOpen(sym, mk, S); else lvOpen({ symbol: sym, kind: 'ATH' }, mk); };
-  $('#spfull').addEventListener('click', full); $('#spbuy').addEventListener('click', full);
+  $('#spfull').addEventListener('click', full); $('#spbuy').addEventListener('click', (ev) => { if (ev.currentTarget.dataset.tk) return; full(); });
+  if (mk === 'NSE') termData().then((T) => { const g = termTag(T, sym); const b = $('#spbuy'); if (!g || !b || !b.isConnected) return;   // 3 Dec 2026: the trade button docked
+    b.insertAdjacentHTML('beforebegin', `<span class="tm-tag ${g.c} sp-tag" title="${esc(g.why || '')}">${g.t}</span>`);
+    if (!g.btn) return;
+    const r = g.row; b.dataset.tk = '1';
+    b.textContent = g.t === 'EXIT' ? `Sell ${tmIN(r.qty)} · system exit` : g.t === 'HELD' ? `Sell… (you hold ${tmIN(r.qty)})` : r.action === 'gtt' ? `GTT buy ${tmIN(r.qty)} at ${tmIN(r.trigger, 2)}` : r.action === 'wait_open' ? 'Buy (opens 09:15 IST)' : `Buy ${tmIN(r.qty)} @ ${tmIN(r.limit || r.price, 2)}`;
+    if (g.t === 'EXIT' || g.t === 'HELD') b.classList.add('sell');
+    b.addEventListener('click', () => termTicket(r, null)); });
   const w = $('#spwhy'); if (w) w.addEventListener('click', () => t3Why(c, X));
   $('#spwl').addEventListener('click', (ev) => { const on = wlToggle(mk, sym); ev.currentTarget.textContent = on ? '♥' : '♡'; ev.currentTarget.setAttribute('aria-pressed', on); toast(on ? `${sym} added to your watchlist` : `${sym} removed from your watchlist`); });
   box.querySelectorAll('[data-peer]').forEach((b) => b.addEventListener('click', () => stockPage({ mk, sym: b.dataset.peer, name: b.dataset.peer, kind: 'stock' })));
@@ -11332,6 +11367,12 @@ async function sysListView(s, mk, q) {
   const root = $('#sheet-body');
   x3TrailWire(root, [{ t: 'Search', go: () => searchOpen() }, { t: s.name }]);
   root.querySelectorAll('[data-ymk]').forEach((b) => b.addEventListener('click', () => sysListView(s, b.dataset.ymk, q))); tileFilter(root);
+  if (mk === 'NSE') termData().then((T) => { if (!T || !root.isConnected) return;      // live state + one-tap action per stock (3 Dec 2026)
+    root.querySelectorAll('[data-yi]').forEach((b) => { const x = rows[+b.dataset.yi]; const g = x && termTag(T, x.sym); if (!g) return;
+      const nb = b.querySelector('.st-nm b'); if (nb) nb.insertAdjacentHTML('beforeend', `<i class="tm-tag ${g.c}" title="${esc(g.why || '')}">${g.t}</i>`);
+      if (g.btn) { const li = b.closest('li'); li.classList.add('st-li-act');
+        li.insertAdjacentHTML('beforeend', `<button class="tm-b ${g.t === 'EXIT' ? 'red' : g.btn === 'Buy' ? '' : 'o'} st-act">${g.btn}</button>`);
+        li.querySelector('.st-act').addEventListener('click', (ev) => { ev.stopPropagation(); termTicket(g.row, null); }); } }); });
   root.querySelectorAll('[data-yi]').forEach((b) => b.addEventListener('click', () => { const x = rows[+b.dataset.yi];
     if (x.fl) return patternView(x.fl, mk);
     if (x.asset) return window.open('https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(tvOf(x.asset.key)) + '&interval=' + (s.id === 'mo' ? '1M' : s.id === 'wk' ? '1W' : 'D'), '_blank', 'noopener');
