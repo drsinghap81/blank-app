@@ -3410,8 +3410,13 @@ def auto_set(body: AutoSet, request: Request, _=Depends(auth)):
     if body.part == "turtle":                           # Turtle ON = live + its markets armed; OFF = disarm all (remembered for ON)
         T = tmcx_job(); st = T.status(); armed = {k: dict(lots=v.get("lots", 1), mult=v.get("mult")) for k, v in (st.get("armed") or {}).items()}
         if body.on:
+            want = {} if armed else (c.get("turtle_last") or (c.get("snapshot") or {}).get("turtle") or {})
+            if not armed and not want:
+                # 3 Dec 2026 (Amritpal: "Turtle is turning off again and again"): ON with no market armed and none remembered used to
+                # switch LIVE on and arm nothing - the switch then read OFF again. Say so instead.
+                raise HTTPException(400, "Turtle has no market armed yet - open Turtle and tap a market under 'Arm a market', then it stays on")
             T.set_live(True)
-            for name, a in ({} if armed else (c.get("turtle_last") or (c.get("snapshot") or {}).get("turtle") or {})).items():
+            for name, a in want.items():
                 T.arm(name, a.get("lots", 1), True, a.get("mult"))
         else:
             if armed:
@@ -6640,6 +6645,12 @@ def tmcx_arm(body: TArm, _=Depends(auth)):
     if not nm or not (1 <= body.lots <= 20):
         raise HTTPException(400, "name and 1-20 lots")
     tmcx_job().arm(nm, body.lots, body.on, body.mult); log("turtle_mcx_arm", name=nm, lots=body.lots, on=body.on)
+    try:                         # 3 Dec 2026: always remember the armed markets, so the Auto switch can bring them back
+        A_ = {k: dict(lots=v.get("lots", 1), mult=v.get("mult")) for k, v in (tmcx_job().status().get("armed") or {}).items()}
+        if A_:
+            c = auto_cfg(); c["turtle_last"] = A_; _auto_save(c)
+    except Exception:  # noqa: BLE001
+        pass
     return dict(ok=True)
 
 

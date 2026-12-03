@@ -2280,3 +2280,17 @@ def test_term_sell(tmp_path):
     r = c.post("/api/term/sell", headers=h, json={"symbol": "RELIANCE", "qty": 10, "confirm": "SELL 10 RELIANCE"})
     assert r.status_code == 200 and r.json()["sent"] and cancels == ["G1"], r.text
     e = A.journal()["RELIANCE"]; assert e["state"] == "exiting" and not e.get("gtt_id")
+
+
+def test_turtle_switch_needs_a_market(tmp_path):
+    """3 Dec 2026: Turtle ON with no market armed and none remembered is refused (it used to flip back OFF); arming remembers."""
+    A, c = client(tmp_path, live="1")
+    tok = c.post("/api/login", json={"password": "pw"}).json()["token"]; h = {"Authorization": "Bearer " + tok}
+    body = {"part": "turtle", "on": True, "password": "pw", "confirm": "AUTO"}
+    r = c.post("/api/auto", headers=h, json=body); assert r.status_code == 400 and "no market armed" in r.text
+    A.tmcx_job().run_once = lambda: None
+    assert c.post("/api/turtle/mcx/arm", headers=h, json={"name": "GOLDM", "lots": 1, "on": True}).status_code == 200
+    assert A.auto_cfg()["turtle_last"] == {"GOLDM": {"lots": 1, "mult": 0.0}}
+    c.post("/api/auto", headers=h, json={"part": "turtle", "on": False})
+    assert not A.tmcx_job().status()["armed"]
+    r = c.post("/api/auto", headers=h, json=body); assert r.status_code == 200 and r.json()["turtle_on"], r.text
