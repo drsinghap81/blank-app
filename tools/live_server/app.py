@@ -2261,10 +2261,20 @@ def terminal(_=Depends(auth)):
     # live prices for every row in one Angel call
     rows = [r for r in S["rows"] if r.get("tier") != "more"]
     syms = sorted({r["symbol"] for r in rows} | {e["symbol"] for e in S["exits"]} | {x["symbol"] for x in S["trades"]})
-    try:
-        Q = broker.quotes(syms[:150]) if syms else {}
-    except Exception:  # noqa: BLE001
-        Q = {}
+    # 3 Dec 2026 (first open after a restart timed out on the phone): the Angel reads run side by side, not one after another
+    from concurrent.futures import ThreadPoolExecutor
+
+    def _try(f, dflt):
+        try:
+            return f()
+        except Exception as ex_:  # noqa: BLE001
+            return dflt(ex_) if callable(dflt) else dflt
+    with ThreadPoolExecutor(4) as px_:
+        fQ = px_.submit(_try, lambda: broker.quotes(syms[:150]) if syms else {}, {})
+        fO = px_.submit(_try, lambda: list(broker.orders()), lambda ex_: [dict(error=angel_msg(ex_))])
+        fG = px_.submit(_try, broker.gtt_list, lambda ex_: [dict(error=angel_msg(ex_))])
+        fI = px_.submit(_try, broker.index_quotes, {})
+        Q, ob, gl, IQ = fQ.result(), fO.result(), fG.result(), fI.result()
     lt = lambda s: (Q.get(s) or {}).get("ltp") or None  # noqa: E731
     buys, blocked, near = [], [], []
     for r in rows:
@@ -2319,14 +2329,6 @@ def terminal(_=Depends(auth)):
              for h in hold if h["symbol"] not in sysH and h["symbol"] not in {x["symbol"] for x in S["trades"] if x.get("state") in ("pending", "exiting")}]
     nav = float(G.get("nav") or S.get("real_value") or 0)
     # orders and GTTs on Angel
-    try:
-        ob = [o for o in broker.orders()]
-    except Exception as ex:  # noqa: BLE001
-        ob = [dict(error=angel_msg(ex))]
-    try:
-        gl = broker.gtt_list()
-    except Exception as ex:  # noqa: BLE001
-        gl = [dict(error=angel_msg(ex))]
     # activity: the app's alerts for India today + the order log, newest first
     d0 = t.date().isoformat(); act = []
     try:
@@ -2345,10 +2347,6 @@ def terminal(_=Depends(auth)):
         act.append(r)
     act.sort(key=lambda a: a["t"], reverse=True)
     # regime: index trend gate and today's index moves
-    try:
-        IQ = broker.index_quotes()
-    except Exception:  # noqa: BLE001
-        IQ = {}
     ig = S.get("index_gate") or {}
     reg = dict(gate=S.get("idx_gate"), indices={k: dict(ok=v.get("ok"), from_high=v.get("from_high")) for k, v in ig.items()},
                live={k: round((v["ltp"] / v["prev"] - 1) * 100, 2) for k, v in IQ.items() if v.get("ltp") and v.get("prev")},

@@ -2440,7 +2440,9 @@ const tmOut = (b) => b.outside && b.kind !== 'MY_GTT';   // your own picks are n
 const TM_ACT = { gtt: ['GTT', 'w'], limit: ['BUY NOW', 'g'], amo: ['AT OPEN', 'g'], wait_open: ['OPENS 09:15', 'm'], stale: ['OLD TRIGGER', 'x'], blocked: ['CAN\'T SEND', 'x'] };
 
 async function termLoad(el, chips, wire, quiet) {
-  const T = await lvApi('/api/terminal', { timeout: 45000 });
+  // 3 Dec 2026 ("Fetch is aborted" right after a server restart: the first plan read took 40 s): wait up to 100 s, try once more
+  let T; try { T = await lvApi('/api/terminal', { timeout: 100000 }); }
+  catch (e) { if (!/abort/i.test(e.message)) throw e; T = await lvApi('/api/terminal', { timeout: 100000 }).catch(() => { throw new Error('the server is slow to answer (it may be starting up after an update) - tap Try again in a minute'); }); }
   TM.T = T; termRender(el, chips, wire);
   clearTimeout(TM.timer);
   const tick = () => { if (state.view !== 'trade' || state.trMk !== 'NSE' || trClassic()) return;
