@@ -2810,6 +2810,9 @@ async function basket5View(box) {
   const VA = isIN ? ['theme-5str', 'ind-5str', 'x-theme', 'x-ind'] : (J.variants || ['ind-5str', 'sec-5str', 'x-ind', 'x-sec']);
   const R = (J.rows || []).filter((r) => VA.includes(r.variant)).map((r) => ({ ...r, _mk: mk, _cdir: isIN ? 'data/scan/sbasket_charts/' : MKT[mk].path + 'sbasket_charts/' }));
   const buy = R.filter((r) => r.state === 'live' && r.buy_now), run = R.filter((r) => r.state === 'live' && !r.buy_now), near = R.filter((r) => r.state === 'wait' && r.gap <= 5).sort((a, z) => a.gap - z.gap);
+  // 3 Dec 2026 (Amritpal: "Show this one to me. It may happen that tomorrow some other comes in too" -> "Yes"): every basket in a cup
+  // (12+ month base) above a rising 30-week average, however far from its trigger
+  const setup = R.filter((r) => r.state === 'wait' && !(r.gap <= 5)).sort((a, z) => (a.gap ?? 99) - (z.gap ?? 99));
   const BK = J.books || {}; const best = VA.map((v) => [v, BK[v]]).filter(([, b]) => b);
   const MB = J.market_basket; const PA = isIN ? J.paper5 : J.paper; const sw = (SW && SW[mk]) || {};
   const tog = (k, on, dis) => `<button class="bk5-sw${on ? ' on' : ''}" data-b5sw="${k}" aria-pressed="${!!on}" ${dis ? 'disabled' : ''}><i></i>${on ? 'Live ON' : 'Paper'}</button>`;
