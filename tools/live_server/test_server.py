@@ -2282,15 +2282,35 @@ def test_term_sell(tmp_path):
     e = A.journal()["RELIANCE"]; assert e["state"] == "exiting" and not e.get("gtt_id")
 
 
-def test_turtle_switch_needs_a_market(tmp_path):
-    """3 Dec 2026: Turtle ON with no market armed and none remembered is refused (it used to flip back OFF); arming remembers."""
+def test_turtle_switch_and_auto_pick(tmp_path):
+    """3 Dec 2026: Turtle ON = live + auto-pick (no more flipping back OFF with nothing armed); arming remembers; auto-pick sizes at
+    1% of Rs 20 L on the best-fitting contract, arms only near the trigger, never more than 3 open, never chases."""
+    import turtle_mcx as TM
+    assert TM.pick_size(20000, [("GOLDM", 64300), ("GOLDGUINEA", 5143), ("GOLDPETAL", 643)]) == ("GOLDGUINEA", 3, 15429)
+    assert TM.pick_size(20000, [("SILVERM", 55000), ("SILVERMIC", 11000)]) == ("SILVERMIC", 1, 11000)
+    assert TM.pick_size(20000, [("COPPER", 136500)]) is None
     A, c = client(tmp_path, live="1")
     tok = c.post("/api/login", json={"password": "pw"}).json()["token"]; h = {"Authorization": "Bearer " + tok}
+    J = A.tmcx_job(); J.run_once = lambda: None
     body = {"part": "turtle", "on": True, "password": "pw", "confirm": "AUTO"}
-    r = c.post("/api/auto", headers=h, json=body); assert r.status_code == 400 and "no market armed" in r.text
-    A.tmcx_job().run_once = lambda: None
-    assert c.post("/api/turtle/mcx/arm", headers=h, json={"name": "GOLDM", "lots": 1, "on": True}).status_code == 200
-    assert A.auto_cfg()["turtle_last"] == {"GOLDM": {"lots": 1, "mult": 0.0}}
-    c.post("/api/auto", headers=h, json={"part": "turtle", "on": False})
-    assert not A.tmcx_job().status()["armed"]
     r = c.post("/api/auto", headers=h, json=body); assert r.status_code == 200 and r.json()["turtle_on"], r.text
+    assert J.status()["auto"]["on"] and J.status()["live"]
+    # auto-pick on fake levels: N and trigger per contract, price near / far / past
+    lv = {"GOLDGUINEA": (2571.8, 90000), "GOLDM": (3214.7, 112000), "GOLDPETAL": (321.5, 11200), "SILVERM": (5502.8, 140000), "SILVERMIC": (5502.8, 140000),
+          "CRUDEOILM": (363.7, 8300), "NATGASMINI": (16.86, 340), "ALUMINI": (3.55, 270), "COPPER": (27.3, 1200)}
+    px = {"GOLDGUINEA": 88800, "CRUDEOILM": 8200, "NATGASMINI": 345, "ALUMINI": 250, "SILVERMIC": 137000}
+    J.b.fut_info = lambda ex, nm, d: dict(token=nm, tsym=nm + "FUT", tick=1.0, lotsize=1, expiry="2026-12-30")
+    J.levels = lambda nm, c_: dict(N=lv[nm][0], hh20=lv[nm][1] - 1, ll10=0, last_close=0, last_day="")
+    J.b.ltp_ex = lambda ex, tsym, tok_: px.get(tok_, 1.0)
+    J._ap_t = 0; J.auto_pick("2026-12-04")
+    arm = J.status()["armed"]; V = {v["group"]: v for v in J.status()["auto_view"]["rows"]}
+    assert set(arm) == {"GOLDGUINEA", "CRUDEOILM", "SILVERMIC"}, (arm, V)        # 1.3%, 1.2%, 2.2% under: armed; max 3
+    assert arm["GOLDGUINEA"]["lots"] == 3 and arm["CRUDEOILM"]["lots"] == 2 and arm["GOLDGUINEA"]["auto"]
+    assert V["NATGAS"]["state"] == "ran past - skip" and V["ALUMINIUM"]["state"] == "waiting" and V["COPPER"]["state"].startswith("skip")
+    px["CRUDEOILM"] = 7700; J._ap_t = 0; J.auto_pick("2026-12-04")                 # 7% under: disarmed
+    assert "CRUDEOILM" not in J.status()["armed"]
+    c.post("/api/auto", headers=h, json={"part": "turtle", "on": False})
+    assert not J.status()["armed"] and not J.status()["auto"]["on"]
+    assert "GOLDGUINEA" not in (A.auto_cfg().get("turtle_last") or {})
+    assert c.post("/api/turtle/mcx/auto", headers=h, json={"on": True, "password": "no", "confirm": "AUTO"}).status_code == 401
+    assert c.post("/api/turtle/mcx/auto", headers=h, json={"risk_pct": 5}).status_code == 400

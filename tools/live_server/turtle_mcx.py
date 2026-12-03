@@ -20,6 +20,32 @@ import time
 from datetime import date, datetime, timedelta, timezone
 
 IST = timezone(timedelta(hours=5, minutes=30))
+# 3 Dec 2026 (Amritpal: "it should automatically choose where it's at or near trigger"; "1 percent on 20 lacs"; max 3 open):
+# auto-pick watches one commodity at a time in each group, sizes it at RISK = 1% of Rs 20 L per trade (risk per lot = 2N x the
+# contract's Rs per price point) on whichever contract size gives the risk closest to it (at most 20 lots), and arms it once the
+# price is within NEAR (3%) under its 20-day-high trigger - so the stop-limit buy sits on Angel only when a breakout is close.
+# An auto-armed market that falls back more than 2 x NEAR is disarmed (its buy cancelled). Never chases: a market already more
+# than 0.5% above its trigger is skipped. Positions + armed markets never exceed MAX_OPEN.
+GROUPS = {"GOLD": ["GOLDM", "GOLDGUINEA", "GOLDPETAL"], "SILVER": ["SILVERM", "SILVERMIC"], "CRUDE": ["CRUDEOILM"],
+          "NATGAS": ["NATGASMINI"], "ALUMINIUM": ["ALUMINI"], "COPPER": ["COPPER"]}
+MULT = {"GOLDM": 10, "GOLDGUINEA": 1, "GOLDPETAL": 1, "SILVERM": 5, "SILVERMIC": 1, "CRUDEOILM": 10, "NATGASMINI": 250, "ALUMINI": 1000, "COPPER": 2500}
+AUTO_DEF = dict(on=False, capital=2_000_000, risk_pct=1.0, max_open=3, near_pct=3.0)
+
+
+def pick_size(budget, opts):
+    """opts: [(name, risk per lot)] -> (name, lots, risk) with the total risk closest to the budget without going over (<= 20 lots);
+    a tie goes to fewer lots. None if even one lot of the smallest contract is over the budget."""
+    best = None
+    for nm, rl in opts:
+        if not rl or rl <= 0:
+            continue
+        lots = min(20, int(budget // rl))
+        if lots < 1:
+            continue
+        tot = lots * rl
+        if best is None or tot > best[2] + 1e-6 or (abs(tot - best[2]) <= 1e-6 and lots < best[1]):
+            best = (nm, lots, round(tot))
+    return best
 
 
 def now_ist():
@@ -100,12 +126,13 @@ class TurtleMCX:
                 px = (prices or {}).get(pos["contract"]["tsym"]) or pos["entry"]
                 self._closed(name, pos, float(px), why); out.append(name)
             self.st["orders"] = {}; self.st["armed"] = {}; self.st["live"] = False
+            self.st["auto"] = dict(AUTO_DEF, **(self.st.get("auto") or {}), on=False)
             self.note(f"{why}: positions booked {out or 'none'}, all markets disarmed, dry run")
             self._save()
         return out
 
     def status(self):
-        return dict(live=self.st.get("live", False), armed=self.st.get("armed", {}), pos=self.st.get("pos", {}), orders=self.st.get("orders", {}),
+        return dict(auto=dict(AUTO_DEF, **(self.st.get("auto") or {})), auto_view=self.st.get("auto_view"), live=self.st.get("live", False), armed=self.st.get("armed", {}), pos=self.st.get("pos", {}), orders=self.st.get("orders", {}),
                     plan=self.st.get("plan", {}), hist=self.st.get("hist", [])[-20:], notes=self.st.get("notes", [])[-15:],
                     last_run=self.last_run, last_error=self.last_error)
 
@@ -118,7 +145,7 @@ class TurtleMCX:
     def _loop(self):
         while True:
             t = now_ist()
-            if t.weekday() < 5 and (9, 1) <= (t.hour, t.minute) <= (23, 25) and (self.st.get("armed") or self.st.get("pos")):
+            if t.weekday() < 5 and (9, 1) <= (t.hour, t.minute) <= (23, 25) and (self.st.get("armed") or self.st.get("pos") or (self.st.get("auto") or {}).get("on")):
                 try:
                     self.run_once()
                 except Exception as ex:  # noqa: BLE001
@@ -140,6 +167,10 @@ class TurtleMCX:
         with self.lock:
             self.last_run = now_ist().strftime("%H:%M:%S")
             day = str(now_ist().date()); live = self.st.get("live", False)
+            try:
+                self.auto_pick(day)
+            except Exception as ex:  # noqa: BLE001
+                self.last_error = f"{now_ist():%H:%M} auto-pick: {str(ex)[:160]}"
             names = set(self.st.get("armed", {})) | set(self.st.get("pos", {}))
             om = None
             if any(o.get("entry_oid") or o.get("stop_oid") for o in self.st.get("orders", {}).values()):
@@ -151,6 +182,95 @@ class TurtleMCX:
                     self.last_error = f"{now_ist():%H:%M} {name}: {str(ex)[:160]}"
                     self.alert(f"Turtle MCX {name}: {str(ex)[:140]}", key=f"tmcx:err:{name}:{day}")
             self._save()
+
+    def set_auto(self, on=None, **cfg):
+        with self.lock:
+            A = dict(AUTO_DEF, **(self.st.get("auto") or {}))
+            for k in ("capital", "risk_pct", "max_open", "near_pct"):
+                if cfg.get(k) is not None:
+                    A[k] = float(cfg[k]) if k != "max_open" else int(cfg[k])
+            if on is not None:
+                A["on"] = bool(on)
+                if not on:                                   # auto-pick off: its armed markets go too (positions stay managed)
+                    for nm in [k for k, a in self.st.get("armed", {}).items() if a.get("auto")]:
+                        self._disarm(nm)
+            self.st["auto"] = A; self._ap_t = 0
+            self.note(f"auto-pick {'ON' if A['on'] else 'OFF'}: {A['risk_pct']:g}% of Rs {A['capital']:,.0f} a trade, max {A['max_open']} open, arm within {A['near_pct']:g}%")
+            self._save()
+        threading.Thread(target=self.run_once, daemon=True).start()
+
+    def _disarm(self, name):
+        self.st.get("armed", {}).pop(name, None)
+        o = self.st.get("orders", {}).get(name, {})
+        if o.get("entry_oid") and self.st.get("live") and name not in self.st.get("pos", {}):
+            try:
+                self.b.cancel_order(o["entry_oid"], "STOPLOSS")
+            except Exception:  # noqa: BLE001
+                pass
+        if name not in self.st.get("pos", {}):
+            self.st.get("orders", {}).pop(name, None)
+
+    def auto_pick(self, day):
+        A = dict(AUTO_DEF, **(self.st.get("auto") or {}))
+        if not A.get("on") or time.time() - getattr(self, "_ap_t", 0) < 300:
+            return
+        self._ap_t = time.time(); near = A["near_pct"] / 100; budget = A["capital"] * A["risk_pct"] / 100
+        pos = self.st.setdefault("pos", {}); armed = self.st.setdefault("armed", {})
+        C = self.st.setdefault("auto_c", {})
+        if C.get("day") != day:
+            C.clear(); C["day"] = day
+        def info(nm):                                        # contract + levels, once a day per contract
+            if nm not in C:
+                c = self.b.fut_info("MCX", nm, now_ist().date() + timedelta(days=5))
+                if not c:
+                    C[nm] = None
+                else:
+                    lv = self.levels(nm, c)
+                    C[nm] = dict(c=dict(token=c["token"], tsym=c["tsym"], tick=c["tick"]), N=lv["N"], trigger=rnd(lv["hh20"] + c["tick"], c["tick"]))
+            return C[nm]
+        view = []
+        for nm, a in list(armed.items()):                  # an auto-armed market that fell well back: disarm
+            if a.get("auto") and nm not in pos:
+                I = info(nm)
+                if I:
+                    ltp = self.b.ltp_ex("MCX", I["c"]["tsym"], I["c"]["token"])
+                    if ltp and ltp < I["trigger"] * (1 - 2 * near):
+                        self._disarm(nm); self.note(f"{nm}: auto-pick disarmed - {ltp} fell {(1 - ltp / I['trigger']) * 100:.1f}% under the trigger")
+        busy = {g for g, L in GROUPS.items() if any(n in pos or n in armed for n in L)}
+        count = len(pos) + len([n for n in armed if n not in pos])
+        cand = []
+        for g, L in GROUPS.items():
+            opts = []
+            for nm in L:
+                try:
+                    I = info(nm)
+                except Exception as ex:  # noqa: BLE001
+                    view.append(dict(group=g, name=nm, state=f"no data: {str(ex)[:60]}")); continue
+                if I:
+                    opts.append((nm, 2 * I["N"] * MULT[nm]))
+            b = pick_size(budget, opts)
+            if not b:
+                view.append(dict(group=g, state=f"skip: one lot risks more than Rs {budget:,.0f}" if opts else "no contract")); continue
+            nm, lots, risk = b; I = C[nm]
+            ltp = self.b.ltp_ex("MCX", I["c"]["tsym"], I["c"]["token"]) or 0
+            gap = (I["trigger"] / ltp - 1) * 100 if ltp else None
+            st = "in trade / armed" if g in busy else "near" if gap is not None and -0.5 <= gap <= A["near_pct"] else "ran past - skip" if gap is not None and gap < -0.5 else "waiting"
+            view.append(dict(group=g, name=nm, lots=lots, risk=risk, trigger=I["trigger"], ltp=ltp, gap=round(gap, 2) if gap is not None else None, state=st))
+            if st == "near":
+                cand.append((gap, nm, lots))
+        for gap, nm, lots in sorted(cand):
+            if count >= A["max_open"]:
+                for v in view:
+                    if v.get("name") == nm:
+                        v["state"] = f"near - waiting, {A['max_open']} already open/armed"
+                continue
+            armed[nm] = dict(lots=lots, mult=MULT[nm], auto=True, at=now_ist().isoformat(timespec="minutes"))
+            count += 1
+            self.note(f"{nm}: auto-pick armed {lots} lot(s) - {gap:.1f}% under its trigger, risk about Rs {lots * 2 * C[nm]['N'] * MULT[nm]:,.0f}")
+            for v in view:
+                if v.get("name") == nm:
+                    v["state"] = "armed"
+        self.st["auto_view"] = dict(at=now_ist().strftime("%H:%M"), budget=round(budget), rows=view)
 
     def _contract(self, name, pos):
         if pos:

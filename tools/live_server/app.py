@@ -3350,13 +3350,13 @@ def auto_status() -> dict:
     except Exception:  # noqa: BLE001
         otr = None
     try:
-        tm = tmcx_job().status(); tml = dict(live=bool(tm.get("live")), armed=sorted((tm.get("armed") or {}).keys()))
+        tm = tmcx_job().status(); tml = dict(live=bool(tm.get("live")), armed=sorted((tm.get("armed") or {}).keys()), auto=bool((tm.get("auto") or {}).get("on")))
     except Exception:  # noqa: BLE001
         tml = None
     on = [k for k in AUTO_PARTS if c.get(k)] + [f"tb_{i}" for i, v in tb.items() if v["auto"]] + (["opt_trader"] if otr else []) \
-        + (["turtle"] if tml and tml["armed"] and tml["live"] else [])
+        + (["turtle"] if tml and (tml["armed"] or tml["auto"]) and tml["live"] else [])
     return dict(**{k: bool(c.get(k)) for k in AUTO_PARTS}, tb=tb, opt_trader_live=otr, turtle=tml, orders_live=is_live(),
-                turtle_on=bool(tml and tml["armed"] and tml["live"]),
+                turtle_on=bool(tml and (tml["armed"] or tml["auto"]) and tml["live"]),
                 any_on=bool(on), on=on, manual_at=c.get("manual_at"), snapshot=c.get("snapshot"), reserve_pct=AUTO_RESERVE * 100,
                 fut_cap_x=FUT_CAP_X, margin=_MW.get("d"), done=c.get("done"))
 
@@ -3399,6 +3399,8 @@ def auto_set(body: AutoSet, request: Request, _=Depends(auth)):
             otr_job().set_live(True)
         for name, a in (S.get("turtle") or {}).items():
             try:
+                if name == "_auto":
+                    tmcx_job().set_auto(True); continue
                 tmcx_job().arm(name, a.get("lots", 1), True, a.get("mult"))
             except Exception as ex:  # noqa: BLE001
                 log("auto_resume_turtle", name=name, error=str(ex)[:120])
@@ -3408,19 +3410,19 @@ def auto_set(body: AutoSet, request: Request, _=Depends(auth)):
     if body.part == "opt_trader":                       # 24 Nov 2026: one switch page - the option trader's LIVE switch
         otr_job().set_live(bool(body.on)); log("auto_set", part="opt_trader", on=body.on); return auto_status()
     if body.part == "turtle":                           # Turtle ON = live + its markets armed; OFF = disarm all (remembered for ON)
-        T = tmcx_job(); st = T.status(); armed = {k: dict(lots=v.get("lots", 1), mult=v.get("mult")) for k, v in (st.get("armed") or {}).items()}
+        T = tmcx_job(); st = T.status(); armed = {k: dict(lots=v.get("lots", 1), mult=v.get("mult")) for k, v in (st.get("armed") or {}).items() if not v.get("auto")}
         if body.on:
-            want = {} if armed else (c.get("turtle_last") or (c.get("snapshot") or {}).get("turtle") or {})
-            if not armed and not want:
-                # 3 Dec 2026 (Amritpal: "Turtle is turning off again and again"): ON with no market armed and none remembered used to
-                # switch LIVE on and arm nothing - the switch then read OFF again. Say so instead.
-                raise HTTPException(400, "Turtle has no market armed yet - open Turtle and tap a market under 'Arm a market', then it stays on")
+            # 3 Dec 2026 (Amritpal: "Turtle is turning off again and again" / "it should automatically choose"): ON = live + auto-pick
+            # (the server arms markets itself near their trigger, 1% of Rs 20 L a trade, max 3 open) + any markets you armed before
+            want = {} if armed else {k: v for k, v in (c.get("turtle_last") or (c.get("snapshot") or {}).get("turtle") or {}).items() if not v.get("auto")}
             T.set_live(True)
             for name, a in want.items():
                 T.arm(name, a.get("lots", 1), True, a.get("mult"))
+            T.set_auto(True)
         else:
             if armed:
                 c["turtle_last"] = armed; _auto_save(c)
+            T.set_auto(False)                       # also disarms what auto-pick armed
             for name in armed:
                 T.arm(name, 1, False)
         log("auto_set", part="turtle", on=body.on); return auto_status()
@@ -3435,7 +3437,7 @@ def auto_manual(_=Depends(auth)):
     snap = dict(**{k: bool(c.get(k)) for k in AUTO_PARTS}, tb=[i for i, v in st["tb"].items() if v["auto"]],
                 opt_trader=bool(st.get("opt_trader_live")), turtle={})
     try:
-        tm = tmcx_job().status(); snap["turtle"] = {k: dict(lots=v.get("lots", 1), mult=v.get("mult")) for k, v in (tm.get("armed") or {}).items()}
+        tm = tmcx_job().status(); snap["turtle"] = {k: dict(lots=v.get("lots", 1), mult=v.get("mult")) for k, v in (tm.get("armed") or {}).items() if not v.get("auto")}
     except Exception:  # noqa: BLE001
         pass
     if any([snap[k] for k in AUTO_PARTS] + [snap["tb"], snap["opt_trader"], snap["turtle"]]):
@@ -3453,7 +3455,12 @@ def auto_manual(_=Depends(auth)):
         otr_job().set_live(False)
     except Exception as ex:  # noqa: BLE001
         log("auto_manual_otr", error=str(ex)[:120])
-    for name in list(snap["turtle"]):
+    try:
+        if (tmcx_job().status().get("auto") or {}).get("on"):
+            snap["turtle"]["_auto"] = dict(lots=1, mult=None, auto=True); tmcx_job().set_auto(False)
+    except Exception as ex:  # noqa: BLE001
+        log("auto_manual_turtle", error=str(ex)[:120])
+    for name in [k for k in snap["turtle"] if k != "_auto"]:
         try:
             tmcx_job().arm(name, 1, False)
         except Exception as ex:  # noqa: BLE001
@@ -6646,12 +6653,44 @@ def tmcx_arm(body: TArm, _=Depends(auth)):
         raise HTTPException(400, "name and 1-20 lots")
     tmcx_job().arm(nm, body.lots, body.on, body.mult); log("turtle_mcx_arm", name=nm, lots=body.lots, on=body.on)
     try:                         # 3 Dec 2026: always remember the armed markets, so the Auto switch can bring them back
-        A_ = {k: dict(lots=v.get("lots", 1), mult=v.get("mult")) for k, v in (tmcx_job().status().get("armed") or {}).items()}
+        A_ = {k: dict(lots=v.get("lots", 1), mult=v.get("mult")) for k, v in (tmcx_job().status().get("armed") or {}).items() if not v.get("auto")}
         if A_:
             c = auto_cfg(); c["turtle_last"] = A_; _auto_save(c)
     except Exception:  # noqa: BLE001
         pass
     return dict(ok=True)
+
+
+class TAuto(BaseModel):
+    on: bool | None = None
+    capital: float | None = None
+    risk_pct: float | None = None
+    max_open: int | None = None
+    password: str = ""
+    confirm: str = ""
+
+
+@app.post("/api/turtle/mcx/auto")
+def tmcx_auto(body: TAuto, request: Request, _=Depends(auth)):
+    """3 Dec 2026 Turtle auto-pick: on / off and its sizing. Turning it ON needs the app password + typing AUTO."""
+    if body.on:
+        ip = request.client.host if request.client else "?"
+        n, t0 = FAILS.get(ip, (0, 0))
+        if n >= 5 and time.time() - t0 < 900:
+            raise HTTPException(429, "too many attempts, wait 15 minutes")
+        if body.confirm.strip().upper() != "AUTO":
+            raise HTTPException(400, "type AUTO to confirm")
+        if not check_pw(body.password):
+            FAILS[ip] = (n + 1, time.time()); raise HTTPException(401, "wrong password")
+    if body.risk_pct is not None and not 0.1 <= body.risk_pct <= 2:
+        raise HTTPException(400, "risk per trade 0.1-2%")
+    if body.max_open is not None and not 1 <= body.max_open <= 6:
+        raise HTTPException(400, "max open 1-6")
+    if body.capital is not None and not 1e5 <= body.capital <= 1e8:
+        raise HTTPException(400, "capital Rs 1 L - Rs 10 Cr")
+    tmcx_job().set_auto(body.on, capital=body.capital, risk_pct=body.risk_pct, max_open=body.max_open)
+    log("turtle_mcx_auto", on=body.on, capital=body.capital, risk_pct=body.risk_pct, max_open=body.max_open)
+    return tmcx_job().status()
 
 
 @app.post("/api/turtle/mcx/mode")
