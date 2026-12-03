@@ -1,6 +1,6 @@
 {
-"generated": "2026-12-02T14:27+00:00",
-"asof": "2026-12-01",
+"generated": "2026-12-03T18:49+00:00",
+"asof": "2026-12-03",
 "market": "UK",
 "regime": null,
 "rules": "neighbouring swing lows (zigzag 3% on closes), neckline >= 6% above the low; after a 20%+ fall; DB +-3%, tilted W +3..12%, TB within 4%, IHS head 3% below shoulders; breakout = close above the neckline within 60 days of the last low",
@@ -12,11 +12,11 @@
 "kind": "stock",
 "typ": "TB",
 "status": "breakout",
-"close": 4002.0,
+"close": 4024.0,
 "neck": 3996.0,
-"to_neck_pct": -0.14992503748125774,
+"to_neck_pct": -0.6958250497017926,
 "stop": 3546.38,
-"stop_pct": 11.384907094792451,
+"stop_pct": 11.869383248846766,
 "height_pct": 10.325786858089447,
 "fall_pct": 40.53009387078963,
 "lows": [
@@ -49,9 +49,9 @@
 39.6
 ],
 "rsi_div": 0.0,
-"rsi_now": 59.8,
+"rsi_now": 60.4,
 "signal_date": "2026-12-01",
-"days_since": 0,
+"days_since": 2,
 "bo_high": 4018.0,
 "takeout": 4024.03,
 "target": 4370.0,
@@ -63,11 +63,11 @@
 "kind": "stock",
 "typ": "DB",
 "status": "breakout",
-"close": 631.0,
+"close": 637.0,
 "neck": 611.0,
-"to_neck_pct": -3.1695721077654504,
+"to_neck_pct": -4.081632653061229,
 "stop": 566.24,
-"stop_pct": 10.262538420228307,
+"stop_pct": 11.107789235736366,
 "height_pct": 6.631762652705064,
 "fall_pct": 27.748691099476442,
 "lows": [
@@ -91,9 +91,9 @@
 36.7
 ],
 "rsi_div": 0.0,
-"rsi_now": 52.2,
+"rsi_now": 53.8,
 "signal_date": "2026-11-30",
-"days_since": 1,
+"days_since": 3,
 "bo_high": 639.0,
 "takeout": 639.96,
 "target": 649.0,
@@ -135,7 +135,7 @@
 "rsi_div": 5.9,
 "rsi_now": 52.4,
 "signal_date": "2026-11-30",
-"days_since": 1,
+"days_since": 3,
 "bo_high": 249.0,
 "takeout": 249.37,
 "target": 258.0,
@@ -147,11 +147,11 @@
 "kind": "stock",
 "typ": "TB",
 "status": "breakout",
-"close": 2558.0,
+"close": 2664.0,
 "neck": 2522.0,
-"to_neck_pct": -1.407349491790466,
+"to_neck_pct": -5.3303303303303355,
 "stop": 2255.22,
-"stop_pct": 11.836591086786562,
+"stop_pct": 15.344594594594607,
 "height_pct": 10.03490401396161,
 "fall_pct": 38.91797556719023,
 "lows": [
@@ -184,55 +184,13 @@
 37.2
 ],
 "rsi_div": 0.0,
-"rsi_now": 64.4,
+"rsi_now": 71.3,
 "signal_date": "2026-11-30",
-"days_since": 1,
+"days_since": 3,
 "bo_high": 2530.0,
 "takeout": 2533.8,
 "target": 2752.0,
 "sl": 2421.12
-},
-{
-"symbol": "SDP",
-"name": "Schroder AsiaPacific Fund",
-"kind": "stock",
-"typ": "DB",
-"status": "breakout",
-"close": 750.0,
-"neck": 721.0,
-"to_neck_pct": -3.8666666666666627,
-"stop": 667.26,
-"stop_pct": 11.031999999999996,
-"height_pct": 6.4992614475627875,
-"fall_pct": 31.166912850812412,
-"lows": [
-[
-"2026-11-20",
-677.0
-],
-[
-"2026-11-25",
-680.0
-]
-],
-"peaks": [
-[
-"2026-11-23",
-721.0
-]
-],
-"rsi_lows": [
-27.9,
-35.0
-],
-"rsi_div": 0.0,
-"rsi_now": 52.4,
-"signal_date": "2026-11-30",
-"days_since": 1,
-"bo_high": 755.0,
-"takeout": 756.13,
-"target": 765.0,
-"sl": 692.16
 },
 {
 "symbol": "IGG",
@@ -240,11 +198,11 @@
 "kind": "stock",
 "typ": "DB",
 "status": "breakout",
-"close": 970.0,
+"close": 936.0,
 "neck": 973.7000122070312,
-"to_neck_pct": 0.3814445574259029,
+"to_neck_pct": 4.02777908194778,
 "stop": 887.04,
-"stop_pct": 8.552577319587629,
+"stop_pct": 5.230769230769239,
 "height_pct": 7.000001341432016,
 "fall_pct": 107.05128205128207,
 "lows": [
@@ -268,9 +226,9 @@
 34.3
 ],
 "rsi_div": 0.0,
-"rsi_now": 50.9,
+"rsi_now": 43.8,
 "signal_date": "2026-11-27",
-"days_since": 2,
+"days_since": 4,
 "bo_high": 980.0,
 "takeout": 981.47,
 "target": 1037.4,
@@ -282,14 +240,18 @@
 "kind": "stock",
 "typ": "TB",
 "status": "breakout",
-"close": 502.20001220703125,
-"neck": 489.3999938964844,
-"to_neck_pct": -2.5487889285972565,
-"stop": 445.2,
-"stop_pct": 11.349462114025865,
-"height_pct": 8.130797016505586,
-"fall_pct": 50.64073764882628,
+"close": 526.5999755859375,
+"neck": 490.0,
+"to_neck_pct": -6.950242552748587,
+"stop": 427.48,
+"stop_pct": 18.822254513136237,
+"height_pct": 11.79557692149693,
+"fall_pct": 55.55555710282552,
 "lows": [
+[
+"2026-10-08",
+438.29998779296875
+],
 [
 "2026-10-23",
 452.6000061035156
@@ -297,35 +259,31 @@
 [
 "2026-11-20",
 460.79998779296875
-],
-[
-"2026-11-25",
-466.6000061035156
 ]
 ],
 "peaks": [
 [
-"2026-11-12",
-489.3999938964844
+"2026-10-21",
+490.0
 ],
 [
-"2026-11-23",
-481.70001220703125
+"2026-11-12",
+489.3999938964844
 ]
 ],
 "rsi_lows": [
+31.7,
 40.4,
-42.6,
-46.2
+42.6
 ],
 "rsi_div": 0.0,
-"rsi_now": 59.6,
+"rsi_now": 67.0,
 "signal_date": "2026-11-27",
-"days_since": 2,
+"days_since": 4,
 "bo_high": 506.6,
 "takeout": 507.36,
-"target": 526.2,
-"sl": 469.82
+"target": 541.7,
+"sl": 470.4
 },
 {
 "symbol": "PRU",
@@ -333,11 +291,11 @@
 "kind": "stock",
 "typ": "TB",
 "status": "breakout",
-"close": 974.4000244140625,
+"close": 964.7999877929688,
 "neck": 969.4000244140625,
-"to_neck_pct": -0.5131362761414793,
+"to_neck_pct": 0.4767865546533301,
 "stop": 863.08,
-"stop_pct": 11.424264543298069,
+"stop_pct": 10.542910568501885,
 "height_pct": 10.059041535990465,
 "fall_pct": 38.510446969574666,
 "lows": [
@@ -370,9 +328,9 @@
 46.4
 ],
 "rsi_div": 0.0,
-"rsi_now": 59.0,
+"rsi_now": 55.3,
 "signal_date": "2026-11-27",
-"days_since": 2,
+"days_since": 4,
 "bo_high": 975.0,
 "takeout": 976.46,
 "target": 1058.0,
@@ -384,11 +342,11 @@
 "kind": "stock",
 "typ": "DB",
 "status": "breakout",
-"close": 1919.5,
+"close": 1980.0,
 "neck": 1929.5,
-"to_neck_pct": 0.5209690023443514,
+"to_neck_pct": -2.5505050505050475,
 "stop": 1772.1,
-"stop_pct": 7.6790830945558834,
+"stop_pct": 10.500000000000009,
 "height_pct": 6.3671444321940385,
 "fall_pct": 25.02756339581036,
 "lows": [
@@ -412,9 +370,9 @@
 43.2
 ],
 "rsi_div": 0.0,
-"rsi_now": 55.4,
+"rsi_now": 63.7,
 "signal_date": "2026-11-26",
-"days_since": 3,
+"days_since": 5,
 "bo_high": 1946.0,
 "takeout": 1948.92,
 "target": 2045.0,
@@ -426,11 +384,11 @@
 "kind": "stock",
 "typ": "TW",
 "status": "forming",
-"close": 290.0,
+"close": 292.0,
 "neck": 292.5,
-"to_neck_pct": 0.8620689655172376,
+"to_neck_pct": 0.1712328767123239,
 "stop": 264.82,
-"stop_pct": 8.681034482758621,
+"stop_pct": 9.306506849315078,
 "height_pct": 8.93854748603351,
 "fall_pct": 34.63687150837988,
 "lows": [
@@ -454,7 +412,7 @@
 39.0
 ],
 "rsi_div": 0.0,
-"rsi_now": 57.6,
+"rsi_now": 60.7,
 "signal_date": null,
 "days_since": null,
 "bo_high": null,
@@ -463,67 +421,16 @@
 "sl": 280.8
 },
 {
-"symbol": "INCH",
-"name": "Inchcape",
-"kind": "stock",
-"typ": "TB",
-"status": "forming",
-"close": 683.0,
-"neck": 691.5,
-"to_neck_pct": 1.2445095168374776,
-"stop": 598.46,
-"stop_pct": 12.378477306002921,
-"height_pct": 10.463258785942497,
-"fall_pct": 33.935289691497374,
-"lows": [
-[
-"2026-10-14",
-664.5
-],
-[
-"2026-10-22",
-626.0
-],
-[
-"2026-10-30",
-630.0
-]
-],
-"peaks": [
-[
-"2026-10-16",
-691.5
-],
-[
-"2026-10-26",
-649.5
-]
-],
-"rsi_lows": [
-26.7,
-27.5,
-32.5
-],
-"rsi_div": 5.8,
-"rsi_now": 59.3,
-"signal_date": null,
-"days_since": null,
-"bo_high": null,
-"takeout": null,
-"target": 757.0,
-"sl": 663.84
-},
-{
 "symbol": "RAT",
 "name": "Rathbones",
 "kind": "stock",
 "typ": "IHS",
 "status": "forming",
-"close": 1780.0,
+"close": 1782.0,
 "neck": 1814.0,
-"to_neck_pct": 1.9101123595505642,
+"to_neck_pct": 1.7957351290684542,
 "stop": 1496.88,
-"stop_pct": 15.905617977528097,
+"stop_pct": 16.000000000000004,
 "height_pct": 19.973544973544975,
 "fall_pct": 36.77536231884058,
 "lows": [
@@ -556,7 +463,7 @@
 47.9
 ],
 "rsi_div": 0.0,
-"rsi_now": 57.1,
+"rsi_now": 57.5,
 "signal_date": null,
 "days_since": null,
 "bo_high": null,
@@ -565,16 +472,67 @@
 "sl": 1705.16
 },
 {
+"symbol": "INCH",
+"name": "Inchcape",
+"kind": "stock",
+"typ": "TB",
+"status": "forming",
+"close": 678.0,
+"neck": 691.5,
+"to_neck_pct": 1.9911504424778848,
+"stop": 598.46,
+"stop_pct": 11.732300884955748,
+"height_pct": 10.463258785942497,
+"fall_pct": 33.935289691497374,
+"lows": [
+[
+"2026-10-14",
+664.5
+],
+[
+"2026-10-22",
+626.0
+],
+[
+"2026-10-30",
+630.0
+]
+],
+"peaks": [
+[
+"2026-10-16",
+691.5
+],
+[
+"2026-10-26",
+649.5
+]
+],
+"rsi_lows": [
+26.7,
+27.5,
+32.5
+],
+"rsi_div": 5.8,
+"rsi_now": 56.3,
+"signal_date": null,
+"days_since": null,
+"bo_high": null,
+"takeout": null,
+"target": 757.0,
+"sl": 663.84
+},
+{
 "symbol": "SHC",
 "name": "Shaftesbury Capital",
 "kind": "stock",
 "typ": "TB",
 "status": "forming",
-"close": 148.6999969482422,
+"close": 149.39999389648438,
 "neck": 152.8000030517578,
-"to_neck_pct": 2.75723348195005,
+"to_neck_pct": 2.2757759666504507,
 "stop": 128.01,
-"stop_pct": 13.915934331999047,
+"stop_pct": 14.319271585825389,
 "height_pct": 17.53846388596756,
 "fall_pct": 23.999997652493988,
 "lows": [
@@ -607,7 +565,7 @@
 37.4
 ],
 "rsi_div": 5.9,
-"rsi_now": 56.5,
+"rsi_now": 58.7,
 "signal_date": null,
 "days_since": null,
 "bo_high": null,
@@ -616,58 +574,16 @@
 "sl": 146.69
 },
 {
-"symbol": "OSB",
-"name": "OSB Group",
-"kind": "stock",
-"typ": "DB",
-"status": "forming",
-"close": 494.20001220703125,
-"neck": 513.5,
-"to_neck_pct": 3.9052989308473673,
-"stop": 474.21,
-"stop_pct": 4.044923454728089,
-"height_pct": 7.20250521920669,
-"fall_pct": 34.34237995824634,
-"lows": [
-[
-"2026-10-30",
-479.0
-],
-[
-"2026-11-25",
-480.79998779296875
-]
-],
-"peaks": [
-[
-"2026-11-11",
-513.5
-]
-],
-"rsi_lows": [
-40.3,
-40.1
-],
-"rsi_div": 0.0,
-"rsi_now": 49.5,
-"signal_date": null,
-"days_since": null,
-"bo_high": null,
-"takeout": null,
-"target": 548.0,
-"sl": 492.96
-},
-{
 "symbol": "CNA",
 "name": "Centrica",
 "kind": "stock",
 "typ": "TB",
 "status": "forming",
-"close": 154.14999389648438,
+"close": 155.3000030517578,
 "neck": 160.64999389648438,
-"to_neck_pct": 4.216672239614172,
+"to_neck_pct": 3.4449393043112453,
 "stop": 143.75,
-"stop_pct": 6.747971021464849,
+"stop_pct": 7.438509881514966,
 "height_pct": 10.640493989644838,
 "fall_pct": 49.99999476721921,
 "lows": [
@@ -700,7 +616,7 @@
 38.3
 ],
 "rsi_div": 0.0,
-"rsi_now": 55.9,
+"rsi_now": 57.5,
 "signal_date": null,
 "days_since": null,
 "bo_high": null,
@@ -709,88 +625,55 @@
 "sl": 154.22
 },
 {
-"symbol": "SAFE",
-"name": "Safestore",
+"symbol": "AAF",
+"name": "Airtel Africa",
 "kind": "stock",
-"typ": "TW",
+"typ": "TB",
 "status": "forming",
-"close": 551.0,
-"neck": 577.5,
-"to_neck_pct": 4.80943738656987,
-"stop": 481.73,
-"stop_pct": 12.570960790838392,
-"height_pct": 17.092454522807678,
-"fall_pct": 69.70802499669269,
+"close": 279.20001220703125,
+"neck": 289.20001220703125,
+"to_neck_pct": 3.5816617345220125,
+"stop": 253.04,
+"stop_pct": 9.368196640749316,
+"height_pct": 11.660236373371147,
+"fall_pct": 62.23938695252171,
 "lows": [
 [
-"2026-10-08",
-493.20001220703125
+"2026-10-30",
+259.0
 ],
 [
-"2026-11-24",
-517.0
+"2026-11-06",
+277.6000061035156
+],
+[
+"2026-11-25",
+270.20001220703125
 ]
 ],
 "peaks": [
 [
 "2026-11-05",
-577.5
+289.20001220703125
+],
+[
+"2026-11-09",
+287.0
 ]
 ],
 "rsi_lows": [
-26.2,
-34.5
+27.6,
+45.4,
+40.3
 ],
 "rsi_div": 0.0,
-"rsi_now": 54.5,
+"rsi_now": 50.0,
 "signal_date": null,
 "days_since": null,
 "bo_high": null,
 "takeout": null,
-"target": 661.8,
-"sl": 554.4
-},
-{
-"symbol": "BYG",
-"name": "Big Yellow Group",
-"kind": "stock",
-"typ": "TW",
-"status": "forming",
-"close": 913.5,
-"neck": 967.5,
-"to_neck_pct": 5.9113300492610765,
-"stop": 787.54,
-"stop_pct": 13.788177339901486,
-"height_pct": 21.62162162162162,
-"fall_pct": 48.33438089252042,
-"lows": [
-[
-"2026-10-08",
-795.5
-],
-[
-"2026-11-24",
-886.5
-]
-],
-"peaks": [
-[
-"2026-11-05",
-967.5
-]
-],
-"rsi_lows": [
-37.0,
-40.9
-],
-"rsi_div": 0.0,
-"rsi_now": 50.6,
-"signal_date": null,
-"days_since": null,
-"bo_high": null,
-"takeout": null,
-"target": 1139.5,
-"sl": 928.8
+"target": 319.4,
+"sl": 277.63
 },
 {
 "symbol": "MGNS",
@@ -798,11 +681,11 @@
 "kind": "stock",
 "typ": "TW",
 "status": "forming",
-"close": 4258.0,
+"close": 4346.0,
 "neck": 4552.0,
-"to_neck_pct": 6.90465007045562,
+"to_neck_pct": 4.739990796134386,
 "stop": 3783.78,
-"stop_pct": 11.13715359323627,
+"stop_pct": 12.936493327197429,
 "height_pct": 18.049792531120335,
 "fall_pct": 43.41286307053942,
 "lows": [
@@ -826,7 +709,7 @@
 45.2
 ],
 "rsi_div": 0.0,
-"rsi_now": 49.8,
+"rsi_now": 54.7,
 "signal_date": null,
 "days_since": null,
 "bo_high": null,
@@ -835,16 +718,100 @@
 "sl": 4369.92
 },
 {
+"symbol": "BYG",
+"name": "Big Yellow Group",
+"kind": "stock",
+"typ": "TW",
+"status": "forming",
+"close": 917.0,
+"neck": 967.5,
+"to_neck_pct": 5.507088331515808,
+"stop": 787.54,
+"stop_pct": 14.117230098146138,
+"height_pct": 21.62162162162162,
+"fall_pct": 48.33438089252042,
+"lows": [
+[
+"2026-10-08",
+795.5
+],
+[
+"2026-11-24",
+886.5
+]
+],
+"peaks": [
+[
+"2026-11-05",
+967.5
+]
+],
+"rsi_lows": [
+37.0,
+40.9
+],
+"rsi_div": 0.0,
+"rsi_now": 52.0,
+"signal_date": null,
+"days_since": null,
+"bo_high": null,
+"takeout": null,
+"target": 1139.5,
+"sl": 928.8
+},
+{
+"symbol": "OSB",
+"name": "OSB Group",
+"kind": "stock",
+"typ": "DB",
+"status": "forming",
+"close": 485.6000061035156,
+"neck": 513.5,
+"to_neck_pct": 5.745468193123737,
+"stop": 474.21,
+"stop_pct": 2.345553121984034,
+"height_pct": 7.20250521920669,
+"fall_pct": 34.34237995824634,
+"lows": [
+[
+"2026-10-30",
+479.0
+],
+[
+"2026-11-25",
+480.79998779296875
+]
+],
+"peaks": [
+[
+"2026-11-11",
+513.5
+]
+],
+"rsi_lows": [
+40.3,
+40.1
+],
+"rsi_div": 0.0,
+"rsi_now": 43.7,
+"signal_date": null,
+"days_since": null,
+"bo_high": null,
+"takeout": null,
+"target": 548.0,
+"sl": 492.96
+},
+{
 "symbol": "HLN",
 "name": "Haleon",
 "kind": "stock",
 "typ": "TB",
 "status": "forming",
-"close": 357.29998779296875,
+"close": 361.29998779296875,
 "neck": 382.70001220703125,
-"to_neck_pct": 7.108879172081051,
+"to_neck_pct": 5.923062589840189,
 "stop": 307.39,
-"stop_pct": 13.967251468781283,
+"stop_pct": 14.919731418274296,
 "height_pct": 20.45955225133651,
 "fall_pct": 23.097665944594038,
 "lows": [
@@ -877,7 +844,7 @@
 28.4
 ],
 "rsi_div": 0.0,
-"rsi_now": 57.6,
+"rsi_now": 59.4,
 "signal_date": null,
 "days_since": null,
 "bo_high": null,
@@ -886,46 +853,46 @@
 "sl": 367.39
 },
 {
-"symbol": "GEN",
-"name": "Genuit Group",
+"symbol": "SAFE",
+"name": "Safestore",
 "kind": "stock",
-"typ": "DB",
+"typ": "TW",
 "status": "forming",
-"close": 248.39999389648438,
-"neck": 274.79998779296875,
-"to_neck_pct": 10.628017127683997,
-"stop": 240.77,
-"stop_pct": 3.0724626027587965,
-"height_pct": 12.163260323660708,
-"fall_pct": 52.77777777777777,
+"close": 545.0,
+"neck": 577.5,
+"to_neck_pct": 5.9633027522935755,
+"stop": 481.73,
+"stop_pct": 11.60843925826046,
+"height_pct": 17.092454522807678,
+"fall_pct": 69.70802499669269,
 "lows": [
 [
-"2026-10-22",
-252.0
+"2026-10-08",
+493.20001220703125
 ],
 [
-"2026-11-20",
-245.0
+"2026-11-24",
+517.0
 ]
 ],
 "peaks": [
 [
-"2026-11-04",
-274.79998779296875
+"2026-11-05",
+577.5
 ]
 ],
 "rsi_lows": [
-37.2,
-32.1
+26.2,
+34.5
 ],
 "rsi_div": 0.0,
-"rsi_now": 39.8,
+"rsi_now": 50.9,
 "signal_date": null,
 "days_since": null,
 "bo_high": null,
 "takeout": null,
-"target": 304.6,
-"sl": 263.81
+"target": 661.8,
+"sl": 554.4
 },
 {
 "symbol": "STJ",
@@ -933,11 +900,11 @@
 "kind": "stock",
 "typ": "DB",
 "status": "forming",
-"close": 1035.0,
+"close": 1043.5,
 "neck": 1174.5,
-"to_neck_pct": 13.47826086956523,
+"to_neck_pct": 12.553905126976517,
 "stop": 1021.18,
-"stop_pct": 1.3347826086956616,
+"stop_pct": 2.1384762817441394,
 "height_pct": 13.53310778153698,
 "fall_pct": 49.32692307692308,
 "lows": [
@@ -961,7 +928,7 @@
 38.0
 ],
 "rsi_div": 0.0,
-"rsi_now": 40.3,
+"rsi_now": 42.4,
 "signal_date": null,
 "days_since": null,
 "bo_high": null,
