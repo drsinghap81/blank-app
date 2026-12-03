@@ -1,44 +1,20 @@
 {
- "generated": "2026-12-02T14:26+00:00",
- "asof": "2026-12-02",
+ "generated": "2026-12-03T18:48+00:00",
+ "asof": "2026-12-03",
  "market": "UK",
  "ema": 9,
  "rows": [
   {
-   "symbol": "HSBA",
-   "index": false,
-   "status": "lift-off today",
-   "signal": "2026-12-02",
-   "signal_close": 1298.0,
-   "gain": 0.0,
-   "days": 0,
-   "ema": 1273.82,
-   "close": 1298.0,
-   "low": 1277.0
-  },
-  {
-   "symbol": "INF",
-   "index": false,
-   "status": "lift-off today",
-   "signal": "2026-12-02",
-   "signal_close": 871.2,
-   "gain": 0.0,
-   "days": 0,
-   "ema": 855.82,
-   "close": 871.2,
-   "low": 865.0
-  },
-  {
-   "symbol": "NXT",
+   "symbol": "RTO",
    "index": false,
    "status": "riding",
-   "signal": "2026-10-13",
-   "signal_close": 14800.0,
-   "gain": 7.7,
+   "signal": "2026-10-14",
+   "signal_close": 306.5,
+   "gain": 25.5,
    "days": 36,
-   "ema": 15899.55,
-   "close": 15945.0,
-   "low": 15895.0
+   "ema": 378.85,
+   "close": 384.6,
+   "low": 382.1
   },
   {
    "symbol": "BA",
@@ -46,11 +22,35 @@
    "status": "riding",
    "signal": "2026-11-26",
    "signal_close": 1896.0,
-   "gain": 4.6,
-   "days": 4,
-   "ema": 1915.71,
-   "close": 1982.5,
-   "low": 1944.5
+   "gain": 8.7,
+   "days": 5,
+   "ema": 1946.13,
+   "close": 2061.0,
+   "low": 2003.0
+  },
+  {
+   "symbol": "NXT",
+   "index": false,
+   "status": "riding",
+   "signal": "2026-10-13",
+   "signal_close": 14799.09,
+   "gain": 6.3,
+   "days": 37,
+   "ema": 15859.05,
+   "close": 15725.0,
+   "low": 15680.0
+  },
+  {
+   "symbol": "DPLM",
+   "index": false,
+   "status": "riding",
+   "signal": "2026-12-01",
+   "signal_close": 6890.0,
+   "gain": 5.2,
+   "days": 2,
+   "ema": 6907.83,
+   "close": 7245.0,
+   "low": 7020.0
   },
   {
    "symbol": "EXPN",
@@ -59,34 +59,22 @@
    "signal": "2026-11-25",
    "signal_close": 3000.0,
    "gain": 4.5,
-   "days": 5,
-   "ema": 3047.87,
+   "days": 6,
+   "ema": 3070.14,
    "close": 3136.0,
-   "low": 3093.0
+   "low": 3098.0
   },
   {
    "symbol": "IAG",
    "index": false,
    "status": "riding",
    "signal": "2026-11-04",
-   "signal_close": 436.3,
-   "gain": 4.1,
-   "days": 20,
-   "ema": 447.43,
-   "close": 454.1,
-   "low": 448.4
-  },
-  {
-   "symbol": "PCT",
-   "index": false,
-   "status": "riding",
-   "signal": "2026-11-30",
-   "signal_close": 556.5,
-   "gain": 2.0,
-   "days": 2,
-   "ema": 550.89,
-   "close": 567.5,
-   "low": 561.0
+   "signal_close": 436.25,
+   "gain": 4.2,
+   "days": 21,
+   "ema": 448.69,
+   "close": 454.6,
+   "low": 450.5
   },
   {
    "symbol": "IMI",
@@ -94,11 +82,11 @@
    "status": "riding",
    "signal": "2026-11-30",
    "signal_close": 2856.0,
-   "gain": 1.9,
-   "days": 2,
-   "ema": 2851.28,
-   "close": 2910.0,
-   "low": 2894.0
+   "gain": 3.2,
+   "days": 3,
+   "ema": 2871.58,
+   "close": 2948.0,
+   "low": 2914.0
   },
   {
    "symbol": "CCH",
@@ -106,47 +94,23 @@
    "status": "riding",
    "signal": "2026-11-25",
    "signal_close": 4326.0,
-   "gain": 1.7,
-   "days": 5,
-   "ema": 4328.85,
-   "close": 4398.0,
-   "low": 4339.87
+   "gain": 2.5,
+   "days": 6,
+   "ema": 4349.8,
+   "close": 4432.0,
+   "low": 4384.0
   },
   {
-   "symbol": "BP",
+   "symbol": "INF",
    "index": false,
    "status": "riding",
-   "signal": "2026-12-01",
-   "signal_close": 570.2,
-   "gain": 0.9,
+   "signal": "2026-12-02",
+   "signal_close": 878.4,
+   "gain": 0.8,
    "days": 1,
-   "ema": 561.35,
-   "close": 575.4,
-   "low": 572.1
-  },
-  {
-   "symbol": "DPLM",
-   "index": false,
-   "status": "riding",
-   "signal": "2026-12-01",
-   "signal_close": 6890.0,
-   "gain": 0.6,
-   "days": 1,
-   "ema": 6807.53,
-   "close": 6930.0,
-   "low": 6880.0
-  },
-  {
-   "symbol": "BARC",
-   "index": false,
-   "status": "riding",
-   "signal": "2026-12-01",
-   "signal_close": 415.25,
-   "gain": 0.4,
-   "days": 1,
-   "ema": 411.24,
-   "close": 417.1,
-   "low": 411.4
+   "ema": 862.81,
+   "close": 885.0,
+   "low": 878.4
   },
   {
    "symbol": "LGEN",
@@ -154,23 +118,47 @@
    "status": "riding",
    "signal": "2026-12-01",
    "signal_close": 299.9,
-   "gain": 0.3,
-   "days": 1,
-   "ema": 298.91,
-   "close": 300.7,
-   "low": 297.0
+   "gain": 0.2,
+   "days": 2,
+   "ema": 299.56,
+   "close": 300.4,
+   "low": 298.3
   },
   {
-   "symbol": "CNA",
+   "symbol": "BARC",
    "index": false,
    "status": "riding",
    "signal": "2026-12-01",
-   "signal_close": 154.15,
-   "gain": 0.3,
+   "signal_close": 415.25,
+   "gain": -0.0,
+   "days": 2,
+   "ema": 411.98,
+   "close": 415.05,
+   "low": 408.9
+  },
+  {
+   "symbol": "HSBA",
+   "index": false,
+   "status": "riding",
+   "signal": "2026-12-02",
+   "signal_close": 1293.0,
+   "gain": -0.1,
    "days": 1,
-   "ema": 151.12,
-   "close": 154.55,
-   "low": 153.5
+   "ema": 1276.66,
+   "close": 1292.0,
+   "low": 1272.4
+  },
+  {
+   "symbol": "BP",
+   "index": false,
+   "status": "riding",
+   "signal": "2026-12-01",
+   "signal_close": 570.2,
+   "gain": -0.1,
+   "days": 2,
+   "ema": 563.28,
+   "close": 569.5,
+   "low": 569.5
   },
   {
    "symbol": "NWG",
@@ -178,11 +166,11 @@
    "status": "riding",
    "signal": "2026-11-27",
    "signal_close": 600.0,
-   "gain": -0.6,
-   "days": 3,
-   "ema": 593.07,
-   "close": 596.4,
-   "low": 587.2
+   "gain": -2.2,
+   "days": 4,
+   "ema": 591.81,
+   "close": 586.6,
+   "low": 577.2
   }
  ],
  "test": "Tested 2007\u201326: indices +0.30% vs +0.32% holding any 16 days; top-50 stocks +0.03% vs +0.40%. No edge in the UK: reference only.",
