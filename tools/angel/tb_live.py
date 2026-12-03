@@ -523,8 +523,10 @@ class TradingDay:
                     self.log(f"backstop modify failed: {e}")
         new = self.br.stop_limit(st.contract, side, abs(st.qty), trig)
         if not new:
-            self.say(f"⚠️ New exchange stop at {trig:,.2f} was refused - " + ("the old one stays in place." if old else
-                     "NO exchange stop on Angel; the bot still watches its stop while it runs. Place an SL in Angel."))
+            why = getattr(self.br, "last_reject", None)
+            self.say(f"⚠️ New exchange stop at {trig:,.2f} was refused by Angel" + (f" ({why})" if why else "") + " - "
+                     + ("the old one stays in place." if old and (self._order_state(old) or {}).get("status") not in ("rejected", "cancelled") else
+                        "NO exchange stop on Angel; the bot still watches its stop while it runs. Place an SL in Angel."))
             self.save()
             return
         if old:

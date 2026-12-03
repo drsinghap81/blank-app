@@ -64,6 +64,7 @@ class AngelBroker:
         self.dry = bool(cfg.get("dry_run", True))
         self.cache_dir = cache_dir
         self.api = None
+        self.last_reject = None
         self.contracts = {}          # tradingsymbol -> dict(token, expiry: date, lot, tick)
         self.ex = cfg.get("exchange") or "NFO"   # 26 Nov 2026: "MCX" for the commodity sleeves
         self._dry_n = 0
@@ -300,17 +301,67 @@ class AngelBroker:
             return o["avg"]
         return None
 
+    def band(self, con):
+        """3 Dec 2026: today's exchange price band (lower, upper circuit) from Angel's FULL quote; None when Angel doesn't give it."""
+        c = self.contracts[con]
+        try:
+            r = self.api.getMarketData("FULL", {self.ex: [c["token"]]}) or {}
+            d = ((r.get("data") or {}).get("fetched") or [{}])[0]
+            lo, hi = float(d.get("lowerCircuit") or 0), float(d.get("upperCircuit") or 0)
+            if lo > 0 and hi > lo:
+                return lo, hi
+        except Exception as e:  # noqa: BLE001
+            self.log(f"price band unavailable ({e})")
+        return None
+
+    def _sl_price(self, con, side, trig):
+        """3 Dec 2026 (GOLDPETAL backstop rejected: limit 1% below a trigger already -2.2% under the previous close fell outside MCX's
+        price band): limit 1% beyond the trigger, kept INSIDE today's band (Angel's circuits; else 2.8% of the previous close),
+        never on the wrong side of the trigger."""
+        t = self.contracts[con]["tick"]
+        price = trig * (1.01 if side == "BUY" else 0.99)
+        b = self.band(con)
+        if b is None:
+            try:
+                pc = self.quote(con)["prev_close"]
+                b = (pc * 0.972, pc * 1.028) if pc > 0 else None
+            except Exception:  # noqa: BLE001
+                b = None
+        if b:
+            lo, hi = b
+            price = min(price, hi - t) if side == "BUY" else max(price, lo + t)
+        price = max(price, trig) if side == "BUY" else min(price, trig)
+        return self._round(con, price, side == "BUY")
+
+    def _check_placed(self, oid, what):
+        """3 Dec 2026: Angel can return an order id and reject the order a moment later (RMS / price band) - look at it."""
+        for _ in range(3):
+            time.sleep(2)
+            o = self.order(oid)
+            if o and o["status"] in DEAD:
+                self.log(f"⚠️ {what} {oid} {o['status']} by Angel: {o['text']}")
+                self.last_reject = o["text"] or o["status"]
+                return False
+            if o and o["status"]:
+                return True
+        return True
+
     def stop_limit(self, con, side, qty, trig):
-        """resting STOPLOSS_LIMIT backstop; limit 1% beyond the trigger so it fills in a fast market."""
+        """resting STOPLOSS_LIMIT backstop; limit 1% beyond the trigger (inside today's price band) so it fills in a fast market.
+        Returns the order id, or None when Angel refused it (at placement or a moment later; reason in self.last_reject)."""
+        self.last_reject = None
         if self.dry:
             self._dry_n += 1
             self.log(f"[DRY] backstop {side} {qty} {con} trigger {trig:.2f}")
             return f"DRY{self._dry_n}"
         trig = self._round(con, trig, side == "BUY")
-        price = self._round(con, trig * (1.01 if side == "BUY" else 0.99), side == "BUY")
+        price = self._sl_price(con, side, trig)
         oid = self.api.placeOrder(self._params(con, side, qty, price, kind="SL", trig=trig))
         if not oid:
-            self.log("⚠️ backstop order rejected")
+            self.log("⚠️ backstop order rejected"); self.last_reject = self.last_reject or "refused at placement"
+            return None
+        if not self._check_placed(oid, "backstop"):
+            return None
         return oid
 
     def modify_stop(self, oid, con, side, qty, trig):
@@ -318,12 +369,13 @@ class AngelBroker:
         if self.dry or not oid or str(oid).startswith("DRY"):
             return False
         trig = self._round(con, trig, side == "BUY")
-        price = self._round(con, trig * (1.01 if side == "BUY" else 0.99), side == "BUY")
+        price = self._sl_price(con, side, trig)
         r = self.api.modifyOrder(self._params(con, side, qty, price, kind="SL", trig=trig, oid=oid))
         ok = bool(r) and (not isinstance(r, dict) or r.get("status") in (True, "true", "SUCCESS") or r.get("data"))
         if not ok:
             self.log(f"backstop modify refused: {r}")
-        return ok
+            return False
+        return self._check_placed(oid, "backstop (modified)")
 
     def cancel(self, oid, variety="STOPLOSS"):
         if not oid or str(oid).startswith("DRY"):
