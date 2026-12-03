@@ -485,6 +485,58 @@ def guard(acc):
                 pause_until=pause, status=status, msg=msg)
 
 
+# 3 Dec 2026 (Amritpal: "alert me if at any stage losses are exceeding 10 percent of total capital"): loss alarms on the Angel
+# account value (cash + holdings + positions, the guard's NAV). Drawdown from the peak: 10% (his line), 15% (the drawdown budget) and
+# 20% (beyond the New mix backtests' worst falls, -14% to -24%: consider the kill switch). Plus a one-day loss of 3% (leveraged bots).
+# Alerts only - nothing is sold. Each level alerts once until the account recovers above it (re-armed half way back).
+DD_ALERTS = [float(x) for x in ENV.get("DD_ALERT_PCTS", "10,15,20").split(",") if x.strip()]
+DAY_LOSS_ALERT = float(ENV.get("DAY_LOSS_ALERT_PCT", "3"))
+_DDW = {"t": 0}
+
+
+def dd_watch(force=False):
+    if not force and time.time() - _DDW["t"] < 600:
+        return None
+    _DDW["t"] = time.time()
+    try:
+        G = guard(account_cached(120))
+    except Exception as ex:  # noqa: BLE001
+        log("dd_watch", error=str(ex)[:160]); return None
+    nav, peak = float(G.get("nav") or 0), float(G.get("peak") or 0)
+    if nav <= 0 or peak <= 0:
+        return None
+    p = os.path.join(DATA, "dd_alerts.json")
+    try:
+        S = json.load(open(p))
+    except Exception:  # noqa: BLE001
+        S = {}
+    day = ist_now().date().isoformat(); out = []
+    if S.get("nav") and nav < 0.75 * float(S["nav"]) and not S.get("suspect"):
+        S["suspect"] = True; json.dump(S, open(p, "w"))          # a 25% jump down in 10 minutes: Angel blip? wait for a 2nd reading
+        return None
+    S.pop("suspect", None)
+    if S.get("day") != day:
+        S.update(day=day, day_open=nav, day_alert=False)
+    dd = (1 - nav / peak) * 100
+    hit = S.setdefault("hit", [])
+    for lv in DD_ALERTS:
+        if dd >= lv and lv not in hit:
+            hit.append(lv); out.append(lv)
+            tail = (" Past the drawdown budget - check every open trade is on plan." if lv >= DD_BUDGET * 100 else "") + \
+                   (" Beyond the backtests' worst falls: consider Square off bot positions or the Kill switch (Auto tab)." if lv >= 20 else "")
+            alert("guard", "LOSS", f"Account down {dd:.1f}% from its peak (₹{peak:,.0f} -> ₹{nav:,.0f}), past your {lv:g}% line.{tail}",
+                  key=f"dd:{lv:g}:{day}")
+        elif lv in hit and dd < lv / 2:
+            hit.remove(lv)                                  # recovered half way: the line is armed again
+    dl = (1 - nav / float(S.get("day_open") or nav)) * 100
+    if DAY_LOSS_ALERT and dl >= DAY_LOSS_ALERT and not S.get("day_alert"):
+        S["day_alert"] = True
+        alert("guard", "LOSS", f"Down {dl:.1f}% today (₹{float(S['day_open']):,.0f} -> ₹{nav:,.0f}). Check the bots and open positions.", key=f"dayloss:{day}")
+    S.update(nav=round(nav), peak=round(peak), dd=round(dd, 2), t=ist_now().isoformat(timespec="minutes"))
+    tmp = p + ".tmp"; json.dump(S, open(tmp, "w")); os.replace(tmp, p)
+    return dict(S, fired=out)
+
+
 def record_exit(sym, sell_px):
     """after a SELL: update the losing streak from the journal entry price; start a pause after STREAK losers."""
     J = journal(); e = J.get(sym) or {}
@@ -3681,6 +3733,11 @@ def _auto_loop():
         _HB["auto"] = time.time(); n += 1
         try:
             t = ist_now()
+            if t.weekday() < 5 and (9, 15) <= (t.hour, t.minute) <= (23, 30):
+                try:
+                    dd_watch()
+                except Exception as ex:  # noqa: BLE001
+                    log("dd_watch_error", error=str(ex)[:160])
             if t.weekday() < 5 and (9, 15) <= (t.hour, t.minute) <= (15, 30):
                 margin_check()
                 slot = "am" if (t.hour, t.minute) >= (9, 20) and t.hour < 13 else "pm" if t.hour >= 13 else None

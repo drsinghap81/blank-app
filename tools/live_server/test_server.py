@@ -2178,3 +2178,18 @@ def test_kill_switch(tmp_path, monkeypatch):
     monkeypatch.setattr(A, "ist_now", lambda: _dt(2026, 12, 4, 23, 45))
     r = c.post("/api/kill", headers=h, json={"level": "all", "password": "pw", "confirm": "KILL"}).json()
     assert not r["sent"] and len(r["not_sent"]) == 2
+
+
+def test_dd_watch(tmp_path, monkeypatch):
+    """3 Dec 2026: loss alarms at 10 / 15 / 20% below the account's peak (once each, re-armed half way back) and -3% in a day."""
+    A, c = client(tmp_path, live="1")
+    sent = []; monkeypatch.setattr(A, "alert", lambda *a, **k: sent.append(a[2]) or True)
+    nav = {"v": 2_000_000.0}
+    monkeypatch.setattr(A, "account_cached", lambda m=5: dict(net=nav["v"], holdings_value=0.0, positions_value=0.0))
+    A.dd_watch(True); assert not sent
+    nav["v"] = 1_790_000.0; A.dd_watch(True)
+    assert any("10% line" in x for x in sent) and any("today" in x for x in sent)
+    n = len(sent); A.dd_watch(True); assert len(sent) == n                 # once only
+    nav["v"] = 1_590_000.0; A.dd_watch(True); assert any("20% line" in x and "Kill switch" in x for x in sent) and any("15% line" in x for x in sent)
+    nav["v"] = 1_950_000.0; A.dd_watch(True); nav["v"] = 1_790_000.0; A.dd_watch(True)
+    assert sum("10% line" in x for x in sent) == 2                         # recovered above 5%, then down past 10% again
