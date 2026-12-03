@@ -4387,7 +4387,7 @@ function wdListHtml(L, kind) {
   return L.map((r, i) => allMcItem(r, i, L)).join('').replace(/data-i="/g, 'data-j="');
 }
 function wdListWire(root, L, kind) {
-  root.querySelectorAll('.row[data-j]').forEach((el) => el.addEventListener('click', () => { const r = L[+el.dataset.j]; if (r.tv) window.open('https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(r.tv) + '&interval=' + (kind === 'wclose' ? 'W' : 'D'), '_blank', 'noopener'); }));
+  root.querySelectorAll('.row[data-j]').forEach((el) => el.addEventListener('click', () => { mcOpen(L[+el.dataset.j], kind === 'wclose' ? 'W' : 'D'); }));
 }
 /* Short watch (15 Nov 2026): reverse cup = the week / day CLOSED below its cup low (lowest low of 2 years / 1 year, 26+ weeks / 20+ days
    old, 20% / 15%+ rally since; indices 10% / 8%), only under a falling 30-week SMA, room to the next older low >= the rally.
@@ -5851,11 +5851,19 @@ function allMcRows() {
   const FM = { IN: ['India ETFs & funds', 'NSE:', '₹'], US: ['US ETFs', '', '$'], AU: ['Australia ETFs', 'ASX:', 'A$'], UK: ['UK & Europe ETFs', '', ''] };
   ((state.fund && state.fund.rows) || []).filter((r) => r.mclose).forEach((r) => {
     const [g, tv, cur] = FM[r.market || 'IN'] || ['ETFs', '', '']; const s = r.symbol || r.key;
-    out.push({ g, sym: r.kind === 'fund' ? '' : s, name: r.name, a: r.mclose, cur, close: r.close, tv: r.kind === 'fund' ? null : (r.market === 'UK' ? tvOf(s) : tv + s) });
+    out.push({ g, sym: r.kind === 'fund' ? '' : s, name: r.name, a: r.mclose, cur, close: r.close, tv: r.kind === 'fund' ? null : (r.market === 'UK' ? tvOf(s) : tv + s), fr: r });
   });
   (state.worldMC || []).forEach((m) => (m.rows || []).forEach((r) => out.push({ g: m.name, sym: r.symbol, name: r.name, a: r, cur: r.cur, close: r.close, tv: tvOf(r.ticker, r.symbol) })));
   ((state.assets && state.assets.rows) || []).filter((r) => r.mclose && r.group !== 'World indices').forEach((r) => out.push({ g: 'Commodities & other assets', sym: '', name: r.name, a: r.mclose, cur: '', close: r.close, tv: tvOf(r.key) }));
   return out.filter((r) => (state.view !== 'ath' || !INV_G.test(r.g)) && (!q || (r.sym || '').toLowerCase().includes(q) || (r.name || '').toLowerCase().includes(q) || r.g.toLowerCase().includes(q)));
+}
+/* 4 Dec 2026 (Amritpal: "I am not able to click funds, see chart, buy"): a month-close row opens inside the app - funds and ETFs
+   their own chart + how much to invest, India stocks the stock page (chart + the trade button) - TradingView only for the rest */
+function mcOpen(r, iv) {
+  if (!r) return;
+  if (r.fr) { fundSelect(r.fr); return; }
+  if (r.g === 'India stocks' && r.sym) { stockPage({ mk: 'NSE', sym: r.sym, name: r.name || r.sym, kind: 'stock' }); return; }
+  if (r.tv) window.open('https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(r.tv) + '&interval=' + iv, '_blank', 'noopener');
 }
 function allMcItem(r, i, L) {
   const a = r.a;
@@ -6050,7 +6058,7 @@ function athList() {
     $('#athlist').innerHTML = `<li><div class="seg" id="imcab" style="margin:6px 0"><button data-k="0" aria-selected="${!allOn}">Above breakout candle high ${all.filter(ab).length}</button><button data-k="1" aria-selected="${allOn}">All month closes ${all.length}</button></div></li>`
       + (W.length ? W.map((r, i) => allMcItem(r, i, W)).join('') : `<li class="empty">${state.mcAll ? (allOn ? 'No ETF or index closed last month above an all-time high at least a year old.' : 'None of last month\'s ATH closes is trading above its breakout candle high right now.') : 'Loading…'}</li>`);
     $('#athlist').querySelectorAll('#imcab button').forEach((b) => b.addEventListener('click', () => { state.imcAll = b.dataset.k === '1'; athList(); }));
-    $('#athlist').querySelectorAll('.row').forEach((el) => el.addEventListener('click', () => { const r = W[+el.dataset.i]; if (r.tv) window.open('https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(r.tv) + '&interval=1M', '_blank', 'noopener'); }));
+    $('#athlist').querySelectorAll('.row').forEach((el) => el.addEventListener('click', () => { mcOpen(W[+el.dataset.i], '1M'); }));
     return;
   }
   if (tab === 'all') {
@@ -6062,13 +6070,13 @@ function athList() {
       $('#athlist').innerHTML = seg + `<li class="muted pad">${md === 'W' ? 'Last completed week' : 'Last day'} CLOSED above the cup high (${md === 'W' ? 'highest high of the last 2 years, 26+ weeks old, 20%+ fall since' : 'highest high of the last year, 20+ days old, 15%+ fall since'}), with room to the next older high at least the cup depth (all-time highs always pass). India, US, Australia and UK stocks, strongest sectors first. Watch list only: India test ${md === 'W' ? '9.0' : '12.7'}%/yr at 1% risk vs 21.5% for the live Breakouts rule.</li>`
         + (W.length ? W.map((r, i) => allMcItem(r, i, W)).join('') : `<li class="empty">None ${md === 'W' ? 'last week' : 'on the last day'}.</li>`);
       $('#athlist').querySelectorAll('#allmd button').forEach((b) => b.addEventListener('click', () => { state.allMode = b.dataset.k; athList(); }));
-      $('#athlist').querySelectorAll('.row').forEach((el) => el.addEventListener('click', () => { const r = W[+el.dataset.i]; if (r.tv) window.open('https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(r.tv) + '&interval=' + (md === 'W' ? 'W' : 'D'), '_blank', 'noopener'); }));
+      $('#athlist').querySelectorAll('.row').forEach((el) => el.addEventListener('click', () => { mcOpen(W[+el.dataset.i], md === 'W' ? 'W' : 'D'); }));
       return;
     }
     $('#athlist').innerHTML = seg + `<li class="muted pad">Every month-close list in one place${mo ? ` (${mLab(mo)})` : ''}: the last completed month CLOSED above the all-time high (highest price of earlier months, wicks included, as on TradingView) after a base of 1+ years. Within each market, strongest sectors first (leading, uptrend, mixed, weak; then 6-month sector RS). A month-end check, not an entry: in the India test, buying the next month's open after such a close made 5.4%/yr vs 21.5% for the live Breakouts rule. Tap a row for its TradingView chart.</li>`
       + (W.length ? W.map((r, i) => allMcItem(r, i, W)).join('') : '<li class="empty">Nothing closed last month above an all-time high at least a year old.</li>');
     $('#athlist').querySelectorAll('#allmd button').forEach((b) => b.addEventListener('click', () => { state.allMode = b.dataset.k; athList(); }));
-    $('#athlist').querySelectorAll('.row').forEach((el) => el.addEventListener('click', () => { const r = W[+el.dataset.i]; if (r.tv) window.open('https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(r.tv) + '&interval=1M', '_blank', 'noopener'); }));
+    $('#athlist').querySelectorAll('.row').forEach((el) => el.addEventListener('click', () => { mcOpen(W[+el.dataset.i], '1M'); }));
     return;
   }
   if (tab === 'world') {
