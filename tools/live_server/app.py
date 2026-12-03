@@ -465,9 +465,18 @@ def guard(acc):
     p = os.path.join(DATA, "guard.json")
     g = json.load(open(p)) if os.path.exists(p) else {}
     # account value = cash + market value of holdings + today's delivery buys (buying a stock moves cash into shares; not a loss)
-    nav = float(acc.get("net") or 0) + float(acc.get("holdings_value") or 0) + float(acc.get("positions_value") or 0)
-    if g.get("basis") != "cash+holdings":                      # earlier versions measured cash only: restart the peak
-        g = {k: v for k, v in g.items() if k in ("streak", "pause_until")}; g["basis"] = "cash+holdings"
+    # 3 Dec 2026 (Amritpal: "app should see actual money not pledged amount added"): Angel's rms "net" includes the margin from pledged
+    # shares, and those shares are already counted in the holdings - the peak read ₹35.4 L on a ₹24 L account and the loss alarm fired at
+    # -32%. Now: your own cash (Angel's available cash minus the pledge collateral, as the Cash figure) + holdings + today's delivery buys.
+    rms = acc.get("rms") or {}; coll = float(rms.get("collateral") or 0); avail = float(rms.get("availablecash") or 0)
+    cash = float(acc.get("cash") or 0) - (coll if coll > avail else 0.0)
+    nav = cash + float(acc.get("holdings_value") or 0) + float(acc.get("positions_value") or 0)
+    if g.get("basis") != "own cash+holdings":                  # the measure changed: restart the peak from today's value
+        g = {k: v for k, v in g.items() if k in ("streak", "pause_until")}; g["basis"] = "own cash+holdings"
+        try:
+            os.remove(os.path.join(DATA, "dd_alerts.json"))     # the loss alarms restart from the corrected peak too
+        except OSError:
+            pass
     if nav > 0:
         g["peak"] = max(float(g.get("peak") or 0), nav); g["nav"] = nav; g["t"] = ist_now().isoformat(timespec="minutes")
         json.dump(g, open(p, "w"))

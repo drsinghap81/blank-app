@@ -63,9 +63,9 @@ def test_guard(tmp_path):
     A, c = client(tmp_path)
     assert abs(A.RISK - 0.25 / 100 * (1 + (10 - 8.6) / (16.4 - 8.6))) < 1e-9 and A.MAX_POS_PCT == 0.10
     acc = A.broker.account()
-    g = A.guard(dict(acc, net=2_000_000)); assert g["status"] == "ok" and g["dd_pct"] == 0
-    g = A.guard(dict(acc, net=1_840_000)); assert g["status"] == "warn" and g["dd_pct"] == -8.0
-    g = A.guard(dict(acc, net=1_790_000)); assert g["status"] == "over"
+    g = A.guard(dict(acc, cash=2_000_000)); assert g["status"] == "ok" and g["dd_pct"] == 0
+    g = A.guard(dict(acc, cash=1_840_000)); assert g["status"] == "warn" and g["dd_pct"] == -8.0
+    g = A.guard(dict(acc, cash=1_790_000)); assert g["status"] == "over"
     J = {f"S{i}": dict(entry=100.0) for i in range(5)}; A.save_journal(J)
     for i in range(5):
         A.record_exit(f"S{i}", 90.0)
@@ -2185,7 +2185,7 @@ def test_dd_watch(tmp_path, monkeypatch):
     A, c = client(tmp_path, live="1")
     sent = []; monkeypatch.setattr(A, "alert", lambda *a, **k: sent.append(a[2]) or True)
     nav = {"v": 2_000_000.0}
-    monkeypatch.setattr(A, "account_cached", lambda m=5: dict(net=nav["v"], holdings_value=0.0, positions_value=0.0))
+    monkeypatch.setattr(A, "account_cached", lambda m=5: dict(cash=nav["v"], holdings_value=0.0, positions_value=0.0))
     A.dd_watch(True); assert not sent
     nav["v"] = 1_790_000.0; A.dd_watch(True)
     assert any("10% line" in x for x in sent) and any("today" in x for x in sent)
@@ -2220,3 +2220,13 @@ def test_auto_adopt_and_outside_exits(tmp_path, monkeypatch):
     assert J["ICICIBANK"]["system"] == "Trend 9/21" and "ADANIPORTS" not in J and len(done) == 2 and sent
     ex = A.outside_exits(J, {"RELIANCE": 10, "ADANIPORTS": 70, "ICICIBANK": 80})
     assert [x["symbol"] for x in ex] == ["ADANIPORTS"] and ex[0]["outside"] and "2026-07-24" in ex[0]["why"]
+
+
+
+def test_guard_excludes_pledge(tmp_path):
+    """3 Dec 2026: the account value is your own cash + holdings - Angel's net (which adds pledged-share margin) is not used."""
+    A, c = client(tmp_path, live="1")
+    acc = dict(cash=1_000_000.0, net=2_150_000.0, holdings_value=1_400_000.0, positions_value=0.0,
+               rms=dict(availablecash=1_000_000.0, collateral=1_150_000.0, net=2_150_000.0))
+    g = A.guard(acc)
+    assert g["nav"] == 1_250_000.0          # 1.0 L available - 11.5 L pledge collateral (Angel counts it in) + 14 L holdings
