@@ -6180,7 +6180,7 @@ def tenam_summary():
     if _TENAM["d"] is None or time.time() - _TENAM["t"] > 6 * 3600:
         import research
         d = os.path.join(DATA, "research")
-        _TENAM.update(t=time.time(), d=dict(NIFTY=research.ten_am(d, "NIFTY", 1.0)))
+        _TENAM.update(t=time.time(), d=dict(NIFTY=research.ten_am(d, "NIFTY", 1.0), TREND75=research.trend75(d, "NIFTY", 1.0)))
     return _TENAM["d"]
 
 

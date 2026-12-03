@@ -588,3 +588,102 @@ def ten_am(dirp, name="NIFTY", slip=1.0):
                   sides={s_: dict(n=len(v), avg_pts=round(sum(v) / len(v), 1)) for s_, v in (a.get("side") or {}).items()})
         out[k] = st
     return out
+
+
+def _bars75(D):
+    """1-minute days -> 75-minute bars (09:15-10:29, 10:30-11:44, 11:45-12:59, 13:00-14:14, 14:15-15:29): (date, o, h, l, c)."""
+    out = []
+    for dd, bars in D:
+        grp = {}
+        for hm, o, h, l, c, _v in bars:
+            if hm < "09:15" or hm > "15:29":
+                continue
+            m = (int(hm[:2]) * 60 + int(hm[3:])) - (9 * 60 + 15); k = m // 75
+            g = grp.get(k)
+            grp[k] = [o, h, l, c] if g is None else [g[0], max(g[1], h), min(g[2], l), c]
+        for k in sorted(grp):
+            out.append((dd,) + tuple(grp[k]))
+    return out
+
+
+def trend75(dirp, name="NIFTY", slip=1.0):
+    """3 Dec 2026 (Amritpal, CapitalZone PDF pages 44-50 "My Trend-Following System": Nifty, long only, 75-minute candles; buy above
+    the 80 EMA when Supertrend(10,5) = buy OR the 2nd swing high is broken OR the 40-period Donchian high is broken; sell below the
+    80 EMA on Supertrend sell OR the 2nd swing low broken OR the 40 Donchian low broken. Fractals = 5 candles.)
+    Swing high = 5-candle fractal (confirmed 2 bars later). "2nd swing high broken" = a close above the higher of the last TWO
+    confirmed swing highs; mirror for lows. Orders at the next 75-minute bar's open. Index (no futures roll), 1x notional, cost
+    0.02% + `slip` points a round trip. Variants: A ST only, B any of the three (as given), C enter on any, exit on ST sell only.
+    -> per variant: trades, win %, avg %, CAGR, max DD, time in market, years; plus buy and hold."""
+    D = days(os.path.join(dirp, f"idx_{name}.csv.gz"))
+    B = _bars75(D)
+    if len(B) < 500:
+        return dict(error="no data")
+    n = len(B); o = [b[1] for b in B]; h = [b[2] for b in B]; l = [b[3] for b in B]; c = [b[4] for b in B]
+    ema = [c[0]] * n; a = 2 / 81
+    for i in range(1, n):
+        ema[i] = ema[i - 1] + a * (c[i] - ema[i - 1])
+    tr = [h[0] - l[0]] + [max(h[i] - l[i], abs(h[i] - c[i - 1]), abs(l[i] - c[i - 1])) for i in range(1, n)]
+    atr = [tr[0]] * n
+    for i in range(1, n):
+        atr[i] = (atr[i - 1] * 9 + tr[i]) / 10
+    st = [1] * n; up = [0.0] * n; dn = [0.0] * n
+    for i in range(n):
+        m = (h[i] + l[i]) / 2; bu, bd = m - 5 * atr[i], m + 5 * atr[i]
+        if i == 0:
+            up[i], dn[i] = bu, bd; continue
+        up[i] = max(bu, up[i - 1]) if c[i - 1] > up[i - 1] else bu
+        dn[i] = min(bd, dn[i - 1]) if c[i - 1] < dn[i - 1] else bd
+        st[i] = 1 if c[i] > dn[i - 1] else (-1 if c[i] < up[i - 1] else st[i - 1])
+    sh, sl = [], []; lastH = [None] * n; lastL = [None] * n
+    for i in range(n):
+        j = i - 2
+        if j >= 2 and h[j] > max(h[j - 2], h[j - 1], h[j + 1], h[j + 2]):
+            sh.append(h[j])
+        if j >= 2 and l[j] < min(l[j - 2], l[j - 1], l[j + 1], l[j + 2]):
+            sl.append(l[j])
+        lastH[i] = max(sh[-2:]) if len(sh) >= 2 else None
+        lastL[i] = min(sl[-2:]) if len(sl) >= 2 else None
+    dch = [None] * n; dcl = [None] * n
+    for i in range(40, n):
+        dch[i] = max(h[i - 40:i]); dcl[i] = min(l[i - 40:i])
+    res = dict(first_day=B[0][0], last_day=B[-1][0], bars=n)
+    yrs_total = (date.fromisoformat(B[-1][0]) - date.fromisoformat(B[0][0])).days / 365.25
+
+    def run(var):
+        pos = False; e = 0.0; eq = 1.0; peak = 1.0; mdd = 0.0; T = []; inm = 0; ey = {}
+        for i in range(81, n - 1):
+            buy_any = (st[i] == 1 and st[i - 1] == -1) or (lastH[i] is not None and c[i] > lastH[i] and c[i - 1] <= lastH[i]) \
+                or (dch[i] is not None and c[i] > dch[i] and c[i - 1] <= dch[i - 1 if dch[i - 1] else i])
+            sell_st = st[i] == -1
+            sell_any = sell_st or (lastL[i] is not None and c[i] < lastL[i]) or (dcl[i] is not None and c[i] < dcl[i])
+            if not pos:
+                ok = c[i] > ema[i] and (st[i] == 1 if var == "A" else buy_any)
+                if ok:
+                    pos = True; e = o[i + 1]; ed = B[i + 1][0]
+            else:
+                inm += 1
+                ex = (c[i] < ema[i] and sell_st) if var == "A" else ((c[i] < ema[i] and sell_any) if var == "B" else sell_st)
+                if ex:
+                    x = o[i + 1]; r = x / e - 1 - (0.0002 + slip / e)
+                    eq *= 1 + r; T.append((ed, B[i + 1][0], r)); pos = False
+                    peak = max(peak, eq); mdd = min(mdd, eq / peak - 1)
+                    y = B[i + 1][0][:4]; ey[y] = ey.get(y, 1.0) * (1 + r)
+            if pos:                                     # mark-to-market drawdown
+                v = eq * (c[i] / e); peak = max(peak, v); mdd = min(mdd, v / peak - 1)
+        if pos:
+            r = c[-1] / e - 1 - 0.0002; eq *= 1 + r; T.append((ed, None, r)); y = B[-1][0][:4]; ey[y] = ey.get(y, 1.0) * (1 + r)
+        w = [t for t in T if t[2] > 0]
+        return dict(trades=len(T), win=round(100 * len(w) / max(1, len(T))), avg_pct=round(100 * sum(t[2] for t in T) / max(1, len(T)), 2),
+                    cagr=round((eq ** (1 / yrs_total) - 1) * 100, 1), max_dd=round(mdd * 100, 1), in_market=round(100 * inm / n),
+                    years={k: round((v - 1) * 100, 1) for k, v in sorted(ey.items())},
+                    last5=[dict(entry=t[0], exit=t[1], ret=round(t[2] * 100, 2)) for t in T[-5:]])
+    for v in ("A", "B", "C"):
+        res[v] = run(v)
+    pk = c[0]; dd = 0.0
+    for x in c:
+        pk = max(pk, x); dd = min(dd, x / pk - 1)
+    yb = {}
+    for b in B:
+        yb.setdefault(b[0][:4], [b[4], b[4]])[1] = b[4]
+    res["buy_hold"] = dict(cagr=round(((c[-1] / c[0]) ** (1 / yrs_total) - 1) * 100, 1), max_dd=round(dd * 100, 1))
+    return res
