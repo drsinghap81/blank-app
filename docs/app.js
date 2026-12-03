@@ -2451,13 +2451,17 @@ async function termLoad(el, chips, wire, quiet) {
   TM.timer = setTimeout(tick, 30000);
 }
 function termRender(el, chips, wire) {
-  const T = TM.T; const tp = T.top; const R = T.regime || {};
+  const T = { ...TM.T }; const tp = T.top; const R = T.regime || {};
+  /* 3 Dec 2026 (Amritpal: "I don't need anything out of system"): My picks are left off the terminal - system trades only;
+     any still on your list show as one line with Remove all */
+  const myAll = T.buys.concat(T.near, T.blocked).filter((b) => b.kind === 'MY_GTT');
+  T.buys = T.buys.filter((b) => b.kind !== 'MY_GTT'); T.near = T.near.filter((b) => b.kind !== 'MY_GTT'); T.blocked = T.blocked.filter((b) => b.kind !== 'MY_GTT');
   const live = R.live || {}; const ig = R.indices || {};
   const igTxt = Object.entries(ig).map(([k, v]) => `${k.replace('NIFTY ', '').replace('SMALLCAP 250', 'Small').replace('MIDCAP 150', 'Mid').replace('500', '500').replace('50', '50')} ${v.ok ? '✓' : '✗'}`).join(' · ');
   const doNow = T.exits.map((x) => ({ ...x, _t: 'exit' })).concat(T.buys.filter((b) => !tmOut(b) && ['limit', 'amo', 'stale', 'wait_open'].includes(b.action)).map((b) => ({ ...b, _t: 'buy' })));
   const waiting = T.buys.filter((b) => !tmOut(b) && b.action === 'gtt').map((b) => ({ ...b, _t: 'buy' })).concat(T.near.filter((n) => n.gap != null && n.gap <= 10).map((n) => ({ ...n, _t: 'near' }))).sort((a, b) => (a.gap ?? 99) - (b.gap ?? 99));
   const blk = T.buys.filter((b) => b.action === 'blocked' || tmOut(b)).map((b) => ({ ...b, why: b.action === 'blocked' ? b.action_text : 'outside your split (0% in Systems & allocation) - your call' })).concat(T.blocked);
-  const stale = T.buys.filter((b) => b.action === 'stale' && b.kind === 'MY_GTT');
+  const stale = [...new Map(myAll.map((b) => [b.symbol, b])).values()];
   const nRetest = doNow.concat(waiting).filter((b) => /retest/i.test(b.system || b.kind || '')).length;
   const cnt = (n, lab, c, f) => `<button class="tm-ct ${c}${TM.filt === f ? ' on' : ''}" data-tf="${f}"><b>${n}</b>${lab}</button>`;
   const F = TM.filt; const keep = (r) => !F || (F === 'buy' && r._t === 'buy') || (F === 'exit' && r._t === 'exit') || (F === 'near' && r._t === 'near') || (F === 'retest' && /retest/i.test(r.system || r.kind || ''));
@@ -2477,7 +2481,7 @@ function termRender(el, chips, wire) {
     || `<p class="tm-sub">${(T.gtts[0] || {}).error ? esc(T.gtts[0].error) : 'No active GTTs.'}</p>`;
   const blkH = blk.map((b) => `<div class="tm-r" data-tk="${esc(b.id)}"><div class="tm-n"><b>${esc(b.symbol)}</b><small>${esc(b.system || '')} · ${esc(b.why)}</small></div><span class="tm-v">${b.ltp ? tmIN(b.ltp, 2) : ''}</span></div>`).join('') || '<p class="tm-sub">Nothing blocked.</p>';
   const tabs = [['pos', `Positions ${T.positions.length}`], ['ord', `Orders ${(T.orders || []).filter((o) => !o.error).length}`], ['gtt', `GTTs ${(T.gtts || []).filter((g) => !g.error).length}`], ['blk', `Blocked ${blk.length}`]];
-  const rk = T.risk || {}; const LIM = 8;
+  const rk = T.risk || {}; const LIM = 25;   // bar full at 25% of the account
   const actC = (a) => a.level === 'bad' || /error|reject|fail|LOSS/i.test(a.kind + ' ' + a.text) ? 'r' : /fill|bought|sent|placed|auto/i.test(a.kind + ' ' + a.text) ? 'g' : /stop|raised|cancel/i.test(a.kind + ' ' + a.text) ? 'b' : 'm';
   el.innerHTML = `${chips}
   <div class="tm">
@@ -2495,12 +2499,12 @@ function termRender(el, chips, wire) {
       <section class="tm-col">
         <div class="tm-cts">${cnt(doNow.filter((r) => r._t === 'buy' && r.action !== 'stale').length, 'Buy', 'g', 'buy')}${cnt(T.exits.length, 'Exit', 'x', 'exit')}${cnt(waiting.length, 'Near', 'w', 'near')}${cnt(nRetest, 'Retest', 'b', 'retest')}</div>
         <div class="tm-card"><h3>Do now <span>${doNow.filter(keep).length}</span></h3>${doNow.filter(keep).map(rowH).join('') || '<p class="tm-sub">Nothing to do right now.</p>'}
-          ${stale.length ? `<div class="tk-alt"><button id="tmrmold">Remove ${stale.length} old trigger${stale.length > 1 ? 's' : ''} (${stale.map((s) => esc(s.symbol)).join(', ')})</button></div>` : ''}</div>
+          ${stale.length ? `<div class="tk-alt"><button id="tmrmold">Remove ${stale.length} My pick${stale.length > 1 ? 's' : ''} (${stale.map((s) => esc(s.symbol)).join(', ')}) · not shown here</button></div>` : ''}</div>
         <div class="tm-card"><h3>Watch <span>closest to trigger first</span></h3>${waiting.filter(keep).slice(0, 20).map(rowH).join('') || '<p class="tm-sub">Nothing near a trigger.</p>'}</div>
       </section>
       <section class="tm-col">
         <div class="tm-card"><h3>Open risk <span>if every stop hit</span></h3>
-          <div class="tm-risk"><b>${tmRs(rk.total)} · ${tmIN(rk.pct, 1)}%</b><small>of the account · guide ${LIM}%</small></div>
+          <div class="tm-risk"><b>${tmRs(rk.total)} · ${tmIN(rk.pct, 1)}%</b><small>of the account · down to each protective GTT</small></div>
           <div class="tm-bar">${(rk.by_sector || []).map((s, i) => `<i style="width:${Math.min(100, (s.pct || 0) / LIM * 100)}%;opacity:${1 - i * 0.15}"></i>`).join('')}</div>
           <p class="tm-sub">${(rk.by_sector || []).slice(0, 4).map((s) => `${esc(s.sector)} ${tmIN(s.pct, 1)}%`).join(' · ') || 'No open risk.'} · ${T.positions.length} positions${rk.largest_pct ? ` · largest ${tmIN(rk.largest_pct, 0)}% of the account` : ''}</p></div>
         <div class="tm-card"><div class="tm-tabs" role="tablist">${tabs.map(([k, n]) => `<button role="tab" data-tt="${k}" aria-selected="${TM.tab === k}">${n}</button>`).join('')}</div>
@@ -2527,7 +2531,7 @@ function termRender(el, chips, wire) {
      in one go (a GTT buy still waiting on Angel for one of them is cancelled by the server as part of the removal) */
   { const rm = el.querySelector('#tmrmold'); if (rm) rm.addEventListener('click', async () => {
       const L = stale.map((s) => s.symbol);
-      if (!window.confirm(`Remove ${L.length} My pick${L.length > 1 ? 's' : ''} with an old trigger?\n\n${L.join(', ')}\n\nThey leave your list; push one again from its chart with a new trigger.`)) return;
+      if (!window.confirm(`Remove ${L.length} My pick${L.length > 1 ? 's' : ''}?\n\n${L.join(', ')}\n\nThey leave your list (a GTT buy waiting on Angel for one of them is cancelled). The systems' trades are not touched.`)) return;
       rm.disabled = true; rm.textContent = 'Removing…'; const out = [];
       for (const s of L) { try { const j = await lvApi('/api/mypicks/' + encodeURIComponent(s), { method: 'DELETE' }); out.push(`${s}: ${j.msg || 'removed'}`); try { mySaveLocal('NSE', myLocal('NSE').filter((y) => y.symbol !== s)); } catch (e2) { /* */ } } catch (e) { out.push(`${s}: not removed (${e.message})`); } }
       alertMsg(out.join(' · '), !out.some((x) => x.includes('not removed'))); state._planC = null; termLoad(el, chips, wire).catch((e) => alertMsg(e.message)); }); }
