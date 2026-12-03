@@ -532,3 +532,59 @@ def analyse(dirp):
             out["stocks"][f"top{top}_{stopm}"] = _stats(*stocks_in_play(dirp, top, stopm))
     out["base"] = intraday_base(dirp)
     return out
+
+
+def ten_am(dirp, name="NIFTY", slip=1.0):
+    """3 Dec 2026 (Amritpal: "at 10am if it's trading in green buy SL 100 points target 200 points and vice versa").
+    Entry at the 10:00 1-minute bar's open (the 10:00 price). Green = above the day's 09:15 open ("open") or above the previous
+    day's last close ("prev"); red -> sell. Fixed points (100 / 200) and the same in % of price at entry (0.4% / 0.8% ~ 100 / 200 at
+    Nifty 25,000) since 100 points was 1.25% in 2016. Exit: stop or target on the 1-minute high / low from 10:00 (both in one minute ->
+    the stop), else the 15:15 close. Cost: 0.02% of price + `slip` points per round trip. Control: random direction, same rules.
+    -> per variant: trades, win %, average points, total points, by year, avg R, and per lot (Nifty 65)."""
+    D = days(os.path.join(dirp, f"idx_{name}.csv.gz"))
+    if not D:
+        return dict(error="no 1-minute data")
+    out = dict(first_day=D[0][0], last_day=D[-1][0], days=len(D)); prev_c = None; acc = {}
+    rnd = random.Random(11)
+    for dd, bars in D:
+        if len(bars) < 300:
+            prev_c = bars[-1][4] if bars else prev_c; continue
+        j = next((i for i, b in enumerate(bars) if b[0] >= "10:00"), None)
+        if j is None or bars[0][0] > "09:16":
+            prev_c = bars[-1][4]; continue
+        e = bars[j][1]; o = bars[0][1]; y = int(dd[:4]); cr = next((b for b in bars if b[0] >= "15:15"), bars[-1])
+        for ref_name, ref in (("open", o), ("prev", prev_c)):
+            if ref is None or e == ref:
+                continue
+            side = 1 if e > ref else -1
+            for unit in ("pts", "pct"):
+                sl, tg = (100.0, 200.0) if unit == "pts" else (e * 0.004, e * 0.008)
+                for ctl in (False, True):
+                    sd = (1 if rnd.random() < 0.5 else -1) if ctl else side
+                    x = cr[4]; why = "eod"
+                    for b in bars[j:]:
+                        if b[0] > "15:15":
+                            break
+                        hi, lo = b[2], b[3]
+                        if (sd == 1 and lo <= e - sl) or (sd == -1 and hi >= e + sl):
+                            x = e - sd * sl; why = "stop"; break
+                        if (sd == 1 and hi >= e + tg) or (sd == -1 and lo <= e - tg):
+                            x = e + sd * tg; why = "target"; break
+                        x = b[4]
+                    p = sd * (x - e) - (0.0002 * e + slip)
+                    k = f"{ref_name}_{unit}" + ("_random" if ctl else "")
+                    a = acc.setdefault(k, dict(P=[], R=[], Y=[], why={}))
+                    a["P"].append(p); a["R"].append(p / sl); a["Y"].append(y); a["why"][why] = a["why"].get(why, 0) + 1
+                    if not ctl:
+                        a.setdefault("side", {}).setdefault("buy" if sd == 1 else "sell", []).append(p)
+        prev_c = bars[-1][4]
+    for k, a in sorted(acc.items()):
+        P, Y = a["P"], a["Y"]; by = {}
+        for yy, pp in zip(Y, P):
+            by.setdefault(yy, []).append(pp)
+        st = _stats(a["R"], Y)
+        st.update(avg_pts=round(sum(P) / len(P), 1), total_pts=round(sum(P), 0), rs_per_lot=round(sum(P) / len(P) * 65, 0), exits=a["why"],
+                  years={str(yy): dict(n=len(v), pts=round(sum(v), 0), win=round(100 * sum(1 for q in v if q > 0) / len(v))) for yy, v in sorted(by.items())},
+                  sides={s_: dict(n=len(v), avg_pts=round(sum(v) / len(v), 1)) for s_, v in (a.get("side") or {}).items()})
+        out[k] = st
+    return out

@@ -6171,6 +6171,19 @@ def tbmin_job():
     return _tbm["j"]
 
 
+_TENAM = {"t": 0, "d": None}
+
+
+@app.get("/api/research/tenam/summary")
+def tenam_summary():
+    """3 Dec 2026: the 10:00 green/red Nifty test (research.ten_am) on the stored 1-minute history - statistics only, no account data."""
+    if _TENAM["d"] is None or time.time() - _TENAM["t"] > 6 * 3600:
+        import research
+        d = os.path.join(DATA, "research")
+        _TENAM.update(t=time.time(), d=dict(NIFTY=research.ten_am(d, "NIFTY", 1.0)))
+    return _TENAM["d"]
+
+
 @app.get("/api/research/tbmin/summary")
 def tbmin_summary():
     """backtest statistics only (no account data) - readable without the password so it can be checked from GitHub Actions."""
