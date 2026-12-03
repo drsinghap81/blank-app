@@ -2216,3 +2216,15 @@ button.t3-tile[aria-pressed="true"], button.t3-rule[aria-pressed="true"] { outli
 .sc-live{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 .sc-live small{color:var(--slate)}
 #sres .sym .tm-tag{font-family:var(--font-body)}
+
+/* 3 Dec 2026 (mock-ups: "Trade · Ideas · Search · Auto · Portfolio"): the owner's bottom bar in the new layout. Today and Markets
+   move under Ideas; the public edition and the Classic layout keep their bars. */
+.views .nav-5{display:none}
+body:not(.classic):not(.pub) .views .nav-5{display:flex}
+body:not(.classic):not(.pub) .views .nav-5off{display:none}
+body:not(.classic):not(.pub) .views [data-view="trade"]{order:1}
+body:not(.classic):not(.pub) .views [data-view="ideas"]{order:2}
+body:not(.classic):not(.pub) .views #nav-search{order:3}
+body:not(.classic):not(.pub) .views [data-view="auto"]{order:4}
+body:not(.classic):not(.pub) .views [data-view="pf"]{order:5}
+body.classic #ideasbar .nav-5x{display:none}

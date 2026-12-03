@@ -186,6 +186,9 @@ function setClassic(on, quiet) {
 }
 try { if (localStorage.getItem('td.classic') === '1') setClassic(true, true); } catch (e) { /* */ }
 const IDEA_OF = { bot: 'trends', trd: 'trends' };
+/* 3 Dec 2026: the owner's five tabs (Trade · Ideas · Search · Auto · Portfolio): Today and Markets light up Ideas, Auto has its own tab */
+const NAV5 = { today: 'ideas', mk: 'ideas', auto: 'auto', tb: 'trade', live: 'trade', basket: 'trade' };
+const nav5 = () => !isClassic() && !document.body.classList.contains('pub');
 const ATH_GRP = { mom: ['brk', 'near', 'mclose', 'gm', 'tracked'], inv: ['imc', 'fund', 'themes', 'top', 'pie', 'super'], trd: ['wclose', 'dclose', 'ipo', 'short', 'opt'] };
 const athGrp = () => (state.view === 'inv' ? 'inv' : state.view === 'trd' ? 'trd' : 'mom');
 const grpOfTab = (t) => (ATH_GRP.inv.includes(t) ? 'inv' : ATH_GRP.trd.includes(t) ? 'trd' : 'mom');
@@ -350,10 +353,10 @@ function invStripWire(el) { el.querySelectorAll('.invstrip button').forEach((b) 
 function show(view) {
   if (view === 'ideas') { let v = null; try { v = localStorage.getItem('td.ideas'); } catch (e) { /* */ } view = isClassic() ? (['inv', 'ath', 'trends'].includes(v) ? v : 'ath') : (['strat', 'score', 'inv', 'ath', 'trends'].includes(v) ? v : 'strat'); }
   state.view = view;
-  { const ib = document.getElementById('ideasbar'); if (ib) { const on = NAV_OF[view] === 'ideas'; ib.hidden = !on;
+  { const ib = document.getElementById('ideasbar'); if (ib) { const on = ((nav5() && NAV5[view]) || NAV_OF[view]) === 'ideas'; ib.hidden = !on;
       if (on) { const k = IDEA_OF[view] || view; try { localStorage.setItem('td.ideas', k); } catch (e) { /* */ } ib.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.go === k)); } }
     const lb = document.getElementById('livebar'); if (lb) { const on = !isClassic() && (view === 'live' || view === 'tb' || view === 'auto' || view === 'trade' || view === 'basket'); lb.hidden = !on; if (on) lb.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.go === view)); } }
-  const navv = NAV_OF[view] || view;
+  const navv = (nav5() && NAV5[view]) || NAV_OF[view] || view;
   document.querySelectorAll('.views:not(.bg-nav) button').forEach((b) => (b.dataset.view === navv ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
   ['ath', 'inv', 'trd'].forEach((k) => { if (k !== view) { const s = document.getElementById('view-' + k); if (s) s.innerHTML = ''; } }); // one #athlist at a time
   document.querySelectorAll('.view').forEach((s) => (s.hidden = s.id !== `view-${view}`));
@@ -7790,7 +7793,7 @@ async function mxStock(m, r, mk, S) {
     new ResizeObserver(() => rc.applyOptions({ width: rb.clientWidth })).observe(rb);
   } else if (rb) { rb.style.height = '0'; }
 }
-document.querySelectorAll('.views:not(.bg-nav) button').forEach((b) => b.addEventListener('click', () => show(b.dataset.view)));
+document.querySelectorAll('.views:not(.bg-nav) button').forEach((b) => b.addEventListener('click', () => { if (b.id === 'nav-search') { searchOpen(); return; } show(b.dataset.view); }));
 document.querySelectorAll('.subbar button[data-go]').forEach((b) => b.addEventListener('click', () => show(b.dataset.go)));
 document.querySelectorAll('.markets button').forEach((b) => b.addEventListener('click', () => { state.mkt = b.dataset.mkt; state.selected = null; loadTrends(); setTimeout(livePoll, 600); }));
 document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => { state.tab = b.dataset.tab; state.selected = null; renderTrends(); }));
@@ -10079,7 +10082,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
   applyMode();
   let back = null; try { back = sessionStorage.getItem('td.reopen'); sessionStorage.removeItem('td.reopen'); } catch (e) { /* */ }
   if (/^#usw=/.test(location.hash)) { back = 'live'; state.lvMk = 'US'; state._uswImp = uswParse(location.hash); }   // 16 Nov 2026: US holdings import link
-  if (modeNow() === 'beginner') bgShow('today'); else if (!modeNow()) bgShow('welcome'); else show(back && document.getElementById('view-' + back) ? back : 'today');
+  if (modeNow() === 'beginner') bgShow('today'); else if (!modeNow()) bgShow('welcome'); else show(back && document.getElementById('view-' + back) ? back : nav5() && lvCfg().url ? 'trade' : 'today');
 }
 /* 12 Nov 2026: new-version check. An app opened from the home screen resumes without reloading, so it never noticed
    updates. On start and whenever it comes back to the screen, read the live index.html; if its app.js version is newer
