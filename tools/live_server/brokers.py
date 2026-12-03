@@ -492,6 +492,25 @@ class AngelEquity:
                 return str(x["token"]), x["symbol"]
         return None
 
+    def opt_expiries(self, name, exchange="NFO"):
+        """4 Dec 2026 (expiry-day straddle): every option expiry date of `name` in the scrip master, sorted."""
+        out = set()
+        for x in self._master():
+            if x.get("exch_seg") == exchange and x.get("name") == name and str(x.get("instrumenttype", "")).startswith("OPT"):
+                try:
+                    out.add(datetime.strptime(str(x.get("expiry")).title(), "%d%b%Y").date())
+                except Exception:  # noqa: BLE001
+                    pass
+        return sorted(out)
+
+    def opt_lot(self, name, expiry, exchange="NFO"):
+        exp = expiry.strftime("%d%b%Y").upper()
+        for x in self._master():
+            if x.get("exch_seg") == exchange and x.get("name") == name and str(x.get("instrumenttype", "")).startswith("OPT") \
+                    and str(x.get("expiry", "")).upper() == exp:
+                return int(float(x.get("lotsize") or 0))
+        return 0
+
     def opt_strikes(self, name, expiry, exchange="NFO"):
         """1 Dec 2026: every listed strike of `name` for that expiry (rupees, sorted) - to pick a round / most-traded strike near ATM."""
         exp = expiry.strftime("%d%b%Y").upper()
@@ -970,6 +989,12 @@ class MockBroker(AngelEquity):
 
     def opt_strikes(self, name, expiry, exchange="NFO"):
         return list(getattr(self, "strikes", {}).get(name, []))
+
+    def opt_expiries(self, name, exchange="NFO"):
+        return list(getattr(self, "expiries", []))
+
+    def opt_lot(self, name, expiry, exchange="NFO"):
+        return 65
 
     def gtt_list(self):
         return [dict(id=k, symbol=v["symbol"], side=v.get("side", "SELL"), qty=v["qty"], trigger=v["trigger"], price=v["price"], status="NEW")

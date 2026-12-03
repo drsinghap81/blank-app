@@ -1418,7 +1418,7 @@ async function loadLive() {
         ${inner}${watch ? `<div class="lv-card"><b>Watch: a month close would trigger</b><p class="lv-sub">${watch}</p></div>` : ''}</details>` : ''; })()}
     <details class="info" style="margin:0 16px 80px"><summary>moomoo order types used</summary><p>Limit (Day) for next-open buys; Stop Limit (Day) for buy-stops at the ATH-month high; Stop (GTC) sells as the protective stop. Leave extended-hours (pre/post-market) filling switched off on these orders so they fill in the regular session, as the backtest assumed. moomoo AU charges US trades in USD — keep USD cash or the currency conversion fee applies to every trade.</p></details>`)}
     ${pane('hold', `${exits ? `<div class="lv-card" data-fold="skip"><b>Exits for the next open</b>${S && S.exits.filter((e) => e.qty > 0).length >= 2 ? `<div class="lv-basket"><div><b>${S.exits.filter((e) => e.qty > 0).length} to sell</b><div class="lv-sub">One confirmation sends every sell to Angel (each still gets every check; its stop GTT is cancelled first)</div></div><button class="lv-btn sell" id="lvsellbk">Sell all ${S.exits.filter((e) => e.qty > 0).length} as one basket</button></div>` : ''}${exits}</div>` : ''}${tradesCard}${S ? '<div id="pvin"></div><div id="adoptcard"></div><div id="focard"></div><div id="inj"></div>' : ''}`)}
-    ${S && isOwner() ? pane('fut', '<div id="ctbcard"></div><div id="utcard"></div><div id="kbcard"></div><div id="kb4card"></div><div id="cryptopaper"></div><div id="otrcard"></div><div id="tmcxcard"></div><div id="tbcard"></div><div id="tbcardn"></div>' + TB_STOCKS.concat(TB_MCX).map((k) => `<div id="tbcard_${k}"></div>`).join('')) : ''}
+    ${S && isOwner() ? pane('fut', '<div id="ctbcard"></div><div id="utcard"></div><div id="kbcard"></div><div id="kb4card"></div><div id="cryptopaper"></div><div id="otrcard"></div><div id="strdcard"></div><div id="tmcxcard"></div><div id="tbcard"></div><div id="tbcardn"></div>' + TB_STOCKS.concat(TB_MCX).map((k) => `<div id="tbcard_${k}"></div>`).join('')) : ''}
     ${pane('set', `${S ? head : ''}${S ? '<div id="srvcard"></div><div id="mmcard"></div>' : ''}${lvHero(S, PF, 'pie')}${lvBucketCard('NSE', P, alN, inUseN, S)}<div id="lvidle"></div><div id="lvcurves"></div>`)}`;
   el.querySelectorAll('[data-tgt]').forEach((b) => b.addEventListener('click', async () => {
     const sym = b.dataset.tgt, E = +b.dataset.e, St = +b.dataset.s, R = E - St;
@@ -1519,7 +1519,7 @@ async function loadLive() {
   const prb = el.querySelector('#lvprbk'); if (prb) prb.addEventListener('click', () => lvBasket(rows.filter((r) => r.tier === 'swing' && bkOf(r) === 'pr' && !r.skip && !r.surv && r.qty > 0)
     .map((r) => { const L = state._lvQ && state._lvQ[r.id]; const E = (L && L.limit_now) || r.price; return { r, q: r.qty, v: r.qty * E }; }), prb));
   state._lvBkUpd = bkUpd;
-  if (S) { autoLoad(); tbLoad(); tbLoad('nifty'); TB_STOCKS.concat(TB_MCX).forEach((k) => tbLoad(k)); otrLoad(); tmcxLoad(); ctbLoad(); utLoad(); kbLoad(); kbLoad(null, 'kb4'); cryptoPaperLoad(); }
+  if (S) { autoLoad(); tbLoad(); tbLoad('nifty'); TB_STOCKS.concat(TB_MCX).forEach((k) => tbLoad(k)); otrLoad(); strdLoad(); tmcxLoad(); ctbLoad(); utLoad(); kbLoad(); kbLoad(null, 'kb4'); cryptoPaperLoad(); }
   state._lvMoreAll = false;
   const ma = $('#lvmoreall'); if (ma) ma.addEventListener('click', () => { state._lvMoreAll = !state._lvMoreAll; lvMoreUpd(); });
   lvMoreUpd();
@@ -1938,6 +1938,46 @@ async function otrLoad(box = $('#otrcard')) {
   q('otrflat').addEventListener('click', async () => { if (!window.confirm('Square off every open option trade now (live ones with a sell limit on Angel) and stop for today?')) return; try { await lvApi('/api/opt/trader/flat', { method: 'POST', body: '{}' }); alertMsg('Squared off; no new option trades today.', true); otrLoad(box); } catch (e) { alertMsg(e.message); } });
 }
 
+/* 4 Dec 2026 (Amritpal: "Put this and automate"): Nifty expiry-day straddle - 09:20 sell ATM CE + PE, 30% stop on each leg, out 15:15.
+   Paper books for the course rule and the stop-to-entry variant; LIVE only when switched on (password + LIVE). */
+async function strdLoad(box = $('#strdcard')) {
+  if (!box || !isOwner()) return;
+  let T; try { T = await lvApi('/api/straddle'); } catch (e) { box.innerHTML = `<div class="lv-card"><b>Expiry straddle · Nifty</b><p class="lv-sub">${/404/.test(e.message) ? 'Arrives with your server\'s next update (after 3:35 pm IST, or Settings › Server › Update now).' : esc(e.message)}</p></div>`; return; }
+  const rs = (v) => `${v >= 0 ? '+' : '−'}₹${fmt(Math.abs(v || 0), 0, 'en-IN')}`, live = T.live, H = T.history || {}, C = T.cfg;
+  const nm = { course: 'Course rule', be: 'Stop to entry' };
+  const legs = T.legs && T.legs.CE ? ['CE', 'PE'].map((k) => { const L = T.legs[k], lv = T.live_book && T.live_book.legs && T.live_book.legs[k];
+    const bk = Object.entries(T.books || {}).map(([b, B]) => `${nm[b]}: ${B.legs[k].exit != null ? `out ${fmt(B.legs[k].exit, 2)} (${esc(B.legs[k].why)})` : `stop ${fmt(B.legs[k].stop, 2)}`}`).join(' · ');
+    return `<div class="otr-row"><div style="flex:1;min-width:0"><div class="lv-sym">${esc(L.tsym)}</div><div class="lv-sub">sold ${fmt(L.entry, 2)} · now ${L.now != null ? fmt(L.now, 2) : '–'} · ${bk}${lv ? ` · <b>Angel:</b> ${lv.sell != null ? `sold ${fmt(lv.sell, 2)}` : esc(lv.state)}${lv.buy != null ? `, bought ${fmt(lv.buy, 2)}` : lv.stop ? `, stop ${fmt(lv.stop, 2)}` : ''}${lv.err ? ` · <span class="down">${esc(lv.err)}</span>` : ''}` : ''}</div></div></div>`; }).join('') : '';
+  const today = T.legs && T.legs.CE ? `<section class="summary">${Object.entries(T.books || {}).map(([b, B]) => `<div class="stat"><b class="${B.pnl >= 0 ? 'up' : 'down'}">${rs(B.pnl)}</b><span>today · ${nm[b]} (paper, after costs)</span></div>`).join('')}${T.live_book && T.live_book.on ? `<div class="stat"><b class="${T.live_book.pnl >= 0 ? 'up' : 'down'}">${rs(T.live_book.pnl)}</b><span>today live on Angel (before charges)</span></div>` : ''}</section>
+      <p class="lv-sub">Strike <b>${fmt(T.strike, 0)}</b> (Nifty ${fmt(T.spot, 1, 'en-IN')} at ${esc(T.at || '')}) · ${T.qty} a leg${T.live_book && T.live_book.why ? ` · <span class="down">not live: ${esc(T.live_book.why)}</span>` : ''}${T.live_book && T.live_book.aborted ? ` · <span class="down">live aborted: ${esc(T.live_book.aborted)}</span>` : ''}</p>${legs}` : '';
+  const rec = ['course', 'be'].map((b) => { const r = H[b] || {}; return r.days ? `<div class="stat"><b class="${r.pnl >= 0 ? 'up' : 'down'}">${rs(r.pnl)}</b><span>${nm[b]} · ${r.days} expir${r.days === 1 ? 'y' : 'ies'} · ${r.wins} won · worst day ${rs(r.worst)} · worst run ${rs(r.max_dd)}</span></div>` : ''; }).join('');
+  box.innerHTML = `<div class="lv-card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Expiry straddle · Nifty</b><span class="lv-mode ${live ? 'live' : 'dry'}">${live ? 'LIVE + PAPER' : 'PAPER'}</span></div>
+    <div class="lv-seg" role="group" aria-label="Straddle mode"><button id="sddry" class="${live ? '' : 'on'}">Paper only</button><button id="sdlive" class="${live ? 'on live' : ''}">Live orders</button></div>
+    <div id="sdarm" class="lv-form" hidden><input id="sdpw" type="password" placeholder="App password"><input id="sdcf" placeholder="Type LIVE" autocapitalize="characters"><button class="lv-btn sell" id="sdgo">Turn on live</button></div>
+    <p class="lv-sub">Nifty expiry days only. At ${C.entry} sell the CE and PE of the strike whose two prices are closest; each leg has its own stop ${Math.round(C.stop_pct * 100)}% above its sell price; what is left is bought back at ${C.eod}. Two paper books: the <b>course rule</b> and <b>stop to entry</b> (after the first stop the other leg's stop moves to its sell price). Live follows <b>${nm[C.rule]}</b> · <b>${C.lots} lot${C.lots > 1 ? 's' : ''}</b> · needs about ₹${fmt(C.margin_lot * C.lots, 0, 'en-IN')} margin. Test: 147 expiries 2023–26, course rule +₹1.70 L a lot, worst day −₹4.9k.</p>
+    <p class="lv-sub"><b>Next expiry:</b> ${esc(T.next_expiry || '–')}${T.is_expiry ? ' · <b class="up">today</b>' : ''}${T.stopped ? ' · <b>stopped for today</b>' : ''}${T.done ? ' · day closed' : ''}${T.running === false ? ' · <b class="down">not running — Settings › Server › Restart</b>' : ''}${T.last_tick ? ` · checked ${esc(T.last_tick)} IST` : ''}</p>
+    <details class="info"><summary>Your settings · lots, which book goes live</summary>
+      <div class="lv-form" style="flex-wrap:wrap;gap:8px;align-items:flex-end">
+        <label class="lv-sub">Lots<br><input id="sdlots" type="number" min="1" max="10" step="1" value="${C.lots}" style="width:6em"></label>
+        <label class="lv-sub">Live follows<br><select id="sdrule"><option value="course"${C.rule === 'course' ? ' selected' : ''}>Course rule</option><option value="be"${C.rule === 'be' ? ' selected' : ''}>Stop to entry</option></select></label>
+        <input id="sdspw" type="password" placeholder="App password (more lots)" style="width:13em"><button class="lv-btn" id="sdsave">Save</button></div>
+      <p class="lv-sub">From the next expiry. More lots needs your app password.</p></details>
+    ${today}
+    ${rec ? `<section class="summary">${rec}${H.live && H.live.days ? `<div class="stat"><b class="${H.live.pnl >= 0 ? 'up' : 'down'}">${rs(H.live.pnl)}</b><span>live · ${H.live.days} expir${H.live.days === 1 ? 'y' : 'ies'}</span></div>` : ''}</section>` : '<p class="lv-sub">The record starts with the first expiry day.</p>'}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="lv-btn ghost" id="sdstop">No straddle today</button><button class="lv-btn sell" id="sdflat">Square off now</button></div>
+    ${(H.by_day || []).length ? `<details class="info"><summary>Record by expiry</summary><p class="lv-sub">${H.by_day.slice().reverse().map((d) => `${esc(d.day.slice(5))} ${d.strike ? fmt(d.strike, 0) : ''}: course ${rs(d.course)} · stop to entry ${rs(d.be)}${d.live != null ? ` · live ${rs(d.live)}` : ''}`).join('<br>')}</p></details>` : ''}
+    ${(T.notes || []).length ? `<details class="info"><summary>Log</summary><p class="lv-sub" style="white-space:pre-line">${T.notes.slice().reverse().map(esc).join('\n')}</p></details>` : ''}
+    ${T.last_error ? `<p class="lv-sub down">Last error: ${esc(T.last_error)}</p>` : ''}</div>`;
+  const q = (id) => box.querySelector('#' + id);
+  q('sddry').addEventListener('click', async () => { if (!live) return; try { await lvApi('/api/straddle/mode', { method: 'POST', body: JSON.stringify({ live: false }) }); alertMsg('Expiry straddle: paper only. A live straddle already open keeps its stops until 15:15.', true); strdLoad(box); } catch (e) { alertMsg(e.message); } });
+  q('sdlive').addEventListener('click', () => { if (!live) q('sdarm').hidden = !q('sdarm').hidden; });
+  q('sdgo').addEventListener('click', async () => { try { await lvApi('/api/straddle/mode', { method: 'POST', body: JSON.stringify({ live: true, password: q('sdpw').value, confirm: q('sdcf').value }) }); alertMsg(`Expiry straddle: LIVE. Next expiry day at ${C.entry} it sells ${C.lots} lot${C.lots > 1 ? 's' : ''} of CE + PE on Angel with stop orders.`, true); strdLoad(box); } catch (e) { alertMsg(e.message); } });
+  q('sdsave').addEventListener('click', async () => { try { const r = await lvApi('/api/straddle/cfg', { method: 'POST', body: JSON.stringify({ lots: +q('sdlots').value, rule: q('sdrule').value, password: q('sdspw').value }) });
+    alertMsg(`Expiry straddle: ${r.cfg.lots} lot${r.cfg.lots > 1 ? 's' : ''}, live follows ${nm[r.cfg.rule]}.`, true); strdLoad(box); } catch (e) { alertMsg(e.message); } });
+  q('sdstop').addEventListener('click', async () => { try { await lvApi('/api/straddle/stop', { method: 'POST', body: '{}' }); alertMsg('No straddle today. One already open keeps its stops.', true); strdLoad(box); } catch (e) { alertMsg(e.message); } });
+  q('sdflat').addEventListener('click', async () => { if (!window.confirm('Buy back both straddle legs now (live ones with a limit on Angel) and stop for today?')) return; try { await lvApi('/api/straddle/flat', { method: 'POST', body: '{}' }); alertMsg('Straddle squared off; nothing more today.', true); strdLoad(box); } catch (e) { alertMsg(e.message); } });
+}
+
 /* 24 Nov 2026: Top Bottom buy-only stock-future sleeves (server TB_STOCKS); each gets the same card as Nifty */
 const TB_STOCKS = ['bel', 'lt', 'tmpv', 'tcs'];
 /* 26 Nov 2026: Top Bottom MCX mini commodity sleeves (server TB_MCX, deploy/tb_mcx_setup.sh) */
@@ -2164,7 +2204,7 @@ async function loadAuto() {
   el.innerHTML = '<p class="empty">Loading…</p>';
   // 3 Dec 2026 (mock-up 1, "Auto · every market in one list"): baskets row, waiting counts and a Safety card from the terminal read
   const B5p = lvApi('/api/basket5', { timeout: 8000 }).catch(() => null); const TDp = termData().catch(() => null);
-  let A, MT, OT, CT, UT, KB, KB4; try { [A, MT, OT, CT, UT, KB, KB4] = await Promise.all([lvApi('/api/auto'), lvApi('/api/mmtb').catch(() => null), lvApi('/api/opt/trader').catch(() => null), lvApi('/api/crypto_tb').catch(() => null), lvApi('/api/crypto_ut').catch(() => null), lvApi('/api/crypto_kb').catch(() => null), lvApi('/api/crypto_kb4').catch(() => null)]); } catch (e) { el.innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
+  let A, MT, OT, CT, UT, KB, KB4, SD; try { [A, MT, OT, CT, UT, KB, KB4, SD] = await Promise.all([lvApi('/api/auto'), lvApi('/api/mmtb').catch(() => null), lvApi('/api/opt/trader').catch(() => null), lvApi('/api/crypto_tb').catch(() => null), lvApi('/api/crypto_ut').catch(() => null), lvApi('/api/crypto_kb').catch(() => null), lvApi('/api/crypto_kb4').catch(() => null), lvApi('/api/straddle').catch(() => null)]); } catch (e) { el.innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
   const tb = A.tb || {}; const paper = (MT || {}).env === 'SIMULATE'; const cap = (m) => +((((MT || {}).cfg || {})[m] || {}).capital || 0);
   const [B5, TD] = await Promise.all([B5p, TDp]); const b5 = ((B5 || {}).NSE || {}).A || {};
   const nBuy = TD ? TD.buys.filter((b) => b.kind !== 'MY_GTT' && !tmOut(b) && ['limit', 'amo', 'wait_open', 'gtt'].includes(b.action)).length : null;
@@ -2175,7 +2215,8 @@ async function loadAuto() {
       { id: 'stock_buy', n: 'Stock buys', s: `09:20 IST · buys the plan's picks${nBuy != null ? ` · ${nBuy} waiting` : ''}`, on: !!A.stock_buy, kind: 'part' },
       ...(B5 ? [{ id: 'b5', n: 'Baskets', s: `09:20-09:45 IST · GTTs for Buy-now baskets${b5.capital ? ` · ₹${fmt(b5.capital, 0, 'en-IN')} at ${fmt(b5.risk || 1, 1)}% risk` : ''}`, on: !!b5.on, kind: 'b5' }] : []),
       ...Object.entries(tb).filter(([k]) => !TB_MCX.includes(k)).map(([k, v]) => ({ id: 'tb:' + k, n: `Top Bottom · ${TB_SHORT[k] || k}`, s: `futures${v.live ? '' : ' · dry run (Bots tab)'}${v.pos ? ` · ${v.pos > 0 ? 'long' : 'short'} now` : ''}`, on: !!v.auto, kind: 'tb', inst: k })),
-      { id: 'opt_trader', n: 'Option trader', s: A.opt_trader_live ? '5-min options · real orders' : '5-min options · paper only', on: !!A.opt_trader_live, kind: 'part', fut: true }]],
+      { id: 'opt_trader', n: 'Option trader', s: A.opt_trader_live ? '5-min options · real orders' : '5-min options · paper only', on: !!A.opt_trader_live, kind: 'part', fut: true },
+      ...(SD ? [{ id: 'straddle', n: 'Expiry straddle · Nifty', s: `${SD.live ? 'LIVE on Angel' : 'paper'} · expiry days 09:20, 30% stop a leg, out 15:15${SD.next_expiry ? ` · next ${SD.next_expiry.slice(5)}` : ''} · tap to open`, on: false, kind: 'paper', live: !!SD.live }] : [])]],
     /* 26 Nov 2026: the Top Bottom MCX minis bots sit with Turtle under MCX (installed from Futures) */
     ...((A.turtle || TB_MCX.some((k) => tb[k])) ? [['MCX', [...TB_MCX.filter((k) => tb[k]).map((k) => { const v = tb[k]; return { id: 'tb:' + k, n: `Top Bottom · ${TB_SHORT[k]}`, s: `MCX ${{ crude: 'CRUDEOILM · both sides', silver: 'SILVERMIC · buy only', natgas: 'NATGASMINI · buy only', gold: 'GOLDPETAL · buy only' }[k]}${v.live ? '' : ' · dry run (Bots tab)'}${v.pos ? ` · ${v.pos > 0 ? 'long' : 'short'} now` : ''}`, on: !!v.auto, kind: 'tb', inst: k }; }),
       ...(A.turtle ? [{ id: 'turtle', n: 'Turtle', s: (A.turtle.armed || []).length ? 'markets: ' + esc(A.turtle.armed.join(' · ')) : 'MCX 20/10 breakouts · open to arm markets', on: !!A.turtle_on, kind: 'part', fut: true }] : [])]]] : []),
@@ -2249,6 +2290,7 @@ async function loadAuto() {
     /* 27 Nov 2026 (Amritpal: "put settings in the Auto list for each"): the bot's own card opens right here (was a link to Futures) */
     if (r.kind === 'tb') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; tbLoad(r.inst, box); return; }
     if (r.id === 'opt_trader') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; otrLoad(box); return; }
+    if (r.id === 'straddle') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; strdLoad(box); return; }
     if (r.id === 'crypto_dcx') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; ctbLoad(box); return; }
     if (r.id === 'crypto_kb4') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; kbLoad(box, 'kb4'); return; }
     if (r.id === 'crypto_kb') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; kbLoad(box); return; }

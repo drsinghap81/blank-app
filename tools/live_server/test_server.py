@@ -2323,3 +2323,76 @@ def test_markets_live(tmp_path):
     r = c.post("/api/markets/live", headers=h, json={"symbols": ["RELIANCE", "TCS", "bad sym"]})
     assert r.status_code == 200, r.text
     j = r.json(); assert "Nifty Metal" in j["idx"] and "market_open" in j
+
+
+def test_expiry_straddle(tmp_path):
+    """4 Dec 2026: Nifty expiry-day straddle - paper books, live sells + stops, one-leg stop, 15:15 exit, half-fill abort, kill handover."""
+    from datetime import date, datetime
+    import expiry_straddle as ES
+    import brokers as BR
+    ES = importlib.reload(ES)
+    b = BR.MockBroker(); d0 = date(2026, 12, 8); clock = {"t": datetime(2026, 12, 8, 9, 16, tzinfo=ES.IST)}
+    ES.now_ist = lambda: clock["t"]
+    b.expiries = [d0, date(2026, 12, 15)]
+    b.opt_token = lambda n, ex, k, typ, exchange="NFO": (f"{int(k)}{typ}", f"NIFTY08DEC26{int(k)}{typ}")
+    b.index_quotes = lambda: {"Nifty 50": dict(ltp=26010.0)}
+    px = {}
+    for k in range(25900, 26150, 50):
+        px[f"{k}CE"] = max(5.0, 80 - (k - 26000) * 0.5); px[f"{k}PE"] = max(5.0, 80 + (k - 26000) * 0.5)
+    px["26000CE"], px["26000PE"] = 82.0, 78.0          # 26000: gap 4 (smallest)
+    b.fo_quotes = lambda ex, toks: {t: dict(ltp=px[t], bid=px[t] - 0.1, ask=px[t] + 0.1) for t in toks if t in px}
+    alerts = []
+    j = ES.ExpiryStraddle(b, str(tmp_path), alert=lambda txt, key=None: alerts.append(txt))
+    j.tick(); assert j.st["is_expiry"] and not j.st["legs"]                         # 09:16: waits
+    j.set_live(True); clock["t"] = clock["t"].replace(minute=20); j.tick()
+    assert j.st["strike"] == 26000 and j.st["qty"] == 65 and j.st["live"]["on"]
+    sells = [o for o in b.nfo.values() if o["side"] == "SELL"]; assert len(sells) == 2
+    for o in sells:
+        o.update(status="complete", avg=o["price"] / 0.98)
+    j.tick(); stops = [o for o in b.nfo.values() if o["side"] == "BUY" and o["trigger"]]
+    assert len(stops) == 2 and all(x["state"] == "stop_on" for x in j.st["live"]["legs"].values())
+    ce = j.st["live"]["legs"]["CE"]; assert abs(ce["stop"] - ES.rnd(ce["sell"] * 1.3, up=True)) < 1e-9
+    # CE runs up through its stop: paper books stop it, Angel fills the stop; PE falls
+    px["26000CE"] = 108.0; px["26000PE"] = 50.0
+    b.nfo[ce["stop_oid"]].update(status="complete", avg=ce["stop"] + 0.5)
+    clock["t"] = clock["t"].replace(hour=11); j.tick()
+    assert j.st["books"]["course"]["CE"]["why"] == "stop" and j.st["books"]["course"]["PE"]["exit"] is None
+    assert j.st["books"]["be"]["PE"]["stop"] == j.st["legs"]["PE"]["entry"]          # be book: other leg's stop to its sell price
+    assert ce["state"] == "done" and j.st["live"]["legs"]["PE"]["state"] == "stop_on"   # live follows course: PE keeps its 30% stop
+    # 15:15: PE bought back
+    px["26000PE"] = 20.0; clock["t"] = clock["t"].replace(hour=15, minute=15); j.tick()
+    pe = j.st["live"]["legs"]["PE"]; assert pe["state"] == "buying" and b.nfo[pe["stop_oid"]]["status"] == "cancelled"
+    b.nfo[pe["buy_oid"]].update(status="complete", avg=20.2); j.tick()
+    assert j.st["done"] and j.live_pnl() > 0 and j.book_pnl("course") > 0
+    H = j.status()["history"]; assert H["course"]["days"] == 1 and H["live"]["days"] == 1
+    # a non-expiry day does nothing; a half fill is undone
+    clock["t"] = datetime(2026, 12, 9, 9, 20, tzinfo=ES.IST); j.tick(); assert j.st["is_expiry"] is False and not j.st["legs"]
+    b.expiries = [date(2026, 12, 15)]; b.nfo.clear()
+    clock["t"] = datetime(2026, 12, 15, 9, 20, tzinfo=ES.IST); j.tick()
+    o1, o2 = [o for o in b.nfo.values() if o["side"] == "SELL"]
+    o1.update(status="complete", avg=80.0); o2.update(status="rejected", text="margin")
+    j.tick(); assert j.st["live"].get("aborted") and any(o["side"] == "BUY" and not o["trigger"] for o in b.nfo.values())
+    # kill switch: legs handed over, no second buy, contracts still named
+    clock["t"] = datetime(2026, 12, 22, 9, 20, tzinfo=ES.IST); b.expiries = [date(2026, 12, 22)]; b.nfo.clear(); j.tick()
+    for o in list(b.nfo.values()):
+        o.update(status="complete", avg=80.0)
+    j.tick(); n = len(b.nfo); ts = j.contracts(); assert len(ts) == 2
+    j.kill_handover("kill switch"); assert len(b.nfo) == n and j.st["stopped"] and set(j.contracts()) == set(ts)
+    j.tick(); assert len(b.nfo) == n
+    # 09:26 after a restart: no late entry
+    j2 = ES.ExpiryStraddle(b, str(tmp_path / "x") if os.makedirs(tmp_path / "x") is None else "", alert=lambda *a, **k: None)
+    clock["t"] = datetime(2026, 12, 29, 9, 26, tzinfo=ES.IST); b.expiries = [date(2026, 12, 29)]; j2.tick()
+    assert j2.st["done"] and not j2.st["legs"]
+
+
+def test_straddle_api(tmp_path):
+    A, c = client(tmp_path)
+    tok = c.post("/api/login", json={"password": "pw"}).json()["token"]; h = {"Authorization": "Bearer " + tok}
+    A.broker.expiries = []
+    s = c.get("/api/straddle", headers=h).json(); assert s["live"] is False and s["cfg"]["rule"] == "course"
+    assert c.post("/api/straddle/mode", headers=h, json={"live": True, "password": "pw", "confirm": "no"}).status_code == 400
+    assert c.post("/api/straddle/mode", headers=h, json={"live": True, "password": "pw", "confirm": "LIVE"}).json()["live"] is True
+    assert c.post("/api/straddle/cfg", headers=h, json={"lots": 2}).status_code == 401
+    assert c.post("/api/straddle/cfg", headers=h, json={"lots": 2, "password": "pw", "rule": "be"}).json()["cfg"] == {"lots": 2, "rule": "be"}
+    assert c.post("/api/straddle/cfg", headers=h, json={"rule": "x"}).status_code == 400
+    assert c.post("/api/straddle/stop", headers=h).json()["stopped"] is True

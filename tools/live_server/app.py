@@ -3568,6 +3568,11 @@ def _bot_contracts():
                 out[t["tsym"]] = "Option trader"
     except Exception:  # noqa: BLE001
         pass
+    try:
+        for ts in strd_job().contracts():
+            out[ts] = "Expiry straddle"
+    except Exception:  # noqa: BLE001
+        pass
     return out
 
 
@@ -3642,6 +3647,7 @@ def kill_run(body: KillBody, request: Request, _=Depends(auth)):
             for inst in TB_DIRS:
                 _tb_set_auto(inst, False)
             otr_job().set_live(False)
+        strd_job().set_live(False); strd_job().kill_handover("kill switch" if body.level == "all" else "square-off from the app")
     except Exception as ex:  # noqa: BLE001
         res["errors"].append(f"automation: {str(ex)[:100]}")
     try:
@@ -6760,6 +6766,72 @@ def tmcx_mode(body: Mode, request: Request, _=Depends(auth)):
     return dict(ok=True, live=bool(body.live))
 
 
+# ------------------------------------------------------------------ Nifty expiry-day straddle (4 Dec 2026): paper always, live on request
+_strd = {}
+
+
+def strd_job():
+    if "j" not in _strd:
+        import expiry_straddle
+        _strd["j"] = expiry_straddle.ExpiryStraddle(broker, DATA, log=lambda ev, **kw: log(ev, **kw),
+                                                    alert=lambda text, key=None: alert("straddle", "OPTIONS", text, key=key, mk="NSE"))
+    return _strd["j"]
+
+
+@app.get("/api/straddle")
+def strd_status(_=Depends(auth)):
+    return strd_job().status()
+
+
+@app.post("/api/straddle/mode")
+def strd_mode(body: Mode, request: Request, _=Depends(auth)):
+    """paper is always on; LIVE (real sells on Angel on expiry days) needs the app password + typing LIVE. Off is one tap."""
+    if body.live:
+        ip = request.client.host if request.client else "?"
+        n, t0 = FAILS.get(ip, (0, 0))
+        if n >= 5 and time.time() - t0 < 900:
+            raise HTTPException(429, "too many attempts, wait 15 minutes")
+        if body.confirm.strip().upper() != "LIVE":
+            raise HTTPException(400, "type LIVE to confirm")
+        if not check_pw(body.password):
+            FAILS[ip] = (n + 1, time.time()); raise HTTPException(401, "wrong password")
+    strd_job().set_live(body.live); log("straddle_mode", live=body.live)
+    return dict(ok=True, live=bool(body.live))
+
+
+class StrdCfg(BaseModel):
+    lots: int | None = None
+    rule: str | None = None
+    password: str = ""
+
+
+@app.post("/api/straddle/cfg")
+def strd_cfg(body: StrdCfg, request: Request, _=Depends(auth)):
+    """lots (1-10) and which book LIVE follows (course / be). More lots needs the app password. Applies from the next entry."""
+    import expiry_straddle as _es
+    if body.lots is not None and body.lots > _es.CFG["lots"]:
+        ip = request.client.host if request.client else "?"
+        n, t0 = FAILS.get(ip, (0, 0))
+        if n >= 5 and time.time() - t0 < 900:
+            raise HTTPException(429, "too many attempts, wait 15 minutes")
+        if not check_pw(body.password):
+            FAILS[ip] = (n + 1, time.time()); raise HTTPException(401, "more lots needs your app password")
+    try:
+        return dict(ok=True, cfg=strd_job().set_cfg(lots=body.lots, rule=body.rule))
+    except ValueError as ex:
+        raise HTTPException(400, str(ex))
+
+
+@app.post("/api/straddle/stop")
+def strd_stop(_=Depends(auth)):
+    strd_job().stop_today(); return strd_job().status()
+
+
+@app.post("/api/straddle/flat")
+def strd_flat(_=Depends(auth)):
+    strd_job().flat_all(); return strd_job().status()
+
+
 @app.get("/api/opt/trader")
 def otr_status(_=Depends(auth)):
     return otr_job().status()
@@ -7213,6 +7285,10 @@ def _start():
             tmcx_job().start()
         except Exception as ex:  # noqa: BLE001
             log("turtle_mcx_error", error=str(ex)[:200])
+        try:
+            strd_job().start()
+        except Exception as ex:  # noqa: BLE001
+            log("straddle_error", error=str(ex)[:200])
         try:
             ctb_job().start()
         except Exception as ex:  # noqa: BLE001
