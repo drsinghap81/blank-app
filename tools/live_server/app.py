@@ -1261,6 +1261,88 @@ def adopt(body: Adopt, _=Depends(auth)):
     J[sym] = e; _protect(sym, e); save_journal(J); log("adopt", symbol=sym, system=body.system, stop=e["stop"], gtt=e.get("gtt_id"))
     return dict(ok=True, mode="LIVE", adopted=True, entry=e, protect=e.get("gtt_trigger"), gtt_error=e.get("gtt_error"))
 
+# 3 Dec 2026 (Amritpal: "if exit has fired, app should auto sell it or gtt should have triggered" -> chose "Auto-adopt eligible ones"
+# and "Offer a Sell row" for holdings whose system exit already fired). The same test as the Portfolio line: the evening ATH scan's
+# latest breakout for the stock - base >= 24 months and still open = Momentum; base 12-24 months with the 9/21 trade open = Trend 9/21.
+AUTO_ADOPT = ENV.get("AUTO_ADOPT", "1") == "1"
+
+
+def system_state(sym):
+    """-> dict(system=Monthly ATH | Trend 9/21 | None, exited=bool, date=exit date) from the latest ATH-scan breakout."""
+    a = ath_scan_row(sym)
+    if not a:
+        return dict(system=None, exited=False, date=None)
+    bm = a.get("base_months") or 0
+    if bm >= 24:
+        return dict(system="Monthly ATH", exited=a.get("status") != "open", date=a.get("exit_date") if a.get("status") != "open" else None, base=bm)
+    if bm >= 12:
+        st_ = a.get("tf_status")
+        if st_ == "open":
+            return dict(system="Trend 9/21", exited=False, date=None, base=bm)
+        if st_:
+            return dict(system="Trend 9/21", exited=True, date=a.get("tf_exit_date"), base=bm)
+    return dict(system=None, exited=False, date=None)
+
+
+def auto_adopt(force=False):
+    """each evening (20:30-23:00 IST, after the scans): every Angel holding the app doesn't manage yet that sits in an OPEN Momentum /
+    Trend 9/21 breakout is adopted into that system (protective GTT + the system's exit, sold by Auto sell). Live only."""
+    t = ist_now(); day = t.date().isoformat()
+    if not AUTO_ADOPT or (not force and not (t.weekday() < 5 and (20, 30) <= (t.hour, t.minute) <= (23, 0))):
+        return None
+    c = auto_cfg()
+    if not force and c.get("done", {}).get("adopt") == day:
+        return None
+    c.setdefault("done", {})["adopt"] = day; _auto_save(c)
+    J = journal(); acc = account_cached(0); done = []
+    for h in acc["holdings"]:
+        sym = h["symbol"]
+        if h["qty"] <= 0 or is_etf(sym) or (sym in J and J[sym].get("state") in ("open", "pending", "exiting")):
+            continue
+        try:
+            ss = system_state(sym)
+            if not ss["system"] or ss["exited"]:
+                continue
+            r = chart_read(sym); lvl = r["sma30"] if ss["system"] == "Monthly ATH" else r["ema21"]
+            if not lvl or not r.get("close"):
+                continue
+            if ss["system"] == "Trend 9/21" and not (r["ema9"] and r["ema21"] and r["ema9"] > r["ema21"]):
+                continue                                    # the 9/21 is already crossed down on Angel's own candles: not adopted
+            e = dict(since=day, system=ss["system"], kind="ADOPT", stop=round(lvl, 2), entry=float(h.get("avg") or h.get("ltp") or 0),
+                     qty=int(h["qty"]), state="open", adopted=True, auto_adopted=True, adopt_px=float(h.get("ltp") or 0) or None)
+            if not is_live():
+                done.append(f"{sym} -> {ss['system']} (dry run: not adopted)"); continue
+            J[sym] = e; _protect(sym, e); save_journal(J)
+            log("auto_adopt", symbol=sym, system=ss["system"], stop=e["stop"], gtt=e.get("gtt_id"))
+            done.append(f"{sym} -> {'Momentum' if ss['system'] == 'Monthly ATH' else 'Trend 9/21'} (stop {e['stop']:,.2f}"
+                        + (", GTT on Angel)" if e.get("gtt_id") else ", GTT NOT placed - check Live)"))
+        except Exception as ex:  # noqa: BLE001
+            log("auto_adopt_error", symbol=sym, error=str(ex)[:160])
+    if done:
+        alert("auto", "ADOPT", "Your holdings now managed by the systems: " + "; ".join(done) + ". Release any of them in Live -> Holdings.",
+              key=f"autoadopt:{day}")
+    return done
+
+
+def outside_exits(J, held, acc=None):
+    """holdings the app doesn't manage whose system exit has ALREADY fired -> Sell rows (tap to sell; Auto sell never sells them)."""
+    out = []
+    for sym, q in held.items():
+        if q <= 0 or is_etf(sym) or (sym in J and J[sym].get("state") in ("open", "pending", "exiting")):
+            continue
+        try:
+            ss = system_state(sym)
+        except Exception:  # noqa: BLE001
+            continue
+        if ss["system"] and ss["exited"]:
+            d = str(ss.get("date") or "")[:10]
+            out.append(dict(id=f"EXIT-OUT-{sym}", symbol=sym, system="Outside systems", side="SELL", order="LIMIT", when="when you choose",
+                            ref=None, outside=True,
+                            why=f"{'Momentum' if ss['system'] == 'Monthly ATH' else 'Trend 9/21'} exit already fired{(' ' + d) if d and d != 'NaT' else ''}"
+                                f" - not in any system now. Tap Sell if you want out; the app never sells it by itself."))
+    return out
+
+
 
 class Release(BaseModel):
     symbol: str
@@ -1971,6 +2053,11 @@ def sized(acc=None):
     ex += [dict(x, qty=min(held.get(x["symbol"], 0), int(J[x["symbol"]].get("qty") or 0) or held.get(x["symbol"], 0))) for x in flag_exits(J, held) if x["symbol"] not in have]
     have = {x["symbol"] for x in ex}
     ex += [dict(x, qty=min(held.get(x["symbol"], 0), int(J[x["symbol"]].get("qty") or 0) or held.get(x["symbol"], 0))) for x in basket_exits(J, held) if x["symbol"] not in have]
+    have = {x["symbol"] for x in ex}
+    try:
+        ex += [dict(x, qty=held.get(x["symbol"], 0)) for x in outside_exits(J, held) if x["symbol"] not in have]
+    except Exception as ex_:  # noqa: BLE001
+        log("outside_exits", error=str(ex_)[:120])
     try:
         rows += add_rows(J, held, ltp, cap, RK, left, sw_left)
     except Exception as ex:  # noqa: BLE001
@@ -3366,6 +3453,8 @@ def auto_trade():
         for e in S.get("exits") or []:
             if e.get("qty", 0) <= 0:
                 continue
+            if e.get("outside"):                                     # 3 Dec 2026: exit already fired outside the systems - your tap only
+                continue
             if not (J.get(e["symbol"]) or {}).get("system"):       # only stocks the app bought or you handed to a system (Adopt)
                 res.append(f"{e['symbol']} left for you (not bought by a system)"); continue
             try:
@@ -3786,6 +3875,10 @@ def _auto_loop():
                 basket_auto()
             except Exception as ex:  # noqa: BLE001
                 log("basket_auto_error", error=str(ex)[:200])
+            try:
+                auto_adopt()
+            except Exception as ex:  # noqa: BLE001
+                log("auto_adopt_error", error=str(ex)[:200])
             if n % 2 == 0:
                 mmtb_job().step()
                 try:

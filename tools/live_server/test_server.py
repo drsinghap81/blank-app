@@ -2202,3 +2202,21 @@ def test_basket5_live(tmp_path, monkeypatch):
                                                                   members=["AAA", "BBB"], px=[100.0, 101.0])]})
     r = c.get("/api/basket5/live", headers=h).json()["rows"]["b1"]
     assert r["since_pct"] == 0.0 and r["now"] == 110.0 and r["vs_ref_pct"] == 10.0 and r["today_pct"] == 1.01   # mock: AAA 100/99, BBB 101/100
+
+
+def test_auto_adopt_and_outside_exits(tmp_path, monkeypatch):
+    """3 Dec 2026: holdings in an open Momentum / Trend 9/21 breakout are adopted by themselves (GTT + system exit); holdings whose
+    system exit already fired get a Sell row that Auto sell never sells."""
+    A, c = client(tmp_path, live="1")
+    A.broker.hold = {"RELIANCE": 10, "ADANIPORTS": 70, "ICICIBANK": 80}
+    rows = {"RELIANCE": dict(status="open", base_months=30), "ADANIPORTS": dict(status="exited", base_months=21, tf_status="exited", tf_exit_date="2026-07-24"),
+            "ICICIBANK": dict(status="open", base_months=16, tf_status="open")}
+    monkeypatch.setattr(A, "ath_scan_row", lambda s: rows.get(s))
+    monkeypatch.setattr(A, "chart_read", lambda s: dict(close=110.0, sma30=95.0, week_close=108.0, ema9=105.0, ema21=100.0, n=300))
+    sent = []; monkeypatch.setattr(A, "alert", lambda *a, **k: sent.append(a[2]) or True)
+    done = A.auto_adopt(force=True)
+    J = A.journal()
+    assert J["RELIANCE"]["system"] == "Monthly ATH" and J["RELIANCE"]["auto_adopted"] and J["RELIANCE"].get("gtt_id")
+    assert J["ICICIBANK"]["system"] == "Trend 9/21" and "ADANIPORTS" not in J and len(done) == 2 and sent
+    ex = A.outside_exits(J, {"RELIANCE": 10, "ADANIPORTS": 70, "ICICIBANK": 80})
+    assert [x["symbol"] for x in ex] == ["ADANIPORTS"] and ex[0]["outside"] and "2026-07-24" in ex[0]["why"]
