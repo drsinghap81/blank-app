@@ -59,6 +59,12 @@ def main():
     P = AC.load()
     C = pd.DataFrame({s: x.C for s, x in P.items()}).sort_index(); V = pd.DataFrame({s: x.V for s, x in P.items()}).reindex(C.index)
     C = C[C.index >= "2006-01-01"]
+    # 3 Dec 2026: Yahoo sometimes has the latest day for only part of the list -> every basket got a flat last candle (2 Dec). Drop
+    # trailing days that have under 80% of the usual number of stocks (they come back complete the next night).
+    _cnt = C.notna().sum(axis=1)
+    while len(C) > 300 and _cnt.iloc[-1] < 0.8 * _cnt.iloc[-21:-1].median():
+        print(f"R| dropped partial day {C.index[-1].date()}: {int(_cnt.iloc[-1])} stocks vs {int(_cnt.iloc[-21:-1].median())}", flush=True)
+        C = C.iloc[:-1]; _cnt = _cnt.iloc[:-1]
     from session import drop_partial                    # 2 Dec 2026: a run during NSE hours must not use today's unfinished bar
     C = drop_partial(C, "NSE"); V = V.reindex(C.index)
     LQ = ((C * V).rolling(60, min_periods=40).median() >= 2e7).fillna(False)
