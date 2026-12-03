@@ -2133,3 +2133,5 @@ button.t3-tile[aria-pressed="true"], button.t3-rule[aria-pressed="true"] { outli
 .au3-kill{display:flex;gap:8px;flex-wrap:wrap}
 .au3-kill .au2-big{flex:1 1 160px}
 .au3-kill .kill{background:#b42318;color:#fff}
+.bk5-live{font-size:12.5px;margin:4px 0 2px;color:var(--muted,#999)}
+.bk5-live .up{color:var(--rise,#1f9d55);font-weight:700}.bk5-live .down{color:var(--fall,#d1453b);font-weight:700}

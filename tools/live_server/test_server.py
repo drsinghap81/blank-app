@@ -2193,3 +2193,12 @@ def test_dd_watch(tmp_path, monkeypatch):
     nav["v"] = 1_590_000.0; A.dd_watch(True); assert any("20% line" in x and "Kill switch" in x for x in sent) and any("15% line" in x for x in sent)
     nav["v"] = 1_950_000.0; A.dd_watch(True); nav["v"] = 1_790_000.0; A.dd_watch(True)
     assert sum("10% line" in x for x in sent) == 2                         # recovered above 5%, then down past 10% again
+
+
+def test_basket5_live(tmp_path, monkeypatch):
+    A, c = client(tmp_path, live="1")
+    tok = c.post("/api/login", json={"password": "pw"}).json()["token"]; h = {"Authorization": "Bearer " + tok}
+    monkeypatch.setattr(A, "basket_json", lambda: {"rows": [dict(id="b1", variant="ind-5str", state="live", entry=100.0, close=110.0,
+                                                                  members=["AAA", "BBB"], px=[100.0, 101.0])]})
+    r = c.get("/api/basket5/live", headers=h).json()["rows"]["b1"]
+    assert r["since_pct"] == 0.0 and r["now"] == 110.0 and r["vs_ref_pct"] == 10.0 and r["today_pct"] == 1.0   # mock: AAA 100/99, BBB 101/100

@@ -1439,6 +1439,40 @@ def basket_exits(J, held):
     return out
 
 
+_B5L = {"t": 0, "d": None}
+
+
+@app.get("/api/basket5/live")
+def basket5_live(_=Depends(auth)):
+    """3 Dec 2026 (Amritpal: "Not showing live percentage up on card"): live move of each India basket on the page (buy now, in a
+    trade, near / setting up): members' Angel prices vs the scan's closes (equal weight, as the line) -> basket now, today, vs entry /
+    trigger. One market-data call for up to 50 stocks; cached 30 s."""
+    if _B5L["d"] is not None and time.time() - _B5L["t"] < 30:
+        return _B5L["d"]
+    rows = [r for r in basket_json().get("rows") or [] if r.get("variant") in B5_AUTO_VARIANTS and r.get("state") in ("live", "wait")]
+    syms = sorted({m for r in rows for m in (r.get("members") or [])[:5]})[:150]
+    Q = {}
+    for i in range(0, len(syms), 50):
+        try:
+            Q.update(broker.quotes(syms[i:i + 50]))
+        except Exception as ex:  # noqa: BLE001
+            log("basket5_live", error=str(ex)[:120])
+    out = {}
+    for r in rows:
+        mem = [(m, px) for m, px in zip((r.get("members") or [])[:5], (r.get("px") or [])[:5]) if px and (Q.get(m) or {}).get("ltp")]
+        if not mem:
+            continue
+        since = sum(Q[m]["ltp"] / px for m, px in mem) / len(mem)
+        today = sum(Q[m]["ltp"] / Q[m]["prev"] for m, _ in mem if Q[m].get("prev")) / max(1, sum(1 for m, _ in mem if Q[m].get("prev")))
+        now = float(r["close"]) * since; ref = r.get("entry") if r["state"] == "live" else r.get("trigger")
+        out[r["id"]] = dict(now=round(now, 2), today_pct=round((today - 1) * 100, 2), since_pct=round((since - 1) * 100, 2),
+                            vs_ref_pct=round((now / float(ref) - 1) * 100, 2) if ref else None, ref=ref, state=r["state"],
+                            members={m: round((Q[m]["ltp"] / Q[m]["prev"] - 1) * 100, 2) for m, _ in mem if Q[m].get("prev")})
+    res = dict(market_open=market_open(), ist=ist_now().isoformat(timespec="seconds"), rows=out)
+    _B5L.update(t=time.time(), d=res)
+    return res
+
+
 class BasketPush(BaseModel):
     id: str
     capital: float

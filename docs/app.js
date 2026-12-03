@@ -2851,7 +2851,7 @@ async function basket5View(box) {
   const noBroker = mk === 'UK'; const cur = MKT[mk].cur;
   const chip = (m, extra) => `<span class="bk5-chip">${esc(m)}${extra != null ? `<b class="${extra >= 0 ? 'up' : 'down'}">${b5Pct(extra, 0)}</b>` : ''}</span>`;
   const card = (r, tag, cls) => `<button class="bk5-card ${cls}" data-b5c="${esc(r.id)}"><div class="bk5-ct"><span class="bk5-pill ${cls}">${tag}</span><small>${esc((SBK_VN[r.variant] || r.variant).split(' · ')[0])}</small></div>
-      <b class="bk5-gn">${esc(r.group)}</b>${b5Spark(r.spark, 140, 34)}
+      <b class="bk5-gn">${esc(r.group)}</b>${b5Spark(r.spark, 140, 34)}${isIN ? `<div class="bk5-live" data-b5live="${esc(r.id)}"></div>` : ''}
       <div class="bk5-mem">${r.members.slice(0, 5).map((m) => `<span>${esc(m)}</span>`).join('')}</div>
       ${(() => { const z = b5Size(r, mk); return z ? `<div class="bk5-buy"><b>${b5Money(z.amt, mk)}</b><small>5 × ${b5Money(z.per, mk)} · risk ${b5Money(z.risk, mk)} to the ${r.system === 'Momentum' ? '30-wk avg' : 'EMA 21'} (${fmt(r.risk_pct, 1)}%)${z.capped ? ' · capped at 20%' : ''}</small></div>`
         : r.risk_pct ? `<div class="bk5-buy"><small>Stop ${fmt(r.risk_pct, 1)}% away · enter capital above for amounts</small></div>` : ''; })()}</button>`;
@@ -2880,6 +2880,19 @@ async function basket5View(box) {
       <li>Backtests use today's listed stocks, so they look better than reality. Paper first; Live places orders only after you switch it on.</li></ul></details>
     <p class="bk5-asof">Scan ${esc(J.asof || '')}</p></section>`;
   b5Wire(box, R, mk);
+  if (isIN) b5LiveFill(box);
+}
+// 3 Dec 2026 (Amritpal: "Not showing live percentage up on card"): live basket move from the server (Angel prices), every minute
+async function b5LiveFill(box) {
+  clearTimeout(state.b5LiveT);
+  let L; try { L = await lvApi('/api/basket5/live', { timeout: 15000 }); } catch (e) { return; }
+  const p = (v) => (v == null ? '–' : `${v >= 0 ? '+' : ''}${fmt(v, 2)}%`);
+  box.querySelectorAll('[data-b5live]').forEach((el) => {
+    const x = (L.rows || {})[el.dataset.b5live]; if (!x) return;
+    const ref = x.state === 'live' ? `${p(x.vs_ref_pct)} vs entry` : x.vs_ref_pct >= 0 ? `<b>${p(x.vs_ref_pct)} above the trigger</b> (needs a close)` : `${fmt(-x.vs_ref_pct, 2)}% below the trigger`;
+    el.innerHTML = `<span class="${x.today_pct >= 0 ? 'up' : 'down'}">${L.market_open ? 'Live' : 'Last'} today ${p(x.today_pct)}</span> · ${ref}`;
+  });
+  if (L.market_open && document.body.contains(box)) state.b5LiveT = setTimeout(() => b5LiveFill(box), 60000);
 }
 function b5Wire(box, R = [], mk) {
   box.querySelectorAll('[data-b5push]').forEach((b) => b.addEventListener('click', async () => {
