@@ -2383,6 +2383,15 @@ def test_expiry_straddle(tmp_path):
     j2 = ES.ExpiryStraddle(b, str(tmp_path / "x") if os.makedirs(tmp_path / "x") is None else "", alert=lambda *a, **k: None)
     clock["t"] = datetime(2026, 12, 29, 9, 26, tzinfo=ES.IST); b.expiries = [date(2026, 12, 29)]; j2.tick()
     assert j2.st["done"] and not j2.st["legs"]
+    # Sensex: BSE options, strike step 100, its own files; orders go to BFO
+    b.index_quotes = lambda: {"Sensex": dict(ltp=85040.0)}; b.nfo.clear()
+    for k in range(84800, 85300, 100):
+        px[f"{k}CE"] = 300.0 + (85000 - k); px[f"{k}PE"] = 300.0 - (85000 - k)
+    js = ES.ExpiryStraddle(b, str(tmp_path), alert=lambda *a, **k: None, name="SENSEX"); js.set_live(True)
+    clock["t"] = datetime(2026, 12, 31, 9, 20, tzinfo=ES.IST); b.expiries = [date(2026, 12, 31)]; js.tick()
+    assert js.st["strike"] == 85000 and js.sp.endswith("straddle_sensex_state.json")
+    assert {o["exchange"] for o in b.nfo.values()} == {"BFO"} and len(b.nfo) == 2
+    assert js.status()["label"] == "Sensex" and js.live() and j.live()
 
 
 def test_straddle_api(tmp_path):
@@ -2396,3 +2405,5 @@ def test_straddle_api(tmp_path):
     assert c.post("/api/straddle/cfg", headers=h, json={"lots": 2, "password": "pw", "rule": "be"}).json()["cfg"] == {"lots": 2, "rule": "be"}
     assert c.post("/api/straddle/cfg", headers=h, json={"rule": "x"}).status_code == 400
     assert c.post("/api/straddle/stop", headers=h).json()["stopped"] is True
+    sx = c.get("/api/straddle?name=SENSEX", headers=h).json(); assert sx["name"] == "SENSEX" and sx["live"] is False and sx["cfg"]["lots"] == 1
+    assert c.get("/api/straddle?name=FOO", headers=h).status_code == 400

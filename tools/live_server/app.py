@@ -3568,11 +3568,12 @@ def _bot_contracts():
                 out[t["tsym"]] = "Option trader"
     except Exception:  # noqa: BLE001
         pass
-    try:
-        for ts in strd_job().contracts():
-            out[ts] = "Expiry straddle"
-    except Exception:  # noqa: BLE001
-        pass
+    for nm in STRD_NAMES:
+        try:
+            for ts in strd_job(nm).contracts():
+                out[ts] = f"Expiry straddle {nm.title()}"
+        except Exception:  # noqa: BLE001
+            pass
     return out
 
 
@@ -3647,7 +3648,8 @@ def kill_run(body: KillBody, request: Request, _=Depends(auth)):
             for inst in TB_DIRS:
                 _tb_set_auto(inst, False)
             otr_job().set_live(False)
-        strd_job().set_live(False); strd_job().kill_handover("kill switch" if body.level == "all" else "square-off from the app")
+        for nm in STRD_NAMES:
+            strd_job(nm).set_live(False); strd_job(nm).kill_handover("kill switch" if body.level == "all" else "square-off from the app")
     except Exception as ex:  # noqa: BLE001
         res["errors"].append(f"automation: {str(ex)[:100]}")
     try:
@@ -6770,21 +6772,28 @@ def tmcx_mode(body: Mode, request: Request, _=Depends(auth)):
 _strd = {}
 
 
-def strd_job():
-    if "j" not in _strd:
+def strd_job(name="NIFTY"):
+    """4 Dec 2026: one instance per underlying - NIFTY (NSE, Tuesday) and SENSEX (BSE, Thursday; paper until tested)."""
+    name = str(name or "NIFTY").upper()
+    if name not in ("NIFTY", "SENSEX"):
+        raise HTTPException(400, "name must be NIFTY or SENSEX")
+    if name not in _strd:
         import expiry_straddle
-        _strd["j"] = expiry_straddle.ExpiryStraddle(broker, DATA, log=lambda ev, **kw: log(ev, **kw),
-                                                    alert=lambda text, key=None: alert("straddle", "OPTIONS", text, key=key, mk="NSE"))
-    return _strd["j"]
+        _strd[name] = expiry_straddle.ExpiryStraddle(broker, DATA, log=lambda ev, **kw: log(ev, **kw), name=name,
+                                                     alert=lambda text, key=None: alert("straddle", "OPTIONS", text, key=key, mk="NSE"))
+    return _strd[name]
+
+
+STRD_NAMES = ("NIFTY", "SENSEX")
 
 
 @app.get("/api/straddle")
-def strd_status(_=Depends(auth)):
-    return strd_job().status()
+def strd_status(name: str = "NIFTY", _=Depends(auth)):
+    return strd_job(name).status()
 
 
 @app.post("/api/straddle/mode")
-def strd_mode(body: Mode, request: Request, _=Depends(auth)):
+def strd_mode(body: Mode, request: Request, name: str = "NIFTY", _=Depends(auth)):
     """paper is always on; LIVE (real sells on Angel on expiry days) needs the app password + typing LIVE. Off is one tap."""
     if body.live:
         ip = request.client.host if request.client else "?"
@@ -6795,7 +6804,7 @@ def strd_mode(body: Mode, request: Request, _=Depends(auth)):
             raise HTTPException(400, "type LIVE to confirm")
         if not check_pw(body.password):
             FAILS[ip] = (n + 1, time.time()); raise HTTPException(401, "wrong password")
-    strd_job().set_live(body.live); log("straddle_mode", live=body.live)
+    strd_job(name).set_live(body.live); log("straddle_mode", name=name, live=body.live)
     return dict(ok=True, live=bool(body.live))
 
 
@@ -6806,10 +6815,9 @@ class StrdCfg(BaseModel):
 
 
 @app.post("/api/straddle/cfg")
-def strd_cfg(body: StrdCfg, request: Request, _=Depends(auth)):
+def strd_cfg(body: StrdCfg, request: Request, name: str = "NIFTY", _=Depends(auth)):
     """lots (1-10) and which book LIVE follows (course / be). More lots needs the app password. Applies from the next entry."""
-    import expiry_straddle as _es
-    if body.lots is not None and body.lots > _es.CFG["lots"]:
+    if body.lots is not None and body.lots > strd_job(name).c["lots"]:
         ip = request.client.host if request.client else "?"
         n, t0 = FAILS.get(ip, (0, 0))
         if n >= 5 and time.time() - t0 < 900:
@@ -6817,19 +6825,19 @@ def strd_cfg(body: StrdCfg, request: Request, _=Depends(auth)):
         if not check_pw(body.password):
             FAILS[ip] = (n + 1, time.time()); raise HTTPException(401, "more lots needs your app password")
     try:
-        return dict(ok=True, cfg=strd_job().set_cfg(lots=body.lots, rule=body.rule))
+        return dict(ok=True, cfg=strd_job(name).set_cfg(lots=body.lots, rule=body.rule))
     except ValueError as ex:
         raise HTTPException(400, str(ex))
 
 
 @app.post("/api/straddle/stop")
-def strd_stop(_=Depends(auth)):
-    strd_job().stop_today(); return strd_job().status()
+def strd_stop(name: str = "NIFTY", _=Depends(auth)):
+    strd_job(name).stop_today(); return strd_job(name).status()
 
 
 @app.post("/api/straddle/flat")
-def strd_flat(_=Depends(auth)):
-    strd_job().flat_all(); return strd_job().status()
+def strd_flat(name: str = "NIFTY", _=Depends(auth)):
+    strd_job(name).flat_all(); return strd_job(name).status()
 
 
 @app.get("/api/opt/trader")
@@ -7285,10 +7293,11 @@ def _start():
             tmcx_job().start()
         except Exception as ex:  # noqa: BLE001
             log("turtle_mcx_error", error=str(ex)[:200])
-        try:
-            strd_job().start()
-        except Exception as ex:  # noqa: BLE001
-            log("straddle_error", error=str(ex)[:200])
+        for nm in STRD_NAMES:
+            try:
+                strd_job(nm).start()
+            except Exception as ex:  # noqa: BLE001
+                log("straddle_error", name=nm, error=str(ex)[:200])
         try:
             ctb_job().start()
         except Exception as ex:  # noqa: BLE001

@@ -286,11 +286,12 @@ class AngelEquity:
 
 
     # 18 Nov 2026: option orders for the 5-minute option trader (NFO, intraday product, limit / stop-limit only - SEBI 2026)
-    def nfo_order(self, tsym, token, side, qty, price, trigger=None, tick=0.05):
+    def nfo_order(self, tsym, token, side, qty, price, trigger=None, tick=0.05, exchange="NFO"):
+        """exchange NFO (default) or BFO (4 Dec 2026: Sensex options for the expiry straddle)."""
         api = self._session()
         rnd = lambda v: round(max(tick, round(v / tick) * tick), 2)  # noqa: E731
         p = dict(variety="STOPLOSS" if trigger else "NORMAL", tradingsymbol=tsym, symboltoken=str(token), transactiontype=side,
-                 exchange="NFO", ordertype="STOPLOSS_LIMIT" if trigger else "LIMIT", producttype="INTRADAY", duration="DAY",
+                 exchange=exchange, ordertype="STOPLOSS_LIMIT" if trigger else "LIMIT", producttype="INTRADAY", duration="DAY",
                  price=f"{rnd(price):.2f}", quantity=str(int(qty)))
         if trigger:
             p["triggerprice"] = f"{rnd(trigger):.2f}"
@@ -916,9 +917,9 @@ class MockBroker(AngelEquity):
         self.placed = []; self.tokens = {}; self.hold = {"RELIANCE": 10}; self.fills = []
         self.nfo = {}
 
-    def nfo_order(self, tsym, token, side, qty, price, trigger=None, tick=0.05):
+    def nfo_order(self, tsym, token, side, qty, price, trigger=None, tick=0.05, exchange="NFO"):
         oid = f"N{len(self.nfo) + 1}"
-        self.nfo[oid] = dict(id=oid, symbol=tsym, side=side, qty=qty, price=price, trigger=trigger, status="open", avg=0.0, filled=0)
+        self.nfo[oid] = dict(id=oid, symbol=tsym, side=side, qty=qty, price=price, trigger=trigger, status="open", avg=0.0, filled=0, exchange=exchange)
         return oid
 
     def cancel_order(self, oid, variety="NORMAL"):

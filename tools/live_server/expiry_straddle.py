@@ -12,6 +12,8 @@ Two paper books run side by side from the same entry prices:
   "be"     - after the first leg stops, the other leg's stop moves to its own sell price (+Rs 1.29 L, smaller drawdown).
 LIVE follows the book chosen in the settings (course by default). Paper costs as in the test: per leg per side 0.5 pt + 0.3% of the
 premium, STT 0.1% of the sell value, 0.05% exchange and other charges on turnover, Rs 80 brokerage per lot for the 4 orders.
+Sensex (BSE, Thursday expiry, 4 Dec 2026): the same rule on Sensex weekly options in a second instance (name="SENSEX", files
+straddle_sensex_*), strike step 100 - paper while its own minute-data test is pending.
 Safety: live is off by default and needs the app password + typing LIVE; a margin check before the sells; if only one leg sells,
 the other is bought back at once (no half straddle by accident); every stop order is watched every 5 s - missing, rejected or
 triggered-but-unfilled stops are replaced by a buy-back; the app's square-off / kill switch closes it."""
@@ -23,8 +25,12 @@ import time
 from datetime import date, datetime, timedelta, timezone
 
 IST = timezone(timedelta(hours=5, minutes=30))
-CFG = dict(name="NIFTY", step=50, entry="09:20", last_entry="09:25", eod="15:15", stop_pct=0.30, sl_room=0.10,
-           lots=1, rule="course", margin_lot=300000.0, tick=0.05)
+# 4 Dec 2026 (Amritpal: "What about Sensex ... set it up"): the same rule on BSE Sensex weekly options (Thursday expiry) - PAPER only
+# until his Sensex minute-data test confirms it; its own state files, settings and Live switch.
+UNDER = {"NIFTY": dict(ex="NFO", step=50, spot="Nifty 50", lot=65, label="Nifty", files="straddle"),
+         "SENSEX": dict(ex="BFO", step=100, spot="Sensex", lot=20, label="Sensex", files="straddle_sensex")}
+CFG = dict(entry="09:20", last_entry="09:25", eod="15:15", stop_pct=0.30, sl_room=0.10,
+           margin_lot=300000.0, tick=0.05)
 LIM = dict(lots=(1, 10))
 RULES = ("course", "be")
 RULE_NAME = dict(course="course rule (each leg's own 30% stop)", be="other leg's stop to its sell price after the first stop")
@@ -45,10 +51,10 @@ def cost_per_unit(sell, buy, lot):
 
 
 class ExpiryStraddle:
-    def __init__(self, broker, data_dir, log=None, alert=None):
-        self.b = broker; self.dir = data_dir
-        self.sp = os.path.join(data_dir, "straddle_state.json"); self.hp = os.path.join(data_dir, "straddle_hist.jsonl")
-        self.mp = os.path.join(data_dir, "straddle_mode.json"); self.cp = os.path.join(data_dir, "straddle_cfg.json")
+    def __init__(self, broker, data_dir, log=None, alert=None, name="NIFTY"):
+        self.b = broker; self.dir = data_dir; self.name = name; self.u = UNDER[name]; self.c = dict(lots=1, rule="course"); f = self.u["files"]
+        self.sp = os.path.join(data_dir, f + "_state.json"); self.hp = os.path.join(data_dir, f + "_hist.jsonl")
+        self.mp = os.path.join(data_dir, f + "_mode.json"); self.cp = os.path.join(data_dir, f + "_cfg.json")
         self.log = log or (lambda *a, **k: None); self.alert = alert or (lambda *a, **k: None)
         self.lock = threading.RLock(); self.thread = None; self.last_error = None; self.last_tick = None
         self._load_cfg(); self.st = self._load()
@@ -58,9 +64,9 @@ class ExpiryStraddle:
         try:
             c = json.load(open(self.cp))
             if "lots" in c:
-                CFG["lots"] = int(min(LIM["lots"][1], max(LIM["lots"][0], c["lots"])))
+                self.c["lots"] = int(min(LIM["lots"][1], max(LIM["lots"][0], c["lots"])))
             if c.get("rule") in RULES:
-                CFG["rule"] = c["rule"]
+                self.c["rule"] = c["rule"]
         except Exception:  # noqa: BLE001
             pass
 
@@ -69,14 +75,14 @@ class ExpiryStraddle:
             lots = int(lots)
             if not LIM["lots"][0] <= lots <= LIM["lots"][1]:
                 raise ValueError(f"lots must be between {LIM['lots'][0]} and {LIM['lots'][1]}")
-            CFG["lots"] = lots
+            self.c["lots"] = lots
         if rule is not None:
             if rule not in RULES:
                 raise ValueError("rule must be course or be")
-            CFG["rule"] = rule
-        json.dump(dict(lots=CFG["lots"], rule=CFG["rule"]), open(self.cp, "w"))
-        self.log("straddle_cfg", lots=CFG["lots"], rule=CFG["rule"])
-        return dict(lots=CFG["lots"], rule=CFG["rule"])
+            self.c["rule"] = rule
+        json.dump(dict(lots=self.c["lots"], rule=self.c["rule"]), open(self.cp, "w"))
+        self.log("straddle_cfg", lots=self.c["lots"], rule=self.c["rule"])
+        return dict(lots=self.c["lots"], rule=self.c["rule"])
 
     def live(self):
         try:
@@ -108,30 +114,30 @@ class ExpiryStraddle:
 
     # ------------------------------------------------------------------ market data
     def next_expiry(self):
-        E = self.b.opt_expiries(CFG["name"])
+        E = self.b.opt_expiries(self.name, exchange=self.u["ex"])
         today = now_ist().date()
         fut = [e for e in E if e >= today]
         return fut[0] if fut else None
 
     def _quotes(self, toks):
-        return self.b.fo_quotes("NFO", [str(t) for t in toks]) or {}
+        return self.b.fo_quotes(self.u["ex"], [str(t) for t in toks]) or {}
 
     def _spot(self):
         q = self.b.index_quotes() or {}
-        return float((q.get("Nifty 50") or {}).get("ltp") or 0)
+        return float((q.get(self.u["spot"]) or {}).get("ltp") or 0)
 
     def pick(self, ex):
         """strike with the smallest CE - PE gap among the 5 strikes around the Nifty level -> (strike, ce, pe, quotes)."""
         s = self._spot()
         if not s:
-            raise RuntimeError("no Nifty price")
-        k0 = round(s / CFG["step"]) * CFG["step"]; cand = {}
-        for k in (k0 + i * CFG["step"] for i in (-2, -1, 0, 1, 2)):
-            ce = self.b.opt_token(CFG["name"], ex, k, "CE"); pe = self.b.opt_token(CFG["name"], ex, k, "PE")
+            raise RuntimeError(f"no {self.u['label']} price")
+        k0 = round(s / self.u["step"]) * self.u["step"]; cand = {}
+        for k in (k0 + i * self.u["step"] for i in (-2, -1, 0, 1, 2)):
+            ce = self.b.opt_token(self.name, ex, k, "CE", exchange=self.u["ex"]); pe = self.b.opt_token(self.name, ex, k, "PE", exchange=self.u["ex"])
             if ce and pe:
                 cand[k] = (ce, pe)
         if not cand:
-            raise RuntimeError(f"no {CFG['name']} options found for {ex}")
+            raise RuntimeError(f"no {self.name} options found for {ex}")
         Q = self._quotes([t for v in cand.values() for t in (v[0][0], v[1][0])])
         best = None
         for k, (ce, pe) in cand.items():
@@ -144,9 +150,9 @@ class ExpiryStraddle:
 
     def lot_size(self, ex):
         try:
-            return int(self.b.opt_lot(CFG["name"], ex)) or 65
+            return int(self.b.opt_lot(self.name, ex, exchange=self.u["ex"])) or self.u["lot"]
         except Exception:  # noqa: BLE001
-            return 65
+            return self.u["lot"]
 
     # ------------------------------------------------------------------ the day
     def tick(self):
@@ -158,7 +164,7 @@ class ExpiryStraddle:
             if self.st.get("is_expiry") is None:
                 ex = self.next_expiry()
                 self.st["expiry"] = str(ex) if ex else None; self.st["is_expiry"] = bool(ex and ex == t.date())
-                self.note(f"today is {'a Nifty expiry day - straddle at 09:20' if self.st['is_expiry'] else 'not a Nifty expiry day'} (next expiry {ex})")
+                self.note(f"today is {'a ' + self.u['label'] + ' expiry day - straddle at 09:20' if self.st['is_expiry'] else 'not a ' + self.u['label'] + ' expiry day'} (next expiry {ex})")
                 self._save()
             if not self.st["is_expiry"] or self.st.get("done"):
                 return
@@ -173,21 +179,21 @@ class ExpiryStraddle:
 
     def _enter(self, ex):
         k, ce, pe, Q, spot = self.pick(ex)
-        lot1 = self.lot_size(ex); qty = lot1 * CFG["lots"]
+        lot1 = self.lot_size(ex); qty = lot1 * self.c["lots"]
         legs = {}
         for typ, (tok, tsym) in (("CE", ce), ("PE", pe)):
             q = Q.get(str(tok)) or {}
             px = q.get("bid") or q.get("ltp")
             legs[typ] = dict(tsym=tsym, token=str(tok), entry=round(px, 2), now=q.get("ltp"))
-        self.st.update(strike=k, spot=round(spot, 2), lot1=lot1, qty=qty, lots=CFG["lots"], rule=CFG["rule"], legs=legs, at=now_ist().strftime("%H:%M:%S"))
+        self.st.update(strike=k, spot=round(spot, 2), lot1=lot1, qty=qty, lots=self.c["lots"], rule=self.c["rule"], legs=legs, at=now_ist().strftime("%H:%M:%S"))
         for b in RULES:
             self.st["books"][b] = {typ: dict(stop=rnd(L["entry"] * (1 + CFG["stop_pct"]), up=True), exit=None, why=None) for typ, L in legs.items()}
-        self.note(f"sold the {k:g} straddle (Nifty {spot:,.1f}): CE {legs['CE']['entry']:g} + PE {legs['PE']['entry']:g} = "
-                  f"{legs['CE']['entry'] + legs['PE']['entry']:.2f}, stops {self.st['books']['course']['CE']['stop']:g} / {self.st['books']['course']['PE']['stop']:g}, {CFG['lots']} lot{'s' if CFG['lots'] > 1 else ''} ({qty})")
+        self.note(f"sold the {k:g} straddle ({self.u['label']} {spot:,.1f}): CE {legs['CE']['entry']:g} + PE {legs['PE']['entry']:g} = "
+                  f"{legs['CE']['entry'] + legs['PE']['entry']:.2f}, stops {self.st['books']['course']['CE']['stop']:g} / {self.st['books']['course']['PE']['stop']:g}, {self.c['lots']} lot{'s' if self.c['lots'] > 1 else ''} ({qty})")
         if self.live():
             self._live_enter()
         else:
-            self.alert(f"Nifty expiry straddle (paper): sold {k:g} CE {legs['CE']['entry']:g} + PE {legs['PE']['entry']:g}", key=f"strd:in:{self.st['day']}")
+            self.alert(f"{self.u['label']} expiry straddle (paper): sold {k:g} CE {legs['CE']['entry']:g} + PE {legs['PE']['entry']:g}", key=f"strd:{self.name}:in:{self.st['day']}")
 
     # ---- paper books
     def _manage(self, hm):
@@ -237,7 +243,7 @@ class ExpiryStraddle:
         msg = " · ".join(f"{b} {'+' if v['pnl'] >= 0 else '-'}Rs {abs(v['pnl']):,}" for b, v in h["books"].items())
         if h.get("live"):
             msg += f" · LIVE {'+' if h['live']['pnl'] >= 0 else '-'}Rs {abs(h['live']['pnl']):,} (before charges)"
-        self.note("day closed: " + msg); self.alert("Nifty expiry straddle closed: " + msg, key=f"strd:done:{self.st['day']}")
+        self.note("day closed: " + msg); self.alert(self.u["label"] + " expiry straddle closed: " + msg, key=f"strd:{self.name}:done:{self.st['day']}")
 
     # ---- live
     def _om(self):
@@ -247,14 +253,14 @@ class ExpiryStraddle:
             self.last_error = f"order book: {str(ex)[:120]}"; return None
 
     def _live_enter(self):
-        lv = self.st["live"] = dict(on=True, rule=CFG["rule"], legs={})
+        lv = self.st["live"] = dict(on=True, rule=self.c["rule"], legs={})
         try:
             acc = self.b.account(); rm = acc.get("rms") or {}
             free = rm.get("availablelimitmargin") or rm.get("net") or acc.get("net") or 0
-            need = CFG["margin_lot"] * CFG["lots"]
+            need = CFG["margin_lot"] * self.c["lots"]
             if free and free < need:
                 lv.update(on=False, why=f"margin: Angel shows Rs {free:,.0f} free, the straddle needs about Rs {need:,.0f}")
-                self.note("LIVE not sent - " + lv["why"]); self.alert("Nifty expiry straddle NOT sent live - " + lv["why"], key=f"strd:mg:{self.st['day']}")
+                self.note("LIVE not sent - " + lv["why"]); self.alert(self.u["label"] + " expiry straddle NOT sent live - " + lv["why"], key=f"strd:{self.name}:mg:{self.st['day']}")
                 return
         except Exception as ex:  # noqa: BLE001
             self.note(f"margin check failed ({str(ex)[:80]}) - sending anyway, Angel checks margin itself")
@@ -262,7 +268,7 @@ class ExpiryStraddle:
             px = rnd(max(CFG["tick"], (v["entry"]) * 0.98))
             x = lv["legs"][typ] = dict(tsym=v["tsym"], token=v["token"], qty=self.st["qty"], sell=None, buy=None, state="selling", tries=1, at=time.time())
             try:
-                x["sell_oid"] = self.b.nfo_order(v["tsym"], v["token"], "SELL", self.st["qty"], px)
+                x["sell_oid"] = self.b.nfo_order(exchange=self.u["ex"], tsym=v["tsym"], token=v["token"], side="SELL", qty=self.st["qty"], price=px)
             except Exception as ex:  # noqa: BLE001
                 x.update(state="failed", err=str(ex)[:140])
         bad = [k for k, x in lv["legs"].items() if x["state"] == "failed"]
@@ -285,7 +291,7 @@ class ExpiryStraddle:
             if x["state"] in ("short", "stop_on"):
                 self._cancel(x.get("stop_oid"), "STOPLOSS"); self._buy_back(typ, x, "no half straddle")
         lv["aborted"] = why
-        self.alert("Nifty expiry straddle LIVE aborted: " + why + " - any filled leg is being bought back", key=f"strd:ab:{self.st['day']}")
+        self.alert(self.u["label"] + " expiry straddle LIVE aborted: " + why + " - any filled leg is being bought back", key=f"strd:{self.name}:ab:{self.st['day']}")
 
     def _cancel(self, oid, variety="NORMAL"):
         if not oid:
@@ -300,11 +306,11 @@ class ExpiryStraddle:
         trig = rnd(trig, up=True); lim = rnd(trig * (1 + CFG["sl_room"]), up=True)
         for _ in range(2):
             try:
-                x["stop_oid"] = self.b.nfo_order(x["tsym"], x["token"], "BUY", x["qty"], lim, trigger=trig)
+                x["stop_oid"] = self.b.nfo_order(exchange=self.u["ex"], tsym=x["tsym"], token=x["token"], side="BUY", qty=x["qty"], price=lim, trigger=trig)
                 x.update(state="stop_on", stop=trig, stop_lim=lim, stop_sent=time.time()); return True
             except Exception as ex:  # noqa: BLE001
                 x["err"] = str(ex)[:140]
-        self.alert(f"Nifty straddle {typ}: Angel refused the stop order ({x.get('err')}) - buying the leg back", key=f"strd:sl:{typ}:{self.st['day']}")
+        self.alert(f"{self.u['label']} straddle {typ}: Angel refused the stop order ({x.get('err')}) - buying the leg back", key=f"strd:{self.name}:sl:{typ}:{self.st['day']}")
         self._buy_back(typ, x, "stop refused"); return False
 
     def _buy_back(self, typ, x, why, bump=0.02):
@@ -316,12 +322,12 @@ class ExpiryStraddle:
             x["err"] = "no price to buy back"; return
         px = rnd(ref * (1 + bump), up=True)
         try:
-            x["buy_oid"] = self.b.nfo_order(x["tsym"], x["token"], "BUY", x["qty"], px)
+            x["buy_oid"] = self.b.nfo_order(exchange=self.u["ex"], tsym=x["tsym"], token=x["token"], side="BUY", qty=x["qty"], price=px)
             x.update(state="buying", buy_why=why, buy_px=px, buy_sent=time.time(), buy_tries=x.get("buy_tries", 0) + 1)
             self.note(f"LIVE {typ}: buy-back sent at {px:g} ({why})")
         except Exception as ex:  # noqa: BLE001
             x["err"] = str(ex)[:140]
-            self.alert(f"Nifty straddle {typ}: Angel refused the buy-back ({x['err']}) - CHECK ANGEL NOW, the leg is still short", key=f"strd:bb:{typ}:{int(time.time() // 60)}")
+            self.alert(f"{self.u['label']} straddle {typ}: Angel refused the buy-back ({x['err']}) - CHECK ANGEL NOW, the leg is still short", key=f"strd:{self.name}:bb:{typ}:{int(time.time() // 60)}")
 
     def _live_manage(self, hm, Q):
         lv = self.st["live"]
@@ -349,17 +355,17 @@ class ExpiryStraddle:
                     self._cancel(x["sell_oid"]); q = Q.get(x["token"]) or {}
                     px = rnd(max(CFG["tick"], (q.get("bid") or q.get("ltp") or 0) * (0.98 - 0.01 * x["tries"])))
                     try:
-                        x["sell_oid"] = self.b.nfo_order(x["tsym"], x["token"], "SELL", x["qty"], px); x["tries"] += 1; x["at"] = now
+                        x["sell_oid"] = self.b.nfo_order(exchange=self.u["ex"], tsym=x["tsym"], token=x["token"], side="SELL", qty=x["qty"], price=px); x["tries"] += 1; x["at"] = now
                     except Exception as ex:  # noqa: BLE001
                         x["state"] = "failed"; x["err"] = str(ex)[:140]; self._abort_half(f"re-priced {typ} sell refused: {x['err']}"); return
             elif x["state"] == "stop_on":
                 s = st_(x.get("stop_oid")); o = om.get(x.get("stop_oid")) or {}
                 if s == "complete":
                     x.update(buy=float(o.get("avg") or 0), state="done", why="stop"); self.note(f"LIVE {typ}: stop filled at {x['buy']:g}")
-                    self.alert(f"Nifty straddle {typ} stopped: sold {x['sell']:g}, bought back {x['buy']:g}", key=f"strd:st:{typ}:{self.st['day']}")
+                    self.alert(f"{self.u['label']} straddle {typ} stopped: sold {x['sell']:g}, bought back {x['buy']:g}", key=f"strd:{self.name}:st:{typ}:{self.st['day']}")
                     self._other_after_stop(typ)
                 elif s in ("rejected", "cancelled") or (not o and now - x.get("stop_sent", now) > 30):
-                    self.alert(f"Nifty straddle {typ}: stop order {s or 'missing'} on Angel ({str(o.get('text') or '')[:80]}) - placing it again", key=f"strd:sl2:{typ}:{self.st['day']}")
+                    self.alert(f"{self.u['label']} straddle {typ}: stop order {s or 'missing'} on Angel ({str(o.get('text') or '')[:80]}) - placing it again", key=f"strd:{self.name}:sl2:{typ}:{self.st['day']}")
                     ltp = (Q.get(x["token"]) or {}).get("ltp") or 0
                     if ltp and ltp >= x["stop"]:
                         self._buy_back(typ, x, "past the stop")
@@ -386,7 +392,7 @@ class ExpiryStraddle:
                         self._cancel(x["buy_oid"])
                     x["state"] = "short_nostop"
                     if x.get("buy_tries", 0) >= 6:
-                        self.alert(f"Nifty straddle {typ}: buy-back still not filled after 6 tries - CHECK ANGEL NOW", key=f"strd:bb6:{typ}:{self.st['day']}")
+                        self.alert(f"{self.u['label']} straddle {typ}: buy-back still not filled after 6 tries - CHECK ANGEL NOW", key=f"strd:{self.name}:bb6:{typ}:{self.st['day']}")
                     self._buy_back(typ, x, x.get("buy_why") or "retry", 0.02 + 0.01 * x.get("buy_tries", 0))
             elif x["state"] == "short_nostop":
                 self._buy_back(typ, x, x.get("buy_why") or "retry", 0.02 + 0.01 * x.get("buy_tries", 0))
@@ -512,7 +518,7 @@ class ExpiryStraddle:
             nx = st.get("expiry") or (str(self.next_expiry()) if self.b else None)
         except Exception:  # noqa: BLE001
             nx = None
-        return dict(live=self.live(), cfg=dict(lots=CFG["lots"], rule=CFG["rule"], stop_pct=CFG["stop_pct"], entry=CFG["entry"], eod=CFG["eod"],
+        return dict(name=self.name, label=self.u["label"], exchange=self.u["ex"], live=self.live(), cfg=dict(lots=self.c["lots"], rule=self.c["rule"], stop_pct=CFG["stop_pct"], entry=CFG["entry"], eod=CFG["eod"],
                                                margin_lot=CFG["margin_lot"]),
                     rules=RULE_NAME, day=st.get("day"), next_expiry=nx, is_expiry=st.get("is_expiry"), stopped=st.get("stopped"), done=st.get("done"),
                     strike=st.get("strike"), spot=st.get("spot"), qty=st.get("qty"), lot1=st.get("lot1"), at=st.get("at"), legs=st.get("legs"),
