@@ -2844,7 +2844,8 @@ async function basket5View(box) {
   const buy = R.filter((r) => r.state === 'live' && r.buy_now), run = R.filter((r) => r.state === 'live' && !r.buy_now), near = R.filter((r) => r.state === 'wait' && r.gap <= 5).sort((a, z) => a.gap - z.gap);
   // 3 Dec 2026 (Amritpal: "Show this one to me. It may happen that tomorrow some other comes in too" -> "Yes"): every basket in a cup
   // (12+ month base) above a rising 30-week average, however far from its trigger
-  const setup = R.filter((r) => r.state === 'wait' && !(r.gap <= 5)).sort((a, z) => (a.gap ?? 99) - (z.gap ?? 99));
+  // 3 Dec 2026 (Amritpal: "dont show baskets that are more than 5% away"): the Setting up list is off; only baskets within 5% show
+  const setup = [];
   const BK = J.books || {}; const best = VA.map((v) => [v, BK[v]]).filter(([, b]) => b);
   const MB = J.market_basket; const PA = isIN ? J.paper5 : J.paper; const sw = (SW && SW[mk]) || {};
   const tog = (k, on, dis) => `<button class="bk5-sw${on ? ' on' : ''}" data-b5sw="${k}" aria-pressed="${!!on}" ${dis ? 'disabled' : ''}><i></i>${on ? (isIN && k === 'A' ? 'Auto ON' : 'Live ON') : (isIN && k === 'A' ? 'Auto off' : 'Paper')}</button>`;
@@ -2863,7 +2864,7 @@ async function basket5View(box) {
         <div class="bk5-kpi">${best.map(([v, b]) => `<div><b class="${b.cagr >= 0 ? 'up' : 'down'}">${b5Pct(b.cagr)}</b><small>${esc((SBK_VN[v] || v).split(' · ')[0])} /yr since ${esc((b.start || '2010').slice(0, 4))} · worst fall ${fmt(b.worst, 0)}%</small></div>`).join('')}</div>
         ${best[0] && best[0][1].curve ? b5Spark((best[0][1].curve || []).map((x) => (x > 0 ? Math.log(x) : null)), 300, 56, 'var(--rise)') + `<small class="bk5-cap">${esc((SBK_VN[best[0][0]] || best[0][0]).split(' · ')[0])} book, 5 slots, valued daily since ${esc((best[0][1].start || '2010').slice(0, 4))}</small>` : ''}
         ${best[0] ? b5Bars(best[0][1].years) : ''}
-        <div class="bk5-cnt"><div class="go"><b>${buy.length}</b><small>buy now</small></div><div class="run"><b>${run.length}</b><small>in a trade</small></div><div class="wait"><b>${near.length}</b><small>near trigger</small></div><div><b>${setup.length}</b><small>setting up</small></div><div><b>${R.length}</b><small>baskets</small></div></div>
+        <div class="bk5-cnt"><div class="go"><b>${buy.length}</b><small>buy now</small></div><div class="run"><b>${run.length}</b><small>in a trade</small></div><div class="wait"><b>${near.length}</b><small>near trigger</small></div><div><b>${R.length}</b><small>baskets</small></div></div>
         <div class="bk5-size"><label>Capital ${(MKT[mk].pence ? '£' : MKT[mk].cur).trim()} <input type="number" inputmode="numeric" data-b5cap value="${b5Get('td.b5cap.' + mk, 0) || ''}" placeholder="e.g. 1000000"></label>
           <label>Risk <select data-b5risk>${[0.5, 1, 1.5, 2].map((x) => `<option value="${x}" ${b5Get('td.b5risk', 1) === x ? 'selected' : ''}>${x}%</option>`).join('')}</select></label></div>
         <div class="bk5-foot"><span>Paper since ${PA ? day(PA.start) : '–'}</span><span><b>${PA ? PA.taken : 0}</b> trades</span><span><b class="${(PA && PA.ret) >= 0 ? 'up' : 'down'}">${b5Pct(PA && PA.ret, 2)}</b></span></div>
