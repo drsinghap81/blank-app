@@ -127,10 +127,9 @@ def main():
     for f in os.listdir(CACHE):                                        # drop cache older than the window
         if f < f"{today - timedelta(days=DAYS + 10):%Y%m%d}":
             os.remove(os.path.join(CACHE, f))
-    try:
-        fno = set(pd.read_csv("data/universe/fno_stocks.csv").Symbol)
-    except Exception:  # noqa: BLE001
-        fno = None
+    # 3 Dec 2026 (Amritpal: "New fno stocks come in when volume comes"): the F&O list is the stocks with futures in the LATEST
+    # bhavcopy itself (the weekly fno_stocks.csv could miss a new entrant for up to a week)
+    fno = None
     T = X[X.Date == last]; rows, charts = [], {}
     for sym, g in T.groupby("SYMBOL"):
         if sym not in IDX and fno is not None and sym not in fno:
@@ -148,7 +147,10 @@ def main():
                 continue
             k = float(min(oe.STRIKE.unique(), key=lambda v: abs(v - F)))
             H = X[(X.SYMBOL == sym) & (X.INST == "OPT") & (X.EXPIRY == e) & (X.STRIKE == k)]
-            v5 = H[H.Date.isin(last5)].groupby("Date").VOL.sum().reindex(last5).fillna(0).mean()
+            vd = H[H.Date.isin(last5)].groupby("Date").VOL.sum().reindex(last5)
+            # a stock new to F&O (or a contract listed this week) is averaged over the days it has traded, not diluted by the days
+            # before it existed - at least 2 days, so one busy first day doesn't put it in
+            v5 = vd.mean() if vd.notna().sum() >= 2 else vd.fillna(0).mean()
             if best is None or v5 > best[0]:
                 best = (v5, e, k, H)
         if best is None:
