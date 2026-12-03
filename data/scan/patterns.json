@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-02T17:31+00:00",
+"generated": "2026-12-03T09:29+00:00",
 "asof": "2026-12-02",
 "market": "NSE",
 "regime": {
@@ -1305,11 +1305,11 @@
 "kind": "asset",
 "typ": "DB",
 "status": "breakout",
-"close": 44.415000915527344,
+"close": 44.23699951171875,
 "neck": 43.14699935913086,
-"to_neck_pct": -2.854894810895292,
+"to_neck_pct": -2.464001095506352,
 "stop": 39.65,
-"stop_pct": 10.725031318908684,
+"stop_pct": 10.365805559349816,
 "height_pct": 7.727457716357078,
 "fall_pct": 180.44352932613026,
 "lows": [
@@ -1333,7 +1333,7 @@
 25.5
 ],
 "rsi_div": 4.0,
-"rsi_now": 40.9,
+"rsi_now": 40.4,
 "signal_date": "2026-11-27",
 "days_since": 3,
 "bo_high": 44.3,
@@ -2620,57 +2620,6 @@
 "sl": 802.22
 },
 {
-"symbol": "Polkadot",
-"name": "Polkadot",
-"kind": "asset",
-"typ": "TB",
-"status": "forming",
-"close": 0.6675000190734863,
-"neck": 0.6747090220451355,
-"to_neck_pct": 1.0800004143304065,
-"stop": 0.61,
-"stop_pct": 8.23849393756042,
-"height_pct": 7.011403216541989,
-"fall_pct": 151.34432136807055,
-"lows": [
-[
-"2026-11-21",
-0.6530380249023438
-],
-[
-"2026-11-24",
-0.6514409780502319
-],
-[
-"2026-11-29",
-0.6305019855499268
-]
-],
-"peaks": [
-[
-"2026-11-23",
-0.6747090220451355
-],
-[
-"2026-11-26",
-0.6718230247497559
-]
-],
-"rsi_lows": [
-21.1,
-24.4,
-25.3
-],
-"rsi_div": 4.2,
-"rsi_now": 34.8,
-"signal_date": null,
-"days_since": null,
-"bo_high": null,
-"takeout": null,
-"target": 0.72,
-"sl": 0.65
-},
-{
 "symbol": "TARC",
 "name": "TARC Limited",
 "kind": "stock",
@@ -3133,48 +3082,6 @@
 "sl": 3474.14
 },
 {
-"symbol": "Live cattle",
-"name": "Live cattle",
-"kind": "asset",
-"typ": "DB",
-"status": "forming",
-"close": 225.3249969482422,
-"neck": 230.4250030517578,
-"to_neck_pct": 2.263400054405462,
-"stop": 207.48,
-"stop_pct": 7.920004531757141,
-"height_pct": 9.634827979525816,
-"fall_pct": 22.980850410580665,
-"lows": [
-[
-"2026-09-02",
-210.1750030517578
-],
-[
-"2026-11-06",
-214.0500030517578
-]
-],
-"peaks": [
-[
-"2026-10-21",
-230.4250030517578
-]
-],
-"rsi_lows": [
-24.0,
-27.9
-],
-"rsi_div": 0.0,
-"rsi_now": 57.8,
-"signal_date": null,
-"days_since": null,
-"bo_high": null,
-"takeout": null,
-"target": 250.68,
-"sl": 221.21
-},
-{
 "symbol": "RHIM",
 "name": "RHI MAGNESITA INDIA LIMITED",
 "kind": "stock",
@@ -3224,6 +3131,57 @@
 "takeout": null,
 "target": 400.05,
 "sl": 350.5
+},
+{
+"symbol": "Polkadot",
+"name": "Polkadot",
+"kind": "asset",
+"typ": "TB",
+"status": "forming",
+"close": 0.658614993095398,
+"neck": 0.6747090220451355,
+"to_neck_pct": 2.4436171539457208,
+"stop": 0.61,
+"stop_pct": 7.0005880688806315,
+"height_pct": 7.011403216541989,
+"fall_pct": 151.34432136807055,
+"lows": [
+[
+"2026-11-21",
+0.6530380249023438
+],
+[
+"2026-11-24",
+0.6514409780502319
+],
+[
+"2026-11-29",
+0.6305019855499268
+]
+],
+"peaks": [
+[
+"2026-11-23",
+0.6747090220451355
+],
+[
+"2026-11-26",
+0.6718230247497559
+]
+],
+"rsi_lows": [
+21.1,
+24.4,
+25.3
+],
+"rsi_div": 4.2,
+"rsi_now": 33.7,
+"signal_date": null,
+"days_since": null,
+"bo_high": null,
+"takeout": null,
+"target": 0.72,
+"sl": 0.65
 },
 {
 "symbol": "BLS",
@@ -3879,11 +3837,11 @@
 "kind": "stock",
 "typ": "DB",
 "status": "forming",
-"close": 192.2,
+"close": 192.1999969482422,
 "neck": 199.25,
-"to_neck_pct": 3.668054110301777,
+"to_neck_pct": 3.6680557563465,
 "stop": 169.83,
-"stop_pct": 11.636574910905173,
+"stop_pct": 11.636573507867842,
 "height_pct": 8.969096718104552,
 "fall_pct": 1457.3140308615757,
 "lows": [
@@ -4396,6 +4354,48 @@
 "sl": 1092.67
 },
 {
+"symbol": "Live cattle",
+"name": "Live cattle",
+"kind": "asset",
+"typ": "DB",
+"status": "forming",
+"close": 220.0500030517578,
+"neck": 230.4250030517578,
+"to_neck_pct": 4.7148374715358266,
+"stop": 207.48,
+"stop_pct": 5.712681617205561,
+"height_pct": 9.634827979525816,
+"fall_pct": 22.980850410580665,
+"lows": [
+[
+"2026-09-02",
+210.1750030517578
+],
+[
+"2026-11-06",
+214.0500030517578
+]
+],
+"peaks": [
+[
+"2026-10-21",
+230.4250030517578
+]
+],
+"rsi_lows": [
+24.0,
+27.9
+],
+"rsi_div": 0.0,
+"rsi_now": 44.8,
+"signal_date": null,
+"days_since": null,
+"bo_high": null,
+"takeout": null,
+"target": 250.68,
+"sl": 221.21
+},
+{
 "symbol": "CMSINFO",
 "name": "CMS Info Systems Limited",
 "kind": "stock",
@@ -4520,48 +4520,6 @@
 "takeout": null,
 "target": 580.65,
 "sl": 498.0
-},
-{
-"symbol": "XRP",
-"name": "XRP",
-"kind": "asset",
-"typ": "DB",
-"status": "forming",
-"close": 0.9370999932289124,
-"neck": 0.9829199910163879,
-"to_neck_pct": 4.889552675120212,
-"stop": 0.88,
-"stop_pct": 6.6093305726034,
-"height_pct": 8.047973736156377,
-"fall_pct": 72.14750532669876,
-"lows": [
-[
-"2026-11-14",
-0.9130309820175171
-],
-[
-"2026-11-20",
-0.9097070097923279
-]
-],
-"peaks": [
-[
-"2026-11-17",
-0.9829199910163879
-]
-],
-"rsi_lows": [
-16.3,
-25.7
-],
-"rsi_div": 9.5,
-"rsi_now": 34.5,
-"signal_date": null,
-"days_since": null,
-"bo_high": null,
-"takeout": null,
-"target": 1.06,
-"sl": 0.94
 },
 {
 "symbol": "RELIGARE",
@@ -4916,6 +4874,48 @@
 "takeout": null,
 "target": 711.5,
 "sl": 632.78
+},
+{
+"symbol": "XRP",
+"name": "XRP",
+"kind": "asset",
+"typ": "DB",
+"status": "forming",
+"close": 0.9261080026626587,
+"neck": 0.9829199910163879,
+"to_neck_pct": 6.134488438755392,
+"stop": 0.88,
+"stop_pct": 5.5008752365404145,
+"height_pct": 8.047973736156377,
+"fall_pct": 72.14750532669876,
+"lows": [
+[
+"2026-11-14",
+0.9130309820175171
+],
+[
+"2026-11-20",
+0.9097070097923279
+]
+],
+"peaks": [
+[
+"2026-11-17",
+0.9829199910163879
+]
+],
+"rsi_lows": [
+16.3,
+25.7
+],
+"rsi_div": 9.5,
+"rsi_now": 33.0,
+"signal_date": null,
+"days_since": null,
+"bo_high": null,
+"takeout": null,
+"target": 1.06,
+"sl": 0.94
 },
 {
 "symbol": "AHLUCONT",
