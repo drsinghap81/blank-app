@@ -2507,7 +2507,10 @@ async function trIndia() {
   if (P) $('#asof').textContent = `India close ${closeTxt('NSE', P.asof)}`;
   const al = lvAlloc('NSE', P || {}, S); const L = 'en-IN'; const f = (v) => fmt(v, 2, L);
   const sysT = new Set((S.trades || []).filter((t) => t.system).map((t) => t.symbol));
-  const buys = (S.rows || []).filter((r) => r.tier !== 'more' && !r.skip && r.qty > 0 && !r.local && r.want !== false && bkOf(r) !== 'my' && r.kind !== 'MY_GTT' && (al[bkOf(r)] ?? 0) > 0)   // 24 Nov: system signals only (Amritpal: "I want to stick to system")
+  // 3 Dec 2026 (Amritpal: "I pushed greavescotton to live but cant see that to place order"): stocks you Push to Live from a chart are
+  // sendable here too (tagged My pick, never AUTO); system signals as before
+  const isMy = (r) => bkOf(r) === 'my' || r.kind === 'MY_GTT';
+  const buys = (S.rows || []).filter((r) => r.tier !== 'more' && !r.skip && r.qty > 0 && !r.local && (isMy(r) || (r.want !== false && (al[bkOf(r)] ?? 0) > 0)))
     .map((r) => { const E = r.trigger || r.price;
       return { ...r, src: r, sys: TR_SYS[bkOf(r)] || r.system || '', value: r.value || r.qty * E,
         line: r.kind === 'GOLD' ? `limit ${f(r.price)} · hedge, no stop` : `${isStopK(r.kind) || r.kind === 'MY_GTT' ? `buy above ${f(r.trigger)}` : `limit ${f(r.price)}`} · stop ${f(r.stop)} · risk ${money(r.risk_amt || r.qty * (E - r.stop), 'NSE')}`,
@@ -2515,7 +2518,7 @@ async function trIndia() {
         auto: !!(A && A.stock_buy && !r.reserve && !r.outside && r.kind !== 'MY_GTT' && !r.surv) }; });
   const sells = (S.exits || []).filter((e) => e.qty > 0).map((e) => ({ ...e, src: e, sys: TR_SYS[bkOf(e)] || e.system || '', value: e.value || e.qty * (e.price || e.ltp || e.ref || 0),
     line: `exit: ${e.why || ''}`, auto: !!(A && A.stock_sell && sysT.has(e.symbol)) }));
-  const why = (S.rows || []).filter((r) => r.tier !== 'more' && !r.local && bkOf(r) !== 'my' && r.kind !== 'MY_GTT' && (r.skip || !(r.qty > 0) || !((al[bkOf(r)] ?? 0) > 0)))
+  const why = (S.rows || []).filter((r) => r.tier !== 'more' && !r.local && (isMy(r) ? (r.skip || !(r.qty > 0)) : (r.skip || !(r.qty > 0) || !((al[bkOf(r)] ?? 0) > 0))))
     .map((r) => ({ symbol: r.symbol, sys: TR_SYS[bkOf(r)] || r.system || '', why: r.skip || (!((al[bkOf(r)] ?? 0) > 0) ? 'system switched off in your split' : 'too small for your capital at this risk') }));
   // 30 Nov 2026 (Amritpal: "Why can't I sync angel with app holdings, they are different"): this list is the app's SYSTEM trades
   // (qty and entry the app bought at); when Angel holds a different quantity (extra shares bought outside the app, or fewer), say so
@@ -2567,9 +2570,11 @@ async function trChart(r, mk, add, skip) {
 async function trSend(L, mk, btn) {
   if (!L.length) return;
   const lines = L.map((r) => `${r.sell ? 'SELL' : 'BUY'} ${r.qty} ${r.symbol}`).join('\n');
-  const typed = window.prompt(`${L.length} order${L.length > 1 ? 's' : ''} on ${mk === 'NSE' ? 'Angel One' : 'moomoo'}:\n${lines}\n\nType ${L.length} to confirm:`);
-  if (typed === null) return;
-  if (String(typed).trim() !== String(L.length)) { alertMsg('Not sent: the number did not match.'); return; }
+  // 3 Dec 2026 (Amritpal: "app seems to be taking too many clicks"): a single order needs one OK; several still ask for the count
+  if (L.length === 1) { if (!window.confirm(`Send to ${mk === 'NSE' ? 'Angel One' : 'moomoo'}?\n\n${lines}\n${L[0].line || ''}`)) return; }
+  else { const typed = window.prompt(`${L.length} orders on ${mk === 'NSE' ? 'Angel One' : 'moomoo'}:\n${lines}\n\nType ${L.length} to confirm:`);
+    if (typed === null) return;
+    if (String(typed).trim() !== String(L.length)) { alertMsg('Not sent: the number did not match.'); return; } }
   const lab = btn.textContent; btn.disabled = true; btn.textContent = 'Sending…';
   try {
     if (mk === 'NSE') {
@@ -3459,13 +3464,35 @@ function pushForm(root, sym, mk) {
     <label>Buy trigger <input type="number" step="0.05" inputmode="decimal" class="pf-t" value="${trig ?? ''}"></label>
     <label>Stop <input type="number" step="0.05" inputmode="decimal" class="pf-s" value="${stop ?? ''}"></label>
     <p class="lv-sub pf-r"></p>
-    <div style="display:flex;gap:8px"><button class="lv-btn pf-go">Push to Live</button><button class="lv-link pf-x">Cancel</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${mk === 'NSE' && lvCfg().url && lvCfg().token ? '<button class="lv-btn pf-buy">Place GTT buy on Angel</button><button class="lv-link pf-go">Only add to My picks</button>' : '<button class="lv-btn pf-go">Push to Live</button>'}<button class="lv-link pf-x">Cancel</button></div>
     <p class="lv-sub">${mk === 'NSE' ? 'In Live → My picks, Send places an Angel GTT buy at the trigger (good for a year); after the fill the protective GTT stop goes in at your stop.' : `In Live (${MKT[mk].name}) → My picks: sized with a moomoo stop-limit (GTC) ticket. Nothing is sent automatically.`}</p>`;
   root.querySelector('.d-head').after(f);
   const upd = () => { const t = +f.querySelector('.pf-t').value; const st = +f.querySelector('.pf-s').value;
     f.querySelector('.pf-r').textContent = t > 0 && st > 0 && st < t ? `Risk ${fmt((1 - st / t) * 100, 1)}% below the trigger.` : 'The stop must be below the trigger.'; };
   f.querySelectorAll('input').forEach((i) => i.addEventListener('input', upd)); upd();
   f.querySelector('.pf-x').addEventListener('click', () => f.remove());
+  // 3 Dec 2026 (Amritpal: "When I search a stock from a system I should press a button once to place order"): push + size + send in one
+  // tap: the server sizes it at your swing risk (same checks as Send), one OK, and the GTT buy goes to Angel at the trigger
+  const pb = f.querySelector('.pf-buy');
+  if (pb) pb.addEventListener('click', async () => {
+    const t = +f.querySelector('.pf-t').value; const st = +f.querySelector('.pf-s').value;
+    if (!(t > 0 && st > 0 && st < t)) { alertMsg('The stop must be below the buy trigger.'); return; }
+    const name = (root.querySelector('.d-head .co') || {}).textContent || '';
+    const src = ({ trends: 'Trends', ath: 'ATH', bot: 'Bottoms', live: 'Live', mk: 'Markets', pf: 'Portfolio' })[state.view] || '';
+    pb.disabled = true; pb.textContent = 'Sizing…';
+    try {
+      await pushPick(mk, { symbol: sym, trigger: t, stop: st, name: name.trim().slice(0, 60), src });
+      const S = await lvPlan(true); const r = (S.rows || []).find((x) => x.symbol === sym && (x.kind === 'MY_GTT' || bkOf(x) === 'my'));
+      if (!r) throw new Error('added to My picks, but the server did not size it yet - send it from Trade Live');
+      if (r.skip || !(r.qty > 0)) throw new Error(`added to My picks, not sendable now: ${r.skip || 'too small for your capital at this risk'}`);
+      const v = r.value || r.qty * t;
+      if (!window.confirm(`BUY ${r.qty} ${sym} on Angel\nGTT buy at ${fmt(t, 2, 'en-IN')} · stop ${fmt(st, 2, 'en-IN')}\nAbout ₹${fmt(v, 0, 'en-IN')} · risk ₹${fmt(r.risk_amt || r.qty * (t - st), 0, 'en-IN')}\n\nSend now?`)) { pb.disabled = false; pb.textContent = 'Place GTT buy on Angel'; return; }
+      const j = await lvApi('/api/basket', { method: 'POST', body: JSON.stringify({ items: [{ id: r.id, qty: r.qty }], confirm: 'BASKET 1' }) });
+      const x = (j.results || [])[0] || {};
+      if (!x.ok) throw new Error(x.error || 'not sent');
+      f.innerHTML = `<b>${j.mode === 'LIVE' ? '✓ GTT buy placed on Angel' : '○ Dry run: nothing sent'}: ${r.qty} ${esc(sym)} at ${fmt(t, 2, 'en-IN')}.</b><p class="lv-sub">When it fills, the protective GTT stop goes in at ${fmt(st, 2, 'en-IN')}. It shows in Trade Live → Holding after the fill.</p>`;
+    } catch (e) { alertMsg(e.message); pb.disabled = false; pb.textContent = 'Place GTT buy on Angel'; }
+  });
   f.querySelector('.pf-go').addEventListener('click', async () => {
     const t = +f.querySelector('.pf-t').value; const st = +f.querySelector('.pf-s').value;
     if (!(t > 0 && st > 0 && st < t)) { alertMsg('The stop must be below the buy trigger.'); return; }
