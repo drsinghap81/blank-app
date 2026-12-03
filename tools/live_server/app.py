@@ -2915,6 +2915,36 @@ def quotes_mkt(mk: str = "US", _=Depends(auth)):
     return res
 
 
+class MLive(BaseModel):
+    symbols: list[str] = []
+
+
+_ML = {"t": 0.0, "q": {}, "idx": {}, "it": 0.0}
+
+
+@app.post("/api/markets/live")
+def markets_live(body: MLive, _=Depends(auth)):
+    """3 Dec 2026 (Amritpal: "when market opens ... sectors trading in green red in order of change"): live last price and previous
+    close for up to 1,500 NSE stocks the app groups into sectors / industries / themes, plus the Nifty sector indices. Kept 60 s."""
+    syms = sorted({re.sub(r"[^A-Z0-9&-]", "", s.upper()) for s in body.symbols if s})[:1500]
+    now = time.time(); t = ist_now()
+    stale = [s for s in syms if s not in _ML["q"] or now - _ML["t"] > 60]
+    if stale:
+        try:
+            Q = broker.quotes(stale if now - _ML["t"] <= 60 else syms)
+        except Exception as ex:  # noqa: BLE001
+            raise HTTPException(502, f"couldn't read prices from Angel: {angel_msg(ex)}")
+        if now - _ML["t"] > 60:
+            _ML["q"] = {}; _ML["t"] = now
+        _ML["q"].update({k: (v["ltp"], v["prev"]) for k, v in Q.items() if v.get("ltp")})
+    if now - _ML["it"] > 60:
+        try:
+            _ML["idx"] = broker.index_board(); _ML["it"] = now
+        except Exception:  # noqa: BLE001
+            pass
+    return dict(at=t.isoformat(timespec="seconds"), market_open=market_open(t), q={s: _ML["q"][s] for s in syms if s in _ML["q"]}, idx=_ML["idx"])
+
+
 @app.get("/api/quotes")
 def quotes(_=Depends(auth)):
     """Live prices for today's plan rows, exits and app trades, plus the limit price a buy sent now would get."""

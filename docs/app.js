@@ -187,7 +187,7 @@ function setClassic(on, quiet) {
 try { if (localStorage.getItem('td.classic') === '1') setClassic(true, true); } catch (e) { /* */ }
 const IDEA_OF = { bot: 'trends', trd: 'trends' };
 /* 3 Dec 2026: the owner's five tabs (Trade · Ideas · Search · Auto · Portfolio): Today and Markets light up Ideas, Auto has its own tab */
-const NAV5 = { today: 'ideas', mk: 'ideas', auto: 'auto', tb: 'trade', live: 'trade', basket: 'trade' };
+const NAV5 = { today: 'ideas', mk: 'ideas', mklive: 'ideas', auto: 'auto', tb: 'trade', live: 'trade', basket: 'trade' };
 const nav5 = () => !isClassic() && !document.body.classList.contains('pub');
 const ATH_GRP = { mom: ['brk', 'near', 'mclose', 'gm', 'tracked'], inv: ['imc', 'fund', 'themes', 'top', 'pie', 'super'], trd: ['wclose', 'dclose', 'ipo', 'short', 'opt'] };
 const athGrp = () => (state.view === 'inv' ? 'inv' : state.view === 'trd' ? 'trd' : 'mom');
@@ -364,7 +364,7 @@ function show(view) {
   if (view !== 'bg') document.body.classList.remove('bg-first');
   if (view !== 'bg') bgNav(document.body.classList.contains('mode-bg') ? 'explore' : '');
   setTimeout(liveTag, 1500); setTimeout(liveTag, 4000); if (view === 'trends' || view === 'ath' || view === 'trd') setTimeout(livePoll, 800);
-  ({ today: loadToday, strat: loadStrat, mk: loadMarkets, live: loadLive, trade: loadTrade, score: loadScore, basket: loadBasket, auto: loadAuto, trends: loadTrends, ath: loadATH, inv: loadInvest, trd: loadATH, tb: loadTB, oi: loadOI, ratio: loadRatio, results: loadResults, pf: loadPortfolio, bot: loadBottoms, bg: loadBeginner })[view]();
+  ({ today: loadToday, strat: loadStrat, mk: loadMarkets, mklive: loadMkLive, live: loadLive, trade: loadTrade, score: loadScore, basket: loadBasket, auto: loadAuto, trends: loadTrends, ath: loadATH, inv: loadInvest, trd: loadATH, tb: loadTB, oi: loadOI, ratio: loadRatio, results: loadResults, pf: loadPortfolio, bot: loadBottoms, bg: loadBeginner })[view]();
 }
 
 /* ------------------------------------------------------------------ Live hero + pie (9 Nov 2026)
@@ -2657,6 +2657,63 @@ function termTag(T, sym) {
   const n = T.near.find((r) => r.symbol === sym && sys(r)); if (n) return { t: 'NEAR', c: 'w', row: { ...n, _t: 'near' }, why: `${tmIN(n.gap, 1)}% to the trigger` };
   const k = T.blocked.find((r) => r.symbol === sym && sys(r)); if (k) return { t: 'BLOCKED', c: 'x', row: k, why: k.why };
   return null;
+}
+/* ------------------------------------------------------------------ Markets live (3 Dec 2026)
+   Amritpal: "When market opens will some list show sectors trading in green red in order of change like some trading terminals show"
+   -> sectors / industries / themes sorted by today's % change (equal weight of their liquid stocks, live from Angel via your server),
+   with how many stocks are up vs down and the weekly rotation tag (Leading / Improving / Weakening / Lagging) so a green day in a
+   Leading group stands apart from a bounce in a Lagging one. Tap a group: its stocks by change, each with its live system tag.
+   Plus the Nifty sector indices themselves. Refreshes every 60 s while open. India only (the server reads Angel). */
+const ML = { tab: 'sec', open: null, timer: null };
+const RQ_C = { Leading: ['#E6F6EF', '#0A7A55'], Improving: ['#E8EEFD', '#2B4CC0'], Weakening: ['#FDF3E2', '#9A5B07'], Lagging: ['#FBEAEA', '#9B2C2C'] };
+async function loadMkLive() {
+  $('#title').textContent = 'Markets live'; $('#asof').textContent = '';
+  const el = $('#view-mklive'); if (!el) return;
+  if (!isOwner() || !(lvCfg().url && lvCfg().token)) { el.innerHTML = '<p class="empty">Markets live reads prices from your server: connect it in Trade › Full view › Settings.</p>'; return; }
+  if (!el.innerHTML) el.innerHTML = '<p class="muted pad">Loading live prices…</p>';
+  const G = await loadGP('NSE').catch(() => null);
+  if (!G || !G.nse) { el.innerHTML = '<p class="empty">The industry list is not loaded yet - try again in a minute.</p>'; return; }
+  const R = G.nse.rows; const live = (m) => m.liquid !== false;
+  const groups = {
+    sec: (G.nse.sectors || []).map((s) => ({ name: s.sector, q: (s.rrg || {}).now, syms: R.filter((r) => r.sector === s.sector).flatMap((r) => r.members.filter(live).map((m) => m.symbol)) })),
+    ind: [...new Set(R.map((r) => r.industry))].map((n) => { const rr = R.filter((r) => r.industry === n); const big = rr.slice().sort((a, b) => (b.n_liquid || 0) - (a.n_liquid || 0))[0];
+      return { name: n, sub: big ? big.sector : '', q: big && big.rrg ? big.rrg.now : null, syms: rr.flatMap((r) => r.members.filter(live).map((m) => m.symbol)) }; }),
+    thm: (G.themes || []).map((t) => ({ name: t.group, q: (t.rrg || {}).now, syms: (t.members || []).map((m) => m.symbol) })) };
+  const all = [...new Set(Object.values(groups).flat().flatMap((g) => g.syms))];
+  let L; try { [L] = await Promise.all([lvApi('/api/markets/live', { method: 'POST', body: JSON.stringify({ symbols: all }), timeout: 60000 }), termData().catch(() => null)]); }
+  catch (e) { el.innerHTML = `<p class="empty">${/not found|404/i.test(e.message) ? 'Your server gets Markets live with its next update (after the Indian close).' : 'Couldn\'t read live prices: ' + esc(e.message)}</p>`; return; }
+  const Q = L.q || {}; const chg = (s) => { const v = Q[s]; return v && v[0] && v[1] ? (v[0] / v[1] - 1) * 100 : null; };
+  const agg = (g) => { const c = g.syms.map(chg).filter((v) => v != null); return { ...g, n: c.length, up: c.filter((v) => v > 0).length, dn: c.filter((v) => v < 0).length, chg: c.length ? c.reduce((a, b) => a + b, 0) / c.length : null }; };
+  const rows = groups[ML.tab].map(agg).filter((g) => g.n >= (ML.tab === 'sec' ? 3 : 2) && g.chg != null).sort((a, b) => b.chg - a.chg);
+  const mx = Math.max(0.5, ...rows.map((g) => Math.abs(g.chg)));
+  const ix = Object.entries(L.idx || {}).filter(([, v]) => v[1]).map(([k, v]) => [k, (v[0] / v[1] - 1) * 100]);
+  const broad = ['Nifty 50', 'Bank Nifty', 'Nifty Midcap 150', 'Nifty Smallcap 250', 'India VIX'];
+  const brd = broad.map((k) => ix.find((x) => x[0] === k)).filter(Boolean);
+  const nUp = all.map(chg).filter((v) => v != null && v > 0).length; const nDn = all.map(chg).filter((v) => v != null && v < 0).length;
+  const sIx = ix.filter(([k]) => !broad.includes(k)).sort((a, b) => b[1] - a[1]);
+  const bar = (v) => `<span class="ml-bar"><i class="${v >= 0 ? 'up' : 'dn'}" style="width:${Math.min(100, Math.abs(v) / mx * 100)}%"></i></span>`;
+  const tag = (q) => q && RQ_C[q] ? `<i class="ml-q" style="background:${RQ_C[q][0]};color:${RQ_C[q][1]}">${q}</i>` : '';
+  const grpH = (g, i) => `<button class="ml-r" data-ml="${i}"><span class="ml-n"><b>${esc(g.name)}</b><small>${tag(g.q)} ${g.up} up · ${g.dn} down${g.sub ? ' · ' + esc(g.sub) : ''}</small></span>${bar(g.chg)}<b class="${tmCls(g.chg)} ml-v">${tmSg(g.chg, 2)}%</b></button>`;
+  const ixH = sIx.map(([k, v]) => `<div class="ml-r static"><span class="ml-n"><b>${esc(k)}</b></span>${bar(v)}<b class="${tmCls(v)} ml-v">${tmSg(v, 2)}%</b></div>`).join('');
+  const lead = rows.filter((g) => g.q === 'Leading' && g.chg > 0).slice(0, 3);
+  el.innerHTML = `<div class="ml">
+    <div class="ml-top">${brd.map(([k, v]) => `<div><small>${esc(k === 'Nifty 50' ? 'Nifty' : k.replace('Nifty ', ''))}</small><b class="${k === 'India VIX' ? '' : tmCls(v)}">${tmSg(v, 2)}%</b></div>`).join('')}<div><small>Breadth</small><b>${nUp} ↑ ${nDn} ↓</b></div></div>
+    <p class="ml-sub">${L.market_open ? '<b class="up">● NSE open</b>' : 'NSE closed · last session'} · ${esc(L.at.slice(11, 16))} IST · updates every minute${lead.length ? ` · <b>Green and Leading:</b> ${lead.map((g) => esc(g.name)).join(', ')}` : ''}</p>
+    <div class="tm-tabs" role="tablist">${[['sec', 'Sectors'], ['ind', 'Industries'], ['thm', 'Themes'], ['idx', 'Nifty indices']].map(([k, n]) => `<button role="tab" data-mt="${k}" aria-selected="${ML.tab === k}">${n}</button>`).join('')}</div>
+    <div class="tm-card">${ML.tab === 'idx' ? (ixH || '<p class="tm-sub">No index prices from Angel right now.</p>') : rows.map(grpH).join('') || '<p class="tm-sub">No prices yet.</p>'}</div>
+    <p class="ml-sub">Each group is the plain average of its liquid stocks' change today. The tag is the weekly rotation (Strategies › Markets): <b>green today + Leading</b> is the strong case; green in a Lagging group is often only a bounce.</p>
+    <div id="mlopen"></div></div>`;
+  el.querySelectorAll('[data-mt]').forEach((b) => b.addEventListener('click', () => { ML.tab = b.dataset.mt; ML.open = null; loadMkLive(); }));
+  const openG = (g) => { ML.open = g.name; const box = el.querySelector('#mlopen');
+    const st = g.syms.map((s) => ({ s, c: chg(s), p: (Q[s] || [])[0] })).filter((x) => x.c != null).sort((a, b) => b.c - a.c);
+    box.innerHTML = `<div class="tm-card"><h3>${esc(g.name)} <span>${st.length} stocks · by today's change</span></h3>${st.map((x) => { const t = termTag(TM.T, x.s);
+      return `<div class="tm-r" data-mls="${esc(x.s)}"><div class="tm-n"><b>${esc(x.s)}</b>${t ? `<i class="tm-tag ${t.c}">${t.t}</i>` : ''}</div><span class="tm-v">${tmIN(x.p, 2)}<small class="${tmCls(x.c)}">${tmSg(x.c, 2)}%</small></span>${t && t.btn ? `<button class="tm-b ${t.t === 'EXIT' || t.t === 'HELD' ? 'red' : t.btn === 'GTT' ? 'o' : ''}" data-mlb="${esc(x.s)}">${t.btn}</button>` : '<span></span>'}</div>`; }).join('')}</div>`;
+    box.querySelectorAll('[data-mlb]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); const t = termTag(TM.T, b.dataset.mlb); if (t) termTicket(t.row, null); }));
+    box.querySelectorAll('[data-mls]').forEach((r) => r.addEventListener('click', () => stockPage({ mk: 'NSE', sym: r.dataset.mls, name: r.dataset.mls, kind: 'stock' })));
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  el.querySelectorAll('[data-ml]').forEach((b) => b.addEventListener('click', () => openG(rows[+b.dataset.ml])));
+  if (ML.open) { const g = rows.find((x) => x.name === ML.open); if (g) { const y = window.scrollY; openG(g); window.scrollTo(0, y); } }
+  clearTimeout(ML.timer); ML.timer = setTimeout(() => { if (state.view === 'mklive' && !document.hidden) loadMkLive(); }, 60000);
 }
 async function loadTrade() {
   $('#title').textContent = 'Trade Live'; $('#asof').textContent = '';

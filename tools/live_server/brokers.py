@@ -191,6 +191,24 @@ class AngelEquity:
                               open=float(q.get("open") or 0), t=None)
         return out
 
+    # 3 Dec 2026 Markets live: NSE index tokens from Angel's scrip master (AMXIDX)
+    IDX_TOK = {"Nifty 50": "99926000", "Bank Nifty": "99926009", "Nifty IT": "99926008", "Nifty Pharma": "99926023", "Nifty FMCG": "99926021",
+               "Nifty Auto": "99926029", "Nifty Metal": "99926030", "Nifty Realty": "99926018", "Nifty Energy": "99926020", "Nifty Media": "99926031",
+               "Nifty PSU Bank": "99926025", "Nifty Pvt Bank": "99926047", "Nifty Fin Service": "99926037", "Nifty Infra": "99926019",
+               "Nifty Commodities": "99926035", "Nifty CPSE": "99926041", "Nifty PSE": "99926024", "Nifty Consumption": "99926036",
+               "Nifty Services": "99926026", "Nifty MNC": "99926022", "Nifty Next 50": "99926013", "Nifty Midcap 150": "99926060",
+               "Nifty Smallcap 250": "99926062", "Nifty 500": "99926004", "India VIX": "99926017"}
+
+    def index_board(self):
+        """{name: (ltp, prev close)} for IDX_TOK in one Angel call."""
+        api = self._session(); rev = {v: k for k, v in self.IDX_TOK.items()}; out = {}
+        d = self._data(self._call(api.getMarketData, "OHLC", {"NSE": list(self.IDX_TOK.values())})) or {}
+        for q in d.get("fetched") or []:
+            n = rev.get(str(q.get("symbolToken")))
+            if n and q.get("ltp"):
+                out[n] = (float(q["ltp"]), float(q.get("close") or 0) or None)
+        return out
+
     def quotes(self, symbols):
         """Live LTP + previous close for up to 50 NSE symbols in one call (Angel market-data 'OHLC' mode)."""
         api = self._session(); tok = {}
@@ -968,6 +986,10 @@ class MockBroker(AngelEquity):
 
     def index_quotes(self):
         return {"Nifty 50": dict(ltp=25000.0, prev=24900.0, high=25050.0, low=24880.0, open=24910.0, t=None)}
+
+    def index_board(self):
+        import random
+        return {k: (1000 * (1 + random.uniform(-0.02, 0.02)), 1000.0) for k in AngelEquity.IDX_TOK}
 
     def orders(self):
         return [dict(id=o["id"], symbol=o["p"]["tradingsymbol"].replace("-EQ", ""), side=o["p"]["transactiontype"], status=o["status"],

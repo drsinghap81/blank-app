@@ -2228,3 +2228,16 @@ body:not(.classic):not(.pub) .views #nav-search{order:3}
 body:not(.classic):not(.pub) .views [data-view="auto"]{order:4}
 body:not(.classic):not(.pub) .views [data-view="pf"]{order:5}
 body.classic #ideasbar .nav-5x{display:none}
+
+/* Markets live (3 Dec 2026) */
+.ml{display:grid;gap:10px}
+.ml-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px;background:var(--header);color:var(--header-ink);border-radius:var(--radius);padding:10px 12px}
+.ml-top small{display:block;color:var(--header-sub);font-size:11px;font-weight:600}.ml-top b{font-size:16px}.ml-top .up{color:#5EE0A8}.ml-top .down{color:#FF9B9B}
+.ml-sub{color:var(--slate);font-size:12px;margin:0 4px}.ml-sub b.up{color:var(--rise)}
+.ml-r{display:grid;grid-template-columns:minmax(0,1fr) 80px 64px;gap:8px;align-items:center;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:9px 4px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.tm-card>.ml-r:first-child{border-top:0}.ml-r.static{cursor:default}.ml-r:not(.static):hover{background:var(--hover)}
+.ml-n{min-width:0}.ml-n b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ml-n small{color:var(--slate);font-size:11.5px}
+.ml-q{font-style:normal;font-size:10px;font-weight:800;padding:1px 6px;border-radius:5px;margin-right:2px}
+.ml-bar{display:flex;height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.ml-bar i{display:block;height:8px;border-radius:4px}
+.ml-bar i.up{background:var(--rise)}.ml-bar i.dn{background:var(--fall);margin-left:auto}
+.ml-v{text-align:right;white-space:nowrap}.ml-v.up{color:var(--rise)}.ml-v.down{color:var(--fall)}

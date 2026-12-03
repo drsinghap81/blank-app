@@ -2314,3 +2314,12 @@ def test_turtle_switch_and_auto_pick(tmp_path):
     assert "GOLDGUINEA" not in (A.auto_cfg().get("turtle_last") or {})
     assert c.post("/api/turtle/mcx/auto", headers=h, json={"on": True, "password": "no", "confirm": "AUTO"}).status_code == 401
     assert c.post("/api/turtle/mcx/auto", headers=h, json={"risk_pct": 5}).status_code == 400
+
+
+def test_markets_live(tmp_path):
+    """3 Dec 2026 Markets live: prices for the requested stocks + the sector indices."""
+    A, c = client(tmp_path)
+    tok = c.post("/api/login", json={"password": "pw"}).json()["token"]; h = {"Authorization": "Bearer " + tok}
+    r = c.post("/api/markets/live", headers=h, json={"symbols": ["RELIANCE", "TCS", "bad sym"]})
+    assert r.status_code == 200, r.text
+    j = r.json(); assert "Nifty Metal" in j["idx"] and "market_open" in j
