@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-02 12:00 UTC",
+"generated": "2026-12-03 00:30 UTC",
 "method": "News clues: government / regulator actions that can move a whole industry (22 Nov 2026, Amritpal, after the PSU-bank look-back\nfound the 21 Oct \"FDI cap in PSU banks to 49%\" report a week before the rally: \"add all authentic news clues, especially similar\ntypes as for PSU\").\n\nSources (checked from GitHub Actions 22 Nov 2026):\n  official  RBI press releases + notifications (rbi.org.in RSS); government outlets in Google News (PIB, DD News, News On AIR)\n  reports   Google News RSS, India edition, ONLY from named financial / national outlets (OUTLETS) - shown as \"Report\"\nEvent types searched (TYPES): FDI / foreign-ownership caps, Cabinet approvals and outlays, PLI, anti-dumping / safeguard / customs\nduty, export bans / curbs, minimum import price, bank mergers, privatisation / stake sales, GST rate changes, MSP / FRP,\nDefence Acquisition Council approvals, ethanol blending, RBI rule changes, plus \"government plans / considering\" reports.\nEach item is matched to NSE basic industries by keywords (IND_KEYS). Direction is only marked where the words say it\n(denies / no plan / rollback / ban = negative). Nothing here is a tested signal - it tells you a story exists.\nWrites data/scan/news_clues.json (last 60 days, de-duplicated).",
 "items": [
 {
@@ -13,6 +13,47 @@
 "industries": [
 "Life Insurance",
 "General Insurance"
+],
+"neg": false
+},
+{
+"key": "cabinetclearsrs6969crore4lanehighwayprojectinuttarpradesh",
+"date": "2026-12-02",
+"title": "Cabinet clears Rs 6,969-crore 4-lane highway project in Uttar Pradesh",
+"url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOb0I1VTBzU0FPUkJ0SVJDVkNaOUFNdW1kMHRRM0VlSTVoX0ZkQkd6aC1wWUlRWmprd3AzQmo1SU5ldVJyUk9vVG1pRm53UXh2LUxUZVR5MHZud2tiMUN4X1c5OXZSWXN0bjNMZU5iM1RXdHB0dGJ6ZWNBdV9sdE41X0pFd1M2QnVOS0lJOXRWV2x3M3E0Z2JpMi1R?oc=5",
+"source": "DD News",
+"official": true,
+"type": "Cabinet approval",
+"industries": [
+"Civil Construction",
+"Road Assets - Toll Annuity Hybrid-Annuity"
+],
+"neg": false
+},
+{
+"key": "andhrapradeshatadvancedstageofcriticalmineralparkofficial",
+"date": "2026-12-02",
+"title": "Andhra Pradesh at advanced stage of critical mineral park: Official",
+"url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxPTnJpY0k3ZG5TVkpnc19WYk15VWhieWJjbjJ0UHUwR0p0V0ZXazBFMWV4SmUwa0l0M2JLa19qVF85OUh0elBaTC1yLWJWQnI5dmQzVnExY0tfdkl0czgyU2FhV1J5YVo3SWxuQ3NyZVVCVnliQ1VzTEhvN1o1V2tEcTdnSTdOWnR0OE1iT1ZraFA0dHR5QmRmeENpeXlzaUhXaWxVMS1IanhncDQzQjNwVGdGWVk3RGNGb3h4eHlscnNFQ1hMOVFRQWFRdjQySHpNeVNZ0gHTAUFVX3lxTE9OcmljSTdkblNWSmdzX1ZiTXlVaGJ5YmNuMnRQdTBHSnRXRldrMEUxZXhKZTBrSXQzYktrX2pUXzk5SHR6UFpMLXItYlZCcjl2ZDNWcTFjS192SXRzODJTYWFXUnlhWjdJbG5Dc3JlVUJWeWJDVXNMSG83WjVXa0RxN2dJN05adHQ4TWJPVmtoUDR0dHlCZGZ4Q2l5eXNpSFdpbFUxLUhqeGdwNDNCM3BUZ0ZZWTdEY0ZveHh4eWxyc0VDWEw5UVFBYVF2NDJIek15U1k?oc=5",
+"source": "Business Standard",
+"official": false,
+"type": "Plans / reports",
+"industries": [
+"Industrial Minerals",
+"Diversified Metals"
+],
+"neg": false
+},
+{
+"key": "rbiinvitespubliccommentsonthedraftamendmentdirectionsforreviewofdepositacceptancenormsforn",
+"date": "2026-12-02",
+"title": "RBI invites public comments on the draft Amendment Directions for review of deposit acceptance norms for NBFCs and HFCs",
+"url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64105",
+"source": "Reserve Bank of India",
+"official": true,
+"type": "RBI",
+"industries": [
+"Non Banking Financial Company (NBFC)"
 ],
 "neg": false
 },
@@ -126,6 +167,19 @@
 "industries": [
 "Civil Construction",
 "Road Assets - Toll Annuity Hybrid-Annuity"
+],
+"neg": false
+},
+{
+"key": "goldcustomstariffvaluerevisedfromdecember12026cbicsetsrateatus1169per10gramsforspecifiedim",
+"date": "2026-12-01",
+"title": "Gold customs tariff value revised from December 1, 2026: CBIC sets rate at US$1,169 per 10 grams for specified imports",
+"url": "https://news.google.com/rss/articles/CBMi-wFBVV95cUxQYmdTLTJtYWhCTG8zeVJBWXBHWTJEb25aUEZvYVlPUVpDRXdZVG5KWUl1VzVjemxreVBJTDhUODdyMmx4RmRiU1VOamhSNE44TUJGeWJhdkZLdmNkX3NMRWVMV3JPNnhmSUZzRFpnT2wzcTdHQ0RhLUNOdlh3bEZsTnU3dG5GM3NRWlhHRW04QVVNV0NoZzBzOWhVNzdqSVR2N1lic202OVdIamhOaXB4N09rU1VLUU9TbzE0X1JhRTVpWlRMX2M2cTNrS1NmSWFSU3B5eGVFaUljVXhjY1hoRHUtaDJoU2xHQl9zWHFra0g1ckFyMUZUd2R3Z9IBgAJBVV95cUxNUWNRSzl6M2tNdjQ1dUt2eVYya2d4TmRDN2N0WDNkbkpIUm1jZElmdjNHVnhqb3RPUUo3dThoZTZlTGZCOFJtc1dHdFVUSDdwWkRVd1hZUi1pMTdfM3hDTUdDYk9Zblo0VUM4NEpRR3hxR2ZuY1FidV90aE5QU1lQazFqcVlHZjZSbUxFUkZrVXNWZGZiaXNsYnF0U3hQVkJPU0ZuSlJ4NVF3N3N4eXlvaUFBcmU5N1V1MXNxUWctUFk0RVFCeEo1ZXJOc055RTdZTFRiQjg5UkxUcnQwMENVaV9IYVJRQUQ0dlRZQkI3YXJTelgzcVljMW95dnBqVW9U?oc=5",
+"source": "Livemint",
+"official": false,
+"type": "Duty / trade",
+"industries": [
+"Gems Jewellery And Watches"
 ],
 "neg": false
 },
@@ -3532,6 +3586,54 @@
 "carbikeinsurancerulesmaychangegovtplanshigherpremiumsnofuelwithoutinsuranceaspartofmaj",
 "blackstonebringsinformerhdfcergoceoriteshkumarforindiainsuranceventure"
 ],
+"Civil Construction": [
+"cabinetclearsrs6969crore4lanehighwayprojectinuttarpradesh",
+"willensurestrongconnectivitypmmodihailscabinetdecisiononrailwayprojects",
+"govtlookstoexpandinvitmodelbeyondhighwayspowertomobilisecapitalforinfrastructuredipamsect",
+"governmentplanstoexpandinvitmodelbeyondhighwaysandpowertoraisefundsforinfrastructure",
+"cabinetapproves78daysproductivitylinkedbonusforrailwayemployees",
+"cabinetapprovesindianrailwaysfirstsemihighspeedprojectbetweenahmedabadanddholera",
+"cabinetapprovesfourrailwaymultitrackingprojectsworthrs9450crore",
+"cabinetapprovesrailwaymultitrackingprojectsworthrs18509croreacrossfourstates",
+"cabinetapprovestwoflyoversondelhismbroad",
+"tendersfloatedfor4299crorebikkavoluduvvadaraillinestoeasecongestionaroundvisakhapatnam",
+"cabinetclearsrs18662croreunderwaterroadrailtunnelunderbrahmaputrainassam",
+"jupiterwagonsformsjvwithsouthkoreaswoojinformetropropulsionbiz",
+"pmmodiapplaudsmajorrailwayprojectsboostingconnectivityacrosssixindianstates"
+],
+"Road Assets - Toll Annuity Hybrid-Annuity": [
+"cabinetclearsrs6969crore4lanehighwayprojectinuttarpradesh",
+"govtlookstoexpandinvitmodelbeyondhighwayspowertomobilisecapitalforinfrastructuredipamsect",
+"governmentplanstoexpandinvitmodelbeyondhighwaysandpowertoraisefundsforinfrastructure",
+"cabinetapprovestwoflyoversondelhismbroad",
+"cabinetclearsrs18662croreunderwaterroadrailtunnelunderbrahmaputrainassam"
+],
+"Industrial Minerals": [
+"andhrapradeshatadvancedstageofcriticalmineralparkofficial",
+"blackmasstoendchinasourcingdependenceevbatteryrecyclingtoboostindiascriticalmineralssuppl",
+"biharcabinetapproveseauctionofmineralblocksadanitransmissiondeal",
+"indiasnewexportbankeepsbatterymineralsathome3recyclingstockscouldcashin",
+"howindiaslithiumionbatteryblackmassexportbanaimstoreducedependenceonchinaforcriticalminera",
+"vedantahindustanzincgmdcmetalstocksinfocusascabinetapproves2814crorecriticalmineralprocess",
+"governmentplanstoreplace1957mininglawwithcomprehensivenewlegislation"
+],
+"Diversified Metals": [
+"andhrapradeshatadvancedstageofcriticalmineralparkofficial",
+"blackmasstoendchinasourcingdependenceevbatteryrecyclingtoboostindiascriticalmineralssuppl",
+"hindustancopperaimstotripleproductionin3yearscmdanupammisra",
+"biharcabinetapproveseauctionofmineralblocksadanitransmissiondeal",
+"indiasnewexportbankeepsbatterymineralsathome3recyclingstockscouldcashin",
+"howindiaslithiumionbatteryblackmassexportbanaimstoreducedependenceonchinaforcriticalminera",
+"vedantahindustanzincgmdcmetalstocksinfocusascabinetapproves2814crorecriticalmineralprocess",
+"governmentplanstoreplace1957mininglawwithcomprehensivenewlegislation",
+"nileshshahonpsuprivatisationhowhindustanzincoffersalessonforidbibank"
+],
+"Non Banking Financial Company (NBFC)": [
+"rbiinvitespubliccommentsonthedraftamendmentdirectionsforreviewofdepositacceptancenormsforn",
+"sectoraldeploymentofcreditbynbfcoctober2026",
+"governorreservebankofindiameetsmanagingdirectorschiefexecutiveofficersofselectnbfcshfcsand",
+"reservebankofindianonbankingfinancialcompaniessecuritisationtransactionsamendmentdirection"
+],
 "Hotels & Resorts": [
 "batexitsitchotelswithrs2367crorestakesale",
 "itchotelssharesinfocusasbateyescompleteexitthroughrs2286croreblockdeal",
@@ -3664,20 +3766,6 @@
 "jupiterwagonsformsjvwithsouthkoreaswoojinformetropropulsionbiz",
 "pmmodiapplaudsmajorrailwayprojectsboostingconnectivityacrosssixindianstates"
 ],
-"Civil Construction": [
-"willensurestrongconnectivitypmmodihailscabinetdecisiononrailwayprojects",
-"govtlookstoexpandinvitmodelbeyondhighwayspowertomobilisecapitalforinfrastructuredipamsect",
-"governmentplanstoexpandinvitmodelbeyondhighwaysandpowertoraisefundsforinfrastructure",
-"cabinetapproves78daysproductivitylinkedbonusforrailwayemployees",
-"cabinetapprovesindianrailwaysfirstsemihighspeedprojectbetweenahmedabadanddholera",
-"cabinetapprovesfourrailwaymultitrackingprojectsworthrs9450crore",
-"cabinetapprovesrailwaymultitrackingprojectsworthrs18509croreacrossfourstates",
-"cabinetapprovestwoflyoversondelhismbroad",
-"tendersfloatedfor4299crorebikkavoluduvvadaraillinestoeasecongestionaroundvisakhapatnam",
-"cabinetclearsrs18662croreunderwaterroadrailtunnelunderbrahmaputrainassam",
-"jupiterwagonsformsjvwithsouthkoreaswoojinformetropropulsionbiz",
-"pmmodiapplaudsmajorrailwayprojectsboostingconnectivityacrosssixindianstates"
-],
 "Computers Hardware & Equipments": [
 "howindiaisbuildingitssemiconductorecosystemfromelectronicsmanufacturingtosemicon20",
 "stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
@@ -3693,11 +3781,23 @@
 "stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
 "plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
 ],
-"Road Assets - Toll Annuity Hybrid-Annuity": [
-"govtlookstoexpandinvitmodelbeyondhighwayspowertomobilisecapitalforinfrastructuredipamsect",
-"governmentplanstoexpandinvitmodelbeyondhighwaysandpowertoraisefundsforinfrastructure",
-"cabinetapprovestwoflyoversondelhismbroad",
-"cabinetclearsrs18662croreunderwaterroadrailtunnelunderbrahmaputrainassam"
+"Gems Jewellery And Watches": [
+"goldcustomstariffvaluerevisedfromdecember12026cbicsetsrateatus1169per10gramsforspecifiedim",
+"whyisrbibringingitsgoldbacktoindiathebigshiftdecoded",
+"prematureredemptionundersovereigngoldbondsgbschemeredemptionpriceforprematureredemptionofs",
+"thankstopmmodigoldpricedrops65lakhperkgctiwritesopenletteryouradvicehelpedprotectsavings",
+"caitcreditspmmodisappealfornearly40fallingoldimportbill",
+"32billionsqueezewhyindiasmassivegoldimportbillisshrinkingfast",
+"indiasgoldimportsseenfallingto40billioninfy27ashigherdutycurbsshipments",
+"customsdutyhiketakestheshineofforganisedgoldtradesmugglingrises",
+"goldpricesmayhavecrashedgloballybutgoldsmugglinginindiahasjumpedto50tonnesfrom3tonnesi",
+"indiagolddemanddrops29inq3",
+"goldsmugglingintoindiasurgesover1500to50tonnesafterimportdutyhike",
+"indiasgolddemanddown29injulyseptemberat1625tonnesworldgoldcouncil",
+"indiasillegalgoldimportssurge1500toathreeyearhighwhatsbehindthejump",
+"indiasgoldimportroutechangingcourseforabenefitalljewellerswant",
+"indiasgoldimportsdrop27aftercustomsdutyhiketo15",
+"goldsilverimportsbybanksnominatedagenciestoattract3igst"
 ],
 "Aluminium": [
 "indianrecyclersseekzeroimportdutyonaluminiumscrapamideuexportcurbs",
@@ -3712,11 +3812,6 @@
 "indiamayimposedutiesoncheapaluminiumimports5stocksthatcouldbenefit",
 "budgetwishdownstreamaluminiumcompaniesseekbasiccustomsdutyscrapped",
 "dgtrinitiatesantidumpingprobeintoaluminiumextrusionimports"
-],
-"Non Banking Financial Company (NBFC)": [
-"sectoraldeploymentofcreditbynbfcoctober2026",
-"governorreservebankofindiameetsmanagingdirectorschiefexecutiveofficersofselectnbfcshfcsand",
-"reservebankofindianonbankingfinancialcompaniessecuritisationtransactionsamendmentdirection"
 ],
 "Power Generation": [
 "cabinetapprovesrs5070crorepmsuryasarovaryojanatodevelop5000mwfloatingsolarcapacity",
@@ -3840,24 +3935,6 @@
 "govtinvitesfreshapplicationsunderplischemeformedicaldevices",
 "medicaldeviceplischemeextendedby8yearsfocusshiftstocomponents",
 "govtextendsmedicaldevicesplischemetill203536scrapsminimumsalesthreshold"
-],
-"Industrial Minerals": [
-"blackmasstoendchinasourcingdependenceevbatteryrecyclingtoboostindiascriticalmineralssuppl",
-"biharcabinetapproveseauctionofmineralblocksadanitransmissiondeal",
-"indiasnewexportbankeepsbatterymineralsathome3recyclingstockscouldcashin",
-"howindiaslithiumionbatteryblackmassexportbanaimstoreducedependenceonchinaforcriticalminera",
-"vedantahindustanzincgmdcmetalstocksinfocusascabinetapproves2814crorecriticalmineralprocess",
-"governmentplanstoreplace1957mininglawwithcomprehensivenewlegislation"
-],
-"Diversified Metals": [
-"blackmasstoendchinasourcingdependenceevbatteryrecyclingtoboostindiascriticalmineralssuppl",
-"hindustancopperaimstotripleproductionin3yearscmdanupammisra",
-"biharcabinetapproveseauctionofmineralblocksadanitransmissiondeal",
-"indiasnewexportbankeepsbatterymineralsathome3recyclingstockscouldcashin",
-"howindiaslithiumionbatteryblackmassexportbanaimstoreducedependenceonchinaforcriticalminera",
-"vedantahindustanzincgmdcmetalstocksinfocusascabinetapproves2814crorecriticalmineralprocess",
-"governmentplanstoreplace1957mininglawwithcomprehensivenewlegislation",
-"nileshshahonpsuprivatisationhowhindustanzincoffersalessonforidbibank"
 ],
 "Passenger Cars & Utility Vehicles": [
 "blackmasstoendchinasourcingdependenceevbatteryrecyclingtoboostindiascriticalmineralssuppl",
@@ -4013,23 +4090,6 @@
 "Other Food Products": [
 "indiasfoodprocessingsectorwitnessingstrongtransformationwithproductionlinkedincentiveschem",
 "indiasfoodprocessinggrowthneedsbetterstorageandfarmmarketreforms"
-],
-"Gems Jewellery And Watches": [
-"whyisrbibringingitsgoldbacktoindiathebigshiftdecoded",
-"prematureredemptionundersovereigngoldbondsgbschemeredemptionpriceforprematureredemptionofs",
-"thankstopmmodigoldpricedrops65lakhperkgctiwritesopenletteryouradvicehelpedprotectsavings",
-"caitcreditspmmodisappealfornearly40fallingoldimportbill",
-"32billionsqueezewhyindiasmassivegoldimportbillisshrinkingfast",
-"indiasgoldimportsseenfallingto40billioninfy27ashigherdutycurbsshipments",
-"customsdutyhiketakestheshineofforganisedgoldtradesmugglingrises",
-"goldpricesmayhavecrashedgloballybutgoldsmugglinginindiahasjumpedto50tonnesfrom3tonnesi",
-"indiagolddemanddrops29inq3",
-"goldsmugglingintoindiasurgesover1500to50tonnesafterimportdutyhike",
-"indiasgolddemanddown29injulyseptemberat1625tonnesworldgoldcouncil",
-"indiasillegalgoldimportssurge1500toathreeyearhighwhatsbehindthejump",
-"indiasgoldimportroutechangingcourseforabenefitalljewellerswant",
-"indiasgoldimportsdrop27aftercustomsdutyhiketo15",
-"goldsilverimportsbybanksnominatedagenciestoattract3igst"
 ],
 "Iron & Steel": [
 "indiamarketsregulatorexaminingtatasteelaplapollodealsourcessay",
