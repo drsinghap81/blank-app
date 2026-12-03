@@ -57,6 +57,15 @@ METALS = {"TATASTEEL", "HINDALCO", "JSWSTEEL", "SAIL", "VEDL", "NMDC", "NATIONAL
           "HINDCOPPER", "APLAPOLLO", "NIFTYMETAL"}
 
 
+def liq_cat(why):
+    """the liquidity check's answer as one word: ok, spread, depth, volume, premium, quote, stop."""
+    if why is None:
+        return "ok"
+    w = str(why)
+    return ("spread" if w.startswith("spread") else "depth" if w.startswith("thin book") else "volume" if w.startswith("only ")
+            else "premium" if w.startswith("premium") else "stop" if w.startswith("stop") else "quote")
+
+
 def asx_clue(cache={}):
     """ASX 200 Materials minus ASX 200, today's % change so far (Yahoo). Cached 10 minutes. None if unavailable."""
     import urllib.request
@@ -310,12 +319,19 @@ class OptTrader:
             S = json.load(open(sp))
         except Exception:  # noqa: BLE001
             S = {}
+        wp = os.path.join(self.dir, "opt_liqwhy.json")
+        try:
+            W = json.load(open(wp))
+        except Exception:  # noqa: BLE001
+            W = {}
         for u in self.uni or []:
             for sd in ("ce", "pe"):
                 why = self._liq(u, u[sd])
                 if why == "no fresh quote":
                     continue
                 d = D.setdefault(u["symbol"], {}).setdefault(day, [0, 0]); d[0] += why is None; d[1] += 1
+                # 3 Dec 2026 (Amritpal: live on, yet no option order reached Angel): which rule blocks - counted per underlying per day
+                c = W.setdefault(u["symbol"], {}).setdefault(day, {}); k = liq_cat(why); c[k] = c.get(k, 0) + 1
                 q = self.fq_last.get(str(u[sd]["token"])) or {}; b, a = q.get("bid") or 0, q.get("ask") or 0
                 if b > 0 and a >= b:                                   # 2 Dec 2026: keep the actual spread too (% of mid, premium)
                     S.setdefault(u["symbol"], {}).setdefault(day, []).append([sd, round((a - b) / ((a + b) / 2) * 100, 2), round((a + b) / 2, 2)])
@@ -323,6 +339,12 @@ class OptTrader:
             S[k] = {d: v for d, v in sorted(S[k].items())[-10:]}
         try:
             tmp = sp + ".tmp"; json.dump(S, open(tmp, "w"), separators=(",", ":")); os.replace(tmp, sp)
+        except Exception:  # noqa: BLE001
+            pass
+        for k in list(W):
+            W[k] = {d: v for d, v in sorted(W[k].items())[-10:]}
+        try:
+            tmp = wp + ".tmp"; json.dump(W, open(tmp, "w"), separators=(",", ":")); os.replace(tmp, wp)
         except Exception:  # noqa: BLE001
             pass
         for k in list(D):

@@ -6702,16 +6702,26 @@ def otr_spread_public():
         L = json.load(open(os.path.join(d, "opt_liq.json")))
     except Exception:  # noqa: BLE001
         L = {}
+    try:
+        W = json.load(open(os.path.join(d, "opt_liqwhy.json")))
+    except Exception:  # noqa: BLE001
+        W = {}
     out = []
     for k, days in S.items():
         v = sorted(x[1] for dd in days.values() for x in dd); pr = [x[2] for dd in days.values() for x in dd]
         if len(v) < 4:
             continue
         q = st.quantiles(v, n=4); lv = sorted((L.get(k) or {}).items())[-10:]
+        wy = {}
+        for _, c in sorted((W.get(k) or {}).items())[-10:]:
+            for kk, vv in c.items():
+                wy[kk] = wy.get(kk, 0) + vv
+        tw = sum(wy.values())
         ok, n = sum(x[0] for _, x in lv), sum(x[1] for _, x in lv)
         out.append(dict(symbol=k, n=len(v), days=len(days), med=round(st.median(v), 2), p25=round(q[0], 2), p75=round(q[2], 2),
                         under1=round(sum(x <= 1 for x in v) / len(v) * 100), under15=round(sum(x <= 1.5 for x in v) / len(v) * 100),
-                        under2=round(sum(x <= 2 for x in v) / len(v) * 100), prem=round(st.median(pr), 2), pass_pct=round(ok / n * 100) if n else None))
+                        under2=round(sum(x <= 2 for x in v) / len(v) * 100), prem=round(st.median(pr), 2), pass_pct=round(ok / n * 100) if n else None,
+                        why={kk: round(vv / tw * 100) for kk, vv in sorted(wy.items(), key=lambda z: -z[1])} if tw else None))
     return dict(rows=sorted(out, key=lambda r: r["med"]))
 
 
