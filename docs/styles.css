@@ -2135,3 +2135,7 @@ button.t3-tile[aria-pressed="true"], button.t3-rule[aria-pressed="true"] { outli
 .au3-kill .kill{background:#b42318;color:#fff}
 .bk5-live{font-size:12.5px;margin:4px 0 2px;color:var(--muted,#999)}
 .bk5-live .up{color:var(--rise,#1f9d55);font-weight:700}.bk5-live .down{color:var(--fall,#d1453b);font-weight:700}
+/* 3 Dec 2026: Buy now / Near the trigger / In a trade side by side (no empty second column) */
+.bk5-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:start}
+.bk5-col{min-width:0}
+.bk5-col .bk5-grid{grid-template-columns:1fr}

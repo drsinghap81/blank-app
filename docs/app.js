@@ -2871,10 +2871,10 @@ async function basket5View(box) {
       </article>
     </div>
     ${SW === null ? '<p class="bk5-note">Connect your server (Trade Live) to use the Live switch.</p>' : noBroker ? '<p class="bk5-note">UK: paper only (no broker connected).</p>' : (sw.A && sw.A.on) ? '<p class="bk5-note">Live switch saved. Orders start once basket trading is enabled on the server (next step).</p>' : ''}
-    ${buy.length ? `<h3 class="bk5-h">Buy now</h3>${grid(buy, (r) => `<div class="bk5-wrap">${card(r, `${b5Pct(r.ret)} · ${r.system === 'Momentum' ? 'Mom' : '9/21'}`, 'go')}${isIN ? (((sw.A || {}).pushed || {})[r.id] ? `<span class="bk5-pushed">GTTs placed ${esc(day(sw.A.pushed[r.id]))}</span>` : `<button class="bk5-push" data-b5push="${esc(r.id)}">Push GTTs to Angel</button>`) : ''}</div>`)}` : ''}
-    ${near.length ? `<h3 class="bk5-h">Near the trigger</h3>${grid(near.slice(0, 8), (r) => card(r, r.gap <= 0 ? 'confirming' : fmt(r.gap, 1) + '% away', 'wait'))}` : ''}
+    <div class="bk5-cols">    ${buy.length ? `<div class="bk5-col"><h3 class="bk5-h">Buy now</h3>${grid(buy, (r) => `<div class="bk5-wrap">${card(r, `${b5Pct(r.ret)} · ${r.system === 'Momentum' ? 'Mom' : '9/21'}`, 'go')}${isIN ? (((sw.A || {}).pushed || {})[r.id] ? `<span class="bk5-pushed">GTTs placed ${esc(day(sw.A.pushed[r.id]))}</span>` : `<button class="bk5-push" data-b5push="${esc(r.id)}">Push GTTs to Angel</button>`) : ''}</div>`)}</div>` : ''}
+    ${near.length ? `<div class="bk5-col"><h3 class="bk5-h">Near the trigger</h3>${grid(near.slice(0, 8), (r) => card(r, r.gap <= 0 ? 'confirming' : fmt(r.gap, 1) + '% away', 'wait'))}</div>` : ''}
     ${setup.length ? `<h3 class="bk5-h">Setting up</h3><p class="bk5-sub">In a cup above a rising 30-week average · more than 5% below the trigger</p>${grid(setup, (r) => card(r, fmt(r.gap, 1) + '% away · ' + (r.system === 'Momentum' ? 'Mom' : '9/21'), 'wait'))}` : ''}
-    ${run.length ? `<h3 class="bk5-h">Already in a trade</h3>${grid(run.slice(0, 8), (r) => card(r, b5Pct(r.ret), 'run'))}` : ''}
+    ${run.length ? `<div class="bk5-col"><h3 class="bk5-h">Already in a trade</h3>${grid(run.slice(0, 8), (r) => card(r, b5Pct(r.ret), 'run'))}</div>` : ''}</div>
     ${!buy.length && !near.length && !run.length && !setup.length ? '<p class="bk5-empty">No group basket near a trigger today.</p>' : ''}
     <details class="bk5-more"><summary>How it works</summary><ul class="bk5-how">
       <li><b>▦ Breakout baskets</b> · each ${isIN ? 'theme / industry' : 'industry / sector'}'s 5 strongest, re-picked monthly. Buy all 5 when the basket's chart triggers Momentum or Cup 9/21; sell together on its exit.</li>
