@@ -2351,8 +2351,29 @@ def terminal(_=Depends(auth)):
     reg = dict(gate=S.get("idx_gate"), indices={k: dict(ok=v.get("ok"), from_high=v.get("from_high")) for k, v in ig.items()},
                live={k: round((v["ltp"] / v["prev"] - 1) * 100, 2) for k, v in IQ.items() if v.get("ltp") and v.get("prev")},
                gate_blocked=sum(1 for b in blocked if str(b.get("why", "")).startswith(("RSI gate", "index gate"))))
+    # 3 Dec 2026 (Amritpal: "this does not show basket list"): India baskets from the Baskets page - Buy now (with whether their GTTs
+    # are on Angel) and near their trigger - with today's live move
+    bk = []
+    try:
+        pushed = ((_b5_cfg().get("NSE") or {}).get("A") or {}).get("pushed", {})
+        try:
+            BL = (basket5_live() or {}).get("rows") or {}
+        except Exception:  # noqa: BLE001
+            BL = {}
+        for r in basket_json().get("rows") or []:
+            if r.get("variant") not in B5_AUTO_VARIANTS or r.get("state") not in ("live", "wait"):
+                continue
+            if r["state"] == "wait" and (r.get("gap") is None or r["gap"] > 5):
+                continue
+            L = BL.get(r["id"]) or {}
+            bk.append(dict(id=r["id"], name=r.get("group") or r.get("name"), system=r.get("system"), state=r["state"], buy_now=bool(r.get("buy_now")),
+                           pushed=r["id"] in pushed, trigger=r.get("trigger"), entry=r.get("entry"), gap=r.get("gap"), risk_pct=r.get("risk_pct"),
+                           members=(r.get("members") or [])[:5], today_pct=L.get("today_pct"), vs_ref_pct=L.get("vs_ref_pct")))
+        bk.sort(key=lambda b: (b["state"] != "live", not b["buy_now"], b.get("gap") or 0))
+    except Exception as ex:  # noqa: BLE001
+        log("terminal_baskets", error=str(ex)[:160])
     return dict(
-        at=t.isoformat(timespec="seconds"), market_open=market_open(t), mode=S["mode"], ms=int((time.time() - t0) * 1000),
+        at=t.isoformat(timespec="seconds"), market_open=market_open(t), mode=S["mode"], ms=int((time.time() - t0) * 1000), baskets=bk,
         top=dict(value=round(nav), cash=round(S["cash"]), day_pnl=round(day_pnl), day_pct=round(day_pnl / nav * 100, 2) if nav else None,
                  from_high=G.get("dd_pct"), peak=G.get("peak"), capital=S.get("capital"), auto_on=bool(A.get("any_on")), auto=A.get("on") or [],
                  orders_live=S["mode"] == "LIVE"),

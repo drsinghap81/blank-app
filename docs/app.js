@@ -2520,6 +2520,13 @@ function termRender(el, chips, wire) {
         <div class="tm-cts">${cnt(doNow.filter((r) => r._t === 'buy' && r.action !== 'stale').length, 'Buy', 'g', 'buy')}${cnt(T.exits.length, 'Exit', 'x', 'exit')}${cnt(waiting.length, 'Near', 'w', 'near')}${cnt(nRetest, 'Retest', 'b', 'retest')}</div>
         <div class="tm-card"><h3>Do now <span>${doNow.filter(keep).length}</span></h3>${doNow.filter(keep).map(rowH).join('') || '<p class="tm-sub">Nothing to do right now.</p>'}
           ${stale.length ? `<div class="tk-alt"><button id="tmrmold">Remove ${stale.length} My pick${stale.length > 1 ? 's' : ''} (${stale.map((s) => esc(s.symbol)).join(', ')}) · not shown here</button></div>` : ''}</div>
+        ${(() => { const BK = T.baskets || [];      /* 3 Dec 2026 ("this does not show basket list"): India baskets - Buy now and within 5% */
+          if (!BK.length) return '';
+          const st = (b) => b.state === 'live' ? (b.buy_now ? (b.pushed ? ['GTTS PLACED', 'g'] : ['BUY NOW', 'g']) : ['IN TRADE', 'm']) : ['NEAR', 'w'];
+          return `<div class="tm-card"><h3>Baskets <span>${BK.length}</span></h3>${BK.map((b) => { const [t, c] = st(b);
+            return `<div class="tm-r" data-bko="1"><div class="tm-n"><b>${esc(b.name)}</b><i class="tm-tag ${c}">${t}</i><small>${esc(b.system || '')}${b.state === 'wait' ? ` · needs a close above ${tmIN(b.trigger, 2)}` : b.entry ? ` · entry ${tmIN(b.entry, 2)}` : ''} · ${b.members.map(esc).join(', ')}</small></div>
+              <span class="tm-v">${b.state === 'wait' && b.gap != null ? `${tmIN(b.gap, 1)}%<small>to trigger</small>` : b.vs_ref_pct != null ? `<span class="${tmCls(b.vs_ref_pct)}">${tmSg(b.vs_ref_pct, 1)}%</span><small>vs entry</small>` : ''}${b.today_pct != null ? `<small class="${tmCls(b.today_pct)}">today ${tmSg(b.today_pct, 2)}%</small>` : ''}</span>
+              ${b.state === 'live' && b.buy_now && !b.pushed ? `<button class="tm-b" data-bkpush="${esc(b.id)}">Push GTTs</button>` : '<button class="tm-b o" data-bko="1">Open</button>'}</div>`; }).join('')}</div>`; })()}
         <div class="tm-card"><h3>Watch <span>closest to trigger first</span></h3>${waiting.filter(keep).slice(0, 20).map(rowH).join('') || '<p class="tm-sub">Nothing near a trigger.</p>'}</div>
       </section>
       <section class="tm-col">
@@ -2547,6 +2554,17 @@ function termRender(el, chips, wire) {
   el.querySelector('#tmclassic').addEventListener('click', cl); { const c2 = el.querySelector('#tmclassic2'); if (c2) c2.addEventListener('click', cl); }
   el.querySelector('#tmfull').addEventListener('click', () => { state.lvMk = 'NSE'; show('live'); });
   el.querySelector('#tmauto').addEventListener('click', () => show('auto'));
+  el.querySelectorAll('[data-bko]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); show('basket'); }));
+  el.querySelectorAll('[data-bkpush]').forEach((b) => b.addEventListener('click', async (ev) => {      // same flow as the Baskets page
+    ev.stopPropagation(); const cap = b5Get('td.b5cap.NSE', 0), rk = b5Get('td.b5risk', 1);
+    if (!cap) { alertMsg('Enter your capital in the Breakout baskets tile first (Trade › Baskets).'); show('basket'); return; }
+    b.disabled = true;
+    try { const pv = await lvApi('/api/basket5/preview', { method: 'POST', body: JSON.stringify({ id: b.dataset.bkpush, capital: cap, risk: rk }) });
+      const L = pv.legs.map((g) => g.skip ? `${g.symbol}: skipped (${g.skip})` : `${g.symbol}: ${g.qty} × GTT buy ${fmt(g.trigger, 2)} (limit ${fmt(g.limit, 2)}), stop ${fmt(g.stop, 2)}`).join('\n');
+      const cf = window.prompt(`${pv.mode} · ${pv.basket} (${pv.system})\n₹${fmt(pv.amount, 0)} · stop ${fmt(pv.risk_pct, 1)}% below\n\n${L}\n\nType ${pv.confirm} to place them on Angel`);
+      if (cf == null) { b.disabled = false; return; }
+      const r = await lvApi('/api/basket5/push', { method: 'POST', body: JSON.stringify({ id: b.dataset.bkpush, capital: cap, risk: rk, confirm: cf }) });
+      alertMsg(r.msg, true); TM.at = 0; termLoad(el, chips, wire).catch(() => {}); } catch (e) { alertMsg(e.message); b.disabled = false; } }));
   /* 3 Dec 2026 (Amritpal: "Remove all older triggers"): My picks whose trigger the price has run far past - removed from your list
      in one go (a GTT buy still waiting on Angel for one of them is cancelled by the server as part of the removal) */
   { const rm = el.querySelector('#tmrmold'); if (rm) rm.addEventListener('click', async () => {
