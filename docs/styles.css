@@ -2212,3 +2212,7 @@ button.t3-tile[aria-pressed="true"], button.t3-rule[aria-pressed="true"] { outli
 .st-li-act{display:flex;align-items:center;gap:8px}.st-li-act>.st-row{flex:1;min-width:0}.st-act{flex:none}
 .st-nm b .tm-tag{font-family:var(--font-body)}
 .sp-tag{align-self:center;margin:0 2px}.t3-buy.sell{background:var(--fall);color:#fff}
+
+.sc-live{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.sc-live small{color:var(--slate)}
+#sres .sym .tm-tag{font-family:var(--font-body)}

@@ -2159,12 +2159,18 @@ async function loadAuto() {
   $('#title').textContent = 'Auto trade'; $('#asof').textContent = '';
   if (!isOwner() || !(lvCfg().url && lvCfg().token)) { el.innerHTML = '<p class="empty">Connect your server in Live › Settings first.</p>'; return; }
   el.innerHTML = '<p class="empty">Loading…</p>';
+  // 3 Dec 2026 (mock-up 1, "Auto · every market in one list"): baskets row, waiting counts and a Safety card from the terminal read
+  const B5p = lvApi('/api/basket5', { timeout: 8000 }).catch(() => null); const TDp = termData().catch(() => null);
   let A, MT, OT, CT, UT, KB, KB4; try { [A, MT, OT, CT, UT, KB, KB4] = await Promise.all([lvApi('/api/auto'), lvApi('/api/mmtb').catch(() => null), lvApi('/api/opt/trader').catch(() => null), lvApi('/api/crypto_tb').catch(() => null), lvApi('/api/crypto_ut').catch(() => null), lvApi('/api/crypto_kb').catch(() => null), lvApi('/api/crypto_kb4').catch(() => null)]); } catch (e) { el.innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
   const tb = A.tb || {}; const paper = (MT || {}).env === 'SIMULATE'; const cap = (m) => +((((MT || {}).cfg || {})[m] || {}).capital || 0);
+  const [B5, TD] = await Promise.all([B5p, TDp]); const b5 = ((B5 || {}).NSE || {}).A || {};
+  const nBuy = TD ? TD.buys.filter((b) => b.kind !== 'MY_GTT' && !tmOut(b) && ['limit', 'amo', 'wait_open', 'gtt'].includes(b.action)).length : null;
+  const nEx = TD ? TD.exits.length : null;
   const ROWS = [
     ['India', [
-      { id: 'stock_sell', n: 'Stock sells', s: '09:16 IST · sells system exits', on: !!A.stock_sell, kind: 'part' },
-      { id: 'stock_buy', n: 'Stock buys', s: '09:20 IST · buys the plan\'s picks', on: !!A.stock_buy, kind: 'part' },
+      { id: 'stock_sell', n: 'Stock sells', s: `09:16 IST · sells system exits${nEx != null ? ` · ${nEx ? nEx + ' due now' : 'none due'}` : ''}`, on: !!A.stock_sell, kind: 'part' },
+      { id: 'stock_buy', n: 'Stock buys', s: `09:20 IST · buys the plan's picks${nBuy != null ? ` · ${nBuy} waiting` : ''}`, on: !!A.stock_buy, kind: 'part' },
+      ...(B5 ? [{ id: 'b5', n: 'Baskets', s: `09:20-09:45 IST · GTTs for Buy-now baskets${b5.capital ? ` · ₹${fmt(b5.capital, 0, 'en-IN')} at ${fmt(b5.risk || 1, 1)}% risk` : ''}`, on: !!b5.on, kind: 'b5' }] : []),
       ...Object.entries(tb).filter(([k]) => !TB_MCX.includes(k)).map(([k, v]) => ({ id: 'tb:' + k, n: `Top Bottom · ${TB_SHORT[k] || k}`, s: `futures${v.live ? '' : ' · dry run (Bots tab)'}${v.pos ? ` · ${v.pos > 0 ? 'long' : 'short'} now` : ''}`, on: !!v.auto, kind: 'tb', inst: k })),
       { id: 'opt_trader', n: 'Option trader', s: A.opt_trader_live ? '5-min options · real orders' : '5-min options · paper only', on: !!A.opt_trader_live, kind: 'part', fut: true }]],
     /* 26 Nov 2026: the Top Bottom MCX minis bots sit with Turtle under MCX (installed from Futures) */
@@ -2184,9 +2190,10 @@ async function loadAuto() {
     <div class="au3-top${nOn ? ' on' : ''}"><div><b>${nOn ? `🤖 ${nOn} of ${all.length} trade by themselves` : '✋ Nothing trades by itself'}</b><small>${nOn ? 'ON rows place orders without asking you.' : 'Every order waits for you.'}${A.orders_live ? '' : ' Live orders is OFF: nothing reaches a broker.'}</small></div>
       ${nOn ? '<button class="au2-big stop" id="aupause">⏸ Pause all</button>' : (A.snapshot ? '<button class="au2-big" id="auresume">▶ Resume all</button>' : '')}</div>
     <div id="ausheet" class="au2-arm" hidden><b id="ausheett"></b><input id="aupw" type="password" placeholder="App password"><input id="aucf" autocapitalize="characters"><button class="au2-big" id="augo">Turn on</button><button class="au2-x" id="aucancel" aria-label="Cancel">✕</button></div>
-    ${ROWS.map(([g, rs]) => `<h3 class="au3-h">${g}</h3><div class="au3-list">${rs.map(row).join('')}</div>`).join('')}
+    ${ROWS.map(([g, rs]) => `<h3 class="au3-h">${{ India: 'India · Angel', MCX: 'MCX · Angel', US: 'US · moomoo', Crypto: 'Crypto · CoinDCX', ASX: 'ASX · moomoo' }[g] || g}</h3><div class="au3-list">${rs.map(row).join('')}</div>`).join('')}
     <p class="au3-foot">ON needs your app password. OFF and Pause all are one tap. Pausing never closes a position: open trades keep their stops. Tap a row for its settings.</p>
-    <h3 class="au3-h">Emergency · India (Angel)</h3>
+    <h3 class="au3-h">Safety · India (Angel)</h3>
+    ${TD ? `<p class="au3-foot" style="margin-top:0">Loss alarms at −10 / −15 / −20% from your high and −3% in a day · now <b class="${(TD.top.from_high || 0) <= -10 ? 'down' : ''}">${TD.top.from_high == null ? '–' : fmt(TD.top.from_high, 1) + '%'}</b> from the high, today <b class="${TD.top.day_pnl < 0 ? 'down' : 'up'}">${TD.top.day_pct == null ? '–' : fmt(TD.top.day_pct, 2) + '%'}</b> · open risk ${TD.risk && TD.risk.pct != null ? fmt(TD.risk.pct, 1) + '%' : '–'}</p>` : ''}
     <div class="au3-kill"><button class="au2-big stop" id="aukbots">Square off bot positions</button><button class="au2-big stop kill" id="aukall">⛔ Kill switch</button></div>
     <p class="au3-foot">Square off: closes only what the bots hold (Top Bottom, Turtle, option trader), cancels their orders, turns them off. Kill switch: pauses everything, cancels EVERY order and GTT on Angel and closes every futures, options, MCX and intraday position; your delivery holdings are kept unless you choose to sell them too. Both show the list first and need your password.</p></div>`;
   const sheet = el.querySelector('#ausheet'); let want = null;
@@ -2195,6 +2202,8 @@ async function loadAuto() {
     if (r.kind === 'part') return lvApi('/api/auto', { method: 'POST', body: JSON.stringify({ part: r.id, on, password: pw || '', confirm: cf || '' }) });
     if (r.kind === 'tb') return lvApi('/api/tb/auto' + (r.inst === 'bn' ? '' : '?inst=' + r.inst), { method: 'POST', body: JSON.stringify({ on, password: pw || '', confirm: cf || '' }) });
     if (r.kind === 'resume') return lvApi('/api/auto', { method: 'POST', body: JSON.stringify({ part: 'resume', on: true, password: pw, confirm: cf }) });
+    if (r.kind === 'b5') { if (on && !b5.capital) throw new Error('Set the baskets\' capital first (Trade Live › Baskets).');
+      return lvApi('/api/basket5', { method: 'POST', body: JSON.stringify({ market: 'NSE', basket: 'A', on, capital: b5.capital || 0, risk: b5.risk || 1, password: pw || '', confirm: cf || '' }) }); }
   };
   const ask = (r) => { want = r; sheet.hidden = false; el.querySelector('#ausheett').textContent = `Turn ON: ${r.n}`;
     const c = el.querySelector('#aucf'); c.value = ''; c.placeholder = 'Type ' + word(r); el.querySelector('#aupw').focus(); sheet.scrollIntoView({ block: 'nearest' }); };
@@ -2245,6 +2254,7 @@ async function loadAuto() {
     if (r.id === 'turtle') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; tmcxLoad(box); return; }
     if (r.id === 'stock_buy') { box.innerHTML = `<p class="lv-sub">Buys the plan's picks after the 09:09 industry check, with the same checks as the Buy button, in ranked order, within your split and slots, keeping ${fmt(A.reserve_pct, 0)}% of the account in cash. Split and capital: Live › India › Settings.</p>`; return; }
     if (r.id === 'stock_sell') { box.innerHTML = '<p class="lv-sub">Sells the plan\'s system exits at the open, only stocks a system bought or you adopted. Other holdings are never touched.</p>'; return; }
+    if (r.id === 'b5') { box.innerHTML = '<p class="lv-sub">Each morning 09:20-09:45 IST, every India basket in Buy now that is not yet on Angel gets one GTT buy per stock and a protective stop; a basket that drops out of Buy now gets a sell row. Capital, risk and the baskets themselves are on Trade Live › Baskets.</p>'; return; }
   }));
 }
 
@@ -10244,8 +10254,12 @@ async function searchOpen() {
     ul.innerHTML = sxh + ghh + (hit.length ? hit.map(({ e }, i) => `<li class="row" data-si="${idx.indexOf(e)}" tabindex="0"><div><div class="sym">${esc(e.sym)}</div><div class="co">${esc(e.name)}</div></div><div></div><div class="num"><span class="chip">${esc(MKN[e.mk])}${e.kind !== 'stock' ? ' · ' + esc(e.kind) : ''}</span></div></li>`).join('') : sx.length ? '' : '<li class="empty">Nothing found in the scanned lists.</li>');
     ul.querySelectorAll('[data-gx]').forEach((li) => { const go = () => groupOpen(gh[+li.dataset.gx]); li.addEventListener('click', go); li.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') go(); }); });
     ul.querySelectorAll('[data-sx]').forEach((li) => { const go = () => sysListView(SYSX.find((y) => y.id === li.dataset.sx), tdMk(), inp.value); li.addEventListener('click', go); li.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') go(); }); });
-    ul.querySelectorAll('[data-si]').forEach((li) => { const go = () => sysCheck(idx[+li.dataset.si]); li.addEventListener('click', go); li.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') go(); }); }); };
+    ul.querySelectorAll('[data-si]').forEach((li) => { const go = () => sysCheck(idx[+li.dataset.si]); li.addEventListener('click', go); li.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') go(); }); });
+    // 3 Dec 2026 (mock-up 2, "Search, one box for everything"): India stocks show their live state from your server
+    if (TM.T) ul.querySelectorAll('[data-si]').forEach((li) => { const e = idx[+li.dataset.si]; if (!e || e.mk !== 'NSE') return; const g = termTag(TM.T, e.sym);
+      if (g) { const s = li.querySelector('.sym'); if (s) s.insertAdjacentHTML('beforeend', `<i class="tm-tag ${g.c}" title="${esc(g.why || '')}">${g.t}</i>`); } }); };
   let tm; inp.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(draw, 120); }); draw();
+  termData().then((T) => { if (T && document.getElementById('sres') === ul) draw(); });
 }
 async function sysCheck(e) {
   if (!e) return; const mk = e.mk, sym = e.sym; const P = MAIN + MKT[mk].path;
@@ -10286,6 +10300,11 @@ async function sysCheck(e) {
     ${W && W.s && W.s[sym] ? stockSpark(sym, mk) : '<p class="muted">No weekly data for this one.</p>'}
     <div class="ind-act">${e.kind === 'stock' ? `<button class="lv-link" id="scfull">Full chart & plan ›</button>` : fund ? `<button class="lv-link" id="scfund">${fund.kind === 'fund' ? 'Fund chart' : 'ETF chart'} ›</button>` : ''}${indRow && indRow.slug && mk === 'NSE' ? '<button class="lv-link" id="scind">Industry card ›</button>' : ''}${fund && fund.kind === 'fund' ? '' : `<a class="lv-link" target="_blank" rel="noopener" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym(sym, mk))}&interval=D">TradingView ›</a>`}</div>
     <p class="muted" style="font-size:12px;margin-top:10px">Status from the last nightly scans. "Not active" means the system's rules are not met today (e.g. 9/21 needs a fresh cross with a rising 50-day average and a stop within 12%).</p>`);
+  if (mk === 'NSE') termData().then((T) => { const g = termTag(T, sym); const box = document.querySelector('.sc-sum'); if (!g || !box || !box.isConnected) return;   // 3 Dec 2026: act from here
+    const r = g.row;
+    const lab = !g.btn ? '' : g.t === 'EXIT' ? `Sell ${tmIN(r.qty)} · system exit` : g.t === 'HELD' ? `Sell… (you hold ${tmIN(r.qty)})` : r.action === 'gtt' ? `GTT buy ${tmIN(r.qty)} at ${tmIN(r.trigger, 2)}` : r.action === 'wait_open' ? 'Buy (opens 09:15 IST)' : `Buy ${tmIN(r.qty)} @ ${tmIN(r.limit || r.price, 2)}`;
+    box.insertAdjacentHTML('beforeend', `<div class="sc-live"><span>Your server now: <i class="tm-tag ${g.c}">${g.t}</i>${g.why ? ` <small>${esc(g.why)}</small>` : ''}</span>${lab ? `<button class="tm-b ${g.t === 'EXIT' || g.t === 'HELD' ? 'red' : g.btn === 'GTT' ? 'o' : ''}" id="sctk">${lab}</button>` : ''}</div>`);
+    const b = document.getElementById('sctk'); if (b) b.addEventListener('click', () => termTicket(r, null)); });
   const f1 = document.getElementById('scfull'); if (f1) f1.addEventListener('click', () => { if (S) mxOpen(sym, mk, S); else lvOpen({ symbol: sym, kind: 'ATH' }, mk); });
   const f2 = document.getElementById('scfund'); if (f2) f2.addEventListener('click', () => fundSelect(fund));
   const f3 = document.getElementById('scind'); if (f3) f3.addEventListener('click', () => nseIndOpen(indRow));
