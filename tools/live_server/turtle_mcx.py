@@ -30,6 +30,17 @@ def rnd(v, tick):
     return round(round(v / tick) * tick, 2)
 
 
+def in_band(b, side, price, trig, tick, prev_close=None):
+    """3 Dec 2026 (GOLDPETAL backstop rejected: a limit 1% beyond the trigger fell outside MCX's daily price band): keep a stop-limit's
+    limit inside today's band (Angel's circuits; else 2.8% of the last close), never on the wrong side of the trigger."""
+    if not b and prev_close:
+        b = (prev_close * 0.972, prev_close * 1.028)
+    if b:
+        price = min(price, b[1] - tick) if side == "BUY" else max(price, b[0] + tick)
+    price = max(price, trig) if side == "BUY" else min(price, trig)
+    return rnd(price, tick)
+
+
 class TurtleMCX:
     def __init__(self, broker, data_dir, log=lambda ev, **kw: None, alert=None):
         self.b, self.log = broker, log
@@ -154,6 +165,16 @@ class TurtleMCX:
                 if str(s.get("status", "")).lower() == "complete":
                     px = float(s.get("avg") or stop)
                     self._closed(name, pos, px, "stop / 10-day low"); return
+                if str(s.get("status", "")).lower() in ("rejected", "cancelled") and o.get("stop_day") == day:
+                    # 3 Dec 2026: Angel refused the stop - say why, and place it again once (inside the price band)
+                    if o.get("stop_rej_day") != day:
+                        o["stop_rej"] = 0; o["stop_rej_day"] = day
+                    o["stop_rej"] = o.get("stop_rej", 0) + 1; o["angel_text"] = str(s.get("text") or "")[:140]
+                    self.alert(f"Turtle MCX {name}: Angel {s.get('status')} the stop order ({o['angel_text'][:90]}). "
+                               + ("Placing it again." if o["stop_rej"] <= 1 else f"NO stop on Angel - place SELL {pos['qty']} {c['tsym']} SL at {pos['stop']} yourself."),
+                               key=f"tmcx:stoprej:{name}:{day}:{o['stop_rej']}")
+                    if o["stop_rej"] <= 1:
+                        o["stop_day"] = None
             dte = (date.fromisoformat(str(c["expiry"])[:10]) - now_ist().date()).days
             if dte <= 3:
                 self.alert(f"Turtle MCX {name}: {c['tsym']} expires in {dte} day(s). Roll it by hand: sell this contract, buy the next one, "
@@ -170,7 +191,8 @@ class TurtleMCX:
                     o.update(stop_oid=oid, stop_day=day, stop_px=pos["stop"]); self.note(f"{name}: below the stop {pos['stop']} - limit sell sent")
                     self.alert(f"Turtle MCX {name}: price {ltp} is below the stop {pos['stop']} - limit sell sent on Angel", key=f"tmcx:out:{name}:{day}")
                 else:
-                    oid = self.b.fut_order("MCX", c["tsym"], c["token"], "SELL", pos["qty"], rnd(pos["stop"] * 0.99, tick), trigger=pos["stop"], tick=tick)
+                    lim = in_band(self.b.band_ex("MCX", c["token"]), "SELL", pos["stop"] * 0.99, pos["stop"], tick, L.get("last_close"))
+                    oid = self.b.fut_order("MCX", c["tsym"], c["token"], "SELL", pos["qty"], lim, trigger=pos["stop"], tick=tick)
                     o.update(stop_oid=oid, stop_day=day, stop_px=pos["stop"], planned=f"SELL {pos['qty']} {c['tsym']} stop-limit, trigger {pos['stop']}")
                     self.note(f"{name}: stop on Angel at {pos['stop']} for {day}")
             return
@@ -199,7 +221,8 @@ class TurtleMCX:
         if live and ltp and ltp >= L["trigger"]:
             kind, price, trig = "LIMIT", rnd(ltp * 1.003, tick), None
         else:
-            kind, price, trig = "STOPLOSS_LIMIT", rnd(L["trigger"] * 1.005, tick), L["trigger"]
+            kind, trig = "STOPLOSS_LIMIT", L["trigger"]
+            price = in_band(self.b.band_ex("MCX", c["token"]) if live else None, "BUY", L["trigger"] * 1.005, trig, tick, L.get("last_close"))
         txt = f"BUY {qty} {c['tsym']} ({arm['lots']} lot, Angel lot size {c['lotsize']}) {kind} {'trigger ' + str(trig) + ' ' if trig else ''}limit {price}"
         if not live:
             o.update(entry_day=day, entry_oid=None, planned=txt, risk_2N=round(2 * L["N"], 2)); return

@@ -501,6 +501,17 @@ class AngelEquity:
         time.sleep(0.4)
         return [(str(x[0]), float(x[1]), float(x[2]), float(x[3]), float(x[4]), float(x[5] if len(x) > 5 else 0)) for x in (self._data(r) or [])]
 
+    def band_ex(self, exchange, token):
+        """3 Dec 2026: today's exchange price band (lower, upper circuit) from Angel's FULL quote, or None."""
+        try:
+            api = self._session()
+            r = self._call(api.getMarketData, "FULL", {exchange: [str(token)]}) or {}
+            d = (((r.get("data") or {}).get("fetched")) or [{}])[0]
+            lo, hi = float(d.get("lowerCircuit") or 0), float(d.get("upperCircuit") or 0)
+            return (lo, hi) if lo > 0 and hi > lo else None
+        except Exception:  # noqa: BLE001
+            return None
+
     def ltp_ex(self, exchange, tsym, token):
         api = self._session()
         d = self._data(self._call(api.ltpData, exchange, tsym, str(token))) or {}
@@ -865,6 +876,9 @@ class MockBroker(AngelEquity):
 
     def ltp_ex(self, exchange, tsym, token):
         return getattr(self, "fltp", {}).get(tsym, 0.0)
+
+    def band_ex(self, exchange, token):
+        return getattr(self, "fband", None)
 
     def opt_token(self, name, expiry, strike, typ, exchange="NFO"):
         return ("77", f"{name}{expiry:%d%b%y}{int(strike)}{typ}".upper())
