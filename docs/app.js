@@ -2861,9 +2861,11 @@ async function basket5View(box) {
     <div class="bk5-hero">
       <article class="bk5-tile bk5-a">
         <header><span class="bk5-ic">▦</span><div><b>Breakout baskets</b><small>5 strongest per ${isIN ? 'theme / industry' : 'industry / sector'} · monthly ATH cup (Momentum) or Cup 9/21 on the basket's chart</small></div>${tog('A', sw.A && sw.A.on, noBroker)}</header>
+        <details class="bk5-bt"><summary>Backtest: returns, worst falls, yearly</summary>
         <div class="bk5-kpi">${best.map(([v, b]) => `<div><b class="${b.cagr >= 0 ? 'up' : 'down'}">${b5Pct(b.cagr)}</b><small>${esc((SBK_VN[v] || v).split(' · ')[0])} /yr since ${esc((b.start || '2010').slice(0, 4))} · worst fall ${fmt(b.worst, 0)}%</small></div>`).join('')}</div>
         ${best[0] && best[0][1].curve ? b5Spark((best[0][1].curve || []).map((x) => (x > 0 ? Math.log(x) : null)), 300, 56, 'var(--rise)') + `<small class="bk5-cap">${esc((SBK_VN[best[0][0]] || best[0][0]).split(' · ')[0])} book, 5 slots, valued daily since ${esc((best[0][1].start || '2010').slice(0, 4))}</small>` : ''}
         ${best[0] ? b5Bars(best[0][1].years) : ''}
+        </details>
         <div class="bk5-cnt"><div class="go"><b>${buy.length}</b><small>buy now</small></div><div class="run"><b>${run.length}</b><small>in a trade</small></div><div class="wait"><b>${near.length}</b><small>near trigger</small></div><div><b>${R.length}</b><small>baskets</small></div></div>
         <div class="bk5-size"><label>Capital ${(MKT[mk].pence ? '£' : MKT[mk].cur).trim()} <input type="number" inputmode="numeric" data-b5cap value="${b5Get('td.b5cap.' + mk, 0) || ''}" placeholder="e.g. 1000000"></label>
           <label>Risk <select data-b5risk>${[0.5, 1, 1.5, 2].map((x) => `<option value="${x}" ${b5Get('td.b5risk', 1) === x ? 'selected' : ''}>${x}%</option>`).join('')}</select></label></div>
