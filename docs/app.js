@@ -2492,7 +2492,7 @@ function termRender(el, chips, wire) {
       <span>${T.market_open ? '<b class="up">● open</b>' : 'closed'} · ${esc(T.at.slice(11, 16))} IST</span></div>
     <div class="tm-grid">
       <section class="tm-col">
-        <div class="tm-cts">${cnt(doNow.filter((r) => r._t === 'buy').length, 'Buy', 'g', 'buy')}${cnt(T.exits.length, 'Exit', 'x', 'exit')}${cnt(waiting.length, 'Near', 'w', 'near')}${cnt(nRetest, 'Retest', 'b', 'retest')}</div>
+        <div class="tm-cts">${cnt(doNow.filter((r) => r._t === 'buy' && r.action !== 'stale').length, 'Buy', 'g', 'buy')}${cnt(T.exits.length, 'Exit', 'x', 'exit')}${cnt(waiting.length, 'Near', 'w', 'near')}${cnt(nRetest, 'Retest', 'b', 'retest')}</div>
         <div class="tm-card"><h3>Do now <span>${doNow.filter(keep).length}</span></h3>${doNow.filter(keep).map(rowH).join('') || '<p class="tm-sub">Nothing to do right now.</p>'}</div>
         <div class="tm-card"><h3>Watch <span>closest to trigger first</span></h3>${waiting.filter(keep).slice(0, 20).map(rowH).join('') || '<p class="tm-sub">Nothing near a trigger.</p>'}</div>
       </section>
