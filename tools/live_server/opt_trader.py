@@ -2,7 +2,7 @@
 paper trade and also live trade in the app"; his choices: 5 EMA trail + PCR + BB, 1 lot, max 3 open, indices + top 30 liquid).
 
 Rules (claude/option-rsi60-basket-test.md, best version):
-  universe : NIFTY, BANKNIFTY, FINNIFTY, MIDCPNIFTY + the 30 stocks with the most ATM option contracts traded (nightly optscan.json);
+  universe : NIFTY, BANKNIFTY (FINNIFTY, MIDCPNIFTY dropped 3 Dec 2026: never liquid enough to go live) + the 30 stocks with the most ATM option contracts traded (nightly optscan.json);
              their ATM CE and PE of the chosen monthly expiry (68 contracts), 5-minute candles from Angel every 5 minutes.
   signal   : on a COMPLETED 5-minute candle of an option - RSI(14) crosses above 60, the candle closes above its upper Bollinger band
              (20, 2), the option is above its session VWAP and the other option is below its own; CE only while Nifty AND Bank Nifty
@@ -26,7 +26,7 @@ from datetime import date, datetime, timedelta, timezone
 
 IST = timezone(timedelta(hours=5, minutes=30))
 CFG = dict(max_open=3, lots=1, day_loss=10000.0, lull=("11:00", "14:30"), last_entry="15:00", eod="15:15", trig_bars=3,
-           limit_pct=0.01, top=30, tick=0.05, asx_metal=0.005, exit="ema5_half1", restop_pct=0.01)
+           limit_pct=0.01, top=30, tick=0.05, asx_metal=0.005, exit="ema5_half1", restop_pct=0.01, skip_idx=("FINNIFTY", "MIDCPNIFTY"))
 # 27 Nov 2026 (Amritpal: "Yes, but start with 2 lots and book 1 lot at 1R"; option backtest v15, 304 trades: the 5-EMA close beat the
 # 2 ATR trail, +2.0% vs +1.1% of premium a trade): exit "ema5_half1" = with 2+ lots, sell half the lots at entry + 1R (R = entry - first
 # stop), move the rest's stop to the entry, then out on a 5-minute close below the 5 EMA (or the stop, or 15:15). With 1 lot: 5 EMA only.
@@ -205,7 +205,9 @@ class OptTrader:
             return self.uni
         self._stage("building today's contract list")
         rows = self.rows_fn() or []
-        idx = [r for r in rows if r.get("kind") == "index"]
+        # 3 Dec 2026 (Amritpal "Yes"): FINNIFTY and MIDCPNIFTY options passed 0% of the live liquidity checks (spread over 0.5%), so
+        # their signals could never go to Angel - left out; NIFTY, BANKNIFTY and the 30 stocks stay.
+        idx = [r for r in rows if r.get("kind") == "index" and r["symbol"] not in CFG["skip_idx"]]
         bad = self._illiquid_names()
         stk = [r for r in sorted([r for r in rows if r.get("kind") != "index"], key=lambda r: -(r.get("atm_vol5") or 0)) if r["symbol"] not in bad][:CFG["top"]]
         if bad:
