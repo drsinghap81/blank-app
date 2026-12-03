@@ -2422,6 +2422,178 @@ async function lvSellBasket(E, btn) {
 const scBadge = (x) => (x ? `<em class="scb ${x.g ? 'g' : ''}" title="On ${x.n} strategies today, ${x.g} graded Good in the backtest">${x.g} of ${x.n} good</em>` : '');
 const TR_MK = [['NSE', 'India'], ['US', 'US'], ['ASX', 'ASX']];   // futures: the Bots tab above
 const TR_SYS = { mom: 'Momentum', tf: 'Cup 9/21', t9: '9/21', rt: 'Retest', pt: 'Pattern', vcp: 'VCP', my: 'My pick', pr: 'Pulse', s1: 'RSI', wc: 'Wealth', fl: 'Flags', gd: 'Gold' };
+/* ------------------------------------------------------------------ Trading terminal · India (3 Dec 2026)
+   Amritpal: "Critically review whole app and research top apps ... make the app like a trading terminal" -> Phase 1 (he chose all
+   four: live watchlist, one order ticket, positions / orders / GTT, top bar) plus the Today list, open risk and an activity feed.
+   One server read (/api/terminal) for the whole screen, refreshed every 30 s while it is open. Every order still goes through
+   /api/order (system rows, same checks) or /api/term/sell (your own sell of a position). The ticket's button says exactly what
+   will be sent - GTT at the trigger, limit now, after-market, or why it can't be sent (the GREAVESCOT case: a My pick trigger far
+   below the price is "stale", with Set new trigger instead of a GTT that would only fill on a dip). Phone: one column + a bottom
+   sheet ticket; computer (>= 1100 px): three columns with the ticket docked on the right. */
+const trClassic = () => { try { return localStorage.getItem('td.trClassic') === '1'; } catch (e) { return false; } };
+const TM = { T: null, sel: null, tab: 'pos', timer: null, filt: '' };
+const tmIN = (v, d = 0) => v == null || isNaN(v) ? '–' : Number(v).toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d });
+const tmRs = (v) => v == null || isNaN(v) ? '–' : (v < 0 ? '−' : '') + '₹' + (Math.abs(v) >= 1e5 ? tmIN(Math.abs(v) / 1e5, 2) + ' L' : tmIN(Math.abs(v)));
+const tmSg = (v, d = 1) => v == null || isNaN(v) ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + tmIN(Math.abs(v), d);
+const tmCls = (v) => v > 0 ? 'up' : v < 0 ? 'down' : '';
+const tmOut = (b) => b.outside && b.kind !== 'MY_GTT';   // your own picks are never "outside the split"
+const TM_ACT = { gtt: ['GTT', 'w'], limit: ['BUY NOW', 'g'], amo: ['AT OPEN', 'g'], wait_open: ['OPENS 09:15', 'm'], stale: ['OLD TRIGGER', 'x'], blocked: ['CAN\'T SEND', 'x'] };
+
+async function termLoad(el, chips, wire, quiet) {
+  const T = await lvApi('/api/terminal', { timeout: 45000 });
+  TM.T = T; termRender(el, chips, wire);
+  clearTimeout(TM.timer);
+  const tick = () => { if (state.view !== 'trade' || state.trMk !== 'NSE' || trClassic()) return;
+    if (document.hidden || TM.sel || $('#tmtk.open')) { TM.timer = setTimeout(tick, 15000); return; }    // a ticket is open: don't reset what you typed
+    termLoad(el, chips, wire, true).catch(() => { TM.timer = setTimeout(tick, 30000); }); };
+  TM.timer = setTimeout(tick, 30000);
+}
+function termRender(el, chips, wire) {
+  const T = TM.T; const tp = T.top; const R = T.regime || {};
+  const live = R.live || {}; const ig = R.indices || {};
+  const igTxt = Object.entries(ig).map(([k, v]) => `${k.replace('NIFTY ', '').replace('SMALLCAP 250', 'Small').replace('MIDCAP 150', 'Mid').replace('500', '500').replace('50', '50')} ${v.ok ? '✓' : '✗'}`).join(' · ');
+  const doNow = T.exits.map((x) => ({ ...x, _t: 'exit' })).concat(T.buys.filter((b) => !tmOut(b) && ['limit', 'amo', 'stale', 'wait_open'].includes(b.action)).map((b) => ({ ...b, _t: 'buy' })));
+  const waiting = T.buys.filter((b) => !tmOut(b) && b.action === 'gtt').map((b) => ({ ...b, _t: 'buy' })).concat(T.near.filter((n) => n.gap != null && n.gap <= 10).map((n) => ({ ...n, _t: 'near' }))).sort((a, b) => (a.gap ?? 99) - (b.gap ?? 99));
+  const blk = T.buys.filter((b) => b.action === 'blocked' || tmOut(b)).map((b) => ({ ...b, why: b.action === 'blocked' ? b.action_text : 'outside your split (0% in Systems & allocation) - your call' })).concat(T.blocked);
+  const nRetest = doNow.concat(waiting).filter((b) => /retest/i.test(b.system || b.kind || '')).length;
+  const cnt = (n, lab, c, f) => `<button class="tm-ct ${c}${TM.filt === f ? ' on' : ''}" data-tf="${f}"><b>${n}</b>${lab}</button>`;
+  const F = TM.filt; const keep = (r) => !F || (F === 'buy' && r._t === 'buy') || (F === 'exit' && r._t === 'exit') || (F === 'near' && r._t === 'near') || (F === 'retest' && /retest/i.test(r.system || r.kind || ''));
+  const sym = (r) => `<b>${esc(r.symbol)}</b>${r._t === 'exit' ? `<i class="tm-tag x">${r.outside ? 'EXIT · OUTSIDE' : 'EXIT'}</i>` : r._t === 'buy' ? `<i class="tm-tag ${TM_ACT[r.action][1]}">${TM_ACT[r.action][0]}</i>` : ''}${/retest/i.test(r.system || r.kind || '') ? '<i class="tm-tag b">RETEST</i>' : ''}${r.auto ? '<i class="tm-tag g">AUTO</i>' : ''}`;
+  const line = (r) => r._t === 'exit' ? `${esc(r.system || 'Not in a system')} · ${esc(r.why)}` : r._t === 'near' ? `${esc(r.system || '')} · ${esc((r.why || '').replace(/^watch only: /, ''))}`
+    : `${esc(r.system || '')} · ${tmIN(r.qty)} sh · ${r.action === 'gtt' ? `GTT at ${tmIN(r.trigger, 2)}` : r.action === 'limit' ? `limit ${tmIN(r.limit, 2)}` : r.action === 'amo' ? `after-market ${tmIN(r.limit || r.price, 2)}` : esc(r.action_text)}`;
+  const right = (r) => r._t === 'exit' ? `<span class="tm-v ${tmCls(r.pnl)}">${r.pnl == null ? '' : tmRs(r.pnl)}</span><button class="tm-b red" data-tk="${esc(r.id)}">Sell</button>`
+    : r._t === 'near' ? `<span class="tm-v">${tmIN(r.gap, 1)}%</span><button class="tm-b o" data-tk="${esc(r.id)}">View</button>`
+    : `<span class="tm-v">${r.ltp ? tmIN(r.ltp, 2) : ''}${r.gap != null && r.action === 'gtt' ? `<small>${tmIN(r.gap, 1)}% away</small>` : r.chg != null ? `<small class="${tmCls(r.chg)}">${tmSg(r.chg, 1)}%</small>` : ''}</span><button class="tm-b ${r.action === 'gtt' ? 'o' : r.action === 'stale' || r.action === 'blocked' ? 'o' : ''}" data-tk="${esc(r.id)}">${r.action === 'gtt' ? 'GTT' : r.action === 'stale' ? 'Fix' : 'Buy'}</button>`;
+  const rowH = (r) => `<div class="tm-r${TM.sel === r.id ? ' sel' : ''}" data-tk="${esc(r.id)}"><div class="tm-n">${sym(r)}<small>${line(r)}</small></div>${right(r)}</div>`;
+  const posH = T.positions.map((p) => `<div class="tm-r" data-pos="${esc(p.symbol)}"><div class="tm-n"><b>${esc(p.symbol)}</b><small>${esc(p.system || '')} · ${tmIN(p.qty)} sh · stop ${p.stop ? tmIN(p.stop, 2) : '–'} ${p.gtt ? '<span class="up">✓</span>' : '<span class="down">no GTT</span>'}</small></div>
+      <span class="tm-v ${tmCls(p.pnl)}">${tmRs(p.pnl)}<small class="${tmCls(p.day)}">today ${tmRs(p.day)}</small></span><button class="tm-b o" data-psell="${esc(p.symbol)}">Sell</button></div>`).join('')
+    + (T.other.length ? `<p class="tm-sub">Not in a system · ${T.other.length}: ${T.other.map((o) => esc(o.symbol)).join(', ')} <button class="lv-link" id="tmclassic2">manage ›</button></p>` : '');
+  const ordH = (T.orders || []).filter((o) => !o.error).map((o) => `<div class="tm-r"><div class="tm-n"><b>${esc(o.symbol)}</b><small>${esc(o.side)} ${tmIN(o.qty)} · ${esc(o.variety || '')} ${o.price ? '@ ' + tmIN(+o.price, 2) : ''}${o.text ? ' · ' + esc(String(o.text).slice(0, 90)) : ''}</small></div><span class="tm-tag ${/reject|cancel/i.test(o.status) ? 'x' : /complete/i.test(o.status) ? 'g' : 'm'}">${esc(String(o.status || '').toUpperCase())}</span></div>`).join('')
+    || `<p class="tm-sub">${(T.orders[0] || {}).error ? esc(T.orders[0].error) : 'No orders today.'}</p>`;
+  const gttH = (T.gtts || []).filter((g) => !g.error).map((g) => `<div class="tm-r"><div class="tm-n"><b>${esc(g.symbol)}</b><small>${esc(g.side)} ${tmIN(g.qty)} · trigger ${tmIN(g.trigger, 2)} · limit ${tmIN(g.price, 2)}</small></div><span class="tm-tag ${g.side === 'SELL' ? 'm' : 'g'}">${g.side === 'SELL' ? 'STOP' : 'BUY'}</span></div>`).join('')
+    || `<p class="tm-sub">${(T.gtts[0] || {}).error ? esc(T.gtts[0].error) : 'No active GTTs.'}</p>`;
+  const blkH = blk.map((b) => `<div class="tm-r" data-tk="${esc(b.id)}"><div class="tm-n"><b>${esc(b.symbol)}</b><small>${esc(b.system || '')} · ${esc(b.why)}</small></div><span class="tm-v">${b.ltp ? tmIN(b.ltp, 2) : ''}</span></div>`).join('') || '<p class="tm-sub">Nothing blocked.</p>';
+  const tabs = [['pos', `Positions ${T.positions.length}`], ['ord', `Orders ${(T.orders || []).filter((o) => !o.error).length}`], ['gtt', `GTTs ${(T.gtts || []).filter((g) => !g.error).length}`], ['blk', `Blocked ${blk.length}`]];
+  const rk = T.risk || {}; const LIM = 8;
+  const actC = (a) => a.level === 'bad' || /error|reject|fail|LOSS/i.test(a.kind + ' ' + a.text) ? 'r' : /fill|bought|sent|placed|auto/i.test(a.kind + ' ' + a.text) ? 'g' : /stop|raised|cancel/i.test(a.kind + ' ' + a.text) ? 'b' : 'm';
+  el.innerHTML = `${chips}
+  <div class="tm">
+    <header class="tm-top">
+      <div class="tm-k"><small>Account</small><b>${tmRs(tp.value)}</b></div>
+      <div class="tm-k"><small>Today</small><b class="${tmCls(tp.day_pnl)}">${tp.day_pnl >= 0 ? '+' : ''}${tmRs(tp.day_pnl)}${tp.day_pct != null ? ` <em>${tmSg(tp.day_pct, 2)}%</em>` : ''}</b></div>
+      <div class="tm-k"><small>Cash</small><b>${tmRs(tp.cash)}</b></div>
+      <div class="tm-k"><small>From high</small><b class="${(tp.from_high || 0) <= -10 ? 'down' : ''}">${tp.from_high == null ? '–' : tmSg(tp.from_high, 1) + '%'}</b></div>
+      <div class="tm-flags"><span class="tm-pill ${tp.orders_live ? 'live' : 'dry'}">${tp.orders_live ? 'LIVE' : 'DRY RUN'}</span><button class="tm-pill ${tp.auto_on ? 'on' : ''}" id="tmauto">AUTO ${tp.auto_on ? 'ON' : 'OFF'}</button><button class="tm-kill" id="tmkill">KILL</button></div>
+    </header>
+    <div class="tm-reg">${Object.entries(live).map(([k, v]) => `<span>${esc(k)} <b class="${tmCls(v)}">${tmSg(v, 2)}%</b></span>`).join('')}
+      ${igTxt ? `<span>Trend ${igTxt}</span>` : ''}${R.gate && R.gate !== 'off' ? `<span>${R.gate === 'rsi60' ? 'RSI gate' : 'Index gate'} <b>${R.gate_blocked} blocked</b></span>` : ''}
+      <span>${T.market_open ? '<b class="up">● open</b>' : 'closed'} · ${esc(T.at.slice(11, 16))} IST</span></div>
+    <div class="tm-grid">
+      <section class="tm-col">
+        <div class="tm-cts">${cnt(doNow.filter((r) => r._t === 'buy').length, 'Buy', 'g', 'buy')}${cnt(T.exits.length, 'Exit', 'x', 'exit')}${cnt(waiting.length, 'Near', 'w', 'near')}${cnt(nRetest, 'Retest', 'b', 'retest')}</div>
+        <div class="tm-card"><h3>Do now <span>${doNow.filter(keep).length}</span></h3>${doNow.filter(keep).map(rowH).join('') || '<p class="tm-sub">Nothing to do right now.</p>'}</div>
+        <div class="tm-card"><h3>Watch <span>closest to trigger first</span></h3>${waiting.filter(keep).slice(0, 20).map(rowH).join('') || '<p class="tm-sub">Nothing near a trigger.</p>'}</div>
+      </section>
+      <section class="tm-col">
+        <div class="tm-card"><h3>Open risk <span>if every stop hit</span></h3>
+          <div class="tm-risk"><b>${tmRs(rk.total)} · ${tmIN(rk.pct, 1)}%</b><small>of the account · guide ${LIM}%</small></div>
+          <div class="tm-bar">${(rk.by_sector || []).map((s, i) => `<i style="width:${Math.min(100, (s.pct || 0) / LIM * 100)}%;opacity:${1 - i * 0.15}"></i>`).join('')}</div>
+          <p class="tm-sub">${(rk.by_sector || []).slice(0, 4).map((s) => `${esc(s.sector)} ${tmIN(s.pct, 1)}%`).join(' · ') || 'No open risk.'} · ${T.positions.length} positions${rk.largest_pct ? ` · largest ${tmIN(rk.largest_pct, 0)}% of the account` : ''}</p></div>
+        <div class="tm-card"><div class="tm-tabs" role="tablist">${tabs.map(([k, n]) => `<button role="tab" data-tt="${k}" aria-selected="${TM.tab === k}">${n}</button>`).join('')}</div>
+          <div class="tm-tb">${{ pos: posH || '<p class="tm-sub">No positions.</p>', ord: ordH, gtt: gttH, blk: blkH }[TM.tab]}</div></div>
+        <div class="tm-card"><h3>Activity <span>today, newest first</span></h3>${(T.activity || []).slice(0, 25).map((a) => `<div class="tm-a"><time>${esc(a.t)}</time><i class="tm-dot ${actC(a)}"></i><span>${esc(a.text)}</span></div>`).join('') || '<p class="tm-sub">Nothing yet today.</p>'}</div>
+      </section>
+      <aside class="tm-col tm-dock" id="tmdock"><div class="tm-card tm-empty"><b>Order ticket</b><p>Tap Buy, Sell or a stock to open it here, already filled in with the system's numbers.</p></div></aside>
+    </div>
+    <p class="tm-foot">${T.mode === 'LIVE' ? '<b>Real orders on Angel.</b>' : 'Dry run: nothing is sent to Angel.'} Refreshes every 30 s · <button class="lv-link" id="tmclassic">Classic list</button> · <button class="lv-link" id="tmfull">Full view</button></p>
+  </div>
+  <div class="tm-sheet" id="tmtk" aria-hidden="true"><div class="tm-sh-bg" data-x="1"></div><div class="tm-sh" role="dialog" aria-label="Order ticket"></div></div>`;
+  wire();
+  const all = (id) => T.exits.find((x) => x.id === id) && { ...T.exits.find((x) => x.id === id), _t: 'exit' } || T.buys.concat(T.near, T.blocked).find((x) => x.id === id);
+  el.querySelectorAll('[data-tk]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); const r = all(b.dataset.tk); if (r) termTicket(r, el, chips, wire); }));
+  el.querySelectorAll('[data-psell]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); const p = T.positions.find((x) => x.symbol === b.dataset.psell); if (p) termTicket({ ...p, _t: 'pos', id: 'POS-' + p.symbol }, el, chips, wire); }));
+  el.querySelectorAll('[data-pos]').forEach((b) => b.addEventListener('click', () => lvOpen({ symbol: b.dataset.pos, kind: 'HOLD' }, 'NSE')));
+  el.querySelectorAll('[data-tt]').forEach((b) => b.addEventListener('click', () => { TM.tab = b.dataset.tt; termRender(el, chips, wire); }));
+  el.querySelectorAll('[data-tf]').forEach((b) => b.addEventListener('click', () => { TM.filt = TM.filt === b.dataset.tf ? '' : b.dataset.tf; termRender(el, chips, wire); }));
+  const cl = () => { try { localStorage.setItem('td.trClassic', '1'); } catch (e) { /* */ } clearTimeout(TM.timer); loadTrade(); };
+  el.querySelector('#tmclassic').addEventListener('click', cl); { const c2 = el.querySelector('#tmclassic2'); if (c2) c2.addEventListener('click', cl); }
+  el.querySelector('#tmfull').addEventListener('click', () => { state.lvMk = 'NSE'; show('live'); });
+  el.querySelector('#tmauto').addEventListener('click', () => show('auto'));
+  el.querySelector('#tmkill').addEventListener('click', () => { show('auto'); let k = 0; const go = () => { const b = $('#aukall'); if (b) { b.scrollIntoView({ behavior: 'smooth', block: 'center' }); b.focus(); return; } if (++k < 40) setTimeout(go, 250); }; go(); });
+  el.querySelector('#tmtk [data-x]').addEventListener('click', () => termClose());
+  if (TM.sel && window.matchMedia('(min-width: 1100px)').matches) { const p = TM.sel.startsWith('POS-') && T.positions.find((x) => 'POS-' + x.symbol === TM.sel);
+    const r = p ? { ...p, _t: 'pos', id: TM.sel } : all(TM.sel); if (r) termTicket(r, el, chips, wire, true); else TM.sel = null; }
+}
+function termClose() { const s = $('#tmtk'); if (s) { s.classList.remove('open'); s.setAttribute('aria-hidden', 'true'); } TM.sel = null; document.querySelectorAll('.tm-r.sel').forEach((r) => r.classList.remove('sel')); }
+/* one order ticket for every row: the system's own qty / price / stop; one confirm; the button names what is really sent */
+function termTicket(r, el, chips, wire, keepScroll) {
+  TM.sel = r.id; document.querySelectorAll('.tm-r').forEach((x) => x.classList.toggle('sel', x.dataset.tk === r.id || x.dataset.pos === r.symbol && r._t === 'pos'));
+  const desk = window.matchMedia('(min-width: 1100px)').matches;
+  const host = desk ? $('#tmdock') : $('#tmtk .tm-sh'); if (!host) return;
+  const T = TM.T;
+  const kind = r._t === 'exit' ? 'exit' : r._t === 'pos' ? 'pos' : r.action ? 'buy' : 'info';
+  const maxQ = kind === 'buy' ? r.qty : r.qty; let q = r.qty;
+  const px = kind === 'buy' ? (r.action === 'limit' || r.action === 'amo' ? (r.limit || r.price) : r.trigger || r.price) : r.ltp;
+  const stop = r.stop;
+  const head = `<div class="tk-h"><div><b>${esc(r.symbol)}</b><small>${esc(r.system || (kind === 'pos' ? 'Position' : ''))}</small></div><div class="tk-px">${r.ltp ? tmIN(r.ltp, 2) : '–'}${r.chg != null ? `<small class="${tmCls(r.chg)}">${tmSg(r.chg, 2)}%</small>` : ''}</div>${desk ? '' : '<button class="tk-x" aria-label="Close">✕</button>'}</div>`;
+  let body = '', btn = '', alt = '';
+  if (kind === 'buy') {
+    const a = r.action; const tone = { gtt: 'b', limit: 'g', amo: 'g', wait_open: 'w', stale: 'w', blocked: 'r' }[a];
+    const grid = `<div class="tk-f"><label><small>Qty</small><span class="tk-q"><button data-q="-1" aria-label="Less">−</button><input id="tkq" type="number" inputmode="numeric" min="1" max="${maxQ}" value="${q}"><button data-q="1" aria-label="More">+</button></span></label>
+        <div><small>${a === 'gtt' ? 'Trigger' : 'Limit'}</small><b>${tmIN(px, 2)}</b></div><div><small>Cost</small><b id="tkc">${tmRs(q * px)}</b></div>
+        <div><small>Stop</small><b>${stop ? tmIN(stop, 2) : '–'}</b></div><div><small>Risk</small><b id="tkr">${stop ? tmRs(q * (px - stop)) : '–'}</b></div><div><small>Of capital</small><b id="tkp">${T.top.capital ? tmIN(q * px / T.top.capital * 100, 1) + '%' : '–'}</b></div></div>`;
+    body = `${['stale', 'blocked'].includes(a) ? '' : grid}
+      <p class="tk-note ${tone}">${esc(r.action_text || '')}${r.note ? `<br><small>${esc(r.note)}</small>` : ''}</p>`;
+    const lab = { gtt: `Place GTT buy · ${q} at ${tmIN(r.trigger, 2)}`, limit: `Buy ${q} @ ${tmIN(r.limit, 2)}`, amo: `Buy ${q} at the open @ ${tmIN(r.limit || r.price, 2)}` }[a];
+    btn = lab ? `<button class="tk-go" id="tkgo">${lab}</button>` : `<button class="tk-go" disabled>${a === 'wait_open' ? 'Sends in market hours (09:15 IST)' : a === 'stale' ? 'Not sendable at this trigger' : 'Can\'t send'}</button>`;
+    if (a === 'stale') alt = `<div class="tk-alt"><label class="tk-nt"><small>New trigger</small><input id="tknt" type="number" step="0.05" value="${(r.ltp * 1.002).toFixed(2)}"></label><button id="tkset">Set new trigger</button></div>
+      <p class="tk-small">Keeps your stop ${tmIN(stop, 2)} (now ${tmIN((1 - stop / (r.ltp * 1.002)) * 100, 1)}% below). The system check runs again after you set it.</p>`;
+    if (r.auto) alt += '<p class="tk-small">Auto buy is on: the server places this at 09:20 IST by itself. Buying here as well is not needed.</p>';
+  } else if (kind === 'exit') {
+    body = `<div class="tk-f"><div><small>Qty</small><b>${tmIN(r.qty)}</b></div><div><small>Price</small><b>${tmIN(r.ltp, 2)}</b></div><div><small>P&amp;L</small><b class="${tmCls(r.pnl)}">${tmRs(r.pnl)}</b></div></div>
+      <p class="tk-note r">Exit: ${esc(r.why)}</p><p class="tk-small">${T.market_open ? 'Limit 1% under the live price.' : 'After-market order for the open.'} Its stop GTT is cancelled with the sale.${r.auto ? ' Auto sell is on: the server sells this at 09:16 IST by itself.' : ''}</p>`;
+    btn = `<button class="tk-go red" id="tkgo">Sell ${tmIN(r.qty)} ${esc(r.symbol)}</button>`;
+  } else if (kind === 'pos') {
+    body = `<div class="tk-f"><label><small>Qty</small><span class="tk-q"><button data-q="-1" aria-label="Less">−</button><input id="tkq" type="number" inputmode="numeric" min="1" max="${r.qty}" value="${r.qty}"><button data-q="1" aria-label="More">+</button></span></label>
+        <div><small>Avg</small><b>${tmIN(r.avg, 2)}</b></div><div><small>P&amp;L</small><b class="${tmCls(r.pnl)}">${tmRs(r.pnl)}</b></div><div><small>Stop GTT</small><b>${r.stop ? tmIN(r.stop, 2) : '–'} ${r.gtt ? '✓' : ''}</b></div></div>
+      <p class="tk-note w">Your call: the system has not signalled an exit.</p><p class="tk-small">${T.market_open ? 'Limit 0.5% under the live price.' : 'After-market limit 2% under the last price.'} Selling all cancels the stop GTT after Angel accepts the sale; part of it keeps the stop and resizes it after the fill.</p>`;
+    btn = `<button class="tk-go red" id="tkgo">Sell ${tmIN(r.qty)} ${esc(r.symbol)}</button>`;
+  } else {
+    body = `<p class="tk-note ${r.gap != null ? 'w' : 'r'}">${esc(r.why || r.note || '')}</p>${r.gap != null ? `<p class="tk-small">${tmIN(r.gap, 1)}% below the level it needs.</p>` : ''}`;
+  }
+  host.innerHTML = `<div class="tm-card tk">${head}${body}${btn}${alt}<div class="tk-alt"><button id="tkch">Chart</button>${desk ? '<button id="tkcl">Close</button>' : ''}</div></div>`;
+  if (!desk) { const s = $('#tmtk'); s.classList.add('open'); s.setAttribute('aria-hidden', 'false'); host.querySelector('.tk-x').addEventListener('click', termClose); }
+  else if (!keepScroll) host.scrollIntoView({ block: 'nearest' });
+  const qi = host.querySelector('#tkq');
+  const upd = () => { q = Math.max(1, Math.min(maxQ, Math.floor(+qi.value || 1))); qi.value = q;
+    const c = host.querySelector('#tkc'); if (c) c.textContent = tmRs(q * px); const rr = host.querySelector('#tkr'); if (rr && stop) rr.textContent = tmRs(q * (px - stop));
+    const pp = host.querySelector('#tkp'); if (pp && T.top.capital) pp.textContent = tmIN(q * px / T.top.capital * 100, 1) + '%';
+    const g = host.querySelector('#tkgo'); if (g) g.textContent = g.textContent.replace(/(Buy|GTT buy ·|Sell) [\d,]+/, (m, w) => `${w} ${q.toLocaleString('en-IN')}`); };
+  if (qi) { qi.addEventListener('input', upd); host.querySelectorAll('[data-q]').forEach((b) => b.addEventListener('click', () => { qi.value = (+qi.value || 0) + +b.dataset.q; upd(); })); }
+  host.querySelector('#tkch').addEventListener('click', () => { if (!desk) termClose(); lvOpen(r, 'NSE'); });
+  { const c = host.querySelector('#tkcl'); if (c) c.addEventListener('click', () => { host.innerHTML = '<div class="tm-card tm-empty"><b>Order ticket</b><p>Tap Buy, Sell or a stock to open it here.</p></div>'; termClose(); }); }
+  const go = host.querySelector('#tkgo');
+  if (go) go.addEventListener('click', async () => {
+    const side = kind === 'buy' ? 'BUY' : 'SELL'; const qq = kind === 'exit' ? r.qty : q; const conf = `${side} ${qq} ${r.symbol}`;
+    const what = kind === 'buy' ? (r.action === 'gtt' ? `GTT buy on Angel at ${tmIN(r.trigger, 2)} (waits until the price reaches it)` : r.action === 'amo' ? `After-market limit ${tmIN(r.limit || r.price, 2)}` : `Limit ${tmIN(r.limit, 2)} now`) + (stop ? `\nProtective stop after the fill: about ${tmIN(stop, 2)}` : '') : kind === 'exit' ? `System exit: ${r.why}` : 'Your own sell (no system exit)';
+    if (!window.confirm(`${T.mode === 'LIVE' ? 'Send to Angel One' : 'Dry run (nothing is sent)'}?\n\n${conf}\n${what}`)) return;
+    const lab = go.textContent; go.disabled = true; go.textContent = 'Sending…';
+    try {
+      const j = kind === 'pos' ? await lvApi('/api/term/sell', { method: 'POST', body: JSON.stringify({ symbol: r.symbol, qty: qq, confirm: conf }), timeout: 30000 })
+        : await lvApi('/api/order', { method: 'POST', body: JSON.stringify({ id: r.id, qty: qq, confirm: conf }), timeout: 30000 });
+      alertMsg(j.msg || (j.sent ? `Sent to Angel: ${conf}` : `Dry run: ${conf} would be sent. Nothing went to Angel.`), true);
+      termClose(); state._planC = null; setTimeout(() => termLoad(el, chips, wire).catch((e) => alertMsg(e.message)), 1500);
+    } catch (e) { alertMsg('Not sent: ' + e.message); go.disabled = false; go.textContent = lab; }
+  });
+  const st = host.querySelector('#tkset');
+  if (st) st.addEventListener('click', async () => { const nt = +host.querySelector('#tknt').value;
+    if (!(nt > stop)) { alertMsg('The new trigger must be above your stop.'); return; }
+    st.disabled = true; st.textContent = 'Saving…';
+    try { const L = await lvApi('/api/mypicks'); const m = (L.rows || []).find((x) => x.symbol === r.symbol) || {};
+      await lvApi('/api/mypicks', { method: 'POST', body: JSON.stringify({ symbol: r.symbol, trigger: nt, stop: m.stop || stop, target: m.target && m.target > nt ? m.target : null, note: m.note || '', src: m.src || '', name: m.name || '' }) });
+      alertMsg(`${r.symbol}: trigger now ${tmIN(nt, 2)}. The ticket updates with the new action.`, true); termClose(); state._planC = null; termLoad(el, chips, wire).catch((e) => alertMsg(e.message)); }
+    catch (e) { alertMsg(e.message); st.disabled = false; st.textContent = 'Set new trigger'; } });
+}
 async function loadTrade() {
   $('#title').textContent = 'Trade Live'; $('#asof').textContent = '';
   const el = $('#view-trade'); if (!el) return;
@@ -2433,7 +2605,10 @@ async function loadTrade() {
   el.innerHTML = chips + '<p class="muted pad">Loading today\'s list…</p>'; wire();
   if (!lvCfg().url) { el.innerHTML = chips + `<div class="tr-empty"><b>Connect your server first</b><p>Trade Live sends orders through your server. Connect it once in Full view → Settings.</p><button class="tr-go" data-go2="live">Open Full view</button></div>`; wire();
     el.querySelector('[data-go2]').addEventListener('click', () => show('live')); return; }
-  let D; try { D = mk === 'NSE' ? await trIndia() : await trWorld(mk); } catch (e) {
+  let D; try { if (mk === 'NSE' && !trClassic() && !state._termNA) {
+      // the server learns /api/terminal with its next update (after the Indian close) - until then the classic list shows
+      try { await termLoad(el, chips, wire); return; } catch (e) { if (/not found|404/i.test(e.message)) state._termNA = true; else throw e; } }
+    D = mk === 'NSE' ? await trIndia() : await trWorld(mk); } catch (e) {
     // 24 Nov 2026: the server's sign-in lasts 12 hours - log in right here instead of an error
     if (/log in again|401|not connected/i.test(e.message) || !lvCfg().token) {
       el.innerHTML = chips + `<form class="tr-empty" id="trlog" autocomplete="on"><b>Log in to your server</b><p>Your sign-in lasts 12 hours. Enter the app password to load today's list.</p>
@@ -2475,7 +2650,7 @@ async function loadTrade() {
       <div class="tr-pw" style="margin-top:8px"><input id="othpw" type="password" placeholder="App password"><input id="othcf" placeholder="Type SELL n" autocapitalize="characters"><button class="lv-btn sell" id="othgo">Sell ticked</button></div>
       <p class="tr-none">Sells the whole holding of each ticked stock: in market hours a limit 0.5% under the live price; after 3:45 pm IST an after-market order 2% under the last price. ${D.real ? '<b>Real orders on Angel.</b>' : 'Dry run: nothing is sent.'}</p>
       ${mk === 'NSE' ? '<p class="tr-none"><b>Keeping one?</b> <button class="lv-link" id="tradopt">Adopt it into a system ›</button> gives it a system, a protective stop on Angel and an exit signal.</p>' : ''}</details>` : ''}
-    <p class="tr-full"><button class="lv-link" id="trfull">Full view · settings, split and records</button></p>
+    <p class="tr-full">${mk === 'NSE' ? '<button class="lv-link" id="trterm">Terminal view ›</button> · ' : ''}<button class="lv-link" id="trfull">Full view · settings, split and records</button></p>
     <div class="tr-bar"><button id="trsend" disabled>Tick stocks to send</button></div>`;
   wire(); alCard($('#tral'), mk);   // 27 Nov 2026: the alerts ticker (and "How alerts worked") on the Trade page too
   { const og = el.querySelector('#othgo'); if (og) {
@@ -2495,6 +2670,7 @@ async function loadTrade() {
   el.querySelectorAll('[data-all]').forEach((b) => b.addEventListener('click', () => { const L2 = b.dataset.all === 'sell' ? sells : buys; const all = L2.filter(sendable).every((r) => P[r.id]); L2.filter(sendable).forEach((r) => { P[r.id] = !all; }); upd(); }));
   el.querySelectorAll('[data-op]').forEach((b) => b.addEventListener('click', () => { const r = (b.dataset.s === 'sell' ? sells : buys)[+b.dataset.op]; trChart(r, mk, sendable(r) ? () => { P[r.id] = true; upd(); } : null, () => { P[r.id] = false; upd(); }); }));
   el.querySelector('#trfull').addEventListener('click', () => { state.lvMk = mk; show('live'); });
+  { const tt = el.querySelector('#trterm'); if (tt) tt.addEventListener('click', () => { try { localStorage.removeItem('td.trClassic'); } catch (e) { /* */ } loadTrade(); }); }
   /* 1 Dec 2026 (Amritpal: "I don't see adopt here" - GRAPHITE bought by an orphan GTT): straight to the Adopt card in the full view */
   const ta = el.querySelector('#tradopt'); if (ta) ta.addEventListener('click', () => { state.lvMk = mk; state.lvTab = 'hold'; try { sessionStorage.setItem('td.lvTab', 'hold'); } catch (e) { /* */ } show('live');
     let k = 0; const go = () => { const b = $('#adoptcard'); if (b && b.closest('[hidden]') == null && typeof adoptCard === 'function') { adoptCard(true).then(() => b.scrollIntoView({ behavior: 'smooth', block: 'start' })); return; } if (++k < 40) setTimeout(go, 250); }; go(); });

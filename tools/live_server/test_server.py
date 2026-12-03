@@ -2230,3 +2230,53 @@ def test_guard_excludes_pledge(tmp_path):
                rms=dict(availablecash=1_000_000.0, collateral=1_150_000.0, net=2_150_000.0))
     g = A.guard(acc)
     assert g["nav"] == 1_250_000.0          # 1.0 L available - 11.5 L pledge collateral (Angel counts it in) + 14 L holdings
+
+
+def test_terminal(tmp_path):
+    """3 Dec 2026 trading terminal: one read for the India screen; the ticket's action per buy matches what /api/order sends."""
+    A, c = client(tmp_path)
+    tok = c.post("/api/login", json={"password": "pw"}).json()["token"]; h = {"Authorization": "Bearer " + tok}
+    A.market_open = lambda t=None: False; A.amo_window = lambda t=None: True
+    T = c.get("/api/terminal", headers=h)
+    assert T.status_code == 200, T.text
+    T = T.json()
+    for k in ("top", "regime", "exits", "buys", "near", "blocked", "positions", "risk", "orders", "gtts", "activity"):
+        assert k in T, k
+    assert T["top"]["value"] >= 0 and T["mode"] == "DRY RUN"
+    for b in T["buys"]:
+        assert b["action"] in ("gtt", "limit", "amo", "wait_open", "stale", "blocked")
+    amo = [b for b in T["buys"] if b["action"] == "amo"]
+    if amo:
+        b = amo[0]
+        r = c.post("/api/order", headers=h, json={"id": b["id"], "qty": b["qty"], "confirm": f"BUY {b['qty']} {b['symbol']}"})
+        assert r.status_code == 200 and r.json()["order"]["variety"] == "AMO"
+    # My pick far past its trigger -> stale (the GREAVESCOT case), just past -> limit in market hours, below -> GTT
+    A.market_open = lambda t=None: True
+    r = dict(kind="MY_GTT", trigger=319.5, price=320.0, stop=293.94, symbol="X")
+    assert A.term_action(r, 356.5)[0] == "stale"
+    a, lim, _ = A.term_action(r, 325.0); assert a == "limit" and lim <= 319.5 * 1.03 + 0.01
+    assert A.term_action(r, 310.0)[0] == "gtt"
+    assert A.term_action(r, 290.0)[0] == "blocked"
+    # the activity feed reads today's order log in IST
+    A.log("order_error", symbol="ABC", side="BUY", qty=5, error="price band")
+    T2 = c.get("/api/terminal", headers=h).json()
+    assert any("Angel rejected" in a["text"] and "ABC" in a["text"] for a in T2["activity"])
+
+
+def test_term_sell(tmp_path):
+    """3 Dec 2026 terminal Sell on a position: sell first, then cancel its stop GTT; refused sell leaves the GTT alone."""
+    A, c = client(tmp_path, live="1")
+    tok = c.post("/api/login", json={"password": "pw"}).json()["token"]; h = {"Authorization": "Bearer " + tok}
+    A.market_open = lambda t=None: True
+    A.broker.hold = {"RELIANCE": 10}
+    J = A.journal(); J["RELIANCE"] = dict(state="open", system="Monthly ATH", qty=10, entry=100.0, stop=90.0, gtt_id="G1", gtt_trigger=85.0); A.save_journal(J)
+    bad = c.post("/api/term/sell", headers=h, json={"symbol": "RELIANCE", "qty": 10, "confirm": "SELL 9 RELIANCE"}); assert bad.status_code == 400
+    over = c.post("/api/term/sell", headers=h, json={"symbol": "RELIANCE", "qty": 11, "confirm": "SELL 11 RELIANCE"}); assert over.status_code == 400
+    cancels = []; A.broker.gtt_cancel = lambda gid, sym: cancels.append(gid)
+    orig = A.broker.place; A.broker.place = lambda p: (_ for _ in ()).throw(RuntimeError("RMS: rejected"))
+    r = c.post("/api/term/sell", headers=h, json={"symbol": "RELIANCE", "qty": 10, "confirm": "SELL 10 RELIANCE"})
+    assert r.status_code == 502 and not cancels and A.journal()["RELIANCE"]["gtt_id"] == "G1"
+    A.broker.place = orig; A._acc["d"] = None
+    r = c.post("/api/term/sell", headers=h, json={"symbol": "RELIANCE", "qty": 10, "confirm": "SELL 10 RELIANCE"})
+    assert r.status_code == 200 and r.json()["sent"] and cancels == ["G1"], r.text
+    e = A.journal()["RELIANCE"]; assert e["state"] == "exiting" and not e.get("gtt_id")

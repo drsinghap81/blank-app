@@ -2158,6 +2158,213 @@ def orders(_=Depends(auth)):
     return dict(book=book, log=today_log(), mode="LIVE" if is_live() else "DRY RUN")
 
 
+# ------------------------------------------------------------------ Trading terminal (3 Dec 2026)
+# Amritpal: "Critically review whole app ... make the app like a trading terminal" -> Phase 1: top bar, Today (do now / watch),
+# one order ticket, positions / orders / GTTs, open risk and an activity feed. One read for the whole India screen; every ORDER
+# still goes through /api/order (same checks, fresh Angel read). The ticket action per buy mirrors /api/order exactly, so the
+# button says what will really be sent (GTT at the trigger, limit now, after-market, or not sendable and why).
+def term_action(r, ltp, t=None):
+    """-> (action, limit or None, text). action: gtt | limit | amo | wait_open | stale | blocked"""
+    t = t or ist_now(); E = r.get("trigger") or r["price"]
+    if not ltp:
+        return "blocked", None, "no live price from Angel right now"
+    if r.get("stop") and ltp <= r["stop"]:
+        return "blocked", None, f"price {ltp:.2f} is at or below the stop {r['stop']:.2f} - the setup is invalid"
+    if r.get("kind") == "MY_GTT":
+        T0 = float(r["trigger"])
+        if ltp <= T0:
+            return "gtt", None, f"GTT buy waits on Angel at {T0:.2f} ({(T0 / ltp - 1) * 100:.1f}% above the price)"
+        if ltp > T0 * (1 + CHASE):
+            return "stale", None, (f"price is {(ltp / T0 - 1) * 100:.1f}% above your trigger {T0:.2f} - a GTT here only fills on a dip. "
+                                   "Set a new trigger, or skip it")
+        if not market_open(t):
+            return "wait_open", None, f"{(ltp / T0 - 1) * 100:.1f}% past your trigger - buys as a limit in market hours"
+        return "limit", round(min(ltp * 1.01, T0 * (1 + CHASE)), 2), f"past your trigger by {(ltp / T0 - 1) * 100:.1f}% - limit buy now"
+    st, lim, why = live_check(r, ltp)
+    if r.get("kind") in STOP_KINDS and st == "wait":
+        return "gtt", None, f"GTT buy waits on Angel at {float(r['trigger']):.2f} ({(float(r['trigger']) / ltp - 1) * 100:.1f}% above the price)"
+    if st in ("broken", "missed", "ran"):
+        return "blocked", None, why
+    if market_open(t):
+        return "limit", lim or r["price"], why or "limit buy now"
+    if r.get("kind") in STOP_KINDS:
+        return "wait_open", None, "already past its trigger - buys as a capped limit in market hours"
+    if amo_window(t):
+        return "amo", r["price"], f"after-market order at {r['price']:.2f} for the open"
+    return "wait_open", None, "send between 15:45 and 08:57 IST (after-market) or in market hours"
+
+
+def _term_sector():
+    try:
+        return nind_job().st.get("rows") or {}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+TERM_LOG = {"order": "Sent to Angel", "dry": "Dry run", "gtt_buy": "GTT buy placed", "order_error": "Angel rejected", "gtt_cancel": "GTT cancelled",
+            "gtt_cancel_error": "GTT cancel failed", "gtt": "Protective GTT placed", "gtt_error": "Protective GTT failed", "gtt_oco": "Stop + target GTT placed",
+            "gtt_oco_error": "Stop + target GTT failed", "gtt_trail": "Stop raised", "gtt_trail_error": "Stop raise failed", "gtt_restop": "Stop re-placed",
+            "gtt_resized": "Stop resized", "gtt_buy_cancel": "GTT buy cancelled", "gtt_buy_cancel_error": "GTT buy cancel failed",
+            "gtt_orphan_cancel": "Old GTT cancelled", "filled": "Filled", "sold": "Sold", "kill": "Kill switch", "basket": "Basket sent",
+            "basket_auto": "Auto basket", "basket_auto_error": "Auto basket failed", "auto_buy": "Auto buy", "auto_sell": "Auto sell",
+            "auto_adopt": "Adopted into a system", "auto_adopt_error": "Adopt failed", "auto_manual": "Auto switched off"}
+
+
+def _term_log(d0):
+    """today's lines of the order log (IST day), newest last: what the app sent, placed, cancelled or had rejected."""
+    p = os.path.join(DATA, "orders.jsonl"); out = []
+    try:
+        with open(p, "rb") as f:
+            f.seek(0, 2); n = f.tell(); f.seek(max(0, n - 600_000)); L = f.read().decode("utf-8", "ignore").splitlines()[1:]
+    except FileNotFoundError:
+        return out
+    ist = timezone(timedelta(hours=5, minutes=30))
+    for ln in L:
+        try:
+            r = json.loads(ln)
+        except Exception:  # noqa: BLE001
+            continue
+        k = r.get("kind")
+        if k not in TERM_LOG:
+            continue
+        try:
+            ti = datetime.fromisoformat(str(r["t"]).replace("Z", "+00:00")).astimezone(ist)
+        except Exception:  # noqa: BLE001
+            continue
+        if ti.date().isoformat() != d0:
+            continue
+        pp = r.get("params") or {}; px = pp.get("price") or pp.get("trigger") or r.get("price") or r.get("trigger")
+        txt = " ".join(str(x) for x in (r.get("side"), r.get("qty"), r.get("symbol")) if x)
+        if px:
+            txt += f" @ {px}"
+        if r.get("error"):
+            txt += f" · {str(r['error'])[:160]}"
+        out.append(dict(t=ti.strftime("%H:%M"), kind=k, symbol=r.get("symbol"), level="bad" if "error" in k else None, text=f"{TERM_LOG[k]} · {txt}".strip(" ·")))
+    return out
+
+
+@app.get("/api/terminal")
+def terminal(_=Depends(auth)):
+    t0 = time.time(); t = ist_now()
+    try:
+        acc = account_cached(60); S = sized(acc)
+    except Exception as ex:  # noqa: BLE001
+        raise HTTPException(502, f"couldn't read your Angel account: {angel_msg(ex)}")
+    G = S.get("guard") or {}
+    hold = [h for h in acc["holdings"] if h["qty"] > 0]
+    day_pnl = sum(h["qty"] * (h["ltp"] - h["close"]) for h in hold if h.get("close") and h.get("ltp"))
+    day_pnl += sum(float(p.get("pnl") or 0) for p in acc.get("positions") or [])
+    try:
+        A = auto_status()
+    except Exception:  # noqa: BLE001
+        A = {}
+    # live prices for every row in one Angel call
+    rows = [r for r in S["rows"] if r.get("tier") != "more"]
+    syms = sorted({r["symbol"] for r in rows} | {e["symbol"] for e in S["exits"]} | {x["symbol"] for x in S["trades"]})
+    try:
+        Q = broker.quotes(syms[:150]) if syms else {}
+    except Exception:  # noqa: BLE001
+        Q = {}
+    lt = lambda s: (Q.get(s) or {}).get("ltp") or None  # noqa: E731
+    buys, blocked, near = [], [], []
+    for r in rows:
+        E = r.get("trigger") or r["price"]; px = lt(r["symbol"])
+        base = dict(id=r["id"], symbol=r["symbol"], system=r.get("system"), kind=r.get("kind"), tier=r.get("tier"), qty=r.get("qty") or 0,
+                    trigger=r.get("trigger"), price=r.get("price"), stop=r.get("stop"), value=r.get("value"), risk_amt=r.get("risk_amt"),
+                    pct_cap=r.get("pct_cap"), ltp=px, chg=round((px / Q[r["symbol"]]["prev"] - 1) * 100, 2) if px and (Q.get(r["symbol"]) or {}).get("prev") else None,
+                    note=r.get("note") or "", surv=r.get("surv"), reserve=r.get("reserve"), outside=r.get("outside"), target=r.get("target"))
+        if r.get("skip") or not (r.get("qty") or 0) > 0:
+            why = r.get("skip") or "too small for your capital at this risk"
+            if why.startswith("watch only") and px and E and px < E:
+                near.append(dict(base, gap=round((E / px - 1) * 100, 2), why=why))
+            elif not why.startswith(("already held", "order sent")):
+                blocked.append(dict(base, why=why))
+            continue
+        a, lim, txt = term_action(r, px, t)
+        if a == "gtt" and px and E:
+            base["gap"] = round((E / px - 1) * 100, 2)
+        buys.append(dict(base, action=a, limit=lim, action_text=txt, auto=bool(A.get("stock_buy") and not r.get("reserve") and not r.get("outside")
+                                                                                   and r.get("kind") != "MY_GTT" and not r.get("surv"))))
+    near.sort(key=lambda x: x["gap"])
+    J = journal(); sysT = {x["symbol"] for x in S["trades"] if x.get("system")}
+    exits = []
+    for e in S["exits"]:
+        if not e.get("qty"):
+            continue
+        h = next((h for h in hold if h["symbol"] == e["symbol"]), {})
+        exits.append(dict(id=e["id"], symbol=e["symbol"], qty=e["qty"], system=e.get("system"), why=e.get("why") or "", ltp=lt(e["symbol"]) or h.get("ltp"),
+                          pnl=round(h["qty"] * (h["ltp"] - h["avg"])) if h.get("avg") and h.get("ltp") else None, outside=bool(e.get("outside")),
+                          auto=bool(A.get("stock_sell") and e["symbol"] in sysT and not e.get("outside"))))
+    # positions with their protective level and the risk left if every stop hits
+    SEC = _term_sector(); pos = []; risk = 0.0; by_sec = {}
+    hmap = {h["symbol"]: h for h in hold}
+    for x in S["trades"]:
+        if x.get("state") != "open":
+            continue
+        h = hmap.get(x["symbol"]) or {}; q = h.get("qty") or x.get("qty") or 0; px = h.get("ltp") or x.get("ltp") or lt(x["symbol"])
+        if not q:
+            continue
+        lv = x.get("gtt_trigger") or x.get("stop")
+        r_ = max(0.0, q * (px - lv)) if px and lv else None
+        sec = (SEC.get(x["symbol"]) or ["", "Other"])[1] or "Other"
+        if r_:
+            risk += r_; by_sec[sec] = by_sec.get(sec, 0.0) + r_
+        avg = h.get("avg") or x.get("entry")
+        pos.append(dict(symbol=x["symbol"], system=x.get("system"), qty=q, avg=avg, ltp=px, pnl=round(q * (px - avg)) if px and avg else None,
+                        day=round(q * (px - h["close"])) if h.get("close") and px else None, stop=lv, gtt=bool(x.get("gtt_id")), gtt_error=x.get("gtt_error"),
+                        risk=round(r_) if r_ is not None else None, sector=sec, R=x.get("R")))
+    pos.sort(key=lambda p: -(p["qty"] * (p["ltp"] or 0)))
+    sysH = {p["symbol"] for p in pos}
+    other = [dict(symbol=h["symbol"], qty=h["qty"], avg=h.get("avg"), ltp=h.get("ltp"), pnl=round(h["qty"] * (h["ltp"] - h["avg"])) if h.get("avg") and h.get("ltp") else None)
+             for h in hold if h["symbol"] not in sysH and h["symbol"] not in {x["symbol"] for x in S["trades"] if x.get("state") in ("pending", "exiting")}]
+    nav = float(G.get("nav") or S.get("real_value") or 0)
+    # orders and GTTs on Angel
+    try:
+        ob = [o for o in broker.orders()]
+    except Exception as ex:  # noqa: BLE001
+        ob = [dict(error=angel_msg(ex))]
+    try:
+        gl = broker.gtt_list()
+    except Exception as ex:  # noqa: BLE001
+        gl = [dict(error=angel_msg(ex))]
+    # activity: the app's alerts for India today + the order log, newest first
+    d0 = t.date().isoformat(); act = []
+    try:
+        for x in alerts_load().get("items", []):
+            if alMk_(x) != "NSE":
+                continue
+            try:
+                ti = datetime.fromisoformat(x["t"].replace("Z", "+00:00")).astimezone(timezone(timedelta(hours=5, minutes=30)))
+            except Exception:  # noqa: BLE001
+                continue
+            if ti.date().isoformat() == d0:
+                act.append(dict(t=ti.strftime("%H:%M"), kind=x.get("kind"), level=x.get("level"), symbol=x.get("symbol"), text=x.get("text")))
+    except Exception:  # noqa: BLE001
+        pass
+    for r in _term_log(d0):
+        act.append(r)
+    act.sort(key=lambda a: a["t"], reverse=True)
+    # regime: index trend gate and today's index moves
+    try:
+        IQ = broker.index_quotes()
+    except Exception:  # noqa: BLE001
+        IQ = {}
+    ig = S.get("index_gate") or {}
+    reg = dict(gate=S.get("idx_gate"), indices={k: dict(ok=v.get("ok"), from_high=v.get("from_high")) for k, v in ig.items()},
+               live={k: round((v["ltp"] / v["prev"] - 1) * 100, 2) for k, v in IQ.items() if v.get("ltp") and v.get("prev")},
+               gate_blocked=sum(1 for b in blocked if str(b.get("why", "")).startswith(("RSI gate", "index gate"))))
+    return dict(
+        at=t.isoformat(timespec="seconds"), market_open=market_open(t), mode=S["mode"], ms=int((time.time() - t0) * 1000),
+        top=dict(value=round(nav), cash=round(S["cash"]), day_pnl=round(day_pnl), day_pct=round(day_pnl / nav * 100, 2) if nav else None,
+                 from_high=G.get("dd_pct"), peak=G.get("peak"), capital=S.get("capital"), auto_on=bool(A.get("any_on")), auto=A.get("on") or [],
+                 orders_live=S["mode"] == "LIVE"),
+        regime=reg, exits=exits, buys=buys, near=near[:15], blocked=blocked[:30],
+        positions=pos, other=other, risk=dict(total=round(risk), pct=round(risk / nav * 100, 2) if nav else None,
+                                              by_sector=sorted([dict(sector=k, amt=round(v), pct=round(v / nav * 100, 2) if nav else None) for k, v in by_sec.items()], key=lambda z: -z["amt"]),
+                                              largest_pct=round(max((p["qty"] * (p["ltp"] or 0) for p in pos), default=0) / nav * 100, 1) if nav else None),
+        orders=ob[:40], gtts=gl[:60], activity=act[:60])
+
+
 class Order(BaseModel):
     id: str
     qty: int
@@ -2224,6 +2431,69 @@ def cleanup_sell(body: Cleanup, request: Request, _=Depends(auth)):
         res.append(dict(symbol=sym, ok=True, sent=True, qty=int(h["qty"]), price=p["price"], order_id=oid, msg="sent" + (" (AMO)" if amo else "")))
     _acc["d"] = None; _OB["d"] = None
     return dict(mode="LIVE" if is_live() else "DRY RUN", results=res)
+
+
+class TermSell(BaseModel):
+    symbol: str
+    qty: int
+    confirm: str
+
+
+@app.post("/api/term/sell")
+def term_sell(body: TermSell, _=Depends(auth)):
+    """3 Dec 2026 terminal: Sell on a position (your call, not the system's exit). Market hours: limit 0.5% under the live price;
+    15:45-08:57 IST: after-market limit 2% under the last price. The sell goes first; its protective GTT is cancelled only after
+    Angel accepts the sell (so the stop never leaves a position unprotected if the sell is refused). Confirm "SELL <qty> <SYMBOL>"."""
+    sym = body.symbol.strip().upper()
+    if body.confirm.strip().upper() != f"SELL {body.qty} {sym}":
+        raise HTTPException(400, f'confirm must be "SELL {body.qty} {sym}"')
+    t = ist_now(); mo = market_open(t); amo = amo_window(t) and not mo
+    if not mo and not amo:
+        raise HTTPException(400, "send in market hours, or between 15:45 and 08:57 IST as an after-market order")
+    try:
+        acc = account_cached(20)
+    except Exception as ex:  # noqa: BLE001
+        raise HTTPException(502, f"couldn't read your Angel account: {angel_msg(ex)}")
+    h = next((h for h in acc["holdings"] if h["symbol"] == sym and h["qty"] > 0), None)
+    if not h:
+        raise HTTPException(400, "not in your holdings")
+    if not 1 <= body.qty <= int(h["qty"]):
+        raise HTTPException(400, f"you hold {int(h['qty'])}")
+    done = today_log()
+    if len([r for r in done if r.get("kind") == "order"]) >= MAX_ORDERS_DAY:
+        raise HTTPException(429, f"daily limit of {MAX_ORDERS_DAY} orders reached")
+    try:
+        px = broker.ltp(sym) if mo else (h.get("ltp") or h.get("close"))
+    except Exception:  # noqa: BLE001
+        px = h.get("ltp")
+    if not px:
+        raise HTTPException(400, "no price from Angel right now - try again in a minute")
+    p = broker.params(sym, "SELL", body.qty, px * (0.995 if mo else 0.98), amo=amo)
+    rec = dict(id=f"TSELL-{sym}-{t.strftime('%Y%m%d%H%M%S')}", symbol=sym, side="SELL", qty=body.qty, params=p, ist_date=t.date().isoformat(), manual=True)
+    if not is_live():
+        log("dry", **rec)
+        return dict(ok=True, mode="DRY RUN", sent=False, order=p, msg="Dry run: this is exactly what would be sent. Nothing went to Angel.")
+    try:
+        oid = broker.place(p)
+    except Exception as ex:  # noqa: BLE001
+        log("order_error", error=str(ex)[:200], **rec); _acc["d"] = None
+        raise HTTPException(502, f"Angel rejected the sell: {angel_msg(ex)} - your stop on Angel is unchanged")
+    log("order", order_id=oid, **rec); _acc["d"] = None; _OB["d"] = None
+    J = journal(); e = J.get(sym); msg = f"Sell {body.qty} {sym} sent at {p['price']}" + (" (after-market)" if amo else "")
+    if e and not sym.startswith("_"):
+        full = body.qty >= int(h["qty"])
+        if full and e.get("gtt_id"):
+            try:
+                broker.gtt_cancel(e["gtt_id"], sym); log("gtt_cancel", symbol=sym, gtt_id=e["gtt_id"]); msg += "; its stop GTT cancelled"
+            except Exception as ex:  # noqa: BLE001
+                log("gtt_cancel_error", symbol=sym, error=str(ex)[:200]); msg += f"; couldn't cancel its stop GTT ({angel_msg(ex)}) - cancel it in Angel"
+            e.update(gtt_id=None)
+        elif not full:
+            msg += "; the stop GTT still covers the full quantity - it is resized after the fill"
+        if full:
+            e.update(state="exiting", order_id=str(oid), exit_px=float(p["price"]), exit_why="sold by you")
+        J[sym] = e; save_journal(J)
+    return dict(ok=True, mode="LIVE", sent=True, order_id=oid, order=p, msg=msg)
 
 
 @app.post("/api/order")
