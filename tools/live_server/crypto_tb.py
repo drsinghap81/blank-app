@@ -62,6 +62,25 @@ TRADES_KEEP = 200                                                # closed trades
 CAP = 100000.0
 QSTEP = 0.001                                                     # CoinDCX quantity step and minimum, BTC and ETH
 MAX_LEV, MAX_INR = 5, 500000
+MIN_INR = 6400.0          # 4 Dec 2026: CoinDCX refused BTC 0.001 (~Rs 5,000): "Minimum order value should be 6360.0 INR"
+
+
+def size_qty(inr, fx, px, coin=""):
+    """coins for a trade of `inr` rupees -> (qty, None) or (0, why). Rounds down to the 0.001 step; when that falls under CoinDCX's
+    minimum order value (or to 0), takes the next step up if it stays within 10% over the set size (4 Dec 2026: Rs 10,000 at
+    USDTINR ~96 and BTC $52,491 rounded down to 0.001 BTC = ~Rs 5,000 and was refused)."""
+    v = fx * px
+    q = math.floor(inr / v / QSTEP + 1e-9) * QSTEP
+    if q >= QSTEP and q * v >= MIN_INR:
+        return round(q, 3), None
+    up = max(q, 0) + QSTEP
+    while up * v < MIN_INR:
+        up += QSTEP
+    if up * v <= inr * 1.10:
+        return round(up, 3), None
+    need = math.ceil(up * v / 500) * 500
+    return 0, (f"Rs {inr:,.0f} buys only {q:.3f} {coin} (about Rs {q * v:,.0f}), under CoinDCX's minimum order of about Rs {MIN_INR:,.0f} - "
+               f"set the size to at least Rs {need:,}")
 PUB = "https://public.coindcx.com"
 API = "https://api.coindcx.com"
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -153,6 +172,31 @@ class DCX:
         return self.post("/exchange/v1/derivatives/futures/orders/create", {"order": {
             "side": side, "pair": pair, "order_type": "market_order", "total_quantity": qty, "leverage": int(lev),
             "notification": "no_notification", "hidden": False, "post_only": False, "margin_currency_short_name": "INR"}})
+
+    def wallet_inr(self):
+        """free INR in the futures wallet (best effort, None if CoinDCX does not answer)."""
+        try:
+            k, s = self.keys()
+            body = json.dumps(dict(timestamp=int(time.time() * 1000)), separators=(",", ":"))
+            sig = hmac.new(s.encode(), body.encode(), hashlib.sha256).hexdigest()
+            r = self.s.get(API + "/exchange/v1/derivatives/futures/wallets", data=body, timeout=15,
+                           headers={"Content-Type": "application/json", "X-AUTH-APIKEY": k, "X-AUTH-SIGNATURE": sig})
+            for w in (r.json() or []):
+                if str(w.get("currency_short_name")).upper() == "INR":
+                    return float(w.get("balance") or 0) - float(w.get("locked_balance") or 0)
+        except Exception:  # noqa: BLE001
+            return None
+        return None
+
+    def explain(self, ex, inr=None):
+        """a CoinDCX refusal in plain words (insufficient funds -> what the futures wallet has free)."""
+        t = str(ex)
+        if "nsufficient" in t:
+            w = self.wallet_inr()
+            return ("not enough free money in the CoinDCX futures INR wallet" + (f" (free about Rs {w:,.0f}" if w is not None else "")
+                    + (f"{', ' if w is not None else ' ('}this trade needs about Rs {inr:,.0f} plus fees)" if inr else (")" if w is not None else ""))
+                    + " - add funds to the futures wallet or lower the size; other open positions use margin too")
+        return t[:180]
 
     def set_stop(self, pos_id, stop):
         try:
@@ -426,8 +470,9 @@ class CryptoTB:
     def _qty(self, coin, px):
         fx = self.dcx.usdtinr() or 90.0
         c = self._lcfg(coin)
-        q = math.floor(c["inr"] / (fx * px) / QSTEP + 1e-9) * QSTEP
-        return round(q, 3)
+        q, why = size_qty(c["inr"], fx, px, coin)
+        self._qty_why = why
+        return q
 
     def _live_event(self, coin, nm, e):
         c = self._lcfg(coin)
@@ -447,7 +492,7 @@ class CryptoTB:
                 side, px = e[1], e[2]
                 q = self._qty(coin, px)
                 if q < QSTEP:
-                    self.note(f"{coin} LIVE: size Rs {c['inr']:,} is below the minimum 0.001 {coin} - no order", push=True); return
+                    self.note(f"{coin} LIVE: no order - {getattr(self, '_qty_why', None) or 'size below the minimum 0.001 ' + coin}", push=True); return
                 self.dcx.market(PAIRS[coin], "buy" if side > 0 else "sell", q, c.get("lev", 1))
                 stop = round(px * (1 - side * DAY_SL / 100), 1 if coin == "BTC" else 2)
                 time.sleep(2)

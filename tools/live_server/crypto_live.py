@@ -38,9 +38,9 @@ class LiveMirror:
             return
         try:
             fx = self.dcx.usdtinr() or 90.0
-            q = round(math.floor(c["inr"] / (fx * px) / QSTEP + 1e-9) * QSTEP, 3)
+            q, why = ct.size_qty(c["inr"], fx, px, coin)
             if q < QSTEP:
-                self.note(f"{coin} LIVE: Rs {c['inr']:,} is below the minimum 0.001 {coin} - no order", push=True); return
+                self.note(f"{coin} LIVE ({self.LIVE_NAME}): no order - {why}", push=True); return
             self.dcx.market(ct.PAIRS[coin], "buy" if side > 0 else "sell", q, c.get("lev", 1))
             time.sleep(2)
             p = self.dcx.position(ct.PAIRS[coin])
@@ -53,7 +53,11 @@ class LiveMirror:
             else:
                 self.note(f"{coin} LIVE ({self.LIVE_NAME}): order sent but no position seen on CoinDCX - check the CoinDCX app", push=True)
         except Exception as ex:  # noqa: BLE001
-            self.note(f"{coin} LIVE ERROR ({self.LIVE_NAME}): {str(ex)[:180]} - check the CoinDCX app", push=True)
+            try:
+                msg = self.dcx.explain(ex, c.get("inr")) if hasattr(self.dcx, "explain") else str(ex)[:180]
+            except Exception:  # noqa: BLE001
+                msg = str(ex)[:180]
+            self.note(f"{coin} LIVE ERROR ({self.LIVE_NAME}): {msg} - check the CoinDCX app", push=True)
 
     def _live_close(self, coin, why):
         lp = self._lpos().get(coin)
