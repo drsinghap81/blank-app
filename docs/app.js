@@ -2828,7 +2828,7 @@ async function basket5View(box) {
         <div class="bk5-kpi">${best.map(([v, b]) => `<div><b class="${b.cagr >= 0 ? 'up' : 'down'}">${b5Pct(b.cagr)}</b><small>${esc((SBK_VN[v] || v).split(' · ')[0])} /yr since ${esc((b.start || '2010').slice(0, 4))} · worst fall ${fmt(b.worst, 0)}%</small></div>`).join('')}</div>
         ${best[0] && best[0][1].curve ? b5Spark((best[0][1].curve || []).map((x) => (x > 0 ? Math.log(x) : null)), 300, 56, 'var(--rise)') + `<small class="bk5-cap">${esc((SBK_VN[best[0][0]] || best[0][0]).split(' · ')[0])} book, 5 slots, valued daily since ${esc((best[0][1].start || '2010').slice(0, 4))}</small>` : ''}
         ${best[0] ? b5Bars(best[0][1].years) : ''}
-        <div class="bk5-cnt"><div class="go"><b>${buy.length}</b><small>buy now</small></div><div class="run"><b>${run.length}</b><small>in a trade</small></div><div class="wait"><b>${near.length}</b><small>near trigger</small></div><div><b>${R.length}</b><small>baskets</small></div></div>
+        <div class="bk5-cnt"><div class="go"><b>${buy.length}</b><small>buy now</small></div><div class="run"><b>${run.length}</b><small>in a trade</small></div><div class="wait"><b>${near.length}</b><small>near trigger</small></div><div><b>${setup.length}</b><small>setting up</small></div><div><b>${R.length}</b><small>baskets</small></div></div>
         <div class="bk5-size"><label>Capital ${(MKT[mk].pence ? '£' : MKT[mk].cur).trim()} <input type="number" inputmode="numeric" data-b5cap value="${b5Get('td.b5cap.' + mk, 0) || ''}" placeholder="e.g. 1000000"></label>
           <label>Risk <select data-b5risk>${[0.5, 1, 1.5, 2].map((x) => `<option value="${x}" ${b5Get('td.b5risk', 1) === x ? 'selected' : ''}>${x}%</option>`).join('')}</select></label></div>
         <div class="bk5-foot"><span>Paper since ${PA ? day(PA.start) : '–'}</span><span><b>${PA ? PA.taken : 0}</b> trades</span><span><b class="${(PA && PA.ret) >= 0 ? 'up' : 'down'}">${b5Pct(PA && PA.ret, 2)}</b></span></div>
@@ -2837,8 +2837,9 @@ async function basket5View(box) {
     ${SW === null ? '<p class="bk5-note">Connect your server (Trade Live) to use the Live switch.</p>' : noBroker ? '<p class="bk5-note">UK: paper only (no broker connected).</p>' : (sw.A && sw.A.on) ? '<p class="bk5-note">Live switch saved. Orders start once basket trading is enabled on the server (next step).</p>' : ''}
     ${buy.length ? `<h3 class="bk5-h">Buy now</h3>${grid(buy, (r) => card(r, `${b5Pct(r.ret)} · ${r.system === 'Momentum' ? 'Mom' : '9/21'}`, 'go'))}` : ''}
     ${near.length ? `<h3 class="bk5-h">Near the trigger</h3>${grid(near.slice(0, 8), (r) => card(r, r.gap <= 0 ? 'confirming' : fmt(r.gap, 1) + '% away', 'wait'))}` : ''}
+    ${setup.length ? `<h3 class="bk5-h">Setting up</h3><p class="bk5-sub">In a cup above a rising 30-week average · more than 5% below the trigger</p>${grid(setup, (r) => card(r, fmt(r.gap, 1) + '% away · ' + (r.system === 'Momentum' ? 'Mom' : '9/21'), 'wait'))}` : ''}
     ${run.length ? `<h3 class="bk5-h">Already in a trade</h3>${grid(run.slice(0, 8), (r) => card(r, b5Pct(r.ret), 'run'))}` : ''}
-    ${!buy.length && !near.length && !run.length ? '<p class="bk5-empty">No group basket near a trigger today.</p>' : ''}
+    ${!buy.length && !near.length && !run.length && !setup.length ? '<p class="bk5-empty">No group basket near a trigger today.</p>' : ''}
     <details class="bk5-more"><summary>How it works</summary><ul class="bk5-how">
       <li><b>▦ Breakout baskets</b> · each ${isIN ? 'theme / industry' : 'industry / sector'}'s 5 strongest, re-picked monthly. Buy all 5 when the basket's chart triggers Momentum or Cup 9/21; sell together on its exit.</li>
       <li>Backtests use today's listed stocks, so they look better than reality. Paper first; Live places orders only after you switch it on.</li></ul></details>

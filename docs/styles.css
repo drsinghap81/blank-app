@@ -2082,7 +2082,8 @@ button.t3-tile[aria-pressed="true"], button.t3-rule[aria-pressed="true"] { outli
 .bk5-bar i.up{background:var(--rise)} .bk5-bar i.dn{background:var(--fall)}
 .bk5-bar small{font-size:10px;color:var(--slate)}
 .bk5-bar b{font-size:9.5px;font-variant-numeric:tabular-nums}
-.bk5-cnt{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.bk5-cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:6px}
+.bk5-sub{margin:-4px 0 8px;font-size:12px;color:var(--muted,#777)}
 .bk5-cnt>div{background:var(--paper);border-radius:10px;padding:8px 6px;text-align:center}
 .bk5-cnt b{display:block;font-size:22px;line-height:1.1}
 .bk5-cnt small{font-size:11px;color:var(--slate)}
