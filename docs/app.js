@@ -2457,6 +2457,7 @@ function termRender(el, chips, wire) {
   const doNow = T.exits.map((x) => ({ ...x, _t: 'exit' })).concat(T.buys.filter((b) => !tmOut(b) && ['limit', 'amo', 'stale', 'wait_open'].includes(b.action)).map((b) => ({ ...b, _t: 'buy' })));
   const waiting = T.buys.filter((b) => !tmOut(b) && b.action === 'gtt').map((b) => ({ ...b, _t: 'buy' })).concat(T.near.filter((n) => n.gap != null && n.gap <= 10).map((n) => ({ ...n, _t: 'near' }))).sort((a, b) => (a.gap ?? 99) - (b.gap ?? 99));
   const blk = T.buys.filter((b) => b.action === 'blocked' || tmOut(b)).map((b) => ({ ...b, why: b.action === 'blocked' ? b.action_text : 'outside your split (0% in Systems & allocation) - your call' })).concat(T.blocked);
+  const stale = T.buys.filter((b) => b.action === 'stale' && b.kind === 'MY_GTT');
   const nRetest = doNow.concat(waiting).filter((b) => /retest/i.test(b.system || b.kind || '')).length;
   const cnt = (n, lab, c, f) => `<button class="tm-ct ${c}${TM.filt === f ? ' on' : ''}" data-tf="${f}"><b>${n}</b>${lab}</button>`;
   const F = TM.filt; const keep = (r) => !F || (F === 'buy' && r._t === 'buy') || (F === 'exit' && r._t === 'exit') || (F === 'near' && r._t === 'near') || (F === 'retest' && /retest/i.test(r.system || r.kind || ''));
@@ -2493,7 +2494,8 @@ function termRender(el, chips, wire) {
     <div class="tm-grid">
       <section class="tm-col">
         <div class="tm-cts">${cnt(doNow.filter((r) => r._t === 'buy' && r.action !== 'stale').length, 'Buy', 'g', 'buy')}${cnt(T.exits.length, 'Exit', 'x', 'exit')}${cnt(waiting.length, 'Near', 'w', 'near')}${cnt(nRetest, 'Retest', 'b', 'retest')}</div>
-        <div class="tm-card"><h3>Do now <span>${doNow.filter(keep).length}</span></h3>${doNow.filter(keep).map(rowH).join('') || '<p class="tm-sub">Nothing to do right now.</p>'}</div>
+        <div class="tm-card"><h3>Do now <span>${doNow.filter(keep).length}</span></h3>${doNow.filter(keep).map(rowH).join('') || '<p class="tm-sub">Nothing to do right now.</p>'}
+          ${stale.length ? `<div class="tk-alt"><button id="tmrmold">Remove ${stale.length} old trigger${stale.length > 1 ? 's' : ''} (${stale.map((s) => esc(s.symbol)).join(', ')})</button></div>` : ''}</div>
         <div class="tm-card"><h3>Watch <span>closest to trigger first</span></h3>${waiting.filter(keep).slice(0, 20).map(rowH).join('') || '<p class="tm-sub">Nothing near a trigger.</p>'}</div>
       </section>
       <section class="tm-col">
@@ -2521,6 +2523,14 @@ function termRender(el, chips, wire) {
   el.querySelector('#tmclassic').addEventListener('click', cl); { const c2 = el.querySelector('#tmclassic2'); if (c2) c2.addEventListener('click', cl); }
   el.querySelector('#tmfull').addEventListener('click', () => { state.lvMk = 'NSE'; show('live'); });
   el.querySelector('#tmauto').addEventListener('click', () => show('auto'));
+  /* 3 Dec 2026 (Amritpal: "Remove all older triggers"): My picks whose trigger the price has run far past - removed from your list
+     in one go (a GTT buy still waiting on Angel for one of them is cancelled by the server as part of the removal) */
+  { const rm = el.querySelector('#tmrmold'); if (rm) rm.addEventListener('click', async () => {
+      const L = stale.map((s) => s.symbol);
+      if (!window.confirm(`Remove ${L.length} My pick${L.length > 1 ? 's' : ''} with an old trigger?\n\n${L.join(', ')}\n\nThey leave your list; push one again from its chart with a new trigger.`)) return;
+      rm.disabled = true; rm.textContent = 'Removing…'; const out = [];
+      for (const s of L) { try { const j = await lvApi('/api/mypicks/' + encodeURIComponent(s), { method: 'DELETE' }); out.push(`${s}: ${j.msg || 'removed'}`); try { mySaveLocal('NSE', myLocal('NSE').filter((y) => y.symbol !== s)); } catch (e2) { /* */ } } catch (e) { out.push(`${s}: not removed (${e.message})`); } }
+      alertMsg(out.join(' · '), !out.some((x) => x.includes('not removed'))); state._planC = null; termLoad(el, chips, wire).catch((e) => alertMsg(e.message)); }); }
   el.querySelector('#tmkill').addEventListener('click', () => { show('auto'); let k = 0; const go = () => { const b = $('#aukall'); if (b) { b.scrollIntoView({ behavior: 'smooth', block: 'center' }); b.focus(); return; } if (++k < 40) setTimeout(go, 250); }; go(); });
   el.querySelector('#tmtk [data-x]').addEventListener('click', () => termClose());
   if (TM.sel && window.matchMedia('(min-width: 1100px)').matches) { const p = TM.sel.startsWith('POS-') && T.positions.find((x) => 'POS-' + x.symbol === TM.sel);
