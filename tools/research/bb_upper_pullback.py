@@ -86,7 +86,7 @@ def trades_for(sym, x, control=False):
             for mode in EXITS:
                 k, r = sim(o, h, l, c, atr, j, e, st, mode)
                 out.append(dict(sym=sym, side=1, sig=D[i], entry=D[j], exit=D[k], e=e, stop=st, risk=(e - st) / e, ret=r - COST,
-                                r_mult=(r - COST) / ((e - st) / e), half=False, days=k - j, adx=0.0, stopk=sk, mode=mode, open=k == n - 1))
+                                r_mult=(r - COST) / ((e - st) / e), half=False, days=k - j, adx=0.0, stopk=sk, exitm=mode, open=k == n - 1))
         busy = j; i = j + 1
     return out
 
@@ -111,10 +111,10 @@ def main():
         T = T[T.entry >= "2016-06-01"]; end = T.entry.max(); lab = "CONTROL any pullback" if ctl else "UPPER-BAND CLOSE -> MIDDLE BAND"
         for sk in ("A 1.5 ATR", "B lower band"):
             for mode in EXITS:
-                X = T[(T.stopk == sk) & (T.mode == mode)]
+                X = T[(T.stopk == sk) & (T.exitm == mode)]
                 if not len(X):
                     continue
-                per = {f"last {y}y": (len(Z), round(Z.r_mult.mean(), 2), round((Z.ret > 0).mean() * 100)) for y in (1, 2, 3, 5)
+                per = {f"last {y}y": (len(Z), round(float(Z.r_mult.mean()), 2), int(round((Z.ret > 0).mean() * 100))) for y in (1, 2, 3, 5)
                        for Z in [X[X.entry > end - pd.DateOffset(years=y)]]}
                 st = HG.tstats(X)
                 msg = f"R| {lab} | stop {sk} | {mode} | trades {st['n']} avgR {st['avgR']} avg {st['avg']}% win {st['win']}% hold {st['hold']}d risk {st['risk']}% | {per}"
