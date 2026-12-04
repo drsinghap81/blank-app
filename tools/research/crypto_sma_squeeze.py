@@ -34,12 +34,12 @@ def load(sym, start):
     d = pd.concat(out); d.columns = ["t", "o", "h", "l", "c", "v"]; d["t"] = pd.to_datetime(d.t, unit="ms")
     return d.drop_duplicates("t").set_index("t").sort_index()
 
-def trades(d, F1, F2, G, rr, side_ok=("L", "S"), wide=None, surge=None, trend=False, minr=None, hours=None, weekdays=False, bb=None, part=None, be=False, bbx=None, ema=None, vwap=False):
+def trades(d, F1, F2, G, rr, side_ok=("L", "S"), wide=None, surge=None, trend=False, minr=None, hours=None, weekdays=False, bb=None, part=None, be=False, bbx=None, ema=None, vwap=False, bbstop=None):
     c, h, l = d.c.values, d.h.values, d.l.values; n = len(c)
     s20 = d.c.rolling(20).mean().values; s200 = d.c.rolling(200).mean().values
     o = d.o.values; body = np.abs(d.c.values - o); avgb = pd.Series(body).rolling(50).mean().values
     end_h = ((d.index + (d.index[1] - d.index[0])).hour).values; wd = d.index.weekday.values     # UTC hour at the setup candle's close
-    if bb or bbx:     # 5 Dec 2026: Bollinger(20, 2) walk candle after a squeeze that has started to expand
+    if bb or bbx or bbstop:     # 5 Dec 2026: Bollinger(20, 2) walk candle after a squeeze that has started to expand
         sd = d.c.rolling(20).std().values; up, dn = s20 + 2 * sd, s20 - 2 * sd; bw = pd.Series(4 * sd / s20)
         low = bw <= bw.rolling(480).quantile(0.2); sq = low.rolling(10).max().fillna(0).values.astype(bool); bwv = bw.values
     e5 = d.c.ewm(span=5, adjust=False).mean().values
@@ -67,7 +67,11 @@ def trades(d, F1, F2, G, rr, side_ok=("L", "S"), wide=None, surge=None, trend=Fa
             i += 1; continue
         if trend and ((side == "L" and s200[i] < s200[i - 24]) or (side == "S" and s200[i] > s200[i - 24])):   # 5 Dec: trade with the 200's slope only
             i += 1; continue
-        ent = h[i] * 1.00001 if side == "L" else l[i] * 0.99999; stp = l[i] if side == "L" else h[i]; risk = abs(ent - stp)
+        ent = h[i] * 1.00001 if side == "L" else l[i] * 0.99999; stp = l[i] if side == "L" else h[i]
+        if bbstop:   # 5 Dec 2026 (Amritpal: "move SL to upper or lower BB"): stop at the opposite band; "trail" also moves it with that band
+            stp = dn[i] if side == "L" else up[i]
+            if (side == "L" and stp >= ent) or (side == "S" and stp <= ent): i += 1; continue
+        risk = abs(ent - stp)
         if not ((minr or float(os.environ.get("MINR", "0.001"))) <= risk / ent <= 0.04):
             i += 1; continue
         tgt = ent + rr * risk if side == "L" else ent - rr * risk; j0 = None
@@ -90,6 +94,8 @@ def trades(d, F1, F2, G, rr, side_ok=("L", "S"), wide=None, surge=None, trend=Fa
                 if ptg is not None and frac == 1.0 and j > j0 and ((side == "L" and h[j] >= ptg) or (side == "S" and l[j] <= ptg)):
                     bank = 0.5 * part; frac = 0.5
                     if be: sl = ent
+                if bbstop == "trail" and not np.isnan(dn[j]):
+                    sl = max(sl, dn[j]) if side == "L" else min(sl, up[j])
                 if ema and j > j0 and ((side == "L" and c[j] < e5[j]) or (side == "S" and c[j] > e5[j])):
                     res = bank + frac * ((c[j] - ent) if side == "L" else (ent - c[j])) / risk; break   # 5 Dec: option-trader 5 EMA close exit
                 if bbx and j > j0 and ((bbx == "band" and ((side == "L" and c[j] < up[j]) or (side == "S" and c[j] > dn[j])))
