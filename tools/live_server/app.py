@@ -3574,6 +3574,11 @@ def _bot_contracts():
                 out[ts] = f"Expiry straddle {nm.title()}"
         except Exception:  # noqa: BLE001
             pass
+    try:
+        for ts in condor_job().contracts():
+            out[ts] = "Iron condor"
+    except Exception:  # noqa: BLE001
+        pass
     return out
 
 
@@ -3683,6 +3688,7 @@ def kill_run(body: KillBody, request: Request, _=Depends(auth)):
         if body.level != "stocks":
             for nm in STRD_NAMES:
                 strd_job(nm).set_live(False); strd_job(nm).kill_handover("kill switch" if body.level == "all" else "square-off from the app")
+            condor_job().set_live(False); condor_job().kill_handover("kill switch" if body.level == "all" else "square-off from the app")
     except Exception as ex:  # noqa: BLE001
         res["errors"].append(f"automation: {str(ex)[:100]}")
     try:
@@ -6909,6 +6915,69 @@ def strd_flat(name: str = "NIFTY", _=Depends(auth)):
     strd_job(name).flat_all(); return strd_job(name).status()
 
 
+# ------------------------------------------------------------------ monthly iron condors (4 Dec 2026): paper always, live on request
+_condor = []
+
+
+def condor_job():
+    """4 Dec 2026: Nifty + Bank Nifty monthly condors, 42-48 days out, TP 50% / stop 2x credit / exit at 21 days (condor_bot.py)."""
+    if not _condor:
+        import condor_bot
+        _condor.append(condor_bot.CondorBot(broker, DATA, log=lambda ev, **kw: log(ev, **kw),
+                                            alert=lambda text, key=None: alert("condor", "OPTIONS", text, key=key, mk="NSE")))
+    return _condor[0]
+
+
+@app.get("/api/condor")
+def condor_status(_=Depends(auth)):
+    return condor_job().status()
+
+
+@app.post("/api/condor/mode")
+def condor_mode(body: Mode, request: Request, _=Depends(auth)):
+    """paper is always on; LIVE (real orders on Angel) needs the app password + typing LIVE. Off is one tap."""
+    if body.live:
+        ip = request.client.host if request.client else "?"
+        n, t0 = FAILS.get(ip, (0, 0))
+        if n >= 5 and time.time() - t0 < 900:
+            raise HTTPException(429, "too many attempts, wait 15 minutes")
+        if body.confirm.strip().upper() != "LIVE":
+            raise HTTPException(400, "type LIVE to confirm")
+        if not check_pw(body.password):
+            FAILS[ip] = (n + 1, time.time()); raise HTTPException(401, "wrong password")
+    condor_job().set_live(body.live); log("condor_mode", live=body.live)
+    return dict(ok=True, live=bool(body.live))
+
+
+class CondorCfg(BaseModel):
+    name: str
+    on: bool | None = None
+    lots: int | None = None
+    password: str = ""
+
+
+@app.post("/api/condor/cfg")
+def condor_cfg(body: CondorCfg, request: Request, _=Depends(auth)):
+    """per index: on/off for new condors and lots (1-10). More lots needs the app password. Applies to the next entry."""
+    J = condor_job(); nm = body.name.upper()
+    if body.lots is not None and nm in J.c and body.lots > J.c[nm]["lots"]:
+        ip = request.client.host if request.client else "?"
+        n, t0 = FAILS.get(ip, (0, 0))
+        if n >= 5 and time.time() - t0 < 900:
+            raise HTTPException(429, "too many attempts, wait 15 minutes")
+        if not check_pw(body.password):
+            FAILS[ip] = (n + 1, time.time()); raise HTTPException(401, "more lots needs your app password")
+    try:
+        return dict(ok=True, cfg=J.set_cfg(nm, on=body.on, lots=body.lots))
+    except ValueError as ex:
+        raise HTTPException(400, str(ex))
+
+
+@app.post("/api/condor/flat")
+def condor_flat(name: str | None = None, _=Depends(auth)):
+    condor_job().flat_all(name=name.upper() if name else None); return condor_job().status()
+
+
 @app.get("/api/opt/trader")
 def otr_status(_=Depends(auth)):
     return otr_job().status()
@@ -7535,6 +7604,10 @@ def _start():
                 strd_job(nm).start()
             except Exception as ex:  # noqa: BLE001
                 log("straddle_error", name=nm, error=str(ex)[:200])
+        try:
+            condor_job().start()
+        except Exception as ex:  # noqa: BLE001
+            log("condor_error", error=str(ex)[:200])
         try:
             ctb_job().start()
         except Exception as ex:  # noqa: BLE001

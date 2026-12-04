@@ -2477,3 +2477,73 @@ def test_kill_stocks_keep_fno(tmp_path, monkeypatch):
     assert any("TCS-EQ SELL 5" in x for x in r["sent"]) and not any("NIFTY" in x or "GOLD" in x for x in r["sent"])
     assert b.nfo["X1"]["status"] == "open" and b.nfo["X2"]["status"] == "cancelled" and len(r["gtt_cancelled"]) == 1 and len(r["holdings_sent"]) == 1
     assert A.auto_cfg()["stock_buy"] is False and A.otr_job().live() is True and not A.auto_cfg().get("manual_at")
+
+
+def test_condor_bot(tmp_path):
+    """4 Dec 2026: monthly condor bot - entry window, strikes from the ATM straddle, paper TP, live wings-first entry and exit order."""
+    from datetime import date, datetime
+    import math as _m
+    import condor_bot as CB
+    import brokers as BR
+    CB = importlib.reload(CB)
+    b = BR.MockBroker(); clock = {"t": datetime(2026, 11, 13, 10, 5, tzinfo=CB.IST)}
+    CB.now_ist = lambda: clock["t"]
+    ex = date(2026, 12, 29)                                                     # 46 days after 13 Nov
+    b.expiries = [date(2026, 12, 1), date(2026, 12, 8), ex]
+    b.strikes = {"NIFTY": list(range(24000, 28050, 50)), "BANKNIFTY": list(range(58000, 70100, 100))}
+    b.opt_token = lambda n, e, k, typ, exchange="NFO": (f"{n}{int(k)}{typ}", f"{n}29DEC26{int(k)}{typ}")
+    b.index_quotes = lambda: {"Nifty 50": dict(ltp=26000.0), "Bank Nifty": dict(ltp=64000.0)}
+    N = lambda z: 0.5 * (1 + _m.erf(z / 2 ** .5))  # noqa: E731
+
+    def bs(F, k, typ, iv=0.15, T=46 / 365):
+        s = iv * T ** .5; d1 = (_m.log(F / k) + s * s / 2) / s; d2 = d1 - s
+        return F * N(d1) - k * N(d2) if typ == "CE" else k * N(-d2) - F * N(-d1)
+    F = {"NIFTY": 26000.0, "BANKNIFTY": 64000.0}
+
+    def fq(exch, toks):
+        out = {}
+        for t in toks:
+            n = "BANKNIFTY" if t.startswith("BANK") else "NIFTY"; k = float(t[len(n):-2]); typ = t[-2:]
+            p = max(0.5, bs(F[n], k, typ)); out[t] = dict(ltp=round(p, 2), bid=round(p * 0.99, 2), ask=round(p * 1.01, 2))
+        return out
+    b.fo_quotes = fq
+    alerts = []
+    j = CB.CondorBot(b, str(tmp_path), alert=lambda txt, key=None: alerts.append(txt))
+    assert j.target_expiry("NIFTY") == ex
+    j.tick()
+    P = {p["name"]: p for p in j.open_pos()}
+    assert set(P) == {"NIFTY", "BANKNIFTY"}
+    n = P["NIFTY"]; L = n["legs"]
+    assert L["LP"]["k"] < L["SP"]["k"] < 26000 < L["SC"]["k"] < L["LC"]["k"] and all(L[k]["k"] % 100 == 0 for k in L)
+    assert all(P["BANKNIFTY"]["legs"][k]["k"] % 500 == 0 for k in L)
+    assert n["credit"] > 0 and n["credit"] / n["maxloss"] >= 0.05 and n["qty"] == 65
+    j.tick(); assert len(j.open_pos()) == 2                                     # one condor per expiry
+    # theta: prices fall -> profit target
+    F["NIFTY"] = 26000.0
+    old = b.fo_quotes
+    b.fo_quotes = lambda e, toks: {t: dict(ltp=v["ltp"] * 0.3, bid=v["bid"] * 0.3, ask=v["ask"] * 0.3) if t.startswith("NIFTY") and t[5:-2] not in ("26000",) else v
+                                   for t, v in old(e, toks).items()}
+    clock["t"] = datetime(2026, 11, 20, 11, 0, tzinfo=CB.IST); j.tick()
+    assert not j.open_pos("NIFTY") and j.history()["NIFTY"]["trades"] == 1 and j.history()["NIFTY"]["pnl"] > 0
+    b.fo_quotes = old
+    # LIVE entry next month: wings first, then shorts; exit shorts first
+    j2 = CB.CondorBot(b, str(tmp_path / "x")) if (tmp_path / "x").mkdir() is None else None
+    j2.set_cfg("BANKNIFTY", on=False); j2.set_live(True)
+    clock["t"] = datetime(2026, 11, 13, 10, 30, tzinfo=CB.IST); j2.tick()
+    p = j2.open_pos("NIFTY")[0]; lv = p["live"]
+    buys = [o for o in b.nfo.values() if o["side"] == "BUY"]; assert lv["stage"] == "wings" and len(buys) == 2 and not [o for o in b.nfo.values() if o["side"] == "SELL"]
+    for o in buys:
+        o.update(status="complete", avg=o["price"])
+    j2.tick(); sells = [o for o in b.nfo.values() if o["side"] == "SELL"]; assert lv["stage"] == "shorts" and len(sells) == 2
+    for o in sells:
+        o.update(status="complete", avg=o["price"])
+    j2.tick(); assert lv["stage"] == "open"
+    assert sorted(j2.contracts()) == sorted(L_["tsym"] for L_ in p["legs"].values())
+    j2.flat_all(); assert lv["stage"] == "exit_shorts" and p.get("closing")
+    nb = [o for o in b.nfo.values() if o["side"] == "BUY" and o["status"] != "complete"]; assert len(nb) == 2   # shorts bought back first
+    for o in nb:
+        o.update(status="complete", avg=o["price"])
+    j2.tick(); ns = [o for o in b.nfo.values() if o["side"] == "SELL" and o["status"] != "complete"]; assert len(ns) == 2 and lv["stage"] == "exit_wings"
+    for o in ns:
+        o.update(status="complete", avg=o["price"])
+    j2.tick(); assert not j2.open_pos() and j2.history()["ALL"]["trades"] == 1

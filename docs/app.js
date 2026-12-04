@@ -1418,7 +1418,7 @@ async function loadLive() {
         ${inner}${watch ? `<div class="lv-card"><b>Watch: a month close would trigger</b><p class="lv-sub">${watch}</p></div>` : ''}</details>` : ''; })()}
     <details class="info" style="margin:0 16px 80px"><summary>moomoo order types used</summary><p>Limit (Day) for next-open buys; Stop Limit (Day) for buy-stops at the ATH-month high; Stop (GTC) sells as the protective stop. Leave extended-hours (pre/post-market) filling switched off on these orders so they fill in the regular session, as the backtest assumed. moomoo AU charges US trades in USD — keep USD cash or the currency conversion fee applies to every trade.</p></details>`)}
     ${pane('hold', `${exits ? `<div class="lv-card" data-fold="skip"><b>Exits for the next open</b>${S && S.exits.filter((e) => e.qty > 0).length >= 2 ? `<div class="lv-basket"><div><b>${S.exits.filter((e) => e.qty > 0).length} to sell</b><div class="lv-sub">One confirmation sends every sell to Angel (each still gets every check; its stop GTT is cancelled first)</div></div><button class="lv-btn sell" id="lvsellbk">Sell all ${S.exits.filter((e) => e.qty > 0).length} as one basket</button></div>` : ''}${exits}</div>` : ''}${tradesCard}${S ? '<div id="pvin"></div><div id="adoptcard"></div><div id="focard"></div><div id="inj"></div>' : ''}`)}
-    ${S && isOwner() ? pane('fut', '<div id="ctbcard"></div><div id="utcard"></div><div id="kbcard"></div><div id="kb4card"></div><div id="cryptopaper"></div><div id="otrcard"></div><div id="strdcard"></div><div id="strdcard_sx"></div><div id="tmcxcard"></div><div id="tbcard"></div><div id="tbcardn"></div>' + TB_STOCKS.concat(TB_MCX).map((k) => `<div id="tbcard_${k}"></div>`).join('')) : ''}
+    ${S && isOwner() ? pane('fut', '<div id="ctbcard"></div><div id="utcard"></div><div id="kbcard"></div><div id="kb4card"></div><div id="cryptopaper"></div><div id="otrcard"></div><div id="strdcard"></div><div id="strdcard_sx"></div><div id="condcard"></div><div id="tmcxcard"></div><div id="tbcard"></div><div id="tbcardn"></div>' + TB_STOCKS.concat(TB_MCX).map((k) => `<div id="tbcard_${k}"></div>`).join('')) : ''}
     ${pane('set', `${S ? head : ''}${S ? '<div id="srvcard"></div><div id="mmcard"></div>' : ''}${lvHero(S, PF, 'pie')}${lvBucketCard('NSE', P, alN, inUseN, S)}<div id="lvidle"></div><div id="lvcurves"></div>`)}`;
   el.querySelectorAll('[data-tgt]').forEach((b) => b.addEventListener('click', async () => {
     const sym = b.dataset.tgt, E = +b.dataset.e, St = +b.dataset.s, R = E - St;
@@ -1519,7 +1519,7 @@ async function loadLive() {
   const prb = el.querySelector('#lvprbk'); if (prb) prb.addEventListener('click', () => lvBasket(rows.filter((r) => r.tier === 'swing' && bkOf(r) === 'pr' && !r.skip && !r.surv && r.qty > 0)
     .map((r) => { const L = state._lvQ && state._lvQ[r.id]; const E = (L && L.limit_now) || r.price; return { r, q: r.qty, v: r.qty * E }; }), prb));
   state._lvBkUpd = bkUpd;
-  if (S) { autoLoad(); tbLoad(); tbLoad('nifty'); TB_STOCKS.concat(TB_MCX).forEach((k) => tbLoad(k)); otrLoad(); strdLoad(); strdLoad(null, 'SENSEX'); tmcxLoad(); ctbLoad(); utLoad(); kbLoad(); kbLoad(null, 'kb4'); cryptoPaperLoad(); }
+  if (S) { autoLoad(); tbLoad(); tbLoad('nifty'); TB_STOCKS.concat(TB_MCX).forEach((k) => tbLoad(k)); otrLoad(); strdLoad(); strdLoad(null, 'SENSEX'); condLoad(); tmcxLoad(); ctbLoad(); utLoad(); kbLoad(); kbLoad(null, 'kb4'); cryptoPaperLoad(); }
   state._lvMoreAll = false;
   const ma = $('#lvmoreall'); if (ma) ma.addEventListener('click', () => { state._lvMoreAll = !state._lvMoreAll; lvMoreUpd(); });
   lvMoreUpd();
@@ -1940,6 +1940,46 @@ async function otrLoad(box = $('#otrcard')) {
 
 /* 4 Dec 2026 (Amritpal: "Put this and automate"): Nifty expiry-day straddle - 09:20 sell ATM CE + PE, 30% stop on each leg, out 15:15.
    Paper books for the course rule and the stop-to-entry variant; LIVE only when switched on (password + LIVE). */
+// 4 Dec 2026 (Amritpal: "set this up in the app for auto mode ... deploy all condors and book profit loss as per rules"): monthly
+// Nifty + Bank Nifty iron condors (server condor_bot.py) - paper always, live on request.
+async function condLoad(box) {
+  box = box || $('#condcard'); if (!box || !isOwner()) return;
+  let T; try { T = await lvApi('/api/condor'); } catch (e) { box.innerHTML = `<div class="lv-card"><b>Iron condors</b><p class="lv-sub">${/404/.test(e.message) ? 'Arrives with your server\'s next update (after 3:35 pm IST, or Settings › Server › Update now).' : esc(e.message)}</p></div>`; return; }
+  const rs = (v) => `${v >= 0 ? '+' : '−'}₹${fmt(Math.abs(v || 0), 0, 'en-IN')}`, live = T.live, R = T.rules, H = T.history || {}, U = T.under;
+  const lab = { NIFTY: 'Nifty', BANKNIFTY: 'Bank Nifty' }, legN = { LP: 'buy PE', SP: 'sell PE', SC: 'sell CE', LC: 'buy CE' };
+  const open = (T.open || []).map((p) => { const lv = p.live && p.live.on ? p.live : null;
+    return `<div class="otr-row"><div style="flex:1;min-width:0"><div class="lv-sym">${lab[p.name]} · ${esc(p.expiry)} · ${p.lots} lot${p.lots > 1 ? 's' : ''} (${p.qty})${p.closing ? ` · <b>closing: ${esc(p.closing)}</b>` : ''}</div>
+      <div class="lv-sub">${['LP', 'SP', 'SC', 'LC'].map((k) => `${legN[k]} ${fmt(p.legs[k].k, 0)} @ ${fmt(p.legs[k].entry, 2)}${p.legs[k].ltp != null ? ` (now ${fmt(p.legs[k].ltp, 2)})` : ''}`).join(' · ')}</div>
+      <div class="lv-sub">credit ₹${fmt(p.credit * p.qty, 0, 'en-IN')} · max loss ₹${fmt(p.maxloss * p.qty, 0, 'en-IN')} · take profit at ₹${fmt(p.tp * p.qty, 0, 'en-IN')} · stop at −₹${fmt(Math.min(-p.sl, p.maxloss) * p.qty, 0, 'en-IN')} · opened ${esc(p.opened)}${lv ? ` · <b>Angel:</b> ${esc(lv.stage)}${lv.why ? ` <span class="down">${esc(lv.why)}</span>` : ''}${lv.aborted ? ` <span class="down">aborted: ${esc(lv.aborted)}</span>` : ''}` : ''}</div></div>
+      <b class="${(p.pnl || 0) >= 0 ? 'up' : 'down'}">${rs(p.pnl || 0)}</b></div>`; }).join('');
+  const win = Object.entries(T.windows || {}).map(([n, w]) => `${lab[n]}: ${w.window ? `<b class="up">entry window open</b> (${esc(w.next)})${T.skip && T.skip[n] ? ` — waiting: ${esc(T.skip[n])}` : ''}` : `next ${esc(w.next || '–')}, window opens ${esc(w.opens || '–')}`}`).join(' · ');
+  const rec = ['NIFTY', 'BANKNIFTY', 'ALL'].map((n) => { const r = H[n] || {}; return r.trades ? `<div class="stat"><b class="${r.pnl >= 0 ? 'up' : 'down'}">${rs(r.pnl)}</b><span>${n === 'ALL' ? 'All' : lab[n]} · ${r.trades} condor${r.trades > 1 ? 's' : ''} · ${r.wins} won · worst ${rs(r.worst)} · worst run ${rs(r.max_dd)}</span></div>` : ''; }).join('');
+  box.innerHTML = `<div class="lv-card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Iron condors · Nifty + Bank Nifty</b><span class="lv-mode ${live ? 'live' : 'dry'}">${live ? 'LIVE + PAPER' : 'PAPER'}</span></div>
+    <div class="lv-seg" role="group" aria-label="Condor mode"><button id="cddry" class="${live ? '' : 'on'}">Paper only</button><button id="cdlive" class="${live ? 'on live' : ''}">Live orders</button></div>
+    <div id="cdarm" class="lv-form" hidden><input id="cdpw" type="password" placeholder="App password"><input id="cdcf" placeholder="Type LIVE" autocapitalize="characters"><button class="lv-btn sell" id="cdgo">Turn on live</button></div>
+    <p class="lv-sub"><b>Rules:</b> each monthly expiry, entered once when it is ${R.dte[0]}–${R.dte[1]} days away (${R.start}–${R.stop_entry} IST). 1 SD = the at-the-money straddle ÷ 0.8. Nifty shorts ${U.NIFTY.k} SD away on 100s, Bank Nifty ${U.BANKNIFTY.k} SD on 500s; wings ${U.NIFTY.wing} SD further. Only when every leg's bid-ask gap is under ${Math.round(R.max_gap * 100)}%. <b>Exit:</b> profit ${Math.round(R.tp * 100)}% of the credit, or loss ${R.sl}× the credit, or ${R.exit_dte} days before expiry. No adjustments. Live buys the wings first, then sells the shorts; exits buy the shorts back first. Test 2016–26: about +26% a year on ~₹1.84 L, worst fall −29%, 9 of 11 years up — likely lower in practice (far-month spreads).</p>
+    <p class="lv-sub">${win}${T.running === false ? ' · <b class="down">not running — Settings › Server › Restart</b>' : ''}${T.last_tick ? ` · checked ${esc(T.last_tick)} IST` : ''}</p>
+    <details class="info"><summary>Your settings · on/off and lots per index</summary>
+      ${['NIFTY', 'BANKNIFTY'].map((n) => `<div class="lv-form" style="flex-wrap:wrap;gap:8px;align-items:flex-end"><b style="min-width:6em">${lab[n]}</b>
+        <label class="lv-sub"><input type="checkbox" id="cdon_${n}"${T.cfg[n].on ? ' checked' : ''}> new condors</label>
+        <label class="lv-sub">Lots <input id="cdlots_${n}" type="number" min="1" max="10" value="${T.cfg[n].lots}" style="width:5em"></label></div>`).join('')}
+      <div class="lv-form"><input id="cdspw" type="password" placeholder="App password (more lots)" style="width:13em"><button class="lv-btn" id="cdsave">Save</button></div>
+      <p class="lv-sub">Applies to the next entry. Open condors keep their size.</p></details>
+    ${open ? `<h4 style="margin:10px 0 4px">Open</h4>${open}` : '<p class="lv-sub">No condor open.</p>'}
+    ${rec ? `<section class="summary">${rec}${H.live ? `<div class="stat"><b class="${H.live >= 0 ? 'up' : 'down'}">${rs(H.live)}</b><span>live on Angel (before charges)</span></div>` : ''}</section>` : '<p class="lv-sub">The record starts with the first closed condor.</p>'}
+    ${(T.open || []).length ? '<div style="margin-top:8px"><button class="lv-btn sell" id="cdflat">Close all condors now</button></div>' : ''}
+    ${(H.rows || []).length ? `<details class="info"><summary>Record</summary><p class="lv-sub">${H.rows.map((h) => `${lab[h.name]} ${esc(h.expiry)}: ${h.strikes ? `${fmt(h.strikes.LP, 0)}/${fmt(h.strikes.SP, 0)}/${fmt(h.strikes.SC, 0)}/${fmt(h.strikes.LC, 0)}` : ''} · ${esc(h.closing || '')} · paper ${rs(h.pnl)}${h.live_pnl != null ? ` · live ${rs(h.live_pnl)}` : ''}`).join('<br>')}</p></details>` : ''}
+    ${(T.notes || []).length ? `<details class="info"><summary>Log</summary><p class="lv-sub" style="white-space:pre-line">${T.notes.slice().reverse().map(esc).join('\n')}</p></details>` : ''}
+    ${T.last_error ? `<p class="lv-sub down">Last error: ${esc(T.last_error)}</p>` : ''}</div>`;
+  const q = (id) => box.querySelector('#' + id);
+  q('cddry').addEventListener('click', async () => { if (!live) return; try { await lvApi('/api/condor/mode', { method: 'POST', body: JSON.stringify({ live: false }) }); alertMsg('Iron condors: paper only. Live condors already open are still managed (and closed by the rules).', true); condLoad(box); } catch (e) { alertMsg(e.message); } });
+  q('cdlive').addEventListener('click', () => { if (!live) q('cdarm').hidden = !q('cdarm').hidden; });
+  q('cdgo').addEventListener('click', async () => { try { await lvApi('/api/condor/mode', { method: 'POST', body: JSON.stringify({ live: true, password: q('cdpw').value, confirm: q('cdcf').value }) }); alertMsg('Iron condors: LIVE. The next condor that opens is also placed on Angel (wings first).', true); condLoad(box); } catch (e) { alertMsg(e.message); } });
+  q('cdsave').addEventListener('click', async () => { try { for (const n of ['NIFTY', 'BANKNIFTY']) await lvApi('/api/condor/cfg', { method: 'POST', body: JSON.stringify({ name: n, on: q('cdon_' + n).checked, lots: +q('cdlots_' + n).value, password: q('cdspw').value }) });
+    alertMsg('Iron condor settings saved.', true); condLoad(box); } catch (e) { alertMsg(e.message); } });
+  const fl = q('cdflat'); if (fl) fl.addEventListener('click', async () => { if (!window.confirm('Close every open condor now (live ones: shorts bought back first, then wings sold)?')) return; try { await lvApi('/api/condor/flat', { method: 'POST', body: '{}' }); alertMsg('Condors closing.', true); condLoad(box); } catch (e) { alertMsg(e.message); } });
+}
+
 async function strdLoad(box, name = 'NIFTY') {
   box = box || $(name === 'SENSEX' ? '#strdcard_sx' : '#strdcard'); if (!box || !isOwner()) return;
   const NQ = `?name=${name}`, LB = name === 'SENSEX' ? 'Sensex' : 'Nifty';
@@ -2314,6 +2354,7 @@ async function loadAuto() {
   // 3 Dec 2026 (mock-up 1, "Auto · every market in one list"): baskets row, waiting counts and a Safety card from the terminal read
   const B5p = lvApi('/api/basket5', { timeout: 8000 }).catch(() => null); const TDp = termData().catch(() => null);
   let A, MT, OT, CT, UT, KB, KB4, SD, SX; try { [A, MT, OT, CT, UT, KB, KB4, SD, SX] = await Promise.all([lvApi('/api/auto'), lvApi('/api/mmtb').catch(() => null), lvApi('/api/opt/trader').catch(() => null), lvApi('/api/crypto_tb').catch(() => null), lvApi('/api/crypto_ut').catch(() => null), lvApi('/api/crypto_kb').catch(() => null), lvApi('/api/crypto_kb4').catch(() => null), lvApi('/api/straddle').catch(() => null), lvApi('/api/straddle?name=SENSEX').catch(() => null)]); } catch (e) { el.innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
+  const CD = await lvApi('/api/condor', { timeout: 8000 }).catch(() => null);   // 4 Dec 2026: monthly iron condors
   const tb = A.tb || {}; const paper = (MT || {}).env === 'SIMULATE'; const cap = (m) => +((((MT || {}).cfg || {})[m] || {}).capital || 0);
   const [B5, TD] = await Promise.all([B5p, TDp]); const b5 = ((B5 || {}).NSE || {}).A || {};
   const nBuy = TD ? TD.buys.filter((b) => b.kind !== 'MY_GTT' && !tmOut(b) && ['limit', 'amo', 'wait_open', 'gtt'].includes(b.action)).length : null;
@@ -2326,7 +2367,7 @@ async function loadAuto() {
       ...Object.entries(tb).filter(([k]) => !TB_MCX.includes(k)).map(([k, v]) => ({ id: 'tb:' + k, n: `Top Bottom · ${TB_SHORT[k] || k}`, s: `futures${v.live ? '' : ' · dry run (Bots tab)'}${v.pos ? ` · ${v.pos > 0 ? 'long' : 'short'} now` : ''}`, on: !!v.auto, kind: 'tb', inst: k })),
       { id: 'opt_trader', n: 'Option trader', s: A.opt_trader_live ? '5-min options · real orders' : '5-min options · paper only', on: !!A.opt_trader_live, kind: 'part', fut: true },
       ...(SD ? [{ id: 'straddle', n: 'Expiry straddle · Nifty', s: `${SD.live ? 'LIVE on Angel' : 'paper'} · expiry days 09:20, 30% stop a leg, out 15:15${SD.next_expiry ? ` · next ${SD.next_expiry.slice(5)}` : ''} · tap to open`, on: false, kind: 'paper', live: !!SD.live }] : []),
-      ...(SX ? [{ id: 'straddle_sx', n: 'Expiry straddle · Sensex', s: `${SX.live ? 'LIVE on Angel' : 'paper'} · BSE Thursdays 09:20, 30% stop a leg, out 15:15 · not tested on Sensex data yet${SX.next_expiry ? ` · next ${SX.next_expiry.slice(5)}` : ''}`, on: false, kind: 'paper', live: !!SX.live }] : [])]],
+      ...(SX ? [{ id: 'straddle_sx', n: 'Expiry straddle · Sensex', s: `${SX.live ? 'LIVE on Angel' : 'paper'} · BSE Thursdays 09:20, 30% stop a leg, out 15:15 · not tested on Sensex data yet${SX.next_expiry ? ` · next ${SX.next_expiry.slice(5)}` : ''}`, on: false, kind: 'paper', live: !!SX.live }] : []), ...(CD ? [{ id: 'condor', n: 'Iron condors · Nifty + Bank Nifty', s: `${CD.live ? 'LIVE on Angel' : 'paper'} · monthly, 42-48 days out, profit 50% / stop 2x credit / out at 21 days${(CD.open || []).length ? ` · ${CD.open.length} open` : ''} · tap to open`, on: false, kind: 'paper', live: !!CD.live }] : [])]],
     /* 26 Nov 2026: the Top Bottom MCX minis bots sit with Turtle under MCX (installed from Futures) */
     ...((A.turtle || TB_MCX.some((k) => tb[k])) ? [['MCX', [...TB_MCX.filter((k) => tb[k]).map((k) => { const v = tb[k]; return { id: 'tb:' + k, n: `Top Bottom · ${TB_SHORT[k]}`, s: `MCX ${{ crude: 'CRUDEOILM · both sides', silver: 'SILVERMIC · buy only', natgas: 'NATGASMINI · buy only', gold: 'GOLDPETAL · buy only' }[k]}${v.live ? '' : ' · dry run (Bots tab)'}${v.pos ? ` · ${v.pos > 0 ? 'long' : 'short'} now` : ''}`, on: !!v.auto, kind: 'tb', inst: k }; }),
       ...(A.turtle ? [{ id: 'turtle', n: 'Turtle', s: (A.turtle.armed || []).length ? 'markets: ' + esc(A.turtle.armed.join(' · ')) : 'MCX 20/10 breakouts · open to arm markets', on: !!A.turtle_on, kind: 'part', fut: true }] : [])]]] : []),
@@ -2408,6 +2449,7 @@ async function loadAuto() {
     if (r.id === 'opt_trader') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; otrLoad(box); return; }
     if (r.id === 'straddle') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; strdLoad(box); return; }
     if (r.id === 'straddle_sx') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; strdLoad(box, 'SENSEX'); return; }
+    if (r.id === 'condor') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; condLoad(box); return; }
     if (r.id === 'crypto_dcx') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; ctbLoad(box); return; }
     if (r.id === 'crypto_kb4') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; kbLoad(box, 'kb4'); return; }
     if (r.id === 'crypto_kb') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; kbLoad(box); return; }
