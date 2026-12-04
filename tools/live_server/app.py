@@ -7367,6 +7367,30 @@ def kb4_public():
     return kb4_job().status()
 
 
+# 5 Dec 2026: ETH 5-minute squeeze breakout + Bollinger walk (crypto_sq.py) - paper books (exit 2% / 6% apart) + LIVE mirror of one book
+_csq = {}
+
+
+def sq_job():
+    if "j" not in _csq:
+        import crypto_sq
+        _csq["j"] = crypto_sq.CryptoSQ(DATA, log=lambda ev, **kw: log(ev, **kw),
+                                       alert=lambda text, key=None: alert("crypto_sq", "CRYPTO", text, key=key, mk="CRYPTO"))
+    return _csq["j"]
+
+
+@app.get("/api/crypto_sq")
+def sq_status(_=Depends(auth)):
+    return sq_job().status()
+
+
+@app.get("/api/public/crypto_sq")
+def sq_public():
+    """paper books only - no keys, no account data - so a GitHub job can check it."""
+    st = sq_job().status()
+    return {k: v for k, v in st.items() if k not in ("live", "lpos", "keys")} | dict(notes=[n for n in st["notes"] if "LIVE" not in n])
+
+
 def _crypto_live_owner(coin):
     """which crypto bot is LIVE on this coin (CoinDCX holds one position per coin, so only one bot may be live per coin)."""
     try:
@@ -7374,7 +7398,7 @@ def _crypto_live_owner(coin):
             return "Top Bottom"
     except Exception:  # noqa: BLE001
         pass
-    for nm, fn in (("UT Bot", cut_job), ("Kalman Bands", kb_job), ("Kalman 4-hour", kb4_job)):
+    for nm, fn in (("UT Bot", cut_job), ("Kalman Bands", kb_job), ("Kalman 4-hour", kb4_job), ("ETH squeeze", sq_job)):
         try:
             if fn().live_on(coin):
                 return nm
@@ -7412,6 +7436,8 @@ class BotLive(BaseModel):
     live: bool
     inr: int | None = None
     lev: int | None = None
+    risk: float | None = None        # 5 Dec 2026: ETH squeeze bot - % of capital risked a trade
+    book: str | None = None          # 5 Dec 2026: ETH squeeze bot - which paper book live mirrors ("2%" / "6%")
     password: str = ""
     confirm: str = ""
 
@@ -7420,15 +7446,17 @@ class BotLive(BaseModel):
 def crypto_bot_live(body: BotLive, request: Request, _=Depends(auth)):
     """29 Nov 2026: LIVE on CoinDCX for the UT Bot / Kalman Bands books. ON or a bigger size / leverage needs the app password + LIVE;
     OFF is one tap. Refused while another crypto bot is live on the same coin."""
-    jobs = {"ut": (cut_job, "UT Bot"), "kb": (kb_job, "Kalman Bands"), "kb4": (kb4_job, "Kalman 4-hour")}
+    jobs = {"ut": (cut_job, "UT Bot"), "kb": (kb_job, "Kalman Bands"), "kb4": (kb4_job, "Kalman 4-hour"), "sq": (sq_job, "ETH squeeze")}
     if body.bot not in jobs:
-        raise HTTPException(400, "bot ut, kb or kb4")
+        raise HTTPException(400, "bot ut, kb, kb4 or sq")
     coin = body.coin.upper()
     if coin not in ("BTC", "ETH"):
         raise HTTPException(400, "coin BTC or ETH")
+    if body.bot == "sq" and coin != "ETH":
+        raise HTTPException(400, "the squeeze bot trades ETH only")
     job, name = jobs[body.bot][0](), jobs[body.bot][1]
     cur = job._lcfg(coin)
-    up = body.live or (body.inr or 0) > cur.get("inr", 0) or (body.lev or 0) > cur.get("lev", 1)
+    up = body.live or (body.inr or 0) > cur.get("inr", 0) or (body.lev or 0) > cur.get("lev", 1) or (body.risk or 0) > cur.get("risk", 0)
     if up:
         ip = request.client.host if request.client else "?"
         n, t0 = FAILS.get(ip, (0, 0))
@@ -7443,7 +7471,8 @@ def crypto_bot_live(body: BotLive, request: Request, _=Depends(auth)):
         if own and own != name:
             raise HTTPException(409, f"{own} is already LIVE on {coin}. CoinDCX holds one position per coin - turn {own} off for {coin} first.")
     try:
-        c = job.set_live(coin, body.live, inr=body.inr, lev=body.lev)
+        c = job.set_live(coin, body.live, inr=body.inr, lev=body.lev, risk=body.risk, book=body.book) if body.bot == "sq" else \
+            job.set_live(coin, body.live, inr=body.inr, lev=body.lev)
     except ValueError as ex:
         raise HTTPException(400, str(ex))
     log("crypto_bot_live", bot=body.bot, coin=coin, on=body.live, inr=c.get("inr"), lev=c.get("lev"))
@@ -7659,6 +7688,10 @@ def _start():
             kb4_job().start()
         except Exception as ex:  # noqa: BLE001
             log("crypto_kb4_error", error=str(ex)[:200])
+        try:
+            sq_job().start()
+        except Exception as ex:  # noqa: BLE001
+            log("crypto_sq_error", error=str(ex)[:200])
         try:
             j = tbmin_job()
             import tb_min_bt as _tm

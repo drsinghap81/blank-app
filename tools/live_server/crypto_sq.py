@@ -89,7 +89,7 @@ def setup_at(o, h, l, c, i):
     ent = h[i] * 1.00001 if side > 0 else l[i] * 0.99999; stp = l[i] if side > 0 else h[i]
     if not (MINR <= abs(ent - stp) / ent <= MAXR):
         return None
-    return dict(side=side, entry=float(ent), stop=float(stp), gap=round(abs(s20 / s200 - 1) * 100, 3))
+    return dict(side=side, entry=float(ent), stop=float(stp), gap=round(float(abs(s20 / s200 - 1)) * 100, 3))
 
 
 def gap_at(c, i):
@@ -141,7 +141,7 @@ class Book:
             if bt > P["fill_bar"]:
                 g = gap_at(c, i)
                 if g is not None and g >= self.W:
-                    ev.append(("exit", self.close(bt + BAR - 1, c[i], f"20/200 {self.W * 100:g}% apart")))
+                    ev.append(("exit", self.close(bt + BAR - 1, float(c[i]), f"20/200 {self.W * 100:g}% apart")))
             return ev
         if bt <= D.get("xbar", -1):
             return ev
@@ -195,10 +195,19 @@ class CryptoSQ(LiveMirror):
         return self.st.setdefault("live", {}).setdefault(coin, dict(on=False, inr=50000, lev=3, risk=0.25, book="2%"))
 
     def set_live(self, coin, on, inr=None, lev=None, risk=None, book=None):
+        """inr = the capital the risk % is taken from (not a fixed Rs a trade); lev = the most leverage a position may use."""
         if coin != COIN:
             raise ValueError("ETH only")
         with self.lock:
             c = self._lcfg(coin)
+            if inr is not None:
+                if not (5000 <= inr <= ct.MAX_INR):
+                    raise ValueError(f"capital Rs 5,000 - {ct.MAX_INR:,}")
+                c["inr"] = int(inr)
+            if lev is not None:
+                if not (1 <= lev <= ct.MAX_LEV):
+                    raise ValueError(f"leverage 1 - {ct.MAX_LEV}")
+                c["lev"] = int(lev)
             if risk is not None:
                 if not (0.05 <= risk <= 1.0):
                     raise ValueError("risk 0.05% - 1% of capital a trade")
@@ -209,9 +218,13 @@ class CryptoSQ(LiveMirror):
                 if book != c.get("book") and COIN in self._lpos():
                     raise ValueError("a live position is open - change the book after it closes")
                 c["book"] = book
-        r = LiveMirror.set_live(self, coin, on, inr=inr, lev=lev)
-        r.update(risk=c["risk"], book=c["book"])
-        return r
+            if on and not self.dcx.has_keys():
+                raise ValueError("add the CoinDCX API key on the server first (deploy/coindcx_keys.sh)")
+            c["on"] = bool(on)
+            self.note(f"LIVE {'ON' if on else 'OFF'}: capital Rs {c['inr']:,}, risk {c['risk']}% a trade (about Rs {c['inr'] * c['risk'] / 100:,.0f}), "
+                      f"up to {c['lev']}x, mirrors the {c['book']} book" + ("; joins at the next entry" if on else "; an open CoinDCX position keeps its stop there"))
+            self._save()
+            return dict(c)
 
     def _size(self, px, stop):
         """-> (qty, leverage, notional Rs, why)"""

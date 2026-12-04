@@ -2551,3 +2551,48 @@ def test_condor_bot(tmp_path):
     for o in ns:
         o.update(status="complete", avg=o["price"])
     j2.tick(); assert not j2.open_pos() and j2.history()["ALL"]["trades"] == 1
+
+
+def test_crypto_sq():
+    """5 Dec 2026: ETH squeeze bot - a setup on a flat series, a fill in the forming minute sends the risk-sized live order with its
+    exchange stop, the stop closes paper and live."""
+    import tempfile
+    import crypto_live as CL
+    import crypto_sq as S
+
+    class FT:
+        now = 0
+        def time(self): return self.now
+        def sleep(self, s): pass
+    T = FT(); ot, olt = S.time, CL.time; S.time = T; CL.time = T
+    try:
+        B0 = 1_800_000_000 // 300 * 300; N = 800
+        bars = [(B0 + k * 300, *(lambda p: (p, p + 0.1, p - 0.1, p))(1500 + (0.05 if k % 2 else -0.05))) for k in range(N)]
+        bars[-1] = (bars[-1][0], 1499.95, 1500.0, 1499.9, 1499.95)
+        SET = B0 + N * 300; bars.append((SET, 1500.0, 1503.0, 1499.5, 1502.8))
+
+        class F:
+            def __init__(s): s.orders = []; s.pos = None; s.stops = []; s.minutes = []
+            def has_keys(s): return True
+            def usdtinr(s): return 100.0
+            def candles(s, pair, res, t0, t1): return [b for b in (bars if res == "5" else s.minutes) if t0 <= b[0] <= t1]
+            def market(s, pair, side, q, lev): s.orders.append((side, q, lev)); s.pos = dict(id="P1", active_pos=q, avg_price=1503.1)
+            def position(s, pair): return s.pos
+            def set_stop(s, pid, st): s.stops.append(st)
+            def exit(s, pid): s.orders.append(("exit",)); s.pos = None
+        dx = F(); bot = S.CryptoSQ(tempfile.mkdtemp(), dcx=dx)
+        T.now = SET + 10; bot.run_once(); assert bot.last_error is None
+        bot.set_live("ETH", True, inr=50000, lev=3, risk=0.25, book="2%")
+        dx.minutes = [(SET + 60 * k, 1500.5, 1501, 1500, 1500.8) for k in range(5)]
+        T.now = SET + 305; bot.run_once()
+        assert bot.last_error is None and len(bot.st["books"]["2%"]["pend"]) == 1
+        dx.minutes.append((SET + 300, 1502.9, 1503.6, 1502.5, 1503.4))
+        T.now = SET + 330; bot.run_once()
+        P = bot.st["books"]["2%"]["pos"]
+        assert P and P["side"] == 1 and dx.orders[0][0] == "buy" and dx.stops == [1499.5]
+        assert abs(dx.orders[0][1] - 0.355) < 0.002            # Rs 50,000 x 0.25% / 0.234% stop = ~Rs 53,400 = 0.355 ETH at Rs 100/$
+        dx.minutes.append((SET + 360, 1503.4, 1503.5, 1499.0, 1499.2))
+        T.now = SET + 430; bot.run_once()
+        assert bot.st["books"]["2%"]["pos"] is None and bot.st["books"]["2%"]["trades"][-1]["why"].startswith("Stop") and dx.orders[-1] == ("exit",)
+    finally:
+        S.time, CL.time = ot, olt
