@@ -1,13 +1,13 @@
 """Daily NIFTY / BANKNIFTY index options + futures from NSE F&O bhavcopies (end-of-day).
 Keeps the nearest 3 expiries and strikes within +-12% of the near-month future.
 Usage: python fetch_opt.py START END OUT.csv"""
-import io, sys, time, zipfile
+import io, os, sys, time, zipfile
 import pandas as pd, requests
 
 s = requests.Session()
 s.headers.update({"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36",
                   "Referer": "https://www.nseindia.com/"})
-UND = ("NIFTY", "BANKNIFTY")
+UND = tuple(os.environ.get("UND", "NIFTY,BANKNIFTY").split(","))   # 4 Dec 2026: UND=FINNIFTY,MIDCPNIFTY for the condor test
 MONTHLY = False
 COLS = ["Date", "SYMBOL", "INST", "EXPIRY", "STRIKE", "TYPE", "OPEN", "HIGH", "LOW", "CLOSE", "SETTLE", "OI", "VOL"]
 
