@@ -1,0 +1,384 @@
+{
+"time": "2026-12-04 09:30 IST",
+"delayed_min": 15,
+"prices": {
+"360ONE": {
+"price": 1214.6,
+"high": 1217.0,
+"low": 1191.5
+},
+"AARTIPHARM": {
+"price": 1069.9,
+"high": 1090.0,
+"low": 1061.4
+},
+"AEROFLEX": {
+"price": 504.15,
+"high": 512.9,
+"low": 501.4
+},
+"AGARWALEYE": {
+"price": 542.5,
+"high": 551.45,
+"low": 540.6
+},
+"ASAHIINDIA": {
+"price": 1169.6,
+"high": 1171.0,
+"low": 1158.3
+},
+"ASKAUTOLTD": {
+"price": 604.8,
+"high": 614.5,
+"low": 602.1
+},
+"BEML": {
+"price": 2350.1,
+"high": 2389.9,
+"low": 2330.3
+},
+"BHAGERIA": {
+"price": 348.9,
+"high": 351.0,
+"low": 345.45
+},
+"BIL": {
+"price": 1028.1,
+"high": 1028.1,
+"low": 986.5
+},
+"BIRLACABLE": {
+"price": 285.0,
+"high": 288.0,
+"low": 283.55
+},
+"BLISSGVS": {
+"price": 639.9,
+"high": 650.0,
+"low": 630.0
+},
+"BODALCHEM": {
+"price": 140.3,
+"high": 142.76,
+"low": 139.02
+},
+"CHENNPETRO": {
+"price": 1285.7,
+"high": 1287.9,
+"low": 1273.0,
+"event": "below_sma"
+},
+"COFORGE": {
+"price": 2099.0,
+"high": 2109.7,
+"low": 2069.9
+},
+"CORDSCABLE": {
+"price": 285.5,
+"high": 285.5,
+"low": 285.5
+},
+"CUPID": {
+"price": 430.35,
+"high": 435.0,
+"low": 427.4
+},
+"CYIENTDLM": {
+"price": 858.05,
+"high": 883.0,
+"low": 854.25
+},
+"DIVISLAB": {
+"price": 12779.0,
+"high": 12803.0,
+"low": 12651.0
+},
+"DPABHUSHAN": {
+"price": 1771.0,
+"high": 1829.9,
+"low": 1771.0
+},
+"DRREDDY": {
+"price": 1393.0,
+"high": 1408.6,
+"low": 1387.0
+},
+"ENTERO": {
+"price": 1794.4,
+"high": 1826.6,
+"low": 1794.4
+},
+"FILATEX": {
+"price": 112.78,
+"high": 114.69,
+"low": 112.53
+},
+"FLUOROCHEM": {
+"price": 5030.8,
+"high": 5056.4,
+"low": 4946.9
+},
+"FOSECOIND": {
+"price": 6160.0,
+"high": 6189.5,
+"low": 6122.0
+},
+"GLOBAL": {
+"price": 141.9,
+"high": 141.99,
+"low": 137.9
+},
+"GNA": {
+"price": 549.7,
+"high": 561.0,
+"low": 547.0
+},
+"GREAVESCOT": {
+"price": 342.95,
+"high": 350.4,
+"low": 339.1
+},
+"HAL": {
+"price": 5478.5,
+"high": 5495.0,
+"low": 5436.0
+},
+"HEGAM": {
+"price": 370.25,
+"high": 373.5,
+"low": 358.8
+},
+"HONASA": {
+"price": 548.65,
+"high": 550.55,
+"low": 545.05
+},
+"ICICIBANK": {
+"price": 1641.9,
+"high": 1646.9,
+"low": 1630.7
+},
+"INDGN": {
+"price": 687.35,
+"high": 695.95,
+"low": 684.65,
+"event": "breakout"
+},
+"INDHOTEL": {
+"price": 897.4,
+"high": 904.0,
+"low": 896.5
+},
+"INDSWFTLAB": {
+"price": 321.05,
+"high": 321.95,
+"low": 319.0
+},
+"INOXINDIA": {
+"price": 2267.2,
+"high": 2314.1,
+"low": 2251.7
+},
+"IOLCP": {
+"price": 174.74,
+"high": 176.66,
+"low": 173.5
+},
+"KDDL": {
+"price": 4686.0,
+"high": 4830.0,
+"low": 4680.1
+},
+"KTKBANK": {
+"price": 315.05,
+"high": 316.55,
+"low": 312.3
+},
+"LALPATHLAB": {
+"price": 2014.0,
+"high": 2015.9,
+"low": 1982.4
+},
+"LAURUSLABS": {
+"price": 2548.6,
+"high": 2551.0,
+"low": 2523.1
+},
+"MACPOWER": {
+"price": 2477.4,
+"high": 2522.4,
+"low": 2420.0
+},
+"MANOMAY": {
+"price": 281.25,
+"high": 282.95,
+"low": 280.2
+},
+"MENONBE": {
+"price": 340.95,
+"high": 352.1,
+"low": 336.5
+},
+"MMP": {
+"price": 454.2,
+"high": 462.85,
+"low": 453.05
+},
+"NAVINFLUOR": {
+"price": 10792.0,
+"high": 10820.0,
+"low": 10695.0
+},
+"NAZARA": {
+"price": 388.45,
+"high": 393.95,
+"low": 387.55
+},
+"NITINSPIN": {
+"price": 733.85,
+"high": 743.0,
+"low": 731.15
+},
+"NRAIL": {
+"price": 623.7,
+"high": 631.55,
+"low": 616.4
+},
+"NUVAMA": {
+"price": 1836.4,
+"high": 1857.9,
+"low": 1806.7
+},
+"ORIENTHOT": {
+"price": 179.01,
+"high": 181.01,
+"low": 178.88
+},
+"PARAGMILK": {
+"price": 357.25,
+"high": 357.95,
+"low": 336.0,
+"event": "breakout"
+},
+"PARAS": {
+"price": 1515.0,
+"high": 1555.0,
+"low": 1490.3
+},
+"PERSISTENT": {
+"price": 6217.0,
+"high": 6239.5,
+"low": 6170.5
+},
+"PRIMESECU": {
+"price": 313.3,
+"high": 319.65,
+"low": 310.3
+},
+"RATNAVEER": {
+"price": 455.8,
+"high": 462.0,
+"low": 454.65
+},
+"RAYMOND": {
+"price": 1306.0,
+"high": 1315.7,
+"low": 1294.1
+},
+"RUBYMILLS": {
+"price": 454.5,
+"high": 454.5,
+"low": 454.5
+},
+"SAKAR": {
+"price": 1000.6,
+"high": 1008.65,
+"low": 996.0
+},
+"SAREGAMA": {
+"price": 621.2,
+"high": 629.0,
+"low": 618.0
+},
+"SHYAMMETL": {
+"price": 1357.5,
+"high": 1369.0,
+"low": 1349.9
+},
+"SONACOMS": {
+"price": 964.85,
+"high": 967.6,
+"low": 958.8
+},
+"SPECTRUM": {
+"price": 3932.5,
+"high": 4044.3,
+"low": 3930.1
+},
+"SPORTKING": {
+"price": 265.7,
+"high": 268.0,
+"low": 263.75
+},
+"SSWL": {
+"price": 445.8,
+"high": 452.4,
+"low": 444.65
+},
+"SWANDEF": {
+"price": 2684.0,
+"high": 2696.0,
+"low": 2645.0
+},
+"TBZ": {
+"price": 563.0,
+"high": 564.0,
+"low": 554.0
+},
+"UNIVASTU": {
+"price": 140.87,
+"high": 140.99,
+"low": 136.0
+},
+"VIJAYA": {
+"price": 1618.6,
+"high": 1620.0,
+"low": 1596.1
+},
+"VSSL": {
+"price": 382.8,
+"high": 383.85,
+"low": 377.55
+},
+"WELENT": {
+"price": 706.05,
+"high": 709.2,
+"low": 702.25
+},
+"WELSPUNLIV": {
+"price": 288.0,
+"high": 292.7,
+"low": 286.35
+},
+"WSTCSTPAPR": {
+"price": 632.1,
+"high": 639.25,
+"low": 629.05
+},
+"YASHO": {
+"price": 3646.3,
+"high": 3674.9,
+"low": 3622.5
+},
+"ZIMLAB": {
+"price": 157.75,
+"high": 161.5,
+"low": 155.85
+},
+"ZYDUSLIFE": {
+"price": 1198.6,
+"high": 1204.0,
+"low": 1190.2
+}
+}
+}

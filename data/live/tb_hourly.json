@@ -1,0 +1,21 @@
+{
+ "time": "2026-12-04 09:30 IST",
+ "buffer": 50.0,
+ "delayed_min": 15,
+ "state": "entered",
+ "side": "SHORT",
+ "daily_entry": "2026-12-03",
+ "daily_entry_price": 63256.2,
+ "last_index": 63143.9,
+ "hour_top": 63210.5,
+ "hour_bottom": 63161.5,
+ "level": null,
+ "stop": 63260.5,
+ "entered_at": 63111.5,
+ "entered_time": "2026-12-04 09:15:00",
+ "stopped_at": null,
+ "stopped_time": null,
+ "basis": 287.5,
+ "level_fut": null,
+ "stop_fut": 63548.0
+}

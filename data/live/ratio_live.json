@@ -1,0 +1,42 @@
+{
+ "time": "2026-12-04 09:30 IST",
+ "nifty": 25666.2,
+ "expiry": "2026-12-08",
+ "decision": "TRADE",
+ "entry_day": false,
+ "live_strikes": {
+  "CE": [
+   25500,
+   26050,
+   26100
+  ],
+  "PE": [
+   25800,
+   25300,
+   25250
+  ]
+ },
+ "far_breakevens": [
+  25179.0,
+  26286.0
+ ],
+ "long_strikes": {
+  "CE": 25600.0,
+  "PE": 25900.0
+ },
+ "current_legs": {
+  "CE": {
+   "long": 25600.0,
+   "short2": 26100.0,
+   "short4": 26200.0,
+   "be": 26286.0
+  },
+  "PE": {
+   "long": 25900.0,
+   "short2": 25350.0,
+   "short4": 25300.0,
+   "be": 25179.0
+  }
+ },
+ "alerts_sent": []
+}
