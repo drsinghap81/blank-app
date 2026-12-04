@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-03 22:17 UTC",
+"generated": "2026-12-04 11:40 UTC",
 "asof": "2026-12-03",
 "broker": "Trading 212 (Australia)",
 "note": "Rebalance on the first trading day after the month-end decision. FX fee 0.15% each way on Trading 212 AU. Pies have no stop-loss: the month-end check is the exit.",
@@ -150,7 +150,7 @@
 [
 "2026-12-03",
 0.96144,
-0.6623
+0.66358
 ]
 ]
 },
@@ -313,7 +313,7 @@
 [
 "2026-12-03",
 0.99178,
-0.6623
+0.66358
 ]
 ]
 }
@@ -473,7 +473,7 @@
 [
 "2026-12-03",
 0.96144,
-0.6623
+0.66358
 ]
 ]
 },
@@ -646,7 +646,7 @@
 [
 "2026-12-03",
 0.99178,
-0.6623
+0.66358
 ]
 ]
 }
