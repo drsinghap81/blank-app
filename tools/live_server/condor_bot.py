@@ -58,12 +58,13 @@ class CondorBot:
         self.mp = os.path.join(data_dir, "condor_mode.json"); self.cp = os.path.join(data_dir, "condor_cfg.json")
         self.log = log or (lambda *a, **k: None); self.alert = alert or (lambda *a, **k: None)
         self.lock = threading.RLock(); self.thread = None; self.last_error = None; self.last_tick = None; self._last_try = {}
-        self.c = {n: dict(on=True, lots=1) for n in UNDER}; self._load_cfg(); self.st = self._load()
+        self.c = {n: dict(on=True, lots=1) for n in UNDER}; self.ask = True; self._load_cfg(); self.st = self._load()
 
     # ------------------------------------------------------------------ settings / mode / state
     def _load_cfg(self):
         try:
             c = json.load(open(self.cp))
+            self.ask = bool(c.get("ask", True))
             for n in UNDER:
                 if n in c:
                     self.c[n]["on"] = bool(c[n].get("on", True))
@@ -82,8 +83,16 @@ class CondorBot:
             self.c[name]["lots"] = lots
         if on is not None:
             self.c[name]["on"] = bool(on)
-        json.dump(self.c, open(self.cp, "w")); self.log("condor_cfg", name=name, **self.c[name])
+        self._save_cfg(); self.log("condor_cfg", name=name, **self.c[name])
         return self.c[name]
+
+    def _save_cfg(self):
+        json.dump(dict(self.c, ask=self.ask), open(self.cp, "w"))
+
+    def set_ask(self, on):
+        """4 Dec 2026 (Amritpal: "show me payoff graph when it reads the option chain and ask me to deploy"): with ask on, a live
+        condor waits for Deploy in the app (paper still opens by itself as the system's record)."""
+        self.ask = bool(on); self._save_cfg(); self.log("condor_ask", on=self.ask); return self.ask
 
     def live(self):
         try:
@@ -217,8 +226,34 @@ class CondorBot:
                   f"1 SD {p['sd']:g} pts, forward {p['fwd']:g}")
         self.alert(f"{u['label']} condor opened ({'LIVE' if self.live() else 'paper'}): {L['LP']['k']:g}/{L['SP']['k']:g} PE + {L['SC']['k']:g}/{L['LC']['k']:g} CE "
                    f"{ex}, credit Rs {p['credit'] * qty:,.0f}, max loss Rs {p['maxloss'] * qty:,.0f}", key=f"condor:in:{p['id']}")
-        if self.live():
+        if self.live() and self.ask:
+            p["await_ok"] = True
+            self.alert(f"{u['label']} condor {ex} is ready - open the app to see its payoff and tap Deploy to place it on Angel", key=f"condor:ask:{p['id']}")
+        elif self.live():
             self._live_enter(p)
+
+    def deploy(self, pid):
+        """the app's Deploy: place this open paper condor on Angel now (fresh prices; wings first)."""
+        with self.lock:
+            p = next((x for x in self.open_pos() if x["id"] == pid), None)
+            if not p:
+                raise ValueError("no open condor with that id")
+            if p.get("closing"):
+                raise ValueError("this condor is already closing")
+            if (p.get("live") or {}).get("on"):
+                raise ValueError("already placed on Angel")
+            dte = (date.fromisoformat(p["expiry"]) - now_ist().date()).days
+            if dte <= CFG["exit_dte"]:
+                raise ValueError(f"only {dte} days to expiry - the rules close condors at {CFG['exit_dte']}")
+            p.pop("await_ok", None); self.note(f"{p['id']}: Deploy tapped in the app"); self._live_enter(p); self._save()
+            return p
+
+    def skip_live(self, pid):
+        with self.lock:
+            p = next((x for x in self.open_pos() if x["id"] == pid), None)
+            if p and p.pop("await_ok", None):
+                p["live_skipped"] = True; self.note(f"{p['id']}: not deployed live (skipped in the app); paper record continues"); self._save()
+            return p
 
     def value(self, p, Q=None):
         """P&L per unit if closed now (shorts bought at the ask, wings sold at the bid), and update leg prices."""
@@ -243,6 +278,10 @@ class CondorBot:
         return round(c)
 
     def _manage(self, p, today, hm):
+        try:
+            p["spot_now"] = round(self._spot(p["name"]), 1)
+        except Exception:  # noqa: BLE001
+            pass
         pnl = self.value(p); p["pnl_unit"] = pnl; p["pnl"] = round(pnl * p["qty"] - self.costs(p)); dte = (date.fromisoformat(p["expiry"]) - today).days
         why = ("profit target (50% of the credit)" if pnl >= p["tp"] else "stop (loss 2x the credit)" if pnl <= p["sl"]
                else f"{CFG['exit_dte']} days to expiry" if dte <= CFG["exit_dte"] else "expiry day" if dte <= 0 and hm >= CFG["eod"] else None)
@@ -493,7 +532,7 @@ class CondorBot:
                     nxt[n] = dict(window=True, next=str(ex))
             except Exception:  # noqa: BLE001
                 nxt[n] = {}
-        return dict(live=self.live(), cfg=self.c, under={n: dict(label=u["label"], k=u["k"], wing=u["wing"], rnd=u["rnd"]) for n, u in UNDER.items()},
+        return dict(live=self.live(), ask=self.ask, cfg=self.c, under={n: dict(label=u["label"], k=u["k"], wing=u["wing"], rnd=u["rnd"]) for n, u in UNDER.items()},
                     rules=dict(dte=CFG["dte"], start=CFG["start"], stop_entry=CFG["stop_entry"], tp=CFG["tp"], sl=CFG["sl"], exit_dte=CFG["exit_dte"],
                                max_gap=CFG["max_gap"], min_cr_ml=CFG["min_cr_ml"]),
                     open=self.open_pos(), windows=nxt, skip=self.st.get("skip", {}), notes=self.st.get("notes", [])[-20:],

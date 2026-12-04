@@ -2530,7 +2530,9 @@ def test_condor_bot(tmp_path):
     j2 = CB.CondorBot(b, str(tmp_path / "x")) if (tmp_path / "x").mkdir() is None else None
     j2.set_cfg("BANKNIFTY", on=False); j2.set_live(True)
     clock["t"] = datetime(2026, 11, 13, 10, 30, tzinfo=CB.IST); j2.tick()
-    p = j2.open_pos("NIFTY")[0]; lv = p["live"]
+    p = j2.open_pos("NIFTY")[0]
+    assert j2.ask and p.get("await_ok") and not p.get("live") and not b.nfo                  # ask mode: waits for Deploy
+    j2.deploy(p["id"]); lv = p["live"]
     buys = [o for o in b.nfo.values() if o["side"] == "BUY"]; assert lv["stage"] == "wings" and len(buys) == 2 and not [o for o in b.nfo.values() if o["side"] == "SELL"]
     for o in buys:
         o.update(status="complete", avg=o["price"])

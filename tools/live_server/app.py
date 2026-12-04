@@ -6973,6 +6973,41 @@ def condor_cfg(body: CondorCfg, request: Request, _=Depends(auth)):
         raise HTTPException(400, str(ex))
 
 
+class CondorDeploy(BaseModel):
+    id: str
+    password: str = ""
+
+
+@app.post("/api/condor/deploy")
+def condor_deploy(body: CondorDeploy, request: Request, _=Depends(auth)):
+    """4 Dec 2026: place an open (paper) condor on Angel now - real orders, so the app password is needed."""
+    ip = request.client.host if request.client else "?"
+    n, t0 = FAILS.get(ip, (0, 0))
+    if n >= 5 and time.time() - t0 < 900:
+        raise HTTPException(429, "too many attempts, wait 15 minutes")
+    if not check_pw(body.password):
+        FAILS[ip] = (n + 1, time.time()); raise HTTPException(401, "wrong password")
+    try:
+        condor_job().deploy(body.id); log("condor_deploy", id=body.id)
+    except ValueError as ex:
+        raise HTTPException(400, str(ex))
+    return condor_job().status()
+
+
+@app.post("/api/condor/skip")
+def condor_skip(id: str, _=Depends(auth)):
+    condor_job().skip_live(id); return condor_job().status()
+
+
+class CondorAsk(BaseModel):
+    on: bool
+
+
+@app.post("/api/condor/ask")
+def condor_ask(body: CondorAsk, _=Depends(auth)):
+    return dict(ok=True, ask=condor_job().set_ask(body.on))
+
+
 @app.post("/api/condor/flat")
 def condor_flat(name: str | None = None, _=Depends(auth)):
     condor_job().flat_all(name=name.upper() if name else None); return condor_job().status()

@@ -1940,6 +1940,24 @@ async function otrLoad(box = $('#otrcard')) {
 
 /* 4 Dec 2026 (Amritpal: "Put this and automate"): Nifty expiry-day straddle - 09:20 sell ATM CE + PE, 30% stop on each leg, out 15:15.
    Paper books for the course rule and the stop-to-entry variant; LIVE only when switched on (password + LIVE). */
+// 4 Dec 2026 (Amritpal: "show me payoff graph ... and ask me to deploy"): expiry payoff of a condor in rupees, inline SVG
+function condPay(p) {
+  const L = p.legs, w = Math.max(L.SP.k - L.LP.k, L.LC.k - L.SC.k), x0 = L.LP.k - w, x1 = L.LC.k + w, q = p.qty;
+  const pay = (s) => { let v = p.credit; for (const [k, sd] of [['LP', 1], ['SP', -1], ['SC', -1], ['LC', 1]]) { const iv = k[1] === 'P' ? Math.max(0, L[k].k - s) : Math.max(0, s - L[k].k); v += sd * iv; } return v * q; };
+  const W = 340, H = 150, pl = 6, pr = 6, pt = 14, pb = 22, ymax = p.credit * q, ymin = -p.maxloss * q;
+  const X = (s) => pl + (s - x0) / (x1 - x0) * (W - pl - pr), Y = (v) => pt + (ymax - v) / (ymax - ymin) * (H - pt - pb);
+  const pts = [x0, L.LP.k, L.SP.k, L.SC.k, L.LC.k, x1].map((s) => `${X(s).toFixed(1)},${Y(pay(s)).toFixed(1)}`).join(' ');
+  const be = [L.SP.k - p.credit, L.SC.k + p.credit], sp = p.spot_now || p.spot;
+  const lbl = (s, t, y, a = 'middle') => `<text x="${X(s).toFixed(1)}" y="${y}" font-size="9" text-anchor="${a}" fill="currentColor" opacity=".75">${t}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block;margin:6px 0" role="img" aria-label="Payoff at expiry: profit ₹${fmt(ymax, 0, 'en-IN')} between ${fmt(be[0], 0)} and ${fmt(be[1], 0)}, max loss ₹${fmt(-ymin, 0, 'en-IN')}">
+    <rect x="${X(be[0])}" y="${pt}" width="${X(be[1]) - X(be[0])}" height="${H - pt - pb}" fill="var(--up,#22c55e)" opacity=".08"/>
+    <line x1="${pl}" x2="${W - pr}" y1="${Y(0)}" y2="${Y(0)}" stroke="currentColor" opacity=".3" stroke-dasharray="3 3"/>
+    <polyline points="${pts}" fill="none" stroke="var(--accent,#60a5fa)" stroke-width="2"/>
+    ${sp ? `<line x1="${X(sp)}" x2="${X(sp)}" y1="${pt}" y2="${H - pb}" stroke="#f59e0b" stroke-width="1.5"/>${lbl(sp, `now ${fmt(sp, 0)}`, pt - 3)}` : ''}
+    ${lbl((L.SP.k + L.SC.k) / 2, `+₹${fmt(ymax, 0, 'en-IN')}`, Y(ymax) + 11)}${lbl(x0, `−₹${fmt(-ymin, 0, 'en-IN')}`, Y(ymin) - 4, 'start')}
+    ${lbl(be[0], fmt(be[0], 0), H - 6)}${lbl(be[1], fmt(be[1], 0), H - 6)}</svg>`;
+}
+
 // 4 Dec 2026 (Amritpal: "set this up in the app for auto mode ... deploy all condors and book profit loss as per rules"): monthly
 // Nifty + Bank Nifty iron condors (server condor_bot.py) - paper always, live on request.
 async function condLoad(box) {
@@ -1951,7 +1969,8 @@ async function condLoad(box) {
     return `<div class="otr-row"><div style="flex:1;min-width:0"><div class="lv-sym">${lab[p.name]} · ${esc(p.expiry)} · ${p.lots} lot${p.lots > 1 ? 's' : ''} (${p.qty})${p.closing ? ` · <b>closing: ${esc(p.closing)}</b>` : ''}</div>
       <div class="lv-sub">${['LP', 'SP', 'SC', 'LC'].map((k) => `${legN[k]} ${fmt(p.legs[k].k, 0)} @ ${fmt(p.legs[k].entry, 2)}${p.legs[k].ltp != null ? ` (now ${fmt(p.legs[k].ltp, 2)})` : ''}`).join(' · ')}</div>
       <div class="lv-sub">credit ₹${fmt(p.credit * p.qty, 0, 'en-IN')} · max loss ₹${fmt(p.maxloss * p.qty, 0, 'en-IN')} · take profit at ₹${fmt(p.tp * p.qty, 0, 'en-IN')} · stop at −₹${fmt(Math.min(-p.sl, p.maxloss) * p.qty, 0, 'en-IN')} · opened ${esc(p.opened)}${lv ? ` · <b>Angel:</b> ${esc(lv.stage)}${lv.why ? ` <span class="down">${esc(lv.why)}</span>` : ''}${lv.aborted ? ` <span class="down">aborted: ${esc(lv.aborted)}</span>` : ''}` : ''}</div></div>
-      <b class="${(p.pnl || 0) >= 0 ? 'up' : 'down'}">${rs(p.pnl || 0)}</b></div>`; }).join('');
+      <b class="${(p.pnl || 0) >= 0 ? 'up' : 'down'}">${rs(p.pnl || 0)}</b></div>${condPay(p)}
+      ${!p.closing && !lv ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px">${p.await_ok ? '<span class="lv-sub"><b class="up">Ready — deploy on Angel?</b></span>' : ''}<button class="lv-btn buy" data-cdep="${esc(p.id)}">Deploy live on Angel</button>${p.await_ok ? `<button class="lv-btn ghost" data-cskip="${esc(p.id)}">Not this one</button>` : ''}</div>` : ''}`; }).join('');
   const win = Object.entries(T.windows || {}).map(([n, w]) => `${lab[n]}: ${w.window ? `<b class="up">entry window open</b> (${esc(w.next)})${T.skip && T.skip[n] ? ` — waiting: ${esc(T.skip[n])}` : ''}` : `next ${esc(w.next || '–')}, window opens ${esc(w.opens || '–')}`}`).join(' · ');
   const rec = ['NIFTY', 'BANKNIFTY', 'ALL'].map((n) => { const r = H[n] || {}; return r.trades ? `<div class="stat"><b class="${r.pnl >= 0 ? 'up' : 'down'}">${rs(r.pnl)}</b><span>${n === 'ALL' ? 'All' : lab[n]} · ${r.trades} condor${r.trades > 1 ? 's' : ''} · ${r.wins} won · worst ${rs(r.worst)} · worst run ${rs(r.max_dd)}</span></div>` : ''; }).join('');
   box.innerHTML = `<div class="lv-card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Iron condors · Nifty + Bank Nifty</b><span class="lv-mode ${live ? 'live' : 'dry'}">${live ? 'LIVE + PAPER' : 'PAPER'}</span></div>
@@ -1963,6 +1982,7 @@ async function condLoad(box) {
       ${['NIFTY', 'BANKNIFTY'].map((n) => `<div class="lv-form" style="flex-wrap:wrap;gap:8px;align-items:flex-end"><b style="min-width:6em">${lab[n]}</b>
         <label class="lv-sub"><input type="checkbox" id="cdon_${n}"${T.cfg[n].on ? ' checked' : ''}> new condors</label>
         <label class="lv-sub">Lots <input id="cdlots_${n}" type="number" min="1" max="10" value="${T.cfg[n].lots}" style="width:5em"></label></div>`).join('')}
+      <label class="lv-sub" style="display:block;margin:6px 0"><input type="checkbox" id="cdask"${T.ask ? ' checked' : ''}> Ask me before live orders (show the payoff, wait for Deploy)</label>
       <div class="lv-form"><input id="cdspw" type="password" placeholder="App password (more lots)" style="width:13em"><button class="lv-btn" id="cdsave">Save</button></div>
       <p class="lv-sub">Applies to the next entry. Open condors keep their size.</p></details>
     ${open ? `<h4 style="margin:10px 0 4px">Open</h4>${open}` : '<p class="lv-sub">No condor open.</p>'}
@@ -1977,6 +1997,10 @@ async function condLoad(box) {
   q('cdgo').addEventListener('click', async () => { try { await lvApi('/api/condor/mode', { method: 'POST', body: JSON.stringify({ live: true, password: q('cdpw').value, confirm: q('cdcf').value }) }); alertMsg('Iron condors: LIVE. The next condor that opens is also placed on Angel (wings first).', true); condLoad(box); } catch (e) { alertMsg(e.message); } });
   q('cdsave').addEventListener('click', async () => { try { for (const n of ['NIFTY', 'BANKNIFTY']) await lvApi('/api/condor/cfg', { method: 'POST', body: JSON.stringify({ name: n, on: q('cdon_' + n).checked, lots: +q('cdlots_' + n).value, password: q('cdspw').value }) });
     alertMsg('Iron condor settings saved.', true); condLoad(box); } catch (e) { alertMsg(e.message); } });
+  q('cdask').addEventListener('change', async (e) => { try { await lvApi('/api/condor/ask', { method: 'POST', body: JSON.stringify({ on: e.target.checked }) }); alertMsg(e.target.checked ? 'Condors will wait for your Deploy before going live.' : 'With Live orders on, condors go to Angel by themselves.', true); } catch (er) { alertMsg(er.message); } });
+  box.querySelectorAll('[data-cdep]').forEach((bt) => bt.addEventListener('click', async () => { const pw = window.prompt('Place this condor on Angel now (wings first, then shorts)?\n\nApp password:'); if (!pw) return;
+    try { await lvApi('/api/condor/deploy', { method: 'POST', body: JSON.stringify({ id: bt.dataset.cdep, password: pw }) }); alertMsg('Sent: wings first, then the shorts once both fill. Watch the card.', true); condLoad(box); } catch (e) { alertMsg(e.message); } }));
+  box.querySelectorAll('[data-cskip]').forEach((bt) => bt.addEventListener('click', async () => { try { await lvApi('/api/condor/skip?id=' + encodeURIComponent(bt.dataset.cskip), { method: 'POST', body: '{}' }); alertMsg('Not deployed. The paper record keeps tracking it.', true); condLoad(box); } catch (e) { alertMsg(e.message); } }));
   const fl = q('cdflat'); if (fl) fl.addEventListener('click', async () => { if (!window.confirm('Close every open condor now (live ones: shorts bought back first, then wings sold)?')) return; try { await lvApi('/api/condor/flat', { method: 'POST', body: '{}' }); alertMsg('Condors closing.', true); condLoad(box); } catch (e) { alertMsg(e.message); } });
 }
 
