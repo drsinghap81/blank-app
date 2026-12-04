@@ -109,7 +109,7 @@ class CryptoUT(LiveMirror):
     def _close(self, C, ts, px, why):
         p = C["pos"]; pct = p["side"] * (px / p["entry"] - 1) - COST
         C["equity"] = round(C["equity"] * (1 + pct), 2)
-        C["trades"] = (C["trades"] + [dict(side="BUY" if p["side"] > 0 else "SELL", entry=p["entry"], entry_t=p["entry_t"], exit=round(px, 2),
+        C["trades"] = (C["trades"] + [dict(side="BUY" if p["side"] > 0 else "SELL", entry=p["entry"], entry_t=p["entry_t"], ets=p.get("ets"), xts=int(ts), stop0=p.get("stop0"), stop=p.get("stop"), exit=round(px, 2),
                                            exit_t=_t(ts), why=why, pct=round(pct * 100, 2))])[-TRADES_KEEP:]
         C["n"] += 1; C["wins"] += pct > 0; C["pos"] = None
         return pct
@@ -134,7 +134,7 @@ class CryptoUT(LiveMirror):
         stp = B["l"][i] if s > 0 else B["h"][i]
         if (s > 0 and o <= stp) or (s < 0 and o >= stp):
             self.note(f"{coin} UT {word}: opened ${o:,.2f}, already beyond the signal candle's {'low' if s > 0 else 'high'} ${stp:,.2f} - skipped"); return
-        C["pos"] = dict(side=s, entry=round(o, 2), entry_t=_t(ts), stop=round(stp, 2), signal_bar=_t(bar_t))
+        C["pos"] = dict(side=s, entry=round(o, 2), entry_t=_t(ts), stop=round(stp, 2), stop0=round(stp, 2), signal_bar=_t(bar_t), ets=int(ts))
         self._live_open(coin, s, o, stp, ts)
         self.note(f"{coin} UT {word}: paper {'long' if s > 0 else 'short'} at ${o:,.2f}, stop ${stp:,.2f} (signal candle {'low' if s > 0 else 'high'})",
                   push=True)

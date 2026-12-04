@@ -1979,6 +1979,88 @@ async function strdLoad(box, name = 'NIFTY') {
   q('sdflat').addEventListener('click', async () => { if (!window.confirm('Buy back both straddle legs now (live ones with a limit on Angel) and stop for today?')) return; try { await lvApi('/api/straddle/flat' + NQ, { method: 'POST', body: '{}' }); alertMsg(LB + ' straddle squared off; nothing more today.', true); strdLoad(box, name); } catch (e) { alertMsg(e.message); } });
 }
 
+/* 4 Dec 2026 (Amritpal: "in auto ... if some order is triggered I need its chart with marking of when triggered, stopped and target hit
+   as per bot strategy"): every bot's open and recent trades (server /api/auto/trades) - tap one for its chart with the entry, the stop it
+   started with, the stop now, the target and the exit marked where they happened. Read-only. */
+const BT = { f: 'open' };
+async function btLoad(box) {
+  if (!box) return;
+  let J; try { J = await lvApi('/api/auto/trades?days=30', { timeout: 30000 }); } catch (e) { box.innerHTML = /404/.test(e.message) ? '' : `<p class="au3-foot">Bot trades: ${esc(e.message)}</p>`; return; }
+  const T = J.trades || []; state._bt = T;
+  const nOpen = T.filter((t) => t.state !== 'closed').length;
+  const L = T.filter((t) => (BT.f === 'open' ? t.state !== 'closed' : t.state === 'closed'));
+  const tm = (s) => (s ? new Date(s * 1000).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }) : '–');
+  const px = (v) => (v == null ? '–' : fmt(v, v >= 1000 ? 1 : 2, 'en-IN'));
+  const res = (t) => { if (t.pnl != null) return `<b class="${t.pnl >= 0 ? 'up' : 'down'}">${t.pnl >= 0 ? '+' : '−'}₹${fmt(Math.abs(t.pnl), 0, 'en-IN')}</b>`;
+    if (t.pnl_pct != null) return `<b class="${t.pnl_pct >= 0 ? 'up' : 'down'}">${t.pnl_pct >= 0 ? '+' : ''}${fmt(t.pnl_pct, 2)}%</b>`;
+    if (t.exit != null && t.entry) { const r = (t.side === 'SELL' ? t.entry - t.exit : t.exit - t.entry) / t.entry * 100; return `<b class="${r >= 0 ? 'up' : 'down'}">${r >= 0 ? '+' : ''}${fmt(r, 1)}%</b>`; }
+    return ''; };
+  box.innerHTML = `<h3 class="au3-h">Bot trades</h3>
+    <div class="lv-seg" role="group" aria-label="Bot trades"><button data-btf="open" class="${BT.f === 'open' ? 'on' : ''}">Open now (${nOpen})</button><button data-btf="closed" class="${BT.f === 'closed' ? 'on' : ''}">Closed · 30 days (${T.length - nOpen})</button></div>
+    <div class="au3-list">${L.length ? L.slice(0, 60).map((t) => `<button class="au3-row bt-row" data-bt="${esc(t.id)}"><span class="au3-txt"><b>${esc(t.name)} <span class="chip ${t.side === 'SELL' ? 'sell' : 'buy'}">${t.side || ''}</span>${t.live ? ' <span class="lv-mode live">LIVE</span>' : t.live === false ? ' <span class="lv-mode dry">PAPER</span>' : ''}</b>
+      <small>${esc(t.bot)} · in ${px(t.entry)} ${tm(t.entry_t)}${t.exit != null ? ` · out ${px(t.exit)} ${tm(t.exit_t)}${t.why ? ` (${esc(String(t.why))})` : ''}` : t.stop_now != null || t.stop != null ? ` · stop ${px(t.stop_now != null ? t.stop_now : t.stop)}` : ''}</small></span>
+      <span class="bt-res">${res(t)}${t.chart ? ' 📈' : ''}</span></button>`).join('') : `<p class="au3-foot" style="margin:6px 0">${BT.f === 'open' ? 'No bot position open right now.' : 'No closed bot trades in the last 30 days.'}</p>`}</div>
+    ${(J.errors || []).length ? `<p class="au3-foot">Not read: ${esc(J.errors.join(' · '))}</p>` : ''}`;
+  box.querySelectorAll('[data-btf]').forEach((b) => b.addEventListener('click', () => { BT.f = b.dataset.btf; btLoad(box); }));
+  box.querySelectorAll('[data-bt]').forEach((b) => b.addEventListener('click', () => { const t = T.find((x) => x.id === b.dataset.bt); if (t) btChart(t); }));
+}
+async function btChart(t, back) {
+  const px = (v) => (v == null ? '–' : fmt(v, v >= 1000 ? 1 : 2, 'en-IN'));
+  const tm = (s) => (s ? new Date(s * 1000).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }) : '–');
+  const why = String(t.why || ''); const isStop = /stop|sl\b/i.test(why); const isTgt = /target|1r|book/i.test(why);
+  const outLab = t.exit == null ? '' : isStop ? 'Stop hit' : isTgt ? 'Target hit' : `Exit${why ? ' · ' + why : ''}`;
+  const tgt = t.target != null ? `<div><span>${esc(t.target_name || 'Target')}</span><b>${px(t.target)}</b></div>` : '';
+  $('#sheet-body').innerHTML = `<div class="tdc-h"><div class="t2-sh"><b>${esc(t.name)}</b><span>${esc(t.bot)} · ${t.side} · ${t.state}${t.live ? ' · LIVE' : t.live === false ? ' · paper' : ''}</span></div></div>
+    <div class="tdc-chart" id="btcv"><p class="muted pad">Loading chart…</p></div>
+    <p class="tdc-key"><span style="color:#2563EB">▲ entry</span> · <span style="color:${C.fall}">stop at entry</span>${t.stop_now != null && t.stop_now !== t.stop ? ` · <span style="color:#E8A33D">stop ${t.exit != null ? 'at exit' : 'now'}</span>` : ''}${t.target != null ? ` · <span style="color:${C.rise}">target</span>` : ''}${t.exit != null ? ' · ● exit' : ''}</p>
+    <div class="bg-tiles"><div><span>Entry ${tm(t.entry_t)}</span><b>${px(t.entry)}</b></div><div><span>Stop at entry</span><b>${px(t.stop)}</b></div>${tgt}
+      ${t.exit != null ? `<div class="${(t.side === 'SELL' ? t.entry - t.exit : t.exit - t.entry) >= 0 ? 'up' : 'risk'}"><span>${esc(outLab)} ${tm(t.exit_t)}</span><b>${px(t.exit)}</b></div>` : `<div><span>Stop now</span><b>${px(t.stop_now != null ? t.stop_now : t.stop)}</b></div>`}</div>
+    ${t.live_entry != null ? `<p class="tdc-why">Real fills on Angel: in ${px(t.live_entry)}${t.live_exit != null ? `, out ${px(t.live_exit)}` : ''}.</p>` : ''}`;
+  $('#sheet').hidden = false; document.body.style.overflow = 'hidden'; if (!back) history.pushState({ sheet: 1 }, '');
+  const box = $('#btcv');
+  if (!t.chart || !window.LightweightCharts) { box.innerHTML = '<p class="muted pad">No chart for this contract (it has expired out of Angel\'s list).</p>'; return; }
+  let bars = [], daily = false, IST = 19800;
+  try {
+    if (t.chart.src === 'stock') {
+      const D = await tdChartData({ symbol: t.chart.symbol, system: '' }, t.chart.mk || 'NSE'); if (!D) throw new Error('no daily chart for this stock in today\'s files');
+      daily = true; for (let i = 0; i < D.t.length; i++) if (D.c[i] != null) bars.push({ time: D.t[i], open: D.o[i], high: D.h[i], low: D.l[i], close: D.c[i] });
+    } else {
+      const c = t.chart; daily = c.iv === 'ONE_DAY' || c.res === '1D';
+      const span = daily ? 120 * 86400 : c.res === '240' ? 40 * 86400 : 86400;
+      const t0 = (t.entry_t || Date.now() / 1000) - span, t1 = (t.exit_t || Date.now() / 1000) + (daily ? 20 * 86400 : c.res === '240' ? 6 * 86400 : 3600);
+      const j = await lvApi('/api/auto/chart', { method: 'POST', body: JSON.stringify({ ...c, t0: Math.floor(t0), t1: Math.floor(t1) }), timeout: 40000 });
+      const day = (s) => new Date((s + IST) * 1000).toISOString().slice(0, 10);
+      bars = j.bars.filter((b) => b[0] >= t0 - 86400 && b[0] <= t1 + 86400).map((b) => ({ time: daily ? day(b[0]) : b[0] + IST, open: b[1], high: b[2], low: b[3], close: b[4] }));
+      if (!daily && t.chart.src === 'angel') {                     // intraday options: the trade's own day(s) only
+        const d0 = day(t.entry_t || t.signal_t || bars[bars.length - 1].time - IST), d1 = day(t.exit_t || Date.now() / 1000);
+        bars = bars.filter((b) => { const d = day(b.time - IST); return d >= d0 && d <= d1; });
+      }
+    }
+  } catch (e) { box.innerHTML = `<p class="muted pad">Chart not available: ${esc(e.message)}</p>`; return; }
+  if (!bars.length) { box.innerHTML = '<p class="muted pad">No candles for this period.</p>'; return; }
+  box.innerHTML = '';
+  const ch = window.LightweightCharts.createChart(box, { ...chartBase(), height: box.clientHeight || 320, width: box.clientWidth,
+    timeScale: { borderColor: C.line, timeVisible: !daily, secondsVisible: false }, grid: { vertLines: { visible: false }, horzLines: { color: C.grid } } });
+  const cs = ch.addCandlestickSeries({ upColor: C.rise, downColor: C.fall, borderVisible: false, wickUpColor: C.rise, wickDownColor: C.fall, priceLineVisible: false });
+  cs.setData(bars);
+  const key = (s) => (s == null ? null : daily ? new Date((s + IST) * 1000).toISOString().slice(0, 10) : s + IST);
+  const snap = (s) => { const k = key(s); if (k == null) return null; let best = null; for (const b of bars) { if (b.time <= k) best = b.time; else break; } return best; };
+  const mk = []; const buy = t.side !== 'SELL';
+  const sT = snap(t.signal_t); if (sT != null && t.signal_t !== t.entry_t) mk.push({ time: sT, position: buy ? 'belowBar' : 'aboveBar', color: C.slate, shape: 'circle', text: 'Signal' });
+  const eT = snap(t.entry_t); if (eT != null) mk.push({ time: eT, position: buy ? 'belowBar' : 'aboveBar', color: '#2563EB', shape: buy ? 'arrowUp' : 'arrowDown', text: `Entry ${px(t.entry)}` });
+  const xT = snap(t.exit_t); if (xT != null && t.exit != null) { const win = (buy ? t.exit - t.entry : t.entry - t.exit) >= 0;
+    mk.push({ time: xT, position: buy ? 'aboveBar' : 'belowBar', color: win ? C.rise : C.fall, shape: buy ? 'arrowDown' : 'arrowUp', text: `${outLab} ${px(t.exit)}` }); }
+  if (mk.length) cs.setMarkers(mk.sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0)));
+  const line = (p, color, title, style = 2) => { if (p != null) cs.createPriceLine({ price: p, color, lineWidth: 2, lineStyle: style, axisLabelVisible: true, title }); };
+  line(t.trigger && t.trigger !== t.entry ? t.trigger : null, C.slate, 'Trigger', 1);
+  line(t.entry, '#2563EB', 'Entry');
+  line(t.stop, C.fall, 'Stop');
+  if (t.stop_now != null && t.stop_now !== t.stop) line(t.stop_now, '#E8A33D', t.exit != null ? 'Stop at exit' : 'Stop now');
+  line(t.target, C.rise, t.target_name || 'Target');
+  if (t.exit != null) line(t.exit, C.slate, 'Exit', 0);
+  ch.timeScale().fitContent(); new ResizeObserver(() => ch.applyOptions({ width: box.clientWidth })).observe(box);
+}
+
 /* 24 Nov 2026: Top Bottom buy-only stock-future sleeves (server TB_STOCKS); each gets the same card as Nifty */
 const TB_STOCKS = ['bel', 'lt', 'tmpv', 'tcs'];
 /* 26 Nov 2026: Top Bottom MCX mini commodity sleeves (server TB_MCX, deploy/tb_mcx_setup.sh) */
@@ -2235,6 +2317,7 @@ async function loadAuto() {
   el.innerHTML = `<div class="au3">
     <div class="au3-top${nOn ? ' on' : ''}"><div><b>${nOn ? `🤖 ${nOn} of ${all.length} trade by themselves` : '✋ Nothing trades by itself'}</b><small>${nOn ? 'ON rows place orders without asking you.' : 'Every order waits for you.'}${A.orders_live ? '' : ' Live orders is OFF: nothing reaches a broker.'}</small></div>
       ${nOn ? '<button class="au2-big stop" id="aupause">⏸ Pause all</button>' : (A.snapshot ? '<button class="au2-big" id="auresume">▶ Resume all</button>' : '')}</div>
+    <div id="aubt"></div>
     <div id="ausheet" class="au2-arm" hidden><b id="ausheett"></b><input id="aupw" type="password" placeholder="App password"><input id="aucf" autocapitalize="characters"><button class="au2-big" id="augo">Turn on</button><button class="au2-x" id="aucancel" aria-label="Cancel">✕</button></div>
     ${ROWS.map(([g, rs]) => `<h3 class="au3-h">${{ India: 'India · Angel', MCX: 'MCX · Angel', US: 'US · moomoo', Crypto: 'Crypto · CoinDCX', ASX: 'ASX · moomoo' }[g] || g}</h3><div class="au3-list">${rs.map(row).join('')}</div>`).join('')}
     <p class="au3-foot">ON needs your app password. OFF and Pause all are one tap. Pausing never closes a position: open trades keep their stops. Tap a row for its settings.</p>
@@ -2242,6 +2325,7 @@ async function loadAuto() {
     ${TD ? `<p class="au3-foot" style="margin-top:0">Loss alarms at −10 / −15 / −20% from your high and −3% in a day · now <b class="${(TD.top.from_high || 0) <= -10 ? 'down' : ''}">${TD.top.from_high == null ? '–' : fmt(TD.top.from_high, 1) + '%'}</b> from the high, today <b class="${TD.top.day_pnl < 0 ? 'down' : 'up'}">${TD.top.day_pct == null ? '–' : fmt(TD.top.day_pct, 2) + '%'}</b> · open risk ${TD.risk && TD.risk.pct != null ? fmt(TD.risk.pct, 1) + '%' : '–'}</p>` : ''}
     <div class="au3-kill"><button class="au2-big stop" id="aukbots">Square off bot positions</button><button class="au2-big stop kill" id="aukall">⛔ Kill switch</button></div>
     <p class="au3-foot">Square off: closes only what the bots hold (Top Bottom, Turtle, option trader), cancels their orders, turns them off. Kill switch: pauses everything, cancels EVERY order and GTT on Angel and closes every futures, options, MCX and intraday position; your delivery holdings are kept unless you choose to sell them too. Both show the list first and need your password.</p></div>`;
+  btLoad(el.querySelector('#aubt'));
   const sheet = el.querySelector('#ausheet'); let want = null;
   const word = () => 'AUTO';
   const call = async (r, on, pw, cf) => {

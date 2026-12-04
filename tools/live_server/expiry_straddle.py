@@ -232,9 +232,10 @@ class ExpiryStraddle:
 
     def _finish(self):
         self.st["done"] = True
-        h = dict(day=self.st["day"], strike=self.st.get("strike"), qty=self.st.get("qty"), lots=self.st.get("lots"),
+        h = dict(day=self.st["day"], strike=self.st.get("strike"), qty=self.st.get("qty"), lots=self.st.get("lots"), at=self.st.get("at"),
                  entry={k: v["entry"] for k, v in self.st["legs"].items()},
-                 books={b: dict(pnl=self.book_pnl(b), legs={k: dict(exit=x["exit"], why=x["why"]) for k, x in B.items()}) for b, B in self.st["books"].items()})
+                 legs={k: dict(tsym=v["tsym"], token=v["token"]) for k, v in self.st["legs"].items()},
+                 books={b: dict(pnl=self.book_pnl(b), legs={k: dict(exit=x["exit"], why=x["why"], at=x.get("at"), stop=x.get("stop")) for k, x in B.items()}) for b, B in self.st["books"].items()})
         lv = self.st.get("live") or {}
         if lv.get("on"):
             h["live"] = dict(rule=lv.get("rule"), pnl=self.live_pnl(), legs={k: dict(sell=x.get("sell"), buy=x.get("buy")) for k, x in (lv.get("legs") or {}).items()})

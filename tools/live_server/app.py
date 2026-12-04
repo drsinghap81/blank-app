@@ -7277,6 +7277,120 @@ def crypto_bot_live(body: BotLive, request: Request, _=Depends(auth)):
     return dict(ok=True, cfg=c)
 
 
+# ------------------------------------------------------------------ 4 Dec 2026: every bot's trades + their charts (Auto › Bot trades)
+_BT = {}
+
+
+def _tok_of(exch, tsym):
+    """token of a futures / options contract from Angel's scrip master (None when it has expired out of the master)."""
+    if not tsym:
+        return None
+    try:
+        for x in broker._master():
+            if x.get("exch_seg") == exch and x.get("symbol") == tsym:
+                return str(x.get("token"))
+    except Exception:  # noqa: BLE001
+        pass
+    return None
+
+
+@app.get("/api/auto/trades")
+def auto_trades(days: int = 30, _=Depends(auth)):
+    """read-only: open and recent trades of every bot, with the stop / target / exit each one used and where its chart comes from."""
+    import bot_trades as BT
+    out = []; errs = []
+    def add(name, fn):
+        try:
+            out.extend(fn())
+        except Exception as ex:  # noqa: BLE001
+            errs.append(f"{name}: {str(ex)[:80]}")
+    add("stocks", lambda: BT.stocks(journal()))
+    add("option trader", lambda: BT.opt_trader(otr_job().st, otr_job().hp, days))
+    for nm in STRD_NAMES:
+        add(f"straddle {nm}", lambda nm=nm: BT.straddle(strd_job(nm), strd_job(nm).hp, nm))
+    add("turtle", lambda: BT.turtle(tmcx_job().st, _tok_of))
+    for inst in TB_DIRS:
+        add(f"top bottom {inst}", lambda inst=inst: BT.top_bottom(inst, TB_NAME.get(inst, inst), _tbdir(inst), _tok_of))
+    import crypto_tb as _ct
+    pair = lambda c: _ct.PAIRS.get(c)  # noqa: E731
+    add("crypto kb", lambda: BT.crypto_book("Kalman daily", kb_job().st, "1D", pair))
+    add("crypto kb4", lambda: BT.crypto_book("Kalman 4-hour", kb4_job().st, "240", pair))
+    add("crypto ut", lambda: BT.crypto_book("UT Bot 4-hour", cut_job().st, "240", pair))
+    add("crypto tb", lambda: BT.crypto_tb(ctb_job().st, pair))
+    cut = time.time() - days * 86400
+    out = [t for t in out if t.get("state") in ("open", "pending") or (t.get("exit_t") or t.get("entry_t") or 0) >= cut]
+    out.sort(key=lambda t: (t.get("state") not in ("open", "pending"), -(t.get("exit_t") or t.get("entry_t") or 0)))
+    return dict(trades=out, errors=errs, at=ist_now().isoformat(timespec="minutes"))
+
+
+class BTChart(BaseModel):
+    src: str
+    exch: str = ""
+    token: str = ""
+    iv: str = "FIVE_MINUTE"
+    pair: str = ""
+    res: str = "60"
+    t0: int = 0
+    t1: int = 0
+
+
+@app.post("/api/auto/chart")
+def auto_chart(body: BTChart, _=Depends(auth)):
+    """candles around a bot trade: Angel (NFO / BFO / MCX / NSE token, 5-minute or daily) or CoinDCX futures (crypto). -> bars [[epoch, o, h, l, c]]."""
+    import bot_trades as BT
+    now = int(time.time()); t0 = body.t0 or now - 5 * 86400; t1 = min(body.t1 or now, now)
+    key = (body.src, body.exch, body.token, body.iv, body.pair, body.res, t0 // 300, t1 // 300)
+    hit = _BT.get(key)
+    if hit and time.time() - hit[0] < 60:
+        return hit[1]
+    bars = []
+    if body.src == "angel":
+        if body.exch not in ("NFO", "BFO", "MCX", "NSE", "BSE") or not body.token.isdigit():
+            raise HTTPException(400, "bad contract")
+        try:
+            if body.iv == "ONE_DAY":
+                days = max(30, min(400, (now - t0) // 86400 + 40))
+                for x in broker.candles_ex(body.exch, body.token, days):
+                    bars.append([BT.ts_of(x[0]), x[1], x[2], x[3], x[4]])
+            else:
+                iv = body.iv if body.iv in ("ONE_MINUTE", "FIVE_MINUTE", "FIFTEEN_MINUTE", "ONE_HOUR") else "FIVE_MINUTE"
+                days = max(1, min(30, (now - t0) // 86400 + 1))
+                for x in broker.candles_int(body.exch, body.token, iv, days):
+                    bars.append([BT.ts_of(x[0]), x[1], x[2], x[3], x[4]])
+        except Exception as ex:  # noqa: BLE001
+            raise HTTPException(502, f"Angel candles: {angel_msg(ex)[:120]}")
+    elif body.src == "dcx":
+        import crypto_tb as _ct
+        if body.pair not in _ct.PAIRS.values() or body.res not in ("1", "5", "15", "60", "240", "1D"):
+            raise HTTPException(400, "bad pair")
+        step = {"1D": 86400, "240": 14400, "60": 3600}.get(body.res, 300)
+        a = max(t0 - 60 * step, now - 700 * 86400); rows = []
+        try:
+            res = "60" if body.res == "240" else body.res; k = a
+            while k < t1 + 20 * step:
+                b = min(k + (20 if res != "1D" else 400) * 86400, now)
+                rows += ctb_job().dcx.candles(body.pair, res, k, b); k = b + 1
+                if b >= now:
+                    break
+        except Exception as ex:  # noqa: BLE001
+            raise HTTPException(502, f"CoinDCX candles: {str(ex)[:120]}")
+        rows = sorted(set(rows))
+        if body.res == "240":                                     # 4-hour bars built from 1-hour ones, aligned to 00:00 UTC like the bots
+            agg = {}
+            for r in rows:
+                g = r[0] // 14400 * 14400; o = agg.get(g)
+                agg[g] = [g, r[1], r[2], r[3], r[4]] if o is None else [g, o[1], max(o[2], r[2]), min(o[3], r[3]), r[4]]
+            rows = [agg[g] for g in sorted(agg)]
+        bars = [list(r) for r in rows]
+    else:
+        raise HTTPException(400, "unknown chart source")
+    out = dict(bars=[b for b in bars if b[0]], tz="IST")
+    _BT[key] = (time.time(), out)
+    if len(_BT) > 200:
+        _BT.clear()
+    return out
+
+
 @app.on_event("startup")
 def _start():
     if ENV.get("MOCK_BROKER") != "1":

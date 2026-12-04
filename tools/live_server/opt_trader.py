@@ -845,7 +845,7 @@ class OptTrader:
         live_o = (om or {}).get(t.get("oid")) if t.get("oid") else None
         if t["state"] == "pending" and live_o and str(live_o.get("status", "")).lower() == "complete":
             e = float(live_o.get("avg") or t["trigger"]); risk = max(e - t["sig_low"], e * 0.03)      # Angel filled first: follow it
-            t.update(state="open", entry=round(e, 2), stop=rnd(e - risk), filled_at=A[last][0], fill_bar=last)
+            t.update(state="open", entry=round(e, 2), stop=rnd(e - risk), stop0=rnd(e - risk), filled_at=A[last][0], fill_bar=last)
             self.note(f"{t['key']} bought on Angel {e}, stop {t['stop']}")
         if t["state"] == "pending":
             for k in range(s + 1 + t.get("checked", 0), last + 1):
@@ -861,7 +861,7 @@ class OptTrader:
                         else:
                             continue
                     risk = max(e - t["sig_low"], e * 0.03)
-                    t.update(state="open", entry=round(e, 2), stop=rnd(e - risk), filled_at=x[0], fill_bar=k)
+                    t.update(state="open", entry=round(e, 2), stop=rnd(e - risk), stop0=rnd(e - risk), filled_at=x[0], fill_bar=k)
                     self.note(f"{t['key']} bought (paper) {t['entry']} at {x[0][11:16]}, stop {t['stop']}")
                     break
                 if k - s >= CFG["trig_bars"]:
@@ -977,7 +977,8 @@ class OptTrader:
         try:
             with open(self.hp, "a") as f:
                 f.write(json.dumps({k: t.get(k) for k in ("key", "symbol", "side", "signal", "filled_at", "entry", "exit", "exit_at", "why",
-                                                           "pnl", "lot", "live", "live_entry", "live_exit", "pcr_q", "half", "skip_live")} | {"day": self.st["day"]}) + "\n")
+                                                           "pnl", "lot", "live", "live_entry", "live_exit", "pcr_q", "half", "skip_live",
+                                                           "token", "tsym", "trigger", "stop", "stop0")} | {"day": self.st["day"]}) + "\n")
         except Exception:  # noqa: BLE001
             pass
 

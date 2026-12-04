@@ -2241,3 +2241,8 @@ body.classic #ideasbar .nav-5x{display:none}
 .ml-bar{display:flex;height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.ml-bar i{display:block;height:8px;border-radius:4px}
 .ml-bar i.up{background:var(--rise)}.ml-bar i.dn{background:var(--fall);margin-left:auto}
 .ml-v{text-align:right;white-space:nowrap}.ml-v.up{color:var(--rise)}.ml-v.down{color:var(--fall)}
+/* 4 Dec 2026: Auto › Bot trades */
+.bt-row { width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); font: inherit; color: inherit; cursor: pointer; grid-template-columns: 1fr auto; }
+.bt-row:first-child { border-top: 0; }
+.bt-row small { display: block; color: var(--muted, #5B6B82); margin-top: 2px; }
+.bt-res { white-space: nowrap; font-size: 14px; }

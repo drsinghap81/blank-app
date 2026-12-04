@@ -367,7 +367,8 @@ class TurtleMCX:
     def _closed(self, name, pos, px, why):
         m = pos.get("mult") or 1
         pnl = round((px - pos["entry"]) * m * pos.get("lots", 1))
-        self.st.setdefault("hist", []).append(dict(name=name, tsym=pos["contract"]["tsym"], entry=pos["entry"], exit=px, lots=pos.get("lots"),
+        self.st.setdefault("hist", []).append(dict(name=name, tsym=pos["contract"]["tsym"], token=pos["contract"].get("token"), stop=pos.get("stop"),
+                                                   fixed=pos.get("fixed"), entry=pos["entry"], exit=px, lots=pos.get("lots"),
                                                    at=pos["at"], out=now_ist().isoformat(timespec="minutes"), why=why, pnl=pnl))
         self.st["pos"].pop(name, None); self.st["orders"].pop(name, None)
         self.note(f"{name}: SOLD at {px} ({why}), about Rs {pnl:,}")

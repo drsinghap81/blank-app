@@ -145,7 +145,7 @@ class CryptoKB(LiveMirror):
     def _close(self, C, ts, px, why):
         p = C["pos"]; pct = p["side"] * (px / p["entry"] - 1) - COST
         C["equity"] = round(C["equity"] * (1 + pct), 2)
-        C["trades"] = (C["trades"] + [dict(side="BUY" if p["side"] > 0 else "SELL", entry=p["entry"], entry_t=p["entry_t"], exit=round(px, 2),
+        C["trades"] = (C["trades"] + [dict(side="BUY" if p["side"] > 0 else "SELL", entry=p["entry"], entry_t=p["entry_t"], ets=p.get("ets"), xts=int(ts), stop0=p.get("stop0"), stop=p.get("stop"), exit=round(px, 2),
                                            exit_t=_t(ts), why=why, pct=round(pct * 100, 2))])[-TRADES_KEEP:]
         C["n"] += 1; C["wins"] += pct > 0; C["pos"] = None
         return pct
@@ -188,7 +188,7 @@ class CryptoKB(LiveMirror):
         stp = B["l"][i] - ATRM * B["atr"][i] if s > 0 else B["h"][i] + ATRM * B["atr"][i]
         if (s > 0 and o <= stp) or (s < 0 and o >= stp):
             self.note(f"{coin} Kalman {self.TF} {word}: opened ${o:,.2f}, already beyond the stop ${stp:,.2f} - skipped"); return
-        C["pos"] = dict(side=s, entry=round(o, 2), entry_t=_t(ts), stop=round(stp, 2), signal_bar=_t(bar_t))
+        C["pos"] = dict(side=s, entry=round(o, 2), entry_t=_t(ts), stop=round(stp, 2), stop0=round(stp, 2), signal_bar=_t(bar_t), ets=int(ts))
         self._live_open(coin, s, o, stp, ts)
         band = B["up"][i] if s > 0 else B["lo"][i]
         self.note(f"{coin} Kalman {self.TF} {word}: close ${B['c'][i]:,.2f} {'above the upper' if s > 0 else 'below the lower'} band ${band:,.2f}; "
