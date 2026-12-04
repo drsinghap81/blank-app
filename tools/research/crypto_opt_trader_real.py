@@ -174,6 +174,8 @@ def main():
             p = candles(f"{cur}-PERPETUAL", day, day + timedelta(days=1))
             perp[cur] = p
         if any(v is None for v in perp.values()):
+            if pilot:
+                print(f"R| {day:%Y-%m-%d} no perpetual candles: " + ", ".join(f"{k} {'ok' if v is not None else 'none'}" for k, v in perp.items()), flush=True)
             continue
         chg = {cur: perp[cur].c / perp[cur].o.iloc[0] - 1 for cur in perp}
         idx_ = pd.concat(chg, axis=1).dropna()
@@ -183,6 +185,8 @@ def main():
             idx = float(perp[cur].o.iloc[0])
             for kind in ("weekly", "daily"):
                 pk = pick(cur, day, kind, idx)
+                if pilot:
+                    print(f"R| {day:%Y-%m-%d} {cur} {kind} idx {idx:,.0f} exp {expiry(day, kind):%d%b} -> {'strike ' + str(pk[0]) + f' bars {len(pk[1])}/{len(pk[2])} vol {pk[1].v.sum():.1f}/{pk[2].v.sum():.1f}' if pk else 'no contract'}", flush=True)
                 if not pk:
                     continue
                 k, C, P = pk
