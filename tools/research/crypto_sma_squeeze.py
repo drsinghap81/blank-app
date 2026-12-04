@@ -77,7 +77,7 @@ def trades(d, F1, F2, G, rr, side_ok=("L", "S")):
 def report(sym, d, lab, T):
     if not len(T):
         print(f"R| {sym} {lab}: no trades", flush=True); return
-    for fee, nm in ((0.0005, "taker"), (0.0002, "maker")):
+    for fee, nm in ((0.0005, "taker"), (0.0002, "maker"), (0.0, "no costs")):
         r = T.R - 2 * fee / T.riskpct                  # costs in R
         yrs = (d.index[-1] - d.index[230]).days / 365.25
         eq = np.cumsum(r.values); dd = (eq - np.maximum.accumulate(np.maximum(eq, 0))).min()
