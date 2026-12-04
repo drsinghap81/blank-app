@@ -129,10 +129,14 @@ def run(cur, pilot):
         for exp in fridays(n, kind == "monthly"):
             exp = pd.Timestamp(exp.replace(tzinfo=None)); day = (exp - pd.Timedelta(days=dte)).normalize()
             if day not in c.index:
+                if pilot:
+                    print(f"R|   {cur} {exp} day {day} not in perpetual index ({c.index[:2].tolist()} .. {c.index[-2:].tolist()}, {len(c)} bars)", flush=True)
                 continue
             spot = float(c[day])                                                     # that UTC day's close
             h1 = daily(f"{cur}-PERPETUAL", exp - pd.Timedelta(hours=1), exp + pd.Timedelta(hours=1), res="60")
             if h1 is None:
+                if pilot:
+                    print(f"R|   {cur} {exp} no hourly perpetual at expiry", flush=True)
                 continue
             S = float(h1[h1.index >= exp].o.iloc[0]) if (h1.index >= exp).any() else float(h1.c.iloc[-1])
             dkey = day; filt = bool(mv.get(dkey, 0) >= 10 and rng.get(dkey, 99) < 6)
