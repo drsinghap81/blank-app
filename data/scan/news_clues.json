@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-04 03:13 UTC",
+"generated": "2026-12-04 21:42 UTC",
 "method": "News clues: government / regulator actions that can move a whole industry (22 Nov 2026, Amritpal, after the PSU-bank look-back\nfound the 21 Oct \"FDI cap in PSU banks to 49%\" report a week before the rally: \"add all authentic news clues, especially similar\ntypes as for PSU\").\n\nSources (checked from GitHub Actions 22 Nov 2026):\n  official  RBI press releases + notifications (rbi.org.in RSS); government outlets in Google News (PIB, DD News, News On AIR)\n  reports   Google News RSS, India edition, ONLY from named financial / national outlets (OUTLETS) - shown as \"Report\"\nEvent types searched (TYPES): FDI / foreign-ownership caps, Cabinet approvals and outlays, PLI, anti-dumping / safeguard / customs\nduty, export bans / curbs, minimum import price, bank mergers, privatisation / stake sales, GST rate changes, MSP / FRP,\nDefence Acquisition Council approvals, ethanol blending, RBI rule changes, plus \"government plans / considering\" reports.\nEach item is matched to NSE basic industries by keywords (IND_KEYS). Direction is only marked where the words say it\n(denies / no plan / rollback / ban = negative). Nothing here is a tested signal - it tells you a story exists.\nWrites data/scan/news_clues.json (last 60 days, de-duplicated).",
 "items": [
 {
@@ -14,6 +14,75 @@
 "Coal"
 ],
 "neg": false
+},
+{
+"key": "investmentsundersolarplischemerise25to81000crorebyoctober",
+"date": "2026-12-04",
+"title": "Investments under solar PLI scheme rise 25% to \u20b981,000 crore by October",
+"url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxQNi1LZGh3YVdweExyMXptblJIblBWRUo0Y1hiYXM0TERZeV84Zy1FcmdnY0dFeEZvNTB3X0tKZlB5RmlxbEUteWhsUHR3T0ItS2Q3LTRvUTItTGVBUEJRdE1CcmgtdXZ3eXROM1NETTdLVzczZmtDVlRGLU9tRzhRQ3hjSE1ab1hCVzZUZy1YendwSExkOXZvY2ZMVDlnZmF0Zzc2VXYwWFFmQ0lTZXEwdThWdkFUaVdsVDlpMWxkTGtORVV5WXJORHM4Wmd6bkNFT1HSAdcBQVVfeXFMTWZEVWVQWHZ1eW94SmxmeEZZQVdFdFc1TkMwNlJRekhKRWhkM2hRR0xLdUlUYVdLYXJUVDM4bXA3b0EzdmJtSk1JbkRNLXVYQWZEWVRyX0ZGNUdLY2RtZmdOX0gyajg4cUZxSFU0bkRTQU9JVHpmOWJxelNfZGMtdVRTSnB4ckRYRDZmanRITGNhTWRXZjJXWGk1LXFRRGl3MFpmaTZnbExXWk1rSDBfUnJBY21fYl8tZUwwN3FTNXU1SVAwQWE1S19XZWtEZDJadHdxUHVRUUE?oc=5",
+"source": "Business Standard",
+"official": false,
+"type": "PLI / incentive",
+"industries": [
+"Power Generation",
+"Other Electrical Equipment"
+],
+"neg": false
+},
+{
+"key": "arvindgokaldassrf7stocksinfocusasgovtpreparestoopenround4oftextilepli",
+"date": "2026-12-04",
+"title": "Arvind, Gokaldas, SRF: 7 stocks in focus as govt prepares to open round 4 of textile PLI",
+"url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxQcGhQdWZmN3hFQTJuSUtWN1pDdVp3alVrb0Y4aDMtVm4wdFBwbHZaUTY0YUdEY3JJTWtjOGlva2w1NGhpVENyRnpUcXVJWFpQSzlRWDMwVkZEc1dqdWNvMlNkemI3SzBtcFhqZHF0aEZHTXowb3lCVHdZQVJCRVNLQThRVjRrRVduaFVsRTl2NnZsaE9Xb2VFSnVaaUhBVjhQcU1ybEVQRTA4Rl92TFQyYjhaanpsTllhcnRXUEo1cGp0ckRldXBWMldOVW5LblHSAdYBQVVfeXFMT2EtVm5lczZscDNvbVBhamRYYldrdlhkVzh2TllYN1oxZzloVVZkc1RHX29ueUhjVUZ6VjhsNzdqdk5jUTZjMkJjeVlKVXFLWkJxR1ZicXdWYzQzU3NqYnREdUNIeGxRRnRxZUtpM3pzQzdtLVNVNGtOY0ZSRW85Vkd1SnhBMnpiZ0hIancxcEFkRlFCWXlsOFpsRTJkcVpibkk3TVBIQ2E0WklkVFpKUE1LUEhtRTFObjhrU2lqMXo0Rmo0V2drTC1IWWxBcVRVaHF4enFtdw?oc=5",
+"source": "The Financial Express",
+"official": false,
+"type": "PLI / incentive",
+"industries": [
+"Other Textile Products",
+"Garments & Apparels"
+],
+"neg": false
+},
+{
+"key": "risingsteelpricesmayboostmarginsandearningsofdomesticsteelmakers",
+"date": "2026-12-04",
+"title": "Rising steel prices may boost margins and earnings of domestic steelmakers",
+"url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxOZ2VPSS0yTnZOYmZadWg0aEdDX011MDkweW16QkFFWHNrckhuNDdBUk5jUFdWaGs0U1p1ZEI5c3RRQjRldlRsMUlTdTVXcERINy0zQXJwTFBXbUQ1SU1uRmN1OE0zZ2tTT2d6OWN0NlNCeXhtdDhPX2Z0SXpUY1ZjbExwbllpc3hVT2dScGJUMnF0WW1Ra3N1WGMyS3FUcmt3QzFPTlB3alNtVzFjZElfM3ZUWml3MW8tUjdidnZDdGhhNVpXV2x2STVuaEV1NHIxblJZNG9iYlfSAd4BQVVfeXFMTTlzZFowTkhidlpENy00c09HRUlFR3J6OW53c1ppYzg3aTVJRFRDWE5VeG8yLTVfOFgzTExmQnU1YzYzZlZvaGtmSGZnZjE2WmlUUVFhRWhQVVFoWHV0WjhqSHlpQ3NGeVFOTVZEa1BYYlN2Wkd0TnBUOWFZanU0TzlIZjctLUlSVlFWUXVQVGZVbWl6WC03SzR3cGVqQVBSLWJudVY5b21DWGpHems3bmhsV21GNFZOZnV2RW16YURKUG9rLWZzN2R1ZUtiV0VFYks4TXVhNkM4NHRSTm9B?oc=5",
+"source": "Business Standard",
+"official": false,
+"type": "Duty / trade",
+"industries": [
+"Iron & Steel",
+"Iron & Steel Products"
+],
+"neg": false
+},
+{
+"key": "illegalgoldrushseizuresofsmuggledgoldjumpafterdutyhike",
+"date": "2026-12-04",
+"title": "Illegal gold rush: seizures of smuggled gold jump after duty hike",
+"url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPXzB5ZHJMR3BwWnkzQjdmamFTOE1pQ0JCTHU4Z3lsOU81M21Rc2FBMllzLTZtX0RCZzk1UVAyb3ZHUUNQOTlWVi1NUkw3VHNsYi02V0hDLW5rQktCVm5uOTVRMXpwV2Uwa01FOHFjMzk5S3dhbXdISTA1UEVqMW5HM0dRS21qTDhibGtnWGs5UHRnc0IxQkhVZUpwNVNuakNPZEhHamhFcVNqOE1wNVVLVWpfTWZnNWVVRmfSAcABQVVfeXFMT3V4M2p5OHo3RENMOHZqMF9zd1ZlaWhPbS1SVlBVaGZLMHh5UjVTV3A1OFNUWTlMY1ZId29jTDQ1aXBkeEtua0dZTmhRbEttT1U4R1A3M1UwSXgtbVFhWXRjeFZxcE1kbllPTk1WVEFTSHJRTkVUSlZOWVdyQTMyZlIwOFktamFYTUpQa1gzaHBmSzhiSW90NVRJUFJYdEhyNjVLWlZwVHdSY0I3cV95TkphTDZSbTVYVXlDYUFjRlY1?oc=5",
+"source": "The Hindu",
+"official": false,
+"type": "Duty / trade",
+"industries": [
+"Gems Jewellery And Watches"
+],
+"neg": false
+},
+{
+"key": "sugarsectorwhyelninoimpactonoutputexportbanmaynothurtmillmargins",
+"date": "2026-12-04",
+"title": "Sugar sector: Why El Nino impact on output & export ban may not hurt mill margins",
+"url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxNU3MxcUw2VE1FZjJfU3BaZWJlTGxtLWZnbjZkNHk1NF9pWmg5a1RXRlBiWmRQaF9uY0VkTEszMWVfZGZEeHRFbmVyMlhvSTF1NGg2UjRfLUNyRDVqMERiUzJ3TVNyUzBfTjZVVFM2d1BPVFFBN09DX0JrYzg2dlB6bzlPSkhkUkNxdnhfQ1hEOFY4UktFcWpVWVZBV2hjVGc3OEZzTHRNUkIxWTNCQjRUNmNRb2c1bEJpdGQxRUh1d0RCV0pRU2VSbHo1VTJ0X0sxcnlCczBQeG0zZ9IB4AFBVV95cUxNTWtuQTdXZ1lEODE4blBZSU1halM4eUlDZjBpRTY5ZEFwa1dOcW9OMVltUGt2eERKMFdReVRnZm9uZEJUbi13N2F1eDhMYU5IZGNTUFpnSXI3R3BJcWI4N2xpanl2UHRhczRDcnpsWlNmZTgzbWxpNC1JVWJOdDFCaHZDUnVleUxndlV0Y2tOLXoxSW51Mnl1bWlvaDdFcnlhamwtSUhpc2VIZ0RXNDNRNVBmakxGVW04cVFYa3h1N1ZWcnI0TU9nVk0zWjdWMHFEMF8xRVdkWDkwS1BxQnRTRw?oc=5",
+"source": "The Financial Express",
+"official": false,
+"type": "Duty / trade",
+"industries": [
+"Sugar",
+"Breweries & Distilleries"
+],
+"neg": true
 },
 {
 "key": "indiaustradetalksthechallengeforindiastextileexportersgoesbeyondtariffs",
@@ -139,6 +208,37 @@
 "neg": false
 },
 {
+"key": "62500croremobilephonemanufacturingschemetoboostindiaselectronicssector",
+"date": "2026-12-03",
+"title": "\u20b962,500 Crore Mobile Phone Manufacturing Scheme to Boost India\u2019s Electronics Sector",
+"url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOVU5KTUUyRkE2VkdGZDlCblZpdkt2NUgtU2M0SWwxQlp6b3ZNdWFZSnJUV21RYjd4d1JZYU1vREc3NmFWUlpiMXN3OFFRNko5cnRuMFlINks3OTVMVEpWLU1OMTczR3RLamd1czJ4TWs3UEp0QTBIQ3ZtV05jSzBMV2RhdmJXSi1aMHpOOGN1MXJzVjZPMmplWm5aLUVObTRNX2xGR2VWbE5BYlhaemd4NXRSYjdjdw?oc=5",
+"source": "DD News",
+"official": true,
+"type": "PLI / incentive",
+"industries": [
+"Computers Hardware & Equipments",
+"Consumer Electronics",
+"Industrial Products",
+"Telecom - Cellular & Fixed line services",
+"Telecom - Equipment & Accessories"
+],
+"neg": false
+},
+{
+"key": "yogigovtsbigpayoutforfarmersupsugarcanepriceraisedbyrs50quintal",
+"date": "2026-12-03",
+"title": "Yogi govt's big payout for farmers! UP sugarcane price raised by Rs 50/quintal",
+"url": "https://news.google.com/rss/articles/CBMipAJBVV95cUxObXdwWEtXUnFESzZBVVRiNHJoMEZkTVE3Rk9uSTVtcUZ0S2djSWpMZ1RLUlkxdmdVY1Z1Mk9PcXM2Z3lXMnhBZ2pfRHUxT01ndmM3cEpXeTF5YkU5eHd4OTRtOW9yQUVxcy1udVFrOEt5N29vRlk1Zllmemc2U1pfYktGajBMLUlZMjBjNFc0THN2a2xndVowQ2RPM2FtMmVNSEJ2dUJiUXZKdXJHbkxLQ0UzbDEwOFgwMUVEWHVEVDJSVzRUcHFFbDc5a1g4MWlnYkJKRlZjdlMwWlpUUmNfWVVTcmV1UzcwZV9zelpJYkhSaHZNMmNvU3NlNlp5elM3V1VOOHhHejFsVFQ0a0MwQk11YzMxVnByekVhWFhRVkZPaGI0?oc=5",
+"source": "Zee Business",
+"official": false,
+"type": "Prices / support",
+"industries": [
+"Sugar",
+"Breweries & Distilleries"
+],
+"neg": false
+},
+{
 "key": "insurancesectorroundupbiggestmadealsof2026",
 "date": "2026-12-02",
 "title": "Insurance sector round-up: Biggest M&A deals of 2026",
@@ -234,6 +334,20 @@
 "type": "PLI / incentive",
 "industries": [
 "Medical Equipment & Supplies"
+],
+"neg": false
+},
+{
+"key": "andhrapradeshatadvancedstageofgettinglandforcriticalmineralpark",
+"date": "2026-12-02",
+"title": "Andhra Pradesh at advanced stage of getting land for critical mineral park",
+"url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQcUd6aF84X1NtakwxeEJhQWpQUGgtby1fcVpjVUdpZUtKLXZtLS1zaXFEVlllSXFPQUhTYkhlSEEtZkFzam5GTVRXOWVzOEEyZHlubkFRTzJ1ellFbkZLUjRyRXloYXEtOENyQWdOSjlCb0JJZUtKdjROOFNuUWRBZ2w4eHoxU1BrREgtT1FuUllaOGk1bVZTZktycUl6TXFaQksxakN6bHFGOGl6LWhYLXNFTDRJU3hXX0RpaGwyakJyVnhPY0NqSnlmMXVhd9IB0wFBVV95cUxPTnJpY0k3ZG5TVkpnc19WYk15VWhieWJjbjJ0UHUwR0p0V0ZXazBFMWV4SmUwa0l0M2JLa19qVF85OUh0elBaTC1yLWJWQnI5dmQzVnExY0tfdkl0czgyU2FhV1J5YVo3SWxuQ3NyZVVCVnliQ1VzTEhvN1o1V2tEcTdnSTdOWnR0OE1iT1ZraFA0dHR5QmRmeENpeXlzaUhXaWxVMS1IanhncDQzQjNwVGdGWVk3RGNGb3h4eHlscnNFQ1hMOVFRQWFRdjQySHpNeVNZ?oc=5",
+"source": "Business Standard",
+"official": false,
+"type": "Plans / reports",
+"industries": [
+"Industrial Minerals",
+"Diversified Metals"
 ],
 "neg": false
 },
@@ -3756,7 +3870,28 @@
 "renewcoalindiaseeklowerincentivesundercentres7280crorerareearthmagnetscheme",
 "govtclearscoalindiathreeothersforrareearthmagnetproduction"
 ],
+"Power Generation": [
+"investmentsundersolarplischemerise25to81000crorebyoctober",
+"cabinetapprovesrs5070crorepmsuryasarovaryojanatodevelop5000mwfloatingsolarcapacity",
+"cabinetclearsgreenenergycorridorphaseiiiwithrs186lakhcroreoutlay",
+"indiasdefenceboomentersitsnextphasewhybelandsolarindustriesareinfocus",
+"waareerenewablesharepricerallies14aftersecuring120mwpepcorder",
+"cabinetapproves186lakhcrorepmdharaschemeforgreenenergytransmission",
+"indiassolarmanufacturinghits116gwasplischemeboostsdomesticoutput",
+"chinaconsidersnewexportcurbsonsolaraibiotech"
+],
+"Other Electrical Equipment": [
+"investmentsundersolarplischemerise25to81000crorebyoctober",
+"cabinetapprovesrs5070crorepmsuryasarovaryojanatodevelop5000mwfloatingsolarcapacity",
+"cabinetclearsgreenenergycorridorphaseiiiwithrs186lakhcroreoutlay",
+"indiasdefenceboomentersitsnextphasewhybelandsolarindustriesareinfocus",
+"waareerenewablesharepricerallies14aftersecuring120mwpepcorder",
+"cabinetapproves186lakhcrorepmdharaschemeforgreenenergytransmission",
+"indiassolarmanufacturinghits116gwasplischemeboostsdomesticoutput",
+"chinaconsidersnewexportcurbsonsolaraibiotech"
+],
 "Other Textile Products": [
+"arvindgokaldassrf7stocksinfocusasgovtpreparestoopenround4oftextilepli",
 "indiaustradetalksthechallengeforindiastextileexportersgoesbeyondtariffs",
 "citiurgesextensionofcottonimportdutywaiveramidfallingdomesticoutput",
 "cottonsectorgets5659croreboost32lakhfarmerstobenefit",
@@ -3775,6 +3910,7 @@
 "indiamayextenddutyfreecottonimportstilldecemberamidtightsupplies"
 ],
 "Garments & Apparels": [
+"arvindgokaldassrf7stocksinfocusasgovtpreparestoopenround4oftextilepli",
 "indiaustradetalksthechallengeforindiastextileexportersgoesbeyondtariffs",
 "citiurgesextensionofcottonimportdutywaiveramidfallingdomesticoutput",
 "cottonsectorgets5659croreboost32lakhfarmerstobenefit",
@@ -3792,7 +3928,46 @@
 "textileindustrywelcomeschangesinplischeme",
 "indiamayextenddutyfreecottonimportstilldecemberamidtightsupplies"
 ],
+"Iron & Steel": [
+"risingsteelpricesmayboostmarginsandearningsofdomesticsteelmakers",
+"indiamarketsregulatorexaminingtatasteelaplapollodealsourcessay",
+"tatasteeljswsteelsailjindalsteelcheckfreshtargetsonmetalstocksamidmeltdown",
+"steelpricesnearfouryearhighswhyanalystsexpecttherallytocoolinq4fy27",
+"aplapollostocktanks18onrs15510crorestakesaleplanstatasteelslidesnearly5",
+"steelsh2showhingesonpricegainscostpressure",
+"tatasteeltoselltubespipesbusinessandtatasteelcolorstoaplapolloforrs28000crore",
+"tatasteelsharesslidenearly2aseuantidumpingdutyandbearishtechnicalsweigh",
+"tatasteelsharepricestockfallsnearly2oneuantidumpingduty",
+"euimposesantidumpingdutyonsteelimportsfromindia4othernations",
+"eus95antidumpingdutyaddstotradebarriersforindiansteelmakersjswsteelceojayantacharya",
+"euimposes95dutyonindiancoldrolledsteelwhatitmeansforexporters",
+"euimposes95antidumpingdutyonsteelimportsfromindiafourothers",
+"euslapsantidumpingdutiesonsteelimportsfromindia4othercountries",
+"indiansteelassociationcallseusantidumpingdutyassessmentunfair",
+"indiancoldrolledsteelfaces95antidumpingdutyineuropeanunion",
+"euimposes95antidumpingdutyoncoldrolledsteelimportsfromindia"
+],
+"Iron & Steel Products": [
+"risingsteelpricesmayboostmarginsandearningsofdomesticsteelmakers",
+"indiamarketsregulatorexaminingtatasteelaplapollodealsourcessay",
+"tatasteeljswsteelsailjindalsteelcheckfreshtargetsonmetalstocksamidmeltdown",
+"steelpricesnearfouryearhighswhyanalystsexpecttherallytocoolinq4fy27",
+"aplapollostocktanks18onrs15510crorestakesaleplanstatasteelslidesnearly5",
+"steelsh2showhingesonpricegainscostpressure",
+"tatasteeltoselltubespipesbusinessandtatasteelcolorstoaplapolloforrs28000crore",
+"tatasteelsharesslidenearly2aseuantidumpingdutyandbearishtechnicalsweigh",
+"tatasteelsharepricestockfallsnearly2oneuantidumpingduty",
+"euimposesantidumpingdutyonsteelimportsfromindia4othernations",
+"eus95antidumpingdutyaddstotradebarriersforindiansteelmakersjswsteelceojayantacharya",
+"euimposes95dutyonindiancoldrolledsteelwhatitmeansforexporters",
+"euimposes95antidumpingdutyonsteelimportsfromindiafourothers",
+"euslapsantidumpingdutiesonsteelimportsfromindia4othercountries",
+"indiansteelassociationcallseusantidumpingdutyassessmentunfair",
+"indiancoldrolledsteelfaces95antidumpingdutyineuropeanunion",
+"euimposes95antidumpingdutyoncoldrolledsteelimportsfromindia"
+],
 "Gems Jewellery And Watches": [
+"illegalgoldrushseizuresofsmuggledgoldjumpafterdutyhike",
 "edraidsjewellersinchennairajkotandkolkataoverallegedgoldimportdutyevasion",
 "goldcustomstariffvaluerevisedfromdecember12026cbicsetsrateatus1169per10gramsforspecifiedim",
 "whyisrbibringingitsgoldbacktoindiathebigshiftdecoded",
@@ -3811,19 +3986,12 @@
 "indiasgoldimportsdrop27aftercustomsdutyhiketo15",
 "goldsilverimportsbybanksnominatedagenciestoattract3igst"
 ],
-"Public Sector Bank": [
-"servicesatsomepsubankshitasunionsobservestrikeagainstidbiprivatisation",
-"ciiwantsforeigninvestmentcapinpsubanksraisedto49",
-"ciipitches15financialsectorreformsseekshigherforeigninvestmentinpsubanks",
-"psbsseeuptors30000croreinforeigninflowsifinvestmentcapraisedto49",
-"govteyesstakecutsin4psubanksincludingcentralbankucobank2moreinprivatisationplan",
-"afteridbibanksalecentrelooksatcentralbankucobank2otherpsubanksforstakecutschecktermshere",
-"governmentplanstoparestakesin4psubanksto75"
-],
 "Sugar": [
+"sugarsectorwhyelninoimpactonoutputexportbanmaynothurtmillmargins",
 "attentionfarmersyogiledupgovtmayhikesugarcaneratebyrs40quintal",
 "uttarpradeshgovernmenthikesstateadvisedpriceforsugarcanebyrs2050perquintal",
 "upgovernmenthikessugarcanepricebyuptors50perquintal",
+"yogigovtsbigpayoutforfarmersupsugarcanepriceraisedbyrs50quintal",
 "maharashtracabinetapprovessoftloanstosugarmillsforclearingfrpdues",
 "factcheckgovernmentrebutsmisconceptionsonethanolblendedpetrolcitesscientificvalidationandf",
 "karnatakagovtissuesshowcausenoticetoindianoilwhatethanolmeasurementdiscrepanciesdiditfind",
@@ -3867,9 +4035,11 @@
 "governmentallows5841tonnesofsugarexporttoeuunderquotabaseddutyconcessionscheme"
 ],
 "Breweries & Distilleries": [
+"sugarsectorwhyelninoimpactonoutputexportbanmaynothurtmillmargins",
 "attentionfarmersyogiledupgovtmayhikesugarcaneratebyrs40quintal",
 "uttarpradeshgovernmenthikesstateadvisedpriceforsugarcanebyrs2050perquintal",
 "upgovernmenthikessugarcanepricebyuptors50perquintal",
+"yogigovtsbigpayoutforfarmersupsugarcanepriceraisedbyrs50quintal",
 "liquorpricesmayriseindelhiasgovtplansexcisedutyhikeindianews",
 "maharashtracabinetapprovessoftloanstosugarmillsforclearingfrpdues",
 "factcheckgovernmentrebutsmisconceptionsonethanolblendedpetrolcitesscientificvalidationandf",
@@ -3914,6 +4084,15 @@
 "sugarcanefarmerswelcomepanelbutwontendprotest",
 "governmentallows5841tonnesofsugarexporttoeuunderquotabaseddutyconcessionscheme"
 ],
+"Public Sector Bank": [
+"servicesatsomepsubankshitasunionsobservestrikeagainstidbiprivatisation",
+"ciiwantsforeigninvestmentcapinpsubanksraisedto49",
+"ciipitches15financialsectorreformsseekshigherforeigninvestmentinpsubanks",
+"psbsseeuptors30000croreinforeigninflowsifinvestmentcapraisedto49",
+"govteyesstakecutsin4psubanksincludingcentralbankucobank2moreinprivatisationplan",
+"afteridbibanksalecentrelooksatcentralbankucobank2otherpsubanksforstakecutschecktermshere",
+"governmentplanstoparestakesin4psubanksto75"
+],
 "Railway Wagons": [
 "cabinetapprovesfiverailwaymultitrackingprojectsworthrs10021croreacrossfourstates",
 "willensurestrongconnectivitypmmodihailscabinetdecisiononrailwayprojects",
@@ -3957,6 +4136,40 @@
 "amonthafterliftingofbanwheatexportsrisefourfoldshowsdata",
 "noplantoreduceimportdutiesonpulsesofficial"
 ],
+"Computers Hardware & Equipments": [
+"62500croremobilephonemanufacturingschemetoboostindiaselectronicssector",
+"howindiaisbuildingitssemiconductorecosystemfromelectronicsmanufacturingtosemicon20",
+"stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
+"plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
+],
+"Consumer Electronics": [
+"62500croremobilephonemanufacturingschemetoboostindiaselectronicssector",
+"howindiaisbuildingitssemiconductorecosystemfromelectronicsmanufacturingtosemicon20",
+"stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
+"plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
+],
+"Industrial Products": [
+"62500croremobilephonemanufacturingschemetoboostindiaselectronicssector",
+"howindiaisbuildingitssemiconductorecosystemfromelectronicsmanufacturingtosemicon20",
+"stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
+"plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
+],
+"Telecom - Cellular & Fixed line services": [
+"62500croremobilephonemanufacturingschemetoboostindiaselectronicssector",
+"cabinetapprovesrs62500croremobilephonemanufacturingschemetoboostproductionexportsandindian",
+"jefferiesseestelecomtariffhikeinaprilnextyearairteltoppick",
+"plischemetohelptelecomfirmsstaycompetitiveamidustariffsscindia",
+"plischemetohelptelecommanufacturersremaincompetitivescindia",
+"nitiaayogpraisesmobilephoneproductionlinkedincentivessayslaptopschemelosttimeindianews"
+],
+"Telecom - Equipment & Accessories": [
+"62500croremobilephonemanufacturingschemetoboostindiaselectronicssector",
+"cabinetapprovesrs62500croremobilephonemanufacturingschemetoboostproductionexportsandindian",
+"jefferiesseestelecomtariffhikeinaprilnextyearairteltoppick",
+"plischemetohelptelecomfirmsstaycompetitiveamidustariffsscindia",
+"plischemetohelptelecommanufacturersremaincompetitivescindia",
+"nitiaayogpraisesmobilephoneproductionlinkedincentivessayslaptopschemelosttimeindianews"
+],
 "Life Insurance": [
 "insurancesectorroundupbiggestmadealsof2026",
 "cabinetclears12980crorebharatmaritimeinsurancepooltoreduceexternaldependency",
@@ -3982,6 +4195,7 @@
 ],
 "Industrial Minerals": [
 "andhrapradeshatadvancedstageofcriticalmineralparkofficial",
+"andhrapradeshatadvancedstageofgettinglandforcriticalmineralpark",
 "blackmasstoendchinasourcingdependenceevbatteryrecyclingtoboostindiascriticalmineralssuppl",
 "biharcabinetapproveseauctionofmineralblocksadanitransmissiondeal",
 "indiasnewexportbankeepsbatterymineralsathome3recyclingstockscouldcashin",
@@ -3991,6 +4205,7 @@
 ],
 "Diversified Metals": [
 "andhrapradeshatadvancedstageofcriticalmineralparkofficial",
+"andhrapradeshatadvancedstageofgettinglandforcriticalmineralpark",
 "blackmasstoendchinasourcingdependenceevbatteryrecyclingtoboostindiascriticalmineralssuppl",
 "hindustancopperaimstotripleproductionin3yearscmdanupammisra",
 "biharcabinetapproveseauctionofmineralblocksadanitransmissiondeal",
@@ -4102,21 +4317,6 @@
 "over508lakhlpgcylindersdeliveredin24hoursasgovernmentassuresfuelstabilityamidwestasiacrisi",
 "notsupportedbytestspetroleumministryrejectsover20ethanolblendinginkarnataka"
 ],
-"Computers Hardware & Equipments": [
-"howindiaisbuildingitssemiconductorecosystemfromelectronicsmanufacturingtosemicon20",
-"stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
-"plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
-],
-"Consumer Electronics": [
-"howindiaisbuildingitssemiconductorecosystemfromelectronicsmanufacturingtosemicon20",
-"stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
-"plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
-],
-"Industrial Products": [
-"howindiaisbuildingitssemiconductorecosystemfromelectronicsmanufacturingtosemicon20",
-"stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
-"plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
-],
 "Aluminium": [
 "indianrecyclersseekzeroimportdutyonaluminiumscrapamideuexportcurbs",
 "aluminiumspolicydilemmaprotectproducersorgiverecyclerscheaperrawmaterial",
@@ -4130,38 +4330,6 @@
 "indiamayimposedutiesoncheapaluminiumimports5stocksthatcouldbenefit",
 "budgetwishdownstreamaluminiumcompaniesseekbasiccustomsdutyscrapped",
 "dgtrinitiatesantidumpingprobeintoaluminiumextrusionimports"
-],
-"Power Generation": [
-"cabinetapprovesrs5070crorepmsuryasarovaryojanatodevelop5000mwfloatingsolarcapacity",
-"cabinetclearsgreenenergycorridorphaseiiiwithrs186lakhcroreoutlay",
-"indiasdefenceboomentersitsnextphasewhybelandsolarindustriesareinfocus",
-"waareerenewablesharepricerallies14aftersecuring120mwpepcorder",
-"cabinetapproves186lakhcrorepmdharaschemeforgreenenergytransmission",
-"indiassolarmanufacturinghits116gwasplischemeboostsdomesticoutput",
-"chinaconsidersnewexportcurbsonsolaraibiotech"
-],
-"Other Electrical Equipment": [
-"cabinetapprovesrs5070crorepmsuryasarovaryojanatodevelop5000mwfloatingsolarcapacity",
-"cabinetclearsgreenenergycorridorphaseiiiwithrs186lakhcroreoutlay",
-"indiasdefenceboomentersitsnextphasewhybelandsolarindustriesareinfocus",
-"waareerenewablesharepricerallies14aftersecuring120mwpepcorder",
-"cabinetapproves186lakhcrorepmdharaschemeforgreenenergytransmission",
-"indiassolarmanufacturinghits116gwasplischemeboostsdomesticoutput",
-"chinaconsidersnewexportcurbsonsolaraibiotech"
-],
-"Telecom - Cellular & Fixed line services": [
-"cabinetapprovesrs62500croremobilephonemanufacturingschemetoboostproductionexportsandindian",
-"jefferiesseestelecomtariffhikeinaprilnextyearairteltoppick",
-"plischemetohelptelecomfirmsstaycompetitiveamidustariffsscindia",
-"plischemetohelptelecommanufacturersremaincompetitivescindia",
-"nitiaayogpraisesmobilephoneproductionlinkedincentivessayslaptopschemelosttimeindianews"
-],
-"Telecom - Equipment & Accessories": [
-"cabinetapprovesrs62500croremobilephonemanufacturingschemetoboostproductionexportsandindian",
-"jefferiesseestelecomtariffhikeinaprilnextyearairteltoppick",
-"plischemetohelptelecomfirmsstaycompetitiveamidustariffsscindia",
-"plischemetohelptelecommanufacturersremaincompetitivescindia",
-"nitiaayogpraisesmobilephoneproductionlinkedincentivessayslaptopschemelosttimeindianews"
 ],
 "Pharmaceuticals": [
 "newbulkdrugincentiveschemewithhigherpayoutsintheworks",
@@ -4339,42 +4507,6 @@
 "Other Food Products": [
 "indiasfoodprocessingsectorwitnessingstrongtransformationwithproductionlinkedincentiveschem",
 "indiasfoodprocessinggrowthneedsbetterstorageandfarmmarketreforms"
-],
-"Iron & Steel": [
-"indiamarketsregulatorexaminingtatasteelaplapollodealsourcessay",
-"tatasteeljswsteelsailjindalsteelcheckfreshtargetsonmetalstocksamidmeltdown",
-"steelpricesnearfouryearhighswhyanalystsexpecttherallytocoolinq4fy27",
-"aplapollostocktanks18onrs15510crorestakesaleplanstatasteelslidesnearly5",
-"steelsh2showhingesonpricegainscostpressure",
-"tatasteeltoselltubespipesbusinessandtatasteelcolorstoaplapolloforrs28000crore",
-"tatasteelsharesslidenearly2aseuantidumpingdutyandbearishtechnicalsweigh",
-"tatasteelsharepricestockfallsnearly2oneuantidumpingduty",
-"euimposesantidumpingdutyonsteelimportsfromindia4othernations",
-"eus95antidumpingdutyaddstotradebarriersforindiansteelmakersjswsteelceojayantacharya",
-"euimposes95dutyonindiancoldrolledsteelwhatitmeansforexporters",
-"euimposes95antidumpingdutyonsteelimportsfromindiafourothers",
-"euslapsantidumpingdutiesonsteelimportsfromindia4othercountries",
-"indiansteelassociationcallseusantidumpingdutyassessmentunfair",
-"indiancoldrolledsteelfaces95antidumpingdutyineuropeanunion",
-"euimposes95antidumpingdutyoncoldrolledsteelimportsfromindia"
-],
-"Iron & Steel Products": [
-"indiamarketsregulatorexaminingtatasteelaplapollodealsourcessay",
-"tatasteeljswsteelsailjindalsteelcheckfreshtargetsonmetalstocksamidmeltdown",
-"steelpricesnearfouryearhighswhyanalystsexpecttherallytocoolinq4fy27",
-"aplapollostocktanks18onrs15510crorestakesaleplanstatasteelslidesnearly5",
-"steelsh2showhingesonpricegainscostpressure",
-"tatasteeltoselltubespipesbusinessandtatasteelcolorstoaplapolloforrs28000crore",
-"tatasteelsharesslidenearly2aseuantidumpingdutyandbearishtechnicalsweigh",
-"tatasteelsharepricestockfallsnearly2oneuantidumpingduty",
-"euimposesantidumpingdutyonsteelimportsfromindia4othernations",
-"eus95antidumpingdutyaddstotradebarriersforindiansteelmakersjswsteelceojayantacharya",
-"euimposes95dutyonindiancoldrolledsteelwhatitmeansforexporters",
-"euimposes95antidumpingdutyonsteelimportsfromindiafourothers",
-"euslapsantidumpingdutiesonsteelimportsfromindia4othercountries",
-"indiansteelassociationcallseusantidumpingdutyassessmentunfair",
-"indiancoldrolledsteelfaces95antidumpingdutyineuropeanunion",
-"euimposes95antidumpingdutyoncoldrolledsteelimportsfromindia"
 ],
 "Fertilizers": [
 "cabinetapprovesrs62370crorenutrientbasedsubsidyforpkfertilisersforrabi202627",
