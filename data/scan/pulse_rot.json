@@ -1,189 +1,205 @@
 {
- "generated": "2026-12-03 17:14 UTC",
- "asof": "2026-12-03",
- "decided": "2026-11-27",
+ "generated": "2026-12-04 22:28 UTC",
+ "asof": "2026-12-04",
+ "decided": "2026-12-04",
  "picks": [
-  "KOTAKBANK",
   "MEESHO",
+  "NELCAST",
+  "PNB",
+  "ICIL",
+  "FILATEX",
+  "WELSPUNLIV",
+  "ORIENTHOT",
+  "MANOMAY",
+  "BSE",
+  "INDHOTEL"
+ ],
+ "buys": [
+  "ICIL",
+  "FILATEX",
+  "WELSPUNLIV",
+  "ORIENTHOT",
+  "MANOMAY",
+  "BSE",
+  "INDHOTEL"
+ ],
+ "sells": [
+  "KOTAKBANK",
   "SOUTHBANK",
   "DCBBANK",
   "AXISBANK",
   "ICICIBANK",
   "KARURVYSYA",
-  "ETERNAL",
-  "NELCAST",
-  "PNB"
- ],
- "buys": [
-  "NELCAST",
-  "PNB"
- ],
- "sells": [
-  "URBANCO",
-  "CUB"
+  "ETERNAL"
  ],
  "light": "AMBER",
  "red_skip": false,
  "rows": [
   {
-   "symbol": "KOTAKBANK",
-   "industry": "Private Sector Bank",
-   "close": 517.35,
-   "r3m": 23.4,
-   "rank": null,
-   "entry": 515.8,
-   "entry_d": "2026-11-20",
-   "since": 0.3
-  },
-  {
    "symbol": "MEESHO",
    "industry": "E-Retail/ E-Commerce",
-   "close": 264.8,
-   "r3m": 28.9,
-   "rank": 3,
+   "close": 268.7,
+   "r3m": 31.0,
+   "rank": 5,
    "entry": 259.92,
    "entry_d": "2026-11-20",
-   "since": 1.88
-  },
-  {
-   "symbol": "SOUTHBANK",
-   "industry": "Private Sector Bank",
-   "close": 54.46,
-   "r3m": 19.3,
-   "rank": null,
-   "entry": 58.62,
-   "entry_d": "2026-11-20",
-   "since": -7.1
-  },
-  {
-   "symbol": "DCBBANK",
-   "industry": "Private Sector Bank",
-   "close": 205.05,
-   "r3m": -6.0,
-   "rank": null,
-   "entry": 233.53,
-   "entry_d": "2026-11-20",
-   "since": -12.2
-  },
-  {
-   "symbol": "AXISBANK",
-   "industry": "Private Sector Bank",
-   "close": 1407.5,
-   "r3m": 8.3,
-   "rank": null,
-   "entry": 1446.0,
-   "entry_d": "2026-11-20",
-   "since": -2.66
-  },
-  {
-   "symbol": "ICICIBANK",
-   "industry": "Private Sector Bank",
-   "close": 1643.0,
-   "r3m": 13.0,
-   "rank": null,
-   "entry": 1640.0,
-   "entry_d": "2026-11-20",
-   "since": 0.18
-  },
-  {
-   "symbol": "KARURVYSYA",
-   "industry": "Private Sector Bank",
-   "close": 332.0,
-   "r3m": -4.5,
-   "rank": null,
-   "entry": 377.0,
-   "entry_d": "2026-11-20",
-   "since": -11.94
-  },
-  {
-   "symbol": "ETERNAL",
-   "industry": "E-Retail/ E-Commerce",
-   "close": 375.95,
-   "r3m": 14.6,
-   "rank": 16,
-   "entry": 364.0,
-   "entry_d": "2026-11-20",
-   "since": 3.28
+   "since": 3.38
   },
   {
    "symbol": "NELCAST",
    "industry": "Castings & Forgings",
-   "close": 160.2,
-   "r3m": 35.6,
-   "rank": 1,
+   "close": 160.73,
+   "r3m": 38.1,
+   "rank": 4,
    "entry": 147.85,
    "entry_d": "2026-11-27",
-   "since": 8.35
+   "since": 8.71
   },
   {
    "symbol": "PNB",
    "industry": "Public Sector Bank",
-   "close": 145.7,
-   "r3m": 27.5,
-   "rank": null,
+   "close": 149.1,
+   "r3m": 29.4,
+   "rank": 7,
    "entry": 146.5,
    "entry_d": "2026-11-27",
-   "since": -0.55
+   "since": 1.77
+  },
+  {
+   "symbol": "ICIL",
+   "industry": "Other Textile Products",
+   "close": 681.5,
+   "r3m": 57.2,
+   "rank": 1,
+   "entry": 681.5,
+   "entry_d": "2026-12-04",
+   "since": 0.0
+  },
+  {
+   "symbol": "FILATEX",
+   "industry": "Other Textile Products",
+   "close": 112.2,
+   "r3m": 52.7,
+   "rank": 2,
+   "entry": 112.2,
+   "entry_d": "2026-12-04",
+   "since": 0.0
+  },
+  {
+   "symbol": "WELSPUNLIV",
+   "industry": "Other Textile Products",
+   "close": 283.9,
+   "r3m": 43.1,
+   "rank": 3,
+   "entry": 283.9,
+   "entry_d": "2026-12-04",
+   "since": 0.0
+  },
+  {
+   "symbol": "ORIENTHOT",
+   "industry": "Hotels & Resorts",
+   "close": 179.69,
+   "r3m": 29.6,
+   "rank": 6,
+   "entry": 179.69,
+   "entry_d": "2026-12-04",
+   "since": 0.0
+  },
+  {
+   "symbol": "MANOMAY",
+   "industry": "Other Textile Products",
+   "close": 287.05,
+   "r3m": 28.4,
+   "rank": 8,
+   "entry": 287.05,
+   "entry_d": "2026-12-04",
+   "since": 0.0
+  },
+  {
+   "symbol": "BSE",
+   "industry": "Exchange and Data Platform",
+   "close": 4121.4,
+   "r3m": 27.1,
+   "rank": 9,
+   "entry": 4121.4,
+   "entry_d": "2026-12-04",
+   "since": 0.0
+  },
+  {
+   "symbol": "INDHOTEL",
+   "industry": "Hotels & Resorts",
+   "close": 905.85,
+   "r3m": 26.2,
+   "rank": 10,
+   "entry": 905.85,
+   "entry_d": "2026-12-04",
+   "since": 0.0
   }
  ],
  "ranked": [
+  "ICIL",
+  "FILATEX",
+  "WELSPUNLIV",
   "NELCAST",
-  "ORIENTHOT",
   "MEESHO",
-  "EIHOTEL",
+  "ORIENTHOT",
+  "PNB",
+  "MANOMAY",
   "BSE",
-  "ITCHOTELS",
-  "PTCIL",
-  "BEML",
   "INDHOTEL",
-  "THELEELA",
-  "ADANIPORTS",
   "MCX",
+  "ITCHOTELS",
+  "BANKBARODA",
+  "PTCIL",
   "ACE",
-  "LEMONTREE",
-  "URBANCO",
-  "ETERNAL",
-  "GPPL",
-  "ITDC",
-  "NYKAA",
-  "JSWINFRA"
+  "MAHABANK",
+  "BEML",
+  "THELEELA",
+  "EIHOTEL",
+  "SWARAJ"
  ],
  "industries": [
   {
-   "name": "Castings & Forgings",
-   "pulse": 52.4,
-   "momentum": 100.27,
-   "ratio": 98.77
-  },
-  {
-   "name": "Port & Port services",
-   "pulse": 79.4,
-   "momentum": 100.23,
-   "ratio": 97.74
-  },
-  {
-   "name": "E-Retail/ E-Commerce",
-   "pulse": 53.7,
-   "momentum": 101.55,
-   "ratio": 98.95
-  },
-  {
-   "name": "Hotels & Resorts",
-   "pulse": 55.2,
-   "momentum": 100.32,
-   "ratio": 101.13
-  },
-  {
-   "name": "Construction Vehicles",
-   "pulse": 60.3,
-   "momentum": 102.84,
-   "ratio": 104.44
+   "name": "Public Sector Bank",
+   "pulse": 60.7,
+   "momentum": 100.14,
+   "ratio": 104.39
   },
   {
    "name": "Exchange and Data Platform",
    "pulse": 50.8,
-   "momentum": 100.03,
-   "ratio": 104.05
+   "momentum": 100.42,
+   "ratio": 105.26
+  },
+  {
+   "name": "Castings & Forgings",
+   "pulse": 52.4,
+   "momentum": 100.16,
+   "ratio": 98.46
+  },
+  {
+   "name": "E-Retail/ E-Commerce",
+   "pulse": 55.1,
+   "momentum": 101.43,
+   "ratio": 98.61
+  },
+  {
+   "name": "Construction Vehicles",
+   "pulse": 61.9,
+   "momentum": 102.71,
+   "ratio": 104.06
+  },
+  {
+   "name": "Hotels & Resorts",
+   "pulse": 57.1,
+   "momentum": 100.1,
+   "ratio": 100.48
+  },
+  {
+   "name": "Other Textile Products",
+   "pulse": 51.5,
+   "momentum": 102.4,
+   "ratio": 101.77
   }
  ],
  "ledger": [
@@ -222,41 +238,31 @@
    "week_ret": -2.07,
    "equity": 0.9793,
    "nifty_eq": 1.0033
+  },
+  {
+   "date": "2026-12-04",
+   "holdings": [
+    "MEESHO",
+    "NELCAST",
+    "PNB",
+    "ICIL",
+    "FILATEX",
+    "WELSPUNLIV",
+    "ORIENTHOT",
+    "MANOMAY",
+    "BSE",
+    "INDHOTEL"
+   ],
+   "week_ret": 0.87,
+   "equity": 0.9878,
+   "nifty_eq": 1.0049
   }
  ],
  "started": "2026-11-20",
  "pos": {
-  "KOTAKBANK": {
-   "d": "2026-11-20",
-   "e": 515.8
-  },
   "MEESHO": {
    "d": "2026-11-20",
    "e": 259.92
-  },
-  "SOUTHBANK": {
-   "d": "2026-11-20",
-   "e": 58.62
-  },
-  "DCBBANK": {
-   "d": "2026-11-20",
-   "e": 233.53
-  },
-  "AXISBANK": {
-   "d": "2026-11-20",
-   "e": 1446.0
-  },
-  "ICICIBANK": {
-   "d": "2026-11-20",
-   "e": 1640.0
-  },
-  "KARURVYSYA": {
-   "d": "2026-11-20",
-   "e": 377.0
-  },
-  "ETERNAL": {
-   "d": "2026-11-20",
-   "e": 364.0
   },
   "NELCAST": {
    "d": "2026-11-27",
@@ -265,6 +271,34 @@
   "PNB": {
    "d": "2026-11-27",
    "e": 146.5
+  },
+  "ICIL": {
+   "d": "2026-12-04",
+   "e": 681.5
+  },
+  "FILATEX": {
+   "d": "2026-12-04",
+   "e": 112.2
+  },
+  "WELSPUNLIV": {
+   "d": "2026-12-04",
+   "e": 283.9
+  },
+  "ORIENTHOT": {
+   "d": "2026-12-04",
+   "e": 179.69
+  },
+  "MANOMAY": {
+   "d": "2026-12-04",
+   "e": 287.05
+  },
+  "BSE": {
+   "d": "2026-12-04",
+   "e": 4121.4
+  },
+  "INDHOTEL": {
+   "d": "2026-12-04",
+   "e": 905.85
   }
  },
  "closed": [
@@ -283,17 +317,73 @@
    "xd": "2026-11-27",
    "x": 233.1,
    "r": -6.31
+  },
+  {
+   "s": "KOTAKBANK",
+   "d": "2026-11-20",
+   "e": 515.8,
+   "xd": "2026-12-04",
+   "x": 529.95,
+   "r": 2.74
+  },
+  {
+   "s": "SOUTHBANK",
+   "d": "2026-11-20",
+   "e": 58.62,
+   "xd": "2026-12-04",
+   "x": 54.97,
+   "r": -6.23
+  },
+  {
+   "s": "DCBBANK",
+   "d": "2026-11-20",
+   "e": 233.53,
+   "xd": "2026-12-04",
+   "x": 210.65,
+   "r": -9.8
+  },
+  {
+   "s": "AXISBANK",
+   "d": "2026-11-20",
+   "e": 1446.0,
+   "xd": "2026-12-04",
+   "x": 1443.0,
+   "r": -0.21
+  },
+  {
+   "s": "ICICIBANK",
+   "d": "2026-11-20",
+   "e": 1640.0,
+   "xd": "2026-12-04",
+   "x": 1663.0,
+   "r": 1.4
+  },
+  {
+   "s": "KARURVYSYA",
+   "d": "2026-11-20",
+   "e": 377.0,
+   "xd": "2026-12-04",
+   "x": 327.5,
+   "r": -13.13
+  },
+  {
+   "s": "ETERNAL",
+   "d": "2026-11-20",
+   "e": 364.0,
+   "xd": "2026-12-04",
+   "x": 371.45,
+   "r": 2.05
   }
  ],
  "mark": {
-  "date": "2026-12-03",
+  "date": "2026-12-04",
   "since": "2026-11-20",
-  "ret": -2.34,
+  "ret": -1.22,
   "nifty": 0.49,
-  "week": -0.28,
+  "week": 0.0,
   "open": 10,
-  "closed": 2,
-  "closed_ret": -1.39
+  "closed": 9,
+  "closed_ret": -2.88
  },
  "rule": "Each Friday close: NSE industries in the top 10% by 1-month Pulse AND rotation Leading/Improving; hold the 10 strongest trending stocks of those industries by 3-month return (a holding stays while it ranks in the top 20 and its industry stays selected); equal weight; buy / sell at Monday's open. If the traffic light is RED at the Friday close: no basket that week (all cash).",
  "test": "NSE 2016-26 (survivors), Monday-open fills, 0.2% a side: 34.5%/yr, worst fall -35.9%; last 1/2/3 years +20.0/+16.0/+40.0%. Same top-10 pick from any industry 18.9%; strong Pulse without rotation 27.8%. ~54x turnover a year. With the RED-light skip (cash that week): 37.4%/yr, worst fall -23.0%, last 1/3/5 years +19.7/+40.6/+45.9%."
