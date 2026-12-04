@@ -239,11 +239,13 @@ class AngelEquity:
                 # quantities and open interest from the FULL quote's depth, for the option trader's liquidity check
                 dp = q.get("depth") or {}; b0 = ((dp.get("buy") or [{}]) or [{}])[0] or {}; s0 = ((dp.get("sell") or [{}]) or [{}])[0] or {}
                 f = lambda o, k: float(o.get(k) or 0)  # noqa: E731
-                out[str(q.get("symbolToken"))] = dict(ltp=g("ltp"), high=g("high"), low=g("low"), open=g("open"),
+                # 4 Dec 2026: quantity across the top 5 levels too (the single best level rarely holds 5 index lots)
+                s5 = lambda side: sum(float((o or {}).get("quantity") or 0) for o in (dp.get(side) or [])[:5])  # noqa: E731
+                out[str(q.get("symbolToken"))] = dict(bq5=s5("buy"), aq5=s5("sell"), **dict(ltp=g("ltp"), high=g("high"), low=g("low"), open=g("open"),
                                                       vol=g("tradeVolume", "volume", "totalTradedVolume", "vtt"),
                                                       atp=g("avgPrice", "averagePrice", "atp", "averageTradedPrice"),
                                                       bid=f(b0, "price"), bq=f(b0, "quantity"), ask=f(s0, "price"), aq=f(s0, "quantity"),
-                                                      oi=g("opnInterest", "openInterest", "oi"))
+                                                      oi=g("opnInterest", "openInterest", "oi")))
         return out
 
     def orders(self):

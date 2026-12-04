@@ -1967,6 +1967,11 @@ def test_opt_liquidity_strike_and_exit(tmp_path):
     assert T._liq(u, info).startswith("spread")
     T.fq_last["TK"].update(bid=2029, ask=2031, bq=30)
     assert T._liq(u, info).startswith("thin book")
+    # 4 Dec 2026: index depth counts the top 5 levels (today's BANKNIFTY 4 / 2 lots at the best price, more behind it now passes)
+    T.fq_last["TK"].update(bq=120, aq=60, bq5=600, aq5=300)
+    assert T._liq(u, info) is None
+    T.fq_last["TK"].update(aq5=45)
+    assert "need 2" in T._liq(u, info)
     us = dict(symbol="SWIGGY", kind="stock", lot=3650)
     T.fq_last["S"] = dict(ltp=10.1, bid=10.1, ask=10.15, bq=10000, aq=10000, vol=1e6)
     assert T._liq(us, dict(token="S"), 10.16, 9.5) is None                               # 1 tick on a Rs 10 premium is fine

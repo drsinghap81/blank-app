@@ -41,7 +41,7 @@ CFG = dict(max_open=3, lots=1, day_loss=10000.0, lull=("11:00", "14:30"), last_e
 #             its neighbours and the nearest ROUND strike (BANKNIFTY 500s, NIFTY / FINNIFTY / MIDCPNIFTY 100s, stocks the roundest
 #             strike within one step); ties go to the round one.
 #   entry   : the live order is only sent when the contract is liquid at the signal - bid-ask spread <= 0.5% of the premium (indices)
-#             or <= max(1 tick, 1.5%) (stocks; 1% until 2 Dec 2026), at least 5 / 2 lots at the best bid and ask, 50 / 20 lots traded today, premium >= Rs 5
+#             or <= max(1 tick, 1.5%) (stocks; 1% until 2 Dec 2026), (indices: at least 2x our order across the top 5 bid and ask levels, from 4 Dec 2026; stocks: 2 lots at the best bid and ask), 50 / 20 lots traded today, premium >= Rs 5
 #             for stocks - and the stop (signal low) is within 6% (indices) / 8% (stocks) of the trigger. Otherwise the trade stays a
 #             paper record marked "skip_live" (it does not take a slot or count to the daily stop).
 #   exit    : the live sell goes at the best bid, re-priced every minute (1 tick lower each time, never under 95% of the stop) until
@@ -50,7 +50,9 @@ CFG = dict(max_open=3, lots=1, day_loss=10000.0, lull=("11:00", "14:30"), last_e
 #             the checks over its last 10 days (3+ days seen) is left out of the next day's list (the next most-traded stock comes in).
 # 1 Dec 2026 (SWIGGY 180 CE: after the 1R booking the rest had no stop on Angel): while a live lot is held, every 20 s the app checks
 #             its stop order is working on Angel; missing / rejected -> Angel's reason, placed again (2 tries) and a push alert.
-LIQ = dict(index=dict(spread=0.005, depth_lots=5, vol_lots=50, min_prem=0.0, stop_cap=0.06),
+# 4 Dec 2026 (Amritpal: "Why live orders not triggered" - NIFTY 1/1 and BANKNIFTY 4/2 lots at the best bid / ask failed the 5-lot
+# rule; it failed ~99% of checks): index depth = quantity across the top 5 levels, at least depth5_x times our order on each side.
+LIQ = dict(index=dict(spread=0.005, depth_lots=0, depth5_x=2, vol_lots=50, min_prem=0.0, stop_cap=0.06),
            stock=dict(spread=0.015, depth_lots=2, vol_lots=20, min_prem=5.0, stop_cap=0.08))
 ROUND = {"BANKNIFTY": 500, "NIFTY": 100, "FINNIFTY": 100, "MIDCPNIFTY": 100}
 METALS = {"TATASTEEL", "HINDALCO", "JSWSTEEL", "SAIL", "VEDL", "NMDC", "NATIONALUM", "JINDALSTEL", "HINDZINC", "COALINDIA", "JSL",
@@ -301,7 +303,12 @@ class OptTrader:
         mid = (bid + ask) / 2; sp = ask - bid
         if sp > max(L["spread"] * mid, CFG["tick"] + 1e-9 if u.get("kind") != "index" else 0):
             return f"spread {sp / mid * 100:.1f}%"
-        if (q.get("bq") or 0) < L["depth_lots"] * lot1 or (q.get("aq") or 0) < L["depth_lots"] * lot1:
+        if L.get("depth5_x"):
+            need = L["depth5_x"] * CFG["lots"] * lot1
+            b5, a5 = q.get("bq5", q.get("bq")) or 0, q.get("aq5", q.get("aq")) or 0
+            if b5 < need or a5 < need:
+                return f"thin book ({b5 / lot1:.0f} / {a5 / lot1:.0f} lots in the top 5 bid / ask levels, need {need / lot1:.0f})"
+        elif (q.get("bq") or 0) < L["depth_lots"] * lot1 or (q.get("aq") or 0) < L["depth_lots"] * lot1:
             return f"thin book ({(q.get('bq') or 0) / lot1:.0f} / {(q.get('aq') or 0) / lot1:.0f} lots at the best bid / ask)"
         if (q.get("vol") or 0) < L["vol_lots"] * lot1:
             return f"only {(q.get('vol') or 0) / lot1:.0f} lots traded today"
