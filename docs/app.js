@@ -2110,6 +2110,7 @@ async function btChart(t, back) {
       const j = await lvApi('/api/auto/chart', { method: 'POST', body: JSON.stringify({ ...c, t0: Math.floor(t0), t1: Math.floor(t1), ind: t.ind || '' }), timeout: 40000 });
       const day = (s) => new Date((s + IST) * 1000).toISOString().slice(0, 10);
       IND = j.ind; imap = j.bars.map((b) => (daily ? day(b[0]) : b[0] + IST));
+      if (j.note) { const k = document.querySelector('#sheet-body .tdc-key'); if (k) k.insertAdjacentHTML('afterend', `<p class="tdc-why">${esc(j.note)}</p>`); }   /* 5 Dec: option without candles -> its underlying */
       bars = j.bars.filter((b) => b[0] >= t0 - (m5 ? 0 : 86400) && b[0] <= t1 + (m5 ? 0 : 86400)).map((b) => ({ time: daily ? day(b[0]) : b[0] + IST, open: b[1], high: b[2], low: b[3], close: b[4] }));
       if (!daily && t.chart.src === 'angel') {                     // intraday options: the trade's own day(s) only
         const d0 = day(t.entry_t || t.signal_t || bars[bars.length - 1].time - IST), d1 = day(t.exit_t || Date.now() / 1000);

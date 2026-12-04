@@ -7575,6 +7575,7 @@ class BTChart(BaseModel):
     t0: int = 0
     t1: int = 0
     ind: str = ""
+    und: str = ""          # 5 Dec 2026: the option's underlying (option trader) - shown when Angel has no candles for the option itself
 
 
 @app.post("/api/auto/chart")
@@ -7586,7 +7587,7 @@ def auto_chart(body: BTChart, _=Depends(auth)):
     if body.src == "angel" and body.iv != "ONE_DAY":
         warm = 2 * 86400                                       # RSI / BB warm-up from the previous session
     t0 -= warm
-    key = (body.src, body.exch, body.token, body.iv, body.pair, body.res, t0 // 300, t1 // 300, body.ind)
+    key = (body.src, body.exch, body.token, body.iv, body.pair, body.res, t0 // 300, t1 // 300, body.ind, body.und)
     hit = _BT.get(key)
     if hit and time.time() - hit[0] < 60:
         return hit[1]
@@ -7632,11 +7633,28 @@ def auto_chart(body: BTChart, _=Depends(auth)):
     else:
         raise HTTPException(400, "unknown chart source")
     bars = [b for b in bars if b[0]]
+    note = None
+    if body.src == "angel" and body.iv != "ONE_DAY" and not [b for b in bars if t0 <= b[0] <= t1 + 86400]:
+        # 5 Dec 2026 (Amritpal's TMPV29DEC26260CE showed "No candles"): Angel gave no 5-minute candles for the option -> the underlying's
+        log("bt_chart_empty", exch=body.exch, token=body.token, iv=body.iv, got=len(bars))
+        U = {"NIFTY": ("NSE", "99926000"), "BANKNIFTY": ("NSE", "99926009"), "SENSEX": ("BSE", "99919000")}
+        und = body.und.upper().strip()
+        ex2, tok2 = U.get(und, ("NSE", _tok_of("NSE", f"{und}-EQ") if und else None))
+        if tok2:
+            try:
+                days = max(1, min(30, (now - t0) // 86400 + 1))
+                bars = [[BT.ts_of(x[0]), x[1], x[2], x[3], x[4], x[5] if len(x) > 5 else 0] for x in broker.candles_int(ex2, tok2, "FIVE_MINUTE", days)]
+                bars = [b for b in bars if b[0]]
+                note = f"Angel has no 5-minute candles for this option, so this is {und} itself (the entry / stop / exit lines are option prices and sit off this scale)."
+            except Exception as ex:  # noqa: BLE001
+                note = f"Angel has no 5-minute candles for this option, and {und} could not be loaded either: {angel_msg(ex)[:80]}"
+        else:
+            note = "Angel returned no 5-minute candles for this contract."
     try:
-        ind = BT.indicators(body.ind, bars) if body.ind else None
+        ind = BT.indicators(body.ind, bars) if body.ind and not note else None
     except Exception as ex:  # noqa: BLE001
         ind = None; log("bt_ind_error", ind=body.ind, error=str(ex)[:120])
-    out = dict(bars=bars, ind=ind, tz="IST")
+    out = dict(bars=bars, ind=ind, tz="IST", note=note)
     _BT[key] = (time.time(), out)
     if len(_BT) > 200:
         _BT.clear()

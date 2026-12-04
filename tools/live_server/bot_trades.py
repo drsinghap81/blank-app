@@ -114,7 +114,7 @@ def _otr_row(t, day):
                 exit_t=ts_of(t.get("exit_at")), exit=_num(t.get("exit")), stop=_num(t.get("stop0") or t.get("stop")), stop_now=_num(t.get("stop")),
                 target=_num(((t.get("half") or {}).get("px"))) if (t.get("half") or {}).get("px") else None, target_name="1R half booked",
                 why=t.get("why"), pnl=t.get("pnl"), live_entry=t.get("live_entry"), live_exit=t.get("live_exit"), ind="otr", qty=lot or None,
-                chart=dict(src="angel", exch="NFO", token=str(t["token"]), iv="FIVE_MINUTE") if t.get("token") else None)
+                chart=dict(src="angel", exch="NFO", token=str(t["token"]), iv="FIVE_MINUTE", und=str(t.get("symbol") or "")) if t.get("token") else None)
 
 
 def straddle(job, hist_path, name="NIFTY"):
