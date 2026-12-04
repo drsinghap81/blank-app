@@ -34,11 +34,14 @@ def load(sym, start):
     d = pd.concat(out); d.columns = ["t", "o", "h", "l", "c"]; d["t"] = pd.to_datetime(d.t, unit="ms")
     return d.drop_duplicates("t").set_index("t").sort_index()
 
-def trades(d, F1, F2, G, rr, side_ok=("L", "S"), wide=None, surge=None, trend=False, minr=None, hours=None, weekdays=False):
+def trades(d, F1, F2, G, rr, side_ok=("L", "S"), wide=None, surge=None, trend=False, minr=None, hours=None, weekdays=False, bb=None, part=None, be=False):
     c, h, l = d.c.values, d.h.values, d.l.values; n = len(c)
     s20 = d.c.rolling(20).mean().values; s200 = d.c.rolling(200).mean().values
     o = d.o.values; body = np.abs(d.c.values - o); avgb = pd.Series(body).rolling(50).mean().values
     end_h = ((d.index + (d.index[1] - d.index[0])).hour).values; wd = d.index.weekday.values     # UTC hour at the setup candle's close
+    if bb:     # 5 Dec 2026: Bollinger(20, 2) walk candle after a squeeze that has started to expand
+        sd = d.c.rolling(20).std().values; up, dn = s20 + 2 * sd, s20 - 2 * sd; bw = pd.Series(4 * sd / s20)
+        low = bw <= bw.rolling(480).quantile(0.2); sq = low.rolling(10).max().fillna(0).values.astype(bool); bwv = bw.values
     out = []; i = 230; busy = 0
     while i < n - 4:
         if i < busy:
@@ -52,6 +55,10 @@ def trades(d, F1, F2, G, rr, side_ok=("L", "S"), wide=None, surge=None, trend=Fa
             i += 1; continue
         if (hours is not None and end_h[i] not in hours) or (weekdays and wd[i] >= 5):
             i += 1; continue
+        if bb:
+            walk = (c[i] >= up[i]) if side == "L" else (c[i] <= dn[i]); expd = sq[i] and bwv[i] > bwv[i - 1]
+            if (bb in ("walk", "both") and not walk) or (bb in ("sqz", "both") and not expd):
+                i += 1; continue
         if trend and ((side == "L" and s200[i] < s200[i - 24]) or (side == "S" and s200[i] > s200[i - 24])):   # 5 Dec: trade with the 200's slope only
             i += 1; continue
         ent = h[i] * 1.00001 if side == "L" else l[i] * 0.99999; stp = l[i] if side == "L" else h[i]; risk = abs(ent - stp)
@@ -69,11 +76,16 @@ def trades(d, F1, F2, G, rr, side_ok=("L", "S"), wide=None, surge=None, trend=Fa
             i += 1; continue
         res = None
         if wide:      # "enter near, take profits away": exit at the close once SMA20 and SMA200 are W apart (or the stop)
+            bank = 0.0; sl = stp; frac = 1.0   # part=k: half off at k R (5 Dec 2026); be: then the rest's stop moves to entry
+            ptg = None if not part else (ent + part * risk if side == "L" else ent - part * risk)
             for j in range(j0, n):
-                if (side == "L" and l[j] <= stp) or (side == "S" and h[j] >= stp):
-                    res = -1.0; break
+                if (side == "L" and l[j] <= sl) or (side == "S" and h[j] >= sl):
+                    res = bank + frac * ((sl - ent) if side == "L" else (ent - sl)) / risk; break
+                if ptg is not None and frac == 1.0 and j > j0 and ((side == "L" and h[j] >= ptg) or (side == "S" and l[j] <= ptg)):
+                    bank = 0.5 * part; frac = 0.5
+                    if be: sl = ent
                 if j > j0 and abs(s20[j] / s200[j] - 1) >= wide:
-                    res = ((c[j] - ent) if side == "L" else (ent - c[j])) / risk; break
+                    res = bank + frac * ((c[j] - ent) if side == "L" else (ent - c[j])) / risk; break
             if res is None:
                 break
             out.append(dict(t=d.index[i], side=side, R=res, riskpct=risk / ent)); busy = j + 1; i = j + 1
