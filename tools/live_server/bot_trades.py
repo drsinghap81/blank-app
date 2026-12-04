@@ -144,7 +144,7 @@ def straddle(job, hist_path, name="NIFTY"):
                                 entry=_num(e), exit_t=_hm(h["day"], x.get("at")), exit=_num(x.get("exit")),
                                 stop=_num(e * 1.3) if e else None, stop_now=_num(x.get("stop")), target=None, why=x.get("why"), qty=h.get("qty"),
                                 pnl=round((e - x["exit"]) * (h.get("qty") or 0)) if e and x.get("exit") is not None else None,
-                                chart=dict(src="angel", exch=ex, token=str(leg["token"]), iv="FIVE_MINUTE") if leg.get("token") else None))
+                                chart=dict(src="angel", exch=ex, token=str(leg["token"]), iv="FIVE_MINUTE", und=name) if leg.get("token") else None))
     return out
 
 
@@ -162,6 +162,19 @@ def turtle(st, token_of):
                         stop=_num(h.get("fixed")), stop_now=_num(h.get("stop")), target=None, why=h.get("why"), pnl=h.get("pnl"), ind="turtle",
                         chart=dict(src="angel", exch="MCX", token=str(tok), iv="ONE_DAY") if tok else None))
     return out
+
+
+TB_UND = {"bn": "BANKNIFTY", "nifty": "NIFTY", "bel": "BEL", "lt": "LT", "tmpv": "TMPV", "tcs": "TCS"}
+
+
+def _tb_chart(inst, ex, tok):
+    """5 Dec 2026: the contract's daily chart; an expired contract (no token any more) -> the index / stock it follows."""
+    und = TB_UND.get(inst, "")
+    if tok:
+        return dict(src="angel", exch=ex, token=str(tok), iv="ONE_DAY", und=und)
+    if und in IDX_TOK:
+        return dict(src="angel", exch="NSE", token=IDX_TOK[und], iv="ONE_DAY")
+    return dict(src="angel", exch="NSE", token="", iv="ONE_DAY", und=und) if und else None
 
 
 def top_bottom(inst, label, d, token_of):
@@ -183,7 +196,7 @@ def top_bottom(inst, label, d, token_of):
                         state="closed" if t.get("ExitDate") else "open", live=True, entry_t=ts_of(t.get("EntryDate")), entry=_num(t.get("Fill")),
                         exit_t=ts_of(t.get("ExitDate"), (15, 30)), exit=_num(t.get("ExitFill")),
                         stop=_num(t.get("Stop") or t.get("SL")), stop_now=_num(st.get("stop")) if not t.get("ExitDate") else None, target=None,
-                        why=t.get("Reason"), pnl=t.get("PnL_fill"), ind="tb", chart=dict(src="angel", exch=ex, token=str(tok), iv="ONE_DAY") if tok else None))
+                        why=t.get("Reason"), pnl=t.get("PnL_fill"), ind="tb", chart=_tb_chart(inst, ex, tok)))
     return out
 
 

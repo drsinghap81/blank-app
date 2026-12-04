@@ -7593,8 +7593,12 @@ def auto_chart(body: BTChart, _=Depends(auth)):
         return hit[1]
     bars = []
     if body.src == "angel":
-        if body.exch not in ("NFO", "BFO", "MCX", "NSE", "BSE") or not body.token.isdigit():
+        if body.exch not in ("NFO", "BFO", "MCX", "NSE", "BSE") or not (body.token.isdigit() or (not body.token and body.und)):
             raise HTTPException(400, "bad contract")
+        if not body.token:                                                  # 5 Dec 2026: expired contract -> its underlying straight away
+            body.exch, body.token = "NSE", str(_tok_of("NSE", f"{body.und.upper()}-EQ") or "")
+            if not body.token.isdigit():
+                raise HTTPException(404, f"no chart for {body.und}")
         try:
             if body.iv == "ONE_DAY":
                 days = max(30, min(400, (now - t0) // 86400 + 40))
@@ -7634,7 +7638,7 @@ def auto_chart(body: BTChart, _=Depends(auth)):
         raise HTTPException(400, "unknown chart source")
     bars = [b for b in bars if b[0]]
     note = None
-    if body.src == "angel" and body.iv != "ONE_DAY" and not [b for b in bars if t0 <= b[0] <= t1 + 86400]:
+    if body.src == "angel" and body.und and not [b for b in bars if t0 <= b[0] <= t1 + 86400]:
         # 5 Dec 2026 (Amritpal's TMPV29DEC26260CE showed "No candles"): Angel gave no 5-minute candles for the option -> the underlying's
         log("bt_chart_empty", exch=body.exch, token=body.token, iv=body.iv, got=len(bars))
         U = {"NIFTY": ("NSE", "99926000"), "BANKNIFTY": ("NSE", "99926009"), "SENSEX": ("BSE", "99919000")}
@@ -7642,14 +7646,19 @@ def auto_chart(body: BTChart, _=Depends(auth)):
         ex2, tok2 = U.get(und, ("NSE", _tok_of("NSE", f"{und}-EQ") if und else None))
         if tok2:
             try:
-                days = max(1, min(30, (now - t0) // 86400 + 1))
-                bars = [[BT.ts_of(x[0]), x[1], x[2], x[3], x[4], x[5] if len(x) > 5 else 0] for x in broker.candles_int(ex2, tok2, "FIVE_MINUTE", days)]
+                if body.iv == "ONE_DAY":
+                    days = max(30, min(400, (now - t0) // 86400 + 40))
+                    bars = [[BT.ts_of(x[0]), x[1], x[2], x[3], x[4]] for x in broker.candles_ex(ex2, tok2, days)]
+                else:
+                    days = max(1, min(30, (now - t0) // 86400 + 1))
+                    bars = [[BT.ts_of(x[0]), x[1], x[2], x[3], x[4], x[5] if len(x) > 5 else 0] for x in broker.candles_int(ex2, tok2, "FIVE_MINUTE", days)]
                 bars = [b for b in bars if b[0]]
-                note = f"Angel has no 5-minute candles for this option, so this is {und} itself (the entry / stop / exit lines are option prices and sit off this scale)."
+                note = (f"Angel has no candles for this contract, so this is {und} itself"
+                        + (" (the entry / stop / exit lines are option prices and sit off this scale)." if body.exch in ("NFO", "BFO") and body.iv != "ONE_DAY" else "."))
             except Exception as ex:  # noqa: BLE001
-                note = f"Angel has no 5-minute candles for this option, and {und} could not be loaded either: {angel_msg(ex)[:80]}"
+                note = f"Angel has no candles for this contract, and {und} could not be loaded either: {angel_msg(ex)[:80]}"
         else:
-            note = "Angel returned no 5-minute candles for this contract."
+            note = "Angel returned no candles for this contract."
     try:
         ind = BT.indicators(body.ind, bars) if body.ind and not note else None
     except Exception as ex:  # noqa: BLE001
