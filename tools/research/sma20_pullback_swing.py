@@ -55,11 +55,20 @@ for s, x in P.items():
         if f < 10:
             i += 1; continue
         T = i; sh = h[T]; shi = T; pbn = 0; lh = 0; inpb = False; pblow = None; land = False; taken = False; depths = []
+        # 5 Dec 2026 ("stock was making lower lows / lower highs and turned to make its first high above the previous high"): the last
+        # swing high of the fall (a 3-bar pivot high in the 60 bars before the turn); "bos" = price has since traded above it
+        lvl = None
+        for q in range(T - 4, max(T - 61, 3), -1):
+            if h[q] == h[q - 3:q + 4].max():
+                lvl = h[q]; break
+        bos = None; nb = 0
         k = T + 1; downrun = 0
         while k < n:
             downrun = downrun + 1 if sl[k] < 0 else 0
             if downrun >= 3:
                 break
+            if bos is None and lvl is not None and h[k] > lvl:
+                bos = k
             if h[k] > sh:                                         # new swing high: a running pullback ends
                 if inpb:
                     dpt = (sh - pblow) / sh; depths.append(dpt)
@@ -69,6 +78,8 @@ for s, x in P.items():
                 lh = lh + 1 if h[k] < h[k - 1] else lh
                 if not inpb and lh >= 2:
                     inpb = True; pbn += 1; pblow = l[k]; land = False; taken = False
+                    if bos is not None:
+                        nb += 1
                 if inpb:
                     pblow = min(pblow, l[k]); land = land or l[k] <= s20[k] * 1.015
                     rng = h[k] - l[k]
@@ -90,7 +101,7 @@ for s, x in P.items():
                                     if out is None:
                                         out = c[last]
                                     res[hold] = ((out / ent - 1) - COST, None if add is None else (out / add - 1) - COST)
-                                TR.append(dict(sym=s, d=idx[k], n=pbn, land=land or l[k] <= s20[k] * 1.015, a200=c[k] > s200[k],
+                                TR.append(dict(sym=s, d=idx[k], n=pbn, bos=bos is not None and bos < k, nb=nb if bos is not None and bos < k else 0, land=land or l[k] <= s20[k] * 1.015, a200=c[k] > s200[k],
                                                depth_now=(sh - l[k]) / sh, prev=list(depths), **{f"r{hk}": v[0] for hk, v in res.items()},
                                                **{f"a{hk}": v[1] for hk, v in res.items()}))
             k += 1
@@ -127,6 +138,14 @@ line(T[T.land & T.a200], "landed on 20 SMA + above 200 SMA")
 for k in (1, 2, 3, 4):
     Z = T[T.land & T.a200 & ((T.n == k) if k < 4 else (T.n >= 4))]
     line(Z, f"landed + above 200, pullback {k}{'+' if k == 4 else ''}")
+print("R| ===== with the trend change: price first took out the last lower high of the fall", flush=True)
+line(T[T.bos], "after the break of the last lower high")
+line(T[~T.bos], "before it / never broke it")
+for k in (1, 2, 3):
+    line(T[T.bos & ((T.nb == k) if k < 3 else (T.nb >= 3))], f"after the break, pullback {k}{'+' if k == 3 else ''}")
+line(T[T.bos & T.land & T.a200], "after the break + landed + above 200")
+for k in (1, 2, 3):
+    line(T[T.bos & T.land & T.a200 & ((T.nb == k) if k < 3 else (T.nb >= 3))], f"  break + landed + 200, pullback {k}{'+' if k == 3 else ''}")
 med1 = B[B.n == 1].depth.median(); med2 = B[B.n == 2].depth.median()
 sm = T.prev.apply(lambda p: len(p) >= 2 and p[0] < med1 and p[1] < med2)
 line(T[(T.n >= 3) & sm], "3rd/4th+ after two SMALL pullbacks")
