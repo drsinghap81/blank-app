@@ -20,7 +20,10 @@ while k < t:
     k += timedelta(days=1)
 if extra: d = pd.concat([d] + extra); d = d[~d.index.duplicated()].sort_index()
 print(f"R| data to {d.index[-1]} UTC", flush=True)
-d = d.resample("15min").agg(dict(o="first", h="max", l="min", c="last")).dropna()
+TF = os.environ.get("TF", "15min"); BB = os.environ.get("BB")     # 5 Dec: TF=5min BB=both -> BB walk candle after a squeeze that is expanding
+if TF != "5min": d = d.resample(TF).agg(dict(o="first", h="max", l="min", c="last")).dropna()
+sd = d.c.rolling(20).std().values; bw = pd.Series(4 * sd / d.c.rolling(20).mean().values); bwv = bw.values
+sq = (bw <= bw.rolling(480).quantile(0.2)).rolling(10).max().fillna(0).values.astype(bool)
 a20 = d.c.rolling(20).mean().values; a200 = d.c.rolling(200).mean().values
 F1, F2, G, W = 0.001, 0.002, 0.002, 0.02
 c, h, l = d.c.values, d.h.values, d.l.values; n = len(c); out = []; i = 230; busy = 0
@@ -31,9 +34,13 @@ while i < n:
     side = "L" if c[i] > hi and not c[i - 1] > ph else "S" if c[i] < lo and not c[i - 1] < pl else None
     if not side:
         i += 1; continue
+    if BB:
+        up, dn = a20[i] + 2 * sd[i], a20[i] - 2 * sd[i]
+        if not (((c[i] >= up) if side == "L" else (c[i] <= dn)) and sq[i] and bwv[i] > bwv[i - 1]):
+            i += 1; continue
     ent = h[i] if side == "L" else l[i]; stp = l[i] if side == "L" else h[i]; risk = abs(ent - stp)
     if not (0.001 <= risk / ent <= 0.015):
-        print(f"R| skipped setup {d.index[i]} risk {risk / ent:.2%}", flush=True); i += 1; continue
+        if 0: print(f"R| skipped setup {d.index[i]} risk {risk / ent:.2%}", flush=True); i += 1; continue
     j0, st = None, "no fill (expired)"
     for j in range(i + 1, min(i + 4, n)):
         if (side == "L" and l[j] <= stp) or (side == "S" and h[j] >= stp): st = "cancelled (other side broke first)"; break
@@ -56,7 +63,7 @@ for o in out[-3:]:
     J = dict(o, setup=str(d.index[o["i"]]), fill=None if o["j0"] is None else str(d.index[o["j0"]]), exit=None if o["je"] is None else str(d.index[o["je"]]),
              gap=round(abs(a20[o["i"]] / a200[o["i"]] - 1) * 100, 3), start=str(d.index[a]),
              bars=[[str(d.index[q]), round(d.o.iloc[q], 2), round(h[q], 2), round(l[q], 2), round(c[q], 2),
-                    None if np.isnan(a20[q]) else round(a20[q], 2), None if np.isnan(a200[q]) else round(a200[q], 2)] for q in range(a, b)])
+                    None if np.isnan(a20[q]) else round(a20[q], 2), None if np.isnan(a200[q]) else round(a200[q], 2), None if np.isnan(sd[q]) else round(sd[q], 3)] for q in range(a, b)])
     s = json.dumps(J, separators=(",", ":"))
     for k2 in range(0, len(s), 3000): print("R|J " + s[k2:k2 + 3000], flush=True)
     print("R|J END", flush=True)
