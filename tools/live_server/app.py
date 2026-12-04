@@ -7578,6 +7578,15 @@ class BTChart(BaseModel):
     und: str = ""          # 5 Dec 2026: the option's underlying (option trader) - shown when Angel has no candles for the option itself
 
 
+_CHD = []         # 5 Dec 2026 ("Still no chart"): the last 30 trade-chart requests - counts only, no prices - for /api/public/chart_diag
+
+
+@app.get("/api/public/chart_diag")
+def chart_diag():
+    """what the trade charts got back (contract ids, candle counts, time range, notes) - no prices, no account data, no Angel calls."""
+    return dict(at=ist_now().isoformat(timespec="seconds"), rows=list(reversed(_CHD)))
+
+
 @app.post("/api/auto/chart")
 def auto_chart(body: BTChart, _=Depends(auth)):
     """candles around a bot trade: Angel (NFO / BFO / MCX / NSE token, 5-minute or daily) or CoinDCX futures (crypto). -> bars [[epoch, o, h, l, c]]."""
@@ -7610,6 +7619,7 @@ def auto_chart(body: BTChart, _=Depends(auth)):
                 for x in broker.candles_int(body.exch, body.token, iv, days):
                     bars.append([BT.ts_of(x[0]), x[1], x[2], x[3], x[4], x[5] if len(x) > 5 else 0])
         except Exception as ex:  # noqa: BLE001
+            _CHD.append(dict(at=ist_now().strftime("%d %b %H:%M:%S"), src="angel", exch=body.exch, token=body.token, iv=body.iv, err=angel_msg(ex)[:160])); del _CHD[:-30]
             raise HTTPException(502, f"Angel candles: {angel_msg(ex)[:120]}")
     elif body.src == "dcx":
         import crypto_tb as _ct
@@ -7664,6 +7674,10 @@ def auto_chart(body: BTChart, _=Depends(auth)):
     except Exception as ex:  # noqa: BLE001
         ind = None; log("bt_ind_error", ind=body.ind, error=str(ex)[:120])
     out = dict(bars=bars, ind=ind, tz="IST", note=note)
+    _CHD.append(dict(at=ist_now().strftime("%d %b %H:%M:%S"), src=body.src, exch=body.exch, token=body.token, iv=body.iv, pair=body.pair, res=body.res,
+                     und=body.und, t0=t0, t1=t1, got=len(bars), first=bars[0][0] if bars else None, last=bars[-1][0] if bars else None,
+                     inwin=len([b for b in bars if t0 <= b[0] <= t1 + 86400]), note=note))
+    del _CHD[:-30]
     _BT[key] = (time.time(), out)
     if len(_BT) > 200:
         _BT.clear()

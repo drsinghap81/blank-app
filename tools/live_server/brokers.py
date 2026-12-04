@@ -536,9 +536,12 @@ class AngelEquity:
     def candles_int(self, exchange, token, interval, days):
         """intraday candles (FIVE_MINUTE / FIFTEEN_MINUTE / ONE_HOUR): list of (iso time, o, h, l, c, v)."""
         api = self._session(); now = ist_now()
+        to = now if now.weekday() < 5 and (9, 0) <= (now.hour, now.minute) else (now - timedelta(days=1)).replace(hour=23, minute=59)
+        while to.weekday() >= 5:                       # 5 Dec 2026: weekend / before the open -> end at the last weekday (Angel gave nothing on a Saturday)
+            to = (to - timedelta(days=1)).replace(hour=23, minute=59)
         r = self._call(api.getCandleData, dict(exchange=exchange, symboltoken=str(token), interval=interval,
-                                                fromdate=(now - timedelta(days=days)).strftime("%Y-%m-%d 09:15"),
-                                                todate=now.strftime("%Y-%m-%d %H:%M")), tries=4) or {}
+                                                fromdate=(to - timedelta(days=days)).strftime("%Y-%m-%d 09:15"),
+                                                todate=to.strftime("%Y-%m-%d %H:%M")), tries=4) or {}
         time.sleep(0.4)
         return [(str(x[0]), float(x[1]), float(x[2]), float(x[3]), float(x[4]), float(x[5] if len(x) > 5 else 0)) for x in (self._data(r) or [])]
 
