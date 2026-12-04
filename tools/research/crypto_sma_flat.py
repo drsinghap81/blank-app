@@ -13,6 +13,7 @@ def rep(lab, d, T, fee=0.00075):
     rec = r[T.t >= d.index[-1] - pd.Timedelta(days=365)]; by = r.groupby(T.t.dt.year).sum()
     print(f"R| {lab} | {len(T)} tr ({len(T) / yrs:.0f}/yr) won {(T.R > 0).mean() * 100:.0f}% | avg {r.mean():+.3f}R | {r.sum() / yrs:+.0f}R/yr | worst run {dd:+.0f}R | "
           f"last 12m {rec.sum():+.0f}R | " + ", ".join(f"{y} {v:+.0f}" for y, v in sorted(by.items(), reverse=True)), flush=True)
+NEAR = [float(x) for x in os.environ.get("NEAR", "").split(",") if x]
 VAR = (("live: 200 flat 0.20%, 20 flat 0.10%", 0.001, 0.002), ("200 flat 0.30%", 0.001, 0.003), ("200 flat 0.50%", 0.001, 0.005),
        ("200 flat 1.0%", 0.001, 0.01), ("no 200 flat rule", 0.001, 9.0), ("no flat rules at all (near only)", 9.0, 9.0))
 for sym in ("ETHUSDT", "BTCUSDT"):
@@ -21,6 +22,11 @@ for sym in ("ETHUSDT", "BTCUSDT"):
         if sym == "BTCUSDT" and tf == "15min":
             continue
         d = d5 if tf == "5min" else d5.resample(tf).agg(AG).dropna()
+        if NEAR:      # 5 Dec 2026: the closeness limit G instead (flatness as live)
+            for G in NEAR:
+                for W in (0.02, 0.06):
+                    rep(f"{sym} {tf} {'BB ' if kw else ''}near <= {G * 100:.2f}% {'(live)' if G == 0.002 else '':6s} out {W * 100:g}%", d, M["trades"](d, 0.001, 0.002, G, 0, wide=W, **kw))
+            continue
         for nm, F1, F2 in VAR:
             for W in (0.02, 0.06):
                 rep(f"{sym} {tf} {'BB ' if kw else ''}{nm:34s} out {W * 100:g}%", d, M["trades"](d, F1, F2, 0.002, 0, wide=W, **kw))
