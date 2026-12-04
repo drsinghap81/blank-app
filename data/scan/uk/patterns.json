@@ -1,22 +1,64 @@
 {
-"generated": "2026-12-03T18:49+00:00",
-"asof": "2026-12-03",
+"generated": "2026-12-04T23:52+00:00",
+"asof": "2026-12-04",
 "market": "UK",
 "regime": null,
 "rules": "neighbouring swing lows (zigzag 3% on closes), neckline >= 6% above the low; after a 20%+ fall; DB +-3%, tilted W +3..12%, TB within 4%, IHS head 3% below shoulders; breakout = close above the neckline within 60 days of the last low",
 "backtest": "UK: not backtested yet - watch only.",
 "rows": [
 {
+"symbol": "TRY",
+"name": "TR Property Investment Trust",
+"kind": "stock",
+"typ": "TW",
+"status": "breakout",
+"close": 294.5,
+"neck": 292.5,
+"to_neck_pct": -0.6791171477079749,
+"stop": 264.82,
+"stop_pct": 10.076400679117148,
+"height_pct": 8.93854748603351,
+"fall_pct": 34.63687150837988,
+"lows": [
+[
+"2026-10-08",
+268.5
+],
+[
+"2026-11-20",
+279.5
+]
+],
+"peaks": [
+[
+"2026-11-10",
+292.5
+]
+],
+"rsi_lows": [
+20.9,
+39.0
+],
+"rsi_div": 0.0,
+"rsi_now": 64.4,
+"signal_date": "2026-12-04",
+"days_since": 0,
+"bo_high": 296.5,
+"takeout": 296.94,
+"target": 316.5,
+"sl": 280.8
+},
+{
 "symbol": "PSH",
 "name": "Pershing Square Holdings",
 "kind": "stock",
 "typ": "TB",
 "status": "breakout",
-"close": 4024.0,
+"close": 4012.0,
 "neck": 3996.0,
-"to_neck_pct": -0.6958250497017926,
+"to_neck_pct": -0.3988035892322994,
 "stop": 3546.38,
-"stop_pct": 11.869383248846766,
+"stop_pct": 11.605782201734637,
 "height_pct": 10.325786858089447,
 "fall_pct": 40.53009387078963,
 "lows": [
@@ -49,9 +91,9 @@
 39.6
 ],
 "rsi_div": 0.0,
-"rsi_now": 60.4,
+"rsi_now": 59.3,
 "signal_date": "2026-12-01",
-"days_since": 2,
+"days_since": 3,
 "bo_high": 4018.0,
 "takeout": 4024.03,
 "target": 4370.0,
@@ -63,11 +105,11 @@
 "kind": "stock",
 "typ": "DB",
 "status": "breakout",
-"close": 637.0,
+"close": 622.0,
 "neck": 611.0,
-"to_neck_pct": -4.081632653061229,
+"to_neck_pct": -1.768488745980712,
 "stop": 566.24,
-"stop_pct": 11.107789235736366,
+"stop_pct": 8.964086403800742,
 "height_pct": 6.631762652705064,
 "fall_pct": 27.748691099476442,
 "lows": [
@@ -91,9 +133,9 @@
 36.7
 ],
 "rsi_div": 0.0,
-"rsi_now": 53.8,
+"rsi_now": 49.3,
 "signal_date": "2026-11-30",
-"days_since": 3,
+"days_since": 4,
 "bo_high": 639.0,
 "takeout": 639.96,
 "target": 649.0,
@@ -105,11 +147,11 @@
 "kind": "stock",
 "typ": "DB",
 "status": "breakout",
-"close": 247.5,
+"close": 245.5,
 "neck": 243.0,
-"to_neck_pct": -1.8181818181818188,
+"to_neck_pct": -1.0183299389002087,
 "stop": 222.77,
-"stop_pct": 9.991998291015625,
+"stop_pct": 9.25873554796891,
 "height_pct": 6.578947368421062,
 "fall_pct": 21.95652173913043,
 "lows": [
@@ -133,9 +175,9 @@
 35.1
 ],
 "rsi_div": 5.9,
-"rsi_now": 52.4,
+"rsi_now": 50.6,
 "signal_date": "2026-11-30",
-"days_since": 3,
+"days_since": 4,
 "bo_high": 249.0,
 "takeout": 249.37,
 "target": 258.0,
@@ -186,7 +228,7 @@
 "rsi_div": 0.0,
 "rsi_now": 71.3,
 "signal_date": "2026-11-30",
-"days_since": 3,
+"days_since": 4,
 "bo_high": 2530.0,
 "takeout": 2533.8,
 "target": 2752.0,
@@ -198,11 +240,11 @@
 "kind": "stock",
 "typ": "DB",
 "status": "breakout",
-"close": 936.0,
+"close": 950.0,
 "neck": 973.7000122070312,
-"to_neck_pct": 4.02777908194778,
+"to_neck_pct": 2.4947381270559177,
 "stop": 887.04,
-"stop_pct": 5.230769230769239,
+"stop_pct": 6.627368421052637,
 "height_pct": 7.000001341432016,
 "fall_pct": 107.05128205128207,
 "lows": [
@@ -226,9 +268,9 @@
 34.3
 ],
 "rsi_div": 0.0,
-"rsi_now": 43.8,
+"rsi_now": 47.0,
 "signal_date": "2026-11-27",
-"days_since": 4,
+"days_since": 5,
 "bo_high": 980.0,
 "takeout": 981.47,
 "target": 1037.4,
@@ -240,11 +282,11 @@
 "kind": "stock",
 "typ": "TB",
 "status": "breakout",
-"close": 526.5999755859375,
+"close": 532.2000122070312,
 "neck": 490.0,
-"to_neck_pct": -6.950242552748587,
+"to_neck_pct": -7.929351980288013,
 "stop": 427.48,
-"stop_pct": 18.822254513136237,
+"stop_pct": 19.676441542668698,
 "height_pct": 11.79557692149693,
 "fall_pct": 55.55555710282552,
 "lows": [
@@ -277,9 +319,9 @@
 42.6
 ],
 "rsi_div": 0.0,
-"rsi_now": 67.0,
+"rsi_now": 68.5,
 "signal_date": "2026-11-27",
-"days_since": 4,
+"days_since": 5,
 "bo_high": 506.6,
 "takeout": 507.36,
 "target": 541.7,
@@ -291,11 +333,11 @@
 "kind": "stock",
 "typ": "TB",
 "status": "breakout",
-"close": 964.7999877929688,
+"close": 968.5999755859375,
 "neck": 969.4000244140625,
-"to_neck_pct": 0.4767865546533301,
+"to_neck_pct": 0.08259847700708978,
 "stop": 863.08,
-"stop_pct": 10.542910568501885,
+"stop_pct": 10.893866439245702,
 "height_pct": 10.059041535990465,
 "fall_pct": 38.510446969574666,
 "lows": [
@@ -328,9 +370,9 @@
 46.4
 ],
 "rsi_div": 0.0,
-"rsi_now": 55.3,
+"rsi_now": 56.4,
 "signal_date": "2026-11-27",
-"days_since": 4,
+"days_since": 5,
 "bo_high": 975.0,
 "takeout": 976.46,
 "target": 1058.0,
@@ -342,11 +384,11 @@
 "kind": "stock",
 "typ": "DB",
 "status": "breakout",
-"close": 1980.0,
+"close": 2007.0,
 "neck": 1929.5,
-"to_neck_pct": -2.5505050505050475,
+"to_neck_pct": -3.8614848031888416,
 "stop": 1772.1,
-"stop_pct": 10.500000000000009,
+"stop_pct": 11.704035874439466,
 "height_pct": 6.3671444321940385,
 "fall_pct": 25.02756339581036,
 "lows": [
@@ -370,55 +412,13 @@
 43.2
 ],
 "rsi_div": 0.0,
-"rsi_now": 63.7,
+"rsi_now": 66.7,
 "signal_date": "2026-11-26",
-"days_since": 5,
+"days_since": 6,
 "bo_high": 1946.0,
 "takeout": 1948.92,
 "target": 2045.0,
 "sl": 1852.32
-},
-{
-"symbol": "TRY",
-"name": "TR Property Investment Trust",
-"kind": "stock",
-"typ": "TW",
-"status": "forming",
-"close": 292.0,
-"neck": 292.5,
-"to_neck_pct": 0.1712328767123239,
-"stop": 264.82,
-"stop_pct": 9.306506849315078,
-"height_pct": 8.93854748603351,
-"fall_pct": 34.63687150837988,
-"lows": [
-[
-"2026-10-08",
-268.5
-],
-[
-"2026-11-20",
-279.5
-]
-],
-"peaks": [
-[
-"2026-11-10",
-292.5
-]
-],
-"rsi_lows": [
-20.9,
-39.0
-],
-"rsi_div": 0.0,
-"rsi_now": 60.7,
-"signal_date": null,
-"days_since": null,
-"bo_high": null,
-"takeout": null,
-"target": 316.5,
-"sl": 280.8
 },
 {
 "symbol": "RAT",
@@ -426,11 +426,11 @@
 "kind": "stock",
 "typ": "IHS",
 "status": "forming",
-"close": 1782.0,
+"close": 1798.0,
 "neck": 1814.0,
-"to_neck_pct": 1.7957351290684542,
+"to_neck_pct": 0.8898776418242438,
 "stop": 1496.88,
-"stop_pct": 16.000000000000004,
+"stop_pct": 16.747497219132377,
 "height_pct": 19.973544973544975,
 "fall_pct": 36.77536231884058,
 "lows": [
@@ -463,7 +463,7 @@
 47.9
 ],
 "rsi_div": 0.0,
-"rsi_now": 57.5,
+"rsi_now": 60.8,
 "signal_date": null,
 "days_since": null,
 "bo_high": null,
@@ -477,11 +477,11 @@
 "kind": "stock",
 "typ": "TB",
 "status": "forming",
-"close": 678.0,
+"close": 676.0,
 "neck": 691.5,
-"to_neck_pct": 1.9911504424778848,
+"to_neck_pct": 2.2928994082840326,
 "stop": 598.46,
-"stop_pct": 11.732300884955748,
+"stop_pct": 11.471153846153836,
 "height_pct": 10.463258785942497,
 "fall_pct": 33.935289691497374,
 "lows": [
@@ -514,7 +514,7 @@
 32.5
 ],
 "rsi_div": 5.8,
-"rsi_now": 56.3,
+"rsi_now": 55.3,
 "signal_date": null,
 "days_since": null,
 "bo_high": null,
@@ -528,11 +528,11 @@
 "kind": "stock",
 "typ": "TB",
 "status": "forming",
-"close": 149.39999389648438,
+"close": 149.1999969482422,
 "neck": 152.8000030517578,
-"to_neck_pct": 2.2757759666504507,
+"to_neck_pct": 2.412872772889174,
 "stop": 128.01,
-"stop_pct": 14.319271585825389,
+"stop_pct": 14.204419812658486,
 "height_pct": 17.53846388596756,
 "fall_pct": 23.999997652493988,
 "lows": [
@@ -565,7 +565,7 @@
 37.4
 ],
 "rsi_div": 5.9,
-"rsi_now": 58.7,
+"rsi_now": 57.7,
 "signal_date": null,
 "days_since": null,
 "bo_high": null,
@@ -574,67 +574,16 @@
 "sl": 146.69
 },
 {
-"symbol": "CNA",
-"name": "Centrica",
-"kind": "stock",
-"typ": "TB",
-"status": "forming",
-"close": 155.3000030517578,
-"neck": 160.64999389648438,
-"to_neck_pct": 3.4449393043112453,
-"stop": 143.75,
-"stop_pct": 7.438509881514966,
-"height_pct": 10.640493989644838,
-"fall_pct": 49.99999476721921,
-"lows": [
-[
-"2026-10-07",
-145.8000030517578
-],
-[
-"2026-11-02",
-149.89999389648438
-],
-[
-"2026-11-25",
-145.1999969482422
-]
-],
-"peaks": [
-[
-"2026-10-28",
-156.1999969482422
-],
-[
-"2026-11-13",
-160.64999389648438
-]
-],
-"rsi_lows": [
-39.4,
-48.7,
-38.3
-],
-"rsi_div": 0.0,
-"rsi_now": 57.5,
-"signal_date": null,
-"days_since": null,
-"bo_high": null,
-"takeout": null,
-"target": 176.1,
-"sl": 154.22
-},
-{
 "symbol": "AAF",
 "name": "Airtel Africa",
 "kind": "stock",
 "typ": "TB",
 "status": "forming",
-"close": 279.20001220703125,
+"close": 281.3999938964844,
 "neck": 289.20001220703125,
-"to_neck_pct": 3.5816617345220125,
+"to_neck_pct": 2.7718615777284628,
 "stop": 253.04,
-"stop_pct": 9.368196640749316,
+"stop_pct": 10.076754964122326,
 "height_pct": 11.660236373371147,
 "fall_pct": 62.23938695252171,
 "lows": [
@@ -667,13 +616,115 @@
 40.3
 ],
 "rsi_div": 0.0,
-"rsi_now": 50.0,
+"rsi_now": 52.0,
 "signal_date": null,
 "days_since": null,
 "bo_high": null,
 "takeout": null,
 "target": 319.4,
 "sl": 277.63
+},
+{
+"symbol": "CNA",
+"name": "Centrica",
+"kind": "stock",
+"typ": "TB",
+"status": "forming",
+"close": 155.6999969482422,
+"neck": 160.64999389648438,
+"to_neck_pct": 3.179188853733672,
+"stop": 143.75,
+"stop_pct": 7.676300708891793,
+"height_pct": 10.640493989644838,
+"fall_pct": 49.99999476721921,
+"lows": [
+[
+"2026-10-07",
+145.8000030517578
+],
+[
+"2026-11-02",
+149.89999389648438
+],
+[
+"2026-11-25",
+145.1999969482422
+]
+],
+"peaks": [
+[
+"2026-10-28",
+156.1999969482422
+],
+[
+"2026-11-13",
+160.64999389648438
+]
+],
+"rsi_lows": [
+39.4,
+48.7,
+38.3
+],
+"rsi_div": 0.0,
+"rsi_now": 58.1,
+"signal_date": null,
+"days_since": null,
+"bo_high": null,
+"takeout": null,
+"target": 176.1,
+"sl": 154.22
+},
+{
+"symbol": "HLN",
+"name": "Haleon",
+"kind": "stock",
+"typ": "TB",
+"status": "forming",
+"close": 368.5,
+"neck": 382.70001220703125,
+"to_neck_pct": 3.8534632854901663,
+"stop": 307.39,
+"stop_pct": 16.58208955223881,
+"height_pct": 20.45955225133651,
+"fall_pct": 23.097665944594038,
+"lows": [
+[
+"2026-09-11",
+333.79998779296875
+],
+[
+"2026-10-01",
+327.79998779296875
+],
+[
+"2026-10-29",
+317.70001220703125
+]
+],
+"peaks": [
+[
+"2026-09-24",
+344.8999938964844
+],
+[
+"2026-10-22",
+382.70001220703125
+]
+],
+"rsi_lows": [
+29.4,
+29.7,
+28.4
+],
+"rsi_div": 0.0,
+"rsi_now": 64.2,
+"signal_date": null,
+"days_since": null,
+"bo_high": null,
+"takeout": null,
+"target": 447.7,
+"sl": 367.39
 },
 {
 "symbol": "MGNS",
@@ -723,11 +774,11 @@
 "kind": "stock",
 "typ": "TW",
 "status": "forming",
-"close": 917.0,
+"close": 922.5,
 "neck": 967.5,
-"to_neck_pct": 5.507088331515808,
+"to_neck_pct": 4.878048780487809,
 "stop": 787.54,
-"stop_pct": 14.117230098146138,
+"stop_pct": 14.629268292682928,
 "height_pct": 21.62162162162162,
 "fall_pct": 48.33438089252042,
 "lows": [
@@ -751,7 +802,7 @@
 40.9
 ],
 "rsi_div": 0.0,
-"rsi_now": 52.0,
+"rsi_now": 54.1,
 "signal_date": null,
 "days_since": null,
 "bo_high": null,
@@ -765,11 +816,11 @@
 "kind": "stock",
 "typ": "DB",
 "status": "forming",
-"close": 485.6000061035156,
+"close": 489.20001220703125,
 "neck": 513.5,
-"to_neck_pct": 5.745468193123737,
+"to_neck_pct": 4.967290921220369,
 "stop": 474.21,
-"stop_pct": 2.345553121984034,
+"stop_pct": 3.064188845663285,
 "height_pct": 7.20250521920669,
 "fall_pct": 34.34237995824634,
 "lows": [
@@ -793,7 +844,7 @@
 40.1
 ],
 "rsi_div": 0.0,
-"rsi_now": 43.7,
+"rsi_now": 46.5,
 "signal_date": null,
 "days_since": null,
 "bo_high": null,
@@ -802,67 +853,16 @@
 "sl": 492.96
 },
 {
-"symbol": "HLN",
-"name": "Haleon",
-"kind": "stock",
-"typ": "TB",
-"status": "forming",
-"close": 361.29998779296875,
-"neck": 382.70001220703125,
-"to_neck_pct": 5.923062589840189,
-"stop": 307.39,
-"stop_pct": 14.919731418274296,
-"height_pct": 20.45955225133651,
-"fall_pct": 23.097665944594038,
-"lows": [
-[
-"2026-09-11",
-333.79998779296875
-],
-[
-"2026-10-01",
-327.79998779296875
-],
-[
-"2026-10-29",
-317.70001220703125
-]
-],
-"peaks": [
-[
-"2026-09-24",
-344.8999938964844
-],
-[
-"2026-10-22",
-382.70001220703125
-]
-],
-"rsi_lows": [
-29.4,
-29.7,
-28.4
-],
-"rsi_div": 0.0,
-"rsi_now": 59.4,
-"signal_date": null,
-"days_since": null,
-"bo_high": null,
-"takeout": null,
-"target": 447.7,
-"sl": 367.39
-},
-{
 "symbol": "SAFE",
 "name": "Safestore",
 "kind": "stock",
 "typ": "TW",
 "status": "forming",
-"close": 545.0,
+"close": 549.0,
 "neck": 577.5,
-"to_neck_pct": 5.9633027522935755,
+"to_neck_pct": 5.191256830601088,
 "stop": 481.73,
-"stop_pct": 11.60843925826046,
+"stop_pct": 12.252457915759473,
 "height_pct": 17.092454522807678,
 "fall_pct": 69.70802499669269,
 "lows": [
@@ -886,7 +886,7 @@
 34.5
 ],
 "rsi_div": 0.0,
-"rsi_now": 50.9,
+"rsi_now": 53.2,
 "signal_date": null,
 "days_since": null,
 "bo_high": null,
@@ -895,16 +895,67 @@
 "sl": 554.4
 },
 {
+"symbol": "FRES",
+"name": "Fresnillo plc",
+"kind": "stock",
+"typ": "TB",
+"status": "forming",
+"close": 2450.0,
+"neck": 2638.0,
+"to_neck_pct": 7.673469387755105,
+"stop": 2055.24,
+"stop_pct": 16.112653061224503,
+"height_pct": 27.071290944123305,
+"fall_pct": 99.01565995525728,
+"lows": [
+[
+"2026-10-30",
+2235.0
+],
+[
+"2026-11-20",
+2151.0
+],
+[
+"2026-11-25",
+2076.0
+]
+],
+"peaks": [
+[
+"2026-11-09",
+2638.0
+],
+[
+"2026-11-23",
+2256.0
+]
+],
+"rsi_lows": [
+27.2,
+32.0,
+32.7
+],
+"rsi_div": 5.5,
+"rsi_now": 55.1,
+"signal_date": null,
+"days_since": null,
+"bo_high": null,
+"takeout": null,
+"target": 3200.0,
+"sl": 2532.48
+},
+{
 "symbol": "STJ",
 "name": "St. James's Place",
 "kind": "stock",
 "typ": "DB",
 "status": "forming",
-"close": 1043.5,
+"close": 1037.0,
 "neck": 1174.5,
-"to_neck_pct": 12.553905126976517,
+"to_neck_pct": 13.259402121504337,
 "stop": 1021.18,
-"stop_pct": 2.1384762817441394,
+"stop_pct": 1.5250723240115782,
 "height_pct": 13.53310778153698,
 "fall_pct": 49.32692307692308,
 "lows": [
@@ -928,7 +979,7 @@
 38.0
 ],
 "rsi_div": 0.0,
-"rsi_now": 42.4,
+"rsi_now": 41.3,
 "signal_date": null,
 "days_since": null,
 "bo_high": null,
