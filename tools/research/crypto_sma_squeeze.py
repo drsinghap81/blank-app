@@ -1,0 +1,97 @@
+"""BTC / ETH 5-minute "flat 20 & 200 SMA squeeze breakout" (5 Dec 2026, Amritpal: "200 and 20 sma are almost flat and near, a 5 min candle
+closes above or below both. Buy or sell below high or low of that. 1:3 or 1:2").
+Data: Binance USDT-M perpetual 5m klines (data.binance.vision monthly zips), 2020-01 .. last full month.
+Setup bar: close above BOTH SMAs (long) / below both (short), the previous close was not (fresh), and
+  flat  = |SMA200 now / SMA200 24 bars (2h) ago - 1| <= F2  and |SMA20 now / SMA20 6 bars ago - 1| <= F1
+  near  = |SMA20 / SMA200 - 1| <= G
+Entry: stop order 1 tick past the setup bar's high (long) / low (short), valid 3 bars; cancelled if the other side breaks first.
+Stop: the setup bar's low (long) / high (short); skipped if the risk is under 0.1% or over 1.5% of price. Target 2R or 3R.
+Same-bar stop + target -> counted as a stop. Costs: taker 0.05% a side (0.10% round trip), also shown at maker 0.02% a side.
+Results in R per trade and % per year at 1% risk a trade, newest first. R| lines. PILOT: BTC, last 6 months."""
+import io, os, zipfile, urllib.request
+from datetime import date
+import numpy as np, pandas as pd
+
+def months(start, end):
+    y, m = start
+    while (y, m) <= end:
+        yield y, m
+        m += 1
+        if m > 12:
+            y, m = y + 1, 1
+
+def load(sym, start):
+    t = date.today(); last = (t.year, t.month - 1) if t.month > 1 else (t.year - 1, 12); out = []
+    for y, m in months(start, last):
+        u = f"https://data.binance.vision/data/futures/um/monthly/klines/{sym}/5m/{sym}-5m-{y}-{m:02d}.zip"
+        try:
+            z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(u, timeout=60).read()))
+            d = pd.read_csv(z.open(z.namelist()[0]), header=None, usecols=[0, 1, 2, 3, 4])
+            d = d[pd.to_numeric(d[0], errors="coerce").notna()].astype(float)
+            out.append(d)
+        except Exception as ex:  # noqa: BLE001
+            print(f"R| {sym} {y}-{m:02d} missing ({str(ex)[:40]})", flush=True)
+    d = pd.concat(out); d.columns = ["t", "o", "h", "l", "c"]; d["t"] = pd.to_datetime(d.t, unit="ms")
+    return d.drop_duplicates("t").set_index("t").sort_index()
+
+def trades(d, F1, F2, G, rr, side_ok=("L", "S")):
+    c, h, l = d.c.values, d.h.values, d.l.values; n = len(c)
+    s20 = d.c.rolling(20).mean().values; s200 = d.c.rolling(200).mean().values
+    out = []; i = 230; busy = 0
+    while i < n - 4:
+        if i < busy:
+            i += 1; continue
+        f = abs(s200[i] / s200[i - 24] - 1) <= F2 and abs(s20[i] / s20[i - 6] - 1) <= F1 and abs(s20[i] / s200[i] - 1) <= G
+        if not f:
+            i += 1; continue
+        hi, lo = max(s20[i], s200[i]), min(s20[i], s200[i]); prev_hi, prev_lo = max(s20[i - 1], s200[i - 1]), min(s20[i - 1], s200[i - 1])
+        side = "L" if c[i] > hi and not c[i - 1] > prev_hi else "S" if c[i] < lo and not c[i - 1] < prev_lo else None
+        if not side or side not in side_ok:
+            i += 1; continue
+        ent = h[i] * 1.00001 if side == "L" else l[i] * 0.99999; stp = l[i] if side == "L" else h[i]; risk = abs(ent - stp)
+        if not (0.001 <= risk / ent <= 0.015):
+            i += 1; continue
+        tgt = ent + rr * risk if side == "L" else ent - rr * risk; j0 = None
+        for j in range(i + 1, min(i + 4, n)):
+            if side == "L":
+                if l[j] <= stp: break
+                if h[j] >= ent: j0 = j; break
+            else:
+                if h[j] >= stp: break
+                if l[j] <= ent: j0 = j; break
+        if j0 is None:
+            i += 1; continue
+        res = None
+        for j in range(j0, n):
+            if side == "L":
+                if l[j] <= stp: res = -1.0; break
+                if h[j] >= tgt and j > j0 or (j == j0 and h[j] >= tgt and c[j] >= ent and l[j] > stp): res = rr; break
+            else:
+                if h[j] >= stp: res = -1.0; break
+                if l[j] <= tgt and j > j0 or (j == j0 and l[j] <= tgt and c[j] <= ent and h[j] < stp): res = rr; break
+        if res is None:
+            break
+        out.append(dict(t=d.index[i], side=side, R=res, riskpct=risk / ent)); busy = j + 1; i = j + 1
+    return pd.DataFrame(out)
+
+def report(sym, d, lab, T):
+    if not len(T):
+        print(f"R| {sym} {lab}: no trades", flush=True); return
+    for fee, nm in ((0.0005, "taker"), (0.0002, "maker")):
+        r = T.R - 2 * fee / T.riskpct                  # costs in R
+        yrs = (d.index[-1] - d.index[230]).days / 365.25
+        eq = np.cumsum(r.values); dd = (eq - np.maximum.accumulate(np.maximum(eq, 0))).min()
+        by = r.groupby(T.t.dt.year).sum()
+        rec = r[T.t >= d.index[-1] - pd.Timedelta(days=365)]
+        print(f"R| {sym} {lab} [{nm}] | {len(T)} tr ({len(T) / yrs:.0f}/yr) won {(T.R > 0).mean() * 100:.0f}% | avg {r.mean():+.3f}R | {r.sum() / yrs:+.0f}R/yr "
+              f"(at 1% risk ~{r.sum() / yrs:+.0f}%/yr) | worst run {dd:+.0f}R | last 12m {rec.sum():+.0f}R | longs {r[T.side == 'L'].sum():+.0f}R shorts {r[T.side == 'S'].sum():+.0f}R | "
+              f"by year {', '.join(f'{y} {v:+.0f}' for y, v in sorted(by.items(), reverse=True))}", flush=True)
+
+if __name__ == "__main__":
+    pilot = bool(os.environ.get("PILOT"))
+    for sym in (("BTCUSDT",) if pilot else ("BTCUSDT", "ETHUSDT")):
+        d = load(sym, (2026, 5) if pilot else (2020, 1))
+        print(f"R| {sym}: {len(d)} bars {d.index[0]} .. {d.index[-1]}", flush=True)
+        for F1, F2, G in ((0.001, 0.002, 0.002), (0.0015, 0.003, 0.003), (0.0007, 0.0015, 0.0015)):
+            for rr in (2, 3):
+                report(sym, d, f"flat20<={F1 * 100:.2f}%/30m flat200<={F2 * 100:.2f}%/2h near<={G * 100:.2f}% 1:{rr}", trades(d, F1, F2, G, rr))
