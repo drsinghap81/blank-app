@@ -1,200 +1,196 @@
 symbol,setup,signal_date,signal_close,stop,rsi_signal,value_cr,supertrend,st_up,close,entry,risk_pct,days,status,gain_pct,R,name,board
-ANURAS,52w-high base breakout,2026-12-03,1375.1,1315.0,77.6,69.33,1275.98,True,1375.1,,4.6,0,NEW - buy next open,,,Anupam Rasayan India Limited,main
-INFY,EMA 9/21 cross,2026-11-26,1183.0,1072.6,61.1,1198.19,1062.91,True,1151.8,1179.0,9.9,5,open,-2.3,-0.26,Infosys Limited,main
-AXISBANK,52w-high base breakout,2026-11-20,1446.0,1333.1,78.1,1111.39,1314.31,True,1407.5,1458.9,9.4,8,open,-3.5,-0.41,Axis Bank Limited,main
-MCX,EMA 9/21 cross,2026-11-03,3490.1,3132.5,64.0,1056.63,3585.98,True,4070.0,3400.0,8.5,20,open,19.7,2.5,Multi Commodity Exchange of India Limited,main
-TCS,EMA 9/21 cross,2026-11-23,2460.0,2317.0,57.2,923.82,2367.22,True,2500.0,2510.0,8.3,7,open,-0.4,-0.05,Tata Consultancy Services Limited,main
-ETERNAL,52w-high base breakout,2026-10-30,343.65,313.65,62.2,817.19,345.08,True,375.95,343.3,9.5,22,open,9.5,1.1,ETERNAL LIMITED,main
-MEESHO,EMA 9/21 cross,2026-11-05,233.53,216.03,58.5,788.04,234.11,True,264.8,233.78,8.2,18,open,13.3,1.75,Meesho Limited,main
-PNB,52w-high base breakout,2026-11-11,138.48,121.86,78.6,584.79,139.63,True,145.7,138.7,13.8,15,open,5.0,0.42,Punjab National Bank,main
-EICHERMOT,52w-high base breakout,2026-11-25,8336.0,7670.0,74.3,574.75,7621.91,True,8172.0,8309.0,8.3,6,open,-1.6,-0.21,Eicher Motors Limited,main
-ADANIPORTS,EMA 9/21 cross,2026-10-29,1872.0,1687.9,64.8,555.38,1802.82,True,1921.9,1871.0,10.8,23,open,2.7,0.28,Adani Ports and Special Economic Zone Limited,main
-LENSKART,EMA 9/21 cross,2026-10-29,681.75,615.2,56.8,538.08,678.18,True,712.4,683.7,11.1,23,open,4.2,0.42,Lenskart Solutions Limited,main
-HCLTECH,EMA 9/21 cross,2026-11-26,1468.6,1309.4,67.2,444.32,1326.73,True,1378.5,1464.8,11.9,5,open,-5.9,-0.56,HCL Technologies Limited,main
-INDHOTEL,EMA 9/21 cross,2026-10-15,741.45,708.1,57.3,401.17,848.32,True,901.9,746.5,5.4,32,open,20.8,4.05,The Indian Hotels Company Limited,main
-TECHM,52w-high base breakout,2026-10-16,895.0,787.6,75.6,390.08,848.15,True,896.0,880.0,11.7,31,open,1.8,0.17,Tech Mahindra Limited,main
-PERSISTENT,EMA 9/21 cross,2026-10-09,5770.0,5387.5,63.1,334.2,5752.41,True,6148.0,5770.0,7.1,36,open,6.6,0.99,Persistent Systems Limited,main
-UNIONBANK,52w-high base breakout,2026-11-12,204.4,184.25,75.9,316.58,196.96,True,207.45,202.89,10.1,14,open,2.2,0.24,Union Bank of India,main
-LGEINDIA,EMA 9/21 cross,2026-11-05,1778.5,1654.4,63.2,302.6,1631.72,True,1755.2,1774.6,7.3,18,open,-1.1,-0.16,LG Electronics India Limited,main
-UNOMINDA,52w-high base breakout,2026-11-09,1353.8,1191.34,76.9,209.93,1291.29,True,1430.0,1367.3,14.8,16,open,4.6,0.36,UNO Minda Limited,main
-MPHASIS,EMA 9/21 cross,2026-11-25,2532.9,2333.0,57.3,200.2,2319.95,True,2380.0,2532.9,8.6,6,open,-6.0,-0.76,MphasiS Limited,main
-MOTILALOFS,52w-high base breakout,2026-11-05,1095.0,963.6,62.9,198.26,1110.58,True,1248.0,1086.35,12.7,18,open,14.9,1.32,Motilal Oswal Financial Services Limited,main
-GLAND,EMA 9/21 cross,2026-10-29,3074.5,2769.8,58.6,136.06,3205.4,True,3471.8,3070.0,10.8,23,open,13.1,1.34,Gland Pharma Limited,main
-PETRONET,EMA 9/21 cross,2026-11-02,300.95,283.25,59.4,113.15,310.45,True,333.75,303.9,7.3,21,open,9.8,1.45,Petronet LNG Limited,main
-PETRONET,52w-high base breakout,2026-11-11,329.8,304.1,75.6,113.15,310.45,True,333.75,330.05,8.5,15,open,1.1,0.14,Petronet LNG Limited,main
-BLUESTARCO,EMA 9/21 cross,2026-10-28,1598.0,1480.1,56.7,106.91,1628.26,True,1760.0,1595.1,7.8,24,open,10.3,1.43,Blue Star Limited,main
-POONAWALLA,52w-high base breakout,2026-11-19,504.75,481.5,67.8,94.6,464.75,True,499.15,493.25,2.4,9,open,1.2,0.5,Poonawalla Fincorp Limited,main
-CYIENT,EMA 9/21 cross,2026-11-25,1151.2,1065.8,55.7,86.37,1151.63,True,1320.4,1153.6,8.2,6,open,14.5,1.9,Cyient Limited,main
-LALPATHLAB,EMA 9/21 cross,2026-11-04,2029.4,1856.5,66.1,72.57,1856.24,True,1992.9,2049.0,10.4,19,open,-2.7,-0.29,Dr. Lal Path Labs Ltd.,main
-KDDL,EMA 9/21 cross,2026-11-05,4009.5,3700.0,60.5,66.08,4114.67,True,4830.2,3981.0,7.6,18,open,21.3,3.02,KDDL Limited,main
-SHYAMMETL,EMA 9/21 cross,2026-10-12,1088.5,1019.4,56.6,48.53,1229.42,True,1364.3,1090.1,6.9,35,open,25.2,3.88,Shyam Metalics and Energy Limited,main
-MANAKCOAT,52w-high base breakout,2026-10-29,147.84,130.1,71.0,38.87,146.97,True,170.35,149.0,14.5,23,open,14.3,1.13,Manaksia Coated Metals & Industries Limited,main
-KOPRAN,EMA 9/21 cross,2026-11-12,279.86,250.82,61.7,35.19,241.37,True,290.85,279.7,11.5,14,open,4.0,0.39,Kopran Limited,main
-PROTEAN,EMA 9/21 cross,2026-11-04,657.3,600.3,59.0,30.55,616.38,True,691.2,661.05,10.1,19,open,4.6,0.5,Protean eGov Technologies Limited,main
-BANCOINDIA,52w-high base breakout,2026-12-02,707.7,676.3,67.2,30.11,636.84,True,692.95,715.0,5.7,1,open,-3.1,-0.57,Banco Products (I) Limited,main
-ASAHIINDIA,52w-high base breakout,2026-11-11,1088.05,957.48,76.8,25.18,1087.46,True,1170.4,1095.0,14.4,15,open,6.9,0.55,Asahi India Glass Limited,main
-SMSPHARMA,EMA 9/21 cross,2026-12-01,496.75,465.3,56.2,19.8,448.42,True,503.05,497.0,6.8,2,open,1.2,0.19,SMS Pharmaceuticals Limited,main
-MBAPL,EMA 9/21 cross,2026-10-28,168.87,155.5,56.2,19.55,179.36,True,198.0,168.0,8.0,24,open,17.9,2.4,Madhya Bharat Agro Products Limited,main
-NITINSPIN,EMA 9/21 cross,2026-10-14,642.75,591.4,60.8,10.94,669.27,True,741.35,646.75,9.4,33,open,14.6,1.71,Nitin Spinners Limited,main
-SANGAMIND,EMA 9/21 cross,2026-11-09,619.65,575.1,56.1,9.41,640.78,True,727.4,622.65,8.3,16,open,16.8,2.2,Sangam (India) Limited,main
-SIMPLEXINF,EMA 9/21 cross,2026-11-03,272.7,248.25,59.4,8.69,261.06,True,292.3,276.8,11.5,20,open,5.6,0.54,Simplex Infrastructures Limited,main
-TEXINFRA,EMA 9/21 cross,2026-11-27,125.86,117.1,56.7,7.78,115.06,True,125.46,127.7,9.1,4,open,-1.8,-0.21,Texmaco Infrastructure & Holdings Limited,main
-MANOMAY,52w-high base breakout,2026-11-09,262.36,242.05,74.3,6.5,252.41,True,283.25,262.18,8.3,16,open,8.0,1.05,Manomay Tex India Limited,main
-BLUSPRING,EMA 9/21 cross,2026-09-23,132.59,121.5,56.4,6.22,133.23,True,145.53,132.59,9.1,47,open,9.8,1.17,Bluspring Enterprises Limited,main
-CANTABIL,EMA 9/21 cross,2026-12-02,262.07,247.6,58.6,4.84,241.78,True,267.03,263.6,6.5,1,open,1.3,0.21,Cantabil Retail India Limited,main
-STEELCAS,EMA 9/21 cross,2026-11-02,364.4,331.3,56.4,3.61,335.47,True,360.05,363.0,9.6,21,open,-0.8,-0.09,Steelcast Limited,main
-PRIMESECU,52w-high base breakout,2026-12-01,313.95,291.15,61.0,2.84,281.16,True,319.4,316.0,8.5,2,open,1.1,0.14,Prime Securities Limited,main
-KODYTECH,EMA 9/21 cross,2026-11-05,1550.55,1385.2,55.5,2.07,1606.16,True,1704.7,1550.0,11.9,18,open,10.0,0.94,Kody Technolab Limited,SME
-BHARTIARTL,52w-high base breakout,2026-11-16,2153.5,2040.4,73.6,1608.34,2020.18,True,2053.9,2162.5,6.0,12,stopped 2026-12-03,-5.6,-1.0,Bharti Airtel Limited,main
-APLAPOLLO,EMA 9/21 cross,2026-10-29,2195.0,1994.1,55.4,1211.67,1821.43,False,1575.0,2205.0,10.6,23,stopped 2026-11-23,-11.3,-1.19,APL Apollo Tubes Limited,main
-APLAPOLLO,52w-high base breakout,2026-09-04,2250.0,2136.5,68.7,1211.67,1821.43,False,1575.0,2250.0,5.3,59,stopped 2026-09-11,-5.0,-1.0,APL Apollo Tubes Limited,main
-CUPID,EMA 9/21 cross,2026-09-30,311.65,261.4,66.8,533.78,382.7,True,429.15,313.5,19.9,42,skipped (stop too far / gap below stop),,,Cupid Limited,main
-ATHERENERG,EMA 9/21 cross,2026-10-27,1674.0,1345.7,66.3,410.69,1759.93,True,1978.0,1679.9,24.8,25,skipped (stop too far / gap below stop),,,Ather Energy Limited,main
-BHEL,EMA 9/21 cross,2026-10-06,452.0,402.6,64.4,392.02,409.64,True,445.8,451.5,12.1,39,skipped (stop too far / gap below stop),,,Bharat Heavy Electricals Limited,main
-NYKAA,EMA 9/21 cross,2026-10-07,341.25,316.0,56.1,218.01,334.55,True,365.0,340.85,7.9,38,stopped 2026-10-23,-7.3,-1.0,FSN E-Commerce Ventures Limited,main
-WELSPUNLIV,EMA 9/21 cross,2026-11-02,242.34,204.8,67.2,204.18,253.52,True,291.05,245.0,19.6,21,skipped (stop too far / gap below stop),,,Welspun Living Limited,main
-AZAD,EMA 9/21 cross,2026-09-29,2914.2,2667.9,61.2,200.52,2620.57,False,2590.9,2941.0,10.2,43,stopped 2026-10-19,-9.3,-1.0,Azad Engineering Limited,main
-SONACOMS,EMA 9/21 cross,2026-10-28,879.45,741.3,67.0,199.04,871.98,True,969.0,879.45,18.6,24,skipped (stop too far / gap below stop),,,Sona BLW Precision Forgings Limited,main
-ZYDUSLIFE,EMA 9/21 cross,2026-09-21,1161.0,1086.0,55.9,185.33,1141.89,True,1205.8,1161.0,6.9,49,exited 2026-10-09 (Supertrend red),-4.2,-0.65,Zydus Lifesciences Limited,main
-HFCL,EMA 9/21 cross,2026-10-05,250.27,199.0,63.6,172.99,200.39,False,178.45,262.78,32.1,40,skipped (stop too far / gap below stop),,,HFCL Limited,main
-EMCURE,EMA 9/21 cross,2026-09-08,1925.8,1838.4,57.4,162.75,2156.55,True,2223.7,1938.1,5.4,57,stopped 2026-10-08,-5.1,-1.0,Emcure Pharmaceuticals Limited,main
-CHENNPETRO,EMA 9/21 cross,2026-10-07,1612.3,1325.1,66.6,159.17,1446.03,False,1279.9,1605.0,21.1,38,skipped (stop too far / gap below stop),,,Chennai Petroleum Corporation Limited,main
-AEGISLOG,EMA 9/21 cross,2026-09-11,1353.6,1232.0,56.1,135.24,1179.59,True,1372.4,1365.3,10.8,54,exited 2026-10-26 (Supertrend red),-10.3,-1.05,Aegis Logistics Limited,main
-STYLEBAAZA,EMA 9/21 cross,2026-11-09,417.9,355.95,64.5,130.17,484.46,True,551.4,429.0,20.5,16,skipped (stop too far / gap below stop),,,Baazar Style Retail Limited,main
-PARAGMILK,52w-high base breakout,2026-11-16,344.14,319.01,72.2,114.17,291.83,True,338.45,347.4,8.9,12,stopped 2026-11-26,-8.2,-1.0,Parag Milk Foods Limited,main
-MARSONS,EMA 9/21 cross,2026-10-30,148.62,116.71,69.3,106.73,132.2,True,173.36,152.0,30.2,22,skipped (stop too far / gap below stop),,,Marsons Limited,main
-RRKABEL,EMA 9/21 cross,2026-10-06,2789.7,2440.3,66.7,105.92,1939.8,False,1705.5,2785.0,14.1,39,skipped (stop too far / gap below stop),,,R R Kabel Limited,main
-CPPLUS,EMA 9/21 cross,2026-11-05,4170.5,3619.3,60.0,104.58,3882.35,True,4329.9,4335.0,19.8,18,skipped (stop too far / gap below stop),,,Aditya Infotech Limited,main
-HONASA,EMA 9/21 cross,2026-09-23,484.9,458.1,56.1,104.22,487.81,True,548.0,483.6,5.6,47,stopped 2026-09-29,-6.1,-1.16,Honasa Consumer Limited,main
-SGFIN,EMA 9/21 cross,2026-10-29,734.95,600.55,66.7,95.47,784.74,False,613.7,731.95,21.9,23,skipped (stop too far / gap below stop),,,SG Finserve Limited,main
-IIFLCAPS,EMA 9/21 cross,2026-10-28,346.2,333.15,55.9,93.7,315.55,True,347.2,348.0,4.5,24,stopped 2026-11-19,-4.3,-1.0,IIFL Capital Services Limited,main
-MRPL,EMA 9/21 cross,2026-10-26,182.61,159.0,57.9,89.78,160.95,True,162.76,180.5,13.5,26,skipped (stop too far / gap below stop),,,Mangalore Refinery and Petrochemicals Limited,main
-KTKBANK,EMA 9/21 cross,2026-09-23,343.05,309.85,64.4,75.49,357.93,False,314.6,339.0,9.4,47,stopped 2026-10-23,-8.6,-1.0,The Karnataka Bank Limited,main
-CARTRADE,EMA 9/21 cross,2026-10-12,3191.3,2814.6,62.8,75.19,2797.21,False,2507.7,3175.0,12.8,35,skipped (stop too far / gap below stop),,,Cartrade Tech Limited,main
-DIACABS,EMA 9/21 cross,2026-10-06,368.3,333.65,56.1,74.38,333.29,True,364.0,367.0,10.0,39,stopped 2026-10-21,-9.1,-1.0,Diamond Power Infrastructure Limited,main
-EBGNG,EMA 9/21 cross,2026-11-04,728.9,628.55,58.1,74.13,592.22,False,524.65,740.0,17.7,19,skipped (stop too far / gap below stop),,,GNG Electronics Limited,main
-HBLENGINE,EMA 9/21 cross,2026-10-16,833.15,701.0,66.1,74.07,813.54,False,742.15,827.4,18.0,31,skipped (stop too far / gap below stop),,,HBL Engineering Limited,main
-PNBHOUSING,EMA 9/21 cross,2026-10-12,1200.0,1087.8,64.0,72.95,1083.33,True,1131.0,1205.0,10.8,35,stopped 2026-10-23,-9.7,-1.0,PNB Housing Finance Limited,main
-SHAILY,EMA 9/21 cross,2026-11-26,3379.6,2841.0,63.6,70.34,3029.8,True,3457.3,3406.3,19.9,5,skipped (stop too far / gap below stop),,,Shaily Engineering Plastics Limited,main
-JSWINFRA,EMA 9/21 cross,2026-09-18,348.25,317.9,59.8,69.5,329.79,True,352.1,349.0,9.8,50,exited 2026-10-21 (Supertrend red),-4.9,-0.55,JSW Infrastructure Limited,main
-ANANTRAJ,EMA 9/21 cross,2026-09-04,625.45,571.35,57.8,64.58,490.69,False,447.9,622.0,8.9,59,exited 2026-09-17 (Supertrend red),-6.4,-0.79,Anant Raj Limited,main
-ROLEXRINGS,EMA 9/21 cross,2026-09-23,183.58,168.0,64.9,64.23,211.62,False,184.74,183.58,9.3,47,stopped 2026-10-08,-8.5,-1.0,Rolex Rings Limited,main
-BAJAJHLDNG,EMA 9/21 cross,2026-09-23,11449.0,10884.0,56.7,60.39,11379.78,True,12056.0,11390.0,4.6,47,stopped 2026-09-25,-4.4,-1.0,Bajaj Holdings & Investment Limited,main
-IOLCP,EMA 9/21 cross,2026-11-11,208.49,169.3,61.1,59.11,168.77,True,175.67,207.45,22.5,15,skipped (stop too far / gap below stop),,,IOL Chemicals and Pharmaceuticals Limited,main
-BALRAMCHIN,EMA 9/21 cross,2026-10-07,706.6,638.0,58.4,57.92,614.15,True,674.3,704.45,10.4,38,stopped 2026-10-23,-9.4,-1.0,Balrampur Chini Mills Limited,main
-FLUOROCHEM,EMA 9/21 cross,2026-10-14,4632.1,4408.0,56.0,53.83,4462.6,True,4981.9,4601.0,4.4,33,stopped 2026-10-16,-4.2,-1.0,Gujarat Fluorochemicals Limited,main
-MEDANTA,EMA 9/21 cross,2026-09-18,1499.4,1380.1,59.0,52.99,1390.47,True,1469.4,1499.4,8.6,50,stopped 2026-09-30,-8.0,-1.0,Global Health Limited,main
-GMMPFAUDLR,EMA 9/21 cross,2026-12-01,1424.0,1165.0,67.7,52.58,1284.34,True,1510.7,1418.1,21.7,2,skipped (stop too far / gap below stop),,,GMM Pfaudler Limited,main
-VRLLOG,EMA 9/21 cross,2026-09-18,293.6,280.9,56.8,51.38,291.34,True,332.25,293.55,4.5,50,stopped 2026-10-15,-4.3,-1.0,VRL Logistics Limited,main
-MIDHANI,EMA 9/21 cross,2026-09-08,477.0,412.15,71.2,47.91,411.95,False,394.3,473.85,15.0,57,skipped (stop too far / gap below stop),,,Mishra Dhatu Nigam Limited,main
-LUMAXTECH,EMA 9/21 cross,2026-10-29,2058.5,1717.0,60.9,45.9,2126.47,True,2344.4,2062.0,20.1,23,skipped (stop too far / gap below stop),,,Lumax Auto Technologies Limited,main
-SHARDAMOTR,EMA 9/21 cross,2026-09-09,909.3,872.6,56.8,44.05,970.63,True,1103.5,919.5,5.4,56,stopped 2026-10-08,-5.1,-1.0,Sharda Motor Industries Limited,main
-NEOGEN,EMA 9/21 cross,2026-11-09,2665.2,2120.0,65.6,43.24,2554.44,True,2996.9,2665.2,25.7,16,skipped (stop too far / gap below stop),,,Neogen Chemicals Limited,main
-FILATEX,EMA 9/21 cross,2026-09-11,87.41,74.27,65.7,39.72,98.85,True,112.71,89.5,20.5,54,skipped (stop too far / gap below stop),,,Filatex India Limited,main
-MANAKCOAT,EMA 9/21 cross,2026-10-28,132.55,115.18,58.2,38.87,146.97,True,170.35,132.96,15.4,24,skipped (stop too far / gap below stop),,,Manaksia Coated Metals & Industries Limited,main
-PGIL,EMA 9/21 cross,2026-11-04,1319.9,1170.1,62.9,38.7,1341.34,True,1544.6,1341.3,14.6,19,skipped (stop too far / gap below stop),,,Pearl Global Industries Limited,main
-MOBIKWIK,EMA 9/21 cross,2026-10-06,242.14,191.0,75.2,34.37,238.88,False,217.06,260.0,36.1,39,skipped (stop too far / gap below stop),,,One Mobikwik Systems Limited,main
-JAMNAAUTO,52w-high base breakout,2026-10-07,151.77,133.56,71.3,33.6,140.72,False,122.44,151.05,13.1,38,stopped 2026-10-21,-11.6,-1.0,Jamna Auto Industries Limited,main
-TALBROAUTO,EMA 9/21 cross,2026-09-07,431.8,401.5,60.9,33.38,368.53,True,421.9,431.8,7.5,58,exited 2026-10-09 (Supertrend red),-6.2,-0.88,Talbros Automotive Components Limited,main
-FIVESTAR,EMA 9/21 cross,2026-09-23,549.7,518.7,56.1,32.84,427.12,False,375.95,540.0,4.1,47,stopped 2026-09-24,-3.9,-1.0,Five-Star Business Finance Limited,main
-63MOONS,EMA 9/21 cross,2026-10-14,913.4,759.15,64.9,29.26,804.12,True,880.35,908.95,19.7,33,skipped (stop too far / gap below stop),,,63 moons technologies limited,main
-ECLERX,EMA 9/21 cross,2026-10-13,1964.5,1828.8,58.4,28.48,1650.82,False,1515.0,1960.0,7.2,34,stopped 2026-10-29,-6.7,-1.0,eClerx Services Limited,main
-DALMIASUG,EMA 9/21 cross,2026-10-06,453.0,391.4,59.8,27.59,432.21,True,506.55,453.0,15.7,39,skipped (stop too far / gap below stop),,,Dalmia Bharat Sugar and Industries Limited,main
-ASAHIINDIA,EMA 9/21 cross,2026-10-07,976.25,934.65,58.3,25.18,1087.46,True,1170.4,980.05,4.9,38,stopped 2026-10-08,-4.6,-1.0,Asahi India Glass Limited,main
-CORONA,EMA 9/21 cross,2026-09-09,2197.2,2041.8,62.5,25.13,2463.93,False,2251.4,2208.2,8.1,56,stopped 2026-09-29,-7.5,-1.0,CORONA Remedies Limited,main
-HOMEFIRST,EMA 9/21 cross,2026-09-18,1241.3,1100.6,61.4,23.58,1051.86,False,964.5,1250.0,13.6,50,skipped (stop too far / gap below stop),,,Home First Finance Company India Limited,main
-AKUMS,EMA 9/21 cross,2026-11-11,769.85,729.4,56.2,22.21,721.91,True,818.3,769.85,5.5,15,stopped 2026-11-16,-5.3,-1.0,Akums Drugs and Pharmaceuticals Limited,main
-BLACKBUCK,EMA 9/21 cross,2026-09-11,628.15,572.0,66.0,19.81,559.08,False,509.45,641.0,12.1,54,skipped (stop too far / gap below stop),,,BLACKBUCK LIMITED,main
-CRISIL,EMA 9/21 cross,2026-10-22,4777.2,4381.9,64.4,18.79,4199.33,False,3967.4,4780.0,9.1,28,stopped 2026-11-06,-8.3,-1.0,Crisil Limited,main
-HATSUN,EMA 9/21 cross,2026-10-16,1162.1,1102.0,56.1,18.58,1018.86,True,1137.2,1165.0,5.7,31,stopped 2026-10-22,-5.4,-1.0,Hatsun Agro Product Limited,main
-KPIL,EMA 9/21 cross,2026-10-06,1451.5,1345.1,60.4,17.39,1414.43,False,1307.6,1456.9,8.3,39,stopped 2026-10-19,-7.7,-1.0,Kalpataru Projects International Limited,main
-GNFC,EMA 9/21 cross,2026-09-18,588.9,528.8,57.4,17.06,479.0,False,442.5,588.9,11.4,50,exited 2026-10-21 (Supertrend red),-7.3,-0.71,Gujarat Narmada Valley Fertilizers and Chemicals Limited,main
-PARKHOSPS,EMA 9/21 cross,2026-09-23,286.55,271.2,55.9,16.62,228.27,True,233.53,286.55,5.7,47,stopped 2026-09-30,-5.4,-1.0,Park Medi World Limited,main
-WESTLIFE,EMA 9/21 cross,2026-10-27,600.7,512.0,58.8,16.2,693.79,False,609.4,603.7,17.9,25,skipped (stop too far / gap below stop),,,WESTLIFE FOODWORLD LIMITED,main
-ANTELOPUS,EMA 9/21 cross,2026-10-26,1188.8,962.0,61.8,15.6,948.38,False,844.3,1139.1,18.4,26,skipped (stop too far / gap below stop),,,Antelopus Selan Energy Limited,main
-USHAMART,EMA 9/21 cross,2026-09-21,533.9,464.15,66.0,15.49,491.04,False,452.2,541.0,16.6,49,skipped (stop too far / gap below stop),,,Usha Martin Limited,main
-CHALET,EMA 9/21 cross,2026-09-24,894.9,839.55,58.9,15.36,807.62,True,893.15,894.0,6.5,46,stopped 2026-09-29,-6.1,-1.0,Chalet Hotels Limited,main
-PCBL,EMA 9/21 cross,2026-09-09,334.95,313.1,61.4,15.29,284.58,False,260.35,335.0,7.0,56,stopped 2026-09-15,-6.5,-1.0,PCBL Chemical Limited,main
-GOODLUCK,EMA 9/21 cross,2026-10-12,566.35,482.75,67.7,15.12,568.37,False,510.65,600.0,24.3,35,skipped (stop too far / gap below stop),,,Goodluck India Limited,main
-MACPOWER,EMA 9/21 cross,2026-11-30,2251.2,1958.7,58.6,14.49,2098.52,True,2504.8,2266.7,15.7,3,skipped (stop too far / gap below stop),,,Macpower CNC Machines Limited,main
-UNIVCABLES,EMA 9/21 cross,2026-10-06,1649.2,1400.0,63.2,14.35,1280.72,False,1145.9,1667.0,19.1,39,skipped (stop too far / gap below stop),,,Universal Cables Limited,main
-FINEORG,EMA 9/21 cross,2026-10-06,5537.0,5060.0,74.1,14.22,5297.91,True,5989.5,5537.0,9.4,39,stopped 2026-10-22,-8.6,-1.0,Fine Organic Industries Limited,main
-SHAREINDIA,EMA 9/21 cross,2026-09-09,189.46,168.62,69.7,13.53,193.83,False,172.88,191.48,13.6,56,skipped (stop too far / gap below stop),,,Share India Securities Limited,main
-INDSWFTLAB,EMA 9/21 cross,2026-10-29,409.8,316.0,64.0,13.36,368.97,False,322.25,417.9,32.2,23,skipped (stop too far / gap below stop),,,Ind-Swift Laboratories Limited,main
-MAHLOG,EMA 9/21 cross,2026-10-28,431.35,361.5,59.6,13.12,407.8,False,366.4,427.2,18.2,24,skipped (stop too far / gap below stop),,,Mahindra Logistics Limited,main
-MAHLOG,52w-high base breakout,2026-11-13,429.75,412.1,58.2,13.12,407.8,False,366.4,414.0,0.5,13,stopped 2026-11-16,-0.5,-1.0,Mahindra Logistics Limited,main
-EMUDHRA,EMA 9/21 cross,2026-09-15,592.85,489.0,67.9,13.09,327.91,True,402.45,625.0,27.8,53,skipped (stop too far / gap below stop),,,eMudhra Limited,main
-TBOTEK,EMA 9/21 cross,2026-09-18,1710.6,1600.0,56.2,12.78,1638.92,False,1536.1,1715.0,7.2,50,stopped 2026-10-21,-6.7,-1.0,TBO Tek Limited,main
-MUFIN,EMA 9/21 cross,2026-10-13,137.53,130.01,58.7,12.65,129.57,True,130.76,137.9,6.1,34,stopped 2026-10-23,-5.7,-1.0,Mufin Green Finance Limited,main
-MENONBE,EMA 9/21 cross,2026-11-30,334.7,269.45,57.0,11.82,283.99,True,353.05,335.0,24.3,3,skipped (stop too far / gap below stop),,,Menon Bearings Limited,main
-ORCHPHARMA,EMA 9/21 cross,2026-09-21,1081.8,950.2,63.5,11.75,923.9,True,1068.2,1089.9,14.7,49,skipped (stop too far / gap below stop),,,Orchid Pharma Limited,main
-VENKEYS,EMA 9/21 cross,2026-10-06,1694.8,1532.2,57.6,11.65,1512.34,False,1355.9,1687.9,10.2,39,stopped 2026-10-29,-9.2,-1.0,Venky's (India) Limited,main
-OMNI,EMA 9/21 cross,2026-10-01,608.65,519.05,62.7,10.86,602.07,False,591.2,620.0,19.4,41,skipped (stop too far / gap below stop),,,Omnitech Engineering Limited,main
-INDOBORAX,EMA 9/21 cross,2026-10-06,491.75,457.4,56.1,10.76,323.14,True,381.65,491.75,7.5,39,stopped 2026-10-16,-7.0,-1.0,Indo Borax & Chemicals Limited,main
-JGCHEM,EMA 9/21 cross,2026-09-18,612.4,544.95,55.2,10.7,577.36,False,508.5,619.0,13.6,50,skipped (stop too far / gap below stop),,,J.G.Chemicals Limited,main
-BUILDPRO,EMA 9/21 cross,2026-10-06,260.3,243.8,57.1,10.53,198.45,False,163.65,262.32,7.6,39,stopped 2026-10-08,-7.1,-1.0,Shankara Buildpro Limited,main
-DIVGIITTS,EMA 9/21 cross,2026-09-28,1218.6,1105.3,59.1,10.33,877.98,False,792.3,1220.0,10.4,44,stopped 2026-10-06,-9.4,-1.0,Divgi Torqtransfer Systems Limited,main
-AVTNPL,EMA 9/21 cross,2026-11-03,96.88,87.06,57.6,9.89,90.5,True,105.28,97.57,12.1,20,skipped (stop too far / gap below stop),,,AVT Natural Products Limited,main
-STOVEKRAFT,EMA 9/21 cross,2026-10-14,850.8,775.2,61.6,9.81,808.08,False,733.25,859.5,10.9,33,stopped 2026-11-06,-9.8,-1.0,Stove Kraft Limited,main
-GNA,EMA 9/21 cross,2026-09-18,558.55,504.2,57.1,9.8,580.6,False,556.65,569.0,12.9,50,skipped (stop too far / gap below stop),,,GNA Axles Limited,main
-JUSTDIAL,EMA 9/21 cross,2026-09-23,693.55,660.2,55.9,9.52,641.37,True,700.1,693.55,5.1,47,stopped 2026-09-28,-4.8,-1.0,Just Dial Limited,main
-AVADHSUGAR,EMA 9/21 cross,2026-09-28,808.4,719.95,61.9,9.46,962.98,False,912.05,805.2,11.8,44,exited 2026-10-23 (Supertrend red),6.2,0.58,Avadh Sugar & Energy Limited,main
-SATIN,EMA 9/21 cross,2026-10-29,251.18,211.89,67.9,9.35,236.99,True,237.7,249.89,17.9,23,skipped (stop too far / gap below stop),,,Satin Creditcare Network Limited,main
-LXCHEM,EMA 9/21 cross,2026-09-08,184.52,162.0,61.2,9.12,165.27,False,152.8,182.81,12.8,57,skipped (stop too far / gap below stop),,,Laxmi Organic Industries Limited,main
-PNGSREVA,EMA 9/21 cross,2026-10-05,535.3,490.05,56.9,9.03,614.52,False,545.05,539.05,10.0,40,exited 2026-10-27 (Supertrend red),3.1,0.34,PNGS Reva Diamond Jewellery Limited,main
-EIMCOELECO,EMA 9/21 cross,2026-11-05,2517.1,2108.7,66.6,8.23,2455.85,True,2777.7,2510.3,19.0,18,skipped (stop too far / gap below stop),,,Eimco Elecon (India) Limited,main
-AIMTRON,EMA 9/21 cross,2026-11-05,1921.25,1534.0,63.7,7.83,1664.53,True,1944.25,1851.0,20.7,18,skipped (stop too far / gap below stop),,,Aimtron Electronics Limited,SME
-SANATHAN,EMA 9/21 cross,2026-11-04,537.65,489.05,59.8,7.75,515.95,True,557.3,587.0,20.0,19,skipped (stop too far / gap below stop),,,Sanathan Textiles Limited,main
-TATVA,EMA 9/21 cross,2026-09-17,1709.6,1520.0,57.4,6.58,1771.79,False,1691.6,1712.0,12.6,51,skipped (stop too far / gap below stop),,,Tatva Chintan Pharma Chem Limited,main
-SPECTRUM,EMA 9/21 cross,2026-09-07,2486.8,2050.0,64.7,6.54,4497.57,False,4001.1,2611.1,27.4,58,skipped (stop too far / gap below stop),,,Spectrum Electrical Industries Limited,main
-THOMASCOTT,EMA 9/21 cross,2026-11-26,325.2,231.8,67.8,6.06,308.86,True,382.25,328.0,41.5,5,skipped (stop too far / gap below stop),,,Thomas Scott (India) Limited,main
+DIACABS,EMA 9/21 cross,2026-12-04,381.95,338.15,59.8,76.16,333.29,True,381.95,,13.0,0,NEW but stop > 12% away - skip unless it opens lower,,,Diamond Power Infrastructure Limited,main
+ANURAS,52w-high base breakout,2026-12-04,1386.5,1320.3,78.9,73.3,1279.88,True,1386.5,,5.0,0,NEW - buy next open,,,Anupam Rasayan India Limited,main
+BANCOINDIA,52w-high base breakout,2026-12-04,702.7,686.25,63.0,31.13,636.84,True,702.7,,2.4,0,NEW - buy next open,,,Banco Products (I) Limited,main
+TCPLPACK,EMA 9/21 cross,2026-12-04,4537.3,4155.0,59.0,5.99,3848.18,True,4537.3,,9.2,0,NEW - buy next open,,,TCPL Packaging Limited,main
+INFY,EMA 9/21 cross,2026-11-26,1183.0,1072.6,61.1,1203.78,1066.89,True,1171.3,1179.0,9.9,6,open,-0.7,-0.07,Infosys Limited,main
+AXISBANK,52w-high base breakout,2026-11-20,1446.0,1333.1,78.1,1179.31,1321.15,True,1443.0,1458.9,9.4,9,open,-1.1,-0.13,Axis Bank Limited,main
+MCX,EMA 9/21 cross,2026-11-03,3490.1,3132.5,64.0,995.02,3653.58,True,4112.3,3400.0,8.5,21,open,21.0,2.66,Multi Commodity Exchange of India Limited,main
+TCS,EMA 9/21 cross,2026-11-23,2460.0,2317.0,57.2,933.78,2367.22,True,2546.0,2510.0,8.3,8,open,1.4,0.19,Tata Consultancy Services Limited,main
+MEESHO,EMA 9/21 cross,2026-11-05,233.53,216.03,58.5,807.6,234.11,True,268.7,233.78,8.2,19,open,14.9,1.97,Meesho Limited,main
+ETERNAL,52w-high base breakout,2026-10-30,343.65,313.65,62.2,795.15,345.08,True,371.45,343.3,9.5,23,open,8.2,0.95,ETERNAL LIMITED,main
+PNB,52w-high base breakout,2026-11-11,138.48,121.86,78.6,600.32,139.63,True,149.1,138.7,13.8,16,open,7.5,0.62,Punjab National Bank,main
+EICHERMOT,52w-high base breakout,2026-11-25,8336.0,7670.0,74.3,567.98,7621.91,True,8100.0,8309.0,8.3,7,open,-2.5,-0.33,Eicher Motors Limited,main
+LENSKART,EMA 9/21 cross,2026-10-29,681.75,615.2,56.8,547.41,678.18,True,720.0,683.7,11.1,24,open,5.3,0.53,Lenskart Solutions Limited,main
+ADANIPORTS,EMA 9/21 cross,2026-10-29,1872.0,1687.9,64.8,526.3,1802.82,True,1917.0,1871.0,10.8,24,open,2.5,0.25,Adani Ports and Special Economic Zone Limited,main
+HCLTECH,EMA 9/21 cross,2026-11-26,1468.6,1309.4,67.2,464.44,1326.73,True,1438.8,1464.8,11.9,6,open,-1.8,-0.17,HCL Technologies Limited,main
+TECHM,52w-high base breakout,2026-10-16,895.0,787.6,75.6,398.27,848.15,True,913.9,880.0,11.7,32,open,3.9,0.37,Tech Mahindra Limited,main
+INDHOTEL,EMA 9/21 cross,2026-10-15,741.45,708.1,57.3,389.98,848.32,True,905.85,746.5,5.4,33,open,21.3,4.15,The Indian Hotels Company Limited,main
+UNIONBANK,52w-high base breakout,2026-11-12,204.4,184.25,75.9,344.4,196.96,True,208.97,202.89,10.1,15,open,3.0,0.33,Union Bank of India,main
+PERSISTENT,EMA 9/21 cross,2026-10-09,5770.0,5387.5,63.1,330.02,5752.41,True,6160.0,5770.0,7.1,37,open,6.8,1.02,Persistent Systems Limited,main
+LGEINDIA,EMA 9/21 cross,2026-11-05,1778.5,1654.4,63.2,302.63,1631.72,True,1755.8,1774.6,7.3,19,open,-1.1,-0.16,LG Electronics India Limited,main
+UNOMINDA,52w-high base breakout,2026-11-09,1353.8,1191.34,76.9,204.41,1295.61,True,1409.0,1367.3,14.8,17,open,3.0,0.24,UNO Minda Limited,main
+MOTILALOFS,52w-high base breakout,2026-11-05,1095.0,963.6,62.9,200.88,1113.16,True,1240.7,1086.35,12.7,19,open,14.2,1.26,Motilal Oswal Financial Services Limited,main
+GLAND,EMA 9/21 cross,2026-10-29,3074.5,2769.8,58.6,131.62,3205.4,True,3438.4,3070.0,10.8,24,open,12.0,1.23,Gland Pharma Limited,main
+PETRONET,EMA 9/21 cross,2026-11-02,300.95,283.25,59.4,113.57,315.7,True,345.0,303.9,7.3,22,open,13.5,1.99,Petronet LNG Limited,main
+PETRONET,52w-high base breakout,2026-11-11,329.8,304.1,75.6,113.57,315.7,True,345.0,330.05,8.5,16,open,4.5,0.58,Petronet LNG Limited,main
+BLUESTARCO,EMA 9/21 cross,2026-10-28,1598.0,1480.1,56.7,105.78,1628.26,True,1763.0,1595.1,7.8,25,open,10.5,1.46,Blue Star Limited,main
+POONAWALLA,52w-high base breakout,2026-11-19,504.75,481.5,67.8,93.6,464.75,True,496.0,493.25,2.4,10,open,0.6,0.23,Poonawalla Fincorp Limited,main
+CYIENT,EMA 9/21 cross,2026-11-25,1151.2,1065.8,55.7,91.19,1174.13,True,1332.1,1153.6,8.2,7,open,15.5,2.03,Cyient Limited,main
+LALPATHLAB,EMA 9/21 cross,2026-11-04,2029.4,1856.5,66.1,71.68,1856.24,True,1991.0,2049.0,10.4,20,open,-2.8,-0.3,Dr. Lal Path Labs Ltd.,main
+KDDL,EMA 9/21 cross,2026-11-05,4009.5,3700.0,60.5,68.6,4114.67,True,4606.9,3981.0,7.6,19,open,15.7,2.23,KDDL Limited,main
+SHYAMMETL,EMA 9/21 cross,2026-10-12,1088.5,1019.4,56.6,46.69,1229.42,True,1344.4,1090.1,6.9,36,open,23.3,3.6,Shyam Metalics and Energy Limited,main
+MANAKCOAT,52w-high base breakout,2026-10-29,147.84,130.1,71.0,38.86,146.97,True,157.14,149.0,14.5,24,open,5.5,0.43,Manaksia Coated Metals & Industries Limited,main
+KOPRAN,EMA 9/21 cross,2026-11-12,279.86,250.82,61.7,36.61,242.83,True,301.35,279.7,11.5,15,open,7.7,0.75,Kopran Limited,main
+PROTEAN,EMA 9/21 cross,2026-11-04,657.3,600.3,59.0,28.48,616.38,True,679.7,661.05,10.1,20,open,2.8,0.31,Protean eGov Technologies Limited,main
+ASAHIINDIA,52w-high base breakout,2026-11-11,1088.05,957.48,76.8,23.7,1087.46,True,1164.8,1095.0,14.4,16,open,6.4,0.51,Asahi India Glass Limited,main
+MBAPL,EMA 9/21 cross,2026-10-28,168.87,155.5,56.2,20.25,179.36,True,194.94,168.0,8.0,25,open,16.0,2.16,Madhya Bharat Agro Products Limited,main
+SMSPHARMA,EMA 9/21 cross,2026-12-01,496.75,465.3,56.2,15.34,452.4,True,508.1,497.0,6.8,3,open,2.2,0.35,SMS Pharmaceuticals Limited,main
+NITINSPIN,EMA 9/21 cross,2026-10-14,642.75,591.4,60.8,10.39,669.27,True,736.2,646.75,9.4,34,open,13.8,1.62,Nitin Spinners Limited,main
+SIMPLEXINF,EMA 9/21 cross,2026-11-03,272.7,248.25,59.4,9.15,261.06,True,301.25,276.8,11.5,21,open,8.8,0.86,Simplex Infrastructures Limited,main
+SANGAMIND,EMA 9/21 cross,2026-11-09,619.65,575.1,56.1,8.82,644.07,True,725.5,622.65,8.3,17,open,16.5,2.16,Sangam (India) Limited,main
+TEXINFRA,EMA 9/21 cross,2026-11-27,125.86,117.1,56.7,7.31,115.06,True,124.95,127.7,9.1,5,open,-2.2,-0.26,Texmaco Infrastructure & Holdings Limited,main
+MANOMAY,52w-high base breakout,2026-11-09,262.36,242.05,74.3,7.1,254.55,True,287.05,262.18,8.3,17,open,9.5,1.24,Manomay Tex India Limited,main
+BLUSPRING,EMA 9/21 cross,2026-09-23,132.59,121.5,56.4,6.06,133.23,True,150.85,132.59,9.1,48,open,13.8,1.65,Bluspring Enterprises Limited,main
+CANTABIL,EMA 9/21 cross,2026-12-02,262.07,247.6,58.6,5.7,242.88,True,276.91,263.6,6.5,2,open,5.0,0.83,Cantabil Retail India Limited,main
+STEELCAS,EMA 9/21 cross,2026-11-02,364.4,331.3,56.4,3.6,335.47,True,354.1,363.0,9.6,22,open,-2.5,-0.28,Steelcast Limited,main
+PRIMESECU,52w-high base breakout,2026-12-01,313.95,291.15,61.0,2.9,281.16,True,317.8,316.0,8.5,3,open,0.6,0.07,Prime Securities Limited,main
+BHARTIARTL,52w-high base breakout,2026-11-16,2153.5,2040.4,73.6,1527.25,2020.18,True,2049.0,2162.5,6.0,13,stopped 2026-12-03,-5.6,-1.0,Bharti Airtel Limited,main
+APLAPOLLO,EMA 9/21 cross,2026-10-29,2195.0,1994.1,55.4,1237.82,1821.43,False,1587.7,2205.0,10.6,24,stopped 2026-11-23,-11.3,-1.19,APL Apollo Tubes Limited,main
+CUPID,EMA 9/21 cross,2026-09-30,311.65,261.4,66.8,544.33,383.62,True,439.9,313.5,19.9,43,skipped (stop too far / gap below stop),,,Cupid Limited,main
+ATHERENERG,EMA 9/21 cross,2026-10-27,1674.0,1345.7,66.3,402.7,1759.93,True,1947.0,1679.9,24.8,26,skipped (stop too far / gap below stop),,,Ather Energy Limited,main
+BHEL,EMA 9/21 cross,2026-10-06,452.0,402.6,64.4,366.11,409.64,True,437.5,451.5,12.1,40,skipped (stop too far / gap below stop),,,Bharat Heavy Electricals Limited,main
+NYKAA,EMA 9/21 cross,2026-10-07,341.25,316.0,56.1,212.59,334.55,True,355.05,340.85,7.9,39,stopped 2026-10-23,-7.3,-1.0,FSN E-Commerce Ventures Limited,main
+AZAD,EMA 9/21 cross,2026-09-29,2914.2,2667.9,61.2,207.52,2620.57,False,2602.5,2941.0,10.2,44,stopped 2026-10-19,-9.3,-1.0,Azad Engineering Limited,main
+MPHASIS,EMA 9/21 cross,2026-11-25,2532.9,2333.0,57.3,204.07,2319.95,True,2368.0,2532.9,8.6,7,stopped 2026-12-04,-7.9,-1.0,MphasiS Limited,main
+SONACOMS,EMA 9/21 cross,2026-10-28,879.45,741.3,67.0,191.53,880.27,True,958.5,879.45,18.6,25,skipped (stop too far / gap below stop),,,Sona BLW Precision Forgings Limited,main
+HFCL,EMA 9/21 cross,2026-10-05,250.27,199.0,63.6,171.24,200.39,False,176.14,262.78,32.1,41,skipped (stop too far / gap below stop),,,HFCL Limited,main
+WELSPUNLIV,EMA 9/21 cross,2026-11-02,242.34,204.8,67.2,163.58,253.52,True,283.9,245.0,19.6,22,skipped (stop too far / gap below stop),,,Welspun Living Limited,main
+ZYDUSLIFE,EMA 9/21 cross,2026-09-21,1161.0,1086.0,55.9,159.71,1141.89,True,1188.0,1161.0,6.9,50,exited 2026-10-09 (Supertrend red),-4.2,-0.65,Zydus Lifesciences Limited,main
+EMCURE,EMA 9/21 cross,2026-09-08,1925.8,1838.4,57.4,152.99,2156.55,True,2210.6,1938.1,5.4,58,stopped 2026-10-08,-5.1,-1.0,Emcure Pharmaceuticals Limited,main
+CHENNPETRO,EMA 9/21 cross,2026-10-07,1612.3,1325.1,66.6,150.5,1432.28,False,1282.4,1605.0,21.1,39,skipped (stop too far / gap below stop),,,Chennai Petroleum Corporation Limited,main
+STYLEBAAZA,EMA 9/21 cross,2026-11-09,417.9,355.95,64.5,136.77,486.86,True,555.35,429.0,20.5,17,skipped (stop too far / gap below stop),,,Baazar Style Retail Limited,main
+AEGISLOG,EMA 9/21 cross,2026-09-11,1353.6,1232.0,56.1,123.09,1193.47,True,1399.5,1365.3,10.8,55,exited 2026-10-26 (Supertrend red),-10.3,-1.05,Aegis Logistics Limited,main
+MARSONS,EMA 9/21 cross,2026-10-30,148.62,116.71,69.3,111.94,143.74,True,174.82,152.0,30.2,23,skipped (stop too far / gap below stop),,,Marsons Limited,main
+HONASA,EMA 9/21 cross,2026-09-23,484.9,458.1,56.1,107.19,497.24,True,554.7,483.6,5.6,48,stopped 2026-09-29,-6.1,-1.16,Honasa Consumer Limited,main
+RRKABEL,EMA 9/21 cross,2026-10-06,2789.7,2440.3,66.7,104.12,1896.12,False,1659.5,2785.0,14.1,40,skipped (stop too far / gap below stop),,,R R Kabel Limited,main
+PARAGMILK,52w-high base breakout,2026-11-16,344.14,319.01,72.2,103.67,292.97,True,357.3,347.4,8.9,13,stopped 2026-11-26,-8.2,-1.0,Parag Milk Foods Limited,main
+CPPLUS,EMA 9/21 cross,2026-11-05,4170.5,3619.3,60.0,98.02,3882.35,True,4194.0,4335.0,19.8,19,skipped (stop too far / gap below stop),,,Aditya Infotech Limited,main
+SGFIN,EMA 9/21 cross,2026-10-29,734.95,600.55,66.7,96.18,778.71,False,626.1,731.95,21.9,24,skipped (stop too far / gap below stop),,,SG Finserve Limited,main
+IIFLCAPS,EMA 9/21 cross,2026-10-28,346.2,333.15,55.9,93.02,315.55,True,347.05,348.0,4.5,25,stopped 2026-11-19,-4.3,-1.0,IIFL Capital Services Limited,main
+BALRAMCHIN,EMA 9/21 cross,2026-10-07,706.6,638.0,58.4,83.6,619.62,True,697.2,704.45,10.4,39,stopped 2026-10-23,-9.4,-1.0,Balrampur Chini Mills Limited,main
+PNBHOUSING,EMA 9/21 cross,2026-10-12,1200.0,1087.8,64.0,79.55,1083.33,True,1162.8,1205.0,10.8,36,stopped 2026-10-23,-9.7,-1.0,PNB Housing Finance Limited,main
+MRPL,EMA 9/21 cross,2026-10-26,182.61,159.0,57.9,79.1,160.95,True,161.41,180.5,13.5,27,skipped (stop too far / gap below stop),,,Mangalore Refinery and Petrochemicals Limited,main
+KTKBANK,EMA 9/21 cross,2026-09-23,343.05,309.85,64.4,75.63,354.85,False,321.45,339.0,9.4,48,stopped 2026-10-23,-8.6,-1.0,The Karnataka Bank Limited,main
+CARTRADE,EMA 9/21 cross,2026-10-12,3191.3,2814.6,62.8,74.3,2797.21,False,2572.1,3175.0,12.8,36,skipped (stop too far / gap below stop),,,Cartrade Tech Limited,main
+HBLENGINE,EMA 9/21 cross,2026-10-16,833.15,701.0,66.1,70.9,806.56,False,731.3,827.4,18.0,32,skipped (stop too far / gap below stop),,,HBL Engineering Limited,main
+SHAILY,EMA 9/21 cross,2026-11-26,3379.6,2841.0,63.6,69.75,3029.8,True,3442.3,3406.3,19.9,6,skipped (stop too far / gap below stop),,,Shaily Engineering Plastics Limited,main
+JSWINFRA,EMA 9/21 cross,2026-09-18,348.25,317.9,59.8,67.55,329.79,True,353.1,349.0,9.8,51,exited 2026-10-21 (Supertrend red),-4.9,-0.55,JSW Infrastructure Limited,main
+BAJAJHLDNG,EMA 9/21 cross,2026-09-23,11449.0,10884.0,56.7,66.62,11379.78,True,12015.0,11390.0,4.6,48,stopped 2026-09-25,-4.4,-1.0,Bajaj Holdings & Investment Limited,main
+FLUOROCHEM,EMA 9/21 cross,2026-10-14,4632.1,4408.0,56.0,59.14,4571.69,True,5180.3,4601.0,4.4,34,stopped 2026-10-16,-4.2,-1.0,Gujarat Fluorochemicals Limited,main
+IOLCP,EMA 9/21 cross,2026-11-11,208.49,169.3,61.1,58.2,168.77,True,173.74,207.45,22.5,16,skipped (stop too far / gap below stop),,,IOL Chemicals and Pharmaceuticals Limited,main
+GMMPFAUDLR,EMA 9/21 cross,2026-12-01,1424.0,1165.0,67.7,52.62,1284.34,True,1439.4,1418.1,21.7,3,skipped (stop too far / gap below stop),,,GMM Pfaudler Limited,main
+ROLEXRINGS,EMA 9/21 cross,2026-09-23,183.58,168.0,64.9,51.87,211.62,False,185.41,183.58,9.3,48,stopped 2026-10-08,-8.5,-1.0,Rolex Rings Limited,main
+MIDHANI,EMA 9/21 cross,2026-09-08,477.0,412.15,71.2,47.84,411.95,False,389.8,473.85,15.0,58,skipped (stop too far / gap below stop),,,Mishra Dhatu Nigam Limited,main
+EBGNG,EMA 9/21 cross,2026-11-04,728.9,628.55,58.1,47.2,592.22,False,521.25,740.0,17.7,20,skipped (stop too far / gap below stop),,,GNG Electronics Limited,main
+LUMAXTECH,EMA 9/21 cross,2026-10-29,2058.5,1717.0,60.9,45.84,2126.47,True,2339.3,2062.0,20.1,24,skipped (stop too far / gap below stop),,,Lumax Auto Technologies Limited,main
+VRLLOG,EMA 9/21 cross,2026-09-18,293.6,280.9,56.8,45.48,291.34,True,335.65,293.55,4.5,51,stopped 2026-10-15,-4.3,-1.0,VRL Logistics Limited,main
+SHARDAMOTR,EMA 9/21 cross,2026-09-09,909.3,872.6,56.8,44.64,970.63,True,1111.6,919.5,5.4,57,stopped 2026-10-08,-5.1,-1.0,Sharda Motor Industries Limited,main
+NEOGEN,EMA 9/21 cross,2026-11-09,2665.2,2120.0,65.6,43.34,2554.44,True,2910.9,2665.2,25.7,17,skipped (stop too far / gap below stop),,,Neogen Chemicals Limited,main
+MEDANTA,EMA 9/21 cross,2026-09-18,1499.4,1380.1,59.0,41.55,1390.47,True,1464.1,1499.4,8.6,51,stopped 2026-09-30,-8.0,-1.0,Global Health Limited,main
+FILATEX,EMA 9/21 cross,2026-09-11,87.41,74.27,65.7,39.63,98.85,True,112.2,89.5,20.5,55,skipped (stop too far / gap below stop),,,Filatex India Limited,main
+MANAKCOAT,EMA 9/21 cross,2026-10-28,132.55,115.18,58.2,38.86,146.97,True,157.14,132.96,15.4,25,skipped (stop too far / gap below stop),,,Manaksia Coated Metals & Industries Limited,main
+PGIL,EMA 9/21 cross,2026-11-04,1319.9,1170.1,62.9,38.1,1341.34,True,1509.4,1341.3,14.6,20,skipped (stop too far / gap below stop),,,Pearl Global Industries Limited,main
+JAMNAAUTO,52w-high base breakout,2026-10-07,151.77,133.56,71.3,34.9,140.72,False,126.91,151.05,13.1,39,stopped 2026-10-21,-11.6,-1.0,Jamna Auto Industries Limited,main
+FIVESTAR,EMA 9/21 cross,2026-09-23,549.7,518.7,56.1,34.81,417.99,False,370.8,540.0,4.1,48,stopped 2026-09-24,-3.9,-1.0,Five-Star Business Finance Limited,main
+TALBROAUTO,EMA 9/21 cross,2026-09-07,431.8,401.5,60.9,33.32,368.53,True,417.65,431.8,7.5,59,exited 2026-10-09 (Supertrend red),-6.2,-0.88,Talbros Automotive Components Limited,main
+MOBIKWIK,EMA 9/21 cross,2026-10-06,242.14,191.0,75.2,33.1,238.88,False,213.91,260.0,36.1,40,skipped (stop too far / gap below stop),,,One Mobikwik Systems Limited,main
+ECLERX,EMA 9/21 cross,2026-10-13,1964.5,1828.8,58.4,29.2,1650.82,False,1584.8,1960.0,7.2,35,stopped 2026-10-29,-6.7,-1.0,eClerx Services Limited,main
+63MOONS,EMA 9/21 cross,2026-10-14,913.4,759.15,64.9,28.85,804.12,True,893.0,908.95,19.7,34,skipped (stop too far / gap below stop),,,63 moons technologies limited,main
+CORONA,EMA 9/21 cross,2026-09-09,2197.2,2041.8,62.5,24.74,2463.93,False,2364.6,2208.2,8.1,57,stopped 2026-09-29,-7.5,-1.0,CORONA Remedies Limited,main
+ASAHIINDIA,EMA 9/21 cross,2026-10-07,976.25,934.65,58.3,23.7,1087.46,True,1164.8,980.05,4.9,39,stopped 2026-10-08,-4.6,-1.0,Asahi India Glass Limited,main
+AKUMS,EMA 9/21 cross,2026-11-11,769.85,729.4,56.2,23.2,739.43,True,850.9,769.85,5.5,16,stopped 2026-11-16,-5.3,-1.0,Akums Drugs and Pharmaceuticals Limited,main
+HOMEFIRST,EMA 9/21 cross,2026-09-18,1241.3,1100.6,61.4,22.25,1051.86,False,957.5,1250.0,13.6,51,skipped (stop too far / gap below stop),,,Home First Finance Company India Limited,main
+BLACKBUCK,EMA 9/21 cross,2026-09-11,628.15,572.0,66.0,19.73,552.47,False,500.95,641.0,12.1,55,skipped (stop too far / gap below stop),,,BLACKBUCK LIMITED,main
+CRISIL,EMA 9/21 cross,2026-10-22,4777.2,4381.9,64.4,19.49,4199.33,False,3919.8,4780.0,9.1,29,stopped 2026-11-06,-8.3,-1.0,Crisil Limited,main
+HATSUN,EMA 9/21 cross,2026-10-16,1162.1,1102.0,56.1,18.88,1018.86,True,1140.1,1165.0,5.7,32,stopped 2026-10-22,-5.4,-1.0,Hatsun Agro Product Limited,main
+KPIL,EMA 9/21 cross,2026-10-06,1451.5,1345.1,60.4,16.94,1403.94,False,1313.3,1456.9,8.3,40,stopped 2026-10-19,-7.7,-1.0,Kalpataru Projects International Limited,main
+PARKHOSPS,EMA 9/21 cross,2026-09-23,286.55,271.2,55.9,16.46,228.27,True,230.53,286.55,5.7,48,stopped 2026-09-30,-5.4,-1.0,Park Medi World Limited,main
+MUFIN,EMA 9/21 cross,2026-10-13,137.53,130.01,58.7,16.01,140.8,False,129.47,137.9,6.1,35,stopped 2026-10-23,-5.7,-1.0,Mufin Green Finance Limited,main
+GNFC,EMA 9/21 cross,2026-09-18,588.9,528.8,57.4,15.96,478.22,False,443.2,588.9,11.4,51,exited 2026-10-21 (Supertrend red),-7.3,-0.71,Gujarat Narmada Valley Fertilizers and Chemicals Limited,main
+WESTLIFE,EMA 9/21 cross,2026-10-27,600.7,512.0,58.8,15.83,693.79,False,619.4,603.7,17.9,26,skipped (stop too far / gap below stop),,,WESTLIFE FOODWORLD LIMITED,main
+DALMIASUG,EMA 9/21 cross,2026-10-06,453.0,391.4,59.8,15.69,440.95,True,524.15,453.0,15.7,40,skipped (stop too far / gap below stop),,,Dalmia Bharat Sugar and Industries Limited,main
+CHALET,EMA 9/21 cross,2026-09-24,894.9,839.55,58.9,15.52,811.83,True,886.85,894.0,6.5,47,stopped 2026-09-29,-6.1,-1.0,Chalet Hotels Limited,main
+ANTELOPUS,EMA 9/21 cross,2026-10-26,1188.8,962.0,61.8,15.28,948.38,False,837.15,1139.1,18.4,27,skipped (stop too far / gap below stop),,,Antelopus Selan Energy Limited,main
+USHAMART,EMA 9/21 cross,2026-09-21,533.9,464.15,66.0,14.92,485.05,False,449.8,541.0,16.6,50,skipped (stop too far / gap below stop),,,Usha Martin Limited,main
+FINEORG,EMA 9/21 cross,2026-10-06,5537.0,5060.0,74.1,14.91,5455.04,True,6109.0,5537.0,9.4,40,stopped 2026-10-22,-8.6,-1.0,Fine Organic Industries Limited,main
+PCBL,EMA 9/21 cross,2026-09-09,334.95,313.1,61.4,14.91,284.58,False,259.75,335.0,7.0,57,stopped 2026-09-15,-6.5,-1.0,PCBL Chemical Limited,main
+EMUDHRA,EMA 9/21 cross,2026-09-15,592.85,489.0,67.9,14.72,358.23,True,442.65,625.0,27.8,54,skipped (stop too far / gap below stop),,,eMudhra Limited,main
+MACPOWER,EMA 9/21 cross,2026-11-30,2251.2,1958.7,58.6,14.44,2098.52,True,2501.4,2266.7,15.7,4,skipped (stop too far / gap below stop),,,Macpower CNC Machines Limited,main
+GOODLUCK,EMA 9/21 cross,2026-10-12,566.35,482.75,67.7,13.98,556.73,False,502.45,600.0,24.3,36,skipped (stop too far / gap below stop),,,Goodluck India Limited,main
+UNIVCABLES,EMA 9/21 cross,2026-10-06,1649.2,1400.0,63.2,13.73,1280.72,False,1112.7,1667.0,19.1,40,skipped (stop too far / gap below stop),,,Universal Cables Limited,main
+MAHLOG,EMA 9/21 cross,2026-10-28,431.35,361.5,59.6,12.93,405.52,False,362.8,427.2,18.2,25,skipped (stop too far / gap below stop),,,Mahindra Logistics Limited,main
+MAHLOG,52w-high base breakout,2026-11-13,429.75,412.1,58.2,12.93,405.52,False,362.8,414.0,0.5,14,stopped 2026-11-16,-0.5,-1.0,Mahindra Logistics Limited,main
+TBOTEK,EMA 9/21 cross,2026-09-18,1710.6,1600.0,56.2,12.55,1638.92,False,1501.4,1715.0,7.2,51,stopped 2026-10-21,-6.7,-1.0,TBO Tek Limited,main
+INDSWFTLAB,EMA 9/21 cross,2026-10-29,409.8,316.0,64.0,12.28,368.84,False,321.7,417.9,32.2,24,skipped (stop too far / gap below stop),,,Ind-Swift Laboratories Limited,main
+ORCHPHARMA,EMA 9/21 cross,2026-09-21,1081.8,950.2,63.5,12.01,925.22,True,1085.4,1089.9,14.7,50,skipped (stop too far / gap below stop),,,Orchid Pharma Limited,main
+VENKEYS,EMA 9/21 cross,2026-10-06,1694.8,1532.2,57.6,11.43,1496.87,False,1360.0,1687.9,10.2,40,stopped 2026-10-29,-9.2,-1.0,Venky's (India) Limited,main
+MENONBE,EMA 9/21 cross,2026-11-30,334.7,269.45,57.0,11.33,283.99,True,338.4,335.0,24.3,4,skipped (stop too far / gap below stop),,,Menon Bearings Limited,main
+INDOBORAX,EMA 9/21 cross,2026-10-06,491.75,457.4,56.1,10.67,323.14,True,378.15,491.75,7.5,40,stopped 2026-10-16,-7.0,-1.0,Indo Borax & Chemicals Limited,main
+DIVGIITTS,EMA 9/21 cross,2026-09-28,1218.6,1105.3,59.1,10.14,877.98,False,773.05,1220.0,10.4,45,stopped 2026-10-06,-9.4,-1.0,Divgi Torqtransfer Systems Limited,main
+AVTNPL,EMA 9/21 cross,2026-11-03,96.88,87.06,57.6,10.01,91.67,True,106.6,97.57,12.1,21,skipped (stop too far / gap below stop),,,AVT Natural Products Limited,main
+BUILDPRO,EMA 9/21 cross,2026-10-06,260.3,243.8,57.1,9.85,193.07,False,162.02,262.32,7.6,40,stopped 2026-10-08,-7.1,-1.0,Shankara Buildpro Limited,main
+AVADHSUGAR,EMA 9/21 cross,2026-09-28,808.4,719.95,61.9,9.6,962.98,False,932.25,805.2,11.8,45,exited 2026-10-23 (Supertrend red),6.2,0.58,Avadh Sugar & Energy Limited,main
+GNA,EMA 9/21 cross,2026-09-18,558.55,504.2,57.1,9.55,580.6,False,546.1,569.0,12.9,51,skipped (stop too far / gap below stop),,,GNA Axles Limited,main
+JUSTDIAL,EMA 9/21 cross,2026-09-23,693.55,660.2,55.9,9.53,641.37,True,694.75,693.55,5.1,48,stopped 2026-09-28,-4.8,-1.0,Just Dial Limited,main
+OMNI,EMA 9/21 cross,2026-10-01,608.65,519.05,62.7,9.53,602.07,False,590.0,620.0,19.4,42,skipped (stop too far / gap below stop),,,Omnitech Engineering Limited,main
+SHAREINDIA,EMA 9/21 cross,2026-09-09,189.46,168.62,69.7,9.14,192.6,False,174.09,191.48,13.6,57,skipped (stop too far / gap below stop),,,Share India Securities Limited,main
+JGCHEM,EMA 9/21 cross,2026-09-18,612.4,544.95,55.2,8.9,573.82,False,514.8,619.0,13.6,51,skipped (stop too far / gap below stop),,,J.G.Chemicals Limited,main
+LXCHEM,EMA 9/21 cross,2026-09-08,184.52,162.0,61.2,8.69,165.27,False,150.07,182.81,12.8,58,skipped (stop too far / gap below stop),,,Laxmi Organic Industries Limited,main
+SATIN,EMA 9/21 cross,2026-10-29,251.18,211.89,67.9,8.42,260.69,False,233.78,249.89,17.9,24,skipped (stop too far / gap below stop),,,Satin Creditcare Network Limited,main
+EIMCOELECO,EMA 9/21 cross,2026-11-05,2517.1,2108.7,66.6,8.19,2455.85,True,2877.8,2510.3,19.0,19,skipped (stop too far / gap below stop),,,Eimco Elecon (India) Limited,main
+PNGSREVA,EMA 9/21 cross,2026-10-05,535.3,490.05,56.9,8.04,614.52,False,538.45,539.05,10.0,41,exited 2026-10-27 (Supertrend red),3.1,0.34,PNGS Reva Diamond Jewellery Limited,main
+SANATHAN,EMA 9/21 cross,2026-11-04,537.65,489.05,59.8,7.84,515.95,True,561.8,587.0,20.0,20,skipped (stop too far / gap below stop),,,Sanathan Textiles Limited,main
+STOVEKRAFT,EMA 9/21 cross,2026-10-14,850.8,775.2,61.6,7.64,798.88,False,729.65,859.5,10.9,34,stopped 2026-11-06,-9.8,-1.0,Stove Kraft Limited,main
+TATVA,EMA 9/21 cross,2026-09-17,1709.6,1520.0,57.4,7.22,1771.79,False,1740.2,1712.0,12.6,52,skipped (stop too far / gap below stop),,,Tatva Chintan Pharma Chem Limited,main
+THOMASCOTT,EMA 9/21 cross,2026-11-26,325.2,231.8,67.8,6.61,308.86,True,367.8,328.0,41.5,6,skipped (stop too far / gap below stop),,,Thomas Scott (India) Limited,main
+SPECTRUM,EMA 9/21 cross,2026-09-07,2486.8,2050.0,64.7,5.94,4497.57,False,3997.9,2611.1,27.4,59,skipped (stop too far / gap below stop),,,Spectrum Electrical Industries Limited,main
 ZELIO.BO,EMA 9/21 cross,2026-11-13,1127.15,996.8,64.2,5.74,1237.63,True,1298.4,1183.5,18.7,13,skipped (stop too far / gap below stop),,,Zelio E Mobility Limited,BSE
-DBOL,EMA 9/21 cross,2026-09-30,126.1,112.0,59.6,5.54,139.92,True,156.95,126.1,12.6,42,skipped (stop too far / gap below stop),,,Dhampur Bio Organics Limited,main
-PRUDENT,EMA 9/21 cross,2026-09-18,3501.6,3190.2,58.9,5.44,3027.07,False,2767.3,3501.6,9.8,50,stopped 2026-09-25,-8.9,-1.0,Prudent Corporate Advisory Services Limited,main
-GARUDA,EMA 9/21 cross,2026-09-23,184.48,174.1,57.8,5.34,135.8,True,147.16,183.39,5.3,47,stopped 2026-09-29,-5.1,-1.0,Garuda Construction and Engineering Limited,main
-RACLGEAR,52w-high base breakout,2026-09-09,1633.9,1517.0,70.3,5.21,1522.45,True,1754.5,1643.9,8.4,56,stopped 2026-10-01,-7.7,-1.0,RACL Geartech Limited,main
+DBOL,EMA 9/21 cross,2026-09-30,126.1,112.0,59.6,5.67,139.92,True,160.48,126.1,12.6,43,skipped (stop too far / gap below stop),,,Dhampur Bio Organics Limited,main
+PRUDENT,EMA 9/21 cross,2026-09-18,3501.6,3190.2,58.9,5.36,2996.48,False,2766.6,3501.6,9.8,51,stopped 2026-09-25,-8.9,-1.0,Prudent Corporate Advisory Services Limited,main
+RACLGEAR,52w-high base breakout,2026-09-09,1633.9,1517.0,70.3,5.31,1531.53,True,1773.2,1643.9,8.4,57,stopped 2026-10-01,-7.7,-1.0,RACL Geartech Limited,main
 SHREEREF.BO,EMA 9/21 cross,2026-09-25,407.6,369.4,57.8,5.21,313.01,False,297.0,413.0,11.8,45,stopped 2026-10-08,-10.6,-1.0,SHREE REFRIGERATIONS LIMITED,BSE
 CFF.BO,EMA 9/21 cross,2026-09-17,1109.2,870.0,69.5,4.96,914.54,True,1197.35,1124.95,29.3,51,skipped (stop too far / gap below stop),,,CFF FLUID CONTROL LIMITED,BSE
-AJAXENGG,EMA 9/21 cross,2026-09-25,607.75,555.0,64.6,4.84,558.43,True,591.8,614.0,10.6,45,stopped 2026-10-16,-9.6,-1.0,Ajax Engineering Limited,main
-CNL,EMA 9/21 cross,2026-10-29,1202.4,975.0,61.3,4.66,1186.98,True,1316.4,1219.0,25.0,23,skipped (stop too far / gap below stop),,,Creative Newtech Limited,main
-BHAGERIA,EMA 9/21 cross,2026-10-29,370.75,322.5,55.5,4.59,394.03,False,348.4,389.0,20.6,23,skipped (stop too far / gap below stop),,,Bhageria Industries Limited,main
-HERITGFOOD,EMA 9/21 cross,2026-10-14,414.8,380.5,59.2,4.41,400.81,False,368.5,416.0,9.3,33,stopped 2026-10-21,-8.5,-1.0,Heritage Foods Limited,main
-ADVANCE,EMA 9/21 cross,2026-10-12,126.52,111.81,61.9,4.39,138.8,False,122.87,126.0,12.7,35,skipped (stop too far / gap below stop),,,Advance Agrolife Limited,main
-SHREEPUSHK,EMA 9/21 cross,2026-10-28,542.7,426.2,64.3,4.34,576.91,False,471.9,552.2,29.6,24,skipped (stop too far / gap below stop),,,Shree Pushkar Chemicals & Fertilisers Limited,main
-BEPL,EMA 9/21 cross,2026-10-14,130.89,120.42,58.4,4.26,117.58,False,110.56,131.23,9.0,33,stopped 2026-10-19,-8.2,-1.0,Bhansali Engineering Polymers Limited,main
+AJAXENGG,EMA 9/21 cross,2026-09-25,607.75,555.0,64.6,4.86,558.43,True,589.8,614.0,10.6,46,stopped 2026-10-16,-9.6,-1.0,Ajax Engineering Limited,main
+ADVANCE,EMA 9/21 cross,2026-10-12,126.52,111.81,61.9,4.38,138.8,False,119.96,126.0,12.7,36,skipped (stop too far / gap below stop),,,Advance Agrolife Limited,main
+HERITGFOOD,EMA 9/21 cross,2026-10-14,414.8,380.5,59.2,4.32,399.56,False,364.55,416.0,9.3,34,stopped 2026-10-21,-8.5,-1.0,Heritage Foods Limited,main
+BHAGERIA,EMA 9/21 cross,2026-10-29,370.75,322.5,55.5,4.26,394.03,False,343.35,389.0,20.6,24,skipped (stop too far / gap below stop),,,Bhageria Industries Limited,main
+SHREEPUSHK,EMA 9/21 cross,2026-10-28,542.7,426.2,64.3,4.14,559.57,False,465.25,552.2,29.6,25,skipped (stop too far / gap below stop),,,Shree Pushkar Chemicals & Fertilisers Limited,main
+GARUDA,EMA 9/21 cross,2026-09-23,184.48,174.1,57.8,3.92,135.8,True,150.56,183.39,5.3,48,stopped 2026-09-29,-5.1,-1.0,Garuda Construction and Engineering Limited,main
+BEPL,EMA 9/21 cross,2026-10-14,130.89,120.42,58.4,3.85,117.58,False,109.24,131.23,9.0,34,stopped 2026-10-19,-8.2,-1.0,Bhansali Engineering Polymers Limited,main
 TANFACIND.BO,EMA 9/21 cross,2026-10-14,3497.15,2951.0,62.7,3.85,3120.73,True,3487.35,3497.15,18.5,33,skipped (stop too far / gap below stop),,,TANFAC INDUSTRIES LTD.,BSE
-MUKANDLTD,EMA 9/21 cross,2026-09-22,141.41,129.91,59.1,3.64,149.98,False,134.11,141.41,8.9,48,exited 2026-10-22 (Supertrend red),10.3,1.26,Mukand Limited,main
-UNICHEMLAB,EMA 9/21 cross,2026-09-23,573.2,521.2,60.5,3.48,519.51,False,480.7,573.0,9.9,47,stopped 2026-10-05,-9.0,-1.0,Unichem Laboratories Limited,main
-MPSLTD,EMA 9/21 cross,2026-09-09,2783.4,2556.1,58.3,3.28,2297.32,False,2064.8,2783.4,8.9,56,stopped 2026-09-15,-8.2,-1.0,MPS Limited,main
-LOKESHMACH,EMA 9/21 cross,2026-09-30,365.9,319.0,58.7,3.2,422.87,False,381.35,366.2,14.8,42,skipped (stop too far / gap below stop),,,Lokesh Machines Limited,main
-SEJALLTD,52w-high base breakout,2026-10-15,966.15,850.21,81.3,3.14,754.28,True,866.2,955.0,12.3,32,stopped 2026-10-19,-11.0,-1.0,Sejal Glass Limited,main
-MAHSCOOTER,EMA 9/21 cross,2026-09-21,13609.0,12750.0,56.5,3.12,11998.96,True,12718.0,13600.0,6.7,49,stopped 2026-09-28,-6.2,-1.0,Maharashtra Scooters Limited,main
-OMAXAUTO,EMA 9/21 cross,2026-10-28,207.01,179.17,55.9,2.99,182.97,True,214.55,211.8,18.2,24,skipped (stop too far / gap below stop),,,Omax Autos Limited,main
-LGBBROSLTD,EMA 9/21 cross,2026-10-19,1720.8,1653.1,56.6,2.91,1708.22,False,1556.2,1732.7,4.8,30,stopped 2026-10-22,-4.6,-1.0,LG Balakrishnan & Bros Limited,main
-TRANSWORLD,EMA 9/21 cross,2026-11-09,237.39,155.27,77.8,2.9,216.74,False,178.78,231.69,49.2,16,skipped (stop too far / gap below stop),,,TRANSWORLD SHIPPING LINES LIMITED,main
-DPEL,EMA 9/21 cross,2026-11-04,699.45,562.05,74.5,2.87,619.41,True,664.65,698.0,24.2,19,skipped (stop too far / gap below stop),,,Divine Power Energy Limited,SME
-RPGLIFE,EMA 9/21 cross,2026-10-29,3003.8,2558.0,58.2,2.82,2832.95,False,2711.1,2812.0,9.9,23,stopped 2026-10-30,-9.0,-1.0,RPG Life Sciences Limited,main
-DPABHUSHAN,EMA 9/21 cross,2026-09-22,1469.4,1290.0,57.7,2.8,2096.08,False,1815.8,1462.1,13.3,48,skipped (stop too far / gap below stop),,,D. P. Abhushan Limited,main
-SWANDEF,EMA 9/21 cross,2026-11-09,2852.6,2651.0,58.8,2.19,2535.87,True,2713.1,2838.0,7.1,16,stopped 2026-12-03,-6.6,-1.0,Swan Defence and Heavy Industries Limited,main
-BIL,EMA 9/21 cross,2026-11-02,1049.6,984.85,57.0,2.16,1161.58,False,1013.9,1096.0,11.3,21,stopped 2026-11-17,-10.1,-1.0,Bhartiya International Limited,main
-BIL,52w-high base breakout,2026-09-09,1108.2,975.22,86.5,2.16,1161.58,False,1013.9,1122.6,15.1,56,stopped 2026-09-30,-13.1,-1.0,Bhartiya International Limited,main
-MAMATA,EMA 9/21 cross,2026-09-08,425.7,398.2,62.8,1.89,361.62,False,323.6,428.55,7.6,57,stopped 2026-09-15,-7.1,-1.0,Mamata Machinery Limited,main
-TARSONS,EMA 9/21 cross,2026-09-24,335.45,303.55,55.7,1.84,319.47,False,281.0,341.0,12.3,46,skipped (stop too far / gap below stop),,,Tarsons Products Limited,main
-SHOPERSTOP,EMA 9/21 cross,2026-09-25,423.55,379.05,62.3,1.76,399.5,False,393.45,428.9,13.2,45,skipped (stop too far / gap below stop),,,Shoppers Stop Limited,main
-EXPLEOSOL,EMA 9/21 cross,2026-10-16,896.65,854.8,58.0,1.66,812.88,False,743.75,900.0,5.3,31,stopped 2026-10-22,-5.0,-1.0,Expleo Solutions Limited,main
-VINYAS,EMA 9/21 cross,2026-09-22,1589.0,1381.05,58.8,1.66,1555.55,False,1461.0,1605.0,16.2,48,skipped (stop too far / gap below stop),,,Vinyas Innovative Technologies Limited,SME
-JINDALPOLY,EMA 9/21 cross,2026-10-23,739.35,643.1,61.7,1.6,599.17,True,625.0,718.0,11.6,27,stopped 2026-11-16,-10.4,-1.0,Jindal Poly Films Limited,main
+MUKANDLTD,EMA 9/21 cross,2026-09-22,141.41,129.91,59.1,3.58,149.98,False,133.35,141.41,8.9,49,exited 2026-10-22 (Supertrend red),10.3,1.26,Mukand Limited,main
+LGBBROSLTD,EMA 9/21 cross,2026-10-19,1720.8,1653.1,56.6,3.29,1708.22,False,1558.2,1732.7,4.8,31,stopped 2026-10-22,-4.6,-1.0,LG Balakrishnan & Bros Limited,main
+MAHSCOOTER,EMA 9/21 cross,2026-09-21,13609.0,12750.0,56.5,3.24,11998.96,True,12715.0,13600.0,6.7,50,stopped 2026-09-28,-6.2,-1.0,Maharashtra Scooters Limited,main
+LOKESHMACH,EMA 9/21 cross,2026-09-30,365.9,319.0,58.7,3.2,422.87,False,377.35,366.2,14.8,43,skipped (stop too far / gap below stop),,,Lokesh Machines Limited,main
+CNL,EMA 9/21 cross,2026-10-29,1202.4,975.0,61.3,3.18,1186.98,True,1369.7,1219.0,25.0,24,skipped (stop too far / gap below stop),,,Creative Newtech Limited,main
+SEJALLTD,52w-high base breakout,2026-10-15,966.15,850.21,81.3,3.12,754.28,True,871.3,955.0,12.3,33,stopped 2026-10-19,-11.0,-1.0,Sejal Glass Limited,main
+OMAXAUTO,EMA 9/21 cross,2026-10-28,207.01,179.17,55.9,3.08,182.97,True,222.69,211.8,18.2,25,skipped (stop too far / gap below stop),,,Omax Autos Limited,main
+MPSLTD,EMA 9/21 cross,2026-09-09,2783.4,2556.1,58.3,2.99,2269.58,False,1977.3,2783.4,8.9,57,stopped 2026-09-15,-8.2,-1.0,MPS Limited,main
+TRANSWORLD,EMA 9/21 cross,2026-11-09,237.39,155.27,77.8,2.9,215.61,False,181.01,231.69,49.2,17,skipped (stop too far / gap below stop),,,TRANSWORLD SHIPPING LINES LIMITED,main
+DPABHUSHAN,EMA 9/21 cross,2026-09-22,1469.4,1290.0,57.7,2.75,2096.08,False,1886.2,1462.1,13.3,49,skipped (stop too far / gap below stop),,,D. P. Abhushan Limited,main
+RPGLIFE,EMA 9/21 cross,2026-10-29,3003.8,2558.0,58.2,2.72,2832.95,False,2689.2,2812.0,9.9,24,stopped 2026-10-30,-9.0,-1.0,RPG Life Sciences Limited,main
+UNICHEMLAB,EMA 9/21 cross,2026-09-23,573.2,521.2,60.5,2.39,519.51,False,481.3,573.0,9.9,48,stopped 2026-10-05,-9.0,-1.0,Unichem Laboratories Limited,main
+SWANDEF,EMA 9/21 cross,2026-11-09,2852.6,2651.0,58.8,2.17,2535.87,True,2719.0,2838.0,7.1,17,stopped 2026-12-03,-6.6,-1.0,Swan Defence and Heavy Industries Limited,main
+BIL,EMA 9/21 cross,2026-11-02,1049.6,984.85,57.0,2.16,1161.58,False,1038.5,1096.0,11.3,22,stopped 2026-11-17,-10.1,-1.0,Bhartiya International Limited,main
+BIL,52w-high base breakout,2026-09-09,1108.2,975.22,86.5,2.16,1161.58,False,1038.5,1122.6,15.1,57,stopped 2026-09-30,-13.1,-1.0,Bhartiya International Limited,main
+TARSONS,EMA 9/21 cross,2026-09-24,335.45,303.55,55.7,2.07,319.47,False,280.65,341.0,12.3,47,skipped (stop too far / gap below stop),,,Tarsons Products Limited,main
+SIMPLEXCAS.BO,EMA 9/21 cross,2026-11-05,131.6,119.25,56.1,1.97,114.63,True,125.1,131.95,10.6,18,stopped 2026-11-27,-9.6,-1.0,SIMPLEX CASTINGS LTD.,BSE
+MAMATA,EMA 9/21 cross,2026-09-08,425.7,398.2,62.8,1.87,359.38,False,318.85,428.55,7.6,58,stopped 2026-09-15,-7.1,-1.0,Mamata Machinery Limited,main
+EXPLEOSOL,EMA 9/21 cross,2026-10-16,896.65,854.8,58.0,1.75,812.88,False,750.9,900.0,5.3,32,stopped 2026-10-22,-5.0,-1.0,Expleo Solutions Limited,main
+SHOPERSTOP,EMA 9/21 cross,2026-09-25,423.55,379.05,62.3,1.71,399.5,False,382.6,428.9,13.2,46,skipped (stop too far / gap below stop),,,Shoppers Stop Limited,main
 LTELEVATOR.BO,EMA 9/21 cross,2026-10-15,348.7,327.95,59.3,1.53,341.08,False,327.4,355.0,8.2,32,stopped 2026-10-22,-9.1,-1.19,L. T. ELEVATOR LIMITED,BSE
-KILITCH,EMA 9/21 cross,2026-11-16,238.56,190.0,64.1,1.4,191.08,True,212.93,240.99,26.8,12,skipped (stop too far / gap below stop),,,Kilitch Drugs (India) Limited,main
-MAZDA,EMA 9/21 cross,2026-10-29,291.3,254.05,55.3,1.33,261.16,True,284.8,290.15,14.2,23,skipped (stop too far / gap below stop),,,Mazda Limited,main
-JUBLCPL,EMA 9/21 cross,2026-09-25,2210.1,2001.0,55.8,0.99,1967.36,False,1818.4,2243.0,12.1,45,skipped (stop too far / gap below stop),,,Jubilant Agri and Consumer Products Limited,main
-EMKAY,EMA 9/21 cross,2026-10-27,287.2,249.0,59.7,0.94,248.34,True,253.9,287.2,15.3,25,skipped (stop too far / gap below stop),,,Emkay Global Financial Services Limited,main
-20MICRONS,EMA 9/21 cross,2026-09-21,220.12,194.05,59.1,0.91,195.37,False,176.67,220.0,13.4,49,skipped (stop too far / gap below stop),,,20 Microns Limited,main
+JINDALPOLY,EMA 9/21 cross,2026-10-23,739.35,643.1,61.7,1.51,599.17,True,618.0,718.0,11.6,28,stopped 2026-11-16,-10.4,-1.0,Jindal Poly Films Limited,main
+KILITCH,EMA 9/21 cross,2026-11-16,238.56,190.0,64.1,1.37,191.08,True,213.9,240.99,26.8,13,skipped (stop too far / gap below stop),,,Kilitch Drugs (India) Limited,main
+MAZDA,EMA 9/21 cross,2026-10-29,291.3,254.05,55.3,1.28,261.16,True,281.65,290.15,14.2,24,skipped (stop too far / gap below stop),,,Mazda Limited,main
+EMKAY,EMA 9/21 cross,2026-10-27,287.2,249.0,59.7,1.05,276.8,False,236.6,287.2,15.3,26,skipped (stop too far / gap below stop),,,Emkay Global Financial Services Limited,main
+JUBLCPL,EMA 9/21 cross,2026-09-25,2210.1,2001.0,55.8,0.95,1967.36,False,1780.2,2243.0,12.1,46,skipped (stop too far / gap below stop),,,Jubilant Agri and Consumer Products Limited,main
+20MICRONS,EMA 9/21 cross,2026-09-21,220.12,194.05,59.1,0.87,195.17,False,175.71,220.0,13.4,50,skipped (stop too far / gap below stop),,,20 Microns Limited,main
 INOVSYNTH.BO,EMA 9/21 cross,2026-11-11,166.45,148.85,62.3,0.86,169.79,False,155.85,169.75,14.0,15,skipped (stop too far / gap below stop),,,INNOVASSYNTH TECHNOLOGIES (IND,BSE
-GOCLCORP,EMA 9/21 cross,2026-09-04,427.45,382.55,62.5,0.85,355.07,False,322.25,429.0,12.1,59,skipped (stop too far / gap below stop),,,GOCL Corporation Limited,main
-CUBEXTUB,52w-high base breakout,2026-09-24,138.4,121.79,91.4,0.82,214.97,True,237.11,147.9,21.4,46,exited 2026-11-02 (Supertrend red),29.0,1.64,Cubex Tubings Limited,main
-DMCC,EMA 9/21 cross,2026-09-24,295.05,261.3,56.4,0.82,270.15,False,238.89,296.55,13.5,46,skipped (stop too far / gap below stop),,,DMCC SPECIALITY CHEMICALS LIMITED,main
-MAWANASUG,EMA 9/21 cross,2026-11-04,160.12,141.0,55.0,0.73,160.65,False,153.68,163.99,16.3,19,skipped (stop too far / gap below stop),,,Mawana Sugars Limited,main
-KRONOX,EMA 9/21 cross,2026-09-22,182.27,163.85,55.7,0.66,171.09,True,198.43,180.0,9.9,48,exited 2026-11-17 (Supertrend red),2.5,0.28,Kronox Lab Sciences Limited,main
-JKIPL,EMA 9/21 cross,2026-11-11,117.61,100.8,59.6,0.38,102.52,True,105.67,117.5,16.6,15,skipped (stop too far / gap below stop),,,Jinkushal Industries Limited,main
-KANORICHEM,EMA 9/21 cross,2026-10-15,190.04,157.23,59.0,0.26,186.1,False,162.82,191.1,21.5,32,skipped (stop too far / gap below stop),,,Kanoria Chemicals & Industries Limited,main
+CUBEXTUB,52w-high base breakout,2026-09-24,138.4,121.79,91.4,0.83,214.97,True,231.09,147.9,21.4,47,exited 2026-11-02 (Supertrend red),29.0,1.64,Cubex Tubings Limited,main
+MAWANASUG,EMA 9/21 cross,2026-11-04,160.12,141.0,55.0,0.79,133.89,True,161.33,163.99,16.3,20,skipped (stop too far / gap below stop),,,Mawana Sugars Limited,main
+DMCC,EMA 9/21 cross,2026-09-24,295.05,261.3,56.4,0.77,264.38,False,234.39,296.55,13.5,47,skipped (stop too far / gap below stop),,,DMCC SPECIALITY CHEMICALS LIMITED,main
+KRONOX,EMA 9/21 cross,2026-09-22,182.27,163.85,55.7,0.64,171.09,True,196.17,180.0,9.9,49,exited 2026-11-17 (Supertrend red),2.5,0.28,Kronox Lab Sciences Limited,main
+BEEZAASAN.BO,EMA 9/21 cross,2026-11-03,725.0,658.0,58.7,0.47,866.49,False,765.95,715.05,8.7,20,exited 2026-11-27 (Supertrend red),12.3,1.54,Beezaasan Explotech Limited,BSE
+JKIPL,EMA 9/21 cross,2026-11-11,117.61,100.8,59.6,0.38,102.52,True,105.76,117.5,16.6,16,skipped (stop too far / gap below stop),,,Jinkushal Industries Limited,main
+KANORICHEM,EMA 9/21 cross,2026-10-15,190.04,157.23,59.0,0.26,184.6,False,159.79,191.1,21.5,33,skipped (stop too far / gap below stop),,,Kanoria Chemicals & Industries Limited,main
