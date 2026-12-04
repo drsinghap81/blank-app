@@ -19,7 +19,7 @@ for i in range(len(c)):
             print(f"R| {k} {ev[0]} {f(t[i])} {dict((a, ev[1].get(a)) for a in ('side', 'entry', 'stop', 'exit', 'why', 'R') if a in ev[1])}", flush=True)
 C = np.array(c, float)
 for i in range(len(c)):
-    a = datetime(2026, 12, 3, 19, 30, tzinfo=timezone.utc).timestamp(); b = a + 2.5 * 3600
+    a = datetime(2026, 12, 4, 3, 30, tzinfo=timezone.utc).timestamp(); b = a + 1.75 * 3600
     if i < 230 or not (a <= t[i] <= b):
         continue
     s20, s200 = C[i - 19:i + 1].mean(), C[i - 199:i + 1].mean(); s200b = C[i - 223:i - 23].mean(); s20b = C[i - 25:i - 5].mean()
