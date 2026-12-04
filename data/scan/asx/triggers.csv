@@ -1,4 +1,3 @@
 symbol,trigger_date,trigger_close,trigger_rsi,ema21_then,stop,risk_pct,days_ago,move_since,name,list,score,r2,above21_60d,value_cr,close,rsi
-ANN,2026-12-01,47.38,62.1,46.24,45.91,3.2,1,1.4,ANSELL LIMITED,watch,157.1,0.91,93,25.2,48.06,66.2
-ASX,2026-11-30,67.65,62.2,66.34,66.61,1.6,2,1.2,ASX LIMITED,trend,134.5,0.83,88,46.06,68.43,65.9
-RMD,2026-11-27,36.35,60.9,35.29,35.93,1.2,3,-2.1,RESMED INC,watch,131.4,0.82,85,57.49,35.6,53.3
+ANN,2026-12-01,47.38,62.1,46.24,45.91,3.2,3,1.3,ANSELL LIMITED,watch,155.6,0.9,93,21.6,47.99,64.6
+ASX,2026-11-30,67.65,62.2,66.34,66.61,1.6,4,1.7,ASX LIMITED,trend,136.6,0.83,92,44.46,68.77,67.5
