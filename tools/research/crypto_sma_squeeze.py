@@ -34,10 +34,11 @@ def load(sym, start):
     d = pd.concat(out); d.columns = ["t", "o", "h", "l", "c"]; d["t"] = pd.to_datetime(d.t, unit="ms")
     return d.drop_duplicates("t").set_index("t").sort_index()
 
-def trades(d, F1, F2, G, rr, side_ok=("L", "S"), wide=None, surge=None, trend=False, minr=None):
+def trades(d, F1, F2, G, rr, side_ok=("L", "S"), wide=None, surge=None, trend=False, minr=None, hours=None, weekdays=False):
     c, h, l = d.c.values, d.h.values, d.l.values; n = len(c)
     s20 = d.c.rolling(20).mean().values; s200 = d.c.rolling(200).mean().values
     o = d.o.values; body = np.abs(d.c.values - o); avgb = pd.Series(body).rolling(50).mean().values
+    end_h = ((d.index + (d.index[1] - d.index[0])).hour).values; wd = d.index.weekday.values     # UTC hour at the setup candle's close
     out = []; i = 230; busy = 0
     while i < n - 4:
         if i < busy:
@@ -48,6 +49,8 @@ def trades(d, F1, F2, G, rr, side_ok=("L", "S"), wide=None, surge=None, trend=Fa
         hi, lo = max(s20[i], s200[i]), min(s20[i], s200[i]); prev_hi, prev_lo = max(s20[i - 1], s200[i - 1]), min(s20[i - 1], s200[i - 1])
         side = "L" if c[i] > hi and not c[i - 1] > prev_hi else "S" if c[i] < lo and not c[i - 1] < prev_lo else None
         if not side or side not in side_ok or (surge and not body[i] >= surge * avgb[i - 1]):
+            i += 1; continue
+        if (hours is not None and end_h[i] not in hours) or (weekdays and wd[i] >= 5):
             i += 1; continue
         if trend and ((side == "L" and s200[i] < s200[i - 24]) or (side == "S" and s200[i] > s200[i - 24])):   # 5 Dec: trade with the 200's slope only
             i += 1; continue
