@@ -171,7 +171,7 @@ def run(cur, pilot):
                 continue
             Z = Z.sort_values("exp"); eq = Z.pnl.cumsum(); dd = (eq - eq.cummax().clip(lower=0)).min()
             rec = Z[Z.exp >= Z.exp.max() - pd.Timedelta(days=365)]
-            roc = (Z.pnl / Z.maxloss.clip(lower=1)).mean() * 100
+            roc = (Z.pnl / Z.maxloss.clip(lower=Z.spot * 0.005)).mean() * 100
             print(f"R| {cur} {kind} {nm} [{lab}] | {len(Z)} tr won {(Z.pnl > 0).mean() * 100:.0f}% avg ${Z.pnl.mean():+,.0f} ({(Z.pnl / Z.spot * 1e4).mean():+.0f} bp of spot) "
                   f"t {Z.pnl.mean() / Z.pnl.std() * len(Z) ** .5 if len(Z) > 2 else 0:+.1f} avg ROC {roc:+.1f}% worst ${Z.pnl.min():+,.0f} DD ${dd:+,.0f} "
                   f"| last 12m: {len(rec)} tr sum ${rec.pnl.sum():+,.0f} | sum all ${Z.pnl.sum():+,.0f} | avg max loss ${Z.maxloss.mean():,.0f}", flush=True)
