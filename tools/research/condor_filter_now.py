@@ -2,7 +2,7 @@
 (|10-day move| >= 3.5% Nifty / 4.5% Bank Nifty, last 3 days' high-low range < 2%) plus realized vol (10 / 20 / 60 day, annualized)
 to compare with option IV. Prints R| lines."""
 import numpy as np, pandas as pd, yfinance as yf
-for t, nm in (("^NSEI", "NIFTY"), ("^NSEBANK", "BANKNIFTY"), ("^BSESN", "SENSEX"), ("NIFTY_FIN_SERVICE.NS", "FINNIFTY"), ("^NSEMDCP50", "MIDCPNIFTY")):
+for t, nm in (("^NSEI", "NIFTY"), ("^NSEBANK", "BANKNIFTY"), ("^BSESN", "SENSEX"), ("NIFTY_FIN_SERVICE.NS", "FINNIFTY"), ("NIFTY_MID_SELECT.NS", "MIDCPNIFTY"), ("^NSEMDCP50", "MIDCAP50")):
     try:
         d = yf.download(t, period="1y", progress=False, auto_adjust=False)
         d.columns = [c[0] if isinstance(c, tuple) else c for c in d.columns]; d = d.dropna()
