@@ -7520,6 +7520,8 @@ def auto_trades(days: int = 30, _=Depends(auth)):
     add("crypto ut", lambda: BT.crypto_book("UT Bot 4-hour", cut_job().st, "240", pair, "ut"))
     add("crypto tb", lambda: BT.crypto_tb(ctb_job().st, pair))
     add("eth squeeze", lambda: BT.crypto_sq(sq_job().st))
+    add("condors", lambda: BT.condor(condor_job()))
+    add("moomoo", lambda: BT.moomoo(mmtb_job().st))
     cut = time.time() - days * 86400
     out = [t for t in out if t.get("state") != "pending" and (t.get("state") == "open" or (t.get("exit_t") or t.get("entry_t") or 0) >= cut)]
     out.sort(key=lambda t: (t.get("state") != "open", -(t.get("exit_t") or t.get("entry_t") or 0)))
@@ -7538,8 +7540,10 @@ def auto_trades(days: int = 30, _=Depends(auth)):
         if t["state"] == "open":
             g["open"] += 1; continue
         r = ret(t); g["n"] += 1; g["live" if t.get("live") else "paper"] += 1
+        if r is None and t.get("pnl") is not None:                 # condors: no price % - win / loss from the Rs P&L
+            g["won"] += t["pnl"] > 0; g.setdefault("seq", []).append((t.get("exit_t") or 0, 1 if t["pnl"] > 0 else -1))
         if r is not None:
-            g["pcts"].append(r); g["won"] += r > 0
+            g["pcts"].append(r); g["won"] += r > 0; g.setdefault("seq", []).append((t.get("exit_t") or 0, r))
         rs = t.get("pnl")
         if t.get("live_entry") is not None and t.get("live_exit") is not None and t.get("qty"):
             rs = (t["live_exit"] - t["live_entry"]) * t["qty"]
@@ -7548,6 +7552,11 @@ def auto_trades(days: int = 30, _=Depends(auth)):
     summ = []
     for g in S.values():
         P = g.pop("pcts"); g["avg_pct"] = round(sum(P) / len(P), 2) if P else None; g["sum_pct"] = round(sum(P), 2) if P else None
+        g["best_pct"] = round(max(P), 2) if P else None; g["worst_pct"] = round(min(P), 2) if P else None
+        run = worst = 0                                             # 5 Dec 2026: longest run of losing trades, in time order
+        for _, x in sorted(g.pop("seq", [])):
+            run = run + 1 if x <= 0 else 0; worst = max(worst, run)
+        g["loss_run"] = worst
         g["pnl"] = round(g["pnl"]) if g.pop("has_rs") else None; summ.append(g)
     summ.sort(key=lambda g: -(g["n"] + g["open"]))
     tot = dict(n=sum(g["n"] for g in summ), won=sum(g["won"] for g in summ), open=sum(g["open"] for g in summ),

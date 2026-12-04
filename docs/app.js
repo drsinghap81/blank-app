@@ -168,7 +168,7 @@ function parseCSV(t) {
 document.addEventListener('click', (e) => { if (e.target && e.target.id === 'toresults') show('results'); });
 /* 15 Nov 2026 layout: Investment (ETFs, funds, indices: monthly), Momentum investing (monthly ATH stocks), Trading (9/21, cup closes,
    IPO cups, patterns, support). Sub-pages light up their parent button. */
-const NAV_NEW = { score: 'ideas', strat: 'ideas', bot: 'ideas', trd: 'ideas', trends: 'ideas', ath: 'ideas', inv: 'ideas', tb: 'trade', auto: 'trade', live: 'trade', basket: 'trade' };   // 21 Nov 2026: 5 tabs; 24 Nov: Live -> Trade Live
+const NAV_NEW = { score: 'ideas', strat: 'ideas', bot: 'ideas', trd: 'ideas', trends: 'ideas', ath: 'ideas', inv: 'ideas', tb: 'trade', auto: 'trade', live: 'trade', basket: 'trade', journal: 'trade' };   // 21 Nov 2026: 5 tabs; 24 Nov: Live -> Trade Live
 const NAV_CLASSIC = { bot: 'trends', trd: 'trends' };                                                    // the 8-tab bar, kept
 /* 21 Nov 2026 (Amritpal: "keep the earlier intact too"): Classic layout = the 8-tab bar and the previous Today, one tap away. */
 const isClassic = () => document.body.classList.contains('classic');
@@ -187,7 +187,7 @@ function setClassic(on, quiet) {
 try { if (localStorage.getItem('td.classic') === '1') setClassic(true, true); } catch (e) { /* */ }
 const IDEA_OF = { bot: 'trends', trd: 'trends' };
 /* 3 Dec 2026: the owner's five tabs (Trade · Ideas · Search · Auto · Portfolio): Today and Markets light up Ideas, Auto has its own tab */
-const NAV5 = { today: 'ideas', mk: 'ideas', mklive: 'ideas', auto: 'auto', tb: 'trade', live: 'trade', basket: 'trade' };
+const NAV5 = { today: 'ideas', mk: 'ideas', mklive: 'ideas', auto: 'auto', tb: 'trade', live: 'trade', basket: 'trade', journal: 'auto' };
 const nav5 = () => !isClassic() && !document.body.classList.contains('pub');
 const ATH_GRP = { mom: ['brk', 'near', 'mclose', 'gm', 'tracked'], inv: ['imc', 'fund', 'themes', 'top', 'pie', 'super'], trd: ['wclose', 'dclose', 'ipo', 'short', 'opt'] };
 const athGrp = () => (state.view === 'inv' ? 'inv' : state.view === 'trd' ? 'trd' : 'mom');
@@ -355,7 +355,7 @@ function show(view) {
   state.view = view;
   { const ib = document.getElementById('ideasbar'); if (ib) { const on = ((nav5() && NAV5[view]) || NAV_OF[view]) === 'ideas'; ib.hidden = !on;
       if (on) { const k = IDEA_OF[view] || view; try { localStorage.setItem('td.ideas', k); } catch (e) { /* */ } ib.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.go === k)); } }
-    const lb = document.getElementById('livebar'); if (lb) { const on = !isClassic() && (view === 'live' || view === 'tb' || view === 'auto' || view === 'trade' || view === 'basket'); lb.hidden = !on; if (on) lb.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.go === view)); } }
+    const lb = document.getElementById('livebar'); if (lb) { const on = !isClassic() && (view === 'live' || view === 'tb' || view === 'auto' || view === 'trade' || view === 'basket' || view === 'journal'); lb.hidden = !on; if (on) lb.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.go === view)); } }
   const navv = (nav5() && NAV5[view]) || NAV_OF[view] || view;
   document.querySelectorAll('.views:not(.bg-nav) button').forEach((b) => (b.dataset.view === navv ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
   ['ath', 'inv', 'trd'].forEach((k) => { if (k !== view) { const s = document.getElementById('view-' + k); if (s) s.innerHTML = ''; } }); // one #athlist at a time
@@ -364,7 +364,7 @@ function show(view) {
   if (view !== 'bg') document.body.classList.remove('bg-first');
   if (view !== 'bg') bgNav(document.body.classList.contains('mode-bg') ? 'explore' : '');
   setTimeout(liveTag, 1500); setTimeout(liveTag, 4000); if (view === 'trends' || view === 'ath' || view === 'trd') setTimeout(livePoll, 800);
-  ({ today: loadToday, strat: loadStrat, mk: loadMarkets, mklive: loadMkLive, live: loadLive, trade: loadTrade, score: loadScore, basket: loadBasket, auto: loadAuto, trends: loadTrends, ath: loadATH, inv: loadInvest, trd: loadATH, tb: loadTB, oi: loadOI, ratio: loadRatio, results: loadResults, pf: loadPortfolio, bot: loadBottoms, bg: loadBeginner })[view]();
+  ({ today: loadToday, strat: loadStrat, mk: loadMarkets, mklive: loadMkLive, live: loadLive, trade: loadTrade, score: loadScore, basket: loadBasket, auto: loadAuto, journal: loadJournal, trends: loadTrends, ath: loadATH, inv: loadInvest, trd: loadATH, tb: loadTB, oi: loadOI, ratio: loadRatio, results: loadResults, pf: loadPortfolio, bot: loadBottoms, bg: loadBeginner })[view]();
 }
 
 /* ------------------------------------------------------------------ Live hero + pie (9 Nov 2026)
@@ -2151,6 +2151,7 @@ async function btChart(t, back) {
   if (t.stop_now != null && t.stop_now !== t.stop) line(t.stop_now, '#E8A33D', t.exit != null ? 'Stop at exit' : 'Stop now');
   line(t.target, C.rise, t.target_name || 'Target');
   if (t.exit != null) line(t.exit, C.slate, 'Exit', 0);
+  (t.levels || []).forEach((L) => line(L.p, L.color || C.slate, L.name, 2));   /* 5 Dec 2026: condor strikes */
   ch.timeScale().fitContent(); new ResizeObserver(() => ch.applyOptions({ width: box.clientWidth })).observe(box);
 }
 
@@ -2360,6 +2361,83 @@ async function sqJournal(el, T) {
     const rows = sorted.map((t) => [t.bot.replace('ETH squeeze ', ''), t.side, t.state, t.live ? 'yes' : 'no', iso(t.signal_t), iso(t.entry_t), t.entry, t.stop, t.entry && t.stop ? (Math.abs(t.entry - t.stop) / t.entry * 100).toFixed(3) : '', iso(t.exit_t), t.exit ?? '', t.why || '', t.pnl_pct ?? '', t.R ?? '', t.pnl ?? '', t.notional ?? '']);
     const csv = [H, ...rows].map((r) => r.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'eth_squeeze_journal.csv'; a.click(); });
+}
+
+/* 5 Dec 2026 (Amritpal: "This is needed for all trades all strategies till now" + "create a separate trade journal tab and then provide
+   each strategy wide details"): Trade › Journal - every bot trade since each bot started (server /api/auto/trades, no limits), per
+   strategy: trades, win rate, average, best / worst, longest losing run, P&L, a running-total curve; tap a strategy for all its trades,
+   tap a trade for its chart (signal, entry, stop, target, exit and the bot's own indicators). CSV of everything or one strategy. */
+const JR = { d: 3650, sel: null, f: 'all' };
+async function loadJournal() {
+  const el = $('#view-journal'); if (!el) return;
+  if (!isOwner()) { el.innerHTML = '<p class="empty">The journal needs your server login.</p>'; return; }
+  el.innerHTML = '<p class="muted pad">Loading every bot trade…</p>';
+  let J; try { J = await lvApi('/api/auto/trades?days=' + JR.d, { timeout: 45000 }); } catch (e) { el.innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
+  const T = J.trades || [];
+  const tm = (s) => (s ? new Date(s * 1000).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) : '–');
+  const px = (v) => (v == null ? '–' : fmt(v, v >= 1000 ? 1 : 2, 'en-IN'));
+  const rs = (v) => (v == null ? '–' : `${v >= 0 ? '+' : '−'}₹${fmt(Math.abs(v), 0, 'en-IN')}`), pc = (v) => (v == null ? '–' : `${v >= 0 ? '+' : ''}${fmt(v, 2)}%`);
+  const pct = (t) => (t.pnl_pct != null ? +t.pnl_pct : t.entry && t.exit != null ? ((t.side === 'SELL' ? t.entry - t.exit : t.exit - t.entry) / t.entry * 100) : null);
+  const MKN = { NSE: 'India', NFO: 'India', BFO: 'India', MCX: 'MCX', US: 'US', ASX: 'ASX', CRYPTO: 'Crypto' };
+  const by = {}; T.forEach((t) => { (by[t.bot] = by[t.bot] || []).push(t); });
+  const stat = (L) => { const C = L.filter((t) => t.state === 'closed').sort((a, b) => (a.exit_t || 0) - (b.exit_t || 0));
+    const P = C.map(pct), R = C.map((t) => (t.R != null ? +t.R : null));
+    const won = C.filter((t, i) => (P[i] != null ? P[i] > 0 : (t.pnl || 0) > 0)).length;
+    let run = 0, worst = 0; C.forEach((t, i) => { const w = P[i] != null ? P[i] > 0 : (t.pnl || 0) > 0; run = w ? 0 : run + 1; worst = Math.max(worst, run); });
+    const Pv = P.filter((x) => x != null), Rv = R.filter((x) => x != null), rsv = C.filter((t) => t.pnl != null);
+    let cum = 0; const curve = C.map((t, i) => (cum += (t.pnl != null ? t.pnl : P[i] || 0)));
+    return { n: C.length, open: L.length - C.length, won, live: C.filter((t) => t.live).length, run: worst, avg: Pv.length ? Pv.reduce((a, b) => a + b, 0) / Pv.length : null,
+      sum: Pv.length ? Pv.reduce((a, b) => a + b, 0) : null, best: Pv.length ? Math.max(...Pv) : null, worst: Pv.length ? Math.min(...Pv) : null,
+      R: Rv.length ? Rv.reduce((a, b) => a + b, 0) : null, rs: rsv.length ? rsv.reduce((a, t) => a + t.pnl, 0) : null, curve, rsCurve: rsv.length === C.length,
+      first: Math.min(...L.map((t) => t.entry_t || Infinity)), mk: MKN[L[0].mk] || L[0].mk, ccy: L[0].mk === 'CRYPTO' && L[0].pnl == null };
+  };
+  const spark = (v, up) => { if (!v || v.length < 2) return ''; const lo = Math.min(0, ...v), hi = Math.max(0, ...v), w = 120, h = 30, sx = (i) => i / (v.length - 1) * w, sy = (x) => h - (x - lo) / ((hi - lo) || 1) * h;
+    return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><line x1="0" x2="${w}" y1="${sy(0).toFixed(1)}" y2="${sy(0).toFixed(1)}" stroke="var(--mute-line)" stroke-dasharray="2 2"/><polyline fill="none" stroke="${up ? 'var(--rise, #0E9F6E)' : 'var(--fall, #D64545)'}" stroke-width="2" points="${v.map((x, i) => sx(i).toFixed(1) + ',' + sy(x).toFixed(1)).join(' ')}"/></svg>`; };
+  const csv = (L, name) => { const iso = (x) => (x ? new Date(x * 1000).toISOString().replace('T', ' ').slice(0, 16) + ' UTC' : '');
+    const H = ['strategy', 'market', 'instrument', 'side', 'state', 'live', 'signal_time', 'entry_time', 'entry', 'stop_at_entry', 'stop_last', 'target', 'exit_time', 'exit', 'why', 'move_pct', 'R', 'pnl_rs', 'qty'];
+    const rows = L.slice().sort((a, b) => (a.entry_t || 0) - (b.entry_t || 0)).map((t) => [t.bot, MKN[t.mk] || t.mk, t.name, t.side, t.state, t.live ? 'live' : 'paper', iso(t.signal_t), iso(t.entry_t), t.entry ?? '', t.stop ?? '', t.stop_now ?? '', t.target ?? '', iso(t.exit_t), t.exit ?? '', t.why || '', pct(t) == null ? '' : pct(t).toFixed(3), t.R ?? '', t.pnl ?? '', t.qty ?? '']);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([[H, ...rows].map((r) => r.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' })); a.download = name; a.click(); };
+  const per = `<div class="lv-seg" role="group" aria-label="Period">${[[3650, 'All'], [365, '1 year'], [90, '90 days'], [30, '30 days']].map(([d, l]) => `<button data-jd="${d}" class="${JR.d === d ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const row = (t) => { const p = pct(t); return `<button class="au3-row bt-row" data-jt="${esc(t.id)}"><span class="au3-txt"><b>${esc(t.name)} <span class="chip ${t.side === 'SELL' ? 'sell' : 'buy'}">${t.side || ''}</span>${t.live ? ' <span class="lv-mode live">LIVE</span>' : ' <span class="lv-mode dry">PAPER</span>'}${t.state !== 'closed' ? ' <b>· open</b>' : ''}</b>
+    <small>${t.signal_t && t.signal_t !== t.entry_t ? `signal ${tm(t.signal_t)} · ` : ''}in ${px(t.entry)} ${tm(t.entry_t)}${t.stop != null ? ` · stop ${px(t.stop)}${t.entry && t.stop ? ` (${fmt(Math.abs(t.entry - t.stop) / t.entry * 100, 2)}%)` : ''}` : ''}${t.target != null ? ` · target ${px(t.target)}` : ''}${(t.levels || []).length ? ' · strikes ' + t.levels.map((x) => fmt(x.p, 0)).join('/') : ''}${t.exit != null ? ` · out ${px(t.exit)} ${tm(t.exit_t)}` : t.exit_t ? ` · closed ${tm(t.exit_t)}` : ''}${t.why ? ` · ${esc(String(t.why))}` : ''}</small></span>
+    <span class="bt-res">${t.state === 'closed' ? `${t.R != null ? `<b class="${t.R >= 0 ? 'up' : 'down'}">${t.R >= 0 ? '+' : ''}${fmt(t.R, 2)}R</b><br>` : ''}${t.pnl != null ? `<b class="${t.pnl >= 0 ? 'up' : 'down'}">${rs(t.pnl)}</b>` : p != null ? `<b class="${p >= 0 ? 'up' : 'down'}">${pc(p)}</b>` : ''}` : ''}${t.chart ? ' 📈' : ''}</span></button>`; };
+  if (JR.sel && by[JR.sel]) {
+    const L = by[JR.sel].slice().sort((a, b) => (b.entry_t || 0) - (a.entry_t || 0)), S = stat(L);
+    const F = L.filter((t) => JR.f === 'all' || (JR.f === 'open' ? t.state !== 'closed' : JR.f === 'won' ? t.state === 'closed' && ((pct(t) ?? t.pnl ?? 0) > 0) : t.state === 'closed' && ((pct(t) ?? t.pnl ?? 0) <= 0)));
+    el.innerHTML = `<div class="lv-card"><button class="more" data-jback="1">‹ All strategies</button><h2 style="margin:6px 0 2px">${esc(JR.sel)}</h2>
+      <p class="lv-sub muted">${esc(S.mk)} · first trade ${tm(S.first)} · ${S.live} live, ${S.n - S.live} paper closed · ${S.open} open</p>${per}
+      <section class="summary"><div class="stat"><b>${S.n}</b><span>closed trades</span></div><div class="stat"><b>${S.n ? fmt(S.won / S.n * 100, 0) + '%' : '–'}</b><span>won (${S.won})</span></div>
+        <div class="stat"><b class="${(S.avg || 0) >= 0 ? 'up' : 'down'}">${pc(S.avg)}</b><span>average a trade (price move)</span></div>
+        ${S.R != null ? `<div class="stat"><b class="${S.R >= 0 ? 'up' : 'down'}">${S.R >= 0 ? '+' : ''}${fmt(S.R, 1)}R</b><span>total in R (avg ${fmt(S.R / (S.n || 1), 2)}R)</span></div>` : ''}
+        <div class="stat"><b class="${(S.rs ?? S.sum ?? 0) >= 0 ? 'up' : 'down'}">${S.rs != null ? rs(S.rs) : pc(S.sum)}</b><span>${S.rs != null ? 'P&amp;L (paper books after costs; live before charges)' : 'sum of % moves'}</span></div>
+        <div class="stat"><b>${pc(S.best)} / ${pc(S.worst)}</b><span>best / worst trade</span></div><div class="stat"><b>${S.run}</b><span>longest losing run (trades)</span></div></section>
+      ${S.curve.length > 1 ? `<p class="lv-sub">Running total ${S.rsCurve ? '(₹)' : '(% moves)'}</p>${spark(S.curve, S.curve[S.curve.length - 1] >= 0).replace('width="120" height="30"', 'width="100%" height="70" preserveAspectRatio="none"')}` : ''}
+      <div class="lv-seg" role="group" aria-label="Filter">${[['all', 'All'], ['open', 'Open'], ['won', 'Winners'], ['lost', 'Losers']].map(([k, l]) => `<button data-jf="${k}" class="${JR.f === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="au3-list">${F.map(row).join('') || '<p class="au3-foot">Nothing here.</p>'}</div>
+      <button class="more" data-jcsv="1">Download this strategy (CSV)</button></div>`;
+    el.querySelector('[data-jback]').addEventListener('click', () => { JR.sel = null; JR.f = 'all'; loadJournal(); });
+    el.querySelectorAll('[data-jf]').forEach((b) => b.addEventListener('click', () => { JR.f = b.dataset.jf; loadJournal(); }));
+    el.querySelector('[data-jcsv]').addEventListener('click', () => csv(L, JR.sel.replace(/[^\w]+/g, '_') + '_journal.csv'));
+  } else {
+    const G = Object.entries(by).map(([k, L]) => [k, stat(L)]).sort((a, b) => (b[1].n + b[1].open) - (a[1].n + a[1].open));
+    const groups = {}; G.forEach((g) => { (groups[g[1].mk] = groups[g[1].mk] || []).push(g); });
+    const TT = J.total || {}, nC = T.filter((t) => t.state === 'closed').length, nO = T.length - nC;
+    const card = ([k, S]) => `<button class="au3-row bt-row" data-js="${esc(k)}" style="align-items:center"><span class="au3-txt"><b>${esc(k)}</b>
+        <small>${S.n} closed${S.open ? ` · ${S.open} open` : ''}${S.live ? ` · ${S.live} live` : ' · paper'} · won ${S.n ? fmt(S.won / S.n * 100, 0) + '%' : '–'} · avg ${pc(S.avg)}${S.R != null ? ` · ${S.R >= 0 ? '+' : ''}${fmt(S.R, 1)}R` : ''} · losing run ${S.run}</small></span>
+        <span class="bt-res">${spark(S.curve, (S.curve[S.curve.length - 1] || 0) >= 0)}<br><b class="${(S.rs ?? S.sum ?? 0) >= 0 ? 'up' : 'down'}">${S.rs != null ? rs(S.rs) : S.sum != null ? pc(S.sum) : ''}</b></span></button>`;
+    el.innerHTML = `<div class="lv-card"><h2 style="margin:0 0 4px">Trade journal</h2>
+      <p class="lv-sub">Every trade every bot has taken since it started, paper and live. Tap a strategy for its full record and stats, then a trade for its chart with the signal, entry, stop, target, exit and the bot's own indicators.</p>${per}
+      <section class="summary"><div class="stat"><b>${nC}</b><span>closed trades · ${G.length} strategies</span></div><div class="stat"><b>${nO}</b><span>open now</span></div>
+        <div class="stat"><b class="${(TT.pnl || 0) >= 0 ? 'up' : 'down'}">${rs(TT.pnl)}</b><span>India bots P&amp;L (before charges)</span></div></section>
+      ${Object.entries(groups).map(([m, L]) => `<h3 class="au3-h">${esc(m)}</h3><div class="au3-list">${L.map(card).join('')}</div>`).join('') || '<p class="au3-foot">No bot trades yet.</p>'}
+      ${T.length ? '<button class="more" data-jcsv="1">Download every trade (CSV)</button>' : ''}
+      ${(J.errors || []).length ? `<p class="au3-foot">Not read: ${esc(J.errors.join(' · '))}</p>` : ''}
+      <p class="au3-foot">Paper books show their own P&amp;L after the bot's cost; live trades show the broker's fills where the bot records them (before charges). Crypto books other than the ETH squeeze show % moves only.</p></div>`;
+    el.querySelectorAll('[data-js]').forEach((b) => b.addEventListener('click', () => { JR.sel = b.dataset.js; JR.f = 'all'; loadJournal(); window.scrollTo(0, 0); }));
+    const cb = el.querySelector('[data-jcsv]'); if (cb) cb.addEventListener('click', () => csv(T, 'bot_trade_journal.csv'));
+  }
+  el.querySelectorAll('[data-jd]').forEach((b) => b.addEventListener('click', () => { JR.d = +b.dataset.jd; loadJournal(); }));
+  el.querySelectorAll('[data-jt]').forEach((b) => b.addEventListener('click', () => { const t = T.find((x) => x.id === b.dataset.jt); if (t) btChart(t); }));
 }
 
 async function cryptoPaperLoad(boxIn = null) {

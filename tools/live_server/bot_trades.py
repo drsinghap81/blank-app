@@ -71,7 +71,7 @@ def stocks(J, mk="NSE", auto_syms=()):
                         live=True, entry_t=ts_of(e.get("filled") or e.get("since")), entry=_num(e.get("entry")), exit_t=None, exit=None,
                         stop=_num(e.get("stop0") or e.get("stop")), stop_now=_num(e.get("stop")), target=_num(e.get("target")), why=None,
                         qty=e.get("qty"), chart=dict(src="stock", symbol=sym, mk=mk)))
-    for k, e in list((J.get("_done") or {}).items())[-60:]:
+    for k, e in list((J.get("_done") or {}).items()):
         sym = k.split(":")[0]
         if e.get("state") == "cancelled" or not e.get("exit") or not isauto(sym, e):
             continue
@@ -132,7 +132,7 @@ def straddle(job, hist_path, name="NIFTY"):
                 days.append(h)
     except Exception:  # noqa: BLE001
         pass
-    for h in days[-20:]:
+    for h in days:
         for typ in ("CE", "PE"):
             leg = (h.get("legs") or {}).get(typ) or {}
             e = (h.get("entry") or {}).get(typ)
@@ -155,7 +155,7 @@ def turtle(st, token_of):
         out.append(dict(id=f"tmcx:{nm}:{p.get('at')}", bot="Turtle MCX", name=f"{nm.replace('MCX:', '')} · {c.get('tsym')}", mk="MCX", side="BUY", state="open",
                         live=True, entry_t=ts_of(p.get("at")), entry=_num(p.get("entry")), exit_t=None, exit=None, stop=_num(p.get("fixed")),
                         stop_now=_num(p.get("stop")), target=None, why=None, ind="turtle", chart=dict(src="angel", exch="MCX", token=str(c.get("token") or token_of("MCX", c.get("tsym")) or ""), iv="ONE_DAY")))
-    for h in (st.get("hist") or [])[-30:]:
+    for h in (st.get("hist") or []):
         tok = h.get("token") or token_of("MCX", h.get("tsym"))
         out.append(dict(id=f"tmcxh:{h.get('name')}:{h.get('at')}", bot="Turtle MCX", name=f"{str(h.get('name')).replace('MCX:', '')} · {h.get('tsym')}", mk="MCX", side="BUY",
                         state="closed", live=True, entry_t=ts_of(h.get("at")), entry=_num(h.get("entry")), exit_t=ts_of(h.get("out")), exit=_num(h.get("exit")),
@@ -174,7 +174,7 @@ def top_bottom(inst, label, d, token_of):
         st = json.load(open(os.path.join(d, "status.json")))
     except Exception:  # noqa: BLE001
         st = {}
-    for t in (S.get("trades") or [])[-30:]:
+    for t in (S.get("trades") or []):
         if not t.get("Fill"):
             continue
         cn = t.get("Contract"); ex = "MCX" if inst in ("crude", "silver", "natgas", "gold") else "NFO"; tok = token_of(ex, cn) if cn else None
@@ -191,7 +191,7 @@ def crypto_book(label, st, res, pair_of, ind=None):
     out = []
     for coin, C in (st.get("coins") or {}).items():
         pair = pair_of(coin)
-        for t in (C.get("trades") or [])[-30:]:
+        for t in (C.get("trades") or []):
             out.append(dict(id=f"cx:{label}:{coin}:{t.get('entry_t')}", bot=label, name=coin, mk="CRYPTO", side=t.get("side"), state="closed", live=None,
                             entry_t=ts_of(t.get("ets") or t.get("entry_t")), entry=_num(t.get("entry")), exit_t=ts_of(t.get("xts") or t.get("exit_t")), exit=_num(t.get("exit")),
                             stop=_num(t.get("stop0") or t.get("stop")), stop_now=_num(t.get("stop")), target=None, why=t.get("why"), pnl_pct=t.get("pct"),
@@ -210,7 +210,7 @@ def crypto_tb(st, pair_of):
     out = []
     for key, bk in (st.get("books") or {}).items():
         coin, nm = key.split(":")
-        for t in (bk.get("trades") or [])[-20:]:
+        for t in (bk.get("trades") or []):
             out.append(dict(id=f"ctb:{key}:{t.get('entry_day')}", bot=f"Top Bottom crypto ({'buy+sell' if nm == 'both' else 'buy only'})", name=coin, mk="CRYPTO",
                             side=t.get("side"), state="closed", live=None, entry_t=ts_of(t.get("ts")) or ts_of(t.get("entry_day")), entry=_num(t.get("entry")),
                             exit_t=ts_of(t.get("exit_day")), exit=_num(t.get("exit")), stop=None, stop_now=None, target=None, why=t.get("why_out"),
@@ -229,7 +229,7 @@ def crypto_sq(st):
     out = []; main = (((st.get("live") or {}).get("ETH")) or {}).get("book", "2%")
     for k, D in (st.get("books") or {}).items():
         lab = f"ETH squeeze ({k} exit)"
-        rows = [(t, "closed") for t in (D.get("trades") or [])[-120:]] + ([(D["pos"], "open")] if D.get("pos") else [])
+        rows = [(t, "closed") for t in (D.get("trades") or [])] + ([(D["pos"], "open")] if D.get("pos") else [])
         for t, state in rows:
             side = t.get("side")
             side = ("BUY" if side > 0 else "SELL") if isinstance(side, (int, float)) else side
@@ -240,6 +240,55 @@ def crypto_sq(st):
                             stop=_num(t.get("stop")), stop_now=_num(t.get("stop")), target=None, why=t.get("why"),
                             pnl=t.get("pnl"), pnl_pct=t.get("pct"), R=t.get("R"), notional=t.get("notional"), ind="sq",
                             chart=dict(src="dcx", pair="B-ETH_USDT", res="5")))
+    return out
+
+
+IDX_TOK = {"NIFTY": "99926000", "BANKNIFTY": "99926009"}
+
+
+def condor(job):
+    """5 Dec 2026: iron condors / Nifty put spread (condor_bot.py). Chart = the index (daily) with the strikes drawn as levels; P&L in Rs
+    (paper after costs; the live P&L before charges when it went to Angel). No entry / exit price on the index - the trade is a credit."""
+    out = []; H = []
+    try:
+        for line in open(job.hp):
+            try:
+                H.append(json.loads(line))
+            except Exception:  # noqa: BLE001
+                pass
+    except Exception:  # noqa: BLE001
+        pass
+    rows = [(h, "closed") for h in H] + [(p, "open") for p in (job.st.get("pos") or []) if p.get("status") == "open"]
+    for h, state in rows:
+        strikes = h.get("strikes") or {k: L.get("k") for k, L in (h.get("legs") or {}).items()}
+        idx = (h.get("name") or "NIFTY").upper(); lab = h.get("label") or f"{idx.title()} condor"
+        nm = {"LP": "long put", "SP": "short put", "SC": "short call", "LC": "long call"}
+        lv = [dict(p=_num(v), name=nm.get(k, k), color="#D64545" if k.startswith("S") else "#94A3B8") for k, v in strikes.items() if v is not None]
+        live = h.get("live_pnl") is not None if state == "closed" else bool((h.get("live") or {}).get("on"))
+        out.append(dict(id=f"cd:{h.get('id')}:{h.get('opened')}", bot=lab, name=f"{lab} {h.get('expiry')}", mk="NFO", side="SELL", state=state, live=live,
+                        entry_t=ts_of(h.get("opened")), entry=None, exit_t=ts_of(h.get("exit_at")) if state == "closed" else None, exit=None,
+                        stop=None, stop_now=None, target=None, why=h.get("closing"), credit=h.get("credit"), qty=h.get("qty"),
+                        pnl=h.get("live_pnl") if h.get("live_pnl") is not None else h.get("pnl"), paper_pnl=h.get("pnl"), levels=lv,
+                        chart=dict(src="angel", exch="NSE", token=IDX_TOK.get(idx, "99926000"), iv="ONE_DAY")))
+    return out
+
+
+def moomoo(st):
+    """5 Dec 2026: moomoo Top Bottom ETF bot (mm_tb.py), US and ASX. Daily chart of the ETF from the app's own files."""
+    out = []; MKN = {"US": "US", "AU": "ASX"}
+    for t in st.get("trades") or []:
+        out.append(dict(id=f"mm:{t.get('mk')}:{t.get('sym')}:{t.get('entry_date')}", bot=f"Top Bottom moomoo · {MKN.get(t.get('mk'), t.get('mk'))}", name=t.get("sym"),
+                        mk=MKN.get(t.get("mk"), "US"), side="BUY", state="closed", live=True, entry_t=ts_of(t.get("entry_date")), entry=_num(t.get("entry")),
+                        exit_t=ts_of(t.get("exit_date")), exit=_num(t.get("exit")), stop=None, stop_now=None, target=None, why=t.get("why"),
+                        qty=t.get("qty"), pnl_pct=t.get("pct"), pnl_ccy=t.get("pnl"), chart=dict(src="stock", symbol=t.get("sym"), mk=MKN.get(t.get("mk"), "US"))))
+    for mk, P in (st.get("pos") or {}).items():
+        for sym, p in (P or {}).items():
+            if not p.get("entry"):
+                continue
+            out.append(dict(id=f"mm:{mk}:{sym}:{p.get('entry_date')}", bot=f"Top Bottom moomoo · {MKN.get(mk, mk)}", name=sym, mk=MKN.get(mk, "US"), side="BUY",
+                            state="open", live=True, entry_t=ts_of(p.get("entry_date")), entry=_num(p.get("entry")), exit_t=None, exit=None,
+                            stop=_num(p.get("stop0") or p.get("stop")), stop_now=_num(p.get("stop")), target=None, why=None, qty=p.get("qty"),
+                            chart=dict(src="stock", symbol=sym, mk=MKN.get(mk, "US"))))
     return out
 
 
