@@ -39,8 +39,8 @@ while i < n:
         if not (((c[i] >= up) if side == "L" else (c[i] <= dn)) and sq[i] and bwv[i] > bwv[i - 1]):
             i += 1; continue
     ent = h[i] if side == "L" else l[i]; stp = l[i] if side == "L" else h[i]; risk = abs(ent - stp)
-    if not (0.001 <= risk / ent <= 0.015):
-        if 0: print(f"R| skipped setup {d.index[i]} risk {risk / ent:.2%}", flush=True); i += 1; continue
+    if not (0.001 <= risk / ent <= 0.04):     # same risk band as the backtest engine
+        i += 1; continue
     j0, st = None, "no fill (expired)"
     for j in range(i + 1, min(i + 4, n)):
         if (side == "L" and l[j] <= stp) or (side == "S" and h[j] >= stp): st = "cancelled (other side broke first)"; break
