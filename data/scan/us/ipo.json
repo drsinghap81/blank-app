@@ -1,9 +1,9 @@
 {
 "market": "US",
 "asof": "2026-12-03",
-"scan_date": "2026-12-03",
-"generated": "2026-12-03 22:07 UTC",
-"scanned": 1010,
+"scan_date": "2026-12-04",
+"generated": "2026-12-04 11:31 UTC",
+"scanned": 1009,
 "rules": {
 "max_age_months": 36,
 "base_days": 20,
@@ -32,7 +32,7 @@
 "peak": 0.0,
 "weeks": 0,
 "sma10": 20.828,
-"value_cr": 117.0552,
+"value_cr": 117.063,
 "rs_bench": "XLK",
 "stock_rs": 19.8768,
 "stock_rs_up": true,
@@ -153,7 +153,7 @@
 "theme_rs": 4.6689,
 "td_score": 2,
 "aligned": false,
-"age_months": 14
+"age_months": 15
 },
 {
 "symbol": "CGON",
@@ -203,7 +203,7 @@
 "sma10": 24.6205,
 "value_cr": 69.0055,
 "rs_bench": "XLK",
-"stock_rs": 78.3941,
+"stock_rs": 78.394,
 "stock_rs_up": true,
 "stock_rs_days": 250,
 "name": "Navan Inc. Class A Common Stock",
@@ -228,7 +228,7 @@
 "base_days": 116,
 "depth": -0.2387,
 "sma10": 77.439,
-"value_cr": 248.1664,
+"value_cr": 248.8684,
 "rs_bench": "XLY",
 "stock_rs": 15.0401,
 "stock_rs_up": true,
@@ -265,7 +265,7 @@
 "peak": 0.0,
 "weeks": 0,
 "sma10": 20.828,
-"value_cr": 117.0552,
+"value_cr": 117.063,
 "rs_bench": "XLK",
 "stock_rs": 19.8768,
 "stock_rs_up": true,
@@ -386,7 +386,7 @@
 "theme_rs": 4.6689,
 "td_score": 2,
 "aligned": false,
-"age_months": 14
+"age_months": 15
 },
 {
 "symbol": "CGON",
@@ -456,7 +456,7 @@
 "theme_rs": null,
 "td_score": 2,
 "aligned": true,
-"age_months": 8
+"age_months": 9
 },
 {
 "symbol": "GRDN",
@@ -1632,7 +1632,7 @@
 "sma10": 24.6205,
 "value_cr": 70.6579,
 "rs_bench": "XLK",
-"stock_rs": 78.3941,
+"stock_rs": 78.394,
 "stock_rs_up": true,
 "stock_rs_days": 250.0,
 "name": "Navan Inc. Class A Common Stock",
@@ -1702,7 +1702,7 @@
 "sma10": 51.01,
 "value_cr": 25.5604,
 "rs_bench": "XLK",
-"stock_rs": 45.8187,
+"stock_rs": 45.8186,
 "stock_rs_up": true,
 "stock_rs_days": 250.0,
 "name": "Ambiq Micro Inc. Common Stock",
