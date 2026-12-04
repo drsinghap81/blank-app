@@ -259,10 +259,25 @@ def angel_login(br, cfg, tg, restarted=False):
     return False
 
 
-def pnl_today(st, today, ltp):
-    r = sum(t.get("PnL_fill", 0) or 0 for t in st.trades if t.get("ExitDate") == str(today))
+def pnl_today(st, today, ltp, prev_close=None, ref=None):
+    """today's P&L for the daily loss limit. 4 Dec 2026 (BANKNIFTY short from 3 Dec squared off at -Rs 25,062 "daily" loss when
+    today's real loss was -Rs 17,694): a position carried from an earlier day counts from YESTERDAY'S CLOSE (the contract's previous
+    close from Angel's quote), not from its entry fill; trades opened today count from their fill."""
+    td = str(today); pc = float(prev_close or 0)
+    def carried(t):
+        return t.get("EntryDate") != td and pc > 0 and (ref is None or t.get("Contract") == ref)
+    r = 0.0
+    for t in st.trades:
+        if t.get("ExitDate") != td:
+            continue
+        if carried(t) and t.get("ExitFill") is not None and t.get("Qty"):
+            sgn = 1 if str(t.get("Side", "")).upper().startswith("B") else -1
+            r += (float(t["ExitFill"]) - pc) * sgn * abs(float(t["Qty"]))
+        else:
+            r += t.get("PnL_fill", 0) or 0
     if st.pos != 0 and st.trades and st.trades[-1].get("Fill"):
-        r += (ltp - st.trades[-1]["Fill"]) * st.qty
+        base = pc if carried(st.trades[-1]) else st.trades[-1]["Fill"]
+        r += (ltp - base) * st.qty
     return r
 
 
@@ -452,7 +467,7 @@ def main():
                     day.exit_position("Manual square-off", last_q["ltp"]); day.done_for_day = True; st.save(STATE)
                 flat_key = None
             # ---- hard limits
-            pl = pnl_today(st, today, last_q["ltp"])
+            pl = pnl_today(st, today, last_q["ltp"], last_q.get("prev_close"), ref)
             if cfg["max_daily_loss_rs"] and not loss_hit and pl <= -abs(cfg["max_daily_loss_rs"]):
                 loss_hit = True
                 if st.pos != 0:

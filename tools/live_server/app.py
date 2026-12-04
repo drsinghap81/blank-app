@@ -7499,8 +7499,23 @@ def auto_chart(body: BTChart, _=Depends(auth)):
     return out
 
 
+def _tb_loss_limit_once():
+    """4 Dec 2026 (Amritpal "Yes"): Bank Nifty Top Bottom daily loss limit Rs 25,000 -> Rs 40,000 (one full 2% stop at 1 lot ~ Rs 38k), so
+    the limit is an emergency brake and the system's own stops decide. Only changes the old default; a value set by hand stays."""
+    try:
+        pth = os.path.join(_tbdir("bn"), "config.json")
+        if os.path.exists(pth):
+            c = json.load(open(pth))
+            if c.get("max_daily_loss_rs") == 25000:
+                c["max_daily_loss_rs"] = 40000; tmp = pth + ".tmp"; json.dump(c, open(tmp, "w"), indent=2); os.replace(tmp, pth)
+                log("tb_loss_limit", inst="bn", old=25000, new=40000)
+    except Exception as ex:  # noqa: BLE001
+        log("tb_loss_limit_error", error=str(ex)[:160])
+
+
 @app.on_event("startup")
 def _start():
+    _tb_loss_limit_once()
     if ENV.get("MOCK_BROKER") != "1":
         import threading
         threading.Thread(target=_loop, daemon=True).start()

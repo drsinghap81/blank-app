@@ -18,7 +18,7 @@ cat > $D/config.json <<'CFG'
   "no_reply": "skip",
   "login_mode": "onetap",
   "morning_button": false,
-  "max_daily_loss_rs": 25000,
+  "max_daily_loss_rs": 40000,
   "max_entries_per_day": 3,
   "heartbeat_minutes": 0
 }
