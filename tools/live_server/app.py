@@ -7560,7 +7560,8 @@ def auto_trades(days: int = 30, _=Depends(auth)):
         g["pnl"] = round(g["pnl"]) if g.pop("has_rs") else None; summ.append(g)
     summ.sort(key=lambda g: -(g["n"] + g["open"]))
     tot = dict(n=sum(g["n"] for g in summ), won=sum(g["won"] for g in summ), open=sum(g["open"] for g in summ),
-               pnl=round(sum(g["pnl"] or 0 for g in summ if g.get("mk") != "CRYPTO")),      # India bots only (the ETH squeeze books add paper Rs) live_pnl=round(sum((t.get("pnl") or 0) for t in out if t["state"] == "closed" and t.get("live") and t.get("mk") != "CRYPTO")))
+               pnl=round(sum(g["pnl"] or 0 for g in summ if g.get("mk") != "CRYPTO")),      # India bots only (the ETH squeeze books add paper Rs)
+               live_pnl=round(sum((t.get("pnl") or 0) for t in out if t["state"] == "closed" and t.get("live") and t.get("mk") != "CRYPTO")))
     return dict(trades=out, summary=summ, total=tot, days=days, errors=errs, at=ist_now().isoformat(timespec="minutes"))
 
 
