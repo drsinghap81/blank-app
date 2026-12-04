@@ -22,7 +22,7 @@ n63 = (nif / nif.shift(63) - 1); nreg = nif > nif.rolling(50).mean(); reg200 = (
 tick = list(symbols("NSE").ticker)
 if os.environ.get("PILOT"):
     tick = sorted(tick)[:300]
-EV = []
+EV = []; BASE = []          # 5 Dec 2026: baseline = every 5th day inside a system holding, close -> close 5 days later
 for i0 in range(0, len(tick), 150):
     ch = tick[i0:i0 + 150]; d = None
     for _ in range(3):
@@ -58,6 +58,9 @@ for i0 in range(0, len(tick), 150):
                     insys[a:b] = True; sysk[a:b] = tt["sys"]
         except Exception:  # noqa: BLE001
             pass
+        for i in range(260, n - 6, 5):
+            if insys[i] and val[i] >= 2e8:
+                BASE.append(dict(d=x.index[i], sysk=sysk[i], r=c[i + 5] / c[i] - 1 - COST, a20=c[i] > s20[i] * 1.04))
         lastev = -99; evs = []
         for i in range(260, n - 7):
             if val[i] < 2e8 or not s20[i] > s20[i - 5] or i - lastev < 5:
@@ -114,6 +117,11 @@ for k in ("E2S0X5", "E2S0X4", "E1S0X5", "E1S1X5", "E2S3X5", "E1S3X5", "E2S0XT"):
         Z = D[m]; a = Z[Z.d < "2023-01-01"][k].dropna(); b = Z[Z.d >= "2023-01-01"][k].dropna(); rec = Z[Z.d >= Z.d.max() - pd.Timedelta(days=365)][k].dropna()
         out.append(f"{nm}: train {a.mean() * 100:+.2f}% / test {b.mean() * 100:+.2f}% won {(b > 0).mean() * 100:.0f}% ({len(a) / 7 + 0:.0f}+{len(b) / 3.9:.0f}/yr) last12m {rec.mean() * 100:+.2f}%")
     print(f"R|   {k}: " + " | ".join(out), flush=True)
+Bz = pd.DataFrame(BASE); Bz = Bz[Bz.d >= "2016-01-01"]
+for nm, m in (("any day in system", np.ones(len(Bz), bool)), ("in Momentum", (Bz.sysk == "mom").values), ("in 9/21", (Bz.sysk == "tf").values),
+              ("in system, price > 4% above the 20 SMA (extended)", Bz.a20.values)):
+    W = Bz[m]; a = W[W.d < "2023-01-01"].r; b = W[W.d >= "2023-01-01"].r; rec = W[W.d >= W.d.max() - pd.Timedelta(days=365)].r
+    print(f"R|   BASELINE 5-day hold, {nm}: train {a.mean() * 100:+.2f}% / test {b.mean() * 100:+.2f}% won {(b > 0).mean() * 100:.0f}% | last12m {rec.mean() * 100:+.2f}% ({len(W)})", flush=True)
 Z = D[D.insys]
 for k in ("E2S0X5", "E1S1X5", "E2S3X5"):
     by = Z.groupby(Z.d.dt.year)[k].agg(["mean", "count"])
