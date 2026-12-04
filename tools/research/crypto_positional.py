@@ -20,6 +20,8 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 import pandas as pd
+import sys
+print("R| start", flush=True)
 
 H = "https://history.deribit.com/api/v2/public/"
 MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
