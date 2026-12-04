@@ -16,6 +16,7 @@ Result in USD per 1 coin of each leg; also % of the index (bp) and per year. Rec
 import json
 import os
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -34,6 +35,10 @@ def call(m, **p):
     for k in range(5):
         try:
             return json.load(urllib.request.urlopen(H + m + "?" + q, timeout=30))["result"]
+        except urllib.error.HTTPError as ex:
+            if ex.code == 400 or k == 4:
+                raise
+            time.sleep(1.5 + 2 * k)
         except Exception:  # noqa: BLE001
             if k == 4:
                 raise
@@ -43,7 +48,12 @@ def call(m, **p):
 def trades_inst(name, t0, t1):
     out = []; s = int(t0.timestamp() * 1000); e = int(t1.timestamp() * 1000)
     for _ in range(30):
-        r = call("get_last_trades_by_instrument_and_time", instrument_name=name, start_timestamp=s, end_timestamp=e, count=1000, sorting="asc")
+        try:
+            r = call("get_last_trades_by_instrument_and_time", instrument_name=name, start_timestamp=s, end_timestamp=e, count=1000, sorting="asc")
+        except urllib.error.HTTPError as ex:              # that strike / expiry was never listed
+            if ex.code == 400:
+                return []
+            raise
         tr = r.get("trades") or []; out += tr
         if not r.get("has_more") or not tr:
             break
@@ -143,12 +153,12 @@ def report(cur, R):
 def main():
     pilot = bool(os.environ.get("PILOT"))
     end = datetime.now(timezone.utc).replace(hour=8, minute=0, second=0, microsecond=0) - timedelta(days=1)
-    ndays = 25 if pilot else 365
+    ndays = 25 if pilot else int(os.environ.get('DAYS') or 180)
     for cur in ("BTC", "ETH"):
         rows = []; miss = 0
         for i in range(ndays):
             exp = end - timedelta(days=i)
-            for hrs in ((24, 6, 1) if pilot else (24, 12, 6, 3, 1)):
+            for hrs in (24, 6, 1):
                 try:
                     case = day_case(cur, exp, hrs)
                 except Exception as ex:  # noqa: BLE001
