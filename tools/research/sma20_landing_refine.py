@@ -15,9 +15,10 @@ import os, sys, time
 import numpy as np, pandas as pd, yfinance as yf
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, ".."))
 from global_universe import symbols  # noqa: E402
+import ath_confirm_test as AC  # noqa: E402   (5 Dec 2026: the app's Momentum / 9-21 system trades = the shortlist)
 COST = 0.004
 nif = yf.download("^NSEI", start="2014-01-01", auto_adjust=True, progress=False)["Close"].squeeze(); nif.index = pd.to_datetime(nif.index).tz_localize(None)
-n63 = (nif / nif.shift(63) - 1); nreg = nif > nif.rolling(50).mean()
+n63 = (nif / nif.shift(63) - 1); nreg = nif > nif.rolling(50).mean(); reg200 = (nif > nif.rolling(200).mean()).to_dict()
 tick = list(symbols("NSE").ticker)
 if os.environ.get("PILOT"):
     tick = sorted(tick)[:300]
@@ -46,6 +47,17 @@ for i0 in range(0, len(tick), 150):
         hh15 = x.h.rolling(15).max().values; h252 = x.h.rolling(252).max().values
         v5 = x.v.rolling(5).mean().values; v50 = x.v.rolling(50).mean().values
         N63 = n63.reindex(x.index).ffill().values; NR = nreg.reindex(x.index).ffill().values
+        wk = x.c.resample("W-FRI").last().dropna(); s30 = wk.rolling(30).mean(); wk_ok = ((wk > s30) & (s30 > s30.shift(4))).values
+        wk_idx = np.searchsorted(wk.index.values, x.index.values, side="left") - 1
+        insys = np.zeros(n, bool); sysk = np.array([""] * n, dtype=object)
+        try:
+            X2 = x.rename(columns={"o": "O", "h": "H", "l": "L", "c": "C", "v": "V"})
+            for tt in AC.trades_for(t.replace(".NS", ""), X2, reg200):
+                if (tt["sys"] == "tf" and tt["v"] == "B") or (tt["sys"] == "mom" and tt["v"] == "C"):     # the live route's entries
+                    a = x.index.searchsorted(tt["d"]); b = x.index.searchsorted(tt["dx"])
+                    insys[a:b] = True; sysk[a:b] = tt["sys"]
+        except Exception:  # noqa: BLE001
+            pass
         lastev = -99; evs = []
         for i in range(260, n - 7):
             if val[i] < 2e8 or not s20[i] > s20[i - 5] or i - lastev < 5:
@@ -59,7 +71,8 @@ for i0 in range(0, len(tick), 150):
             land_n = sum(1 for e in evs if e >= i - 60)
             r = dict(d=x.index[i], sym=t, rs63=(c[i] / c[i - 63] - 1) - (N63[i] if not np.isnan(N63[i]) else 0), reg=bool(NR[i]) if NR[i] == NR[i] else True,
                      slope=s20[i] / s20[i - 10] - 1, push=hh15[i - 1] / s20[i] - 1, depth=1 - l[i] / hh15[i - 1], vol=v5[i] / v50[i] if v50[i] else 1,
-                     a200=c[i] > s200[i], hi52=c[i] / h252[i], land=land_n)
+                     a200=c[i] > s200[i], hi52=c[i] / h252[i], land=land_n, st2=bool(wk_ok[wk_idx[i]]) if wk_idx[i] >= 30 else False,
+                     insys=bool(insys[i]), sysk=sysk[i])
             tgt = hh15[i - 1]
             for E in ("E1", "E2"):
                 if E == "E1":
@@ -93,6 +106,28 @@ print(f"R| ===== {len(D)} landings ({len(TR)} train 2016-22, {len(TE)} test 2023
 for k in cols:
     a, b = TR[k].dropna(), TE[k].dropna()
     print(f"R|   {k}: train {a.mean() * 100:+.2f}% won {(a > 0).mean() * 100:.0f}% ({len(a)}) | test {b.mean() * 100:+.2f}% won {(b > 0).mean() * 100:.0f}% ({len(b)})", flush=True)
+print("R| ===== SHORTLISTS (avg % a trade after costs, won, trades/yr): all landings | Stage 2 (weekly close > rising 30-wk SMA) | held by Momentum / 9-21", flush=True)
+for k in ("E2S0X5", "E2S0X4", "E1S0X5", "E1S1X5", "E2S3X5", "E1S3X5", "E2S0XT"):
+    out = []
+    for nm, m in (("all", np.ones(len(D), bool)), ("stage2", D.st2.values), ("in system", D.insys.values), ("in Momentum", (D.sysk == "mom").values),
+                  ("in 9/21", (D.sysk == "tf").values)):
+        Z = D[m]; a = Z[Z.d < "2023-01-01"][k].dropna(); b = Z[Z.d >= "2023-01-01"][k].dropna(); rec = Z[Z.d >= Z.d.max() - pd.Timedelta(days=365)][k].dropna()
+        out.append(f"{nm}: train {a.mean() * 100:+.2f}% / test {b.mean() * 100:+.2f}% won {(b > 0).mean() * 100:.0f}% ({len(a) / 7 + 0:.0f}+{len(b) / 3.9:.0f}/yr) last12m {rec.mean() * 100:+.2f}%")
+    print(f"R|   {k}: " + " | ".join(out), flush=True)
+Z = D[D.insys]
+for k in ("E2S0X5", "E1S1X5", "E2S3X5"):
+    by = Z.groupby(Z.d.dt.year)[k].agg(["mean", "count"])
+    print(f"R|   in system {k} by year: " + ", ".join(f"{y} {r['mean'] * 100:+.2f}% ({int(r['count'])})" for y, r in sorted(by.iterrows(), reverse=True)), flush=True)
+for f in ("land", "depth", "vol", "rs63", "reg"):
+    if f == "reg":
+        print(f"R|   in system E2S0X5 nifty > 50 DMA {Z[Z.reg].E2S0X5.mean() * 100:+.2f}% ({Z.reg.sum()}) vs below {Z[~Z.reg].E2S0X5.mean() * 100:+.2f}% ({(~Z.reg).sum()})", flush=True)
+        continue
+    qs = Z[f].quantile([.33, .67]).values
+    parts = []
+    for lo, hi, nm in ((-np.inf, qs[0], "low"), (qs[0], qs[1], "mid"), (qs[1], np.inf, "high")):
+        W = Z[(Z[f] > lo) & (Z[f] <= hi)]
+        parts.append(f"{nm} {W.E2S0X5.mean() * 100:+.2f}% / {W.E1S1X5.mean() * 100:+.2f}% ({len(W)})")
+    print(f"R|   in system by {f} (cuts {np.round(qs, 3).tolist()}): E2S0X5 / E1S1X5 " + " | ".join(parts), flush=True)
 best = max(cols, key=lambda k: TR[k].mean())
 print(f"R| ===== feature buckets (quintiles on train) for {best} and E2S0X5 (pure 5-day hold from the landing close):", flush=True)
 for f in ("rs63", "slope", "push", "depth", "vol", "hi52", "land"):
