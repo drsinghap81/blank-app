@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-04T11:06+00:00",
+"generated": "2026-12-04T16:27+00:00",
 "asof": "2026-12-04",
 "market": "NSE",
 "regime": {
@@ -3113,6 +3113,48 @@
 "sl": 796.99
 },
 {
+"symbol": "ORIANA",
+"name": "Oriana Power Limited",
+"kind": "stock",
+"typ": "DB",
+"status": "forming",
+"close": 193.85,
+"neck": 199.25,
+"to_neck_pct": 2.785659014702091,
+"stop": 169.83,
+"stop_pct": 12.388701046561646,
+"height_pct": 8.969096718104552,
+"fall_pct": 1457.3140308615757,
+"lows": [
+[
+"2026-11-18",
+183.5500030517578
+],
+[
+"2026-11-26",
+182.85000610351562
+]
+],
+"peaks": [
+[
+"2026-11-23",
+199.25
+]
+],
+"rsi_lows": [
+20.2,
+25.9
+],
+"rsi_div": 5.8,
+"rsi_now": 32.3,
+"signal_date": null,
+"days_since": null,
+"bo_high": null,
+"takeout": null,
+"target": 215.65,
+"sl": 191.28
+},
+{
 "symbol": "GICRE",
 "name": "General Insurance Corporation of India",
 "kind": "stock",
@@ -3425,48 +3467,6 @@
 "sl": 238.79
 },
 {
-"symbol": "ORIANA",
-"name": "Oriana Power Limited",
-"kind": "stock",
-"typ": "DB",
-"status": "forming",
-"close": 191.9499969482422,
-"neck": 199.25,
-"to_neck_pct": 3.8030753674490603,
-"stop": 169.83,
-"stop_pct": 11.521486990679774,
-"height_pct": 8.969096718104552,
-"fall_pct": 1457.3140308615757,
-"lows": [
-[
-"2026-11-18",
-183.5500030517578
-],
-[
-"2026-11-26",
-182.85000610351562
-]
-],
-"peaks": [
-[
-"2026-11-23",
-199.25
-]
-],
-"rsi_lows": [
-20.2,
-25.9
-],
-"rsi_div": 5.8,
-"rsi_now": 31.0,
-"signal_date": null,
-"days_since": null,
-"bo_high": null,
-"takeout": null,
-"target": 215.65,
-"sl": 191.28
-},
-{
 "symbol": "JSL",
 "name": "Jindal Stainless Limited",
 "kind": "stock",
@@ -3633,48 +3633,6 @@
 "takeout": null,
 "target": 580.65,
 "sl": 498.0
-},
-{
-"symbol": "Live cattle",
-"name": "Live cattle",
-"kind": "asset",
-"typ": "DB",
-"status": "forming",
-"close": 220.8000030517578,
-"neck": 230.4250030517578,
-"to_neck_pct": 4.359148490475251,
-"stop": 207.48,
-"stop_pct": 6.032951036633605,
-"height_pct": 9.634827979525816,
-"fall_pct": 22.980850410580665,
-"lows": [
-[
-"2026-09-02",
-210.1750030517578
-],
-[
-"2026-11-06",
-214.0500030517578
-]
-],
-"peaks": [
-[
-"2026-10-21",
-230.4250030517578
-]
-],
-"rsi_lows": [
-24.0,
-27.9
-],
-"rsi_div": 0.0,
-"rsi_now": 46.7,
-"signal_date": null,
-"days_since": null,
-"bo_high": null,
-"takeout": null,
-"target": 250.68,
-"sl": 221.21
 },
 {
 "symbol": "COLPAL",
@@ -3987,6 +3945,48 @@
 "takeout": null,
 "target": 176.66,
 "sl": 148.6
+},
+{
+"symbol": "Live cattle",
+"name": "Live cattle",
+"kind": "asset",
+"typ": "DB",
+"status": "forming",
+"close": 218.9499969482422,
+"neck": 230.4250030517578,
+"to_neck_pct": 5.2409254457437715,
+"stop": 207.48,
+"stop_pct": 5.238981561709732,
+"height_pct": 9.634827979525816,
+"fall_pct": 22.980850410580665,
+"lows": [
+[
+"2026-09-02",
+210.1750030517578
+],
+[
+"2026-11-06",
+214.0500030517578
+]
+],
+"peaks": [
+[
+"2026-10-21",
+230.4250030517578
+]
+],
+"rsi_lows": [
+24.0,
+27.9
+],
+"rsi_div": 0.0,
+"rsi_now": 42.8,
+"signal_date": null,
+"days_since": null,
+"bo_high": null,
+"takeout": null,
+"target": 250.68,
+"sl": 221.21
 },
 {
 "symbol": "DBL",

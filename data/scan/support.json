@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-04T11:06+00:00",
+"generated": "2026-12-04T16:27+00:00",
 "asof": "2026-12-04",
 "market": "NSE",
 "rules": "Uptrend (close > SMA50 > SMA200, SMA200 rising over 20 days). Level = old swing (zigzag 6% on closes, last 3 years) that price moved 8%+ above. 'Touched' = first return since: low within 3% of the level, close at or above it (last 5 sessions). 'Near' = close 0-5% above a level not yet revisited. Stop = level - 1 ATR(14). Square of 9: odd squares (1, 9, 25, 49, 81, 121 ...); 'on Sq9' = the level is within 1% of an odd square.",
@@ -402,39 +402,6 @@
 "sq9_match": false
 },
 {
-"symbol": "PRIZOR",
-"name": "Prizor Viztech Limited",
-"status": "touched",
-"touch_date": "2026-12-02",
-"days_ago": 1,
-"level": 1319.05,
-"level_kind": "old swing low",
-"level_date": "2026-11-23",
-"close": 1406.050048828125,
-"above_pct": 6.5956557203642685,
-"stop": 1228.81,
-"risk_pct": 12.605729009037914,
-"resistance": 1495.9,
-"room_r": 0.5069314281562302,
-"sq9": 1369,
-"sq9_cross": "37\u00b2",
-"sq9_dist_pct": -3.6486450819484983,
-"sq9_gap_pct": 11.10299488677866,
-"sq9_below": [
-[
-1225,
-"35\u00b2"
-]
-],
-"sq9_above": [
-[
-1521,
-"39\u00b2"
-]
-],
-"sq9_match": false
-},
-{
 "symbol": "BHARTIARTL",
 "name": "Bharti Airtel Limited",
 "status": "touched",
@@ -562,6 +529,39 @@
 [
 1849,
 "43\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "PRIZOR",
+"name": "Prizor Viztech Limited",
+"status": "touched",
+"touch_date": "2026-12-02",
+"days_ago": 2,
+"level": 1319.05,
+"level_kind": "old swing low",
+"level_date": "2026-11-23",
+"close": 1418.4,
+"above_pct": 7.531931882352749,
+"stop": 1232.5,
+"risk_pct": 13.106313165559103,
+"resistance": 1495.9,
+"room_r": 0.4168910540670886,
+"sq9": 1369,
+"sq9_cross": "37\u00b2",
+"sq9_dist_pct": -3.6486450819484983,
+"sq9_gap_pct": 11.10299488677866,
+"sq9_below": [
+[
+1225,
+"35\u00b2"
+]
+],
+"sq9_above": [
+[
+1521,
+"39\u00b2"
 ]
 ],
 "sq9_match": false

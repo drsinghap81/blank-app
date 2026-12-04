@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-04T11:06+00:00",
+"generated": "2026-12-04T16:27+00:00",
 "asof": "2026-12-04",
 "market": "NSE",
 "rules": "Uptrend: the pole top is a higher high (above the previous swing high, zigzag 6%) and the flag low a higher low (above the previous swing low); 21-day average rising, 200-day average rising. Pole: >= 15% rise in <= 15 sessions from the swing low to the highest high. Pause (3-25 sessions): Flag = highs and lows drifting down, Pennant = highs falling and lows rising, Rectangle = flat box;  falling or flat highs, pullback <= half the pole and <= 12%, no close above the pole top, close above the 200-day average. Room: the nearest earlier swing high above the entry must be >= 0.8 x the pole away (or none). Tight: flag range <= 8%; volume dries up in the flag (< 0.75 x the pole, < the 50-day average); breakout candle >= 1.5 x the 50-day average volume and the flag's biggest. Early = the pole started within 4% of the 200-day average (fresh uptrend); established = 50 > 200-day average, both rising. Trigger = the flag's top line; stop = flag low (incl. the breakout day); exit = first daily close below the 21-day EMA (pole target shown for reference).",
@@ -596,55 +596,6 @@
 "target": 347.92,
 "risk_pct": 5.6,
 "ema21": 267.49,
-"resistance": null,
-"room_x": null,
-"kind": "stock"
-},
-{
-"symbol": "DPEL",
-"name": "Divine Power Energy Limited",
-"lane": "established",
-"shape": "Flag",
-"close": 664.65,
-"pole_pct": 28.8,
-"flag_vol_pct": 77,
-"range_pct": 7.5,
-"pole_start": "2026-11-02",
-"pole_top": "2026-11-04",
-"top": 724.0,
-"flag_days": 18,
-"depth_pct": 10.9,
-"stop": 644.95,
-"s200": 520.06,
-"base": 562.05,
-"geo": {
-"pole": [
-"2026-11-02",
-562.05,
-"2026-11-04",
-724.0
-],
-"up": [
-"2026-11-05",
-696.65,
-"2026-12-03",
-656.2
-],
-"lo": [
-"2026-11-05",
-677.92,
-"2026-12-03",
-645.55
-]
-},
-"status": "forming",
-"trigger": 699.0,
-"to_trigger_pct": 5.2,
-"target": 860.95,
-"risk_pct": 7.7,
-"line_broken": "2026-12-03",
-"need_vol": 50355,
-"ema21": 654.33,
 "resistance": null,
 "room_x": null,
 "kind": "stock"
