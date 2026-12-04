@@ -2511,13 +2511,15 @@ def test_condor_bot(tmp_path):
     j = CB.CondorBot(b, str(tmp_path), alert=lambda txt, key=None: alerts.append(txt))
     assert j.target_expiry("NIFTY") == ex
     j.tick()
-    P = {p["name"]: p for p in j.open_pos()}
-    assert set(P) == {"NIFTY", "BANKNIFTY"}
+    P = {p["book"]: p for p in j.open_pos()}
+    assert set(P) == {"NIFTY", "BANKNIFTY", "NIFTY_PCS"}
+    pc = P["NIFTY_PCS"]["legs"]; assert set(pc) == {"LP", "SP"} and 24500 <= pc["LP"]["k"] < pc["SP"]["k"] < 26000   # 16 / 30 delta puts
+    assert pc["SP"]["k"] % 100 == 0 and P["NIFTY_PCS"]["sl"] < -P["NIFTY_PCS"]["maxloss"]                             # no stop (tasty)
     n = P["NIFTY"]; L = n["legs"]
     assert L["LP"]["k"] < L["SP"]["k"] < 26000 < L["SC"]["k"] < L["LC"]["k"] and all(L[k]["k"] % 100 == 0 for k in L)
     assert all(P["BANKNIFTY"]["legs"][k]["k"] % 500 == 0 for k in L)
     assert n["credit"] > 0 and n["credit"] / n["maxloss"] >= 0.05 and n["qty"] == 65
-    j.tick(); assert len(j.open_pos()) == 2                                     # one condor per expiry
+    j.tick(); assert len(j.open_pos()) == 3                                     # one per book per expiry
     # theta: prices fall -> profit target
     F["NIFTY"] = 26000.0
     old = b.fo_quotes
@@ -2528,7 +2530,7 @@ def test_condor_bot(tmp_path):
     b.fo_quotes = old
     # LIVE entry next month: wings first, then shorts; exit shorts first
     j2 = CB.CondorBot(b, str(tmp_path / "x")) if (tmp_path / "x").mkdir() is None else None
-    j2.set_cfg("BANKNIFTY", on=False); j2.set_live(True)
+    j2.set_cfg("BANKNIFTY", on=False); j2.set_cfg("NIFTY_PCS", on=False); j2.set_live(True)
     clock["t"] = datetime(2026, 11, 13, 10, 30, tzinfo=CB.IST); j2.tick()
     p = j2.open_pos("NIFTY")[0]
     assert j2.ask and p.get("await_ok") and not p.get("live") and not b.nfo                  # ask mode: waits for Deploy

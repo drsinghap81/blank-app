@@ -29,8 +29,13 @@ from datetime import date, datetime, timedelta, timezone
 IST = timezone(timedelta(hours=5, minutes=30))
 UNDER = {"NIFTY": dict(ex="NFO", spot="Nifty 50", label="Nifty", k=1.25, wing=0.5, rnd=100, lot=65),
          "BANKNIFTY": dict(ex="NFO", spot="Bank Nifty", label="Bank Nifty", k=1.0, wing=0.5, rnd=500, lot=30)}
+# 4 Dec 2026 (Amritpal: "Yes add" - the Nifty put credit spread from claude/tastytrade-all-strategies-test.md, +30%/yr, worst run -28%
+# with tasty mechanics): each "book" is one strategy on one index. Condor books keep the index name as their key (old state stays valid).
+BOOKS = {"NIFTY": dict(index="NIFTY", kind="condor", label="Nifty condor", sl=2.0),
+         "BANKNIFTY": dict(index="BANKNIFTY", kind="condor", label="Bank Nifty condor", sl=2.0),
+         "NIFTY_PCS": dict(index="NIFTY", kind="pcs", label="Nifty put spread", d_short=0.30, d_long=0.16, sl=None)}
 CFG = dict(dte=(42, 48), start="10:00", stop_entry="14:30", eod="15:20", tp=0.5, sl=2.0, exit_dte=21, max_gap=0.08, min_cr_ml=0.05,
-           tick=0.05, margin_lot=dict(NIFTY=60000.0, BANKNIFTY=60000.0))
+           tick=0.05, margin_lot=dict(NIFTY=60000.0, BANKNIFTY=60000.0, NIFTY_PCS=45000.0))
 LIM = dict(lots=(1, 10))
 
 
@@ -41,6 +46,28 @@ def now_ist():
 def rnd(v, tick=0.05, up=False):
     n = v / tick
     return round((math.ceil(n - 1e-9) if up else math.floor(n + 1e-9)) * tick, 2)
+
+
+def _N(z):
+    return 0.5 * (1 + math.erf(z / 2 ** .5))
+
+
+def bs_put(F, K, T, s):
+    v = s * math.sqrt(T); d1 = (math.log(F / K) + v * v / 2) / v; d2 = d1 - v
+    return K * _N(-d2) - F * _N(-d1)
+
+
+def put_delta(F, K, T, p):
+    """Black-Scholes delta of a put from its own price (implied vol by bisection), forward F, T in years."""
+    lo, hi = 0.01, 3.0
+    for _ in range(60):
+        m = (lo + hi) / 2
+        if bs_put(F, K, T, m) > p:
+            hi = m
+        else:
+            lo = m
+    v = (lo + hi) / 2 * math.sqrt(T)
+    return _N((math.log(F / K) + v * v / 2) / v) - 1
 
 
 def monthly(expiries):
@@ -58,14 +85,14 @@ class CondorBot:
         self.mp = os.path.join(data_dir, "condor_mode.json"); self.cp = os.path.join(data_dir, "condor_cfg.json")
         self.log = log or (lambda *a, **k: None); self.alert = alert or (lambda *a, **k: None)
         self.lock = threading.RLock(); self.thread = None; self.last_error = None; self.last_tick = None; self._last_try = {}
-        self.c = {n: dict(on=True, lots=1) for n in UNDER}; self.ask = True; self._load_cfg(); self.st = self._load()
+        self.c = {n: dict(on=True, lots=1) for n in BOOKS}; self.ask = True; self._load_cfg(); self.st = self._load()
 
     # ------------------------------------------------------------------ settings / mode / state
     def _load_cfg(self):
         try:
             c = json.load(open(self.cp))
             self.ask = bool(c.get("ask", True))
-            for n in UNDER:
+            for n in BOOKS:
                 if n in c:
                     self.c[n]["on"] = bool(c[n].get("on", True))
                     self.c[n]["lots"] = int(min(LIM["lots"][1], max(LIM["lots"][0], c[n].get("lots", 1))))
@@ -74,8 +101,8 @@ class CondorBot:
 
     def set_cfg(self, name, on=None, lots=None):
         name = str(name).upper()
-        if name not in UNDER:
-            raise ValueError("name must be NIFTY or BANKNIFTY")
+        if name not in BOOKS:
+            raise ValueError("name must be one of " + ", ".join(BOOKS))
         if lots is not None:
             lots = int(lots)
             if not LIM["lots"][0] <= lots <= LIM["lots"][1]:
@@ -136,9 +163,9 @@ class CondorBot:
                 return e
         return None
 
-    def plan(self, name, ex):
-        """the condor for this expiry from live quotes -> dict(legs, credit, width, maxloss, sd, fwd) or raises with the reason."""
-        u = UNDER[name]; s = self._spot(name)
+    def plan(self, book, ex):
+        """the position for this expiry from live quotes -> dict(legs, credit, width, maxloss, sd, fwd) or raises with the reason."""
+        B = BOOKS[book]; name = B["index"]; u = UNDER[name]; s = self._spot(name)
         if not s:
             raise RuntimeError(f"no {u['label']} price")
         ks = [k for k in (self.b.opt_strikes(name, ex, exchange=u["ex"]) or [])]
@@ -163,13 +190,34 @@ class CondorBot:
             raise RuntimeError("no at-the-money prices yet")
         _, k0, c0, p0 = best; fwd = k0 + c0 - p0; sd = (c0 + p0) / 0.8
         pick = lambda x: min(R, key=lambda k: abs(k - x))  # noqa: E731
-        sp, sc = pick(fwd - u["k"] * sd), pick(fwd + u["k"] * sd)
-        w = max(u["rnd"], round(u["wing"] * sd / u["rnd"]) * u["rnd"])
-        lp, lc = pick(sp - w), pick(sc + w)
-        if not (lp < sp < sc < lc):
-            raise RuntimeError(f"strikes out of order {lp}/{sp}/{sc}/{lc}")
+        if B["kind"] == "pcs":
+            # tasty put credit spread: short the ~30-delta put, buy the ~16-delta put (deltas from each put's own price)
+            T = max(1, (ex - now_ist().date()).days) / 365
+            cand = [k for k in R if fwd * 0.85 <= k < fwd]; ptok = {}
+            for k in cand:
+                tk = self.b.opt_token(name, ex, k, "PE", exchange=u["ex"])
+                if tk:
+                    ptok[k] = tk
+            PQ = self._q([v[0] for v in ptok.values()]); D = {}
+            for k, tk in ptok.items():
+                m = self._mid(PQ.get(str(tk[0])) or {})
+                if m > 0:
+                    D[k] = abs(put_delta(fwd, k, T, m))
+            if len(D) < 2:
+                raise RuntimeError("not enough put prices to find the 30 / 16 delta strikes")
+            sp = min(D, key=lambda k: abs(D[k] - B["d_short"])); lp = min(D, key=lambda k: abs(D[k] - B["d_long"]))
+            if not lp < sp:
+                raise RuntimeError(f"put strikes out of order {lp}/{sp}")
+            spec = (("LP", lp, "PE", 1), ("SP", sp, "PE", -1))
+        else:
+            sp, sc = pick(fwd - u["k"] * sd), pick(fwd + u["k"] * sd)
+            w = max(u["rnd"], round(u["wing"] * sd / u["rnd"]) * u["rnd"])
+            lp, lc = pick(sp - w), pick(sc + w)
+            if not (lp < sp < sc < lc):
+                raise RuntimeError(f"strikes out of order {lp}/{sp}/{sc}/{lc}")
+            spec = (("LP", lp, "PE", 1), ("SP", sp, "PE", -1), ("SC", sc, "CE", -1), ("LC", lc, "CE", 1))
         legs = {}
-        for key, k, t, side in (("LP", lp, "PE", 1), ("SP", sp, "PE", -1), ("SC", sc, "CE", -1), ("LC", lc, "CE", 1)):
+        for key, k, t, side in spec:
             tk = self.b.opt_token(name, ex, k, t, exchange=u["ex"])
             if not tk:
                 raise RuntimeError(f"{k:g} {t} not listed")
@@ -182,25 +230,26 @@ class CondorBot:
             if (a - b) / ((a + b) / 2) > CFG["max_gap"]:
                 raise RuntimeError(f"{L['tsym']}: bid-ask gap {(a - b) / ((a + b) / 2) * 100:.0f}% (max {CFG['max_gap'] * 100:.0f}%)")
             L.update(bid=b, ask=a, entry=b if L["side"] < 0 else a)
-        credit = sum(-L["side"] * L["entry"] for L in legs.values()); width = max(sp - lp, lc - sc); ml = width - credit
+        credit = sum(-L["side"] * L["entry"] for L in legs.values())
+        width = max(legs["SP"]["k"] - legs["LP"]["k"], (legs["LC"]["k"] - legs["SC"]["k"]) if "SC" in legs else 0); ml = width - credit
         if credit <= 0 or ml <= 0 or credit / ml < CFG["min_cr_ml"]:
             raise RuntimeError(f"credit {credit:.1f} is only {credit / max(ml, 1e-9) * 100:.0f}% of the max loss {ml:.1f} (min {CFG['min_cr_ml'] * 100:.0f}%)")
         return dict(legs=legs, credit=round(credit, 2), width=width, maxloss=round(ml, 2), sd=round(sd, 1), fwd=round(fwd, 1), spot=round(s, 1))
 
     # ------------------------------------------------------------------ loop body
     def open_pos(self, name=None):
-        return [p for p in self.st.get("pos", []) if p["status"] == "open" and (name is None or p["name"] == name)]
+        return [p for p in self.st.get("pos", []) if p["status"] == "open" and (name is None or p.get("book", p["name"]) == name)]
 
     def tick(self):
         with self.lock:
             t = now_ist(); hm = t.strftime("%H:%M"); today = t.date()
             for p in self.open_pos():
                 self._manage(p, today, hm)
-            for name in UNDER:
+            for name in BOOKS:
                 if not self.c[name]["on"] or not (CFG["start"] <= hm <= CFG["stop_entry"]):
                     continue
-                ex = self.target_expiry(name, today)
-                if not ex or any(p["name"] == name and p["expiry"] == str(ex) for p in self.st.get("pos", [])):
+                ex = self.target_expiry(BOOKS[name]["index"], today)
+                if not ex or any(p.get("book", p["name"]) == name and p["expiry"] == str(ex) for p in self.st.get("pos", [])):
                     continue
                 if time.time() - self._last_try.get(name, 0) < 300:        # retry an entry every 5 minutes at most
                     continue
@@ -210,25 +259,25 @@ class CondorBot:
                 except Exception as ex_:  # noqa: BLE001
                     why = str(ex_)[:160]; sk = self.st.setdefault("skip", {})
                     if sk.get(name) != why:
-                        sk[name] = why; self.note(f"{UNDER[name]['label']} {ex}: not entered yet - {why}")
+                        sk[name] = why; self.note(f"{BOOKS[name]['label']} {ex}: not entered yet - {why}")
             self._save()
 
-    def _enter(self, name, ex):
-        P = self.plan(name, ex); u = UNDER[name]
-        lot1 = int(self.b.opt_lot(name, ex, exchange=u["ex"]) or u["lot"]); lots = self.c[name]["lots"]; qty = lot1 * lots
-        p = dict(id=f"{name}-{ex}", name=name, expiry=str(ex), opened=now_ist().strftime("%Y-%m-%d %H:%M"), lot1=lot1, lots=lots, qty=qty,
-                 status="open", **P)
-        p["tp"] = round(CFG["tp"] * p["credit"], 2); p["sl"] = round(-CFG["sl"] * p["credit"], 2)
-        self.st.setdefault("pos", []).append(p); self.st.setdefault("skip", {}).pop(name, None)
-        L = p["legs"]
-        self.note(f"{u['label']} {ex} condor (paper): buy {L['LP']['k']:g} PE / sell {L['SP']['k']:g} PE / sell {L['SC']['k']:g} CE / buy {L['LC']['k']:g} CE, "
-                  f"credit {p['credit']:g} ({p['credit'] * qty:,.0f}), max loss {p['maxloss']:g} ({p['maxloss'] * qty:,.0f}), {lots} lot{'s' if lots > 1 else ''}; "
-                  f"1 SD {p['sd']:g} pts, forward {p['fwd']:g}")
-        self.alert(f"{u['label']} condor opened ({'LIVE' if self.live() else 'paper'}): {L['LP']['k']:g}/{L['SP']['k']:g} PE + {L['SC']['k']:g}/{L['LC']['k']:g} CE "
-                   f"{ex}, credit Rs {p['credit'] * qty:,.0f}, max loss Rs {p['maxloss'] * qty:,.0f}", key=f"condor:in:{p['id']}")
+    def _enter(self, book, ex):
+        B = BOOKS[book]; name = B["index"]; P = self.plan(book, ex); u = UNDER[name]
+        lot1 = int(self.b.opt_lot(name, ex, exchange=u["ex"]) or u["lot"]); lots = self.c[book]["lots"]; qty = lot1 * lots
+        p = dict(id=f"{book}-{ex}", name=name, book=book, kind=B["kind"], label=B["label"], expiry=str(ex), opened=now_ist().strftime("%Y-%m-%d %H:%M"),
+                 lot1=lot1, lots=lots, qty=qty, status="open", **P)
+        p["tp"] = round(CFG["tp"] * p["credit"], 2)
+        p["sl"] = round(-B["sl"] * p["credit"], 2) if B["sl"] else round(-p["maxloss"] * 2, 2)       # no stop for the put spread (tasty)
+        self.st.setdefault("pos", []).append(p); self.st.setdefault("skip", {}).pop(book, None)
+        L = p["legs"]; desc = " / ".join(f"{'buy' if L[k]['side'] > 0 else 'sell'} {L[k]['k']:g} {L[k]['typ']}" for k in ("LP", "SP", "SC", "LC") if k in L)
+        self.note(f"{B['label']} {ex} (paper): {desc}, credit {p['credit']:g} ({p['credit'] * qty:,.0f}), max loss {p['maxloss']:g} ({p['maxloss'] * qty:,.0f}), "
+                  f"{lots} lot{'s' if lots > 1 else ''}; 1 SD {p['sd']:g} pts, forward {p['fwd']:g}")
+        self.alert(f"{B['label']} opened ({'LIVE' if self.live() else 'paper'}): {desc} {ex}, credit Rs {p['credit'] * qty:,.0f}, max loss Rs {p['maxloss'] * qty:,.0f}",
+                   key=f"condor:in:{p['id']}")
         if self.live() and self.ask:
             p["await_ok"] = True
-            self.alert(f"{u['label']} condor {ex} is ready - open the app to see its payoff and tap Deploy to place it on Angel", key=f"condor:ask:{p['id']}")
+            self.alert(f"{B['label']} {ex} is ready - open the app to see its payoff and tap Deploy to place it on Angel", key=f"condor:ask:{p['id']}")
         elif self.live():
             self._live_enter(p)
 
@@ -301,14 +350,14 @@ class CondorBot:
     def _finish(self, p):
         p["status"] = "closed"; p["pnl_unit"] = round(p["credit"] - sum((p["exit"][k] if L["side"] < 0 else -p["exit"][k]) for k, L in p["legs"].items()), 2)
         p["pnl"] = round(p["pnl_unit"] * p["qty"] - self.costs(p, p["exit"]))
-        h = {k: p.get(k) for k in ("id", "name", "expiry", "opened", "exit_at", "closing", "qty", "lots", "credit", "maxloss", "width", "pnl", "pnl_unit", "sd")}
+        h = {k: p.get(k) for k in ("id", "name", "book", "label", "expiry", "opened", "exit_at", "closing", "qty", "lots", "credit", "maxloss", "width", "pnl", "pnl_unit", "sd")}
         h["strikes"] = {k: L["k"] for k, L in p["legs"].items()}
         lv = p.get("live") or {}
         if lv.get("on"):
             h["live_pnl"] = self.live_pnl(p)
         with open(self.hp, "a") as f:
             f.write(json.dumps(h) + "\n")
-        msg = f"{UNDER[p['name']]['label']} condor {p['expiry']} closed - {p['closing']}: paper {'+' if p['pnl'] >= 0 else '-'}Rs {abs(p['pnl']):,}"
+        msg = f"{p.get('label') or UNDER[p['name']]['label'] + ' condor'} {p['expiry']} closed - {p['closing']}: paper {'+' if p['pnl'] >= 0 else '-'}Rs {abs(p['pnl']):,}"
         if h.get("live_pnl") is not None:
             msg += f", LIVE {'+' if h['live_pnl'] >= 0 else '-'}Rs {abs(h['live_pnl']):,} (before charges)"
         self.note(msg); self.alert(msg, key=f"condor:out:{p['id']}")
@@ -344,16 +393,24 @@ class CondorBot:
         try:
             acc = self.b.account(); rm = acc.get("rms") or {}
             free = rm.get("availablelimitmargin") or rm.get("net") or acc.get("net") or 0
-            need = CFG["margin_lot"][p["name"]] * p["lots"]
+            need = CFG["margin_lot"][p.get("book", p["name"])] * p["lots"]
             if free and free < need:
                 lv.update(on=False, why=f"margin: Angel shows Rs {free:,.0f} free, about Rs {need:,.0f} needed")
-                self.note("LIVE not sent - " + lv["why"]); self.alert(f"{UNDER[p['name']]['label']} condor NOT sent live - {lv['why']}", key=f"condor:mg:{p['id']}")
+                self.note("LIVE not sent - " + lv["why"]); self.alert(f"{p.get('label', p['name'])} NOT sent live - {lv['why']}", key=f"condor:mg:{p['id']}")
                 return
         except Exception as ex:  # noqa: BLE001
             self.note(f"margin check failed ({str(ex)[:80]}) - sending anyway, Angel checks margin itself")
-        for k in ("LP", "LC"):
+        for k in self._longs(p):
             lv["legs"][k]["state"] = "buying"; self._send(p, k, "BUY")
-        self.note(f"LIVE {p['id']}: wing buy orders sent ({p['legs']['LP']['tsym']}, {p['legs']['LC']['tsym']})")
+        self.note(f"LIVE {p['id']}: wing buy orders sent ({', '.join(p['legs'][k]['tsym'] for k in self._longs(p))})")
+
+    @staticmethod
+    def _longs(p):
+        return [k for k in ("LP", "LC") if k in p["legs"]]
+
+    @staticmethod
+    def _shorts(p):
+        return [k for k in ("SP", "SC") if k in p["legs"]]
 
     def _live_manage(self, p, why):
         lv = p["live"]; om = self._om()
@@ -383,33 +440,34 @@ class CondorBot:
                     else:
                         self._send(p, k, x["side_now"], 0.01 + 0.01 * x.get("tries", 0))
         L = lv["legs"]
+        LO, SH = self._longs(p), self._shorts(p)
         if lv["stage"] == "wings":
-            if all(L[k]["state"] == "long" for k in ("LP", "LC")):
+            if all(L[k]["state"] == "long" for k in LO):
                 lv["stage"] = "shorts"
-                for k in ("SP", "SC"):
+                for k in SH:
                     L[k]["state"] = "selling"; self._send(p, k, "SELL")
                 self.note(f"LIVE {p['id']}: wings filled, short sells sent")
-            elif any(L[k]["state"] == "failed" for k in ("LP", "LC")):
+            elif any(L[k]["state"] == "failed" for k in LO):
                 self._live_abort(p, "a wing did not fill")
         elif lv["stage"] == "shorts":
-            if all(L[k]["state"] == "short" for k in ("SP", "SC")):
+            if all(L[k]["state"] == "short" for k in SH):
                 lv["stage"] = "open"; self.note(f"LIVE {p['id']}: condor open on Angel")
                 self.alert(f"{p['id']} condor open on Angel (LIVE)", key=f"condor:liveopen:{p['id']}")
-            elif any(L[k]["state"] == "failed" for k in ("SP", "SC")):
+            elif any(L[k]["state"] == "failed" for k in SH):
                 self._live_abort(p, "a short did not sell")
         if why and lv["stage"] in ("open", "shorts", "wings") and not lv.get("exiting"):
             lv["exiting"] = why; lv["stage"] = "exit_shorts"
-            for k in ("SP", "SC"):
+            for k in SH:
                 if L[k]["state"] == "short":
                     L[k].update(state="closing", tries=0); self._send(p, k, "BUY", 0.02)
                 elif L[k]["state"] == "selling":
                     self._cancel(L[k].get("oid")); L[k]["state"] = "cancelled"
-            for k in ("LP", "LC"):
+            for k in LO:
                 if L[k]["state"] == "buying":
                     self._cancel(L[k].get("oid")); L[k]["state"] = "cancelled"
-        if lv["stage"] == "exit_shorts" and all(L[k]["state"] in ("done", "cancelled", "failed", "none") for k in ("SP", "SC")):
+        if lv["stage"] == "exit_shorts" and all(L[k]["state"] in ("done", "cancelled", "failed", "none") for k in SH):
             lv["stage"] = "exit_wings"
-            for k in ("LP", "LC"):
+            for k in LO:
                 if L[k]["state"] == "long":
                     L[k].update(state="closing", tries=0); self._send(p, k, "SELL", 0.02)
 
@@ -508,8 +566,8 @@ class CondorBot:
         except Exception:  # noqa: BLE001
             pass
         out = {}
-        for n in list(UNDER) + ["ALL"]:
-            P = [h["pnl"] for h in H if n == "ALL" or h["name"] == n]
+        for n in list(BOOKS) + ["ALL"]:
+            P = [h["pnl"] for h in H if n == "ALL" or h.get("book", h["name"]) == n]
             eq = pk = dd = 0
             for x in P:
                 eq += x; pk = max(pk, eq); dd = min(dd, eq - pk)
@@ -520,11 +578,11 @@ class CondorBot:
 
     def status(self):
         nxt = {}
-        for n in UNDER:
+        for n in BOOKS:
             try:
-                ex = self.target_expiry(n)
+                ex = self.target_expiry(BOOKS[n]["index"])
                 if not ex:
-                    E = [e for e in monthly(self.b.opt_expiries(n, exchange="NFO")) if (e - now_ist().date()).days > CFG["dte"][1]]
+                    E = [e for e in monthly(self.b.opt_expiries(BOOKS[n]["index"], exchange="NFO")) if (e - now_ist().date()).days > CFG["dte"][1]]
                     ex2 = E[0] if E else None
                     nxt[n] = dict(window=False, next=str(ex2) if ex2 else None,
                                   opens=str(ex2 - timedelta(days=CFG["dte"][1])) if ex2 else None)
@@ -532,7 +590,7 @@ class CondorBot:
                     nxt[n] = dict(window=True, next=str(ex))
             except Exception:  # noqa: BLE001
                 nxt[n] = {}
-        return dict(live=self.live(), ask=self.ask, cfg=self.c, under={n: dict(label=u["label"], k=u["k"], wing=u["wing"], rnd=u["rnd"]) for n, u in UNDER.items()},
+        return dict(live=self.live(), ask=self.ask, cfg=self.c, books={k: dict(label=v["label"], kind=v["kind"], index=v["index"], stop=bool(v["sl"])) for k, v in BOOKS.items()}, under={n: dict(label=u["label"], k=u["k"], wing=u["wing"], rnd=u["rnd"]) for n, u in UNDER.items()},
                     rules=dict(dte=CFG["dte"], start=CFG["start"], stop_entry=CFG["stop_entry"], tp=CFG["tp"], sl=CFG["sl"], exit_dte=CFG["exit_dte"],
                                max_gap=CFG["max_gap"], min_cr_ml=CFG["min_cr_ml"]),
                     open=self.open_pos(), windows=nxt, skip=self.st.get("skip", {}), notes=self.st.get("notes", [])[-20:],
