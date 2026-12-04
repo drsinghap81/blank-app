@@ -50,7 +50,7 @@ def trades(d, F1, F2, G, rr, side_ok=("L", "S"), wide=None, surge=None):
         if not side or side not in side_ok or (surge and not body[i] >= surge * avgb[i - 1]):
             i += 1; continue
         ent = h[i] * 1.00001 if side == "L" else l[i] * 0.99999; stp = l[i] if side == "L" else h[i]; risk = abs(ent - stp)
-        if not (0.001 <= risk / ent <= 0.015):
+        if not (float(os.environ.get("MINR", "0.001")) <= risk / ent <= 0.04):
             i += 1; continue
         tgt = ent + rr * risk if side == "L" else ent - rr * risk; j0 = None
         for j in range(i + 1, min(i + 4, n)):
@@ -102,6 +102,9 @@ if __name__ == "__main__":
     pilot = bool(os.environ.get("PILOT"))
     for sym in (("BTCUSDT",) if pilot else ("BTCUSDT", "ETHUSDT")):
         d = load(sym, (2026, 5) if pilot else (2020, 1))
+        TF = os.environ.get("TF")
+        if TF:      # 5 Dec 2026: same rules on bigger candles (costs are a smaller share of the candle-sized stop)
+            d = d.resample(TF).agg(dict(o="first", h="max", l="min", c="last")).dropna()
         print(f"R| {sym}: {len(d)} bars {d.index[0]} .. {d.index[-1]}", flush=True)
         MODE = os.environ.get("MODE", "rr")
         for F1, F2, G in ((0.001, 0.002, 0.002), (0.0015, 0.003, 0.003), (0.0007, 0.0015, 0.0015)):
