@@ -34,9 +34,10 @@ def load(sym, start):
     d = pd.concat(out); d.columns = ["t", "o", "h", "l", "c"]; d["t"] = pd.to_datetime(d.t, unit="ms")
     return d.drop_duplicates("t").set_index("t").sort_index()
 
-def trades(d, F1, F2, G, rr, side_ok=("L", "S")):
+def trades(d, F1, F2, G, rr, side_ok=("L", "S"), wide=None, surge=None):
     c, h, l = d.c.values, d.h.values, d.l.values; n = len(c)
     s20 = d.c.rolling(20).mean().values; s200 = d.c.rolling(200).mean().values
+    o = d.o.values; body = np.abs(d.c.values - o); avgb = pd.Series(body).rolling(50).mean().values
     out = []; i = 230; busy = 0
     while i < n - 4:
         if i < busy:
@@ -46,7 +47,7 @@ def trades(d, F1, F2, G, rr, side_ok=("L", "S")):
             i += 1; continue
         hi, lo = max(s20[i], s200[i]), min(s20[i], s200[i]); prev_hi, prev_lo = max(s20[i - 1], s200[i - 1]), min(s20[i - 1], s200[i - 1])
         side = "L" if c[i] > hi and not c[i - 1] > prev_hi else "S" if c[i] < lo and not c[i - 1] < prev_lo else None
-        if not side or side not in side_ok:
+        if not side or side not in side_ok or (surge and not body[i] >= surge * avgb[i - 1]):
             i += 1; continue
         ent = h[i] * 1.00001 if side == "L" else l[i] * 0.99999; stp = l[i] if side == "L" else h[i]; risk = abs(ent - stp)
         if not (0.001 <= risk / ent <= 0.015):
@@ -62,6 +63,16 @@ def trades(d, F1, F2, G, rr, side_ok=("L", "S")):
         if j0 is None:
             i += 1; continue
         res = None
+        if wide:      # "enter near, take profits away": exit at the close once SMA20 and SMA200 are W apart (or the stop)
+            for j in range(j0, n):
+                if (side == "L" and l[j] <= stp) or (side == "S" and h[j] >= stp):
+                    res = -1.0; break
+                if j > j0 and abs(s20[j] / s200[j] - 1) >= wide:
+                    res = ((c[j] - ent) if side == "L" else (ent - c[j])) / risk; break
+            if res is None:
+                break
+            out.append(dict(t=d.index[i], side=side, R=res, riskpct=risk / ent)); busy = j + 1; i = j + 1
+            continue
         for j in range(j0, n):
             if side == "L":
                 if l[j] <= stp: res = -1.0; break
@@ -92,6 +103,12 @@ if __name__ == "__main__":
     for sym in (("BTCUSDT",) if pilot else ("BTCUSDT", "ETHUSDT")):
         d = load(sym, (2026, 5) if pilot else (2020, 1))
         print(f"R| {sym}: {len(d)} bars {d.index[0]} .. {d.index[-1]}", flush=True)
+        MODE = os.environ.get("MODE", "rr")
         for F1, F2, G in ((0.001, 0.002, 0.002), (0.0015, 0.003, 0.003), (0.0007, 0.0015, 0.0015)):
-            for rr in (2, 3):
-                report(sym, d, f"flat20<={F1 * 100:.2f}%/30m flat200<={F2 * 100:.2f}%/2h near<={G * 100:.2f}% 1:{rr}", trades(d, F1, F2, G, rr))
+            if MODE == "rr":
+                for rr in (2, 3):
+                    report(sym, d, f"flat20<={F1 * 100:.2f}%/30m flat200<={F2 * 100:.2f}%/2h near<={G * 100:.2f}% 1:{rr}", trades(d, F1, F2, G, rr))
+            else:
+                for W in (0.006, 0.01, 0.02):
+                    for sg in (None, 1.5):
+                        report(sym, d, f"near<={G * 100:.2f}% {'power-surge body>=1.5x ' if sg else ''}exit when 20/200 apart >= {W * 100:.1f}%", trades(d, F1, F2, G, 0, wide=W, surge=sg))
