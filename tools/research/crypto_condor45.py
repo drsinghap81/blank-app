@@ -55,20 +55,21 @@ def find(cur, exp, target, t, d0):
     return None
 
 
-def last_fridays(n):
+def last_fridays(n, monthly=True):
     t = datetime.now(timezone.utc).replace(hour=8, minute=0, second=0, microsecond=0); out = []
     while len(out) < n:
         t -= timedelta(days=1)
-        if t.weekday() == 4 and (t + timedelta(days=7)).month != t.month and t < datetime.now(timezone.utc) - timedelta(days=1):
+        if t.weekday() == 4 and (not monthly or (t + timedelta(days=7)).month != t.month) and t < datetime.now(timezone.utc) - timedelta(days=1):
             out.append(t)
     return out
 
 
-def run(cur, pilot):
-    P = daily(f"{cur}-PERPETUAL", pd.Timestamp.utcnow().tz_localize(None) - pd.Timedelta(days=1300), pd.Timestamp.utcnow().tz_localize(None))
+def run(cur, pilot, DTE=45):
+    P = daily(f"{cur}-PERPETUAL", pd.Timestamp.utcnow().tz_localize(None) - pd.Timedelta(days=1400), pd.Timestamp.utcnow().tz_localize(None))
     rows = []
-    for exp in last_fridays(4 if pilot else 34):
-        exp = pd.Timestamp(exp.replace(tzinfo=None)); d0 = exp - pd.Timedelta(days=45)
+    TX = {7: 0, 15: 7, 30: 14, 45: 21, 60: 28}[DTE]
+    for exp in last_fridays(4 if pilot else (34 if DTE >= 30 else 140), monthly=DTE >= 30):
+        exp = pd.Timestamp(exp.replace(tzinfo=None)); d0 = exp - pd.Timedelta(days=DTE)
         if P is None or d0 not in P.index:
             continue
         f = float(P[d0])
@@ -113,7 +114,7 @@ def run(cur, pilot):
                     why, pnl = "tp", now; break
                 if now <= -2 * cr:
                     why, pnl = "stop", now; break
-                if left <= 21:
+                if TX and left <= TX:
                     why, pnl = "21d", now; break
             if pnl is None:
                 S = float(P[exp]) if exp in P.index else f
@@ -125,11 +126,12 @@ def run(cur, pilot):
     for kk, g in T.groupby("kk") if len(T) else []:
         g = g.sort_values("exp"); eq = g.roc.cumsum(); dd = (eq - eq.cummax()).min(); rec = g[g.exp >= g.exp.max() - pd.Timedelta(days=365)]
         yrs = max(0.5, (g.exp.max() - g.exp.min()).days / 365.25)
-        print(f"R| {cur} 45-day condor shorts {kk} SD | {len(g)} tr {g.exp.min():%Y-%m} to {g.exp.max():%Y-%m} won {(g.pnl > 0).mean() * 100:.0f}% | avg return on max loss {g.roc.mean() * 100:+.1f}% "
+        print(f"R| {cur} {DTE}-day condor shorts {kk} SD | {len(g)} tr {g.exp.min():%Y-%m} to {g.exp.max():%Y-%m} won {(g.pnl > 0).mean() * 100:.0f}% | avg return on max loss {g.roc.mean() * 100:+.1f}% "
               f"(sum {g.roc.sum() * 100:+.0f}% = {g.roc.sum() / yrs / 2 * 100:+.0f}%/yr on 2x max loss) | worst {g.roc.min() * 100:+.0f}% worst run {dd * 100:+.0f}% | last 12m sum {rec.roc.sum() * 100:+.0f}% | credit/maxloss {(g.cr / g.ml).median():.2f} | exits {g.why.value_counts().to_dict()}", flush=True)
 
 
 if __name__ == "__main__":
     pilot = bool(os.environ.get("PILOT"))
-    for cur in ("BTC", "ETH"):
-        run(cur, pilot)
+    for D in [int(x) for x in os.environ.get("DTES", "7,15,30,60").split(",")]:
+        for cur in ("BTC", "ETH"):
+            run(cur, pilot, D)
