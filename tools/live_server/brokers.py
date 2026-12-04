@@ -251,7 +251,7 @@ class AngelEquity:
         return [dict(id=o.get("orderid"), symbol=str(o.get("tradingsymbol", "")).replace("-EQ", ""), side=o.get("transactiontype"),
                      qty=o.get("quantity"), price=o.get("price"), trigger=o.get("triggerprice"), status=o.get("status"),
                      avg=float(o.get("averageprice") or 0), filled=int(float(o.get("filledshares") or 0)),
-                     variety=o.get("variety"), text=o.get("text"), time=o.get("updatetime"))
+                     variety=o.get("variety"), text=o.get("text"), time=o.get("updatetime"), exchange=o.get("exchange"))
                 for o in (self._data(self._call(api.orderBook)) or [])]
 
     def trades(self):

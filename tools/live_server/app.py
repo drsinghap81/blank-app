@@ -3577,10 +3577,24 @@ def _bot_contracts():
     return out
 
 
+_FNO_SYM = re.compile(r"\d.*(CE|PE|FUT)$")
+
+
+def _is_fno(sym, exch=None):
+    """an F&O / MCX contract (kept by the stocks-only exit) - by exchange when known, else by its trading symbol."""
+    if exch:
+        return str(exch).upper() not in ("NSE", "BSE")
+    return bool(_FNO_SYM.search(str(sym or "").upper()))
+
+
 def kill_plan(level, holdings=False):
     t = ist_now(); bots = _bot_contracts(); P = broker.all_positions(); O = broker.open_orders()
+    if level == "stocks":                                  # 4 Dec 2026 (Amritpal: "I want to keep fno and options trades intact")
+        holdings = True
     try:
-        G = broker.gtt_list() if level == "all" else []
+        G = broker.gtt_list() if level in ("all", "stocks") else []
+        if level == "stocks":
+            G = [g_ for g_ in G if not _is_fno(g_.get("symbol"))]
     except Exception as ex:  # noqa: BLE001
         G = []; log("kill_gtt_list", error=str(ex)[:160])
     pos, orders = [], []
@@ -3591,19 +3605,32 @@ def kill_plan(level, holdings=False):
             continue
         if level == "all" and deliv and not holdings:
             continue
+        if level == "stocks" and _is_fno(p["tsym"], p.get("exchange")):
+            continue
         pos.append(dict(p, bot=own or "", side="SELL" if p["netqty"] > 0 else "BUY", open=_kill_open(p["exchange"], t)))
     for o in O:
         sym = str(o.get("symbol") or "")
         if level == "bots" and not any(sym == k or sym == k.replace("-EQ", "") for k in bots):
             continue
+        if level == "stocks" and _is_fno(sym, o.get("exchange")):
+            continue
         orders.append(o)
-    hold = []
-    if level == "all" and holdings:
+    hold = []; warn = None
+    if level in ("all", "stocks") and holdings:
         acc = account_cached(30); have = {p["tsym"].replace("-EQ", "") for p in pos if p["exchange"] == "NSE"}
         hold = [dict(symbol=h["symbol"], qty=h["qty"], ltp=h.get("ltp")) for h in acc.get("holdings") or [] if h["qty"] > 0 and h["symbol"] not in have]
-    return dict(level=level, holdings=bool(holdings), positions=pos, orders=orders, gtts=G, sell_holdings=hold,
-                confirm="KILL" if level == "all" else "SQUARE OFF", ist=t.isoformat(timespec="minutes"),
-                automation="MANUAL NOW: every automatic entry stops" if level == "all" else "bots' auto off: Top Bottom auto-approve, option trader to paper, Turtle disarmed")
+        coll = float((acc.get("rms") or {}).get("collateral") or 0)
+        fo_open = [p for p in P if _is_fno(p["tsym"], p.get("exchange"))]
+        if coll > 0 and level == "stocks":
+            warn = (f"Rs {coll:,.0f} of pledged shares back your F&O margin. Selling them removes that margin: with F&O positions open "
+                    f"({len(fo_open)} now) Angel may need the same amount in cash, or square off / charge a shortfall penalty. Angel may also "
+                    "reject a sell of pledged shares until they are unpledged - add cash or unpledge first if you keep the F&O trades.")
+    word = {"all": "KILL", "stocks": "SELL ALL STOCKS"}.get(level, "SQUARE OFF")
+    auto_txt = {"all": "MANUAL NOW: every automatic entry stops",
+                "stocks": "stock automation off (auto stock buys / sells, auto baskets); F&O, options, MCX bots and crypto keep running"}.get(
+        level, "bots' auto off: Top Bottom auto-approve, option trader to paper, Turtle disarmed")
+    return dict(level=level, holdings=bool(holdings), positions=pos, orders=orders, gtts=G, sell_holdings=hold, margin_warning=warn,
+                confirm=word, ist=t.isoformat(timespec="minutes"), automation=auto_txt)
 
 
 class KillBody(BaseModel):
@@ -3616,8 +3643,8 @@ class KillBody(BaseModel):
 
 @app.post("/api/kill/preview")
 def kill_preview(body: KillBody, _=Depends(auth)):
-    if body.level not in ("bots", "all"):
-        raise HTTPException(400, "level is bots or all")
+    if body.level not in ("bots", "all", "stocks"):
+        raise HTTPException(400, "level is bots, all or stocks")
     try:
         return kill_plan(body.level, body.holdings and body.level == "all")
     except Exception as ex:  # noqa: BLE001
@@ -3626,30 +3653,36 @@ def kill_preview(body: KillBody, _=Depends(auth)):
 
 @app.post("/api/kill")
 def kill_run(body: KillBody, request: Request, _=Depends(auth)):
-    if body.level not in ("bots", "all"):
-        raise HTTPException(400, "level is bots or all")
+    if body.level not in ("bots", "all", "stocks"):
+        raise HTTPException(400, "level is bots, all or stocks")
     ip = request.client.host if request.client else "?"; n, t0 = FAILS.get(ip, (0, 0))
     if n >= 5 and time.time() - t0 < 900:
         raise HTTPException(429, "too many attempts, wait 15 minutes")
-    want = "KILL" if body.level == "all" else "SQUARE OFF"
+    want = {"all": "KILL", "stocks": "SELL ALL STOCKS"}.get(body.level, "SQUARE OFF")
     if body.confirm.strip().upper() != want:
         raise HTTPException(400, f"type {want} to confirm")
     if not check_pw(body.password):
         FAILS[ip] = (n + 1, time.time()); raise HTTPException(401, "wrong password")
-    hold = bool(body.holdings and body.level == "all")
-    if hold and body.confirm_holdings.strip().upper() != "SELL HOLDINGS":
+    hold = bool(body.holdings and body.level == "all") or body.level == "stocks"
+    if hold and body.level == "all" and body.confirm_holdings.strip().upper() != "SELL HOLDINGS":
         raise HTTPException(400, "type SELL HOLDINGS to sell your delivery holdings too")
     res = dict(level=body.level, cancelled=[], gtt_cancelled=[], sent=[], not_sent=[], holdings_sent=[], errors=[], dry=not is_live())
     # 1. automation off first, so nothing re-enters while we close
     try:
-        if body.level == "all":
+        if body.level == "stocks":                     # stocks only: F&O / options / MCX bots and crypto keep running
+            c = auto_cfg(); c["stock_buy"] = False; c["stock_sell"] = False; _auto_save(c)
+            d = _b5_cfg()
+            if ((d.get("NSE") or {}).get("A") or {}).get("on"):
+                d["NSE"]["A"]["on"] = False; pth = os.path.join(DATA, "basket5.json"); tmp = pth + ".tmp"; json.dump(d, open(tmp, "w")); os.replace(tmp, pth)
+        elif body.level == "all":
             auto_manual(True)
         else:
             for inst in TB_DIRS:
                 _tb_set_auto(inst, False)
             otr_job().set_live(False)
-        for nm in STRD_NAMES:
-            strd_job(nm).set_live(False); strd_job(nm).kill_handover("kill switch" if body.level == "all" else "square-off from the app")
+        if body.level != "stocks":
+            for nm in STRD_NAMES:
+                strd_job(nm).set_live(False); strd_job(nm).kill_handover("kill switch" if body.level == "all" else "square-off from the app")
     except Exception as ex:  # noqa: BLE001
         res["errors"].append(f"automation: {str(ex)[:100]}")
     try:
@@ -3702,11 +3735,15 @@ def kill_run(body: KillBody, request: Request, _=Depends(auth)):
     #    ~2 minutes and stand down by themselves (closed_outside); the option trader's exit sells only what Angel still holds.
     try:
         px = {p["tsym"]: p.get("ltp") for p in P["positions"]}
+        if body.level == "stocks":
+            raise StopIteration
         if body.level == "all" or any(str(p["bot"]).startswith("Turtle") for p in P["positions"]):
             tmcx_job().kill_clear(px, "square-off from the app" if body.level == "bots" else "kill switch")
+    except StopIteration:
+        pass
     except Exception as ex:  # noqa: BLE001
         res["errors"].append(f"Turtle record: {str(ex)[:80]}")
-    for inst in TB_DIRS:
+    for inst in (TB_DIRS if body.level != "stocks" else ()):
         try:
             C = _tbr("commands.json", [], inst); C.append("/stop"); _tbw("commands.json", C, inst)
         except Exception:  # noqa: BLE001
@@ -3721,19 +3758,19 @@ def kill_run(body: KillBody, request: Request, _=Depends(auth)):
                 st_ = str((om.get(oid) or {}).get("status", "")).lower()
                 if st_ != "complete":
                     left.append(f"{p['tsym']} ({st_ or 'unknown'})")
-            if not left:                                  # only when everything filled: the trader then finds nothing to sell (no double sell)
+            if not left and body.level != "stocks":       # only when everything filled: the trader then finds nothing to sell (no double sell)
                 try:
                     otr_job().flat_all()
                 except Exception:  # noqa: BLE001
                     pass
-            alert("auto", "KILL" if body.level == "all" else "SQUARE OFF",
+            alert("auto", {"all": "KILL", "stocks": "EXIT STOCKS"}.get(body.level, "SQUARE OFF"),
                   (f"{len(sent) - len(left)} of {len(sent)} square-offs filled." if sent else "No positions to close.")
                   + (f" STILL OPEN: {', '.join(left)} - close them in Angel." if left else "")
                   + (f" Cancelled {len(res['cancelled'])} orders, {len(res['gtt_cancelled'])} GTTs." if (res["cancelled"] or res["gtt_cancelled"]) else ""),
                   key=f"kill:{time.time():.0f}")
         except Exception as ex:  # noqa: BLE001
             alert("auto", "KILL", f"Kill follow-up couldn't read Angel ({str(ex)[:60]}) - check Angel's order book and positions.", key=f"killx:{time.time():.0f}")
-    if live and (sent or res["cancelled"]):
+    if live and (sent or res["cancelled"] or res["holdings_sent"]):
         threading.Thread(target=follow, daemon=True).start()
     return res
 

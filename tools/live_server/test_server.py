@@ -2447,3 +2447,28 @@ def test_auto_trades_and_chart(tmp_path):
     for kind in ("otr", "turtle", "tb", "kalman", "kalman_trend", "ut"):
         I = BT.indicators(kind, bars); assert I and all(len(L["v"]) == 300 for L in I["lines"]), kind
     assert BT.indicators("otr", bars)["pane"]["levels"] == [60]
+
+
+def test_kill_stocks_keep_fno(tmp_path, monkeypatch):
+    """4 Dec 2026 (Amritpal: "I want to keep fno and options trades intact"): Exit all stocks sells holdings + today's stock buys, cancels stock
+    orders / GTTs, stock automation off; F&O, options, MCX positions, their orders and the bots stay."""
+    A, c = client(tmp_path, live="1")
+    tok = c.post("/api/login", json={"password": "pw"}).json()["token"]; h = {"Authorization": "Bearer " + tok}
+    from datetime import datetime as _dt
+    monkeypatch.setattr(A, "ist_now", lambda: _dt(2026, 12, 4, 11, 0)); monkeypatch.setattr(A, "_kill_open", lambda ex, t=None: True)
+    b = A.broker
+    b.apos = [dict(exchange="NFO", tsym="NIFTY29DEC2626000CE", token="2", netqty=130, product="INTRADAY", ltp=120.0),
+              dict(exchange="MCX", tsym="GOLDPETAL31DEC26FUT", token="1", netqty=1, product="CARRYFORWARD", ltp=12758.0),
+              dict(exchange="NSE", tsym="TCS-EQ", token="3", netqty=5, product="DELIVERY", ltp=4000.0)]
+    b.nfo["X1"] = dict(id="X1", symbol="NIFTY29DEC2626000CE", side="SELL", qty=130, price=100, trigger=101, status="open", avg=0.0, filled=0)
+    b.nfo["X2"] = dict(id="X2", symbol="INFY", side="BUY", qty=3, price=1500, trigger=None, status="open", avg=0.0, filled=0)
+    b.gtt_stop("RELIANCE", 10, 1200, 1190)
+    c0 = A.auto_cfg(); c0["stock_buy"] = True; A._auto_save(c0); A.otr_job().set_live(True)
+    pv = c.post("/api/kill/preview", headers=h, json={"level": "stocks"}).json()
+    assert [p["tsym"] for p in pv["positions"]] == ["TCS-EQ"] and [o["id"] for o in pv["orders"]] == ["X2"] and len(pv["gtts"]) == 1
+    assert [x["symbol"] for x in pv["sell_holdings"]] == ["RELIANCE"] and pv["confirm"] == "SELL ALL STOCKS"
+    assert c.post("/api/kill", headers=h, json={"level": "stocks", "password": "pw", "confirm": "KILL"}).status_code == 400
+    r = c.post("/api/kill", headers=h, json={"level": "stocks", "password": "pw", "confirm": "SELL ALL STOCKS"}).json()
+    assert any("TCS-EQ SELL 5" in x for x in r["sent"]) and not any("NIFTY" in x or "GOLD" in x for x in r["sent"])
+    assert b.nfo["X1"]["status"] == "open" and b.nfo["X2"]["status"] == "cancelled" and len(r["gtt_cancelled"]) == 1 and len(r["holdings_sent"]) == 1
+    assert A.auto_cfg()["stock_buy"] is False and A.otr_job().live() is True and not A.auto_cfg().get("manual_at")

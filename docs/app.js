@@ -2349,8 +2349,8 @@ async function loadAuto() {
     <p class="au3-foot">ON needs your app password. OFF and Pause all are one tap. Pausing never closes a position: open trades keep their stops. Tap a row for its settings.</p>
     <h3 class="au3-h">Safety · India (Angel)</h3>
     ${TD ? `<p class="au3-foot" style="margin-top:0">Loss alarms at −10 / −15 / −20% from your high and −3% in a day · now <b class="${(TD.top.from_high || 0) <= -10 ? 'down' : ''}">${TD.top.from_high == null ? '–' : fmt(TD.top.from_high, 1) + '%'}</b> from the high, today <b class="${TD.top.day_pnl < 0 ? 'down' : 'up'}">${TD.top.day_pct == null ? '–' : fmt(TD.top.day_pct, 2) + '%'}</b> · open risk ${TD.risk && TD.risk.pct != null ? fmt(TD.risk.pct, 1) + '%' : '–'}</p>` : ''}
-    <div class="au3-kill"><button class="au2-big stop" id="aukbots">Square off bot positions</button><button class="au2-big stop kill" id="aukall">⛔ Kill switch</button></div>
-    <p class="au3-foot">Square off: closes only what the bots hold (Top Bottom, Turtle, option trader), cancels their orders, turns them off. Kill switch: pauses everything, cancels EVERY order and GTT on Angel and closes every futures, options, MCX and intraday position; your delivery holdings are kept unless you choose to sell them too. Both show the list first and need your password.</p></div>`;
+    <div class="au3-kill"><button class="au2-big stop" id="aukbots">Square off bot positions</button><button class="au2-big stop" id="aukstk">Exit all stocks · keep F&amp;O</button><button class="au2-big stop kill" id="aukall">⛔ Kill switch</button></div>
+    <p class="au3-foot">Square off: closes only what the bots hold (Top Bottom, Turtle, option trader), cancels their orders, turns them off. Kill switch: pauses everything, cancels EVERY order and GTT on Angel and closes every futures, options, MCX and intraday position; your delivery holdings are kept unless you choose to sell them too. Exit all stocks: sells every delivery holding and today's stock buys, cancels stock orders and GTTs, turns stock automation off - every F&amp;O, options and MCX trade and bot keeps running. All three show the list first and need your password.</p></div>`;
   btLoad(el.querySelector('#aubt'));
   const sheet = el.querySelector('#ausheet'); let want = null;
   const word = () => 'AUTO';
@@ -2374,6 +2374,7 @@ async function loadAuto() {
     try {
       let hold = false;
       if (level === 'all') hold = window.confirm('Kill switch: ALSO SELL your delivery holdings (long-term stocks, ETFs)?\n\nOK = sell them too\nCancel = keep your holdings (recommended)');
+      if (level === 'stocks') hold = true;
       const pv = await lvApi('/api/kill/preview', { method: 'POST', body: JSON.stringify({ level, holdings: hold }) });
       const L = [];
       L.push(pv.positions.length ? `Close ${pv.positions.length} position(s):\n` + pv.positions.map((p) => `• ${p.side} ${Math.abs(p.netqty)} ${p.tsym}${p.bot ? ' (' + p.bot + ')' : ''}${p.open ? '' : ' - market shut, not now'}`).join('\n') : 'No positions to close.');
@@ -2381,18 +2382,21 @@ async function loadAuto() {
       if (level === 'all') L.push(pv.gtts.length ? `Cancel ${pv.gtts.length} GTT(s): ` + pv.gtts.map((g) => `${g.side} ${g.symbol}`).join(', ') : 'No GTTs.');
       if (pv.sell_holdings && pv.sell_holdings.length) L.push(`SELL ${pv.sell_holdings.length} holding(s): ` + pv.sell_holdings.map((h) => `${h.qty} ${h.symbol}`).join(', '));
       L.push('Automation: ' + pv.automation);
-      if (!window.confirm((level === 'all' ? '⛔ KILL SWITCH\n\n' : 'SQUARE OFF BOT POSITIONS\n\n') + L.join('\n\n') + '\n\nContinue?')) return;
+      if (level === 'stocks') L.push('KEPT: every F&O, options and MCX position and its orders.');
+      if (pv.margin_warning) L.push('⚠️ ' + pv.margin_warning);
+      if (!window.confirm(({ all: '⛔ KILL SWITCH\n\n', stocks: 'EXIT ALL STOCKS (F&O kept)\n\n' }[level] || 'SQUARE OFF BOT POSITIONS\n\n') + L.join('\n\n') + '\n\nContinue?')) return;
       const pw = window.prompt('App password'); if (!pw) return;
       const cf = window.prompt(`Type ${pv.confirm} to go ahead`); if (cf == null) return;
       let ch = '';
-      if (hold) { ch = window.prompt('Type SELL HOLDINGS to sell your delivery holdings too') || ''; }
+      if (hold && level === 'all') { ch = window.prompt('Type SELL HOLDINGS to sell your delivery holdings too') || ''; }
       const r = await lvApi('/api/kill', { method: 'POST', body: JSON.stringify({ level, holdings: hold, password: pw, confirm: cf, confirm_holdings: ch }) });
       const msg = [`${r.dry ? 'DRY RUN (Live orders is off): nothing was sent. ' : ''}Sent ${r.sent.length} square-off(s)`, `cancelled ${r.cancelled.length} order(s)` + (level === 'all' ? `, ${r.gtt_cancelled.length} GTT(s)` : ''),
         r.holdings_sent.length ? `${r.holdings_sent.length} holding sell(s)` : '', r.not_sent.length ? `not sent (market shut): ${r.not_sent.join('; ')}` : '', r.errors.length ? `PROBLEMS: ${r.errors.join('; ')}` : ''].filter(Boolean).join(' · ');
       alertMsg(msg + '. A summary of what filled follows in about a minute.', !r.errors.length); loadAuto();
     } catch (e) { alertMsg(e.message); }
   };
-  { const kb = el.querySelector('#aukbots'); if (kb) kb.addEventListener('click', () => killRun('bots')); const ka = el.querySelector('#aukall'); if (ka) ka.addEventListener('click', () => killRun('all')); }
+  { const kb = el.querySelector('#aukbots'); if (kb) kb.addEventListener('click', () => killRun('bots')); const ka = el.querySelector('#aukall'); if (ka) ka.addEventListener('click', () => killRun('all'));
+    const ks = el.querySelector('#aukstk'); if (ks) ks.addEventListener('click', () => killRun('stocks')); }
   const pz = el.querySelector('#aupause'); if (pz) pz.addEventListener('click', async () => { try { await lvApi('/api/auto/manual', { method: 'POST', body: '{}' }); alertMsg('Paused: nothing trades by itself. Open trades keep their stops.', true); loadAuto(); } catch (e) { alertMsg(e.message); } });
   const rs = el.querySelector('#auresume'); if (rs) rs.addEventListener('click', () => ask({ id: 'resume', n: 'everything that was ON before', kind: 'resume' }));
   // settings, only when a row is opened
