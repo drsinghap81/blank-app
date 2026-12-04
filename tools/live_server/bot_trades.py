@@ -58,10 +58,13 @@ def _num(v):
         return None
 
 
-def stocks(J, mk="NSE"):
+def stocks(J, mk="NSE", auto_syms=()):
+    """only what the automatic system bought (auto stock buys, auto baskets) and only once triggered - not hand-placed, adopted,
+    My-pick or still-waiting GTT entries (4 Dec 2026, Amritpal: "I see some stock also in list those should not be there")."""
     out = []
+    isauto = lambda sym, e: bool(e.get("auto")) or (sym in auto_syms and e.get("kind") not in ("MY_GTT", "ADOPT"))  # noqa: E731
     for sym, e in J.items():
-        if sym.startswith("_") or not isinstance(e, dict):
+        if sym.startswith("_") or not isinstance(e, dict) or not isauto(sym, e) or (e.get("state") or "open") == "pending":
             continue
         st = e.get("state") or "open"
         out.append(dict(id=f"stk:{sym}", bot=e.get("system") or "Stock buy", name=sym, mk=mk, side="BUY", state="pending" if st == "pending" else "open",
@@ -70,7 +73,7 @@ def stocks(J, mk="NSE"):
                         qty=e.get("qty"), chart=dict(src="stock", symbol=sym, mk=mk)))
     for k, e in list((J.get("_done") or {}).items())[-60:]:
         sym = k.split(":")[0]
-        if e.get("state") == "cancelled" or not e.get("exit"):
+        if e.get("state") == "cancelled" or not e.get("exit") or not isauto(sym, e):
             continue
         q = e.get("qty") or 0
         out.append(dict(id=f"stkd:{k}", bot=e.get("system") or "Stock buy", name=sym, mk=mk, side="BUY", state="closed", live=True,
@@ -84,7 +87,7 @@ def stocks(J, mk="NSE"):
 def opt_trader(st, hist_path, days=30):
     out = []; seen = set()
     for t in st.get("trades", []):
-        if t.get("state") == "cancelled":
+        if t.get("state") in ("cancelled", "pending"):
             continue
         seen.add((st.get("day"), t.get("key"), t.get("signal")))
         out.append(_otr_row(t, st.get("day")))
@@ -110,7 +113,7 @@ def _otr_row(t, day):
                 signal_t=ts_of(t.get("signal")), entry_t=ts_of(t.get("filled_at")), entry=_num(t.get("entry")), trigger=_num(t.get("trigger")),
                 exit_t=ts_of(t.get("exit_at")), exit=_num(t.get("exit")), stop=_num(t.get("stop0") or t.get("stop")), stop_now=_num(t.get("stop")),
                 target=_num(((t.get("half") or {}).get("px"))) if (t.get("half") or {}).get("px") else None, target_name="1R half booked",
-                why=t.get("why"), pnl=t.get("pnl"), live_entry=t.get("live_entry"), live_exit=t.get("live_exit"),
+                why=t.get("why"), pnl=t.get("pnl"), live_entry=t.get("live_entry"), live_exit=t.get("live_exit"), ind="otr", qty=lot or None,
                 chart=dict(src="angel", exch="NFO", token=str(t["token"]), iv="FIVE_MINUTE") if t.get("token") else None)
 
 
@@ -139,7 +142,8 @@ def straddle(job, hist_path, name="NIFTY"):
                                 name=f"{leg.get('tsym') or typ} (sold)", mk=ex, side="SELL", state="open" if x.get("exit") is None else "closed",
                                 live=bool((h.get("live") or {}).get("on")) and (h.get("live") or {}).get("rule") == b, entry_t=_hm(h["day"], h.get("at") or "09:20"),
                                 entry=_num(e), exit_t=_hm(h["day"], x.get("at")), exit=_num(x.get("exit")),
-                                stop=_num(e * 1.3) if e else None, stop_now=_num(x.get("stop")), target=None, why=x.get("why"),
+                                stop=_num(e * 1.3) if e else None, stop_now=_num(x.get("stop")), target=None, why=x.get("why"), qty=h.get("qty"),
+                                pnl=round((e - x["exit"]) * (h.get("qty") or 0)) if e and x.get("exit") is not None else None,
                                 chart=dict(src="angel", exch=ex, token=str(leg["token"]), iv="FIVE_MINUTE") if leg.get("token") else None))
     return out
 
@@ -150,12 +154,12 @@ def turtle(st, token_of):
         c = p.get("contract") or {}
         out.append(dict(id=f"tmcx:{nm}:{p.get('at')}", bot="Turtle MCX", name=f"{nm.replace('MCX:', '')} · {c.get('tsym')}", mk="MCX", side="BUY", state="open",
                         live=True, entry_t=ts_of(p.get("at")), entry=_num(p.get("entry")), exit_t=None, exit=None, stop=_num(p.get("fixed")),
-                        stop_now=_num(p.get("stop")), target=None, why=None, chart=dict(src="angel", exch="MCX", token=str(c.get("token") or token_of("MCX", c.get("tsym")) or ""), iv="ONE_DAY")))
+                        stop_now=_num(p.get("stop")), target=None, why=None, ind="turtle", chart=dict(src="angel", exch="MCX", token=str(c.get("token") or token_of("MCX", c.get("tsym")) or ""), iv="ONE_DAY")))
     for h in (st.get("hist") or [])[-30:]:
         tok = h.get("token") or token_of("MCX", h.get("tsym"))
         out.append(dict(id=f"tmcxh:{h.get('name')}:{h.get('at')}", bot="Turtle MCX", name=f"{str(h.get('name')).replace('MCX:', '')} · {h.get('tsym')}", mk="MCX", side="BUY",
                         state="closed", live=True, entry_t=ts_of(h.get("at")), entry=_num(h.get("entry")), exit_t=ts_of(h.get("out")), exit=_num(h.get("exit")),
-                        stop=_num(h.get("fixed")), stop_now=_num(h.get("stop")), target=None, why=h.get("why"), pnl=h.get("pnl"),
+                        stop=_num(h.get("fixed")), stop_now=_num(h.get("stop")), target=None, why=h.get("why"), pnl=h.get("pnl"), ind="turtle",
                         chart=dict(src="angel", exch="MCX", token=str(tok), iv="ONE_DAY") if tok else None))
     return out
 
@@ -179,25 +183,26 @@ def top_bottom(inst, label, d, token_of):
                         state="closed" if t.get("ExitDate") else "open", live=True, entry_t=ts_of(t.get("EntryDate")), entry=_num(t.get("Fill")),
                         exit_t=ts_of(t.get("ExitDate"), (15, 30)), exit=_num(t.get("ExitFill")),
                         stop=_num(t.get("Stop") or t.get("SL")), stop_now=_num(st.get("stop")) if not t.get("ExitDate") else None, target=None,
-                        why=t.get("Reason"), pnl=t.get("PnL_fill"), chart=dict(src="angel", exch=ex, token=str(tok), iv="ONE_DAY") if tok else None))
+                        why=t.get("Reason"), pnl=t.get("PnL_fill"), ind="tb", chart=dict(src="angel", exch=ex, token=str(tok), iv="ONE_DAY") if tok else None))
     return out
 
 
-def crypto_book(label, st, res, pair_of):
+def crypto_book(label, st, res, pair_of, ind=None):
     out = []
     for coin, C in (st.get("coins") or {}).items():
         pair = pair_of(coin)
         for t in (C.get("trades") or [])[-30:]:
             out.append(dict(id=f"cx:{label}:{coin}:{t.get('entry_t')}", bot=label, name=coin, mk="CRYPTO", side=t.get("side"), state="closed", live=None,
                             entry_t=ts_of(t.get("ets") or t.get("entry_t")), entry=_num(t.get("entry")), exit_t=ts_of(t.get("xts") or t.get("exit_t")), exit=_num(t.get("exit")),
-                            stop=_num(t.get("stop0") or t.get("stop")), stop_now=None, target=None, why=t.get("why"), pnl_pct=t.get("pct"),
+                            stop=_num(t.get("stop0") or t.get("stop")), stop_now=_num(t.get("stop")), target=None, why=t.get("why"), pnl_pct=t.get("pct"),
+                            ind=ind(coin) if callable(ind) else ind,
                             chart=dict(src="dcx", pair=pair, res=res)))
         p = C.get("pos")
         if p:
             out.append(dict(id=f"cx:{label}:{coin}:{p.get('entry_t')}", bot=label, name=coin, mk="CRYPTO", side="BUY" if p.get("side", 1) > 0 else "SELL",
                             state="open", live=bool(((st.get("lpos") or {}).get(coin))), entry_t=ts_of(p.get("ets") or p.get("entry_t")), entry=_num(p.get("entry")),
                             exit_t=None, exit=None, stop=_num(p.get("stop0") or p.get("stop")), stop_now=_num(p.get("stop")), target=None, why=None,
-                            chart=dict(src="dcx", pair=pair, res=res)))
+                            ind=ind(coin) if callable(ind) else ind, chart=dict(src="dcx", pair=pair, res=res)))
     return out
 
 
@@ -209,10 +214,54 @@ def crypto_tb(st, pair_of):
             out.append(dict(id=f"ctb:{key}:{t.get('entry_day')}", bot=f"Top Bottom crypto ({'buy+sell' if nm == 'both' else 'buy only'})", name=coin, mk="CRYPTO",
                             side=t.get("side"), state="closed", live=None, entry_t=ts_of(t.get("ts")) or ts_of(t.get("entry_day")), entry=_num(t.get("entry")),
                             exit_t=ts_of(t.get("exit_day")), exit=_num(t.get("exit")), stop=None, stop_now=None, target=None, why=t.get("why_out"),
-                            pnl_pct=t.get("pct"), chart=dict(src="dcx", pair=pair_of(coin), res="1D")))
+                            pnl_pct=t.get("pct"), ind="tb", chart=dict(src="dcx", pair=pair_of(coin), res="1D")))
         if bk.get("pos") and bk.get("open_trade"):
             t = bk["open_trade"]
             out.append(dict(id=f"ctb:{key}:{t.get('entry_day')}", bot=f"Top Bottom crypto ({'buy+sell' if nm == 'both' else 'buy only'})", name=coin, mk="CRYPTO",
                             side=t.get("side"), state="open", live=None, entry_t=ts_of(t.get("ts")) or ts_of(t.get("entry_day")), entry=_num(t.get("entry")),
-                            exit_t=None, exit=None, stop=None, stop_now=None, target=None, why=None, chart=dict(src="dcx", pair=pair_of(coin), res="1D")))
+                            exit_t=None, exit=None, stop=None, stop_now=None, target=None, why=None, ind="tb", chart=dict(src="dcx", pair=pair_of(coin), res="1D")))
     return out
+
+
+# ---------------------------------------------------------------- the bots' own indicators on a trade's chart (4 Dec 2026, Amritpal:
+# "charts I need with actual indicators marked"). bars = [[epoch, o, h, l, c, (vol)]] oldest first -> dict(lines=[...], pane=...).
+def indicators(kind, bars):
+    if not bars or not kind:
+        return None
+    t = [b[0] for b in bars]; h = [b[2] for b in bars]; l = [b[3] for b in bars]; c = [b[4] for b in bars]; n = len(c)
+    R = lambda v: [None if x is None else round(float(x), 4) for x in v]  # noqa: E731
+    if kind == "otr":                                    # option trader: RSI(14) > 60 cross, close above BB upper (20, 2), above VWAP; 5 EMA exit
+        import opt_trader as O
+        vw = []; pv = vv = 0.0; d0 = None
+        for i, b in enumerate(bars):
+            d = datetime.fromtimestamp(b[0], IST).date()
+            if d != d0:
+                pv = vv = 0.0; d0 = d
+            v = b[5] if len(b) > 5 and b[5] else 0.0
+            pv += (b[2] + b[3] + b[4]) / 3 * v; vv += v
+            vw.append(pv / vv if vv else None)
+        return dict(lines=[dict(name="BB upper (20, 2)", color="#8B5CF6", v=R(O.bb_upper(c))), dict(name="VWAP", color="#0EA5E9", v=R(vw)),
+                           dict(name="5 EMA (exit)", color="#F59E0B", v=R(O.ema(c, 5)))],
+                    pane=dict(name="RSI 14", v=R(O.rsi(c)), levels=[60]))
+    if kind == "turtle":                                 # Turtle 20/10: buy above the 20-day high, exit under the 10-day low
+        hi20 = [max(h[i - 20:i]) if i >= 20 else None for i in range(n)]; lo10 = [min(l[i - 10:i]) if i >= 10 else None for i in range(n)]
+        return dict(lines=[dict(name="20-day high (entry)", color="#0E9F6E", v=R(hi20)), dict(name="10-day low (exit)", color="#D64545", v=R(lo10))])
+    if kind == "tb":                                     # Top Bottom: last top / bottom of the daily close (every 1-day turn)
+        import sys
+        sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        import numpy as np
+        from topbottom_backtest import confirmed_swings
+        T, B, _ = confirmed_swings(np.asarray(c, float), 0.0)
+        f = lambda a: [None if x != x else float(x) for x in a]  # noqa: E731
+        return dict(lines=[dict(name="Last top (buy above)", color="#0E9F6E", v=R(f(T))), dict(name="Last bottom (sell below)", color="#D64545", v=R(f(B)))])
+    if kind in ("kalman", "kalman_trend"):               # Kalman Breakout Bands: close beyond the band; BTC 4-hour trades with the 200 SMA slope
+        import crypto_kb as K
+        _, up, lo, _ = K.bands(h, l, c)
+        L = [dict(name="Kalman upper band", color="#0E9F6E", v=R(up)), dict(name="Kalman lower band", color="#D64545", v=R(lo)), dict(name="Kalman line", color="#7C8CFF", v=R(K.kalman(c)))]
+        if kind == "kalman_trend":
+            L.append(dict(name="200-bar SMA (trend gate)", color="#94A3B8", v=R(K.trend(c)[2])))
+        return dict(lines=L)
+    if kind == "ut":                                     # UT Bot: ATR trailing stop (key 4.5, ATR 7) - signal when the close crosses it
+        import crypto_ut as U
+        return dict(lines=[dict(name="UT Bot trail (4.5 x ATR 7)", color="#F59E0B", v=R(U.ut(h, l, c)[1]))])
+    return None

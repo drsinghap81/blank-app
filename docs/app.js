@@ -1982,10 +1982,10 @@ async function strdLoad(box, name = 'NIFTY') {
 /* 4 Dec 2026 (Amritpal: "in auto ... if some order is triggered I need its chart with marking of when triggered, stopped and target hit
    as per bot strategy"): every bot's open and recent trades (server /api/auto/trades) - tap one for its chart with the entry, the stop it
    started with, the stop now, the target and the exit marked where they happened. Read-only. */
-const BT = { f: 'open' };
+const BT = { f: 'open', d: 30 };
 async function btLoad(box) {
   if (!box) return;
-  let J; try { J = await lvApi('/api/auto/trades?days=30', { timeout: 30000 }); } catch (e) { box.innerHTML = /404/.test(e.message) ? '' : `<p class="au3-foot">Bot trades: ${esc(e.message)}</p>`; return; }
+  let J; try { J = await lvApi('/api/auto/trades?days=' + BT.d, { timeout: 30000 }); } catch (e) { box.innerHTML = /404/.test(e.message) ? '' : `<p class="au3-foot">Bot trades: ${esc(e.message)}</p>`; return; }
   const T = J.trades || []; state._bt = T;
   const nOpen = T.filter((t) => t.state !== 'closed').length;
   const L = T.filter((t) => (BT.f === 'open' ? t.state !== 'closed' : t.state === 'closed'));
@@ -1995,13 +1995,20 @@ async function btLoad(box) {
     if (t.pnl_pct != null) return `<b class="${t.pnl_pct >= 0 ? 'up' : 'down'}">${t.pnl_pct >= 0 ? '+' : ''}${fmt(t.pnl_pct, 2)}%</b>`;
     if (t.exit != null && t.entry) { const r = (t.side === 'SELL' ? t.entry - t.exit : t.exit - t.entry) / t.entry * 100; return `<b class="${r >= 0 ? 'up' : 'down'}">${r >= 0 ? '+' : ''}${fmt(r, 1)}%</b>`; }
     return ''; };
+  const rs = (v) => (v == null ? '–' : `${v >= 0 ? '+' : '−'}₹${fmt(Math.abs(v), 0, 'en-IN')}`), pc = (v) => (v == null ? '–' : `${v >= 0 ? '+' : ''}${fmt(v, 2)}%`);
+  const S = J.summary || [], TT = J.total || {};
   box.innerHTML = `<h3 class="au3-h">Bot trades</h3>
-    <div class="lv-seg" role="group" aria-label="Bot trades"><button data-btf="open" class="${BT.f === 'open' ? 'on' : ''}">Open now (${nOpen})</button><button data-btf="closed" class="${BT.f === 'closed' ? 'on' : ''}">Closed · 30 days (${T.length - nOpen})</button></div>
+    <div class="lv-seg" role="group" aria-label="Period">${[[30, '30 days'], [90, '90 days'], [365, '1 year']].map(([d, l]) => `<button data-btd="${d}" class="${BT.d === d ? 'on' : ''}">${l}</button>`).join('')}</div>
+    ${S.length ? `<section class="summary"><div class="stat"><b class="${(TT.pnl || 0) >= 0 ? 'up' : 'down'}">${rs(TT.pnl)}</b><span>India bots, ${TT.n} closed · ${TT.n ? fmt(TT.won / TT.n * 100, 0) : 0}% won · before charges</span></div><div class="stat"><b>${TT.open}</b><span>open now</span></div></section>
+    <div class="bt-sum"><div class="bt-sh"><span>Strategy</span><span>Trades</span><span>Won</span><span>Avg a trade</span><span>P&amp;L</span></div>
+      ${S.map((g) => `<div><span>${esc(g.bot)}${g.open ? ` <small>· ${g.open} open</small>` : ''}</span><span>${g.n}${g.live && g.paper ? ` <small>(${g.live} live)</small>` : g.paper && !g.live ? ' <small>paper</small>' : ''}</span><span>${g.n ? fmt(g.won / g.n * 100, 0) + '%' : '–'}</span><b class="${(g.avg_pct || 0) >= 0 ? 'up' : 'down'}">${pc(g.avg_pct)}</b><b class="${(g.pnl || 0) >= 0 ? 'up' : 'down'}">${g.pnl != null ? rs(g.pnl) : g.sum_pct != null ? pc(g.sum_pct) + ' <small>sum</small>' : '–'}</b></div>`).join('')}</div>` : ''}
+    <div class="lv-seg" role="group" aria-label="Bot trades"><button data-btf="open" class="${BT.f === 'open' ? 'on' : ''}">Open now (${nOpen})</button><button data-btf="closed" class="${BT.f === 'closed' ? 'on' : ''}">Closed (${T.length - nOpen})</button></div>
     <div class="au3-list">${L.length ? L.slice(0, 60).map((t) => `<button class="au3-row bt-row" data-bt="${esc(t.id)}"><span class="au3-txt"><b>${esc(t.name)} <span class="chip ${t.side === 'SELL' ? 'sell' : 'buy'}">${t.side || ''}</span>${t.live ? ' <span class="lv-mode live">LIVE</span>' : t.live === false ? ' <span class="lv-mode dry">PAPER</span>' : ''}</b>
       <small>${esc(t.bot)} · in ${px(t.entry)} ${tm(t.entry_t)}${t.exit != null ? ` · out ${px(t.exit)} ${tm(t.exit_t)}${t.why ? ` (${esc(String(t.why))})` : ''}` : t.stop_now != null || t.stop != null ? ` · stop ${px(t.stop_now != null ? t.stop_now : t.stop)}` : ''}</small></span>
       <span class="bt-res">${res(t)}${t.chart ? ' 📈' : ''}</span></button>`).join('') : `<p class="au3-foot" style="margin:6px 0">${BT.f === 'open' ? 'No bot position open right now.' : 'No closed bot trades in the last 30 days.'}</p>`}</div>
     ${(J.errors || []).length ? `<p class="au3-foot">Not read: ${esc(J.errors.join(' · '))}</p>` : ''}`;
   box.querySelectorAll('[data-btf]').forEach((b) => b.addEventListener('click', () => { BT.f = b.dataset.btf; btLoad(box); }));
+  box.querySelectorAll('[data-btd]').forEach((b) => b.addEventListener('click', () => { BT.d = +b.dataset.btd; btLoad(box); }));
   box.querySelectorAll('[data-bt]').forEach((b) => b.addEventListener('click', () => { const t = T.find((x) => x.id === b.dataset.bt); if (t) btChart(t); }));
 }
 async function btChart(t, back) {
@@ -2019,17 +2026,23 @@ async function btChart(t, back) {
   $('#sheet').hidden = false; document.body.style.overflow = 'hidden'; if (!back) history.pushState({ sheet: 1 }, '');
   const box = $('#btcv');
   if (!t.chart || !window.LightweightCharts) { box.innerHTML = '<p class="muted pad">No chart for this contract (it has expired out of Angel\'s list).</p>'; return; }
-  let bars = [], daily = false, IST = 19800;
+  let bars = [], daily = false, IST = 19800, IND = null, imap = null;
   try {
     if (t.chart.src === 'stock') {
       const D = await tdChartData({ symbol: t.chart.symbol, system: '' }, t.chart.mk || 'NSE'); if (!D) throw new Error('no daily chart for this stock in today\'s files');
       daily = true; for (let i = 0; i < D.t.length; i++) if (D.c[i] != null) bars.push({ time: D.t[i], open: D.o[i], high: D.h[i], low: D.l[i], close: D.c[i] });
+      /* the system's own lines: its moving average (30-week SMA for monthly / momentum, EMA 21 daily) and EMA 9 + 21 for the 9/21 systems */
+      const ema = (c, n) => { const k = 2 / (n + 1); let e = null; return c.map((v) => (v == null ? null : (e = e == null ? v : v * k + e * (1 - k)))); };
+      const L = []; if (D.ma) L.push({ name: D.maName || 'Average', color: '#7C8CFF', v: D.ma });
+      if (/9\/21/.test(t.bot) && D.tf === 'Daily') { L.push({ name: 'EMA 9', color: '#F59E0B', v: ema(D.c, 9) }); if (!/21/.test(D.maName || '')) L.push({ name: 'EMA 21', color: '#7C8CFF', v: ema(D.c, 21) }); }
+      IND = { lines: L }; imap = D.t;
     } else {
       const c = t.chart; daily = c.iv === 'ONE_DAY' || c.res === '1D';
       const span = daily ? 120 * 86400 : c.res === '240' ? 40 * 86400 : 86400;
       const t0 = (t.entry_t || Date.now() / 1000) - span, t1 = (t.exit_t || Date.now() / 1000) + (daily ? 20 * 86400 : c.res === '240' ? 6 * 86400 : 3600);
-      const j = await lvApi('/api/auto/chart', { method: 'POST', body: JSON.stringify({ ...c, t0: Math.floor(t0), t1: Math.floor(t1) }), timeout: 40000 });
+      const j = await lvApi('/api/auto/chart', { method: 'POST', body: JSON.stringify({ ...c, t0: Math.floor(t0), t1: Math.floor(t1), ind: t.ind || '' }), timeout: 40000 });
       const day = (s) => new Date((s + IST) * 1000).toISOString().slice(0, 10);
+      IND = j.ind; imap = j.bars.map((b) => (daily ? day(b[0]) : b[0] + IST));
       bars = j.bars.filter((b) => b[0] >= t0 - 86400 && b[0] <= t1 + 86400).map((b) => ({ time: daily ? day(b[0]) : b[0] + IST, open: b[1], high: b[2], low: b[3], close: b[4] }));
       if (!daily && t.chart.src === 'angel') {                     // intraday options: the trade's own day(s) only
         const d0 = day(t.entry_t || t.signal_t || bars[bars.length - 1].time - IST), d1 = day(t.exit_t || Date.now() / 1000);
@@ -2043,6 +2056,19 @@ async function btChart(t, back) {
     timeScale: { borderColor: C.line, timeVisible: !daily, secondsVisible: false }, grid: { vertLines: { visible: false }, horzLines: { color: C.grid } } });
   const cs = ch.addCandlestickSeries({ upColor: C.rise, downColor: C.fall, borderVisible: false, wickUpColor: C.rise, wickDownColor: C.fall, priceLineVisible: false });
   cs.setData(bars);
+  /* the bot's own indicators, aligned to the shown bars by time */
+  const keep = new Set(bars.map((b) => b.time)); const leg = [];
+  const ser = (v) => (imap || []).map((tm, i) => (keep.has(tm) ? (v[i] == null ? { time: tm } : { time: tm, value: v[i] }) : null)).filter(Boolean);
+  if (IND && IND.lines) IND.lines.forEach((L) => { const ls = ch.addLineSeries({ color: L.color, lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+    ls.setData(ser(L.v)); leg.push(`<span style="color:${L.color}">— ${esc(L.name)}</span>`); });
+  if (IND && IND.pane) { const pb = document.createElement('div'); pb.className = 'bt-pane'; box.after(pb);
+    const pc2 = window.LightweightCharts.createChart(pb, { ...chartBase(), height: 110, width: pb.clientWidth, timeScale: { visible: false }, rightPriceScale: { scaleMargins: { top: 0.08, bottom: 0.08 } } });
+    const ps = pc2.addLineSeries({ color: '#8B5CF6', lineWidth: 2, priceLineVisible: false }); ps.setData(ser(IND.pane.v));
+    (IND.pane.levels || []).forEach((lv) => ps.createPriceLine({ price: lv, color: C.slate, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '' }));
+    leg.push(`<span style="color:#8B5CF6">— ${esc(IND.pane.name)} (lower panel${(IND.pane.levels || []).length ? ', line at ' + IND.pane.levels.join(' / ') : ''})</span>`);
+    ch.timeScale().subscribeVisibleLogicalRangeChange((r) => { if (r) pc2.timeScale().setVisibleLogicalRange(r); });
+    new ResizeObserver(() => pc2.applyOptions({ width: pb.clientWidth })).observe(pb); }
+  if (leg.length) { const k = document.querySelector('#sheet-body .tdc-key'); if (k) k.insertAdjacentHTML('beforeend', '<br>' + leg.join(' · ')); }
   const key = (s) => (s == null ? null : daily ? new Date((s + IST) * 1000).toISOString().slice(0, 10) : s + IST);
   const snap = (s) => { const k = key(s); if (k == null) return null; let best = null; for (const b of bars) { if (b.time <= k) best = b.time; else break; } return best; };
   const mk = []; const buy = t.side !== 'SELL';

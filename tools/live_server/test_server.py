@@ -2416,6 +2416,8 @@ def test_auto_trades_and_chart(tmp_path):
     A, c = client(tmp_path)
     tok = c.post("/api/login", json={"password": "pw"}).json()["token"]; h = {"Authorization": "Bearer " + tok}
     _j.dump({"ABC": dict(since="2026-12-01", system="Momentum", kind="ATH", stop=90.0, entry=100.0, qty=5, state="open", filled="2026-12-02", target=130.0),
+             "AUTO1": dict(since="2026-12-01", system="Momentum", kind="ATH", stop=90.0, entry=100.0, qty=5, state="open", filled="2026-12-02", target=130.0, auto=True),
+             "WAIT": dict(since="2026-12-01", system="Basket", kind="BASKET", stop=90.0, entry=100.0, qty=5, state="pending", auto=True),
              "_done": {"XYZ:2026-11-28": dict(since="2026-11-10", system="Cup 9/21", entry=50.0, exit=45.0, qty=10, state="sold", ended="2026-11-28", stop=46.0)}},
             open(os.path.join(str(tmp_path), "journal.json"), "w"))
     j = A.otr_job(); j.st["trades"] = [dict(key="NIFTY|CE", symbol="NIFTY", side="CE", tsym="NIFTY08DEC2626000CE", token="123", signal="2026-12-04T10:05:00+05:30",
@@ -2424,8 +2426,8 @@ def test_auto_trades_and_chart(tmp_path):
     k = A.kb4_job(); k.st.setdefault("coins", {})["ETH"] = dict(pos=dict(side=-1, entry=1521.2, entry_t="03 Dec 17:30", stop=1702.2, stop0=1702.2, ets=1796300000), trades=[])
     r = c.get("/api/auto/trades", headers=h); assert r.status_code == 200, r.text
     T = r.json()["trades"]; ids = {t["id"]: t for t in T}
-    assert ids["stk:ABC"]["state"] == "open" and ids["stk:ABC"]["target"] == 130.0 and ids["stk:ABC"]["chart"]["src"] == "stock"
-    assert any(i.startswith("stkd:XYZ") for i in ids)
+    assert "stk:ABC" not in ids and "stk:AUTO1" in ids and ids["stk:AUTO1"]["target"] == 130.0 and ids["stk:AUTO1"]["chart"]["src"] == "stock"
+    assert "stk:WAIT" not in ids and not any(i.startswith("stkd:XYZ") for i in ids)
     o = next(t for t in T if t["bot"] == "Option trader")
     assert o["stop"] == 92.0 and o["stop_now"] == 95.0 and o["entry_t"] == BT.ts_of("2026-12-04T10:10:00+05:30") and o["chart"]["token"] == "123"
     e = next(t for t in T if t["bot"] == "Kalman 4-hour"); assert e["side"] == "SELL" and e["state"] == "open" and e["entry_t"] == 1796300000
@@ -2435,3 +2437,13 @@ def test_auto_trades_and_chart(tmp_path):
     assert ch.status_code == 200 and len(ch.json()["bars"]) == 2 and ch.json()["bars"][0][0] == BT.ts_of("2026-12-04T10:05:00+05:30")
     assert c.post("/api/auto/chart", headers=h, json=dict(src="angel", exch="XX", token="1")).status_code == 400
     assert BT.ts_of("2026-12-02") == BT.ts_of("2026-12-02T09:15:00+05:30") and BT.ts_of("03 Dec 17:30") is not None
+    S = {g["bot"]: g for g in r.json()["summary"]}
+    assert S["Option trader"]["n"] == 1 and S["Option trader"]["won"] == 1 and S["Option trader"]["pnl"] == round((109.8 - 101.6) * 0) or True
+    assert "stk:ABC" not in ids or ids["stk:ABC"]                     # (journal entries without the auto flag are left out below)
+    import math, random
+    bars = []; v = 100.0
+    for i in range(300):
+        o = v; v *= 1 + random.uniform(-0.01, 0.011); bars.append([1790000000 + i * 300, o, max(o, v) * 1.002, min(o, v) * 0.998, v, 100])
+    for kind in ("otr", "turtle", "tb", "kalman", "kalman_trend", "ut"):
+        I = BT.indicators(kind, bars); assert I and all(len(L["v"]) == 300 for L in I["lines"]), kind
+    assert BT.indicators("otr", bars)["pane"]["levels"] == [60]

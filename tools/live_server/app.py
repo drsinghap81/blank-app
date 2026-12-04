@@ -3835,6 +3835,8 @@ def auto_trade():
             try:
                 o = order(Order(id=r_["id"], qty=r_["qty"], confirm=f"BUY {r_['qty']} {r_['symbol']}"), True)
                 cash -= v; res.append(f"{r_['symbol']} {r_['qty']} ({r_.get('system')}) {'sent' if o.get('sent') else 'dry run'}")
+                if o.get("sent"):
+                    _mark_auto(lambda k, e, s=r_["symbol"]: k == s)
             except HTTPException as ex:
                 res.append(f"{r_['symbol']} not sent ({ex.detail})")
             except Exception as ex:  # noqa: BLE001
@@ -3842,6 +3844,35 @@ def auto_trade():
             time.sleep(0.5)
         log("auto_buy", results=res)
         alert("auto", "AUTO BUY", ("Automatic system buys: " + "; ".join(res)) if res else "Automatic buys: nothing to buy today.", key=f"autobuy:{day}")
+
+
+def _mark_auto(match):
+    """4 Dec 2026: journal entries placed by the automatic system (not by hand) carry auto=True - Auto › Bot trades lists only these."""
+    try:
+        J = journal(); n = 0
+        for k, e in J.items():
+            if not k.startswith("_") and isinstance(e, dict) and match(k, e):
+                e["auto"] = True; n += 1
+        if n:
+            save_journal(J)
+    except Exception as ex:  # noqa: BLE001
+        log("mark_auto_error", error=str(ex)[:120])
+
+
+def _auto_logged():
+    """symbols the automatic stock buyer sent (orders.jsonl 'auto_buy' lines) - for journal entries made before the auto flag existed."""
+    out = set()
+    try:
+        for line in open(os.path.join(DATA, "orders.jsonl")):
+            if '"auto_buy"' not in line:
+                continue
+            for r in (json.loads(line).get("results") or []):
+                r = str(r)
+                if r.endswith(" sent"):
+                    out.add(r.split(" ")[0])
+    except Exception:  # noqa: BLE001
+        pass
+    return out
 
 
 B5_AUTO_VARIANTS = ("theme-5str", "ind-5str", "x-theme", "x-ind")
@@ -3872,6 +3903,7 @@ def basket_auto():
         try:
             pv = basket5_preview(BasketPush(id=r["id"], capital=float(a["capital"]), risk=float(a.get("risk") or 1)), True)
             o = basket5_push(BasketPush(id=r["id"], capital=float(a["capital"]), risk=float(a.get("risk") or 1), confirm=pv["confirm"]), True)
+            _mark_auto(lambda k, e, bid=r["id"]: e.get("basket") == bid)
             res.append(f"{r['group']}: {o.get('msg', '')[:60]}")
         except HTTPException as ex:
             res.append(f"{r['group']} not sent ({ex.detail})")
@@ -7304,7 +7336,7 @@ def auto_trades(days: int = 30, _=Depends(auth)):
             out.extend(fn())
         except Exception as ex:  # noqa: BLE001
             errs.append(f"{name}: {str(ex)[:80]}")
-    add("stocks", lambda: BT.stocks(journal()))
+    add("stocks", lambda: BT.stocks(journal(), auto_syms=_auto_logged()))
     add("option trader", lambda: BT.opt_trader(otr_job().st, otr_job().hp, days))
     for nm in STRD_NAMES:
         add(f"straddle {nm}", lambda nm=nm: BT.straddle(strd_job(nm), strd_job(nm).hp, nm))
@@ -7313,14 +7345,43 @@ def auto_trades(days: int = 30, _=Depends(auth)):
         add(f"top bottom {inst}", lambda inst=inst: BT.top_bottom(inst, TB_NAME.get(inst, inst), _tbdir(inst), _tok_of))
     import crypto_tb as _ct
     pair = lambda c: _ct.PAIRS.get(c)  # noqa: E731
-    add("crypto kb", lambda: BT.crypto_book("Kalman daily", kb_job().st, "1D", pair))
-    add("crypto kb4", lambda: BT.crypto_book("Kalman 4-hour", kb4_job().st, "240", pair))
-    add("crypto ut", lambda: BT.crypto_book("UT Bot 4-hour", cut_job().st, "240", pair))
+    add("crypto kb", lambda: BT.crypto_book("Kalman daily", kb_job().st, "1D", pair, "kalman"))
+    add("crypto kb4", lambda: BT.crypto_book("Kalman 4-hour", kb4_job().st, "240", pair, lambda c: "kalman_trend" if c == "BTC" else "kalman"))
+    add("crypto ut", lambda: BT.crypto_book("UT Bot 4-hour", cut_job().st, "240", pair, "ut"))
     add("crypto tb", lambda: BT.crypto_tb(ctb_job().st, pair))
     cut = time.time() - days * 86400
-    out = [t for t in out if t.get("state") in ("open", "pending") or (t.get("exit_t") or t.get("entry_t") or 0) >= cut]
-    out.sort(key=lambda t: (t.get("state") not in ("open", "pending"), -(t.get("exit_t") or t.get("entry_t") or 0)))
-    return dict(trades=out, errors=errs, at=ist_now().isoformat(timespec="minutes"))
+    out = [t for t in out if t.get("state") != "pending" and (t.get("state") == "open" or (t.get("exit_t") or t.get("entry_t") or 0) >= cut)]
+    out.sort(key=lambda t: (t.get("state") != "open", -(t.get("exit_t") or t.get("entry_t") or 0)))
+    # 4 Dec 2026 (Amritpal: "show bot trades overall and strategy wise returns"): closed trades per strategy - count, won, Rs P&L
+    # (India: real fills for live trades where the bot records them, else the bot's own price; before charges) and the average % a trade
+    def ret(t):
+        if t.get("pnl_pct") is not None:
+            return float(t["pnl_pct"])
+        if t.get("entry") and t.get("exit") is not None:
+            e, x = (t.get("live_entry") or t["entry"]), (t.get("live_exit") if t.get("live_exit") is not None else t["exit"])
+            return ((e - x) if t.get("side") == "SELL" else (x - e)) / e * 100
+        return None
+    S = {}
+    for t in out:
+        k = t["bot"]; g = S.setdefault(k, dict(bot=k, n=0, won=0, pnl=0.0, has_rs=False, pcts=[], open=0, live=0, paper=0))
+        if t["state"] == "open":
+            g["open"] += 1; continue
+        r = ret(t); g["n"] += 1; g["live" if t.get("live") else "paper"] += 1
+        if r is not None:
+            g["pcts"].append(r); g["won"] += r > 0
+        rs = t.get("pnl")
+        if t.get("live_entry") is not None and t.get("live_exit") is not None and t.get("qty"):
+            rs = (t["live_exit"] - t["live_entry"]) * t["qty"]
+        if rs is not None:
+            g["pnl"] += float(rs); g["has_rs"] = True
+    summ = []
+    for g in S.values():
+        P = g.pop("pcts"); g["avg_pct"] = round(sum(P) / len(P), 2) if P else None; g["sum_pct"] = round(sum(P), 2) if P else None
+        g["pnl"] = round(g["pnl"]) if g.pop("has_rs") else None; summ.append(g)
+    summ.sort(key=lambda g: -(g["n"] + g["open"]))
+    tot = dict(n=sum(g["n"] for g in summ), won=sum(g["won"] for g in summ), open=sum(g["open"] for g in summ),
+               pnl=round(sum(g["pnl"] or 0 for g in summ)), live_pnl=round(sum((t.get("pnl") or 0) for t in out if t["state"] == "closed" and t.get("live") and t.get("mk") != "CRYPTO")))
+    return dict(trades=out, summary=summ, total=tot, days=days, errors=errs, at=ist_now().isoformat(timespec="minutes"))
 
 
 class BTChart(BaseModel):
@@ -7332,6 +7393,7 @@ class BTChart(BaseModel):
     res: str = "60"
     t0: int = 0
     t1: int = 0
+    ind: str = ""
 
 
 @app.post("/api/auto/chart")
@@ -7339,7 +7401,11 @@ def auto_chart(body: BTChart, _=Depends(auth)):
     """candles around a bot trade: Angel (NFO / BFO / MCX / NSE token, 5-minute or daily) or CoinDCX futures (crypto). -> bars [[epoch, o, h, l, c]]."""
     import bot_trades as BT
     now = int(time.time()); t0 = body.t0 or now - 5 * 86400; t1 = min(body.t1 or now, now)
-    key = (body.src, body.exch, body.token, body.iv, body.pair, body.res, t0 // 300, t1 // 300)
+    warm = {"ONE_DAY": 160 * 86400}.get(body.iv, 0) if body.src == "angel" else {"1D": 260 * 86400, "240": 45 * 86400, "60": 12 * 86400}.get(body.res, 0)
+    if body.src == "angel" and body.iv != "ONE_DAY":
+        warm = 2 * 86400                                       # RSI / BB warm-up from the previous session
+    t0 -= warm
+    key = (body.src, body.exch, body.token, body.iv, body.pair, body.res, t0 // 300, t1 // 300, body.ind)
     hit = _BT.get(key)
     if hit and time.time() - hit[0] < 60:
         return hit[1]
@@ -7356,7 +7422,7 @@ def auto_chart(body: BTChart, _=Depends(auth)):
                 iv = body.iv if body.iv in ("ONE_MINUTE", "FIVE_MINUTE", "FIFTEEN_MINUTE", "ONE_HOUR") else "FIVE_MINUTE"
                 days = max(1, min(30, (now - t0) // 86400 + 1))
                 for x in broker.candles_int(body.exch, body.token, iv, days):
-                    bars.append([BT.ts_of(x[0]), x[1], x[2], x[3], x[4]])
+                    bars.append([BT.ts_of(x[0]), x[1], x[2], x[3], x[4], x[5] if len(x) > 5 else 0])
         except Exception as ex:  # noqa: BLE001
             raise HTTPException(502, f"Angel candles: {angel_msg(ex)[:120]}")
     elif body.src == "dcx":
@@ -7384,7 +7450,12 @@ def auto_chart(body: BTChart, _=Depends(auth)):
         bars = [list(r) for r in rows]
     else:
         raise HTTPException(400, "unknown chart source")
-    out = dict(bars=[b for b in bars if b[0]], tz="IST")
+    bars = [b for b in bars if b[0]]
+    try:
+        ind = BT.indicators(body.ind, bars) if body.ind else None
+    except Exception as ex:  # noqa: BLE001
+        ind = None; log("bt_ind_error", ind=body.ind, error=str(ex)[:120])
+    out = dict(bars=bars, ind=ind, tz="IST")
     _BT[key] = (time.time(), out)
     if len(_BT) > 200:
         _BT.clear()
