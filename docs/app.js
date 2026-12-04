@@ -2105,12 +2105,12 @@ async function btChart(t, back) {
       IND = { lines: L }; imap = D.t;
     } else {
       const c = t.chart; daily = c.iv === 'ONE_DAY' || c.res === '1D';
-      const span = daily ? 120 * 86400 : c.res === '240' ? 40 * 86400 : 86400;
-      const t0 = (t.entry_t || Date.now() / 1000) - span, t1 = (t.exit_t || Date.now() / 1000) + (daily ? 20 * 86400 : c.res === '240' ? 6 * 86400 : 3600);
+      const m5 = c.res === '5', span = daily ? 120 * 86400 : c.res === '240' ? 40 * 86400 : m5 ? 8 * 3600 : 86400;   /* 5 Dec: ETH squeeze 5-minute charts - 8 h before the entry, 2 h after the exit */
+      const t0 = (t.entry_t || Date.now() / 1000) - span, t1 = (t.exit_t || Date.now() / 1000) + (daily ? 20 * 86400 : c.res === '240' ? 6 * 86400 : m5 ? 7200 : 3600);
       const j = await lvApi('/api/auto/chart', { method: 'POST', body: JSON.stringify({ ...c, t0: Math.floor(t0), t1: Math.floor(t1), ind: t.ind || '' }), timeout: 40000 });
       const day = (s) => new Date((s + IST) * 1000).toISOString().slice(0, 10);
       IND = j.ind; imap = j.bars.map((b) => (daily ? day(b[0]) : b[0] + IST));
-      bars = j.bars.filter((b) => b[0] >= t0 - 86400 && b[0] <= t1 + 86400).map((b) => ({ time: daily ? day(b[0]) : b[0] + IST, open: b[1], high: b[2], low: b[3], close: b[4] }));
+      bars = j.bars.filter((b) => b[0] >= t0 - (m5 ? 0 : 86400) && b[0] <= t1 + (m5 ? 0 : 86400)).map((b) => ({ time: daily ? day(b[0]) : b[0] + IST, open: b[1], high: b[2], low: b[3], close: b[4] }));
       if (!daily && t.chart.src === 'angel') {                     // intraday options: the trade's own day(s) only
         const d0 = day(t.entry_t || t.signal_t || bars[bars.length - 1].time - IST), d1 = day(t.exit_t || Date.now() / 1000);
         bars = bars.filter((b) => { const d = day(b.time - IST); return d >= d0 && d <= d1; });
@@ -2299,6 +2299,7 @@ async function sqLoad(box) {
     <p class="lv-sub">ETH ${usd(T.price)} · 20/200 now ${T.gap_pct == null ? '–' : fmt(T.gap_pct, 2) + '%'} apart</p>
     <p class="lv-sub muted">Backtest 2020-26 at CoinDCX costs: 2% exit +0.39R a trade, ~74 trades a year, about 1 in 9 wins, worst losing run −127R; 6% exit +1.8R a trade but only ~2 winners a year. Long losing streaks are normal.</p>
     ${Object.entries(T.books || {}).map(bk).join('') || '<p class="lv-sub">Starting: the first check runs within a minute of the server update.</p>'}
+    <div data-sqj><p class="lv-sub muted">Loading the trade journal…</p></div>
     ${(T.notes || []).length ? `<details class="info"><summary>Log</summary><p class="lv-sub" style="white-space:pre-line">${T.notes.slice().reverse().map(esc).join('\n')}</p></details>` : ''}
     <div class="tb-auto" style="margin-top:6px"><span><b>Live on CoinDCX · ETH</b><small>${L.on ? `ON · capital ₹${fmt(L.inr, 0, 'en-IN')} · risk ${L.risk}% (about ₹${fmt(risk, 0, 'en-IN')} a trade) · up to ${L.lev}x · mirrors the ${esc(L.book)} book${lp ? ` · in a ${lp.side > 0 ? 'long' : 'short'} of ${lp.qty} ETH, CoinDCX stop ${usd(lp.stop)}` : ' · joins at the next entry'}` : 'OFF · paper only'}</small></span>
       <button class="ad-sy" aria-pressed="${!!L.on}" data-sql="1">${L.on ? 'On' : 'Off'}</button></div>
@@ -2314,12 +2315,51 @@ async function sqLoad(box) {
     <div style="margin-top:6px"><button class="more" data-dcxchk="1">Check my CoinDCX account (read-only)</button><div class="lv-sub" data-dcxout hidden></div></div>
     ${T.last_error ? `<p class="lv-sub down">Last error: ${esc(T.last_error)}</p>` : ''}${T.last_run ? `<p class="lv-sub muted">Last check ${esc(T.last_run)} IST</p>` : ''}</div>`;
   botLiveWire(box, { live: {} }, () => sqLoad(box));
+  sqJournal(box.querySelector('[data-sqj]'), T);
   box.querySelector('[data-sql]').addEventListener('click', async () => {
     if (L.on) { try { await lvApi('/api/crypto_bot/live', { method: 'POST', body: JSON.stringify({ bot: 'sq', coin: 'ETH', live: false }) }); alertMsg('ETH squeeze: live OFF. No new CoinDCX orders; an open CoinDCX position keeps its stop there.', true); sqLoad(box); } catch (e) { alertMsg(e.message); } return; }
     const f = box.querySelector('[data-sqf]'); f.hidden = !f.hidden; });
   box.querySelector('[data-sqgo]').addEventListener('click', async () => { const f = box.querySelector('[data-sqf]');
     const body = { bot: 'sq', coin: 'ETH', live: true, inr: +f.querySelector('[data-sqi]').value || 50000, risk: +f.querySelector('[data-sqr]').value || 0.25, lev: +f.querySelector('[data-sqv]').value || 3, book: f.querySelector('[data-sqb]').value, password: f.querySelector('[data-sqp]').value, confirm: f.querySelector('[data-sqc]').value };
     try { await lvApi('/api/crypto_bot/live', { method: 'POST', body: JSON.stringify(body) }); alertMsg(`ETH squeeze: LIVE on CoinDCX from the next entry. Capital ₹${fmt(body.inr, 0, 'en-IN')}, risk ${body.risk}% a trade.`, true); sqLoad(box); } catch (e) { alertMsg(e.message); } });
+}
+
+/* 5 Dec 2026 (Amritpal: "I need a full report of all bot trades with charts with all markings indicators entry SL target like a full
+   journal to analyze till it's active"): every ETH squeeze trade per book with its stats, each one opens its 5-minute chart (setup candle,
+   entry, stop, exit, 20/200 SMA, Bollinger bands, 20/200 gap panel with the 2% / 6% exit lines); every setup and what became of it; CSV. */
+async function sqJournal(el, T) {
+  if (!el) return;
+  let J; try { J = await lvApi('/api/auto/trades?days=3650', { timeout: 30000 }); } catch (e) { el.innerHTML = `<p class="lv-sub muted">Journal: ${esc(e.message)}</p>`; return; }
+  const all = (J.trades || []).filter((t) => /^ETH squeeze/.test(t.bot || ''));
+  const usd = (v) => (v == null ? '–' : '$' + fmt(v, 2, 'en-US'));
+  const tm = (s) => (s ? new Date(s * 1000).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }) : '–');
+  const books = Object.keys(T.books || {});
+  const st = (k) => { const L = all.filter((t) => t.bot === `ETH squeeze (${k} exit)` && t.state === 'closed').sort((a, b) => a.entry_t - b.entry_t);
+    const R = L.map((t) => t.R || 0); let run = 0, worst = 0, cur = 0, peak = 0, dd = 0, cum = 0;
+    R.forEach((r) => { run = r < 0 ? run + 1 : 0; worst = Math.max(worst, run); cum += r; peak = Math.max(peak, cum); dd = Math.min(dd, cum - peak); });
+    const w = R.filter((r) => r > 0).length;
+    return { L, n: R.length, w, sum: R.reduce((a, b) => a + b, 0), best: R.length ? Math.max(...R) : null, worstR: R.length ? Math.min(...R) : null, streak: worst, dd, rs: L.reduce((a, t) => a + (t.pnl || 0), 0), live: L.filter((t) => t.live).length }; };
+  const S = books.map((k) => [k, st(k)]);
+  const rf = (v) => (v == null ? '–' : `${v >= 0 ? '+' : ''}${fmt(v, 2)}R`);
+  const row = (t) => `<button class="au3-row bt-row" data-sqt="${esc(t.id)}"><span class="au3-txt"><b>${t.side === 'SELL' ? 'Short' : 'Long'} <span class="chip ${t.side === 'SELL' ? 'sell' : 'buy'}">${esc(t.bot.replace('ETH squeeze ', ''))}</span>${t.live ? ' <span class="lv-mode live">LIVE</span>' : ''}${t.state === 'open' ? ' <span class="lv-mode dry">OPEN</span>' : ''}</b>
+      <small>setup ${tm(t.signal_t ? t.signal_t + 300 : null)} · in ${usd(t.entry)} ${tm(t.entry_t)} · stop ${usd(t.stop)} (${t.entry && t.stop ? fmt(Math.abs(t.entry - t.stop) / t.entry * 100, 2) : '–'}%)${t.exit != null ? ` · out ${usd(t.exit)} ${tm(t.exit_t)} (${esc(t.why || '')})` : ''}</small></span>
+      <span class="bt-res">${t.state === 'closed' ? `<b class="${(t.R || 0) >= 0 ? 'up' : 'down'}">${rf(t.R)}</b><br><small>₹${fmt(t.pnl || 0, 0, 'en-IN')}</small>` : ''} 📈</span></button>`;
+  const sorted = all.slice().sort((a, b) => (b.entry_t || 0) - (a.entry_t || 0));
+  const setups = books.flatMap((k) => ((T.books[k] || {}).setups || []).map((x) => ({ ...x, k })));
+  el.innerHTML = `<h4 style="margin:12px 0 4px">Trade journal</h4>
+    ${S.some(([, s]) => s.n) ? `<div class="bt-sum"><div class="bt-sh"><span>Book</span><span>Trades</span><span>Won</span><span>Total</span><span>Worst losing run</span></div>
+      ${S.map(([k, s]) => `<div><span>${esc(k)} exit${s.live ? ` <small>· ${s.live} live</small>` : ''}</span><span>${s.n}</span><span>${s.n ? fmt(s.w / s.n * 100, 0) + '%' : '–'}</span><b class="${s.sum >= 0 ? 'up' : 'down'}">${rf(s.sum)} <small>₹${fmt(s.rs, 0, 'en-IN')}</small></b><span>${s.streak} losses · ${rf(s.dd)}</span></div>`).join('')}</div>
+      <p class="lv-sub muted">${S.map(([k, s]) => s.n ? `${esc(k)}: avg ${rf(s.sum / s.n)} a trade, best ${rf(s.best)}, worst ${rf(s.worstR)}` : '').filter(Boolean).join(' · ')}. Backtest expectation: 2% exit +0.39R a trade, 6% exit +1.8R; about 1 in 9 trades wins.</p>` : '<p class="lv-sub">No closed trade yet. Every trade lands here with its chart.</p>'}
+    <div class="au3-list">${sorted.length ? sorted.slice(0, 200).map(row).join('') : ''}</div>
+    ${setups.length ? `<details class="info"><summary>Every setup (${setups.length}) and what became of it</summary><p class="lv-sub">${setups.sort((a, b) => b.sbar - a.sbar).slice(0, 150).map((x) => `${esc(x.t)} · ${esc(x.k)} book · ${x.side === 'BUY' ? 'buy above' : 'sell below'} ${usd(x.entry)}, stop ${usd(x.stop)} (${fmt(Math.abs(x.entry - x.stop) / x.entry * 100, 2)}%), 20/200 ${fmt(x.gap, 2)}% apart → <b>${esc(x.status)}</b>`).join('<br>')}</p></details>` : ''}
+    ${all.length ? '<button class="more" data-sqcsv="1">Download the journal (CSV)</button>' : ''}`;
+  el.querySelectorAll('[data-sqt]').forEach((b) => b.addEventListener('click', () => { const t = all.find((x) => x.id === b.dataset.sqt); if (t) btChart(t); }));
+  const cv = el.querySelector('[data-sqcsv]'); if (cv) cv.addEventListener('click', () => {
+    const iso = (s) => (s ? new Date(s * 1000).toISOString().replace('T', ' ').slice(0, 16) + ' UTC' : '');
+    const H = ['book', 'side', 'state', 'live', 'setup_bar', 'entry_time', 'entry', 'stop', 'stop_pct', 'exit_time', 'exit', 'why', 'move_pct', 'R', 'pnl_rs', 'size_rs'];
+    const rows = sorted.map((t) => [t.bot.replace('ETH squeeze ', ''), t.side, t.state, t.live ? 'yes' : 'no', iso(t.signal_t), iso(t.entry_t), t.entry, t.stop, t.entry && t.stop ? (Math.abs(t.entry - t.stop) / t.entry * 100).toFixed(3) : '', iso(t.exit_t), t.exit ?? '', t.why || '', t.pnl_pct ?? '', t.R ?? '', t.pnl ?? '', t.notional ?? '']);
+    const csv = [H, ...rows].map((r) => r.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'eth_squeeze_journal.csv'; a.click(); });
 }
 
 async function cryptoPaperLoad(boxIn = null) {

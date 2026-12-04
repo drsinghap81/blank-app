@@ -7519,6 +7519,7 @@ def auto_trades(days: int = 30, _=Depends(auth)):
     add("crypto kb4", lambda: BT.crypto_book("Kalman 4-hour", kb4_job().st, "240", pair, lambda c: "kalman_trend" if c == "BTC" else "kalman"))
     add("crypto ut", lambda: BT.crypto_book("UT Bot 4-hour", cut_job().st, "240", pair, "ut"))
     add("crypto tb", lambda: BT.crypto_tb(ctb_job().st, pair))
+    add("eth squeeze", lambda: BT.crypto_sq(sq_job().st))
     cut = time.time() - days * 86400
     out = [t for t in out if t.get("state") != "pending" and (t.get("state") == "open" or (t.get("exit_t") or t.get("entry_t") or 0) >= cut)]
     out.sort(key=lambda t: (t.get("state") != "open", -(t.get("exit_t") or t.get("entry_t") or 0)))
@@ -7533,7 +7534,7 @@ def auto_trades(days: int = 30, _=Depends(auth)):
         return None
     S = {}
     for t in out:
-        k = t["bot"]; g = S.setdefault(k, dict(bot=k, n=0, won=0, pnl=0.0, has_rs=False, pcts=[], open=0, live=0, paper=0))
+        k = t["bot"]; g = S.setdefault(k, dict(bot=k, n=0, won=0, pnl=0.0, has_rs=False, pcts=[], open=0, live=0, paper=0, mk=t.get("mk")))
         if t["state"] == "open":
             g["open"] += 1; continue
         r = ret(t); g["n"] += 1; g["live" if t.get("live") else "paper"] += 1
@@ -7550,7 +7551,7 @@ def auto_trades(days: int = 30, _=Depends(auth)):
         g["pnl"] = round(g["pnl"]) if g.pop("has_rs") else None; summ.append(g)
     summ.sort(key=lambda g: -(g["n"] + g["open"]))
     tot = dict(n=sum(g["n"] for g in summ), won=sum(g["won"] for g in summ), open=sum(g["open"] for g in summ),
-               pnl=round(sum(g["pnl"] or 0 for g in summ)), live_pnl=round(sum((t.get("pnl") or 0) for t in out if t["state"] == "closed" and t.get("live") and t.get("mk") != "CRYPTO")))
+               pnl=round(sum(g["pnl"] or 0 for g in summ if g.get("mk") != "CRYPTO")),      # India bots only (the ETH squeeze books add paper Rs) live_pnl=round(sum((t.get("pnl") or 0) for t in out if t["state"] == "closed" and t.get("live") and t.get("mk") != "CRYPTO")))
     return dict(trades=out, summary=summ, total=tot, days=days, errors=errs, at=ist_now().isoformat(timespec="minutes"))
 
 
@@ -7571,7 +7572,7 @@ def auto_chart(body: BTChart, _=Depends(auth)):
     """candles around a bot trade: Angel (NFO / BFO / MCX / NSE token, 5-minute or daily) or CoinDCX futures (crypto). -> bars [[epoch, o, h, l, c]]."""
     import bot_trades as BT
     now = int(time.time()); t0 = body.t0 or now - 5 * 86400; t1 = min(body.t1 or now, now)
-    warm = {"ONE_DAY": 160 * 86400}.get(body.iv, 0) if body.src == "angel" else {"1D": 260 * 86400, "240": 45 * 86400, "60": 12 * 86400}.get(body.res, 0)
+    warm = {"ONE_DAY": 160 * 86400}.get(body.iv, 0) if body.src == "angel" else {"1D": 260 * 86400, "240": 45 * 86400, "60": 12 * 86400, "5": 86400}.get(body.res, 0)
     if body.src == "angel" and body.iv != "ONE_DAY":
         warm = 2 * 86400                                       # RSI / BB warm-up from the previous session
     t0 -= warm
@@ -7604,7 +7605,7 @@ def auto_chart(body: BTChart, _=Depends(auth)):
         try:
             res = "60" if body.res == "240" else body.res; k = a
             while k < t1 + 20 * step:
-                b = min(k + (20 if res != "1D" else 400) * 86400, now)
+                b = min(k + (400 if res == "1D" else 2 if res in ("1", "5") else 20) * 86400, now)   # 5 Dec: 5-minute calls in 2-day pieces
                 rows += ctb_job().dcx.candles(body.pair, res, k, b); k = b + 1
                 if b >= now:
                     break

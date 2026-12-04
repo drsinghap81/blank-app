@@ -105,6 +105,13 @@ class Book:
     def __init__(self, W, d=None):
         self.W = W
         self.d = d or dict(pos=None, pend=[], trades=[], n=0, wins=0, equity=CAP, rsum=0.0)
+        self.d.setdefault("setups", [])                                         # every setup and what became of it (journal)
+
+    def _slog(self, p, status):
+        for x in reversed(self.d["setups"][-20:]):
+            if x["sbar"] == p["sbar"] and x["side"] == p["side"]:
+                x["status"] = status; return
+
 
     def minute(self, ts, o, h, l, final=True):
         """events inside a minute (or a forming minute when final=False): pending cancels / fills, then the stop. -> list of events."""
@@ -112,18 +119,22 @@ class Book:
         if D["pos"] is None:
             for p in list(D["pend"]):
                 if ts >= p["exp"]:
-                    D["pend"].remove(p); continue
+                    D["pend"].remove(p); self._slog(p, "expired (no fill in 3 bars)"); continue
                 s = p["side"]
                 if (s > 0 and l <= p["stop"]) or (s < 0 and h >= p["stop"]):
                     if final:
-                        D["pend"].remove(p); ev.append(("cancel", p))
+                        D["pend"].remove(p); ev.append(("cancel", p)); self._slog(p, "cancelled (stop side traded first)")
                     continue
                 if (s > 0 and h >= p["entry"]) or (s < 0 and l <= p["entry"]):
                     px = max(o, p["entry"]) if s > 0 else min(o, p["entry"])
                     eq = D["equity"]; rp = abs(px - p["stop"]) / px
                     notional = min(eq * RISK / rp, eq * MAXLEV) if rp > 0 else 0
                     D["pos"] = dict(side=s, entry=round(px, 2), stop=p["stop"], ets=int(ts), entry_t=_t(ts), fill_bar=ts // BAR * BAR,
-                                    setup_t=p["setup_t"], notional=round(notional, 2), eq0=eq, riskpct=rp)
+                                    setup_t=p["setup_t"], sbar=p["sbar"], notional=round(notional, 2), eq0=eq, riskpct=rp)
+                    self._slog(p, "filled")
+                    for q in D["pend"]:
+                        if q is not p:
+                            self._slog(q, "dropped (another entry filled)")
                     D["pend"] = []; ev.append(("fill", D["pos"]))
                     break
         P = D["pos"]
@@ -149,6 +160,7 @@ class Book:
         if s:
             p = dict(s, setup_t=_t(bt + BAR), sbar=bt, exp=bt + 4 * BAR)
             D["pend"].append(p); ev.append(("setup", p))
+            D["setups"] = (D["setups"] + [dict(sbar=bt, t=_t(bt + BAR), side=s["side"], entry=round(s["entry"], 2), stop=s["stop"], gap=s["gap"], status="waiting")])[-500:]
         return ev
 
     def close(self, ts, px, why):
@@ -157,7 +169,8 @@ class Book:
         pnl = P["notional"] * (mv - COST); r = pnl / (P["eq0"] * RISK) if P["eq0"] else 0
         D["equity"] = round(D["equity"] + pnl, 2); D["rsum"] = round(D["rsum"] + r, 3)
         t = dict(side="BUY" if P["side"] > 0 else "SELL", entry=P["entry"], entry_t=P["entry_t"], ets=P["ets"], stop=P["stop"], exit=round(float(px), 2),
-                 exit_t=_t(ts), xts=int(ts), why=why, pct=round(mv * 100, 2), R=round(r, 2), pnl=round(pnl, 0), setup_t=P.get("setup_t"))
+                 exit_t=_t(ts), xts=int(ts), why=why, pct=round(mv * 100, 2), R=round(r, 2), pnl=round(pnl, 0), setup_t=P.get("setup_t"),
+                 sbar=P.get("sbar"), notional=P.get("notional"), live=P.get("live"))
         D["trades"] = (D["trades"] + [t])[-TRADES_KEEP:]
         D["n"] += 1; D["wins"] += pnl > 0; D["pos"] = None; D["xbar"] = int(ts) // BAR * BAR
         return t
@@ -291,6 +304,8 @@ class CryptoSQ(LiveMirror):
                           f"size about Rs {x['notional']:,.0f}", push=main)
                 if main:
                     self._live_open(COIN, x["side"], x["entry"], x["stop"], x["ets"])
+                    if COIN in self._lpos():
+                        x["live"] = True; x["live_qty"] = self._lpos()[COIN].get("qty"); x["live_avg"] = self._lpos()[COIN].get("avg")
             elif kind in ("stop", "exit"):
                 self.note(f"{k} book: closed at ${x['exit']:,.2f} ({x['why']}) {x['pct']:+.2f}% = {x['R']:+.2f}R, Rs {x['pnl']:+,.0f}", push=main)
                 if main:
@@ -361,7 +376,8 @@ class CryptoSQ(LiveMirror):
                            open_pct=round(P["side"] * (self.price / P["entry"] - 1) * 100, 2) if self.price else None)
             books[k] = dict(pos=pos, pend=[dict(p, side="BUY" if p["side"] > 0 else "SELL", until=_t(p["exp"])) for p in D.get("pend") or []],
                             trades=list(reversed(D.get("trades") or []))[:60], n=D.get("n", 0), wins=D.get("wins", 0), equity=D.get("equity", CAP),
-                            ret_pct=round((D.get("equity", CAP) / CAP - 1) * 100, 2), rsum=D.get("rsum", 0))
+                            ret_pct=round((D.get("equity", CAP) / CAP - 1) * 100, 2), rsum=D.get("rsum", 0),
+                            setups=[dict(x, side="BUY" if x["side"] > 0 else "SELL") for x in reversed((D.get("setups") or [])[-100:])])
         return dict(start=self.st.get("start"), coin=COIN, price=self.price, gap_pct=None if self.gap is None else round(self.gap * 100, 3),
                     rules="ETH 5-minute: 20 & 200 SMA flat and within 0.2%, a fresh close beyond both AND beyond the Bollinger band after a "
                           "squeeze that is widening; stop-entry past the setup candle (3 bars), stop at its other end, out when the 20/200 are "

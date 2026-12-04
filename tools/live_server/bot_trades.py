@@ -223,6 +223,26 @@ def crypto_tb(st, pair_of):
     return out
 
 
+def crypto_sq(st):
+    """5 Dec 2026: ETH 5-minute squeeze bot (crypto_sq.py), both paper books; the live-mirrored book's trades say live=True when CoinDCX
+    held the position. signal_t = the setup candle (marked 'Signal' on the chart); R and Rs P&L are the paper book's (0.15% cost)."""
+    out = []; main = (((st.get("live") or {}).get("ETH")) or {}).get("book", "2%")
+    for k, D in (st.get("books") or {}).items():
+        lab = f"ETH squeeze ({k} exit)"
+        rows = [(t, "closed") for t in (D.get("trades") or [])[-120:]] + ([(D["pos"], "open")] if D.get("pos") else [])
+        for t, state in rows:
+            side = t.get("side")
+            side = ("BUY" if side > 0 else "SELL") if isinstance(side, (int, float)) else side
+            lv = t.get("live")
+            out.append(dict(id=f"sq:{k}:{t.get('ets')}", bot=lab, name="ETH", mk="CRYPTO", side=side, state=state,
+                            live=True if lv else (False if k != main or state == "closed" else None),
+                            signal_t=t.get("sbar"), entry_t=t.get("ets"), entry=_num(t.get("entry")), exit_t=t.get("xts"), exit=_num(t.get("exit")),
+                            stop=_num(t.get("stop")), stop_now=_num(t.get("stop")), target=None, why=t.get("why"),
+                            pnl=t.get("pnl"), pnl_pct=t.get("pct"), R=t.get("R"), notional=t.get("notional"), ind="sq",
+                            chart=dict(src="dcx", pair="B-ETH_USDT", res="5")))
+    return out
+
+
 # ---------------------------------------------------------------- the bots' own indicators on a trade's chart (4 Dec 2026, Amritpal:
 # "charts I need with actual indicators marked"). bars = [[epoch, o, h, l, c, (vol)]] oldest first -> dict(lines=[...], pane=...).
 def indicators(kind, bars):
@@ -261,6 +281,19 @@ def indicators(kind, bars):
         if kind == "kalman_trend":
             L.append(dict(name="200-bar SMA (trend gate)", color="#94A3B8", v=R(K.trend(c)[2])))
         return dict(lines=L)
+    if kind == "sq":                                     # ETH squeeze: 20 / 200 SMA, Bollinger (20, 2); lower panel = 20/200 gap % (exit at 2 / 6)
+        sma = lambda n: [sum(c[i - n + 1:i + 1]) / n if i >= n - 1 else None for i in range(n_)]  # noqa: E731
+        n_ = n; s20 = sma(20); s200 = sma(200); up = []; lo = []
+        for i in range(n):
+            if i >= 19:
+                w = c[i - 19:i + 1]; m = s20[i]; sd = (sum((x - m) ** 2 for x in w) / 19) ** 0.5
+                up.append(m + 2 * sd); lo.append(m - 2 * sd)
+            else:
+                up.append(None); lo.append(None)
+        gap = [None if s20[i] is None or s200[i] is None else abs(s20[i] / s200[i] - 1) * 100 for i in range(n)]
+        return dict(lines=[dict(name="20 SMA (BB middle)", color="#2563EB", v=R(s20)), dict(name="200 SMA", color="#E08A00", v=R(s200)),
+                           dict(name="BB upper (20, 2)", color="#A78BFA", v=R(up)), dict(name="BB lower (20, 2)", color="#A78BFA", v=R(lo))],
+                    pane=dict(name="20/200 gap %", v=R(gap), levels=[2, 6]))
     if kind == "ut":                                     # UT Bot: ATR trailing stop (key 4.5, ATR 7) - signal when the close crosses it
         import crypto_ut as U
         return dict(lines=[dict(name="UT Bot trail (4.5 x ATR 7)", color="#F59E0B", v=R(U.ut(h, l, c)[1]))])
