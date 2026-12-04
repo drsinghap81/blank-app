@@ -34,7 +34,7 @@ def load(sym, start):
     d = pd.concat(out); d.columns = ["t", "o", "h", "l", "c"]; d["t"] = pd.to_datetime(d.t, unit="ms")
     return d.drop_duplicates("t").set_index("t").sort_index()
 
-def trades(d, F1, F2, G, rr, side_ok=("L", "S"), wide=None, surge=None):
+def trades(d, F1, F2, G, rr, side_ok=("L", "S"), wide=None, surge=None, trend=False, minr=None):
     c, h, l = d.c.values, d.h.values, d.l.values; n = len(c)
     s20 = d.c.rolling(20).mean().values; s200 = d.c.rolling(200).mean().values
     o = d.o.values; body = np.abs(d.c.values - o); avgb = pd.Series(body).rolling(50).mean().values
@@ -49,8 +49,10 @@ def trades(d, F1, F2, G, rr, side_ok=("L", "S"), wide=None, surge=None):
         side = "L" if c[i] > hi and not c[i - 1] > prev_hi else "S" if c[i] < lo and not c[i - 1] < prev_lo else None
         if not side or side not in side_ok or (surge and not body[i] >= surge * avgb[i - 1]):
             i += 1; continue
+        if trend and ((side == "L" and s200[i] < s200[i - 24]) or (side == "S" and s200[i] > s200[i - 24])):   # 5 Dec: trade with the 200's slope only
+            i += 1; continue
         ent = h[i] * 1.00001 if side == "L" else l[i] * 0.99999; stp = l[i] if side == "L" else h[i]; risk = abs(ent - stp)
-        if not (float(os.environ.get("MINR", "0.001")) <= risk / ent <= 0.04):
+        if not ((minr or float(os.environ.get("MINR", "0.001"))) <= risk / ent <= 0.04):
             i += 1; continue
         tgt = ent + rr * risk if side == "L" else ent - rr * risk; j0 = None
         for j in range(i + 1, min(i + 4, n)):
