@@ -67,7 +67,7 @@ def price(cur, exp, target, typ, day, spot):
         d = daily(iname(cur, exp, k, typ), day - pd.Timedelta(days=3), exp + pd.Timedelta(days=1))
         if d is None:
             continue
-        row = d[d.index.normalize() == day.normalize()]
+        row = d[d.index == day]
         if len(row) and row.c.iloc[0] > 0:
             return k, float(row.c.iloc[0]) * spot          # option prices are quoted in coin
     return None
@@ -127,7 +127,7 @@ def run(cur, pilot):
     c = P.c; mv = (c / c.shift(10) - 1).abs() * 100; rng = (P.h.rolling(3).max() / P.l.rolling(3).min() - 1) * 100
     for kind, n, dte in (("weekly", 8 if pilot else 104, 7), ("monthly", 3 if pilot else 24, 30)):
         for exp in fridays(n, kind == "monthly"):
-            exp = pd.Timestamp(exp.replace(tzinfo=None)); day = (exp - pd.Timedelta(days=dte)).normalize()
+            exp = pd.Timestamp(exp.replace(tzinfo=None)); day = exp - pd.Timedelta(days=dte)     # Deribit daily bars run 08:00-08:00 UTC
             if day not in c.index:
                 if pilot:
                     print(f"R|   {cur} {exp} day {day} not in perpetual index ({c.index[:2].tolist()} .. {c.index[-2:].tolist()}, {len(c)} bars)", flush=True)
