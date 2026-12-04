@@ -26,15 +26,15 @@ def load(sym, start):
         u = f"https://data.binance.vision/data/futures/um/monthly/klines/{sym}/5m/{sym}-5m-{y}-{m:02d}.zip"
         try:
             z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(u, timeout=60).read()))
-            d = pd.read_csv(z.open(z.namelist()[0]), header=None, usecols=[0, 1, 2, 3, 4])
+            d = pd.read_csv(z.open(z.namelist()[0]), header=None, usecols=[0, 1, 2, 3, 4, 5])
             d = d[pd.to_numeric(d[0], errors="coerce").notna()].astype(float)
             out.append(d)
         except Exception as ex:  # noqa: BLE001
             print(f"R| {sym} {y}-{m:02d} missing ({str(ex)[:40]})", flush=True)
-    d = pd.concat(out); d.columns = ["t", "o", "h", "l", "c"]; d["t"] = pd.to_datetime(d.t, unit="ms")
+    d = pd.concat(out); d.columns = ["t", "o", "h", "l", "c", "v"]; d["t"] = pd.to_datetime(d.t, unit="ms")
     return d.drop_duplicates("t").set_index("t").sort_index()
 
-def trades(d, F1, F2, G, rr, side_ok=("L", "S"), wide=None, surge=None, trend=False, minr=None, hours=None, weekdays=False, bb=None, part=None, be=False, bbx=None):
+def trades(d, F1, F2, G, rr, side_ok=("L", "S"), wide=None, surge=None, trend=False, minr=None, hours=None, weekdays=False, bb=None, part=None, be=False, bbx=None, ema=None, vwap=False):
     c, h, l = d.c.values, d.h.values, d.l.values; n = len(c)
     s20 = d.c.rolling(20).mean().values; s200 = d.c.rolling(200).mean().values
     o = d.o.values; body = np.abs(d.c.values - o); avgb = pd.Series(body).rolling(50).mean().values
@@ -42,6 +42,10 @@ def trades(d, F1, F2, G, rr, side_ok=("L", "S"), wide=None, surge=None, trend=Fa
     if bb or bbx:     # 5 Dec 2026: Bollinger(20, 2) walk candle after a squeeze that has started to expand
         sd = d.c.rolling(20).std().values; up, dn = s20 + 2 * sd, s20 - 2 * sd; bw = pd.Series(4 * sd / s20)
         low = bw <= bw.rolling(480).quantile(0.2); sq = low.rolling(10).max().fillna(0).values.astype(bool); bwv = bw.values
+    e5 = d.c.ewm(span=5, adjust=False).mean().values
+    if vwap:    # 5 Dec 2026: session VWAP from 00:00 UTC (typical price x volume)
+        tp = (d.h + d.l + d.c) / 3 * d.v; day = d.index.floor("D")
+        vw = (tp.groupby(day).cumsum() / d.v.groupby(day).cumsum()).values
     out = []; i = 230; busy = 0
     while i < n - 4:
         if i < busy:
@@ -59,6 +63,8 @@ def trades(d, F1, F2, G, rr, side_ok=("L", "S"), wide=None, surge=None, trend=Fa
             walk = (c[i] >= up[i]) if side == "L" else (c[i] <= dn[i]); expd = sq[i] and bwv[i] > bwv[i - 1]
             if (bb in ("walk", "both") and not walk) or (bb in ("sqz", "both") and not expd):
                 i += 1; continue
+        if vwap and not ((side == "L" and c[i] > vw[i]) or (side == "S" and c[i] < vw[i])):
+            i += 1; continue
         if trend and ((side == "L" and s200[i] < s200[i - 24]) or (side == "S" and s200[i] > s200[i - 24])):   # 5 Dec: trade with the 200's slope only
             i += 1; continue
         ent = h[i] * 1.00001 if side == "L" else l[i] * 0.99999; stp = l[i] if side == "L" else h[i]; risk = abs(ent - stp)
@@ -84,6 +90,8 @@ def trades(d, F1, F2, G, rr, side_ok=("L", "S"), wide=None, surge=None, trend=Fa
                 if ptg is not None and frac == 1.0 and j > j0 and ((side == "L" and h[j] >= ptg) or (side == "S" and l[j] <= ptg)):
                     bank = 0.5 * part; frac = 0.5
                     if be: sl = ent
+                if ema and j > j0 and ((side == "L" and c[j] < e5[j]) or (side == "S" and c[j] > e5[j])):
+                    res = bank + frac * ((c[j] - ent) if side == "L" else (ent - c[j])) / risk; break   # 5 Dec: option-trader 5 EMA close exit
                 if bbx and j > j0 and ((bbx == "band" and ((side == "L" and c[j] < up[j]) or (side == "S" and c[j] > dn[j])))
                                        or (bbx == "mid" and ((side == "L" and c[j] < s20[j]) or (side == "S" and c[j] > s20[j])))):
                     res = bank + frac * ((c[j] - ent) if side == "L" else (ent - c[j])) / risk; break   # 5 Dec: ride the band walk
