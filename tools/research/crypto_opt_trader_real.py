@@ -190,6 +190,13 @@ def main():
                 if not pk:
                     continue
                 k, C, P = pk
+                if pilot and i < 2:
+                    from opt_trader import rsi as _r
+                    cc = C.c.tolist(); RR = _r(cc); BB = bb_upper(cc); VV = vwap(C).tolist()
+                    print(f"R|   sample {cur} {kind} C bars: " + " ".join(f"{x:.4f}" for x in cc[100:112]) + f" | zero-vol bars {(C.v == 0).mean() * 100:.0f}%", flush=True)
+                    print(f"R|   cond counts: rsi cross {sum(1 for j in range(1, len(cc)) if RR[j] and RR[j - 1] and RR[j] > 60 >= RR[j - 1])}, "
+                          f"above BB {sum(1 for j in range(len(cc)) if BB[j] and cc[j] > BB[j])}, above VWAP {sum(1 for j in range(len(cc)) if VV[j] == VV[j] and cc[j] > VV[j])}, "
+                          f"up-filter bars {sum(up.values())}, down {sum(dn.values())}, keys match {sum(1 for t in C.index if (t + pd.Timedelta(minutes=5)) in up)}", flush=True)
                 for hours in ("all", "US"):
                     for tr in run_day(C, P, up, dn, idx, hours):
                         res[(cur, kind)].append(dict(tr, hours=hours))
