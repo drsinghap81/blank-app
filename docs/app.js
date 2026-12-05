@@ -3425,6 +3425,53 @@ async function emaBounce(box) {
   box.querySelectorAll('[data-eb]').forEach((b) => b.addEventListener('click', () => { const r = R[+b.dataset.eb];
     stockPage({ mk: 'NSE', sym: r.symbol, name: r.symbol, kind: 'stock' }, [{ t: 'Baskets', go: () => closeSheet(), done: true }, { t: '20 EMA bounce', go: () => closeSheet(), done: true }, { t: r.symbol, on: true }]); }));
 }
+/* 5 Dec 2026 (Amritpal: "provide me watchlist of such stocks in app"): Momentum stocks landing on a rising 20 SMA (claude/sma20-landing-
+   swing-test.md) - data/scan/momentum_landing.json, nightly. A timing aid: buy the landing close, sell the 10th close; tested +1.65% / +0.72%
+   a trade (2016-22 / 2023-26) vs +0.64% / +0.58% for any day, but negative in 2025-26. Watch only, with its own forward record. */
+function landSvg(r) {
+  const B = r.bars || []; if (B.length < 10) return '';
+  const W = 340, H = 190, pl = 4, pr = 52, pt = 10, pb = 18, n = B.length;
+  const lv = [...B.map((b) => b[1]), ...B.map((b) => b[2]), ...B.map((b) => b[5]).filter((v) => v), r.watch_stop].filter((v) => v > 0);
+  const lo = Math.min(...lv) * 0.995, hi = Math.max(...lv) * 1.005;
+  const X = (i) => pl + (i + 0.5) * (W - pl - pr) / n, Y = (v) => pt + (hi - v) / (hi - lo) * (H - pt - pb), bw = Math.max(1.2, (W - pl - pr) / n * 0.6);
+  let g = B.map((b, i) => { const up = b[3] >= b[4], col = up ? '#26a69a' : '#ef5350';
+    return `<line x1="${X(i)}" x2="${X(i)}" y1="${Y(b[1])}" y2="${Y(b[2])}" stroke="${col}" stroke-width="1"/><rect x="${X(i) - bw / 2}" y="${Y(Math.max(b[3], b[4]))}" width="${bw}" height="${Math.max(1, Math.abs(Y(b[3]) - Y(b[4])))}" fill="${col}"/>`; }).join('');
+  g += `<polyline points="${B.map((b, i) => (b[5] ? `${X(i)},${Y(b[5])}` : '')).filter(Boolean).join(' ')}" fill="none" stroke="#2962ff" stroke-width="1.6"/>`;
+  if (r.mark != null && B[r.mark]) {
+    const k = r.mark; g += `<circle cx="${X(k)}" cy="${Y(B[k][2])}" r="7" fill="none" stroke="#ff9800" stroke-width="2"/>`;
+    if (k + r.sell_after + r.day > 0 && r.status !== 'near') { const e = Math.min(n - 1, k + 10); g += `<rect x="${X(k) + bw}" y="${pt}" width="${Math.max(0, X(e) - X(k))}" height="${H - pt - pb}" fill="#ff9800" opacity=".07"/>`; }
+  }
+  const lvl = (v, col, t, dash) => v ? `<line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${col}" stroke-width="1" stroke-dasharray="${dash || ''}"/><text x="${W - pr + 3}" y="${Y(v) + 4}" font-size="10" fill="${col}">${t} ${fmt(v, 0, 'en-IN')}</text>` : '';
+  if (r.buy) g += lvl(r.buy, '#2e7d32', 'buy');
+  g += lvl(r.watch_stop, '#ff8a98', 'watch', '3 3');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(r.symbol)} 20 SMA landing chart" style="display:block;max-width:520px">${g}
+    <text x="${pl}" y="${H - 4}" font-size="9" fill="currentColor" opacity=".6">${esc(B[0][0])}</text><text x="${W - pr}" y="${H - 4}" font-size="9" text-anchor="end" fill="currentColor" opacity=".6">${esc(B[n - 1][0])} · blue 20 SMA</text></svg>`;
+}
+async function momLanding(box) {
+  if (!box) return;
+  const J = await getJSON(MAIN + 'data/scan/momentum_landing.json', 'momentum_landing').catch(() => null);
+  const f2 = (v) => fmt(v, 2, 'en-IN');
+  if (!J) { box.innerHTML = '<article class="bs-c"><div class="bs-h"><span class="bs-n">⤓</span><div><b>Momentum stocks landing on the 20 SMA · watch</b><small>The first list appears after tonight\'s scan (21:25 IST).</small></div></div></article>'; return; }
+  const R = (J.rows || []).filter((r) => r.status !== 'done'), N = J.near || [], rec = J.record || {}, H = J.hold || 10, all = [...R, ...N];
+  const pc = (v) => `<b class="${v >= 0 ? 'up' : 'down'}">${v >= 0 ? '+' : ''}${fmt(v, 2)}%</b>`;
+  const row = (r) => { const i = all.indexOf(r); return `<li class="cb-r" data-ml="${i}" role="button" tabindex="0" style="flex-wrap:wrap"><div><b>${esc(r.symbol)}</b><small>Momentum since ${esc(r.mom_since)} · push ${fmt(r.push_pct, 1)}% above the 20 SMA</small>
+      <span class="cb-t">${r.status === 'landed' ? '<i>landed today</i>' : r.status === 'active' ? `<i>day ${r.day} of ${H}</i>` : `<i class="w">${fmt(r.gap_pct, 1)}% above the 20 SMA</i>`}</span></div>
+    <div class="cb-a">${r.status === 'near' ? `<span>20 SMA <b>${f2(r.s20)}</b><small>may land in the next sessions · close ${f2(r.now)}</small></span>`
+      : `<span>${r.status === 'landed' ? 'Buy at the close' : 'Bought'} <b>${f2(r.buy)}</b><small>${r.status === 'landed' ? `sell at the ${H}th close` : `now ${f2(r.now)} ${pc(r.pnl_pct)} · sell in ${r.sell_after} session${r.sell_after === 1 ? '' : 's'}`} · watch a close under ${f2(r.watch_stop)}</small></span>`}</div></li>`; };
+  const L = R.filter((r) => r.status === 'landed'), A = R.filter((r) => r.status === 'active');
+  box.innerHTML = `<article class="bs-c"><div class="bs-h"><span class="bs-n">⤓</span><div><b>Momentum stocks landing on the 20 SMA · watch</b><small>Stocks the Momentum system holds whose price pulls back and lands on a rising 20 SMA after a push. Buy the landing close, sell the ${H}th close. Tap a stock for its chart.</small></div></div>
+    <p class="bs-note"><b>Watch only — a timing aid, not a system.</b> Backtest 2016–26: +1.65% a trade (2016–22) and +0.72% (2023–26) against +0.6% for buying on any day, but <b>negative in 2025 and 2026</b> (about −3.5% a trade) and about 1 in 2 trades loses. Dashed line = a close 3% under the 20 SMA, a sensible protective exit. Forward record: ${rec.n ? `${rec.n} landings, ${rec.closed} closed${rec.closed ? `, ${rec.won} won, avg ${rec.avg_pct >= 0 ? '+' : ''}${fmt(rec.avg_pct, 2)}%` : ''}` : 'starts tonight'}.</p>
+    <p class="bs-p"><b>Landed today · ${L.length}</b></p><ul class="cb-l">${L.map(row).join('') || '<li class="cb-none">None today</li>'}</ul>
+    <p class="bs-p"><b>Active · day 1–${H - 1} · ${A.length}</b></p><ul class="cb-l">${A.map(row).join('') || '<li class="cb-none">None right now</li>'}</ul>
+    <p class="bs-p"><b>Near the 20 SMA · may land next · ${N.length}</b></p><ul class="cb-l">${N.map(row).join('') || '<li class="cb-none">None right now</li>'}</ul>
+    ${(J.recent || []).length ? `<details class="info"><summary>Last closed landings</summary><p class="lv-sub">${J.recent.map((e) => `${esc(e.symbol)} landed ${esc(e.land)} at ${f2(e.buy)} → ${e.sell != null ? f2(e.sell) : '–'} ${e.ret_pct != null ? pc(e.ret_pct) : ''}`).join('<br>')}</p></details>` : ''}
+    <p class="bs-note">Scan ${esc(J.asof || '')}.</p></article>`;
+  box.querySelectorAll('[data-ml]').forEach((b) => b.addEventListener('click', (ev) => {
+    const r = all[+b.dataset.ml];
+    if (ev.target.closest('[data-mlp]')) { stockPage({ mk: 'NSE', sym: r.symbol, name: r.symbol, kind: 'stock' }, [{ t: 'Baskets', go: () => closeSheet(), done: true }, { t: '20 SMA landing', go: () => closeSheet(), done: true }, { t: r.symbol, on: true }]); return; }
+    const open = b.querySelector('.tw-ch'); if (open) { open.remove(); return; }
+    b.insertAdjacentHTML('beforeend', `<div class="tw-ch" style="width:100%;margin-top:8px">${landSvg(r) || '<small class="muted">Chart appears after the next evening scan.</small>'}<button class="t3-link" data-mlp>Stock page ↗</button></div>`); }));
+}
 function triSvg(r) {
   // marked daily chart: flat top, touches, rising lows, pullback %, buy / stop (28 Nov 2026, Amritpal: "markings on chart")
   const B = r.bars || []; if (B.length < 10) return '';
@@ -3865,8 +3912,8 @@ async function loadBasket() {
       ${b.ret != null ? `<span class="bs-r"><b class="up">${b.ret}%</b><small>a year</small><b class="down">${b.dd}%</b><small>worst fall</small></span>` : '<span class="bs-r"><b>🛡</b><small>hedge</small></span>'}</div>
       ${b.note ? `<p class="bs-note">${esc(b.note)}</p>` : ''}${b.hedgeOnly ? '' : paperLine(b.id)}${list(b)}${body}<div class="bs-f">${mode}</div><div class="bs-arm" data-arm="${b.id}" hidden></div></article>`; };
   el.innerHTML = `<div id="b5"></div><details class="bk5-old"><summary>More baskets, strategies &amp; watch lists</summary><div id="sbk"></div><div id="cspb"></div><div id="hbk"></div><p class="bs-top">India stock baskets (${BASKETS.map((b, i) => b.al ? i + 1 : 0).filter(Boolean).join(', ')}) share your Angel account, so one is active at a time. <b>Use</b> sets its capital and split on your server, and Trade Live then lists that basket's orders. <b>Bot</b> lets the server place them; <b>Manual</b> means you Send them.</p>
-    ${BASKETS.map(card).join('')}<div id="cupb" data-pl="${esc(paperLine('lc'))}"></div><div id="emab"></div><div id="triw"></div><div id="stw"></div><p class="bs-top">Figures are backtests (NSE 2017–26, US ETFs 2011–26), before tax.</p></details>`;
-  basket5View(el.querySelector('#b5')); strengthBaskets(el.querySelector('#sbk')); cspBasket(el.querySelector('#cspb')); handleBook(el.querySelector('#hbk')); cupBasket(el.querySelector('#cupb')); emaBounce(el.querySelector('#emab')); triangleWatch(el.querySelector('#triw')); stWatch(el.querySelector('#stw'));
+    ${BASKETS.map(card).join('')}<div id="cupb" data-pl="${esc(paperLine('lc'))}"></div><div id="mlnd"></div><div id="emab"></div><div id="triw"></div><div id="stw"></div><p class="bs-top">Figures are backtests (NSE 2017–26, US ETFs 2011–26), before tax.</p></details>`;
+  basket5View(el.querySelector('#b5')); strengthBaskets(el.querySelector('#sbk')); cspBasket(el.querySelector('#cspb')); handleBook(el.querySelector('#hbk')); cupBasket(el.querySelector('#cupb')); momLanding(el.querySelector('#mlnd')); emaBounce(el.querySelector('#emab')); triangleWatch(el.querySelector('#triw')); stWatch(el.querySelector('#stw'));
   { const sa = el.querySelector('[data-sendall]'); if (sa) sa.addEventListener('click', () => trSend(OD.list, 'NSE', sa).then(() => setTimeout(loadBasket, 3000))); }
   el.querySelectorAll('[data-trade]').forEach((x) => x.addEventListener('click', () => { state.trMk = 'NSE'; show('trade'); }));
   el.querySelectorAll('[data-use]').forEach((x) => x.addEventListener('click', async () => { const b = BASKETS.find((y) => y.id === x.dataset.use); const cap0 = +el.querySelector(`[data-cap="${b.id}"]`).value || 0; if (b.hedge && !cap0) { alertMsg('Enter your capital: 80% goes to the stock systems, 10% gold, 10% dollar.'); return; }
