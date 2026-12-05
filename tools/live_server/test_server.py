@@ -2596,3 +2596,19 @@ def test_crypto_sq():
         assert bot.st["books"]["2%"]["pos"] is None and bot.st["books"]["2%"]["trades"][-1]["why"].startswith("Stop") and dx.orders[-1] == ("exit",)
     finally:
         S.time, CL.time = ot, olt
+
+
+def test_pub_key(tmp_path):
+    """5 Dec 2026: /api/public/* stay open until deploy/pub_key.sh sets PUB_KEY; then only with the X-Pub-Key header."""
+    import tempfile
+    A, c = client(tmp_path)
+    f = tempfile.NamedTemporaryFile("w", delete=False, suffix=".env"); f.close()
+    old = A.PUB_ENV; A.PUB_ENV = f.name
+    try:
+        assert c.get("/api/public/chart_diag").status_code == 200
+        open(f.name, "w").write("OTHER=1\nPUB_KEY='abc123'\n")
+        assert c.get("/api/public/chart_diag").status_code == 403
+        assert c.get("/api/public/chart_diag", headers={"X-Pub-Key": "wrong"}).status_code == 403
+        assert c.get("/api/public/chart_diag", headers={"X-Pub-Key": "abc123"}).status_code == 200
+    finally:
+        A.PUB_ENV = old; os.unlink(f.name)

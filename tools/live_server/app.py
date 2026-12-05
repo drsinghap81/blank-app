@@ -206,6 +206,28 @@ def auth(authorization: str = Header(default="")):
     return True
 
 
+PUB_ENV = "/opt/trenddesk/.env"
+
+
+def _pub_key():
+    """5 Dec 2026 (Amritpal: "Keep my strategies here only"): key for the /api/public/* links, set by deploy/pub_key.sh.
+    Read from the server's .env on every call (no restart needed); until a key is set the links stay open as before."""
+    try:
+        for ln in open(PUB_ENV):
+            if ln.startswith("PUB_KEY="):
+                return ln.split("=", 1)[1].strip().strip("'\"")
+    except Exception:  # noqa: BLE001
+        pass
+    return ENV.get("PUB_KEY", "")
+
+
+def pub_auth(x_pub_key: str = Header(default="")):
+    k = _pub_key()
+    if k and not hmac.compare_digest(x_pub_key.encode(), k.encode()):
+        raise HTTPException(403, "not allowed")
+    return True
+
+
 FAILS = {}
 
 
@@ -7019,7 +7041,7 @@ def otr_status(_=Depends(auth)):
 
 
 @app.get("/api/public/opt_paper")
-def otr_paper_public():
+def otr_paper_public(_p=Depends(pub_auth)):
     """26 Nov 2026 (paper Rs 20 L portfolio, tools/paper20.py): the option trader's PAPER result per day only - trades, paper P&L (Rs, at
     the lots set), wins. No live fills, no account data. Readable without login so the nightly GitHub job can use it."""
     D = otr_job().status().get("history") or {}
@@ -7041,7 +7063,7 @@ def otr_paper_public():
 
 
 @app.get("/api/public/opt_spread")
-def otr_spread_public():
+def otr_spread_public(_p=Depends(pub_auth)):
     """2 Dec 2026: the option trader's measured bid-ask spreads (every 5 min, last 10 days) per underlying - median / quartiles as % of
     the premium, the median premium, and how often the live liquidity check passed. Market quotes only, no account data."""
     import statistics as st
@@ -7253,7 +7275,7 @@ def ctb_status(_=Depends(auth)):
 
 
 @app.get("/api/public/crypto_tb")
-def ctb_public():
+def ctb_public(_p=Depends(pub_auth)):
     """paper books only (levels, paper trades, paper P&L) - no keys, no CoinDCX account data - so a GitHub job can check the trial."""
     st = ctb_job().status()
     return dict(start=st["start"], last_run=st["last_run"], last_error=st["last_error"], coins=st["coins"], notes=[n for n in st["notes"] if "LIVE" not in n])
@@ -7316,7 +7338,7 @@ def cut_status(_=Depends(auth)):
 
 
 @app.get("/api/public/crypto_ut")
-def cut_public():
+def cut_public(_p=Depends(pub_auth)):
     """paper book only - no keys, no account data - so a GitHub job can check it."""
     return cut_job().status()
 
@@ -7339,7 +7361,7 @@ def kb_status(_=Depends(auth)):
 
 
 @app.get("/api/public/crypto_kb")
-def kb_public():
+def kb_public(_p=Depends(pub_auth)):
     """paper book only - no keys, no account data - so a GitHub job can check it."""
     return kb_job().status()
 
@@ -7362,7 +7384,7 @@ def kb4_status(_=Depends(auth)):
 
 
 @app.get("/api/public/crypto_kb4")
-def kb4_public():
+def kb4_public(_p=Depends(pub_auth)):
     """paper book only - no keys, no account data - so a GitHub job can check it."""
     return kb4_job().status()
 
@@ -7385,7 +7407,7 @@ def sq_status(_=Depends(auth)):
 
 
 @app.get("/api/public/crypto_sq")
-def sq_public():
+def sq_public(_p=Depends(pub_auth)):
     """paper books only - no keys, no account data - so a GitHub job can check it."""
     st = sq_job().status()
     return {k: v for k, v in st.items() if k not in ("live", "lpos", "keys")} | dict(notes=[n for n in st["notes"] if "LIVE" not in n])
@@ -7582,7 +7604,7 @@ _CHD = []         # 5 Dec 2026 ("Still no chart"): the last 30 trade-chart reque
 
 
 @app.get("/api/public/chart_diag")
-def chart_diag():
+def chart_diag(_p=Depends(pub_auth)):
     """what the trade charts got back (contract ids, candle counts, time range, notes) - no prices, no account data, no Angel calls."""
     return dict(at=ist_now().isoformat(timespec="seconds"), rows=list(reversed(_CHD)))
 

@@ -156,7 +156,7 @@ def top_bottom(sym, over, start=None):
 
 def opt_paper(prev):
     try:
-        j = requests.get(OPT_URL, timeout=40).json()
+        j = requests.get(OPT_URL, timeout=40, headers={"X-Pub-Key": os.environ.get("PUB_KEY", "")}).json()
         if "days" not in j:
             raise RuntimeError(f"no days in the answer: {str(j)[:120]}")
         days = {d["day"]: d for d in j.get("days") or [] if d.get("day") >= str(START.date())}
