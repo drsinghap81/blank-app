@@ -125,17 +125,25 @@ def app_status(tg, st, cfg, plan=None, running=True, q=None, note=""):
 def ask_levels(tg, st, cfg, plan, when="today"):
     """put the approvals for a plan in front of the user (app mode): one per LEVEL, valid until that level is used."""
     keys = []
+    # 5 Dec 2026: say what is actually traded - cash bots buy shares by risk, proxy bots trade the bank's futures on the BN signal
+    if cfg.get("cash_symbol"):
+        what = f"about Rs {int(cfg.get('risk_rs') or 5000):,} risk in {cfg['cash_symbol']} shares"
+    elif cfg.get("proxy_symbol"):
+        what = f"{st.lots or cfg['lots']} lot(s) {cfg['proxy_symbol']} FUT"
+    else:
+        what = f"{st.lots or cfg['lots']} lot(s) {cfg['symbol']} FUT"
     if st.pos == 0:
         if plan.get("buy_lvl"):
             k = f"BUY:{plan['buy_lvl']:.2f}"; keys.append(k)
-            tg.ask(k, f"BUY {st.lots or cfg['lots']} lot(s) {cfg['symbol']} FUT if it trades above {plan['buy_lvl']:,.2f} ({when})")
+            tg.ask(k, f"BUY {what} if {cfg['symbol']} FUT trades above {plan['buy_lvl']:,.2f} ({when})")
         if plan.get("sell_lvl") and not cfg.get("long_only"):
             k = f"SELL:{plan['sell_lvl']:.2f}"; keys.append(k)
-            tg.ask(k, f"SELL {st.lots or cfg['lots']} lot(s) {cfg['symbol']} FUT if it trades below {plan['sell_lvl']:,.2f} ({when})")
+            tg.ask(k, f"SELL {what} if {cfg['symbol']} FUT trades below {plan['sell_lvl']:,.2f} ({when})")
     elif plan.get("prot_is_sys") and not (cfg.get("long_only") and st.pos > 0):
         side = "SELL" if st.pos > 0 else "BUY"
         k = f"{side}:{plan['prot']:.2f}:REV"; keys.append(k)
-        tg.ask(k, f"At the system stop {plan['prot']:,.2f}: REVERSE — {side} {2 * (st.lots or cfg['lots'])} lots in one go "
+        tg.ask(k, f"At the system stop {plan['prot']:,.2f}: REVERSE — {side} {2 * (st.lots or cfg['lots'])} lots"
+                  f"{' ' + cfg['proxy_symbol'] + ' FUT' if cfg.get('proxy_symbol') else ''} in one go "
                   f"(exit + new {'short' if side == 'SELL' else 'long'}). Skip = exit only. ({when})")
     if hasattr(tg, "prune"):
         tg.prune(set(keys))

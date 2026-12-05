@@ -3389,6 +3389,22 @@ def tb_auto_set(body: TBAuto, request: Request, inst: str = "bn", _=Depends(auth
 TB_NAME = {"bns": "BN signal → SBI fut", "bna": "BN signal → Axis fut", "bnc": "BANKBEES (cash)", "belc": "BEL (cash)", "ltc": "L&T (cash)", "bn": "Bank Nifty", "nifty": "Nifty", "bel": "BEL", "lt": "L&T", "tmpv": "Tata Motors PV", "tcs": "TCS", "crude": "Crude mini", "silver": "Silver micro", "natgas": "Nat gas mini", "gold": "Gold petal"}
 
 
+def _tb_cash_short(inst) -> str:
+    """5 Dec 2026: a cash bot's share buy (delivery) is paid in cash - pledged stock can't pay for it. '' when your own cash covers
+    the buy at its worst-stop size (risk / max stop, capped by cash_max_rs), else the reason."""
+    try:
+        cfg = json.load(open(os.path.join(TB_DIRS[inst], "config.json")))
+        need = float(cfg.get("risk_rs") or 5000) / (float(cfg.get("max_sl_pct") or 2) / 100)
+        if cfg.get("cash_max_rs"):
+            need = min(need, float(cfg["cash_max_rs"]))
+        acc = account_cached(300); cash = min(float(acc.get("cash") or 0), float(acc.get("own_cash", acc.get("cash")) or 0))
+        if cash < need:
+            return f"the share buy needs about Rs {need:,.0f} of your own cash (pledged stock can't pay for shares); you have Rs {max(cash, 0):,.0f}"
+    except Exception as ex:  # noqa: BLE001
+        log("tb_cash_short_error", inst=inst, error=str(ex)[:120])
+    return ""
+
+
 def tb_watch():
     """Every pass of the loop: each new Top Bottom approval request -> a phone alert (push) once; with auto-approve on,
     entry / reversal levels (keys BUY:… / SELL:…, yes-no questions) are answered YES at once and you are told."""
@@ -3403,7 +3419,9 @@ def tb_watch():
             txt = str(v.get("text") or k).replace("\n", " ")[:160]
             entry = (k.startswith("BUY:") or k.startswith("SELL:")) and not v.get("options")
             if auto and entry:
-                blk = margin_block()
+                blk = margin_block("cash_block") if inst in TB_CASH else margin_block()
+                if not blk and inst in TB_CASH and k.startswith("BUY:") and not _tb_holds(inst):
+                    blk = _tb_cash_short(inst)
                 if blk and not _tb_holds(inst):
                     alert("tb", TB_NAME[inst], f"Held for your OK (not auto-approved): {blk}. {txt} — open Live → Futures", key=f"tbblk:{inst}:{k}")
                     continue
