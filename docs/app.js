@@ -8813,20 +8813,22 @@ function alPanel() {
     return d.toDateString() === t.toDateString() ? 'Today' : d.toDateString() === y.toDateString() ? 'Yesterday' : d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
   const F = { all: () => true, act: alImportant, NSE: (x) => alMk(x) === 'NSE', US: (x) => alMk(x) === 'US', CRYPTO: (x) => x.mk === 'CRYPTO' || /crypto/.test(x.kind) };
   p = document.createElement('div'); p.id = 'alpanel'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Alerts');
-  const draw = (f) => { const L = items.filter(F[f]); let g = '';
+  const draw = (f) => {
+    p.querySelectorAll('[data-alf]').forEach((b) => b.classList.toggle('on', b.dataset.alf === f));
+    if (f === 'an') { alReview(p.querySelector('.alp-list')); return; }      // every alert sorted by kind + how the price went after it
+    const L = items.filter(F[f]); let g = '';
     p.querySelector('.alp-list').innerHTML = L.length ? L.map((x, i) => { const [ic, lab] = AL_KIND[x.kind] || ['•', x.kind]; const h = day(x) !== g ? (g = day(x), `<h4>${g}</h4>`) : '';
       return `${h}<div class="alp-it${alImportant(x) ? ' bad' : ''}${items.indexOf(x) < unread ? ' new' : ''}"><span class="alp-ic">${ic}</span><div><b>${esc(x.symbol || lab)}</b> <time>${new Date(x.t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</time><p>${esc(x.text)}</p></div></div>`; }).join('')
       : '<p class="muted">Nothing here in the last 7 days.</p>';
     p.querySelectorAll('[data-alf]').forEach((b) => b.classList.toggle('on', b.dataset.alf === f)); };
   p.innerHTML = `<div class="alp-hd"><b>Alerts</b><span class="muted">${unread ? unread + ' new · ' : ''}last 7 days</span><button class="ntf-x" id="alpx" aria-label="Close">✕</button></div>
-    <div class="alp-f">${[['all', 'All'], ['act', 'Needs you'], ['NSE', 'India'], ['US', 'US'], ['CRYPTO', 'Crypto']].map(([k2, t]) => `<button data-alf="${k2}">${t}</button>`).join('')}</div>
+    <div class="alp-f">${[['all', 'All'], ['act', 'Needs you'], ['NSE', 'India'], ['US', 'US'], ['CRYPTO', 'Crypto'], ['an', '📊 Analysis']].map(([k2, t]) => `<button data-alf="${k2}">${t}</button>`).join('')}</div>
     <div class="alp-list"></div>
-    <div class="alp-ft"><button class="bg-ghost sm" id="alpon">${on ? 'Phone alerts on ✓' : '🔔 Turn on phone alerts'}</button> <button class="bg-ghost sm" id="alprev">How alerts worked</button><div id="alprevbox"></div></div>`;
+    <div class="alp-ft"><button class="bg-ghost sm" id="alpon">${on ? 'Phone alerts on ✓' : '🔔 Turn on phone alerts'}</button></div>`;
   document.body.appendChild(p); draw('all');
   p.querySelectorAll('[data-alf]').forEach((b) => b.addEventListener('click', () => draw(b.dataset.alf)));
   p.querySelector('#alpx').onclick = () => p.remove();
   p.querySelector('#alpon').onclick = (e) => alPush(e.target);
-  p.querySelector('#alprev').onclick = () => alReview(p.querySelector('#alprevbox'));
   setTimeout(() => document.addEventListener('click', function off(e) { if (!p.isConnected) { document.removeEventListener('click', off); return; }
     if (!p.contains(e.target) && !e.target.closest('#btn-bell')) { p.remove(); document.removeEventListener('click', off); } }), 0);
 }

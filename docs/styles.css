@@ -2337,3 +2337,4 @@ body.classic #ideasbar .nav-5x{display:none}
 .alp-ft { padding: 8px 12px 12px; border-top: 1px solid var(--line); }
 .brand h1 { white-space: nowrap; }
 @media (max-width: 420px) { .bar-actions { gap: 0; } .bar-actions .icon-btn { padding-left: 6px; padding-right: 6px; } }
+.alp-list table.mini { width: 100%; font-size: 12px; display: block; overflow-x: auto; }
