@@ -217,17 +217,103 @@ class PlanOrders:
         return dict(ok=True, sent=True, mode="LIVE", order_id=oid, msg=f"Sell {qty} {sym} limit {px} sent to moomoo" + ("" if open_now else " (queued for the open)") + ".")
 
     # ------------------------------------------------------------------ every 2 minutes
-    def step(self):
+    def step(self, auto_on=None, skipped=None):
         if not (getattr(self.mm, "enabled", False) and getattr(self.mm, "trade_on", False)):
             return
         with self.lock:
             for mk in MMK:
+                if auto_on and auto_on(mk):
+                    try:
+                        self._auto(mk, skipped)
+                    except Exception as ex:  # noqa: BLE001
+                        self.note(mk, f"auto error: {str(ex)[:160]}")
                 if self.st[mk]:
                     try:
                         self._step(mk)
                     except Exception as ex:  # noqa: BLE001
                         self.note(mk, f"error: {str(ex)[:160]}")
             self._save()
+
+    # ------------------------------------------------------------------ 6 Dec 2026: automatic plan orders (Amritpal: "US + ASX auto")
+    AUTO_AT = {"US": ((9, 0), (9, 28)), "ASX": ((9, 30), (9, 58))}     # before the open: orders queue for it
+
+    def cfg(self, mk):
+        c = self.st.setdefault("cfg", {}).setdefault(mk, {}); c.setdefault("capital", 0.0); c.setdefault("risk_pct", 0.5); c.setdefault("max_pos", 13)
+        return c
+
+    def set_cfg(self, mk, capital=None, risk_pct=None, max_pos=None):
+        with self.lock:
+            c = self.cfg(mk)
+            if capital is not None:
+                c["capital"] = max(0.0, float(capital))
+            if risk_pct is not None:
+                c["risk_pct"] = min(1.0, max(0.1, float(risk_pct)))
+            if max_pos is not None:
+                c["max_pos"] = int(min(30, max(1, int(max_pos))))
+            self._save(); return c
+
+    def auto_plan(self, mk, skipped=None):
+        """what the automatic pass would do now: (sells, buys, skips) - the same list the app shows and the pre-open pass sends."""
+        P, buys, exits = self._rows(mk); B = self.st[mk]; c = self.cfg(mk); asof = P.get("asof")
+        live = {b["key"] for b in P.get("buckets") or [] if b.get("pct", 0) > 0 and b.get("key") in ("mom", "tf")}
+        sells, out, skip = [], [], []
+        for e in exits:
+            sym = str(e.get("symbol", "")).replace(".AX", ""); b = B.get(sym)
+            if b and b.get("state") == "open" and (not b.get("system") or not e.get("system") or b["system"] == e["system"]):
+                sells.append(dict(id=e.get("id") or "X-" + sym, symbol=sym, qty=b.get("qty"), why=e.get("why")))
+        cap = float(c["capital"] or 0); n_open = sum(1 for v in B.values() if v.get("state") in ("open", "pending"))
+        seen = set()
+        for pid, r in buys.items():
+            sym = r["symbol"].replace(".AX", "")
+            if r.get("bucket") not in live or r.get("kind") == "WATCH" or not r.get("order") or r.get("vol_skip") or sym in seen:
+                continue
+            seen.add(sym)
+            E = float(r.get("trigger") or r.get("price") or 0); stop = float(r.get("stop") or 0)
+            why = "" if cap > 0 else "no capital set for this market"
+            if not why and sym in B:
+                why = f"already in the book ({B[sym]['state']})"
+            if not why and skipped and skipped(mk, sym, asof):
+                why = "skipped by you for this session"
+            if not why and not (E > stop > 0):
+                why = "no valid stop"
+            q = int(min(cap * c["risk_pct"] / 100 / (E - stop), cap * 0.10 / E, self.max_value / E)) if not why else 0
+            if not why and q < 1:
+                why = "too small for one share"
+            if not why and n_open + len(out) >= c["max_pos"]:
+                why = f"no free place (max {c['max_pos']})"
+            row = dict(id=pid, symbol=sym, system=r.get("system"), kind=r.get("kind"), qty=q, price=E, stop=stop, value=round(q * E, 2),
+                       risk=round(q * (E - stop), 2), why=why)
+            (skip if why else out).append(row)
+        return sells, out, skip
+
+    def _auto(self, mk, skipped=None):
+        n = self.now(mk); trading, open_now, after = self.session(mk, n); today = n.date().isoformat()
+        a, b = self.AUTO_AT[mk]
+        if not trading or not (a <= (n.hour, n.minute) < b) or self.st.setdefault("auto_day", {}).get(mk) == today:
+            return
+        self.st["auto_day"][mk] = today
+        if mk == "ASX" and getattr(self.mm, "env_name", "") == "SIMULATE":
+            self.note(mk, "auto: moomoo's paper account can't trade ASX through the API - nothing placed"); return
+        P = self.plan(mk) or {}; asof = P.get("asof")
+        if not asof or date.fromisoformat(asof) >= n.date() or (n.date() - date.fromisoformat(asof)).days > 5:
+            self.note(mk, f"auto: plan is not from the last session (as of {asof}) - nothing placed")
+            self.alert(f"moomoo {mk} systems: plan is stale (as of {asof}); no automatic orders today", key=f"mmplan:stale:{mk}:{today}"); return
+        sells, buys, skips = self.auto_plan(mk, skipped); res = []
+        for x in sells:
+            try:
+                held = int(self._held(mk).get(x["symbol"], 0))
+                if held > 0:
+                    r = self._order(mk, x["id"], held, f"SELL {held} {x['symbol']}"); res.append(f"SELL {x['symbol']} {held}: {r.get('msg', '')[:60]}")
+            except Exception as ex:  # noqa: BLE001
+                res.append(f"SELL {x['symbol']} not sent ({str(ex)[:80]})")
+        for x in buys:
+            try:
+                r = self._order(mk, x["id"], x["qty"], f"BUY {x['qty']} {x['symbol']}"); res.append(f"BUY {x['symbol']} {x['qty']}: {r.get('msg', '')[:60]}")
+            except Exception as ex:  # noqa: BLE001
+                res.append(f"BUY {x['symbol']} not sent ({str(ex)[:80]})")
+        self.note(mk, "auto: " + ("; ".join(res) if res else "nothing to do"))
+        if res:
+            self.alert(f"moomoo {mk} systems (auto): " + "; ".join(res), key=f"mmplan:auto:{mk}:{today}")
 
     def _stop(self, mk, sym, e):
         m = MMK[mk]; lv = self.protect(e.get("kind"), e.get("stop"))
@@ -387,5 +473,12 @@ class PlanOrders:
                     e["state"] = "open"; self._stop(mk, sym, e)
                     self.alert(f"moomoo {sym}: the sell did not fill ({o['status']}) - stop put back", key=f"mmplan:sellmiss:{sym}:{today}")
 
-    def status(self):
-        return dict(book={mk: self.st[mk] for mk in MMK}, done=self.st["done"][-40:], notes=self.st["notes"][-20:])
+    def status(self, skipped=None):
+        auto = {}
+        for mk in MMK:
+            try:
+                s_, b_, k_ = self.auto_plan(mk, skipped); auto[mk] = dict(sells=s_, buys=b_, skipped=k_, cfg=self.cfg(mk), asof=(self.plan(mk) or {}).get("asof"))
+            except Exception as ex:  # noqa: BLE001
+                auto[mk] = dict(error=str(ex)[:160], cfg=self.cfg(mk))
+        return dict(book={mk: self.st[mk] for mk in MMK}, done=self.st["done"][-40:], notes=self.st["notes"][-20:], auto=auto,
+                    env=getattr(self.mm, "env_name", "?"))

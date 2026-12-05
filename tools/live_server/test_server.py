@@ -2872,3 +2872,28 @@ def test_etf_rows_one_per_index_and_exits(tmp_path):
     assert [r["symbol"] for r in B] == ["BFSI"] and B[0]["bucket"] == "etf" and B[0]["stop"] == 27.0   # NIFTYBEES (core) is only near
     assert [r["symbol"] for r in A.etf_rows(exits=True)] == ["PHARMABEES"]
     assert A._etf_index("ICICI Prudential Nifty Infrastructure ETF") == A._etf_index("Nifty Infrastructure")
+
+
+def test_moomoo_plan_auto_preopen(tmp_path):
+    """6 Dec 2026 (Amritpal: "US + ASX auto"): with us_sys ON the pre-open pass sizes the live-bucket buys (0.5% risk, max 10%), skips
+    WATCH / off buckets / skipped stocks, places them once a day, and sells plan exits of stocks in its own book."""
+    from datetime import datetime
+    import mm_plan
+    A, c = client(tmp_path)
+    P = dict(asof="2026-12-04", buckets=[dict(key="mom", pct=100), dict(key="tf", pct=100), dict(key="rt", pct=0)], top=[
+        dict(id="WATCH-PG", symbol="PG", kind="WATCH", order=None, price=180.0, stop=150.0, bucket="mom"),
+        dict(id="ATH-GMAB", symbol="GMAB", kind="ATH_BRK", order="LIMIT", price=58.0, ref=57.75, stop=34.0, system="Monthly ATH", bucket="mom")],
+        swing=[dict(id="RT-ZZZ", symbol="ZZZ", kind="RETEST", order="LIMIT", price=10.0, ref=10.0, stop=9.0, bucket="rt"),
+               dict(id="T921-XYZ", symbol="XYZ", kind="T921", order="LIMIT", price=20.0, ref=20.0, stop=18.0, system="Trend 9/21", bucket="tf")], exits=[])
+    A.is_live = lambda: True
+    tz = mm_plan.TZ["US"]; clock = {"t": datetime(2026, 12, 7, 9, 5, tzinfo=tz)}
+    J = A.mmplan_job(); J._now = lambda mk: clock["t"]; J.live_on = lambda: True; J.plan = lambda mk: P if mk == "US" else {}
+    J.quote = lambda sym, mk: A.moomoo.px.get(sym, 100.0); A.moomoo.px.update(GMAB=57.9, XYZ=20.0)
+    J.set_cfg("US", capital=20000)
+    sk = lambda mk, sym, asof: sym == "XYZ"                                          # noqa: E731
+    s_, b_, k_ = J.auto_plan("US", sk)
+    assert [x["symbol"] for x in b_] == ["GMAB"] and b_[0]["qty"] == int(min(20000 * 0.005 / 24, 2000 / 58)) and {x["symbol"]: x["why"] for x in k_}["XYZ"].startswith("skipped")
+    J.step(auto_on=lambda mk: mk == "US", skipped=sk)
+    assert "GMAB" in J.st["US"] and J.st["auto_day"]["US"] == "2026-12-07"
+    n0 = len(A.moomoo.orders); J.step(auto_on=lambda mk: mk == "US", skipped=sk); assert len(A.moomoo.orders) == n0     # once a day
+    assert not J.auto_plan("US", sk)[1]                                              # already in the book

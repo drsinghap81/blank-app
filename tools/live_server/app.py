@@ -3550,7 +3550,7 @@ def _tb_holds(inst):
 AUTO_RESERVE = float(ENV.get("AUTO_CASH_RESERVE_PCT", "15")) / 100
 FUT_CAP_X = float(ENV.get("FUT_CAP_X", "1.0"))        # futures exposure above this x the account: warning, no new auto futures entries
 FUT_HARD_X = float(ENV.get("FUT_HARD_X", "1.3"))      # above this: red alert
-AUTO_PARTS = ("stock_buy", "stock_sell", "mm_us", "mm_au", "stock_clean")   # stock_clean (5 Dec 2026): sells holdings no live system manages     # mm_*: Top Bottom on moomoo (US / ASX ETFs), tools/live_server/mm_tb.py
+AUTO_PARTS = ("stock_buy", "stock_sell", "mm_us", "mm_au", "stock_clean", "us_sys", "au_sys")   # us_sys / au_sys (6 Dec 2026): stock systems on moomoo   # stock_clean (5 Dec 2026): sells holdings no live system manages     # mm_*: Top Bottom on moomoo (US / ASX ETFs), tools/live_server/mm_tb.py
 _MW = dict(t=0, d=None)
 # 5 Dec 2026 (Amritpal: "margins on the expiry day or a day before [are] raised. I don't want a shortfall but still use pledged money to
 # my advantage"; option bots may use "up to half" of the pledge): the margin in use is Angel's utiliseddebits (futures + options + MCX,
@@ -4731,7 +4731,23 @@ def world_order(body: PlanOrderW, _=Depends(auth)):
 
 @app.get("/api/world/book")
 def world_book(_=Depends(auth)):
-    return mmplan_job().status()
+    return mmplan_job().status(skipped=lambda mk, sym, asof: skipped("buy", f"{mk}:{sym}", asof))
+
+
+class WorldCfg(BaseModel):
+    market: str
+    capital: float | None = None
+    risk_pct: float | None = None
+    max_pos: int | None = None
+
+
+@app.post("/api/world/cfg")
+def world_cfg(body: WorldCfg, _=Depends(auth)):
+    """6 Dec 2026: capital / risk / max positions for the automatic US / ASX stock systems on moomoo."""
+    mk = body.market.upper()
+    if mk not in ("US", "ASX"):
+        raise HTTPException(400, "market must be US or ASX")
+    return mmplan_job().set_cfg(mk, capital=body.capital, risk_pct=body.risk_pct, max_pos=body.max_pos)
 
 
 @app.get("/api/mmtb")
@@ -5012,7 +5028,8 @@ def _auto_loop():
             if n % 2 == 0:
                 mmtb_job().step()
                 try:
-                    mmplan_job().step()
+                    mmplan_job().step(auto_on=lambda mk: bool(auto_cfg().get("us_sys" if mk == "US" else "au_sys")),
+                                      skipped=lambda mk, sym, asof: skipped("buy", f"{mk}:{sym}", asof))
                 except Exception as ex:  # noqa: BLE001
                     log("mm_plan_loop_error", error=str(ex)[:200])
         except Exception as ex:  # noqa: BLE001
