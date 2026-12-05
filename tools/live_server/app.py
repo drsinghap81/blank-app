@@ -2145,8 +2145,9 @@ def sized(acc=None):
             if not r["skip"]:
                 r["skip"] = "paused: losing streak (guard)"
     trades, recent = trades_view(J, acc)
-    real = round(acc["cash"] + (acc.get("holdings_value") or 0) + (acc.get("positions_value") or 0), 2)
-    brk = dict(cash=round(acc["cash"], 2), holdings=round(acc.get("holdings_value") or 0, 2), todays_buys=round(acc.get("positions_value") or 0, 2),
+    own = float(acc.get("own_cash", acc["cash"]))           # 5 Dec 2026: same figures as Auto - sold-option premium is owed, not yours
+    real = round(own + (acc.get("holdings_value") or 0) + (acc.get("positions_value") or 0), 2)
+    brk = dict(cash=round(own, 2), ledger=round(acc["cash"], 2), holdings=round(acc.get("holdings_value") or 0, 2), todays_buys=round(acc.get("positions_value") or 0, 2),
                rms=acc.get("rms"))                       # 11 Nov 2026: the parts of the account value, shown under the total in Live
     return dict(real_value=real, value_parts=brk, equity=equity_log(real, ((acc.get("rms") or {}).get("collateral") or 0)), holdings=[dict(symbol=h["symbol"], qty=h["qty"], ltp=h.get("ltp"), avg=h.get("avg"),
                 value=round(h["qty"] * (h.get("ltp") or 0), 2)) for h in acc["holdings"] if h["qty"] > 0], guard=G, asof=P.get("asof"), generated=P.get("generated"), capital=cap, cash=cash, slots=slots, sys_open=sys_open, picks=N, risk_pct=round(RK * 100, 2), account_value=acct, capital_set=app_cap or None,
