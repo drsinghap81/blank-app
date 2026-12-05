@@ -2256,6 +2256,7 @@ body.classic #ideasbar .nav-5x{display:none}
 /* 5 Dec 2026: Auto page money view + Go live */
 .au4-money { padding: 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); margin-bottom: 10px; }
 .au4-tot small { display: block; color: var(--slate); font-size: 12px; }
+.au4-grid > div.tot dd { font-size: 18px; } .au4-grid > div.ok dd { color: var(--rise); }
 .au4-tot b { display: block; font-size: 26px; font-variant-numeric: tabular-nums; }
 .au4-tot span { color: var(--slate); font-size: 12.5px; }
 .au4-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0 0; }
@@ -2270,4 +2271,25 @@ body.classic #ideasbar .nav-5x{display:none}
 .au4-opt select { margin-left: 6px; }
 .au4-go { width: 100%; margin: 0 0 10px; }
 .au4-off { margin-top: 14px; } .au4-off > summary { cursor: pointer; font-weight: 700; color: var(--slate); padding: 6px 4px; }
-@media (min-width: 640px) { .au4-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.au4-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (min-width: 720px) { .au4-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+/* 5 Dec 2026: Auto as a strategy blotter - sticky bulk bar, tick rows, status pill, history last */
+.au5-bar { position: sticky; top: 62px; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; margin: 0 0 6px;
+  border-radius: 14px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(0,0,0,.06); }
+.au5-bar .au2-big { margin: 0; padding: 9px 14px; min-height: 40px; }
+.au5-bar .au2-big:disabled { opacity: .45; }
+.au5-bar .au2-big.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.au5-all { display: flex; gap: 6px; align-items: center; font-weight: 700; }
+.au5-n { flex: 1; min-width: 110px; color: var(--slate); font-size: 12.5px; }
+.au5-all input, .au5-ck input { width: 20px; height: 20px; accent-color: var(--rise); }
+.au5-row { grid-template-columns: 28px 1fr auto; }
+.au5-ck { display: flex; align-items: center; justify-content: center; }
+.au5-pill { font-size: 11px; font-weight: 800; letter-spacing: .04em; padding: 4px 8px; border-radius: 999px; background: color-mix(in srgb, var(--line) 60%, transparent); color: var(--slate); }
+.au5-pill.on { background: var(--rise); color: #fff; }
+.au5-pill.paper { background: transparent; border: 1px dashed var(--line); }
+.au5-row .au3-set { grid-column: 1 / -1; }
+
+.au4-money { padding: 10px; }
+.au4-grid { gap: 6px; margin: 0; } .au4-grid > div { padding: 6px 8px; } .au4-grid dd { font-size: 14px; }
+.au4-more { margin-top: 8px; } .au4-more > summary { cursor: pointer; font-size: 13px; color: var(--slate); padding: 4px 2px; }
+.au4-warn { margin-top: 6px; }

@@ -3490,7 +3490,12 @@ def auto_status() -> dict:
         tml = None
     on = [k for k in AUTO_PARTS if c.get(k)] + [f"tb_{i}" for i, v in tb.items() if v["auto"]] + (["opt_trader"] if otr else []) \
         + (["turtle"] if tml and (tml["armed"] or tml["auto"]) and tml["live"] else [])
-    return dict(**{k: bool(c.get(k)) for k in AUTO_PARTS}, tb=tb, opt_trader_live=otr, turtle=tml, orders_live=is_live(),
+    try:
+        cdl = bool(condor_job().live())
+    except Exception:  # noqa: BLE001
+        cdl = None
+    return dict(**{k: bool(c.get(k)) for k in AUTO_PARTS}, tb=tb, opt_trader_live=otr, turtle=tml, orders_live=is_live(), condor_live=cdl,
+                crypto_set=[list(x) for x in c.get("crypto_set") or []],
                 turtle_on=bool(tml and (tml["armed"] or tml["auto"]) and tml["live"]),
                 any_on=bool(on), on=on, manual_at=c.get("manual_at"), snapshot=c.get("snapshot"), reserve_pct=AUTO_RESERVE * 100,
                 fut_cap_x=FUT_CAP_X, margin=_MW.get("d"), done=c.get("done"))
@@ -4057,7 +4062,7 @@ def auto_all(body: AllLive, request: Request, _=Depends(auth)):
             fn(); done.append(name)
         except Exception as ex:  # noqa: BLE001
             skipped.append(f"{name} ({str(ex)[:60]})")
-    jobs = {"kb4": kb4_job, "sq": sq_job, "ut": cut_job, "kb": kb_job}
+    jobs = {"kb4": kb4_job, "sq": sq_job, "ut": cut_job, "kb": kb_job, "ctb": ctb_job}
     if "crypto_set" not in c:
         c["crypto_set"] = _crypto_set_now(); _auto_save(c)
     for key, coin in (c.get("crypto_set") or []):
@@ -4076,10 +4081,107 @@ def auto_all(body: AllLive, request: Request, _=Depends(auth)):
     return dict(ok=True, done=done, skipped=skipped, status=auto_status())
 
 
+CRYPTO_ROWS = {"crypto_dcx": "ctb", "crypto_ut": "ut", "crypto_kb": "kb", "crypto_kb4": "kb4", "crypto_sq": "sq", "crypto_sq15": "sq"}
+
+
+def _crypto_jobs():
+    return {"ctb": ctb_job, "ut": cut_job, "kb": kb_job, "kb4": kb4_job, "sq": sq_job}
+
+
+def _switch_one(rid, on, c):
+    """5 Dec 2026 (Amritpal: "tick mark selection and select all to go live"): one Auto row on / off. Returns a short text.
+    ON: the same effect as that row's own switch (Top Bottom = live + auto-approve; condors / option trader / Turtle = live; crypto =
+    the coins it was live on before). OFF: no new entries; open positions keep their stops / exits."""
+    if rid in AUTO_PARTS:
+        c[rid] = bool(on); return rid
+    if rid == "b5":
+        d5 = _b5_cfg(); a5 = (d5.get("NSE") or {}).get("A") or {}
+        if on and not a5.get("capital"):
+            raise ValueError("set the baskets' capital first (Trade Live > Baskets)")
+        d5.setdefault("NSE", {})["A"] = dict(a5, on=bool(on)); p5 = os.path.join(DATA, "basket5.json")
+        json.dump(d5, open(p5 + ".tmp", "w")); os.replace(p5 + ".tmp", p5); return "baskets"
+    if rid.startswith("tb:"):
+        inst = rid[3:]; d = TB_DIRS.get(inst)
+        if not d or not os.path.isdir(d):
+            raise ValueError("bot not installed")
+        if on:
+            json.dump(dict(live=True, at=time.time()), open(os.path.join(d, "mode.json"), "w"))
+        _tb_set_auto(inst, on); return f"Top Bottom {TB_NAME.get(inst, inst)}"
+    if rid == "opt_trader":
+        otr_job().set_live(bool(on)); return "option trader"
+    if rid == "turtle":
+        T = tmcx_job()
+        if on:
+            T.set_live(True); T.set_auto(True)
+        else:
+            T.set_auto(False)
+        return "Turtle"
+    if rid == "condor":
+        condor_job().set_live(bool(on)); return "condors"
+    if rid in CRYPTO_ROWS:
+        key = CRYPTO_ROWS[rid]; j = _crypto_jobs()[key]()
+        if "crypto_set" not in c:
+            c["crypto_set"] = _crypto_set_now()
+        if not on:
+            for coin, v in (j.st.get("live") or {}).items():
+                if (v or {}).get("on"):
+                    j.set_live(coin, False)
+            return f"crypto {key}"
+        coins = [coin for k, coin in (tuple(x) for x in c.get("crypto_set") or []) if k == key]
+        if not coins:
+            raise ValueError("open its card once to choose the coin and size")
+        for coin in coins:
+            cur = (j.st.get("live") or {}).get(coin) or {}
+            if cur.get("on"):
+                continue
+            own = _crypto_live_owner(coin)
+            if own:
+                raise ValueError(f"{own} is live on {coin}")
+            j.set_live(coin, True, **({"books": cur.get("books")} if key == "sq" and cur.get("books") else {}))
+        return f"crypto {key} {'/'.join(coins)}"
+    raise ValueError("unknown row")
+
+
+class AutoSetMany(BaseModel):
+    ids: list[str]
+    on: bool
+    password: str = ""
+    confirm: str = ""
+
+
+@app.post("/api/auto/set")
+def auto_set_many(body: AutoSetMany, request: Request, _=Depends(auth)):
+    """the ticked Auto rows ON (app password + LIVE, also switches Live orders on) or OFF (one tap)."""
+    if not body.ids:
+        raise HTTPException(400, "tick at least one system")
+    if body.on:
+        if not ALLOW_APP_LIVE:
+            raise HTTPException(403, "switching to live from the app is turned off on the server (ALLOW_APP_LIVE=0)")
+        ip = request.client.host if request.client else "?"
+        n, t0 = FAILS.get(ip, (0, 0))
+        if n >= 5 and time.time() - t0 < 900:
+            raise HTTPException(429, "too many attempts, wait 15 minutes")
+        if body.confirm.strip().upper() != "LIVE":
+            raise HTTPException(400, "type LIVE to confirm")
+        if not check_pw(body.password):
+            FAILS[ip] = (n + 1, time.time()); raise HTTPException(401, "wrong password")
+        FAILS.pop(ip, None); set_live(True)
+    c = auto_cfg(); done, skipped = [], []
+    for rid in dict.fromkeys(body.ids):
+        try:
+            done.append(_switch_one(rid, body.on, c))
+        except Exception as ex:  # noqa: BLE001
+            skipped.append(f"{rid}: {str(ex)[:80]}")
+    _auto_save(c); log("auto_set_many", ids=body.ids, on=body.on, done=done, skipped=skipped)
+    if body.on:
+        alert("auto", "AUTO", "Live: " + ", ".join(done) + (". Not switched: " + "; ".join(skipped) if skipped else ""), key=f"auto:set:{time.time():.0f}")
+    return dict(ok=True, done=done, skipped=skipped, status=auto_status())
+
+
 def _crypto_set_now():
     """the crypto bots live now (key, coin) - remembered so Go live turns the same ones back on."""
     out = []
-    for key, fn in (("kb4", kb4_job), ("sq", sq_job), ("ut", cut_job), ("kb", kb_job)):
+    for key, fn in (("kb4", kb4_job), ("sq", sq_job), ("ut", cut_job), ("kb", kb_job), ("ctb", ctb_job)):
         try:
             for coin, v in ((fn().st.get("live") or {}) if hasattr(fn(), "st") else {}).items():
                 if (v or {}).get("on"):
@@ -7587,6 +7689,11 @@ def ctb_live(body: CtbLive, request: Request, _=Depends(auth)):
     except ValueError as ex:
         raise HTTPException(400, str(ex))
     log("crypto_tb_live", coin=coin, on=body.live, book=c.get("book"), inr=c.get("inr"), lev=c.get("lev"))
+    try:
+        ac = auto_cfg(); cs = [tuple(x) for x in (ac.get("crypto_set") if "crypto_set" in ac else _crypto_set_now())]
+        cs = [x for x in cs if x != ("ctb", coin)] + ([("ctb", coin)] if body.live else []); ac["crypto_set"] = cs; _auto_save(ac)
+    except Exception:  # noqa: BLE001
+        pass
     return dict(ok=True, cfg=c)
 
 

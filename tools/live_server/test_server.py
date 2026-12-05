@@ -2779,3 +2779,15 @@ def test_capital_clean_room_and_all_live(tmp_path):
     assert r.status_code == 200, r.text
     st = r.json()["status"]
     assert A.is_live() and st["stock_buy"] and st["stock_sell"] and st["stock_clean"] and st["mm_us"]
+
+
+def test_auto_set_many(tmp_path):
+    """5 Dec 2026: ticked Auto rows on (password + LIVE) / off (one tap); unknown rows are reported, not fatal."""
+    A, c = client(tmp_path)
+    tok = c.post("/api/login", json={"password": "pw"}).json()["token"]; h = {"Authorization": "Bearer " + tok}
+    ids = ["stock_buy", "stock_clean", "opt_trader", "nope"]
+    assert c.post("/api/auto/set", headers=h, json={"ids": ids, "on": True, "password": "pw", "confirm": "x"}).status_code == 400
+    r = c.post("/api/auto/set", headers=h, json={"ids": ids, "on": True, "password": "pw", "confirm": "LIVE"}).json()
+    assert A.is_live() and r["status"]["stock_buy"] and r["status"]["stock_clean"] and any(x.startswith("nope") for x in r["skipped"])
+    r = c.post("/api/auto/set", headers=h, json={"ids": ["stock_buy"], "on": False}).json()
+    assert not r["status"]["stock_buy"] and r["status"]["stock_clean"]
