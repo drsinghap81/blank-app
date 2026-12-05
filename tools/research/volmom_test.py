@@ -109,7 +109,8 @@ def signals(kind, r9, vol, liq, sma20, C, thr, seed=0):
     return S
 
 
-def simulate(P, S, rank, ties="pess", start="2010-01-01"):
+def simulate(P, S, rank, ties="pess", start="2010-01-01", cost=None):
+    cost = COST if cost is None else cost
     O, H, L, C = (P[k].values for k in "OHLC")
     idx = P["C"].index; cols = P["C"].columns
     d0 = idx.searchsorted(pd.Timestamp(start))
@@ -137,7 +138,7 @@ def simulate(P, S, rank, ties="pess", start="2010-01-01"):
                     elif d - e0 >= HOLD:
                         ex = c
             if ex is not None:
-                r = ex / px - 1 - COST
+                r = ex / px - 1 - cost
                 cash += amt * (1 + r); trades.append((idx[d], r))
             else:
                 keep.append(p)
@@ -189,12 +190,13 @@ def main():
         y = (n.index[-1] - n.index[0]).days / 365.25
         print(f"R| Nifty {a_[:4]}-{b_[:4]}: CAGR {((n.iloc[-1] / n.iloc[0]) ** (1 / y) - 1) * 100:+.1f}% DD {(n / n.cummax() - 1).min() * 100:.1f}%")
     runs = [("published, stop-first ties", "pub", "pess"), ("published, target-first ties (theirs)", "pub", "opt"),
-            ("no volatility filter", "novol", "pess"), ("published + rising 20 SMA", "trend", "pess"),
+            ("published, their ties + their ~0.15% costs", "pub", "opt", 0.0015), ("no volatility filter", "novol", "pess"), ("published + rising 20 SMA", "trend", "pess"),
             ("random liquid stock, same exits", "rand", "pess")]
-    for name, kind, ties in runs:
+    for run in runs:
+        name, kind, ties = run[:3]; cost = run[3] if len(run) > 3 else None
         S = signals(kind, r9, vol, liq, sma20, P["C"], thr)
         rank = r9 if kind != "rand" else pd.DataFrame(np.random.default_rng(1).random(r9.shape), index=r9.index, columns=r9.columns)
-        eq, tr = simulate(P, S, rank, ties)
+        eq, tr = simulate(P, S, rank, ties, cost=cost)
         for w, a_, b_ in W:
             print(f"R| {name} | {w}: {stats(eq, tr, a_, b_)}", flush=True)
         by = []
