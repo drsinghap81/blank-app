@@ -2804,7 +2804,7 @@ function pvRowHtml(r, PV, pvB, pvH) {
       + '<p class="au3-foot">Keep = the 09:17 clean-up skips this stock until you tap Sell again. Nothing is sold from this screen.</p>';
   }
   if (r.id === 'b5') return head + (PV.baskets_on ? '' : '<p class="au6-off">Baskets is OFF – nothing is pushed by itself.</p>') + `<h4 class="au6-h">Buy-now baskets · 09:20-09:45 IST</h4>`
-    + tbl(PV.baskets || [], [(x) => `<b>${esc(x.name)}</b><br><small>${esc(x.system || '')}${x.stop != null ? ` · stop ${px(x.stop)}` : ''}${x.risk_pct != null ? ` · ${fmt(x.risk_pct, 1)}% to stop` : ''}</small><div class="au6-mem">${(x.members || []).map((m) => `<button class="lv-btn ghost" data-pvc="${esc(m)}" data-pk="held">📈 ${esc(m)}</button>${tv(m)}`).join(' ')}</div>`,
+    + tbl(PV.baskets || [], [(x) => `<b>${esc(x.name)}</b> <button class="lv-btn ghost" data-sbk="${esc(x.id)}">📈 Basket chart</button><br><small>${esc(x.system || '')}${x.stop != null ? ` · stop ${px(x.stop)}` : ''}${x.risk_pct != null ? ` · ${fmt(x.risk_pct, 1)}% to stop` : ''}</small><div class="au6-mem">${(x.members || []).map((m) => `<button class="lv-btn ghost" data-pvc="${esc(m)}" data-pk="held">📈 ${esc(m)}</button>${tv(m)}`).join(' ')}</div>`,
       (x) => (x.skipped ? `<span class="au5-pill">SKIPPED</span><br><button class="lv-btn ghost" data-skip="basket" data-key="${esc(x.id)}" data-on="0">Buy again</button>` : x.auto && PV.baskets_on ? `<span class="au5-pill on">AUTO</span><br><button class="lv-btn" data-skip="basket" data-key="${esc(x.id)}" data-on="1">Skip</button>` : `<small>${esc(x.why || 'your Buy')}</small>`)], 'No basket in Buy now.')
     + '<p class="au3-foot">Skip = not pushed at the next session only. 📈 opens each stock\'s chart.</p>';
   return '';
@@ -2821,6 +2821,9 @@ function pvRowWire(box, r, PV, pvB, pvH) {
     btChart({ id: 'plan:' + sym, name: sym, bot: k === 'buy' ? (x.system || 'Buy') : k === 'sell' ? (x.system || 'Sell') : 'Basket stock', why_list: x.why || '', side: k === 'sell' ? 'SELL' : 'BUY',
       state: k === 'held' ? 'held' : 'plan', entry: k === 'buy' ? x.price : null, stop: k === 'buy' ? x.stop : null, span: 420 * 86400,
       chart: { src: 'angel', exch: 'NSE', token: '', und: sym, iv: 'ONE_DAY' } }); }));
+  box.querySelectorAll('[data-sbk]').forEach((b) => b.addEventListener('click', async () => {      /* 6 Dec 2026: the basket's own line chart */
+    const J = await getJSON(MAIN + 'data/scan/strength_baskets.json', 'sbk').catch(() => null); const row = J && (J.rows || []).find((y) => y.id === b.dataset.sbk);
+    if (!row) { alertMsg('Basket chart not found in tonight\'s scan.'); return; } sbkChart({ ...row, _mk: 'NSE', _cdir: 'data/scan/sbasket_charts/' }); }));
   box.querySelectorAll('[data-skip]').forEach((b) => b.addEventListener('click', async () => { b.disabled = true; const kind = b.dataset.skip, on = b.dataset.on === '1';
     try { await lvApi('/api/auto/skip', { method: 'POST', body: JSON.stringify({ kind, key: b.dataset.key, asof: (kind === 'basket' ? PV.baskets_asof : PV.asof) || '', skip: on }) });
       alertMsg(on ? `${b.dataset.key}: skipped for the next session only.` : `${b.dataset.key}: back in the plan.`, true);

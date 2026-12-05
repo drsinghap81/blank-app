@@ -4536,7 +4536,10 @@ def _auto_logged():
     return out
 
 
-B5_AUTO_VARIANTS = ("theme-5str", "ind-5str", "x-theme", "x-ind")
+# 6 Dec 2026 (Amritpal: "put other baskets in auto too"): the "most traded 5" baskets (theme-5lead / ind-5lead) join the automatic list.
+# Test (claude/small-industry-theme-baskets-test.md): industry most-traded +17.9%/yr 2019+ (like the strongest); theme most-traded weaker
+# (+0-2% 2010-18, +6-12% 2019+).
+B5_AUTO_VARIANTS = ("theme-5str", "ind-5str", "x-theme", "x-ind", "theme-5lead", "ind-5lead")
 
 
 def basket_auto():
