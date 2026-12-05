@@ -21,7 +21,8 @@ Rules (exactly the basket checked live on 18 Nov):
 Data: Angel 5-minute candles. Angel only serves LIVE contracts, so the history reaches back to the day after the previous monthly
 expiry (about 3-4 weeks) - a short sample. Downloads only outside market hours (~1-2 requests a second); resumable.
 Output: DATA/research/optbt/results.json"""
-VERSION = 17                    # 27 Nov 2026: a candle touching both the trigger and the signal low = filled then checked for the stop (was: no fill)
+VERSION = 18                    # 6 Dec 2026 (Amritpal, BANKNIFTY 63500 CE 4 Dec: breakeven stop taken by a wick): stop placement variants (s_*)
+# v17                    # 27 Nov 2026: a candle touching both the trigger and the signal low = filled then checked for the stop (was: no fill)
 # v16                    # 27 Nov 2026: the new live exit, half at 1R + 5 EMA
 # v15                    # 26 Nov 2026 (Amritpal: "can we add 1:2 or 1:3 target"): 2 ATR trail + 2R / 3R target, and a 1.5 ATR trail
 # v14 (26 Nov 2026: v12/v13 ran after midnight IST when Angel returned no bars (and empties were cached): never cache or accept empty index data; wait for the next close and retry.
@@ -492,8 +493,9 @@ class OptBT:
                     # 25 Nov 2026 (Amritpal: CE trades "gave up most of the gains after triggering" - "test all"): exit variants
                     # on the same fills, 1% cost; the live trader = "ema5" (close below the 5 EMA, stop at the signal low)
                     OA, HA, LA, CA = [b[1] for b in A], [b[2] for b in A], [b[3] for b in A], [b[4] for b in A]
-                    for mode in ("x_be1", "x_half15", "x_prevlow", "x_be1_prevlow", "x_ema3", "x_atr2", "x_t15_be", "x_atr15", "x_atr2_t2", "x_atr2_t3", "x_atr2_lock", "x_half1"):
-                        xr = exit_sim(OA, HA, LA, CA, i, ia[-1], mode, em3=em3, em5=em5, atr=atr14)
+                    for mode in ("x_be1", "x_half15", "x_prevlow", "x_be1_prevlow", "x_ema3", "x_atr2", "x_t15_be", "x_atr15", "x_atr2_t2", "x_atr2_t3", "x_atr2_lock", "x_half1") + tuple(STOP_V):
+                        xr = stop_sim(OA, HA, LA, CA, i, ia[-1], em5, atr14, **STOP_V[mode]) if mode in STOP_V else \
+                            exit_sim(OA, HA, LA, CA, i, ia[-1], mode, em3=em3, em5=em5, atr=atr14)
                         if xr:
                             ea, ra, ha, xa = xr
                             Ra = (xa - ea) / ra
@@ -735,6 +737,64 @@ def exit_sim(o, h, l, c, i, last, mode, em3=None, em5=None, atr=None):
     return (e, risk, "close", (half + c[last]) / 2) if half is not None else (e, risk, "close", c[last])
 
 
+# 6 Dec 2026 (Amritpal: "is candle's low a bit tight stop?" / "stop at candle low + 1 ATR" / the 10:25 wick took the breakeven stop and the
+# candle closed 96 points above it): stop placement on the paper trader's exit (half at 1R, rest 5-EMA close). R is in each version's own
+# risk; compare the rupees (fixed lots, as the bot trades) and % of premium.
+STOP_V = {"s_live": dict(),                                         # = x_half1 (check)
+          "s_nobe": dict(be=False),                                 # half at 1R, the rest keeps the signal-low stop
+          "s_cbe": dict(be_close=True),                             # breakeven only on a 5-min CLOSE below the entry; hard stop at the signal low
+          "s_close": dict(close_stop=True),                         # every stop on a 5-min close (no intrabar stop)
+          "s_a05": dict(atr_k=0.5),                                 # stop = signal low - 0.5 ATR(14)
+          "s_a1": dict(atr_k=1.0),                                  # signal low - 1 ATR
+          "s_a1_nobe": dict(atr_k=1.0, be=False),
+          "s_a1_cbe": dict(atr_k=1.0, be_close=True),
+          "s_a1_ema": dict(atr_k=1.0, half=False),                  # signal low - 1 ATR, no half booking, 5-EMA close only
+          "s_ema": dict(half=False, be=False),                      # signal low, 5-EMA close only (= the old live exit)
+          "s_low3": dict(low3=True)}                                # stop under the lowest low of the signal candle and the 2 before it
+STOP_NAMES = {"s_live": "stop signal low, half 1R + breakeven (live, check)", "s_nobe": "stop signal low, half 1R, NO breakeven",
+              "s_cbe": "stop signal low, half 1R, breakeven on a CLOSE below entry", "s_close": "all stops on a 5-min CLOSE, half 1R + breakeven",
+              "s_a05": "stop low - 0.5 ATR, half 1R + breakeven", "s_a1": "stop low - 1 ATR, half 1R + breakeven",
+              "s_a1_nobe": "stop low - 1 ATR, half 1R, NO breakeven", "s_a1_cbe": "stop low - 1 ATR, half 1R, breakeven on a CLOSE",
+              "s_a1_ema": "stop low - 1 ATR, 5 EMA only (no half)", "s_ema": "stop signal low, 5 EMA only (no half)",
+              "s_low3": "stop under the 3-candle low, half 1R + breakeven"}
+
+
+def stop_sim(o, h, l, c, i, last, em5, atr, atr_k=0.0, half=True, be=True, be_close=False, close_stop=False, low3=False):
+    """the paper trader's entry; stop = signal low (>= 3% under the entry) - atr_k x ATR(14) at the signal candle (or the 3-candle low);
+    half at 1R of THAT risk, the rest's stop to the entry (be), or out only on a close below the entry (be_close; the hard stop stays at
+    the original level), or every stop only on a 5-min close (close_stop); the rest out on a close below the 5 EMA; 15:15 otherwise.
+    Same-bar order: stop first. Returns (entry, risk, how, blended exit) or None."""
+    base = entry_sim(o, h, l, c, i, last, trail=em5)
+    if base is None:
+        return None
+    e, risk0, _, _, _, f = base
+    sl0 = e - risk0
+    if low3:
+        sl0 = min(sl0, min(l[max(0, i - 2):i + 1]))
+    sl0 -= atr_k * (atr[i] or 0) if atr else 0
+    if sl0 <= 0:
+        return None
+    risk = e - sl0; sl = sl0; hb = None
+    if not close_stop and l[f] <= sl:
+        return e, risk, "SL", sl
+    for k in range(f + 1, last + 1):
+        if close_stop:
+            if c[k] <= sl:
+                return (e, risk, "stop", (hb + c[k]) / 2) if hb is not None else (e, risk, "SL" if sl <= sl0 else "stop", c[k])
+        elif l[k] <= sl:
+            px = min(o[k], sl)
+            return (e, risk, "stop", (hb + px) / 2) if hb is not None else (e, risk, "SL" if sl <= sl0 else "stop", px)
+        if half and hb is None and h[k] >= e + risk:
+            hb = max(o[k], e + risk)
+            if be and not be_close:
+                sl = max(sl, e)
+        if be_close and hb is not None and c[k] < e:
+            return e, risk, "stop", (hb + c[k]) / 2
+        if em5[k] is not None and c[k] < em5[k]:
+            return (e, risk, "trail", (hb + c[k]) / 2) if hb is not None else (e, risk, "trail", c[k])
+    return (e, risk, "close", (hb + c[last]) / 2) if hb is not None else (e, risk, "close", c[last])
+
+
 def _agg(T):
     if not T:
         return dict(n=0)
@@ -930,6 +990,8 @@ def summarise(T):
                for m_, nm_ in (("ema5", "5 EMA close (live)"), ("x_be1", "5 EMA + breakeven at 1R"), ("x_half15", "half at 1.5R + 5 EMA"),
                                ("x_prevlow", "previous candle low trail"), ("x_be1_prevlow", "breakeven 1R then prev-low trail"),
                                ("x_ema3", "3 EMA close"), ("x_atr2", "2 ATR trail (live)"), ("x_atr15", "1.5 ATR trail"), ("x_atr2_t2", "2 ATR trail + target 1:2"), ("x_atr2_t3", "2 ATR trail + target 1:3"), ("x_atr2_lock", "2 ATR trail + stop steps up 1R per R"), ("x_half1", "half at 1R + rest breakeven + 5 EMA (live from 27 Nov)"), ("x_t15_be", "target 1.5R, breakeven at 1R"), ("1.5", "target 1.5R"), ("2.0", "target 2R"))},
+            **{f"STOP TEST (v18), paper trader rules, {nm_}": _agg([dict(t, **t["alt"][m_]) for t in F if (t.get("alt") or {}).get(m_) and not ("11:00" <= t.get("et", t["t"]) < "14:30") and t.get("bb") and t.get("pcrq") and ((t["side"] == "CE" and t["pcrq"] >= 4) or (t["side"] == "PE" and t["pcrq"] <= 2))])
+               for m_, nm_ in STOP_NAMES.items()},
             "ENTRY FILTERS (v15), paper trader rules, 2 ATR trail exit": entry_filters(F),
             "BUY, 5 EMA exits, no lull + PCR + BB (the paper trader)": _agg([dict(t, **t["alt"]["ema5"]) for t in F if (t.get("alt") or {}).get("ema5") and not ("11:00" <= t.get("et", t["t"]) < "14:30") and t.get("bb") and t.get("pcrq") and ((t["side"] == "CE" and t["pcrq"] >= 4) or (t["side"] == "PE" and t["pcrq"] <= 2))]),
             "all signals by PCR quintile": {f"{side} q{q}": _agg([t for t in T if t["side"] == side and t.get("pcrq") == q]) for side in ("CE", "PE") for q in range(1, 6)}}
