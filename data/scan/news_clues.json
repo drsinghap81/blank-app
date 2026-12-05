@@ -1,7 +1,20 @@
 {
-"generated": "2026-12-05 10:43 UTC",
+"generated": "2026-12-05 21:35 UTC",
 "method": "News clues: government / regulator actions that can move a whole industry (22 Nov 2026, Amritpal, after the PSU-bank look-back\nfound the 21 Oct \"FDI cap in PSU banks to 49%\" report a week before the rally: \"add all authentic news clues, especially similar\ntypes as for PSU\").\n\nSources (checked from GitHub Actions 22 Nov 2026):\n  official  RBI press releases + notifications (rbi.org.in RSS); government outlets in Google News (PIB, DD News, News On AIR)\n  reports   Google News RSS, India edition, ONLY from named financial / national outlets (OUTLETS) - shown as \"Report\"\nEvent types searched (TYPES): FDI / foreign-ownership caps, Cabinet approvals and outlays, PLI, anti-dumping / safeguard / customs\nduty, export bans / curbs, minimum import price, bank mergers, privatisation / stake sales, GST rate changes, MSP / FRP,\nDefence Acquisition Council approvals, ethanol blending, RBI rule changes, plus \"government plans / considering\" reports.\nEach item is matched to NSE basic industries by keywords (IND_KEYS). Direction is only marked where the words say it\n(denies / no plan / rollback / ban = negative). Nothing here is a tested signal - it tells you a story exists.\nWrites data/scan/news_clues.json (last 60 days, de-duplicated).",
 "items": [
+{
+"key": "goldsmugglingseizuresriseafterimportdutyhikewhyaremoreillegalshipmentsbeingcaughtacrossind",
+"date": "2026-12-05",
+"title": "Gold smuggling seizures rise after import duty hike: Why are more illegal shipments being caught across India now?",
+"url": "https://news.google.com/rss/articles/CBMi_AFBVV95cUxOWmhtcG1Sb3RVWFR5R3lXRHhyTjZWaWs1Vy11aDhPbnBQU1JMNkxyVndzWUxRX3lBYl9PYzZneDlxcXc5Ynd0d2QtY3ZXWkJiRVhvUmlZTUkxN19aVjk2ZFcySWIwVkdsVUdfWjN0elF4VlQ0RTFDaUs1NDJRdVhYZEhUUEhMOTZDdkc1SEI0OWExbTJjRTI3WGZqOThwQlNsRHJfTGM3MC1FQ0Q5UGlBSFF5SUx1QS1EQzl3RkdPU19rOFJMcnJYV1NxM2MtTmwzRmNCLU1kbmFRMTVNRk5WX2Q0Y19YM3NjbzRNazZNOWtQN01FY0VEb3luNm3SAYICQVVfeXFMTWNwZ2lRSWhVaDFULVJPUnRNVUtHYlpnN1Q1b3pfekstNG5uMHVIRnJIYzRObEpYM25VRXNJNkxfcGRMb2hUZUhLZzc5UzRBcjd3ZWNWeGJpV0tsUDE2VGhLSC1CLUdWVWVBT0pWc1JRSk94bGFZNkVZbkRERzg0S1dJSm1OSkJMend6T0tZbkdhS1Z1TlUwOHNqRDBoNkFsOW41c01xZW1MLXNiTFlJdnFiTGtRd3dlQWNGb3Jtc20xdUJfbXVxNnFTbkdNaHZKcUdrZlRIVlp6Y21hd0JoY3dUTWI3eTNBSTBJRGtZVWRucDJnUHpfQlo3aGdDcDQ2bjl3?oc=5",
+"source": "Livemint",
+"official": false,
+"type": "Duty / trade",
+"industries": [
+"Gems Jewellery And Watches"
+],
+"neg": false
+},
 {
 "key": "renewcoalindiaseeklowerincentivesundercentres7280crorerareearthmagnetscheme",
 "date": "2026-12-04",
@@ -109,6 +122,21 @@
 "industries": [
 "Telecom - Cellular & Fixed line services",
 "Telecom - Equipment & Accessories"
+],
+"neg": false
+},
+{
+"key": "bengalurussatelliteringroadprojectfacesovertwoyearsofdelaysamidrailwaybharatmala",
+"date": "2026-12-04",
+"title": "Bengaluru's Satellite Ring Road project faces over two years of delays amid railway, Bharatmala...",
+"url": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxPc1JhTHJQSHh3VDhsOXo2X2E2TmVWcFNvRGF0T1ZWWTllUFIyWTh1Wjl5dnE2Y01UUm01ektjUnF1bnpYWWY1YXc4QklzUVlwNlhwSnd1cVRXQUdWU3V2SXRpYXR6WWJIZUxsSVlwNU54LUZvOUl3NUx4M2RaaWNsOUFqM0tNSWhiTXJMdUlfTjZJTnlxbV9qU0tPa1l1ZkkyeGhkUG5uaTkwYXVMbGVfbHh2amlQRjhWMVJkYW5PU0QyM3JEX3J6cDNkcDBFY0pOcGRpdDNaY01RZHlNTkhFWnVwUXFxS21GREV0X9IB8gFBVV95cUxNNVpFaEV3YmZ0TmNRdFhzeWdiY242a2phVUFlVHd4VWhEcGh3NWt0Q2d6Ym5oaFZPUUdwTVR6Qjk0bnoxd3dqTDNVQy1kQ1dHWVcwVVc0NVh0NVItX0JmTkd3WFQ5aW9xV29QaGdYSHB1VzFBVDVBbXBCWEhpOFQ1cmRiZGxPc052eUYweEZxUVkydDRnVFFIR3dCX2k2REFHcE40M3FJYzhEOGRzTFdYVUZkb2UyX3BZeHJCME9FU3B1UjRUcDU2R1kxS1YyYi1nZGwyc0JKTU4xVjZfQ05JVFJrUzdUc09rTkljN1dWZlVTZw?oc=5",
+"source": "Moneycontrol.com",
+"official": false,
+"type": "Cabinet approval",
+"industries": [
+"Railway Wagons",
+"Civil Construction",
+"Road Assets - Toll Annuity Hybrid-Annuity"
 ],
 "neg": false
 },
@@ -3894,6 +3922,27 @@
 }
 ],
 "by_industry": {
+"Gems Jewellery And Watches": [
+"goldsmugglingseizuresriseafterimportdutyhikewhyaremoreillegalshipmentsbeingcaughtacrossind",
+"illegalgoldrushseizuresofsmuggledgoldjumpafterdutyhike",
+"edraidsjewellersinchennairajkotandkolkataoverallegedgoldimportdutyevasion",
+"goldcustomstariffvaluerevisedfromdecember12026cbicsetsrateatus1169per10gramsforspecifiedim",
+"whyisrbibringingitsgoldbacktoindiathebigshiftdecoded",
+"prematureredemptionundersovereigngoldbondsgbschemeredemptionpriceforprematureredemptionofs",
+"thankstopmmodigoldpricedrops65lakhperkgctiwritesopenletteryouradvicehelpedprotectsavings",
+"caitcreditspmmodisappealfornearly40fallingoldimportbill",
+"32billionsqueezewhyindiasmassivegoldimportbillisshrinkingfast",
+"indiasgoldimportsseenfallingto40billioninfy27ashigherdutycurbsshipments",
+"customsdutyhiketakestheshineofforganisedgoldtradesmugglingrises",
+"goldpricesmayhavecrashedgloballybutgoldsmugglinginindiahasjumpedto50tonnesfrom3tonnesi",
+"indiagolddemanddrops29inq3",
+"goldsmugglingintoindiasurgesover1500to50tonnesafterimportdutyhike",
+"indiasgolddemanddown29injulyseptemberat1625tonnesworldgoldcouncil",
+"indiasillegalgoldimportssurge1500toathreeyearhighwhatsbehindthejump",
+"indiasgoldimportroutechangingcourseforabenefitalljewellerswant",
+"indiasgoldimportsdrop27aftercustomsdutyhiketo15",
+"goldsilverimportsbybanksnominatedagenciestoattract3igst"
+],
 "Coal": [
 "renewcoalindiaseeklowerincentivesundercentres7280crorerareearthmagnetscheme",
 "govtclearscoalindiathreeothersforrareearthmagnetproduction"
@@ -3993,26 +4042,6 @@
 "indiansteelassociationcallseusantidumpingdutyassessmentunfair",
 "indiancoldrolledsteelfaces95antidumpingdutyineuropeanunion",
 "euimposes95antidumpingdutyoncoldrolledsteelimportsfromindia"
-],
-"Gems Jewellery And Watches": [
-"illegalgoldrushseizuresofsmuggledgoldjumpafterdutyhike",
-"edraidsjewellersinchennairajkotandkolkataoverallegedgoldimportdutyevasion",
-"goldcustomstariffvaluerevisedfromdecember12026cbicsetsrateatus1169per10gramsforspecifiedim",
-"whyisrbibringingitsgoldbacktoindiathebigshiftdecoded",
-"prematureredemptionundersovereigngoldbondsgbschemeredemptionpriceforprematureredemptionofs",
-"thankstopmmodigoldpricedrops65lakhperkgctiwritesopenletteryouradvicehelpedprotectsavings",
-"caitcreditspmmodisappealfornearly40fallingoldimportbill",
-"32billionsqueezewhyindiasmassivegoldimportbillisshrinkingfast",
-"indiasgoldimportsseenfallingto40billioninfy27ashigherdutycurbsshipments",
-"customsdutyhiketakestheshineofforganisedgoldtradesmugglingrises",
-"goldpricesmayhavecrashedgloballybutgoldsmugglinginindiahasjumpedto50tonnesfrom3tonnesi",
-"indiagolddemanddrops29inq3",
-"goldsmugglingintoindiasurgesover1500to50tonnesafterimportdutyhike",
-"indiasgolddemanddown29injulyseptemberat1625tonnesworldgoldcouncil",
-"indiasillegalgoldimportssurge1500toathreeyearhighwhatsbehindthejump",
-"indiasgoldimportroutechangingcourseforabenefitalljewellerswant",
-"indiasgoldimportsdrop27aftercustomsdutyhiketo15",
-"goldsilverimportsbybanksnominatedagenciestoattract3igst"
 ],
 "Sugar": [
 "sugarsectorwhyelninoimpactonoutputexportbanmaynothurtmillmargins",
@@ -4114,6 +4143,7 @@
 ],
 "Railway Wagons": [
 "pmmodihailsmegainfrapushascabinetapprovesprojectsworthoverrs13000croreforrailwaymultitrack",
+"bengalurussatelliteringroadprojectfacesovertwoyearsofdelaysamidrailwaybharatmala",
 "cabinetapprovesfiverailwaymultitrackingprojectsworthrs10021croreacrossfourstates",
 "willensurestrongconnectivitypmmodihailscabinetdecisiononrailwayprojects",
 "cabinetapproves78daysproductivitylinkedbonusforrailwayemployees",
@@ -4127,6 +4157,7 @@
 ],
 "Civil Construction": [
 "pmmodihailsmegainfrapushascabinetapprovesprojectsworthoverrs13000croreforrailwaymultitrack",
+"bengalurussatelliteringroadprojectfacesovertwoyearsofdelaysamidrailwaybharatmala",
 "cabinetapprovesfiverailwaymultitrackingprojectsworthrs10021croreacrossfourstates",
 "cabinetclearsrs6969crore4lanehighwayprojectinuttarpradesh",
 "willensurestrongconnectivitypmmodihailscabinetdecisiononrailwayprojects",
@@ -4159,6 +4190,14 @@
 "plischemetohelptelecomfirmsstaycompetitiveamidustariffsscindia",
 "plischemetohelptelecommanufacturersremaincompetitivescindia",
 "nitiaayogpraisesmobilephoneproductionlinkedincentivessayslaptopschemelosttimeindianews"
+],
+"Road Assets - Toll Annuity Hybrid-Annuity": [
+"bengalurussatelliteringroadprojectfacesovertwoyearsofdelaysamidrailwaybharatmala",
+"cabinetclearsrs6969crore4lanehighwayprojectinuttarpradesh",
+"govtlookstoexpandinvitmodelbeyondhighwayspowertomobilisecapitalforinfrastructuredipamsect",
+"governmentplanstoexpandinvitmodelbeyondhighwaysandpowertoraisefundsforinfrastructure",
+"cabinetapprovestwoflyoversondelhismbroad",
+"cabinetclearsrs18662croreunderwaterroadrailtunnelunderbrahmaputrainassam"
 ],
 "Public Sector Bank": [
 "servicesatsomepsubankshitasunionsobservestrikeagainstidbiprivatisation",
@@ -4217,13 +4256,6 @@
 "unioncabinetapprovesprudentialsfdiproposalinbhartilifeinsurance",
 "carbikeinsurancerulesmaychangegovtplanshigherpremiumsnofuelwithoutinsuranceaspartofmaj",
 "blackstonebringsinformerhdfcergoceoriteshkumarforindiainsuranceventure"
-],
-"Road Assets - Toll Annuity Hybrid-Annuity": [
-"cabinetclearsrs6969crore4lanehighwayprojectinuttarpradesh",
-"govtlookstoexpandinvitmodelbeyondhighwayspowertomobilisecapitalforinfrastructuredipamsect",
-"governmentplanstoexpandinvitmodelbeyondhighwaysandpowertoraisefundsforinfrastructure",
-"cabinetapprovestwoflyoversondelhismbroad",
-"cabinetclearsrs18662croreunderwaterroadrailtunnelunderbrahmaputrainassam"
 ],
 "Industrial Minerals": [
 "andhrapradeshatadvancedstageofcriticalmineralparkofficial",
