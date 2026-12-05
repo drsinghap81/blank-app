@@ -61,7 +61,7 @@ def risk_for_budget(b_pct):
 RISK = float(ENV["RISK_PCT"]) / 100 if ENV.get("RISK_PCT") else risk_for_budget(DD_BUDGET * 100)
 MAX_POS_PCT = float(ENV.get("MAX_POS_PCT", "10")) / 100     # 10%: caps a one-stock gap shock (cost ~0.3%/yr)
 STREAK, PAUSE_DAYS = int(ENV.get("STREAK", "5")), int(ENV.get("PAUSE_DAYS", "14"))
-MAX_POSITIONS = int(ENV.get("MAX_POSITIONS", "13"))   # 6 Dec 2026 (Amritpal: "Since we have reduced risk the positions can be more than 10"): 13 x 0.75% = the old 10 x 1% total risk
+MAX_POSITIONS = max(13, int(ENV.get("MAX_POSITIONS", "13")))   # 6 Dec: an older MAX_POSITIONS=10 in .env must not undo the 13   # 6 Dec 2026 (Amritpal: "Since we have reduced risk the positions can be more than 10"): 13 x 0.75% = the old 10 x 1% total risk
 # "Pick N" (8 Nov 2026): you choose how many positions the system book holds (3-10). Risk per trade then rises so the total
 # initial risk stays at 10 x the guard risk, never above MAX_RISK_PCT (1%). Slots test, ATH 2017-26, 10% cap:
 # 5 x 1% = 11.7% CAGR / -12.5% max DD vs 10 x 0.5% = 9.0% / -10.7% (fewer, larger positions did slightly better per unit DD).
@@ -86,7 +86,7 @@ def picks() -> int:
 # ATH breakouts (as in the backtest: ATH + 9/21 on idle cash 30.8%/yr, -24% at 1% each). Own risk (default = the guard
 # risk, max MAX_RISK) and own slot count.
 SWING_RESERVE = float(ENV.get("SWING_RESERVE_PCT", "15")) / 100
-SWING_MAX = int(ENV.get("SWING_MAX", "13"))         # 6 Dec 2026: 13 at 0.75% (was 10 at 1%)
+SWING_MAX = max(13, int(ENV.get("SWING_MAX", "13")))         # 6 Dec 2026: 13 at 0.75% (was 10 at 1%)
 
 
 def swing_risk() -> float:
@@ -132,11 +132,11 @@ def _slots_once():
     p = os.path.join(DATA, "picks.json")
     try:
         cfg = _picks_cfg()
-        if cfg.get("slots_v") == 1:
+        if cfg.get("slots_v") == 2:
             return
-        if int(cfg.get("n") or 10) == 10:
+        if int(cfg.get("n") or 10) >= 10:
             cfg["n"] = MAX_POSITIONS
-        cfg["slots_v"] = 1
+        cfg["slots_v"] = 2                       # v2: re-run once - v1 ran while .env still capped the book at 10
         os.makedirs(DATA, exist_ok=True); json.dump(cfg, open(p, "w"))
     except Exception:  # noqa: BLE001
         pass
