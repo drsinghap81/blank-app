@@ -8208,7 +8208,12 @@ def auto_chart(body: BTChart, _=Depends(auth)):
         if body.exch not in ("NFO", "BFO", "MCX", "NSE", "BSE") or not (body.token.isdigit() or (not body.token and body.und)):
             raise HTTPException(400, "bad contract")
         if not body.token:                                                  # 5 Dec 2026: expired contract -> its underlying straight away
-            body.exch, body.token = "NSE", str(_tok_of("NSE", f"{body.und.upper()}-EQ") or "")
+            tk = None
+            try:                                   # 6 Dec 2026: NSE stocks from the broker's equity token list (the master is trimmed to F&O)
+                tk = (getattr(broker, "tokens", None) or {}).get(f"{body.und.upper()}-EQ", {}).get("token")
+            except Exception:  # noqa: BLE001
+                tk = None
+            body.exch, body.token = "NSE", str(tk or _tok_of("NSE", f"{body.und.upper()}-EQ") or "")
             if not body.token.isdigit():
                 raise HTTPException(404, f"no chart for {body.und}")
         try:
