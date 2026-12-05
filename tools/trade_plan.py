@@ -132,7 +132,13 @@ def buckets(mk):
                          "the systems watch (Momentum / Cup 9/21 near trigger, or just after a weekly / daily cup close). Buy next open; "
                          "protective stop 1% under the 1st landing's low; sell next open after 10 sessions.",
                    test="NSE 2016-26, watch-list stocks: +1.58% / +1.20% a trade (2016-22 / 2023-26) vs +0.32 / +0.64% for any day on the "
-                        "same lists, ~34 a year, positive 7 of 11 years; small (~+2-4%/yr on the account). Paper by default.")]
+                        "same lists, ~34 a year, positive 7 of 11 years; small (~+2-4%/yr on the account). Paper by default."),
+              dict(key="tl", name="Weekly trendline", system="Weekly trendline", status="paper", pct=0,
+                   rules="Inside a weekly cup (highest weekly high of 3 years, 20+ weeks old, 20%+ deep): a week closes above the line from that high "
+                         "through the latest lower high, still under the old high, above a rising 10-week SMA, volume 1.5x the 50-week average. "
+                         "Buy next open; stop the 4-week low (max 20%); sell next open after a weekly close below the 10-week SMA.",
+                   test="NSE 2016-26 liquid stocks (tools/research/cup_trendline_break.py): 28 a year, 2R +0.50R (train +0.52 / test +0.46), "
+                        "10-week SMA trail +7.0% a trade, 66% reached the old high within 60 weeks. Paper by default.")]
     B = [b for b in B if b]
     if india:
         B.append(dict(key="tb", name="Top Bottom", system="Top Bottom", status="active", pct=100, margin=True,
@@ -578,8 +584,8 @@ def main(mk="NSE"):
     if india:
         try:
             SWJ = json.load(open(D + "swing_systems.json"))
-            KN = {"wk": "WK_STOP", "dc": "DC_STOP", "l2": "L2"}
-            EXR = {"wk": "weekly close below the 30-week SMA", "dc": "Supertrend(10,3) turns red",
+            KN = {"wk": "WK_STOP", "dc": "DC_STOP", "l2": "L2", "tl": "TL"}
+            EXR = {"wk": "weekly close below the 30-week SMA", "dc": "Supertrend(10,3) turns red", "tl": "weekly close below the 10-week SMA",
                    "l2": "sell next open after 10 sessions (protective stop under the 1st landing's low)"}
             for r in SWJ.get("signals") or []:
                 k = r["sys"]; trig = num(r.get("trigger")); st = num(r.get("stop"))
@@ -591,13 +597,13 @@ def main(mk="NSE"):
                            when=f"next session only (buy-stop valid until {r.get('valid_until')})" if stopk else "next open",
                            price=round(trig * 1.01, 2), ref=trig, stop=round(st, 2), exit_rule=EXR[k], lane=None,
                            note=(f"{'week' if k == 'wk' else 'day'} of {r['signal']} closed above its cup rim; buy above its high + 0.15% = {trig:,.2f}"
-                                 if stopk else f"2nd landing in the 20 SMA band on {r['signal']} after the 1st ({r.get('first_landing')}) held; "
+                                 if stopk else f"week of {r['signal']} closed above the cup's trendline ({r.get('line')}) with volume; old high {r.get('rim')}" if k == "tl" else f"2nd landing in the 20 SMA band on {r['signal']} after the 1st ({r.get('first_landing')}) held; "
                                                f"watch list: {r.get('watch') or '-'}"),
                            score=0, value_cr=num(r.get("value_cr")), signal_date=r["signal"])
                 if stopk:
                     row["trigger"] = round(trig, 2)
                 swing.append(row)
-            for b_ in ("wk", "dc", "l2"):
+            for b_ in ("wk", "dc", "l2", "tl"):
                 for i_, c_ in enumerate([c for c in swing if c.get("bucket") == b_]):
                     c_["rank"] = i_ + 1
                     E_ = c_.get("trigger") or c_["price"]; c_["risk_pct"] = round(E_ / c_["stop"] * 100 - 100, 1)

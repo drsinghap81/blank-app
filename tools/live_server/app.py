@@ -100,10 +100,10 @@ def swing_risk() -> float:
 # swing buckets keep SWING_RESERVE in cash). NSE 2017-26 one-account test: Momentum <= 60% + Trend 9/21 <= 40% 23.1%/yr,
 # worst fall -21.4%, vs Momentum alone 17.3%, -16.8%. Top Bottom runs on pledge margin (its own bot), not this cash.
 BUCKETS = {"mom": 100, "tf": 100, "t9": 0, "rt": 0, "pt": 0, "vcp": 0, "my": 0, "s1": 0, "wc": 0, "tb": 100, "pr": 0, "fl": 0, "gd": 0,
-           "wk": 0, "dc": 0, "l2": 0, "etf": 0}   # 6 Dec 2026: etf = India ETFs on the monthly ATH rules (Auto tick, off = your call)   # 5 Dec 2026: Weekly cup / Daily cup / 2nd landing - paper (0% = your call only) until ticked live   # optimised 9 Nov (trade_plan.buckets); pr = Pulse rotation trial (22 Nov, starts at 0%); fl / gd = Flags / Gold (26 Nov, start at 0%)
+           "wk": 0, "dc": 0, "l2": 0, "etf": 0, "tl": 0}   # 6 Dec 2026: etf = India ETFs on the monthly ATH rules (Auto tick, off = your call)   # 5 Dec 2026: Weekly cup / Daily cup / 2nd landing - paper (0% = your call only) until ticked live   # optimised 9 Nov (trade_plan.buckets); pr = Pulse rotation trial (22 Nov, starts at 0%); fl / gd = Flags / Gold (26 Nov, start at 0%)
 PR_N = 10          # Pulse rotation: equal weight, your % / 10 a stock
 ALLOC_V = 3         # 24 Nov 2026 (Amritpal: "Remove capital split"): no caps on Momentum / Trend 9/21; older saved splits are dropped
-SYS_BUCKET = {"ETF ATH": "etf", "Weekly cup": "wk", "Daily cup": "dc", "2nd landing": "l2", "Monthly ATH": "mom", "Trend 9/21": "tf", "9/21 trend": "t9", "Breakout retest": "rt", "Bottom pattern": "pt", "VCP": "vcp", "My pick": "my", "Pulse rotation": "pr", "Flag breakout": "fl", "Gold": "gd"}
+SYS_BUCKET = {"Weekly trendline": "tl", "ETF ATH": "etf", "Weekly cup": "wk", "Daily cup": "dc", "2nd landing": "l2", "Monthly ATH": "mom", "Trend 9/21": "tf", "9/21 trend": "t9", "Breakout retest": "rt", "Bottom pattern": "pt", "VCP": "vcp", "My pick": "my", "Pulse rotation": "pr", "Flag breakout": "fl", "Gold": "gd"}
 GOLD_SYM = ENV.get("GOLD_SYM", "GOLDBEES")
 GOLD_BAND = 0.85     # 26 Nov 2026: the Gold sleeve is topped up when it is under 85% of its target (your % of capital)
 STOP_KINDS = ("ATH_STOP", "TF_STOP", "VCP_STOP", "PAT_STOP", "ADD_STOP", "WK_STOP", "DC_STOP")   # buy-stop rows (stop-limit day orders); PAT_STOP 25 Nov 2026; ADD_STOP 2 Dec 2026
@@ -646,7 +646,7 @@ def protect_level(kind, stop):
         return None
     if kind == "GOLD":
         return None                                      # 26 Nov 2026: the gold hedge has no stop (as tested)
-    return stop if kind in ("T921", "RETEST", "PATTERN", "PAT_STOP", "VCP", "VCP_STOP", "MY_GTT", "PR", "FLAG", "BASKET") else stop * (1 - ATH_NET_PCT)
+    return stop if kind in ("T921", "RETEST", "PATTERN", "PAT_STOP", "VCP", "VCP_STOP", "MY_GTT", "PR", "FLAG", "BASKET", "TL") else stop * (1 - ATH_NET_PCT)   # TL (6 Dec): the 4-week low is the system's own stop
 
 
 def _slog(e, px, why):
@@ -2013,7 +2013,7 @@ def sized(acc=None):
     cap = min(app_cap, acct) if app_cap > 0 and acct else acct      # capital set in the app, never above the account value
     N = picks(); RK = risk_now(); SR = swing_risk()
     sw_open = [s for s in sys_open if J[s].get("system") in ("9/21 trend", "Trend 9/21", "Breakout retest", "Bottom pattern", "VCP", "My pick", "Flag breakout",
-                                                             "Weekly cup", "Daily cup", "2nd landing")]
+                                                             "Weekly cup", "Daily cup", "2nd landing", "Weekly trendline")]
     AL = alloc(); ltp = {h["symbol"]: h.get("ltp") for h in acc["holdings"]}
     expo = {k: 0.0 for k in AL}
     for s_ in sys_open:
@@ -3611,7 +3611,7 @@ def auto_status() -> dict:
     except Exception:  # noqa: BLE001
         cdl = None
     try:
-        AL_ = alloc(); swl = {k: float(AL_.get(k, 0) or 0) > 0 for k in ("wk", "dc", "l2", "mom", "tf", "etf")}
+        AL_ = alloc(); swl = {k: float(AL_.get(k, 0) or 0) > 0 for k in ("wk", "dc", "l2", "mom", "tf", "etf", "tl")}
     except Exception:  # noqa: BLE001
         swl = {}
     return dict(**{k: bool(c.get(k)) for k in AUTO_PARTS}, tb=tb, opt_trader_live=otr, turtle=tml, orders_live=is_live(), condor_live=cdl, swing_live=swl,
@@ -4285,11 +4285,11 @@ def _switch_one(rid, on, c):
         _tb_set_auto(inst, on); return f"Top Bottom {TB_NAME.get(inst, inst)}"
     if rid.startswith("alloc:"):           # 5 Dec 2026: Weekly cup / Daily cup / 2nd landing - live = automatic buys (100%), off = paper
         bk = rid[6:]
-        if bk not in ("wk", "dc", "l2", "mom", "tf", "etf"):         # 6 Dec 2026: Momentum and Trend 9/21 get their own Auto rows too
+        if bk not in ("wk", "dc", "l2", "mom", "tf", "etf", "tl"):         # 6 Dec 2026: Momentum and Trend 9/21 get their own Auto rows too
             raise ValueError("unknown system")
         cfg = _picks_cfg(); al = dict(cfg.get("alloc") or {}) if cfg.get("alloc_v") == ALLOC_V else {}
         al[bk] = 100.0 if on else 0.0; cfg.update(alloc=al, alloc_v=ALLOC_V, at=time.time())
-        json.dump(cfg, open(os.path.join(DATA, "picks.json"), "w")); return {"wk": "Weekly cup", "dc": "Daily cup", "l2": "2nd landing", "mom": "Momentum", "tf": "Trend 9/21", "etf": "ETFs"}[bk]
+        json.dump(cfg, open(os.path.join(DATA, "picks.json"), "w")); return {"wk": "Weekly cup", "dc": "Daily cup", "l2": "2nd landing", "mom": "Momentum", "tf": "Trend 9/21", "etf": "ETFs", "tl": "Weekly trendline"}[bk]
     if rid == "opt_trader":
         otr_job().set_live(bool(on)); return "option trader"
     if rid == "turtle":

@@ -29,7 +29,7 @@ import pandas as pd
 
 from cupclose import cupclose
 
-SYS = {"wk": "Weekly cup", "dc": "Daily cup", "l2": "2nd landing"}
+SYS = {"wk": "Weekly cup", "dc": "Daily cup", "l2": "2nd landing", "tl": "Weekly trendline"}
 BUF = 0.0015
 HOLD_L2 = 10
 
@@ -82,7 +82,7 @@ def eval_stock(x, today_i=None, months=12):
     is within the last `months` months. A record with status wait / buy next open / open / exit next open is live today."""
     x = x[(x.Close > 0) & (x.High > 0) & (x.Low > 0)]
     n = len(x)
-    out = {"wk": [], "dc": [], "l2": []}
+    out = {"wk": [], "dc": [], "l2": [], "tl": []}
     if n < 300:
         return out
     o, h, l, c, v = (x[k].to_numpy(float) for k in ("Open", "High", "Low", "Close", "Volume"))
@@ -131,6 +131,67 @@ def eval_stock(x, today_i=None, months=12):
                 break
         out["wk"].append(_rec("wk", x.index[de], trig, stop, x, j, ent, k_exit, px, why))
         busy = k_exit if k_exit is not None else n
+
+    # ---------------- weekly trendline (6 Dec 2026, Amritpal: "In all our buys there was an early entry setup, see the trend line in the
+    # cups. Can you identify these when trendline breaks and trade?" - tools/research/cup_trendline_break.py, NSE 2016-26, liquid stocks,
+    # weekly, above a rising 10-week SMA + volume >= 1.5x: 28 a year, 2R +0.50R (train +0.52 / test +0.46), 10-week SMA trail +7.0% a
+    # trade, 66% reached the old high within 60 weeks).
+    #   cup   : A = the highest weekly high of 156 weeks (>= 20 weeks old), no higher high since, the low since >= 20% under it
+    #   line  : from A's high through the latest confirmed lower pivot high B (3 weeks each side) with every weekly close since A under it
+    #   signal: a completed week closes above the line, still under A's high, above a rising 10-week SMA, volume >= 1.5 x 50-week average
+    #   entry : next open; stop the lowest low of the last 4 weeks (skipped if more than 20% away)
+    #   exit  : a weekly close below the 10-week SMA -> next open (or the stop intraday)
+    Wv = x.Volume.groupby(wk).sum().to_numpy(float); sma10 = pd.Series(Wc).rolling(10, min_periods=10).mean().to_numpy()
+    vav50 = pd.Series(Wv).rolling(50, min_periods=20).mean().to_numpy()
+    piv = np.zeros(len(Wh), bool)
+    for q in range(3, complete - 3):
+        if Wh[q] == Wh[q - 3:q + 4].max():
+            piv[q] = True
+    A_ = -1; lines = []; done = set(); busy = -1
+    for w in range(160, complete):
+        a = w - 156 + int(Wh[w - 156:w - 19].argmax())
+        if Wh[a:w].max() > Wh[a]:
+            a = -1
+        if a != A_:
+            A_ = a; lines = []
+        if A_ < 0 or Wl[A_:w].min() > 0.80 * Wh[A_]:
+            continue
+        b = w - 3
+        if b > A_ + 3 and piv[b] and Wh[b] < Wh[A_]:
+            xs = np.arange(A_ + 1, w)
+            if len(xs) and (Wc[A_ + 1:w] <= Wh[A_] + (Wh[b] - Wh[A_]) * (xs - A_) / (b - A_) + 1e-9).all():
+                lines.append(b)
+        lines = [bb for bb in lines if Wc[w - 1] <= Wh[A_] + (Wh[bb] - Wh[A_]) * (w - 1 - A_) / (bb - A_) + 1e-9]
+        if not lines or A_ in done:
+            continue
+        bb = lines[-1]; Lw = Wh[A_] + (Wh[bb] - Wh[A_]) * (w - A_) / (bb - A_)
+        if not (Wc[w] > Lw and Wc[w] < Wh[A_]):
+            continue
+        done.add(A_); de = wend[w]
+        if de < start or de <= busy or val20[de] < 2e7 or c[de] < 100:
+            continue
+        if not (np.isfinite(sma10[w]) and Wc[w] > sma10[w] and w >= 5 and sma10[w] > sma10[w - 5] and np.isfinite(vav50[w]) and Wv[w] >= 1.5 * vav50[w]):
+            continue
+        stop = Wl[max(0, w - 3):w + 1].min()
+        if not (stop < Wc[w]) or (Wc[w] - stop) / Wc[w] > 0.20:
+            continue
+        rec = dict(sys="tl", signal=str(x.index[de].date()), trigger=round(float(Wc[w]), 2), stop=round(float(stop), 2),
+                   rim=round(float(Wh[A_]), 2), line=round(float(Lw), 2))
+        if de + 1 > last:
+            rec.update(status="buy next open"); out["tl"].append(rec); continue
+        j = de + 1; ent = o[j]; k_exit = px = why = None
+        for q in range(j, n):
+            if l[q] <= stop:
+                k_exit, px, why = q, (min(o[q], stop) if q > j else stop), "stop"; break
+            wq = int(np.searchsorted(wend, q))
+            if wq < complete and wend[wq] == q and q > j and np.isfinite(sma10[wq]) and Wc[wq] < sma10[wq]:
+                if q + 1 <= last:
+                    k_exit, px, why = q + 1, o[q + 1], "weekly close below the 10-week SMA"
+                else:
+                    why = "exit next open"
+                break
+        rec.update(_rec("tl", x.index[de], Wc[w], stop, x, j, ent, k_exit, px, why))
+        out["tl"].append(rec); busy = k_exit if k_exit is not None else n
 
     # ---------------- daily cup
     atr = _atr(h, l, c); st = _supertrend(h, l, c); busy = -1

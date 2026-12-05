@@ -949,7 +949,7 @@ function guardCard(G) {
     <details class="info"><summary>How it works</summary><p>Your account value (cash + shares) is compared with its highest point. Risk per trade is set so that in 95% of 2,000 simulated 10-year histories the fall stayed within your limit. It warns at 75% and 100% of the limit, pauses new buys for 2 weeks after ${G ? G.streak_max : 5} losses in a row, caps one stock at 10%, and never sells for you. The limit is DD_BUDGET_PCT on the server.</p></details></div>`;
 }
 const isStopK = (k) => k === 'ATH_STOP' || k === 'TF_STOP' || k === 'VCP_STOP' || k === 'PAT_STOP' || k === 'WK_STOP' || k === 'DC_STOP';
-const KIND_TXT = { WK_STOP: 'Buy-stop: week closed above its cup rim, above that week\'s high', DC_STOP: 'Buy-stop: day closed above its cup rim, above that day\'s high', L2: '2nd landing in the 20 SMA band (1st held)', PR: 'Pulse rotation · weekly pick', MY_GTT: 'Your pick · GTT buy', VCP: 'VCP breakout', VCP_STOP: 'Buy-stop: VCP closed above its pivot, next session above that day\'s high', PAT_STOP: 'Buy-stop: bottom pattern, next session above the breakout day\'s high', PATTERN: 'Bottom pattern',  ATH_BRK: 'Monthly ATH breakout', ATH_STOP: 'Buy-stop at ATH trigger', ADD_STOP: 'Add: 2nd try at a swing high (GTT buy)', TF_BRK: 'Cup breakout (1–2 yr cup)', TF_STOP: 'Buy-stop at the cup high', T921: '9/21 trend entry', RETEST: 'Breakout retest (support)', PATTERN: 'Bottom-pattern breakout' };
+const KIND_TXT = { TL: 'Weekly close above the cup\'s trendline (with volume)', WK_STOP: 'Buy-stop: week closed above its cup rim, above that week\'s high', DC_STOP: 'Buy-stop: day closed above its cup rim, above that day\'s high', L2: '2nd landing in the 20 SMA band (1st held)', PR: 'Pulse rotation · weekly pick', MY_GTT: 'Your pick · GTT buy', VCP: 'VCP breakout', VCP_STOP: 'Buy-stop: VCP closed above its pivot, next session above that day\'s high', PAT_STOP: 'Buy-stop: bottom pattern, next session above the breakout day\'s high', PATTERN: 'Bottom pattern',  ATH_BRK: 'Monthly ATH breakout', ATH_STOP: 'Buy-stop at ATH trigger', ADD_STOP: 'Add: 2nd try at a swing high (GTT buy)', TF_BRK: 'Cup breakout (1–2 yr cup)', TF_STOP: 'Buy-stop at the cup high', T921: '9/21 trend entry', RETEST: 'Breakout retest (support)', PATTERN: 'Bottom-pattern breakout' };
 /* Systems as capital buckets (9 Nov 2026): % = the most of your capital a system may hold; all share one cash pool,
    Momentum first, swing buckets keep 15% in cash for Momentum. NSE one-account test 2017-26: Momentum <= 60% + Trend 9/21 <= 40%
    23.1%/yr, worst fall -21.4%; Momentum alone 17.3%, -16.8%. */
@@ -970,7 +970,7 @@ function slTrack(o) {
     <div class="slt-lab"><span class="s" style="left:${P(stop)}%">${f(stop)}<small>Stop</small></span>${target ? `<span class="t" style="left:${P(target)}%">${f(target)}<small>${ref ? '2R mark' : 'Target' + (rr ? ' · ' + fmt(rr, 1) + 'R' : '')}</small></span>` : ''}</div>
     ${now ? `<div class="slt-foot"><span>Now ${f(now)} · <b class="${nowUp ? 'up' : 'down'}">${nowUp ? '+' : ''}${fmt((now / entry - 1) * 100, 1)}%</b></span>${!ref ? `<span>Target ${left > 0 ? `<b class="up">▲ ${fmt(left, 1)}%</b> away` : '<b class="up">reached</b>'}</span>` : `<span>Stop ${fmt((1 - stop / now) * 100, 1)}% below</span>`}</div>` : ''}${ref ? `<div class="slt-foot"><span>No fixed target · exit as tested: ${esc(o.exitTxt || 'trailing stop')}</span></div>` : ''}</div>`;
 }
-const BK_NAME = { wk: 'Weekly cup', dc: 'Daily cup', l2: '2nd landing', mom: 'Momentum Investing', tf: 'Trend Following 9/21', t9: '9/21 Trend (any stock)', rt: 'Breakout retest', pt: 'Bottom pattern', vcp: 'VCP', my: 'My picks', s1: 'System 1', wc: 'Wealth Creation', tb: 'Top Bottom', pr: 'Pulse rotation', fl: 'Flags', gd: 'Gold' };
+const BK_NAME = { tl: 'Weekly trendline', etf: 'ETFs (monthly ATH)', wk: 'Weekly cup', dc: 'Daily cup', l2: '2nd landing', mom: 'Momentum Investing', tf: 'Trend Following 9/21', t9: '9/21 Trend (any stock)', rt: 'Breakout retest', pt: 'Bottom pattern', vcp: 'VCP', my: 'My picks', s1: 'System 1', wc: 'Wealth Creation', tb: 'Top Bottom', pr: 'Pulse rotation', fl: 'Flags', gd: 'Gold' };
 const bkOf = (r) => r.bucket || (r.system === 'Flag breakout' ? 'fl' : r.system === 'Gold' ? 'gd' : null) || (r.system === 'Monthly ATH' ? 'mom' : r.kind === 'RETEST' ? 'rt' : (r.kind === 'PATTERN' || r.kind === 'PAT_STOP') ? 'pt' : r.kind === 'T921' ? 't9' : 'tf');
 function lvAlloc(mk, P, S) {
   if (S && S.buckets) return { ...BK_DEF, ...Object.fromEntries(S.buckets.map((b) => [b.key, b.pct])) };
@@ -1544,7 +1544,7 @@ async function loadLive() {
 /* tap a Live row -> its chart: ATH rows open the ATH panel (monthly / weekly + 30 SMA), 9/21 rows the trend chart */
 async function lvOpen(r, mk = 'NSE') {
   const MP = MAIN + MKT[mk].path, tag = mk === 'NSE' ? '' : '_' + mk;
-  if (['wk', 'dc', 'l2'].includes(bkOf(r))) { await tdChart(r, mk); return; }      // 5 Dec 2026: Weekly cup / Daily cup / 2nd landing - chart first
+  if (['wk', 'dc', 'l2', 'tl'].includes(bkOf(r))) { await tdChart(r, mk); return; }      // 5 Dec 2026: Weekly cup / Daily cup / 2nd landing - chart first
   if (bkOf(r) === 'vcp') { vcpSelect(r, mk); return; }
   if (r.kind === 'PATTERN' || r.kind === 'PAT_STOP') {                      // bottom-pattern picks: the pattern chart from the Bottoms scan
     state.botMk = mk; state.patC = state.patC || {};
@@ -2595,7 +2595,7 @@ async function loadAuto() {
   const CD = await lvApi('/api/condor', { timeout: 8000 }).catch(() => null);   // 4 Dec 2026: monthly iron condors
   const CAP = await lvApi('/api/capital', { timeout: 15000 }).catch(() => null); // 5 Dec 2026: cash / pledge / margin / clean-up
   const PV = await lvApi('/api/auto/preview', { timeout: 30000 }).catch(() => null); // 6 Dec 2026: each system's next-session trades in its own row
-  const SYSK = { 'Monthly ATH': 'mom', 'Trend 9/21': 'tf', 'Weekly cup': 'wk', 'Daily cup': 'dc', '2nd landing': 'l2', 'ETF ATH': 'etf' };
+  const SYSK = { 'Monthly ATH': 'mom', 'Trend 9/21': 'tf', 'Weekly cup': 'wk', 'Daily cup': 'dc', '2nd landing': 'l2', 'ETF ATH': 'etf', 'Weekly trendline': 'tl' };
   const pvB = (k) => (PV ? (PV.buys || []).filter((x) => SYSK[x.system] === k) : []), pvH = (k) => (PV ? (PV.held_back || []).filter((x) => SYSK[x.system] === k) : []);
   const pvTxt = (k) => { if (!PV) return ''; const b = pvB(k); return b.length ? ` · <b>next: buy ${b.map((x) => esc(x.symbol)).join(', ')}</b>` : ` · next: no buy${pvH(k).length ? ` (${pvH(k).length} held back)` : ''}`; };
   const SWS = await getJSON(MAIN + 'data/scan/swing_systems.json', 'swing_sys').catch(() => null);   // 5 Dec 2026: new systems' paper record
@@ -2609,7 +2609,7 @@ async function loadAuto() {
     ['India', [
       { id: 'stock_sell', n: 'Stock sells', s: `09:16 IST · sells system exits${nEx != null ? ` · ${nEx ? nEx + ' due now' : 'none due'}` : ''}`, on: !!A.stock_sell, kind: 'part' },
       { id: 'stock_buy', n: 'Stock buys', s: `09:20 IST · buys the plan's picks${PV ? ` · <b>next: ${(PV.buys || []).length ? (PV.buys || []).length + ' buy' + ((PV.buys || []).length > 1 ? 's' : '') : 'none'}</b>` : nBuy != null ? ` · ${nBuy} waiting` : ''}`, on: !!A.stock_buy, kind: 'part' },
-      ...[['mom', 'Momentum · monthly ATH', 'month closes at an all-time high after a 2-year base → buy at the open · 30-week SMA exit'], ['tf', 'Trend 9/21', 'cup near the high, 9 EMA over 21 → limit buy · 21 EMA / 5-day low exit'], ['wk', 'Weekly cup', 'week closes above its cup rim → buy-stop 5 sessions · 30-week SMA exit'], ['dc', 'Daily cup', 'day closes above its cup rim → buy-stop 5 sessions · Supertrend exit'], ['l2', '2nd landing', '2nd 20 SMA band landing on watched stocks → buy next open · out after 10 sessions'], ['etf', 'ETFs · India · monthly ATH', 'one ETF per index, monthly close above its ATH → buy at the open · 30-week average exit · max 5 · not separately tested on ETFs']]
+      ...[['mom', 'Momentum · monthly ATH', 'month closes at an all-time high after a 2-year base → buy at the open · 30-week SMA exit'], ['tf', 'Trend 9/21', 'cup near the high, 9 EMA over 21 → limit buy · 21 EMA / 5-day low exit'], ['wk', 'Weekly cup', 'week closes above its cup rim → buy-stop 5 sessions · 30-week SMA exit'], ['dc', 'Daily cup', 'day closes above its cup rim → buy-stop 5 sessions · Supertrend exit'], ['l2', '2nd landing', '2nd 20 SMA band landing on watched stocks → buy next open · out after 10 sessions'], ['tl', 'Weekly trendline', 'week closes above the cup\'s down-trendline (early entry) with volume → buy next open · 4-week-low stop · 10-week SMA exit'], ['etf', 'ETFs · India · monthly ATH', 'one ETF per index, monthly close above its ATH → buy at the open · 30-week average exit · max 5 · not separately tested on ETFs']]
         .map(([k, n, d]) => { const lv = (A.swing_live || {})[k] ?? ['mom', 'tf'].includes(k);   /* an older server has no mom / tf key: they are on (100%) */
           return { id: 'alloc:' + k, n: `${n}${lv ? '' : ' · paper'}`, s: `${d}${swRec(k)}${lv ? ' · buys by itself' : ' · OFF = your call: open a signal\'s chart in Trade and buy it yourself'}`, on: !!lv, kind: 'alloc', sys: k }; }).map((r) => ({ ...r, s: r.s + pvTxt(r.sys) })),
       { id: 'stock_clean', n: 'Clean-up sells', s: `09:17 IST · sells holdings no live system manages (My pick, switched-off systems, no system)${CAP && CAP.clean ? ` · ${CAP.clean.length ? CAP.clean.length + ' now, ₹' + fmt(CAP.clean_value, 0, 'en-IN') : 'none now'}` : ''}`, on: !!A.stock_clean, kind: 'part' },
@@ -2788,7 +2788,7 @@ function staleTag(asof, mk = 'NSE') {
   let k = 0; const a = new Date(asof + 'T00:00:00'); while (d > a && k < 15) { d.setDate(d.getDate() - 1); if (d.getDay() % 6 !== 0) k++; }
   return k > need + 1 ? ` <b class="down">· STALE: ${k} sessions old – check the evening scan</b>` : '';
 }
-const SYSK_ALL = { 'Monthly ATH': 'mom', 'Trend 9/21': 'tf', 'Weekly cup': 'wk', 'Daily cup': 'dc', '2nd landing': 'l2', 'ETF ATH': 'etf' };
+const SYSK_ALL = { 'Monthly ATH': 'mom', 'Trend 9/21': 'tf', 'Weekly cup': 'wk', 'Daily cup': 'dc', '2nd landing': 'l2', 'ETF ATH': 'etf', 'Weekly trendline': 'tl' };
 function pvRowHtml(r, PV, pvB, pvH) {
   if (!PV) return '<p class="lv-sub">The next-session plan is not available (server not reachable or not updated yet).</p>';
   const px = (v) => (v == null ? '–' : fmt(v, v >= 1000 ? 1 : 2, 'en-IN')), inr = (v) => (v == null ? '–' : '₹' + fmt(v, 0, 'en-IN'));
@@ -9049,7 +9049,7 @@ setTimeout(alPoll, 3000); setInterval(alPoll, 60000);
    The promo screen: stocks scanned → setups found → tap one for its chart and a size calculator (your own capital
    and risk, editable) → open risk to your stops, and stops raised this week. Setups are the output of the scans,
    not recommendations; the calculator only does the arithmetic on numbers you choose. */
-const TD_KIND = { WK_STOP: ['Weekly cup close', 'tr', 'to the trigger'], DC_STOP: ['Daily cup close', 'tr', 'to the trigger'], L2: ['2nd landing (20 SMA band)', 'vc'], ATH_BRK: ['All-time-high breakout', 'ath'], ATH_STOP: ['Near all-time high', 'ath', 'to the trigger'], TF_BRK: ['Base breakout · 9/21 trend', 'tr'],
+const TD_KIND = { TL: ['Cup trendline break (weekly)', 'tr'], WK_STOP: ['Weekly cup close', 'tr', 'to the trigger'], DC_STOP: ['Daily cup close', 'tr', 'to the trigger'], L2: ['2nd landing (20 SMA band)', 'vc'], ATH_BRK: ['All-time-high breakout', 'ath'], ATH_STOP: ['Near all-time high', 'ath', 'to the trigger'], TF_BRK: ['Base breakout · 9/21 trend', 'tr'],
   TF_STOP: ['Near base breakout', 'tr', 'to the trigger'], T921: ['9/21 EMA trend', 'tr'], RETEST: ['Breakout retest', 'tr'], PATTERN: ['Bottom at support', 'vc'],
   VCP: ['VCP breakout', 'vc'], VCP_STOP: ['VCP', 'vc', 'from pivot'], MY_GTT: ['My pick', 'vc', 'to your trigger'] };
 const TD_COL = { ath: 'var(--rise)', tr: 'var(--saffron)', vc: '#B49CFF' };
@@ -10934,7 +10934,7 @@ async function tdChart(r, mk, back) {
     <button class="bg-ghost sm tdc-full" id="tdcfull">Full detail</button>`;
   $('#sheet').hidden = false; document.body.style.overflow = 'hidden'; if (!back) history.pushState({ sheet: 1 }, '');
   { const sz = $('#tdcsize'); if (state._tdRows && state._tdRows.includes(r)) sz.addEventListener('click', () => tdPick(state._tdRows.indexOf(r), state._tdEl, state._tdBg, true)); else sz.remove(); }
-  if (['wk', 'dc', 'l2'].includes(bkOf(r))) $('#tdcfull').remove();          // its own chart is the full detail (lvOpen opens this)
+  if (['wk', 'dc', 'l2', 'tl'].includes(bkOf(r))) $('#tdcfull').remove();          // its own chart is the full detail (lvOpen opens this)
   else $('#tdcfull').addEventListener('click', () => { closeSheet(); lvOpen(r, mk); });
   const D = await tdChartData(r, mk); const box = $('#tdcv'); if (!box) return;
   if (!D || !window.LightweightCharts) { box.innerHTML = `<p class="muted pad">Chart not in today's files. Open it in TradingView or Full detail.</p>`; return; }
