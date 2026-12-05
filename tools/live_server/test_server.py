@@ -2830,6 +2830,7 @@ def test_swing_systems_paper_and_live(tmp_path):
 
 
 def test_slots_once_moves_10_to_13(tmp_path):
+    import json
     A, c = client(tmp_path, live="1")
     p = os.path.join(A.DATA, "picks.json")
     json.dump(dict(n=10, risk=0.75, risk_v=1), open(p, "w")); A._slots_once()
