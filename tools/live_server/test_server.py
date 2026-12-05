@@ -2854,4 +2854,7 @@ def test_auto_preview_and_one_position_per_stock(tmp_path):
                                              dict(symbol="X", system="Pulse rotation", qty=10, value=1000, skip=""),
                                              dict(symbol="Y", system="Momentum", qty=5, value=500, skip="already held")])
     buys, back = A.auto_buy_list(S)
+    S["asof"] = "2026-12-04"; A.auto_skip_set(A.AutoSkip(kind="buy", key="X", asof="2026-12-04"))
+    b2, k2 = A.auto_buy_list(S); assert not b2 and any(x["skipped"] for x in k2)
+    A.auto_skip_set(A.AutoSkip(kind="buy", key="X", asof="2026-12-04", skip=False)); S["asof"] = None
     assert [b["symbol"] for b in buys] == ["X"] and {(b["symbol"], b["why"]) for b in back} == {("X", "already in today's list"), ("Y", "already held")}

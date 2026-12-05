@@ -2110,7 +2110,7 @@ async function btChart(t, back) {
   $('#sheet-body').innerHTML = `<div class="tdc-h"><div class="t2-sh"><b>${esc(t.name)}</b><span>${esc(t.bot)} · ${t.side} · ${t.state}${t.live ? ' · LIVE' : t.live === false ? ' · paper' : ''}</span></div></div>
     <div class="tdc-chart" id="btcv"><p class="muted pad">Loading chart…</p></div>
     <p class="tdc-key"><span style="color:#2563EB">▲ entry</span> · <span style="color:${C.fall}">stop at entry</span>${t.stop_now != null && t.stop_now !== t.stop ? ` · <span style="color:#E8A33D">stop ${t.exit != null ? 'at exit' : 'now'}</span>` : ''}${t.target != null ? ` · <span style="color:${C.rise}">target</span>` : ''}${t.exit != null ? ' · ● exit' : ''}</p>
-    ${t.state === 'held' ? `<div class="bg-tiles"><div><span>Your buy (avg)</span><b>${px(t.entry)}</b></div><div><span>Now</span><b>${px(t.ltp)}</b></div><div><span>Why listed</span><b style="font-size:13px">${esc(t.why_list || '')}</b></div></div><div class="bg-btns"><a class="bg-ghost tdc-a" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym(t.name, 'NSE'))}" target="_blank" rel="noopener">Open in TradingView ↗</a></div>` : `<div class="bg-tiles"><div><span>Entry ${tm(t.entry_t)}</span><b>${px(t.entry)}</b></div><div><span>Stop at entry</span><b>${px(t.stop)}</b></div>${tgt}
+    ${t.state === 'plan' ? `<div class="bg-tiles"><div><span>${t.side === 'SELL' ? 'Sell' : 'Buy at'}</span><b>${px(t.entry)}</b></div><div><span>Stop</span><b>${px(t.stop)}</b></div><div><span>${t.side === 'SELL' ? 'Why' : 'Risk to stop'}</span><b style="font-size:13px">${t.side === 'SELL' ? esc(t.why_list || '') : t.stop && t.entry > t.stop ? fmt((1 - t.stop / t.entry) * 100, 1) + '%' : '–'}</b></div></div><div class="bg-btns"><a class="bg-ghost tdc-a" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym(t.name, 'NSE'))}" target="_blank" rel="noopener">Open in TradingView ↗</a></div>` : t.state === 'held' ? `<div class="bg-tiles"><div><span>Your buy (avg)</span><b>${px(t.entry)}</b></div><div><span>Now</span><b>${px(t.ltp)}</b></div><div><span>Why listed</span><b style="font-size:13px">${esc(t.why_list || '')}</b></div></div><div class="bg-btns"><a class="bg-ghost tdc-a" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym(t.name, 'NSE'))}" target="_blank" rel="noopener">Open in TradingView ↗</a></div>` : `<div class="bg-tiles"><div><span>Entry ${tm(t.entry_t)}</span><b>${px(t.entry)}</b></div><div><span>Stop at entry</span><b>${px(t.stop)}</b></div>${tgt}
       ${t.exit != null ? `<div class="${(t.side === 'SELL' ? t.entry - t.exit : t.exit - t.entry) >= 0 ? 'up' : 'risk'}"><span>${esc(outLab)} ${tm(t.exit_t)}</span><b>${px(t.exit)}</b></div>` : `<div><span>Stop now</span><b>${px(t.stop_now != null ? t.stop_now : t.stop)}</b></div>`}</div>`}
     ${t.live_entry != null ? `<p class="tdc-why">Real fills on Angel: in ${px(t.live_entry)}${t.live_exit != null ? `, out ${px(t.live_exit)}` : ''}.</p>` : ''}`;
   $('#sheet').hidden = false; document.body.style.overflow = 'hidden'; if (!back) history.pushState({ sheet: 1 }, '');
@@ -2170,11 +2170,11 @@ async function btChart(t, back) {
   if (mk.length) cs.setMarkers(mk.sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0)));
   const line = (p, color, title, style = 2) => { if (p != null) cs.createPriceLine({ price: p, color, lineWidth: 2, lineStyle: style, axisLabelVisible: true, title }); };
   line(t.trigger && t.trigger !== t.entry ? t.trigger : null, C.slate, 'Trigger', 1);
-  line(t.entry, '#2563EB', t.state === 'held' ? 'Your buy' : 'Entry');
-  if (t.state === 'held' && bars.length > 50) {      /* 6 Dec 2026: holdings on the clean-up list - 50 / 200-day averages for the keep-or-sell call */
+  line(t.entry, '#2563EB', t.state === 'held' ? 'Your buy' : t.state === 'plan' ? (t.side === 'SELL' ? 'Sell' : 'Buy at') : 'Entry');
+  if ((t.state === 'held' || t.state === 'plan') && bars.length > 50) {      /* 6 Dec 2026: holdings on the clean-up list - 50 / 200-day averages for the keep-or-sell call */
     const cl = bars.map((b) => b.close); const sm = (n) => bars.map((b, i) => (i >= n - 1 ? { time: b.time, value: cl.slice(i - n + 1, i + 1).reduce((a, v) => a + v, 0) / n } : { time: b.time }));
     [[50, '#E8A33D'], [200, '#7C8CFF']].forEach(([n, col]) => { if (bars.length >= n) ch.addLineSeries({ color: col, lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }).setData(sm(n)); });
-    const k = document.querySelector('#sheet-body .tdc-key'); if (k) k.innerHTML = '<span style="color:#2563EB">— your buy price</span> · <span style="color:#E8A33D">— 50-day average</span> · <span style="color:#7C8CFF">— 200-day average</span>'; }
+    const k = document.querySelector('#sheet-body .tdc-key'); if (k) k.innerHTML = `<span style="color:#2563EB">— ${t.state === 'held' ? 'your buy price' : t.side === 'SELL' ? 'sell' : 'buy level'}</span>${t.stop ? ` · <span style="color:${C.fall}">— stop</span>` : ''} · <span style="color:#E8A33D">— 50-day average</span> · <span style="color:#7C8CFF">— 200-day average</span>`; }
   line(t.stop, C.fall, 'Stop');
   if (t.stop_now != null && t.stop_now !== t.stop) line(t.stop_now, '#E8A33D', t.exit != null ? 'Stop at exit' : 'Stop now');
   line(t.target, C.rise, t.target_name || 'Target');
@@ -2777,8 +2777,10 @@ function pvRowHtml(r, PV, pvB, pvH) {
   if (!PV) return '<p class="lv-sub">The next-session plan is not available (server not reachable or not updated yet).</p>';
   const px = (v) => (v == null ? '–' : fmt(v, v >= 1000 ? 1 : 2, 'en-IN')), inr = (v) => (v == null ? '–' : '₹' + fmt(v, 0, 'en-IN'));
   const tbl = (rows, cols, none) => (rows.length ? `<table class="au6-t"><tbody>${rows.map((x) => `<tr>${cols.map((c) => `<td>${c(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : `<p class="muted">${none}</p>`);
-  const buyCols = [(x) => `<b>${esc(x.symbol)}</b>${r.id === 'stock_buy' ? `<br><small>${esc(x.system || '')}</small>` : ''}`, (x) => `${x.qty} @ ${px(x.price)}<br><small>${esc(x.order || '')}</small>`, (x) => inr(x.value), (x) => `<small>stop ${px(x.stop)}<br>risk ${inr(x.risk)}</small>`];
-  const backCols = [(x) => `<b>${esc(x.symbol)}</b>${r.id === 'stock_buy' ? ` <small>${esc(x.system || '')}</small>` : ''}`, (x) => `<small>${esc(x.why)}</small>`];
+  const tv = (sym) => `<a class="lv-btn ghost" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym(sym, 'NSE'))}" target="_blank" rel="noopener">TV ↗</a>`;
+  const acts = (x, kind, on) => `<span class="au6-acts"><button class="lv-btn ghost" data-pvc="${esc(x.symbol)}" data-pk="${kind}">📈</button>${tv(x.symbol)}${on == null ? '' : `<button class="lv-btn ${on ? '' : 'ghost'}" data-skip="${kind}" data-key="${esc(x.symbol)}" data-on="${on ? 1 : 0}">${on ? (kind === 'sell' ? 'Hold' : 'Skip') : (kind === 'sell' ? 'Sell again' : 'Buy again')}</button>`}</span>`;
+  const buyCols = [(x) => `<b>${esc(x.symbol)}</b>${r.id === 'stock_buy' ? `<br><small>${esc(x.system || '')}</small>` : ''}`, (x) => `${x.qty} @ ${px(x.price)}<br><small>${esc(x.order || '')}</small>`, (x) => `${inr(x.value)}<br><small>stop ${px(x.stop)} · risk ${inr(x.risk)}</small>`, (x) => acts(x, 'buy', true)];
+  const backCols = [(x) => `<b>${esc(x.symbol)}</b>${r.id === 'stock_buy' ? ` <small>${esc(x.system || '')}</small>` : ''}`, (x) => `<small>${esc(x.why)}</small>`, (x) => acts(x, 'buy', x.skipped ? false : null)];
   const head = `<p class="au6-sum">Next session · plan of ${esc(PV.asof || '–')} · own cash <b>${inr(PV.cash)}</b>${PV.mode === 'LIVE' ? '' : ' · <b>Live orders OFF</b>'}</p>`;
   if (r.sys) {
     const on = r.on; const B = pvB(r.sys), H = pvH(r.sys);
@@ -2793,7 +2795,7 @@ function pvRowHtml(r, PV, pvB, pvH) {
       + `<details class="au6-back"><summary>Held back (${H.length}) – already held, no slot, no cash, watch only…</summary>${tbl(H, backCols, 'None.')}</details>
       <p class="au3-foot">One position per stock: a buy is skipped when the stock is already held, its order is waiting, or another system signalled it first.</p>`;
   }
-  if (r.id === 'stock_sell') return head + `<h4 class="au6-h">System sells · 09:16 IST</h4>` + tbl(PV.sells || [], [(x) => `<b>${esc(x.symbol)}</b>`, (x) => x.qty, (x) => `<small>${esc(x.system || '')}: ${esc(x.why || '')}</small>`, (x) => (x.auto ? '<span class="au5-pill on">AUTO</span>' : '<span class="au5-pill">YOU</span>')], 'No system exit for the next session.') + '<p class="au3-foot">Only stocks a system bought or you adopted are sold (AUTO). Others are listed for you (YOU).</p>';
+  if (r.id === 'stock_sell') return head + `<h4 class="au6-h">System sells · 09:16 IST</h4>` + tbl(PV.sells || [], [(x) => `<b>${esc(x.symbol)}</b><br><small>${x.qty}</small>`, (x) => `<small>${esc(x.system || '')}: ${esc(x.why || '')}</small>`, (x) => (x.skipped ? '<span class="au5-pill">HELD</span>' : x.auto ? '<span class="au5-pill on">AUTO</span>' : '<span class="au5-pill">YOU</span>'), (x) => acts(x, 'sell', x.skipped ? false : x.auto ? true : null)], 'No system exit for the next session.') + '<p class="au3-foot">Only stocks a system bought or you adopted are sold (AUTO); others are listed for you (YOU). Hold = skip this sell for the next session only; the system checks again after the next scan.</p>';
   if (r.id === 'stock_clean') {      /* 6 Dec 2026 (Amritpal: "click and see chart here for each and decide to skip sell if needed") */
     const pl = (x) => (x.avg ? `<br><small class="${x.ltp >= x.avg ? 'up' : 'down'}">${x.ltp >= x.avg ? '+' : ''}${fmt((x.ltp / x.avg - 1) * 100, 1)}% vs buy</small>` : '');
     const btn = (x, keep) => `<button class="lv-btn ghost" data-pvchart="${esc(x.symbol)}">📈 Chart</button> <a class="lv-btn ghost" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym(x.symbol, 'NSE'))}" target="_blank" rel="noopener">TV ↗</a> <button class="lv-btn ${keep ? '' : 'ghost'}" data-keep="${esc(x.symbol)}" data-k="${keep ? 1 : 0}">${keep ? 'Keep' : 'Sell again'}</button>`;
@@ -2802,7 +2804,9 @@ function pvRowHtml(r, PV, pvB, pvH) {
       + '<p class="au3-foot">Keep = the 09:17 clean-up skips this stock until you tap Sell again. Nothing is sold from this screen.</p>';
   }
   if (r.id === 'b5') return head + (PV.baskets_on ? '' : '<p class="au6-off">Baskets is OFF – nothing is pushed by itself.</p>') + `<h4 class="au6-h">Buy-now baskets · 09:20-09:45 IST</h4>`
-    + tbl(PV.baskets || [], [(x) => `<b>${esc(x.name)}</b><br><small>${esc(x.system || '')}</small>`, (x) => `<small>${(x.members || []).map(esc).join(', ')}</small>`, (x) => `<small>stop ${px(x.stop)}${x.risk_pct != null ? `<br>${fmt(x.risk_pct, 1)}% to stop` : ''}</small>`, (x) => (x.auto && PV.baskets_on ? '<span class="au5-pill on">AUTO</span>' : `<small>${esc(x.why || 'your Buy')}</small>`)], 'No basket in Buy now.');
+    + tbl(PV.baskets || [], [(x) => `<b>${esc(x.name)}</b><br><small>${esc(x.system || '')}${x.stop != null ? ` · stop ${px(x.stop)}` : ''}${x.risk_pct != null ? ` · ${fmt(x.risk_pct, 1)}% to stop` : ''}</small><div class="au6-mem">${(x.members || []).map((m) => `<button class="lv-btn ghost" data-pvc="${esc(m)}" data-pk="held">📈 ${esc(m)}</button>${tv(m)}`).join(' ')}</div>`,
+      (x) => (x.skipped ? `<span class="au5-pill">SKIPPED</span><br><button class="lv-btn ghost" data-skip="basket" data-key="${esc(x.id)}" data-on="0">Buy again</button>` : x.auto && PV.baskets_on ? `<span class="au5-pill on">AUTO</span><br><button class="lv-btn" data-skip="basket" data-key="${esc(x.id)}" data-on="1">Skip</button>` : `<small>${esc(x.why || 'your Buy')}</small>`)], 'No basket in Buy now.')
+    + '<p class="au3-foot">Skip = not pushed at the next session only. 📈 opens each stock\'s chart.</p>';
   return '';
 }
 
@@ -2812,6 +2816,16 @@ function pvRowWire(box, r, PV, pvB, pvH) {
     const x = [...(PV.clean || []), ...(PV.clean_kept || []), ...(PV.sells || [])].find((y) => y.symbol === sym) || {};
     btChart({ id: 'hold:' + sym, name: sym, bot: 'Holding', why_list: x.why || '', ltp: x.ltp, side: 'BUY', state: 'held', entry: x.avg || null, stop: null, span: 420 * 86400,
       chart: { src: 'angel', exch: 'NSE', token: '', und: sym, iv: 'ONE_DAY' } }); }));
+  box.querySelectorAll('[data-pvc]').forEach((b) => b.addEventListener('click', () => { const sym = b.dataset.pvc, k = b.dataset.pk;
+    const x = k === 'buy' ? [...(PV.buys || []), ...(PV.held_back || [])].find((y) => y.symbol === sym) || {} : k === 'sell' ? (PV.sells || []).find((y) => y.symbol === sym) || {} : {};
+    btChart({ id: 'plan:' + sym, name: sym, bot: k === 'buy' ? (x.system || 'Buy') : k === 'sell' ? (x.system || 'Sell') : 'Basket stock', why_list: x.why || '', side: k === 'sell' ? 'SELL' : 'BUY',
+      state: k === 'held' ? 'held' : 'plan', entry: k === 'buy' ? x.price : null, stop: k === 'buy' ? x.stop : null, span: 420 * 86400,
+      chart: { src: 'angel', exch: 'NSE', token: '', und: sym, iv: 'ONE_DAY' } }); }));
+  box.querySelectorAll('[data-skip]').forEach((b) => b.addEventListener('click', async () => { b.disabled = true; const kind = b.dataset.skip, on = b.dataset.on === '1';
+    try { await lvApi('/api/auto/skip', { method: 'POST', body: JSON.stringify({ kind, key: b.dataset.key, asof: (kind === 'basket' ? PV.baskets_asof : PV.asof) || '', skip: on }) });
+      alertMsg(on ? `${b.dataset.key}: skipped for the next session only.` : `${b.dataset.key}: back in the plan.`, true);
+      const P2 = await lvApi('/api/auto/preview', { timeout: 30000 }); Object.assign(PV, P2); pvRowWire(box, r, PV, pvB, pvH);
+    } catch (e) { alertMsg(e.message); b.disabled = false; } }));
   box.querySelectorAll('[data-keep]').forEach((b) => b.addEventListener('click', async () => { b.disabled = true;
     try { await lvApi('/api/auto/clean_keep', { method: 'POST', body: JSON.stringify({ symbol: b.dataset.keep, keep: b.dataset.k === '1' }) });
       alertMsg(b.dataset.k === '1' ? `${b.dataset.keep}: kept – the clean-up will not sell it.` : `${b.dataset.keep}: back on the clean-up list.`, true);

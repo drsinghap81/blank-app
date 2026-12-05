@@ -2351,3 +2351,5 @@ body.classic #ideasbar .nav-5x{display:none}
 .au6-t { width: 100%; border-collapse: collapse; font-size: 13px; } .au6-t td { padding: 6px 4px; border-top: 1px solid var(--line); vertical-align: top; }
 .au6-back { margin-top: 6px; font-size: 13px; } .au6-back summary { cursor: pointer; color: var(--slate); }
 .au6-h { margin: 12px 0 6px; font-size: 14px; }
+.au6-acts { display: inline-flex; gap: 4px; flex-wrap: wrap; } .au6-acts .lv-btn, .au6-mem .lv-btn { padding: 4px 8px; font-size: 12px; }
+.au6-mem { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }

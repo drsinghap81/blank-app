@@ -4350,6 +4350,8 @@ def auto_trade():
                 continue
             if not (J.get(e["symbol"]) or {}).get("system"):       # only stocks the app bought or you handed to a system (Adopt)
                 res.append(f"{e['symbol']} left for you (not bought by a system)"); continue
+            if skipped("sell", e["symbol"], S.get("asof")):          # 6 Dec 2026: you chose to hold it this session
+                res.append(f"{e['symbol']} held - you skipped this sell"); continue
             try:
                 r = order(Order(id=e["id"], qty=e["qty"], confirm=f"SELL {e['qty']} {e['symbol']}"), True)
                 res.append(f"{e['symbol']} {e['qty']} {'sent' if r.get('sent') else 'dry run'}")
@@ -4389,6 +4391,42 @@ def auto_trade():
         alert("auto", "AUTO BUY", ("Automatic system buys: " + "; ".join(res)) if res else "Automatic buys: nothing to buy today.", key=f"autobuy:{day}")
 
 
+AUTO_SKIP = os.path.join(DATA, "auto_skip.json")
+
+
+def auto_skip() -> dict:
+    """6 Dec 2026 (Amritpal: chart + skip for buys, sells and baskets in Auto): {"buy" / "sell" / "basket": {key: plan date}}. A skip
+    holds only for the plan it was made on - a new plan (next session's scan) brings the stock back."""
+    try:
+        return json.load(open(AUTO_SKIP))
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def skipped(kind, key, asof) -> bool:
+    return bool(asof) and (auto_skip().get(kind) or {}).get(key) == asof
+
+
+class AutoSkip(BaseModel):
+    kind: str
+    key: str
+    asof: str = ""
+    skip: bool = True
+
+
+@app.post("/api/auto/skip")
+def auto_skip_set(body: AutoSkip, _=Depends(auth)):
+    if body.kind not in ("buy", "sell", "basket"):
+        raise HTTPException(400, "kind must be buy, sell or basket")
+    d = auto_skip(); m = d.setdefault(body.kind, {})
+    if body.skip:
+        m[body.key] = body.asof
+    else:
+        m.pop(body.key, None)
+    os.makedirs(DATA, exist_ok=True); json.dump(d, open(AUTO_SKIP, "w")); log("auto_skip", what=body.kind, key=body.key, skip=body.skip)
+    return dict(skip=d)
+
+
 def auto_buy_list(S):
     """6 Dec 2026: the exact rows the morning auto-buyer sends (same filters, rank order, cash reserve), and the ones it holds back
     with the reason - used by auto_trade and by the 'Next session' preview so the two can never disagree."""
@@ -4396,12 +4434,15 @@ def auto_buy_list(S):
     for r_ in S.get("rows") or []:
         why = r_.get("skip") or ("size 0" if r_.get("qty", 0) <= 0 else "") or ("would use cash / a slot ranked trades need" if r_.get("reserve") else "") \
             or ("outside the systems - your tap" if r_.get("outside") else "") or ("your own pick - GTT only" if r_.get("kind") == "MY_GTT" else "") \
-            or ("in ASM / GSM surveillance" if r_.get("surv") else "") or ("already in today's list" if r_["symbol"] in seen else "")
+            or ("in ASM / GSM surveillance" if r_.get("surv") else "") or ("already in today's list" if r_["symbol"] in seen else "") \
+            or ("skipped by you for this session" if skipped("buy", r_["symbol"], S.get("asof")) else "")
         if why:
-            back.append(dict(symbol=r_["symbol"], system=r_.get("system"), why=why)); continue
+            back.append(dict(symbol=r_["symbol"], system=r_.get("system"), why=why, price=r_.get("trigger") or r_.get("price"), stop=r_.get("stop"),
+                             skipped=why.startswith("skipped by you"))); continue
         v = float(r_.get("value") or 0)
         if cash - v < keep:
-            back.append(dict(symbol=r_["symbol"], system=r_.get("system"), why=f"keeps the {AUTO_RESERVE * 100:.0f}% cash reserve", cash_reserve=True)); continue
+            back.append(dict(symbol=r_["symbol"], system=r_.get("system"), why=f"keeps the {AUTO_RESERVE * 100:.0f}% cash reserve", cash_reserve=True,
+                             price=r_.get("trigger") or r_.get("price"), stop=r_.get("stop"))); continue
         cash -= v; seen.add(r_["symbol"]); buys.append(r_)
     return buys, back
 
@@ -4425,11 +4466,12 @@ def auto_preview(_=Depends(auth)):
             continue
         if e.get("outside") or not (J.get(e["symbol"]) or {}).get("system"):
             sells.append(dict(symbol=e["symbol"], qty=e["qty"], system=e.get("system"), why=e.get("why"), auto=False)); continue
-        sells.append(dict(symbol=e["symbol"], qty=e["qty"], system=e.get("system"), why=e.get("why"), auto=bool(c.get("stock_sell"))))
+        sk = skipped("sell", e["symbol"], S.get("asof"))
+        sells.append(dict(symbol=e["symbol"], qty=e["qty"], system=e.get("system"), why=e.get("why"), auto=bool(c.get("stock_sell")) and not sk, skipped=sk))
     out["sells"] = sells
     blk = margin_block("cash_block"); out["buy_block"] = blk or ""
     buys, back = auto_buy_list(S)
-    out["buys"] = [dict(symbol=r["symbol"], system=r.get("system"), qty=r.get("qty"), price=r.get("trigger") or r.get("price"), value=r.get("value"),
+    out["buys"] = [dict(symbol=r["symbol"], system=r.get("system"), qty=r.get("qty"), price=r.get("trigger") or r.get("price"), value=r.get("value"), kind=r.get("kind"),
                         stop=r.get("stop"), order=r.get("order"), risk=r.get("risk_amt")) for r in buys] if c.get("stock_buy") and not blk else []
     out["held_back"] = back + ([dict(symbol=r["symbol"], system=r.get("system"), why=blk) for r in buys] if blk and c.get("stock_buy") else [])
     out["held"] = sorted(k for k, v in (S.get("held") or {}).items() if v)
@@ -4449,13 +4491,16 @@ def auto_preview(_=Depends(auth)):
     try:
         d5 = _b5_cfg(); a5 = (d5.get("NSE") or {}).get("A") or {}
         out["baskets_on"] = bool(a5.get("on")); out["baskets"] = []
-        for r in basket_json().get("rows") or []:
+        BJ = basket_json(); out["baskets_asof"] = BJ.get("asof")
+        for r in BJ.get("rows") or []:
             if r.get("state") == "live" and r.get("buy_now"):
                 auto_ok = r.get("variant") in B5_AUTO_VARIANTS
                 why = "" if auto_ok else "manual Buy only (this basket type is not in the automatic list)"
                 if auto_ok and r["id"] in (a5.get("pushed") or {}):
                     why = "already on Angel"
-                out["baskets"].append(dict(id=r["id"], name=r.get("group"), system=r.get("system"), members=r.get("members") or [], stop=r.get("stop"),
+                if auto_ok and not why and skipped("basket", r["id"], BJ.get("asof")):
+                    why = "skipped by you for this session"
+                out["baskets"].append(dict(id=r["id"], skipped=why.startswith("skipped"), name=r.get("group"), system=r.get("system"), members=r.get("members") or [], stop=r.get("stop"),
                                            risk_pct=r.get("risk_pct"), auto=auto_ok and not why, why=why))
     except Exception as ex:  # noqa: BLE001
         out["baskets"] = []; out["baskets_err"] = str(ex)[:120]
@@ -4510,8 +4555,9 @@ def basket_auto():
     if blk:
         alert("auto", "AUTO BASKETS", f"No automatic baskets today: {blk}.", key=f"autobk:{day}"); return
     try:
-        rows = [r for r in basket_json().get("rows") or [] if r.get("state") == "live" and r.get("buy_now") and r.get("variant") in B5_AUTO_VARIANTS
-                and r["id"] not in (a.get("pushed") or {})]
+        BJ = basket_json()
+        rows = [r for r in BJ.get("rows") or [] if r.get("state") == "live" and r.get("buy_now") and r.get("variant") in B5_AUTO_VARIANTS
+                and r["id"] not in (a.get("pushed") or {}) and not skipped("basket", r["id"], BJ.get("asof"))]
     except Exception as ex:  # noqa: BLE001
         log("basket_auto_error", error=str(ex)[:200]); return
     res = []
