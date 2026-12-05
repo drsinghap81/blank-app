@@ -2852,7 +2852,8 @@ function pvRowWire(box, r, PV, pvB, pvH) {
 /* 6 Dec 2026 (Amritpal: "where are etf and mutual funds that are coming in our systems? I need all of them in auto ... for all markets"):
    Auto rows for every market's stock-system plan, ETFs (India / US / ASX / UK) and Indian mutual funds, from the nightly scan files. */
 async function mktRowLoad(box, r) {
-  const mk = r.mk; const L = MKT[mk].loc, M = (v) => money(v, mk), P2 = (v) => (v == null ? '–' : fmt(v, 2, L));
+  const mk = r.mk; const L = MKT[mk].loc, PX = MKT[mk].pence ? 100 : 1;      /* UK: prices in pence, capital in pounds */
+  const M = (v) => (PX > 1 ? '£' + fmt(v / PX, 0, L) : money(v, mk)), P2 = (v) => (v == null ? '–' : fmt(v, 2, L));
   const tvA = (sym, m) => `<a class="lv-btn ghost" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym(sym, m))}" target="_blank" rel="noopener">TV ↗</a>`;
   const tbl = (rows, cols, none) => (rows.length ? `<table class="au6-t"><tbody>${rows.map((x, i) => `<tr>${cols.map((c) => `<td>${c(x, i)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : `<p class="muted">${none}</p>`);
   const RISK = 0.005;
@@ -2861,7 +2862,7 @@ async function mktRowLoad(box, r) {
       const P = await getJSON(MAIN + MKT[mk].path + 'trade_plan.json', 'plan_' + mk); const live = new Set((P.buckets || []).filter((b) => b.pct > 0 && ['mom', 'tf'].includes(b.key)).map((b) => b.key));
       const seen = new Set(); const rows = [...(P.top || []), ...(P.swing || [])].filter((x) => x.order && x.kind !== 'WATCH' && live.has(x.bucket) && !seen.has(x.symbol) && seen.add(x.symbol));
       const watch = [...(P.top || []), ...(P.swing || [])].filter((x) => x.kind === 'WATCH' && live.has(x.bucket));
-      const C0 = cap(mk);
+      const C0 = cap(mk) * PX;
       const sz = (x) => { const E = x.trigger || x.price; if (!C0 || !(E > x.stop)) return null; const q = Math.floor(Math.min(C0 * RISK / (E - x.stop), C0 * 0.10 / E)); return { q, v: q * E, rk: q * (E - x.stop) }; };
       state._mkRows = rows.concat(watch);
       box.innerHTML = `<p class="au6-sum">Plan of ${esc(P.asof || '–')} · capital ${C0 ? M(C0) : '<b>not set</b> (Live › Settings)'} · 0.5% risk, max 10% a stock</p>
