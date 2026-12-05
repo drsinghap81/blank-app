@@ -240,10 +240,34 @@ class TradingDay:
         self.nt.send(msg)
 
     def lots_qty(self, contract, lots):
+        if self.cash:
+            return self.cash_qty()
         return lots * self.br.lot_size(contract)
+
+    @property
+    def cash(self):
+        """5 Dec 2026: cash mode - orders in the NSE cash instrument (cfg cash_symbol), signals and stops still from the futures."""
+        return getattr(self.br, "cash", None) if self.cfg.get("cash_symbol") else None
+
+    def cash_qty(self):
+        """shares so that the WORST stop (max_sl_pct) loses risk_rs: qty = risk_rs / (price x max_sl_pct); capped by cash_max_rs."""
+        px = float(self.br.quote(self.cash)["ltp"])
+        c = self.cfg
+        q = int(float(c.get("risk_rs") or 5000) / (px * c["max_sl_pct"] / 100))
+        cap = float(c.get("cash_max_rs") or 0)
+        if cap:
+            q = min(q, int(cap / px))
+        return max(q, 0)
+
+    def to_cash(self, fut_px):
+        """a futures price level -> the cash instrument's price now (both quotes taken together)."""
+        f = float(self.br.quote(self.ref)["ltp"]); c = float(self.br.quote(self.cash)["ltp"])
+        return fut_px * c / f if f > 0 else fut_px
 
     def trade_contract(self):
         """contract for NEW positions"""
+        if self.cash:
+            return self.cash
         if self.cfg["next_month_on_expiry_day"] and self.br.expiry(self.ref) == self.today:
             return self.br.next_contract(self.ref)
         return self.ref
@@ -271,7 +295,7 @@ class TradingDay:
             if p["buy_lvl"] and self.trend_ok:
                 self.keys["BUY"] = f"BUY:{p['buy_lvl']:.2f}"
                 if c["confirm_entries"]:
-                    self.ap.ask(self.keys["BUY"], f"Approve BUY {st.lots} lots {c['symbol']} FUT above {p['buy_lvl']:,.2f} today?")
+                    self.ap.ask(self.keys["BUY"], f"Approve BUY {'about Rs ' + format(int(c.get('risk_rs') or 5000), ',') + ' risk in ' + c['cash_symbol'] + ' (cash)' if c.get('cash_symbol') else str(st.lots) + ' lots ' + c['symbol'] + ' FUT'} when {c['symbol']} FUT trades above {p['buy_lvl']:,.2f} today?")
             if p["sell_lvl"] and not c.get("long_only"):
                 self.keys["SELL"] = f"SELL:{p['sell_lvl']:.2f}"
                 if c["confirm_entries"]:
@@ -409,17 +433,19 @@ class TradingDay:
         st = self.st
         con = self.trade_contract()
         qty = self.lots_qty(con, st.lots)
+        if qty <= 0:
+            self.say(f"⚠️ {why}: size works out to 0 shares (risk too small for the price) - no trade."); return
         fill = self.br.execute(con, "BUY" if side > 0 else "SELL", qty, why)
         if fill is None:
             self.say(f"⚠️ {why}: order NOT filled — staying flat. Check Angel.")
             return
         st.pos, st.entry, st.entry_date, st.be_on = side, float(sys_px), str(self.today), False
         st.contract, st.qty = con, side * qty
-        self._since_entry = (fill, fill)
+        self._since_entry = (float(sys_px), float(sys_px)) if self.cash else (fill, fill)   # cash: the entry-day stop is watched on the futures
         st.trades.append(dict(EntryDate=str(self.today), Side="BUY" if side > 0 else "SELL", Entry=round(sys_px, 2),
                               Fill=fill, Contract=con, Qty=qty, Signal=why))
         stop = sys_px * (1 - side * self.cfg["day_sl_pct"] / 100)
-        self.say(f"✅ {'BOUGHT' if side > 0 else 'SOLD'} {st.lots} lots {con} @ {fill:,.2f} (level {sys_px:,.2f}) — {why}. "
+        self.say(f"✅ {'BOUGHT' if side > 0 else 'SOLD'} " + (f"{qty} {con}" if self.cash else f"{st.lots} lots {con}") + f" @ {fill:,.2f} (level {sys_px:,.2f}) — {why}. "
                  f"Entry-day SL {stop:,.2f}")
         self.place_backstop(stop)
 
@@ -509,6 +535,12 @@ class TradingDay:
             return
         k = c["backstop_pct"] / 100
         trig = stop * (1 - k) if st.pos > 0 else stop * (1 + k)
+        if self.cash:
+            try:
+                trig = self.to_cash(trig)
+            except Exception as e:  # noqa: BLE001
+                self.say(f"⚠️ Could not price the exchange stop in {st.contract} ({e}) - the bot still watches its stop while it runs.")
+                return
         side = "SELL" if st.pos > 0 else "BUY"
         old = st.backstop_id
         if old and hasattr(self.br, "modify_stop"):

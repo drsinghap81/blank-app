@@ -154,11 +154,23 @@ class AngelBroker:
                     lot=int(float(x["lotsize"])), tick=float(x.get("tick_size") or 5) / 100)
         if not self.contracts:
             raise RuntimeError(f"No {sym} futures found in Angel's instrument list")
+        # 5 Dec 2026 (Amritpal: Top Bottom at 0.25% risk in cash): signals from the futures above, ORDERS in the NSE cash instrument
+        # (an ETF such as BANKBEES, or the shares), delivery, sized by risk. Futures contracts stay the signal reference.
+        self.cash = None
+        cs = self.cfg.get("cash_symbol")
+        if cs:
+            for x in rows:
+                if x.get("exch_seg") == "NSE" and x.get("symbol") == f"{cs}-EQ":
+                    self.contracts[x["symbol"]] = dict(token=x["token"], expiry=date(2099, 12, 31), lot=1,
+                                                       tick=float(x.get("tick_size") or 1) / 100, ex="NSE", cash=True)
+                    self.cash = x["symbol"]
+            if not self.cash:
+                raise RuntimeError(f"No NSE cash instrument {cs}-EQ in Angel's instrument list")
         self.log("contracts: " + ", ".join(f"{k} (exp {v['expiry']}, lot {v['lot']})" for k, v in sorted(self.contracts.items(), key=lambda kv: kv[1]['expiry'])))
 
     # ------------------------------------------------------------ contracts
     def _by_expiry(self):
-        return sorted(self.contracts, key=lambda k: self.contracts[k]["expiry"])
+        return sorted((k for k in self.contracts if not self.contracts[k].get("cash")), key=lambda k: self.contracts[k]["expiry"])
 
     def reference_contract(self, today: date) -> str:
         """near month = earliest expiry on/after today (same rule as the backtest series). MCX (26 Nov 2026): roll_days ahead -
@@ -192,7 +204,7 @@ class AngelBroker:
         waits = (2, 4, 8, 15, 30)
         for attempt in range(len(waits) + 1):
             try:
-                r = self.api.ltpData(self.ex, con, c["token"])
+                r = self.api.ltpData(c.get("ex", self.ex), con, c["token"])
                 d = r["data"]
                 return dict(ltp=float(d["ltp"]), open=float(d["open"]), high=float(d["high"]),
                             low=float(d["low"]), prev_close=float(d["close"]))
@@ -224,22 +236,30 @@ class AngelBroker:
         return bool((r or {}).get("data"))
 
     def net_qty(self) -> dict:
-        """net quantity per contract of this symbol held in the account."""
+        """net quantity per contract of this symbol held in the account. Cash mode: the cash instrument's delivery holdings (settled +
+        T1, never both counted twice) plus today's delivery position."""
         r = self.api.position() or {}
         out = {}
         for p in r.get("data") or []:
             if p.get("tradingsymbol") in self.contracts:
                 q = int(float(p.get("netqty") or 0))
                 if q:
-                    out[p["tradingsymbol"]] = q
+                    out[p["tradingsymbol"]] = out.get(p["tradingsymbol"], 0) + q
+        if getattr(self, "cash", None):
+            for h in (self.api.holding() or {}).get("data") or []:
+                if h.get("tradingsymbol") == self.cash:
+                    q = int(float(h.get("quantity") or 0)); t1 = int(float(h.get("t1quantity") or 0)); rq = int(float(h.get("realisedquantity") or 0))
+                    out[self.cash] = out.get(self.cash, 0) + max(q, rq + t1)
+            if not out.get(self.cash):
+                out.pop(self.cash, None)
         return out
 
     # ------------------------------------------------------------ orders
     def _params(self, con, side, qty, price, kind="LIMIT", trig=None, oid=None):
         c = self.contracts[con]
         p = {"variety": "STOPLOSS" if kind == "SL" else "NORMAL", "tradingsymbol": con, "symboltoken": c["token"],
-             "transactiontype": side, "exchange": self.ex, "ordertype": "STOPLOSS_LIMIT" if kind == "SL" else "LIMIT",
-             "producttype": "CARRYFORWARD", "duration": "DAY", "price": f"{price:.2f}", "quantity": str(int(qty)),
+             "transactiontype": side, "exchange": c.get("ex", self.ex), "ordertype": "STOPLOSS_LIMIT" if kind == "SL" else "LIMIT",
+             "producttype": "DELIVERY" if c.get("cash") else "CARRYFORWARD", "duration": "DAY", "price": f"{price:.2f}", "quantity": str(int(qty)),
              "ordertag": "topbottom"}
         if trig is not None:
             p["triggerprice"] = f"{trig:.2f}"
@@ -305,7 +325,7 @@ class AngelBroker:
         """3 Dec 2026: today's exchange price band (lower, upper circuit) from Angel's FULL quote; None when Angel doesn't give it."""
         c = self.contracts[con]
         try:
-            r = self.api.getMarketData("FULL", {self.ex: [c["token"]]}) or {}
+            r = self.api.getMarketData("FULL", {c.get("ex", self.ex): [c["token"]]}) or {}
             d = ((r.get("data") or {}).get("fetched") or [{}])[0]
             lo, hi = float(d.get("lowerCircuit") or 0), float(d.get("upperCircuit") or 0)
             if lo > 0 and hi > lo:

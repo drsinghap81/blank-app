@@ -175,3 +175,62 @@ def test_roll_out_refused_old_stop_stays():
     br = LiveFake(); br.refuse_exec = True; d, st, q = day(br)
     d.roll()
     assert st.halted and br.resting() == ["S1"] and st.contract == "OLD"
+
+
+# ---------------------------------------------------------------- 5 Dec 2026: cash mode (signals on the futures, orders in BANKBEES / shares)
+class CashFake(LiveFake):
+    def __init__(self):
+        super().__init__(held=0); self.pos = {}; self.cash = "BANKBEES-EQ"; self.fut_px = 57000.0; self.cash_px = 570.0
+
+    def quote(self, con):
+        p = self.cash_px if con == self.cash else self.fut_px
+        return dict(ltp=p, open=p, high=p, low=p, prev_close=p)
+
+    def execute(self, con, side, qty, why, must_fill=False):
+        self.log_.append(("exec", con, side, qty, why))
+        self.pos[con] = self.pos.get(con, 0) + (qty if side == "BUY" else -qty)
+        return self.cash_px if con == self.cash else self.fut_px
+
+    def expiry(self, con):
+        from datetime import date as _d
+        return _d(2099, 12, 31) if con == self.cash else date.today()
+
+
+def cash_day(br):
+    cfg = dict(tl.DEFAULT_CFG, symbol="BANKNIFTY", lots=1, cash_symbol="BANKBEES", risk_rs=5000, cash_max_rs=400000, long_only=True,
+               confirm_entries=False, max_daily_loss_rs=0)
+    idx = pd.bdate_range(end=date.today() - timedelta(days=1), periods=60)
+    hist = pd.DataFrame(dict(Open=57000.0, High=57400.0, Low=56600.0, Close=57000.0), index=idx)
+    st = tl.State(); st.lots = 1
+    q = Q()
+    d = tl.TradingDay(date.today(), hist, st, cfg, br, q, q)
+    d.save = lambda: None
+    return d, st, q
+
+
+def test_cash_entry_sized_by_risk_and_stop_in_cash_terms():
+    br = CashFake(); d, st, q = cash_day(br)
+    d.enter(1, 57000.0, "Buy above prev top")
+    assert br.log_[0][:4] == ("exec", "BANKBEES-EQ", "BUY", int(5000 / (570 * 0.02)))     # 438 shares: Rs 5,000 at the 2% max stop
+    assert st.contract == "BANKBEES-EQ" and st.qty == 438 and st.entry == 57000.0
+    trig = br.log_[-1][4]                                                                   # backstop priced in BANKBEES, not futures
+    assert br.log_[-1][:2] == ("stop", "BANKBEES-EQ") and 560 < trig < 570
+    assert d._since_entry == (57000.0, 57000.0)                                            # entry-day stop watched on the futures
+    d.entered_today = True; d.open_px = 57000.0
+    d.tick(dict(ltp=56990.0, high=57050.0, low=56950.0, open=57000.0))                     # small dip: no exit on a price-scale mix-up
+    assert st.pos == 1
+
+
+def test_cash_cap_and_no_roll():
+    br = CashFake(); d, st, q = cash_day(br); d.cfg["cash_max_rs"] = 100000
+    d.enter(1, 57000.0, "Buy")
+    assert st.qty == int(100000 / 570)
+    d.roll()
+    assert not any(x[0] == "exec" and x[4].startswith("Roll") for x in br.log_)
+
+
+def test_cash_exit_sells_only_the_bots_shares():
+    br = CashFake(); d, st, q = cash_day(br)
+    d.enter(1, 57000.0, "Buy"); br.pos["BANKBEES-EQ"] += 100                               # 100 more held outside the bot
+    d.exit_position("System point", 56500.0)
+    assert br.pos["BANKBEES-EQ"] == 100 and st.pos == 0

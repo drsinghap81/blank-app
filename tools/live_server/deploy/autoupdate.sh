@@ -58,25 +58,36 @@ WantedBy=timers.target
 UNIT
   systemctl daemon-reload && systemctl enable --now trenddesk-watchdog.timer >/dev/null && log "watchdog installed"
 fi
-# 5 Dec 2026 (Amritpal: "Drop nifty from top bottom"): switch the Nifty Top Bottom bot off for good - only once it holds no position
-# (live or dry run); while a position is open it keeps running so its own exits close it. Logged once.
-if [ "$(id -u)" = 0 ] && systemctl is-enabled trenddesk-tb-nifty.timer >/dev/null 2>&1; then
-  NP=$($V/bin/python - <<'PY' 2>/dev/null
-import json
+# 5 Dec 2026 (Amritpal: "Drop nifty from top bottom", then "keep only those bits that I can trade live"): retire the Nifty bot and the
+# 4 stock-FUTURES sleeves (BEL, L&T -> cash bots; TMPV, TCS dropped) - each timer is switched off only once its bot holds no position
+# (live or dry run); while one is open the bot keeps running so its own exits close it. Logged once per bot.
+if [ "$(id -u)" = 0 ]; then
+  for pair in "nifty:trenddesk-tb-nifty" "bel:trenddesk-tbs@bel" "lt:trenddesk-tbs@lt" "tmpv:trenddesk-tbs@tmpv" "tcs:trenddesk-tbs@tcs"; do
+    k=${pair%%:*}; u=${pair#*:}
+    systemctl is-enabled "$u.timer" >/dev/null 2>&1 || continue
+    NP=$($V/bin/python - "$k" <<'PY' 2>/dev/null
+import json, sys
 n = 0
-for f in ("/opt/trenddesk/var/tb_nifty/state.json", "/opt/trenddesk/var/tb_nifty/state_dry.json"):
+for f in ("state.json", "state_dry.json"):
     try:
-        n += abs(int(json.load(open(f)).get("pos") or 0))
+        n += abs(int(json.load(open(f"/opt/trenddesk/var/tb_{sys.argv[1]}/{f}")).get("pos") or 0))
     except Exception:
         pass
 print(n)
 PY
 )
-  if [ "${NP:-1}" = "0" ]; then
-    systemctl disable --now trenddesk-tb-nifty.timer >/dev/null 2>&1; systemctl stop trenddesk-tb-nifty.service >/dev/null 2>&1
-    log "Nifty Top Bottom retired: timer disabled (no position open)"
-  elif [ ! -f $APP/var/tb_nifty/.retire_wait ]; then
-    touch $APP/var/tb_nifty/.retire_wait; log "Nifty Top Bottom retire waiting: a position is open - it closes on its own exit first"
+    if [ "${NP:-1}" = "0" ]; then
+      systemctl disable --now "$u.timer" >/dev/null 2>&1; systemctl stop "$u.service" >/dev/null 2>&1
+      log "Top Bottom $k retired: timer disabled (no position open)"
+    elif [ ! -f $APP/var/tb_$k/.retire_wait ]; then
+      touch $APP/var/tb_$k/.retire_wait; log "Top Bottom $k retire waiting: a position is open - it closes on its own exit first"
+    fi
+  done
+  # the cash bots (BANKBEES / BEL / L&T shares, Dry run) - installed once, after the code that knows them has been pulled
+  cdow=$(TZ=Asia/Kolkata date +%u); chm=$(TZ=Asia/Kolkata date +%H%M)
+  if [ ! -d $APP/var/tb_bnc ] && [ -f /etc/systemd/system/trenddesk-tb.service ] && grep -q cash_symbol "$R/tools/angel/angel_broker.py" 2>/dev/null \
+     && { [ "$cdow" -gt 5 ] || [ "$chm" -lt 0815 ] || [ "$chm" -ge 1545 ]; }; then      # never during market hours (no Angel log-in clash)
+    bash "$R/tools/live_server/deploy/tb_cash_setup.sh" >> "$LOG" 2>&1 && log "Top Bottom cash bots installed (Dry run)" || log "tb_cash_setup.sh failed"
   fi
 fi
 status() { echo "{\"waiting\": $1, \"version\": \"$(git -C "$R" rev-parse --short HEAD)\", \"latest\": \"$(git -C "$R" rev-parse --short origin/main 2>/dev/null)\", \"at\": \"$(date -u +%FT%TZ)\"}" > $APP/var/update_status.json; chown trenddesk $APP/var/update_status.json 2>/dev/null; }

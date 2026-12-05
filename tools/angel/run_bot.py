@@ -283,6 +283,11 @@ def pnl_today(st, today, ltp, prev_close=None, ref=None):
 
 def account_flat(br: AngelBroker):
     """True only when Angel answers cleanly and holds none of this symbol's contracts; False when it holds some; None when unsure."""
+    if getattr(br, "cash", None):                    # 5 Dec 2026 cash mode: delivery holdings + today's position of the cash instrument
+        try:
+            return not br.net_qty().get(br.cash)
+        except Exception as e:  # noqa: BLE001
+            log(f"holdings check failed {e}"); return None
     try:
         r = br.api.position()
     except Exception as e:  # noqa: BLE001
@@ -336,6 +341,15 @@ def reconcile(br: AngelBroker, st: tl.State, tg: Telegram) -> bool:
     expect = {st.contract: st.qty} if st.pos != 0 else {}
     if held == expect:
         return True
+    if getattr(br, "cash", None):
+        # 5 Dec 2026 cash mode: the same shares may also be held outside the bot (another system / your own) - only the bot's own
+        # quantity has to be there. Flat bot: nothing to check. Fewer shares than the bot holds: it manages what is there.
+        h = int(held.get(br.cash, 0))
+        if st.pos == 0 or h >= abs(st.qty):
+            return True
+        if h > 0:
+            msg = f"⚠️ Angel holds {h} {br.cash}, the bot expected {st.qty} - the bot now manages {h}."
+            log(msg); tg.send(msg); st.qty = h; st.save(STATE); return True
     # the exchange backstop may have filled while the bot was off
     if st.pos != 0 and not held and st.backstop_id:
         o = br.order(st.backstop_id)

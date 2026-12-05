@@ -2157,12 +2157,13 @@ async function btChart(t, back) {
 }
 
 /* 24 Nov 2026: Top Bottom buy-only stock-future sleeves (server TB_STOCKS); each gets the same card as Nifty */
-const TB_STOCKS = ['bel', 'lt', 'tmpv', 'tcs'];
+const TB_STOCKS = ['bnc', 'belc', 'ltc', 'bel', 'lt', 'tmpv', 'tcs'];   // 5 Dec 2026: bnc/belc/ltc = CASH bots; bel/lt/tmpv/tcs futures retired (shown only while holding)
+const TB_CASH = ['bnc', 'belc', 'ltc'];
 /* 26 Nov 2026: Top Bottom MCX mini commodity sleeves (server TB_MCX, deploy/tb_mcx_setup.sh) */
 const TB_MCX = ['crude', 'silver', 'natgas', 'gold'];
-const TB_LABEL = { bn: 'Bank Nifty futures', nifty: 'Nifty futures · buy only', bel: 'BEL futures · buy only', lt: 'L&T futures · buy only', tmpv: 'Tata Motors PV futures · buy only', tcs: 'TCS futures · buy only',
+const TB_LABEL = { bnc: 'BANKBEES (cash) · Bank Nifty futures signal · buy only', belc: 'BEL shares (cash) · BEL futures signal · buy only', ltc: 'L&T shares (cash) · L&T futures signal · buy only', bn: 'Bank Nifty futures', nifty: 'Nifty futures · buy only', bel: 'BEL futures · buy only', lt: 'L&T futures · buy only', tmpv: 'Tata Motors PV futures · buy only', tcs: 'TCS futures · buy only',
   crude: 'MCX crude oil mini · both sides', silver: 'MCX silver micro · buy only above 200-day', natgas: 'MCX natural gas mini · buy only above 200-day', gold: 'MCX gold petal · buy only' };
-const TB_SHORT = { bn: 'BN', nifty: 'Nifty', bel: 'BEL', lt: 'L&T', tmpv: 'TMPV', tcs: 'TCS', crude: 'Crude', silver: 'Silver', natgas: 'Nat gas', gold: 'Gold' };
+const TB_SHORT = { bnc: 'BN', belc: 'BEL', ltc: 'L&T', bn: 'BN', nifty: 'Nifty', bel: 'BEL', lt: 'L&T', tmpv: 'TMPV', tcs: 'TCS', crude: 'Crude', silver: 'Silver', natgas: 'Nat gas', gold: 'Gold' };
 // 29 Nov 2026 (Amritpal: "connect BTC ETH bots to coin dcx and do a trial paper run" + "Live also as an option to me in app"):
 // the server's crypto_tb.py - CoinDCX futures prices minute by minute, two paper books per coin, LIVE per coin on CoinDCX.
 async function ctbLoad(boxIn = null) {
@@ -2486,6 +2487,8 @@ async function tbLoad(inst = 'bn', boxIn = null) {
   const box = boxIn || $(tbBoxSel(inst)); if (!box) return;
   let T; try { T = await lvApi('/api/tb' + (bn ? '' : '?inst=' + inst)); } catch (e) { box.innerHTML = ''; return; }
   if (!bn && T.inst !== inst) { box.innerHTML = ''; return; }          // server not updated yet
+  if (T.retired && !((T.status || {}).pos)) { box.innerHTML = ''; return; }   // 5 Dec 2026: dropped bot, nothing held
+  if (TB_CASH.includes(inst) && T.installed === false) { box.innerHTML = inst !== 'bnc' ? '' : '<div class="lv-card"><b>Top Bottom · cash (BANKBEES, BEL, L&T) · buy only</b><p class="lv-sub">Installs by itself with your next server update (outside market hours), in Dry run. ₹5,000 risk a trade.</p></div>'; return; }
   if (stk && T.installed === false) {
     box.innerHTML = inst !== TB_STOCKS[0] ? '' : `<div class="lv-card"><b>Top Bottom · stock futures (BEL, L&T, TMPV, TCS) · buy only</b><p class="lv-sub">Not installed yet. Install adds four buy-only bots, 1 lot each, all in Dry run and asking your OK for every level. Keep total futures near 1× your account: the margin watch holds new automatic entries above that.</p><button class="lv-btn" id="tbsinst">Install stock-futures bots…</button></div>`;
     const ib = box.querySelector('#tbsinst'); if (ib) ib.addEventListener('click', async () => { const pw = window.prompt('App password:'); if (!pw) return; const cf = window.prompt('Type TBSTOCKS to install the four bots (Dry run):'); if (!cf) return;
@@ -2501,7 +2504,7 @@ async function tbLoad(inst = 'bn', boxIn = null) {
   const pos = S.pos ? `<b class="${S.pos > 0 ? 'up' : 'down'}">${S.pos > 0 ? 'LONG' : 'SHORT'} ${Math.abs(S.qty || 0)} qty</b> ${esc(S.contract || '')} @ ${fmt(S.entry, 2, 'en-IN')} · stop ${fmt(S.stop, 2, 'en-IN')}` : '<b>Flat</b>';
   const ap = (T.pending || []).filter((p) => !p.options);
   const lvl = (side, v) => { if (!v) return ''; const k = `${side}:${v.toFixed(2)}`; const a = (T.answers || {})[k];
-    return `<div class="tb-lvl"><span>${side === 'BUY' ? '▲ Buy' : '▼ Sell'} ${lots} lot ${side === 'BUY' ? 'above' : 'below'} <b>${fmt(v, 2, 'en-IN')}</b></span>${a === true ? '<span class="lv-st go">Approved</span>' : a === false ? '<span class="lv-st no">Skipped</span>' : ''}</div>`; };
+    return `<div class="tb-lvl"><span>${side === 'BUY' ? '▲ Buy' : '▼ Sell'} ${T.cash ? esc(T.cash) + ' (₹5,000 risk) when the future trades' : lots + ' lot'} ${side === 'BUY' ? 'above' : 'below'} <b>${fmt(v, 2, 'en-IN')}</b></span>${a === true ? '<span class="lv-st go">Approved</span>' : a === false ? '<span class="lv-st no">Skipped</span>' : ''}</div>`; };
   const pend = ap.map((p) => `<div class="tb-ask"><div>${esc(p.text)}</div><div><button class="lv-btn" data-tbk="${esc(p.key)}" data-v="1">Approve</button> <button class="lv-btn sell" data-tbk="${esc(p.key)}" data-v="0">Skip</button></div></div>`).join('');
   // 19 Nov 2026: a crash message shows its actual error line (the last line of the traceback), not just "Bot crashed:"
   const mline = (t) => { const L = String(t).split('\n'); if (!/crashed/i.test(L[0])) return L[0]; const e = L.filter((x) => x.trim() && !/backstop stop|^\s+(File|\^)|^Traceback/.test(x)).pop() || ''; return `${L[0]} ${e.trim().slice(0, 160)}`; };
@@ -2572,7 +2575,7 @@ async function loadAuto() {
       { id: 'stock_sell', n: 'Stock sells', s: `09:16 IST · sells system exits${nEx != null ? ` · ${nEx ? nEx + ' due now' : 'none due'}` : ''}`, on: !!A.stock_sell, kind: 'part' },
       { id: 'stock_buy', n: 'Stock buys', s: `09:20 IST · buys the plan's picks${nBuy != null ? ` · ${nBuy} waiting` : ''}`, on: !!A.stock_buy, kind: 'part' },
       ...(B5 ? [{ id: 'b5', n: 'Baskets', s: `09:20-09:45 IST · GTTs for Buy-now baskets${b5.capital ? ` · ₹${fmt(b5.capital, 0, 'en-IN')} at ${fmt(b5.risk || 1, 1)}% risk` : ''}`, on: !!b5.on, kind: 'b5' }] : []),
-      ...Object.entries(tb).filter(([k]) => !TB_MCX.includes(k)).map(([k, v]) => ({ id: 'tb:' + k, n: `Top Bottom · ${TB_SHORT[k] || k}`, s: `futures${v.live ? '' : ' · dry run (Bots tab)'}${v.pos ? ` · ${v.pos > 0 ? 'long' : 'short'} now` : ''}`, on: !!v.auto, kind: 'tb', inst: k })),
+      ...Object.entries(tb).filter(([k]) => !TB_MCX.includes(k)).map(([k, v]) => ({ id: 'tb:' + k, n: `Top Bottom · ${TB_CASH.includes(k) ? (TB_LABEL[k] || k).split(' · ')[0] : TB_SHORT[k] || k}`, s: `${TB_CASH.includes(k) ? 'cash, ₹5,000 risk a trade' : 'futures'}${v.live ? '' : ' · dry run (Bots tab)'}${v.pos ? ` · ${v.pos > 0 ? 'long' : 'short'} now` : ''}`, on: !!v.auto, kind: 'tb', inst: k })),
       { id: 'opt_trader', n: 'Option trader', s: A.opt_trader_live ? '5-min options · real orders' : '5-min options · paper only', on: !!A.opt_trader_live, kind: 'part', fut: true },
       ...(SD ? [{ id: 'straddle', n: 'Expiry straddle · Nifty', s: `${SD.live ? 'LIVE on Angel' : 'paper'} · expiry days 09:20, 30% stop a leg, out 15:15${SD.next_expiry ? ` · next ${SD.next_expiry.slice(5)}` : ''} · tap to open`, on: false, kind: 'paper', live: !!SD.live }] : []),
       ...(SX ? [{ id: 'straddle_sx', n: 'Expiry straddle · Sensex', s: `${SX.live ? 'LIVE on Angel' : 'paper'} · BSE Thursdays 09:20, 30% stop a leg, out 15:15 · not tested on Sensex data yet${SX.next_expiry ? ` · next ${SX.next_expiry.slice(5)}` : ''}`, on: false, kind: 'paper', live: !!SX.live }] : []), ...(CD ? [{ id: 'condor', n: 'Option income · condors + Nifty put spread', s: `${CD.live ? 'LIVE on Angel' : 'paper'} · monthly, 42-48 days out, profit 50% / out at 21 days${(CD.open || []).length ? ` · ${CD.open.length} open` : ''} · tap to open`, on: false, kind: 'paper', live: !!CD.live }] : [])]],

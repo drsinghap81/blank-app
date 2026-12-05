@@ -3154,7 +3154,10 @@ TB_DIRS = {"bn": TB_DIR, "nifty": ENV.get("TB_NIFTY_DIR") or os.path.join(DATA, 
 TB_STOCKS = {"bel": "BEL", "lt": "LT", "tmpv": "TMPV", "tcs": "TCS"}
 # 26 Nov 2026: MCX mini commodity sleeves (claude/top-bottom-mcx-minis-test.md), deploy/tb_mcx_setup.sh, Dry run until switched
 TB_MCX = {"crude": "CRUDEOILM", "silver": "SILVERMIC", "natgas": "NATGASMINI", "gold": "GOLDPETAL"}
-for _k in list(TB_STOCKS) + list(TB_MCX):
+# 5 Dec 2026 (Amritpal: Top Bottom at 0.25% risk, "keep only those bits that I can trade live"): CASH bots - signals from the futures,
+# orders in BANKBEES / the shares (delivery, buy only), Rs 5,000 risk a trade (0.25% of Rs 20 L). deploy/tb_cash_setup.sh, Dry run first.
+TB_CASH = {"bnc": ("BANKNIFTY", "BANKBEES"), "belc": ("BEL", "BEL"), "ltc": ("LT", "LT")}
+for _k in list(TB_STOCKS) + list(TB_MCX) + list(TB_CASH):
     TB_DIRS[_k] = os.path.join(DATA, "tb_" + _k)
 
 
@@ -3209,7 +3212,7 @@ def tb_state(inst: str = "bn", _=Depends(auth)):
         lots_cfg = int(json.load(open(os.path.join(d, "config.json"))).get("lots") or 1)
     except Exception:  # noqa: BLE001
         lots_cfg = None
-    return dict(inst=inst, installed=os.path.isdir(d), mode="LIVE" if tb_live(inst) else "DRY RUN", auto=tb_auto(inst), lots_cfg=lots_cfg, status=_tbr("status.json", {}, inst),
+    return dict(inst=inst, retired=inst in TB_RETIRED, cash=TB_CASH.get(inst, (None, None))[1], installed=os.path.isdir(d), mode="LIVE" if tb_live(inst) else "DRY RUN", auto=tb_auto(inst), lots_cfg=lots_cfg, status=_tbr("status.json", {}, inst),
                 pending=[dict(key=k, **v) for k, v in P.items()], answers=A, messages=msgs[::-1], live_trades=live_trades)
 
 
@@ -3351,7 +3354,7 @@ def tb_auto_set(body: TBAuto, request: Request, inst: str = "bn", _=Depends(auth
     return dict(ok=True, auto=bool(body.on))
 
 
-TB_NAME = {"bn": "Bank Nifty", "nifty": "Nifty", "bel": "BEL", "lt": "L&T", "tmpv": "Tata Motors PV", "tcs": "TCS", "crude": "Crude mini", "silver": "Silver micro", "natgas": "Nat gas mini", "gold": "Gold petal"}
+TB_NAME = {"bnc": "BANKBEES (cash)", "belc": "BEL (cash)", "ltc": "L&T (cash)", "bn": "Bank Nifty", "nifty": "Nifty", "bel": "BEL", "lt": "L&T", "tmpv": "Tata Motors PV", "tcs": "TCS", "crude": "Crude mini", "silver": "Silver micro", "natgas": "Nat gas mini", "gold": "Gold petal"}
 
 
 def tb_watch():
@@ -3436,7 +3439,8 @@ def _tb_set_auto(inst, on):
         json.dump(dict(on=bool(on), at=time.time()), open(os.path.join(d, "auto.json"), "w"))
 
 
-TB_RETIRED = {"nifty"}   # 5 Dec 2026 (Amritpal: "Drop nifty from top bottom"); its timer is switched off by deploy/autoupdate.sh once flat
+TB_RETIRED = {"nifty", "bel", "lt", "tmpv", "tcs"}   # 5 Dec 2026: Nifty dropped; the 4 stock-FUTURES sleeves replaced by the cash bots (BEL, L&T) or
+# dropped (TMPV, TCS). deploy/autoupdate.sh switches each timer off once its bot is flat.
 
 
 def auto_status() -> dict:
