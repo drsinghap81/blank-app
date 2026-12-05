@@ -2338,3 +2338,7 @@ body.classic #ideasbar .nav-5x{display:none}
 .brand h1 { white-space: nowrap; }
 @media (max-width: 420px) { .bar-actions { gap: 0; } .bar-actions .icon-btn { padding-left: 6px; padding-right: 6px; } }
 .alp-list table.mini { width: 100%; font-size: 12px; display: block; overflow-x: auto; }
+.alp-mk > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: baseline; margin: 10px 0 2px; padding: 6px 4px;
+  font-weight: 800; font-size: 13.5px; border-bottom: 2px solid var(--line); }
+.alp-mk > summary::-webkit-details-marker { display: none; } .alp-mk > summary span { font-size: 11.5px; color: var(--slate); font-weight: 600; }
+.alp-f button small { opacity: .7; font-weight: 600; }

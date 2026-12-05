@@ -8811,18 +8811,26 @@ function alPanel() {
   let on = false; try { on = alGet('td.pushOn') === '1' && Notification.permission === 'granted'; } catch (e) { /* */ }
   const day = (x) => { const d = new Date(x.t), t = new Date(); const y = new Date(t - 864e5);
     return d.toDateString() === t.toDateString() ? 'Today' : d.toDateString() === y.toDateString() ? 'Yesterday' : d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
-  const F = { all: () => true, act: alImportant, NSE: (x) => alMk(x) === 'NSE', US: (x) => alMk(x) === 'US', CRYPTO: (x) => x.mk === 'CRYPTO' || /crypto/.test(x.kind) };
+  /* 5 Dec 2026 (Amritpal: "notifications sorted as per market like India US Aus UK"): All = one section per market */
+  const mkOf = (x) => (x.mk === 'CRYPTO' || /crypto/.test(x.kind || '') ? 'CRYPTO' : x.mk === 'ASX' ? 'ASX' : x.mk === 'UK' ? 'UK' : alMk(x) === 'US' ? 'US' : 'NSE');
+  const MK = [['NSE', '🇮🇳 India'], ['US', '🇺🇸 US'], ['ASX', '🇦🇺 Australia'], ['UK', '🇬🇧 UK'], ['CRYPTO', '🪙 Crypto']];
+  const F = { all: () => true, act: alImportant, ...Object.fromEntries(MK.map(([k2]) => [k2, (x) => mkOf(x) === k2])) };
   p = document.createElement('div'); p.id = 'alpanel'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Alerts');
   const draw = (f) => {
     p.querySelectorAll('[data-alf]').forEach((b) => b.classList.toggle('on', b.dataset.alf === f));
     if (f === 'an') { alReview(p.querySelector('.alp-list')); return; }      // every alert sorted by kind + how the price went after it
-    const L = items.filter(F[f]); let g = '';
-    p.querySelector('.alp-list').innerHTML = L.length ? L.map((x, i) => { const [ic, lab] = AL_KIND[x.kind] || ['•', x.kind]; const h = day(x) !== g ? (g = day(x), `<h4>${g}</h4>`) : '';
-      return `${h}<div class="alp-it${alImportant(x) ? ' bad' : ''}${items.indexOf(x) < unread ? ' new' : ''}"><span class="alp-ic">${ic}</span><div><b>${esc(x.symbol || lab)}</b> <time>${new Date(x.t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</time><p>${esc(x.text)}</p></div></div>`; }).join('')
-      : '<p class="muted">Nothing here in the last 7 days.</p>';
+    const it = (x, g0) => { const [ic, lab] = AL_KIND[x.kind] || ['•', x.kind]; const h = day(x) !== g0.v ? (g0.v = day(x), `<h4>${g0.v}</h4>`) : '';
+      return `${h}<div class="alp-it${alImportant(x) ? ' bad' : ''}${items.indexOf(x) < unread ? ' new' : ''}"><span class="alp-ic">${ic}</span><div><b>${esc(x.symbol || lab)}</b> <time>${new Date(x.t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</time><p>${esc(x.text)}</p></div></div>`; };
+    const list = (L) => { const g0 = { v: '' }; return L.map((x) => it(x, g0)).join(''); };
+    const L = items.filter(F[f]);
+    p.querySelector('.alp-list').innerHTML = !L.length ? '<p class="muted">Nothing here in the last 7 days.</p>'
+      : f === 'all' ? MK.map(([k2, t]) => { const M = L.filter((x) => mkOf(x) === k2); const nNew = M.filter((x) => items.indexOf(x) < unread).length;
+        return M.length ? `<details class="alp-mk" open><summary>${t} <span>${M.length}${nNew ? ` · ${nNew} new` : ''}</span></summary>${list(M)}</details>` : ''; }).join('')
+      : list(L);
     p.querySelectorAll('[data-alf]').forEach((b) => b.classList.toggle('on', b.dataset.alf === f)); };
   p.innerHTML = `<div class="alp-hd"><b>Alerts</b><span class="muted">${unread ? unread + ' new · ' : ''}last 7 days</span><button class="ntf-x" id="alpx" aria-label="Close">✕</button></div>
-    <div class="alp-f">${[['all', 'All'], ['act', 'Needs you'], ['NSE', 'India'], ['US', 'US'], ['CRYPTO', 'Crypto'], ['an', '📊 Analysis']].map(([k2, t]) => `<button data-alf="${k2}">${t}</button>`).join('')}</div>
+    <div class="alp-f">${[['all', 'By market'], ['act', 'Needs you'], ...MK, ['an', '📊 Analysis']].map(([k2, t]) => { const n = k2 === 'an' ? 0 : items.filter(F[k2]).length;
+      return k2 === 'all' || k2 === 'an' || n ? `<button data-alf="${k2}">${t}${k2 !== 'all' && k2 !== 'an' ? ` <small>${n}</small>` : ''}</button>` : ''; }).join('')}</div>
     <div class="alp-list"></div>
     <div class="alp-ft"><button class="bg-ghost sm" id="alpon">${on ? 'Phone alerts on ✓' : '🔔 Turn on phone alerts'}</button></div>`;
   document.body.appendChild(p); draw('all');
