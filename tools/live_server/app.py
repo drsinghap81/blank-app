@@ -3540,7 +3540,7 @@ def auto_status() -> dict:
     except Exception:  # noqa: BLE001
         cdl = None
     try:
-        AL_ = alloc(); swl = {k: float(AL_.get(k, 0) or 0) > 0 for k in ("wk", "dc", "l2")}
+        AL_ = alloc(); swl = {k: float(AL_.get(k, 0) or 0) > 0 for k in ("wk", "dc", "l2", "mom", "tf")}
     except Exception:  # noqa: BLE001
         swl = {}
     return dict(**{k: bool(c.get(k)) for k in AUTO_PARTS}, tb=tb, opt_trader_live=otr, turtle=tml, orders_live=is_live(), condor_live=cdl, swing_live=swl,
@@ -4185,11 +4185,11 @@ def _switch_one(rid, on, c):
         _tb_set_auto(inst, on); return f"Top Bottom {TB_NAME.get(inst, inst)}"
     if rid.startswith("alloc:"):           # 5 Dec 2026: Weekly cup / Daily cup / 2nd landing - live = automatic buys (100%), off = paper
         bk = rid[6:]
-        if bk not in ("wk", "dc", "l2"):
+        if bk not in ("wk", "dc", "l2", "mom", "tf"):         # 6 Dec 2026: Momentum and Trend 9/21 get their own Auto rows too
             raise ValueError("unknown system")
         cfg = _picks_cfg(); al = dict(cfg.get("alloc") or {}) if cfg.get("alloc_v") == ALLOC_V else {}
         al[bk] = 100.0 if on else 0.0; cfg.update(alloc=al, alloc_v=ALLOC_V, at=time.time())
-        json.dump(cfg, open(os.path.join(DATA, "picks.json"), "w")); return {"wk": "Weekly cup", "dc": "Daily cup", "l2": "2nd landing"}[bk]
+        json.dump(cfg, open(os.path.join(DATA, "picks.json"), "w")); return {"wk": "Weekly cup", "dc": "Daily cup", "l2": "2nd landing", "mom": "Momentum", "tf": "Trend 9/21"}[bk]
     if rid == "opt_trader":
         otr_job().set_live(bool(on)); return "option trader"
     if rid == "turtle":
@@ -4415,6 +4415,20 @@ def auto_preview(_=Depends(auth)):
         except Exception:  # noqa: BLE001
             pass
     out["fo"] = fo
+    # 6 Dec 2026 (Amritpal: "what is to be bought should be visible under Auto different bot tabs"): baskets the 09:20 run would push
+    try:
+        d5 = _b5_cfg(); a5 = (d5.get("NSE") or {}).get("A") or {}
+        out["baskets_on"] = bool(a5.get("on")); out["baskets"] = []
+        for r in basket_json().get("rows") or []:
+            if r.get("state") == "live" and r.get("buy_now"):
+                auto_ok = r.get("variant") in B5_AUTO_VARIANTS
+                why = "" if auto_ok else "manual Buy only (this basket type is not in the automatic list)"
+                if auto_ok and r["id"] in (a5.get("pushed") or {}):
+                    why = "already on Angel"
+                out["baskets"].append(dict(id=r["id"], name=r.get("group"), system=r.get("system"), members=r.get("members") or [], stop=r.get("stop"),
+                                           risk_pct=r.get("risk_pct"), auto=auto_ok and not why, why=why))
+    except Exception as ex:  # noqa: BLE001
+        out["baskets"] = []; out["baskets_err"] = str(ex)[:120]
     return out
 
 

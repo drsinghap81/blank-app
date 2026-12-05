@@ -2350,3 +2350,4 @@ body.classic #ideasbar .nav-5x{display:none}
 .au6-sum { font-size: 13px; margin: 0 0 4px; } .au6-off { font-size: 12.5px; color: #b3261e; margin: 2px 0 6px; }
 .au6-t { width: 100%; border-collapse: collapse; font-size: 13px; } .au6-t td { padding: 6px 4px; border-top: 1px solid var(--line); vertical-align: top; }
 .au6-back { margin-top: 6px; font-size: 13px; } .au6-back summary { cursor: pointer; color: var(--slate); }
+.au6-h { margin: 12px 0 6px; font-size: 14px; }

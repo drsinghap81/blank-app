@@ -2590,6 +2590,10 @@ async function loadAuto() {
   let A, MT, OT, CT, UT, KB, KB4, SD, SX, SQ; try { [A, MT, OT, CT, UT, KB, KB4, SD, SX, SQ] = await Promise.all([lvApi('/api/auto'), lvApi('/api/mmtb').catch(() => null), lvApi('/api/opt/trader').catch(() => null), lvApi('/api/crypto_tb').catch(() => null), lvApi('/api/crypto_ut').catch(() => null), lvApi('/api/crypto_kb').catch(() => null), lvApi('/api/crypto_kb4').catch(() => null), lvApi('/api/straddle').catch(() => null), lvApi('/api/straddle?name=SENSEX').catch(() => null), lvApi('/api/crypto_sq').catch(() => null)]); } catch (e) { el.innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
   const CD = await lvApi('/api/condor', { timeout: 8000 }).catch(() => null);   // 4 Dec 2026: monthly iron condors
   const CAP = await lvApi('/api/capital', { timeout: 15000 }).catch(() => null); // 5 Dec 2026: cash / pledge / margin / clean-up
+  const PV = await lvApi('/api/auto/preview', { timeout: 30000 }).catch(() => null); // 6 Dec 2026: each system's next-session trades in its own row
+  const SYSK = { 'Monthly ATH': 'mom', 'Trend 9/21': 'tf', 'Weekly cup': 'wk', 'Daily cup': 'dc', '2nd landing': 'l2' };
+  const pvB = (k) => (PV ? (PV.buys || []).filter((x) => SYSK[x.system] === k) : []), pvH = (k) => (PV ? (PV.held_back || []).filter((x) => SYSK[x.system] === k) : []);
+  const pvTxt = (k) => { if (!PV) return ''; const b = pvB(k); return b.length ? ` · <b>next: buy ${b.map((x) => esc(x.symbol)).join(', ')}</b>` : ` · next: no buy${pvH(k).length ? ` (${pvH(k).length} held back)` : ''}`; };
   const SWS = await getJSON(MAIN + 'data/scan/swing_systems.json', 'swing_sys').catch(() => null);   // 5 Dec 2026: new systems' paper record
   const swRec = (k) => { const x = SWS && SWS.systems && SWS.systems[k]; const p = x && x.paper_12m; const n = SWS ? (SWS.signals || []).filter((r) => r.sys === k).length : 0;
     return (n ? ` · ${n} signal${n > 1 ? 's' : ''} now` : '') + (p && p.closed ? ` · paper 12 m: ${p.closed} trades, ${p.won}% won, avg ${p.avg >= 0 ? '+' : ''}${fmt(p.avg, 1)}%` : ''); };
@@ -2600,9 +2604,9 @@ async function loadAuto() {
   const ROWS = [
     ['India', [
       { id: 'stock_sell', n: 'Stock sells', s: `09:16 IST · sells system exits${nEx != null ? ` · ${nEx ? nEx + ' due now' : 'none due'}` : ''}`, on: !!A.stock_sell, kind: 'part' },
-      { id: 'stock_buy', n: 'Stock buys', s: `09:20 IST · buys the plan's picks${nBuy != null ? ` · ${nBuy} waiting` : ''}`, on: !!A.stock_buy, kind: 'part' },
-      ...[['wk', 'Weekly cup', 'week closes above its cup rim → buy-stop 5 sessions · 30-week SMA exit'], ['dc', 'Daily cup', 'day closes above its cup rim → buy-stop 5 sessions · Supertrend exit'], ['l2', '2nd landing', '2nd 20 SMA band landing on watched stocks → buy next open · out after 10 sessions']]
-        .map(([k, n, d]) => ({ id: 'alloc:' + k, n: `${n}${(A.swing_live || {})[k] ? '' : ' · paper'}`, s: `${d}${swRec(k)}${(A.swing_live || {})[k] ? ' · buys by itself' : ' · OFF = your call: open a signal\'s chart in Trade and buy it yourself'}`, on: !!(A.swing_live || {})[k], kind: 'alloc' })),
+      { id: 'stock_buy', n: 'Stock buys', s: `09:20 IST · buys the plan's picks${PV ? ` · <b>next: ${(PV.buys || []).length ? (PV.buys || []).length + ' buy' + ((PV.buys || []).length > 1 ? 's' : '') : 'none'}</b>` : nBuy != null ? ` · ${nBuy} waiting` : ''}`, on: !!A.stock_buy, kind: 'part' },
+      ...[['mom', 'Momentum · monthly ATH', 'month closes at an all-time high after a 2-year base → buy at the open · 30-week SMA exit'], ['tf', 'Trend 9/21', 'cup near the high, 9 EMA over 21 → limit buy · 21 EMA / 5-day low exit'], ['wk', 'Weekly cup', 'week closes above its cup rim → buy-stop 5 sessions · 30-week SMA exit'], ['dc', 'Daily cup', 'day closes above its cup rim → buy-stop 5 sessions · Supertrend exit'], ['l2', '2nd landing', '2nd 20 SMA band landing on watched stocks → buy next open · out after 10 sessions']]
+        .map(([k, n, d]) => ({ id: 'alloc:' + k, n: `${n}${(A.swing_live || {})[k] ? '' : ' · paper'}`, s: `${d}${swRec(k)}${(A.swing_live || {})[k] ? ' · buys by itself' : ' · OFF = your call: open a signal\'s chart in Trade and buy it yourself'}`, on: !!(A.swing_live || {})[k], kind: 'alloc', sys: k })).map((r) => ({ ...r, s: r.s + pvTxt(r.sys) })),
       { id: 'stock_clean', n: 'Clean-up sells', s: `09:17 IST · sells holdings no live system manages (My pick, switched-off systems, no system)${CAP && CAP.clean ? ` · ${CAP.clean.length ? CAP.clean.length + ' now, ₹' + fmt(CAP.clean_value, 0, 'en-IN') : 'none now'}` : ''}`, on: !!A.stock_clean, kind: 'part' },
       ...(B5 ? [{ id: 'b5', n: 'Baskets', s: `09:20-09:45 IST · GTTs for Buy-now baskets${b5.capital ? ` · ₹${fmt(b5.capital, 0, 'en-IN')} at ${fmt(b5.risk || 1, 1)}% risk` : ''}`, on: !!b5.on, kind: 'b5' }] : []),
       ...Object.entries(tb).filter(([k]) => !TB_MCX.includes(k)).map(([k, v]) => ({ id: 'tb:' + k, n: `Top Bottom · ${TB_CASH.includes(k) ? (TB_LABEL[k] || k).split(' · ')[0] : TB_SHORT[k] || k}`, s: `${TB_CASH.includes(k) ? 'cash, ₹5,000 risk a trade' : 'futures'}${v.live ? '' : ' · dry run (Bots tab)'}${v.pos ? ` · ${v.pos > 0 ? 'long' : 'short'} now` : ''}`, on: !!v.auto, kind: 'tb', inst: k })),
@@ -2755,10 +2759,40 @@ async function loadAuto() {
     if (r.id === 'crypto_ut') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; utLoad(box); return; }
     if (r.id === 'crypto_paper') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; cryptoPaperLoad(box); return; }
     if (r.id === 'turtle') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; tmcxLoad(box); return; }
+    if (r.sys || ['stock_buy', 'stock_sell', 'stock_clean', 'b5'].includes(r.id)) { box.innerHTML = pvRowHtml(r, PV, pvB, pvH); return; }
     if (r.id === 'stock_buy') { box.innerHTML = `<p class="lv-sub">Buys the plan's picks after the 09:09 industry check, with the same checks as the Buy button, in ranked order, within your split and slots, keeping ${fmt(A.reserve_pct, 0)}% of the account in cash. Split and capital: Live › India › Settings.</p>`; return; }
     if (r.id === 'stock_sell') { box.innerHTML = '<p class="lv-sub">Sells the plan\'s system exits at the open, only stocks a system bought or you adopted. Other holdings are never touched.</p>'; return; }
     if (r.id === 'b5') { box.innerHTML = '<p class="lv-sub">Each morning 09:20-09:45 IST, every India basket in Buy now that is not yet on Angel gets one GTT buy per stock and a protective stop; a basket that drops out of Buy now gets a sell row. Capital, risk and the baskets themselves are on Trade Live › Baskets.</p>'; return; }
   }));
+}
+
+/* 6 Dec 2026 (Amritpal: "full plan with what is to be bought should be visible to me under Auto different bot tabs"): the next
+   session's trades of one Auto row, from /api/auto/preview (the same functions the morning run uses). */
+function pvRowHtml(r, PV, pvB, pvH) {
+  if (!PV) return '<p class="lv-sub">The next-session plan is not available (server not reachable or not updated yet).</p>';
+  const px = (v) => (v == null ? '–' : fmt(v, v >= 1000 ? 1 : 2, 'en-IN')), inr = (v) => (v == null ? '–' : '₹' + fmt(v, 0, 'en-IN'));
+  const tbl = (rows, cols, none) => (rows.length ? `<table class="au6-t"><tbody>${rows.map((x) => `<tr>${cols.map((c) => `<td>${c(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : `<p class="muted">${none}</p>`);
+  const buyCols = [(x) => `<b>${esc(x.symbol)}</b>${r.id === 'stock_buy' ? `<br><small>${esc(x.system || '')}</small>` : ''}`, (x) => `${x.qty} @ ${px(x.price)}<br><small>${esc(x.order || '')}</small>`, (x) => inr(x.value), (x) => `<small>stop ${px(x.stop)}<br>risk ${inr(x.risk)}</small>`];
+  const backCols = [(x) => `<b>${esc(x.symbol)}</b>${r.id === 'stock_buy' ? ` <small>${esc(x.system || '')}</small>` : ''}`, (x) => `<small>${esc(x.why)}</small>`];
+  const head = `<p class="au6-sum">Next session · plan of ${esc(PV.asof || '–')} · own cash <b>${inr(PV.cash)}</b>${PV.mode === 'LIVE' ? '' : ' · <b>Live orders OFF</b>'}</p>`;
+  if (r.sys) {
+    const on = r.on; const B = pvB(r.sys), H = pvH(r.sys);
+    return head + (on ? '' : '<p class="au6-off">OFF: these are shown for your call – nothing is bought by itself. Open the stock in Trade to see its chart and buy it.</p>')
+      + `<h4 class="au6-h">${on ? 'Will buy at 09:20 IST' : 'Signals'}</h4>${tbl(B, buyCols, 'No buy for the next session.')}`
+      + (H.length ? `<details class="au6-back"><summary>Held back (${H.length})</summary>${tbl(H, backCols, '')}</details>` : '')
+      + (PV.buy_block && on ? `<p class="au6-off">No buys while: ${esc(PV.buy_block)}</p>` : '');
+  }
+  if (r.id === 'stock_buy') {
+    const B = PV.buys || [], H = PV.held_back || [];
+    return head + (PV.buy_block ? `<p class="au6-off">No buys while: ${esc(PV.buy_block)}</p>` : '') + `<h4 class="au6-h">All systems · 09:20 IST</h4>${tbl(B, buyCols, PV.on && !PV.on.stock_buy ? 'Stock buys is OFF.' : 'No buy for the next session.')}`
+      + `<details class="au6-back"><summary>Held back (${H.length}) – already held, no slot, no cash, watch only…</summary>${tbl(H, backCols, 'None.')}</details>
+      <p class="au3-foot">One position per stock: a buy is skipped when the stock is already held, its order is waiting, or another system signalled it first.</p>`;
+  }
+  if (r.id === 'stock_sell') return head + `<h4 class="au6-h">System sells · 09:16 IST</h4>` + tbl(PV.sells || [], [(x) => `<b>${esc(x.symbol)}</b>`, (x) => x.qty, (x) => `<small>${esc(x.system || '')}: ${esc(x.why || '')}</small>`, (x) => (x.auto ? '<span class="au5-pill on">AUTO</span>' : '<span class="au5-pill">YOU</span>')], 'No system exit for the next session.') + '<p class="au3-foot">Only stocks a system bought or you adopted are sold (AUTO). Others are listed for you (YOU).</p>';
+  if (r.id === 'stock_clean') return head + `<h4 class="au6-h">Clean-up sells · 09:17 IST</h4>` + tbl(PV.clean || [], [(x) => `<b>${esc(x.symbol)}</b>`, (x) => x.qty, (x) => inr(x.value), (x) => `<small>${esc(x.why || '')}</small>`], PV.on && !PV.on.stock_clean ? 'Clean-up is OFF.' : 'Nothing to clean up.');
+  if (r.id === 'b5') return head + (PV.baskets_on ? '' : '<p class="au6-off">Baskets is OFF – nothing is pushed by itself.</p>') + `<h4 class="au6-h">Buy-now baskets · 09:20-09:45 IST</h4>`
+    + tbl(PV.baskets || [], [(x) => `<b>${esc(x.name)}</b><br><small>${esc(x.system || '')}</small>`, (x) => `<small>${(x.members || []).map(esc).join(', ')}</small>`, (x) => `<small>stop ${px(x.stop)}${x.risk_pct != null ? `<br>${fmt(x.risk_pct, 1)}% to stop` : ''}</small>`, (x) => (x.auto && PV.baskets_on ? '<span class="au5-pill on">AUTO</span>' : `<small>${esc(x.why || 'your Buy')}</small>`)], 'No basket in Buy now.');
+  return '';
 }
 
 /* settings of one moomoo market: capital, risk, ETF chips, manual order ticket */
