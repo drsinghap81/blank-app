@@ -155,7 +155,16 @@ class AngelEquity:
         bought = sum(float(p.get("totalbuyvalue") or p.get("buyamount") or 0) for p in pos
                      if p.get("exchange") == "NSE" and str(p.get("producttype")).upper() in ("DELIVERY", "CNC"))
         cash += max(0.0, util - bought)
-        return dict(broker="Angel One", cash=cash, net=float(f.get("net") or cash), holdings=H, positions=P,
+        # 5 Dec 2026 (Amritpal: "that's not my cash ... That's credit"): premium from sold options is in the ledger but must be paid back
+        # to close them. own_cash = ledger + open options at their last price (shorts negative) + unsettled futures P&L.
+        ov = 0.0
+        for p in pos:
+            if p.get("exchange") in ("NFO", "BFO", "MCX", "CDS") and int(float(p.get("netqty") or 0)):
+                if str(p.get("instrumenttype") or "").startswith("OPT") or p.get("optiontype") in ("CE", "PE"):
+                    ov += int(float(p.get("netqty") or 0)) * float(p.get("ltp") or 0)
+                else:
+                    ov += float(p.get("unrealised") or 0)
+        return dict(broker="Angel One", cash=cash, own_cash=cash + ov, net=float(f.get("net") or cash), holdings=H, positions=P,
                     rms=dict(availablecash=avail, net=float(f.get("net") or 0), collateral=float(f.get("collateral") or 0),
                              utiliseddebits=float(f.get("utiliseddebits") or 0), m2munrealized=float(f.get("m2munrealized") or 0),
                              utilisedspan=float(f.get("utilisedspan") or 0), availablelimitmargin=float(f.get("availablelimitmargin") or 0)),

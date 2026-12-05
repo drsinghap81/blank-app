@@ -2773,6 +2773,12 @@ def test_capital_clean_room_and_all_live(tmp_path):
     G = c.get("/api/capital", headers=h).json()
     assert G["cash"] == 640_000 and G["pledge"] == 1_308_000 and G["opt"]["pledge_pct"] == 50 and {x["symbol"] for x in G["clean"]} == {"PFC", "OLDONE"}
     assert c.post("/api/capital/opt_pledge", headers=h, json={"pct": 25}).json()["pledge_pct"] == 25
+    far = (A.ist_now().date() + _td(days=20)).strftime("%d%b%Y").upper()
+    b.fo = [dict(exchange="NFO", tsym="BN64000PE", name="BANKNIFTY", netqty=-150, ltp=850.0, itype="OPTIDX", opt="PE", expiry=far, pnl=9000.0),
+            dict(exchange="NFO", tsym="BN63500PE", name="BANKNIFTY", netqty=150, ltp=674.0, itype="OPTIDX", opt="PE", expiry=far, pnl=-15000.0)]
+    G = c.get("/api/capital", headers=h).json()          # premium you sold is owed back: own cash = ledger - (850 - 674) x 150
+    assert G["ledger"] == 640_000 and G["cash"] == 640_000 - 26_400 and G["total"] == G["cash"] + G["holdings"]
+    b.fo = []
     assert c.post("/api/auto/all", headers=h, json={"password": "pw", "confirm": "nope"}).status_code == 400
     assert c.post("/api/auto/all", headers=h, json={"password": "bad", "confirm": "LIVE"}).status_code == 401
     r = c.post("/api/auto/all", headers=h, json={"password": "pw", "confirm": "LIVE"})

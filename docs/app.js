@@ -2600,9 +2600,10 @@ async function loadAuto() {
   const live = (r) => r.on || (r.kind === 'paper' && r.live);
   const money = CAP ? (() => { const O = CAP.opt || {}, sf = CAP.shortfall > 0;
     return `<div class="au4-money"><dl class="au4-grid">
-        <div class="tot"><dt>Your money</dt><dd>${L(CAP.total)}</dd></div><div><dt>Cash</dt><dd>${L(CAP.cash)}</dd></div><div><dt>Holdings</dt><dd>${L(CAP.holdings)}</dd></div>
+        <div class="tot"><dt>Your money</dt><dd>${L(CAP.total)}</dd></div><div><dt>Your cash</dt><dd>${CAP.cash < 0 ? '−' : ''}${L(CAP.cash)}</dd></div><div><dt>Holdings</dt><dd>${L(CAP.holdings)}</dd></div>
         <div><dt>Pledge margin</dt><dd>${L(CAP.pledge)}</dd></div><div><dt>Margin used</dt><dd>${L(CAP.used)}</dd></div>
-        <div class="${sf ? 'bad' : 'ok'}"><dt>Cash needed${(CAP.near_expiry || []).length ? ` (+${Math.round(CAP.exp_buf * 100)}% expiry)` : ''}</dt><dd>${L(CAP.cash_need)}${sf ? ` · −${L(CAP.shortfall)}` : ' ✓'}</dd></div></dl>
+        <div class="${sf ? 'bad' : 'ok'}"><dt>Margin cash: need${(CAP.near_expiry || []).length ? ` (+${Math.round(CAP.exp_buf * 100)}% expiry)` : ''}</dt><dd>${L(CAP.cash_need)}${sf ? ` · −${L(CAP.shortfall)}` : ' ✓'}</dd></div></dl>
+      ${CAP.ledger != null && Math.abs(CAP.ledger - CAP.cash) > 500 ? `<p class="au3-foot" style="margin:6px 0 0">Angel's cash ledger ${L(CAP.ledger)} includes ${CAP.opt_value < 0 ? `${L(-CAP.opt_value)} it would cost to buy back the options you sold` : `${L(CAP.opt_value)} of options you hold`}${CAP.fut_pnl ? ` and ${CAP.fut_pnl < 0 ? '−' : '+'}₹${fmt(Math.abs(CAP.fut_pnl), 0, 'en-IN')} unsettled futures` : ''}. Your cash is what's left if you closed them now; SEBI's cash half counts the ledger.</p>` : ''}
       ${sf ? `<p class="au4-warn">Cash ${L(CAP.shortfall)} short of the SEBI half: new auto F&amp;O entries and stock buys wait.${CAP.clean_value ? ` Clean-up sells free ${L(CAP.clean_value)}.` : ''}</p>` : ''}
       ${(CAP.near_expiry || []).length ? `<p class="au4-warn">Expiring today / next trading day: ${esc(CAP.near_expiry.join(', '))} — margin counted ${Math.round(CAP.exp_buf * 100)}% higher.</p>` : ''}
       <details class="au4-more"><summary>F&amp;O bots' room <b>${L(O.room)}</b> · pledge use ${O.pledge_pct}%${(CAP.clean || []).length ? ` · ${CAP.clean.length} holding${CAP.clean.length > 1 ? 's' : ''} outside systems` : ''}</summary>

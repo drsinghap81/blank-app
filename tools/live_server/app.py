@@ -536,7 +536,7 @@ def guard(acc):
     # shares, and those shares are already counted in the holdings - the peak read ₹35.4 L on a ₹24 L account and the loss alarm fired at
     # -32%. Now: your own cash (Angel's available cash minus the pledge collateral, as the Cash figure) + holdings + today's delivery buys.
     rms = acc.get("rms") or {}; coll = float(rms.get("collateral") or 0); avail = float(rms.get("availablecash") or 0)
-    cash = float(acc.get("cash") or 0)            # 5 Dec 2026: brokers.account() now returns the ledger cash (pledge taken out) in every case
+    cash = float(acc.get("own_cash", acc.get("cash")) or 0)   # 5 Dec 2026: ledger (pledge out) + open options at market (sold premium is owed)
     nav = cash + float(acc.get("holdings_value") or 0) + float(acc.get("positions_value") or 0)
     if g.get("basis") != "own cash+holdings":                  # the measure changed: restart the peak from today's value
         g = {k: v for k, v in g.items() if k in ("streak", "pause_until")}; g["basis"] = "own cash+holdings"
@@ -1989,7 +1989,7 @@ def sized(acc=None):
     sys_open = [s for s in J if not s.startswith("_") and (held.get(s, 0) > 0 or J[s].get("state") == "pending")]
     # 5 Dec 2026: Angel's "net" includes the margin from pledged shares (7.69 L on a 19.5 L account with 6.33 L of F&O margin in use).
     # Size from what you own: ledger cash + holdings + today's delivery buys.
-    acct = CAPITAL or max(0.0, float(acc.get("cash") or 0) + float(acc.get("holdings_value") or 0) + float(acc.get("positions_value") or 0)) or acc["net"]
+    acct = CAPITAL or max(0.0, float(acc.get("own_cash", acc.get("cash")) or 0) + float(acc.get("holdings_value") or 0) + float(acc.get("positions_value") or 0)) or acc["net"]
     try:
         app_cap = float(_picks_cfg().get("capital") or 0)
     except Exception:  # noqa: BLE001
@@ -2006,7 +2006,7 @@ def sized(acc=None):
     pr_open = [s for s in sys_open if J[s].get("system") == "Pulse rotation"]          # Pulse rotation: its own 10 slots
     ath_open = [s for s in sys_open if s not in sw_open and s not in pr_open]
     slots = max(0, N - len(ath_open)); sw_slots = max(0, SWING_MAX - len(sw_open))
-    cash = acc["cash"]
+    cash = min(acc["cash"], float(acc.get("own_cash", acc["cash"])))     # 5 Dec 2026: option premium you owe back is not spendable cash
     rows = []; SV = surv_load()
     try:
         IG = gate_mode(_picks_cfg().get("idx_gate"))
@@ -3991,8 +3991,15 @@ def capital_get(_=Depends(auth)):
         fo = broker.fo_positions(); mtm = sum(float(p.get("pnl") or 0) for p in fo)
     except Exception:  # noqa: BLE001
         fo = []; mtm = 0.0
+    # 5 Dec 2026 (Amritpal: "that's not my cash that I put in. That's credit"): premium from options you SOLD sits in Angel's ledger, but
+    # buying them back costs money. Your own cash = ledger + what the open options are worth now (longs +, shorts -) + the futures'
+    # unsettled P&L. The ledger itself stays the figure for SEBI's cash half (Angel counts the premium there).
+    opt_val = sum(p["netqty"] * float(p.get("ltp") or 0) for p in fo if str(p.get("itype") or "").startswith("OPT") or p.get("opt"))
+    fut_pnl = sum(float(p.get("pnl") or 0) for p in fo if not (str(p.get("itype") or "").startswith("OPT") or p.get("opt")))
+    own = cash + opt_val + fut_pnl
     C = clean_candidates(acc)
-    return dict(at=ist_now().isoformat(timespec="minutes"), cash=round(cash), holdings=round(hold), fo_mtm=round(mtm), total=round(cash + hold + mtm),
+    return dict(at=ist_now().isoformat(timespec="minutes"), cash=round(own), ledger=round(cash), opt_value=round(opt_val), fut_pnl=round(fut_pnl),
+                holdings=round(hold), fo_mtm=round(mtm), total=round(own + hold),
                 pledge=round(float(rms.get("collateral") or 0)), used=R["used"], free=round(float(rms.get("availablecash") or 0)),
                 cash_need=M.get("cash_need"), shortfall=round(max(0.0, float(M.get("cash_need") or 0) - cash)), near_expiry=R["near_expiry"],
                 exp_buf=EXP_BUF, opt=R, fo=[dict(tsym=p["tsym"], netqty=p["netqty"], pnl=round(p.get("pnl") or 0), expiry=p.get("expiry"), bot=None) for p in fo],
