@@ -10,6 +10,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.jo
 from global_universe import symbols  # noqa: E402
 import ath_confirm_test as AC  # noqa: E402
 COST = 0.004; PER = (20, 30, 44, 50)
+if os.environ.get("BAND"):     # 5 Dec 2026 (Amritpal: "Keep a 20 sma low high band"): 20 SMA of the lows / highs band vs the close-SMA line
+    PER = ("line", "band", "band_low")
 nif = yf.download("^NSEI", start="2014-01-01", auto_adjust=True, progress=False)["Close"].squeeze(); nif.index = pd.to_datetime(nif.index).tz_localize(None)
 reg200 = (nif > nif.rolling(200).mean()).to_dict()
 tick = list(symbols("NSE").ticker)
@@ -51,12 +53,20 @@ for i0 in range(0, len(tick), 150):
             if val[i] >= 2e8:
                 BASE.append(dict(d=x.index[i], st2=st2[i], sysk=sysk[i], r5=c[i + 5] / c[i] - 1 - COST, r10=c[i + 10] / c[i] - 1 - COST))
         for P in PER:
-            sm = x.C.rolling(P).mean().values; last = -99
+            pp = P if isinstance(P, int) else 20
+            sm = x.C.rolling(pp).mean().values; last = -99
+            sH = x.H.rolling(20).mean().values; sL = x.L.rolling(20).mean().values
             for i in range(start, n - 21):
                 if val[i] < 2e8 or i - last < 5 or not sm[i] > sm[i - 5]:
                     continue
                 rng = h[i] - l[i]
-                if not (l[i] <= sm[i] * 1.01 and c[i] >= sm[i] * 0.99 and hh20[i - 1] >= sm[i] * 1.05 and rng > 0 and c[i] >= l[i] + 0.5 * rng):
+                if P == "band":            # the low enters the band (<= 20 SMA of highs), the close holds above the 20 SMA of lows
+                    ok = l[i] <= sH[i] and c[i] >= sL[i] and hh20[i - 1] >= sH[i] * 1.04
+                elif P == "band_low":      # the low reaches the band's lower edge (+1%), close holds above it
+                    ok = l[i] <= sL[i] * 1.01 and c[i] >= sL[i] * 0.99 and hh20[i - 1] >= sH[i] * 1.04
+                else:
+                    ok = l[i] <= sm[i] * 1.01 and c[i] >= sm[i] * 0.99 and hh20[i - 1] >= sm[i] * 1.05
+                if not (ok and rng > 0 and c[i] >= l[i] + 0.5 * rng):
                     continue
                 last = i; xs = None
                 for k in range(i + 1, i + 21):
@@ -78,7 +88,7 @@ for nm, f in SL:
     print(f"R| {nm:8s} BASELINE any day: 5-day {stat(Bz.r5, Bz.d)} | 10-day {stat(Bz.r10, Bz.d)}", flush=True)
     for P in PER:
         Z = D[(D.P == P)]; Z = Z[f(Z)]
-        print(f"R| {nm:8s} SMA {P:2d} landings ({len(Z) / 10.9:.0f}/yr): 5-day {stat(Z.X5, Z.d)} | 10-day {stat(Z.X10, Z.d)} | "
+        print(f"R| {nm:8s} SMA {P} landings ({len(Z) / 10.9:.0f}/yr): 5-day {stat(Z.X5, Z.d)} | 10-day {stat(Z.X10, Z.d)} | "
               f"until 3% under SMA (max 20d) {stat(Z.XS, Z.d)}", flush=True)
 for P in PER:
     Z = D[(D.P == P) & (D.sysk == "mom")]
