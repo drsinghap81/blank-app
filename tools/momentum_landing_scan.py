@@ -64,6 +64,10 @@ def scan(sym, x, reg):
     return rows, near
 
 
+def _js(o):
+    return o.item() if hasattr(o, "item") else str(o)          # numpy numbers -> plain JSON
+
+
 def bars(x, k=75):
     z = x.tail(k); s = x.C.rolling(20).mean().tail(k)
     return [[str(d.date()), round(r.H, 2), round(r.L, 2), round(r.C, 2), round(r.O, 2), None if np.isnan(m) else round(m, 2)] for d, r, m in zip(z.index, z.itertuples(), s)]
@@ -130,8 +134,8 @@ def main():
     rec = dict(n=len(log), closed=len(C), won=sum(e["ret_pct"] > 0 for e in C), avg_pct=round(sum(e["ret_pct"] for e in C) / len(C), 2) if C else None)
     json.dump(dict(generated=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), asof=str(asof.date()) if asof is not None else None,
                    hold=HOLD, rows=rows, near=nears[:25], record=rec, recent=[e for e in log if e["state"] == "closed"][-15:][::-1]),
-              open(OUT, "w"), separators=(",", ":"))
-    json.dump(log[-600:], open(LOG, "w"), indent=0)
+              open(OUT, "w"), separators=(",", ":"), default=_js)
+    json.dump(log[-600:], open(LOG, "w"), indent=0, default=_js)
     print(f"momentum landing: {len(rows)} active / landed, {len(nears)} near, record {rec}")
 
 
