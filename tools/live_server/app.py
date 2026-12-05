@@ -2050,6 +2050,7 @@ def sized(acc=None):
         elif stop and E > stop:
             q = math.floor(min((SR if r["tier"] == "swing" else RK) * cap / (E - stop), MAX_POS_PCT * cap / E, MAX_ORDER_VALUE / E))
         rows.append(dict(r, qty=max(0, q), value=round(max(0, q) * E, 0), risk_amt=round(max(0, q) * (E - stop), 0) if stop else None,
+                         qty_full=max(0, q), value_full=round(max(0, q) * E, 0), risk_full=round(max(0, q) * (E - stop), 0) if stop else None,
                          pct_cap=round(max(0, q) * E / cap * 100, 1) if cap else None, skip=why, surv=r["symbol"] in SV))
     g_ = gold_row(J, AL, cap, ltp)
     if g_:
@@ -4438,11 +4439,13 @@ def auto_buy_list(S):
             or ("skipped by you for this session" if skipped("buy", r_["symbol"], S.get("asof")) else "")
         if why:
             back.append(dict(symbol=r_["symbol"], system=r_.get("system"), why=why, price=r_.get("trigger") or r_.get("price"), stop=r_.get("stop"),
-                             skipped=why.startswith("skipped by you"))); continue
+                             skipped=why.startswith("skipped by you"), qty_full=r_.get("qty_full"), value_full=r_.get("value_full"), risk_full=r_.get("risk_full"),
+                             cash_short=("cash" in why or "would use cash" in why))); continue
         v = float(r_.get("value") or 0)
         if cash - v < keep:
             back.append(dict(symbol=r_["symbol"], system=r_.get("system"), why=f"keeps the {AUTO_RESERVE * 100:.0f}% cash reserve", cash_reserve=True,
-                             price=r_.get("trigger") or r_.get("price"), stop=r_.get("stop"))); continue
+                             price=r_.get("trigger") or r_.get("price"), stop=r_.get("stop"), qty_full=r_.get("qty_full"), value_full=r_.get("value_full"),
+                             risk_full=r_.get("risk_full"), cash_short=True)); continue
         cash -= v; seen.add(r_["symbol"]); buys.append(r_)
     return buys, back
 
@@ -4473,7 +4476,12 @@ def auto_preview(_=Depends(auth)):
     buys, back = auto_buy_list(S)
     out["buys"] = [dict(symbol=r["symbol"], system=r.get("system"), qty=r.get("qty"), price=r.get("trigger") or r.get("price"), value=r.get("value"), kind=r.get("kind"),
                         stop=r.get("stop"), order=r.get("order"), risk=r.get("risk_amt")) for r in buys] if c.get("stock_buy") and not blk else []
-    out["held_back"] = back + ([dict(symbol=r["symbol"], system=r.get("system"), why=blk) for r in buys] if blk and c.get("stock_buy") else [])
+    out["held_back"] = back + ([dict(symbol=r["symbol"], system=r.get("system"), why=blk, price=r.get("trigger") or r.get("price"), stop=r.get("stop"),
+                                     qty_full=r.get("qty_full"), value_full=r.get("value_full"), risk_full=r.get("risk_full"), cash_short=True)
+                                for r in buys] if blk and c.get("stock_buy") else [])
+    # 6 Dec 2026 (Amritpal: "even if you are limiting due to cash issue, show me stock buys in auto, i may trade on mtf"): the buys that only
+    # cash stops, at their full system size (risk / stop, max 10% a stock) - for your own order (MTF); the app does not place them
+    out["mtf"] = [x for x in out["held_back"] if x.get("cash_short") and (x.get("qty_full") or 0) > 0]
     out["held"] = sorted(k for k, v in (S.get("held") or {}).items() if v)
     fo = []
     for inst in TB_DIRS:

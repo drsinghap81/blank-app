@@ -2780,18 +2780,20 @@ function pvRowHtml(r, PV, pvB, pvH) {
   const tv = (sym) => `<a class="lv-btn ghost" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym(sym, 'NSE'))}" target="_blank" rel="noopener">TV ↗</a>`;
   const acts = (x, kind, on) => `<span class="au6-acts"><button class="lv-btn ghost" data-pvc="${esc(x.symbol)}" data-pk="${kind}">📈</button>${tv(x.symbol)}${on == null ? '' : `<button class="lv-btn ${on ? '' : 'ghost'}" data-skip="${kind}" data-key="${esc(x.symbol)}" data-on="${on ? 1 : 0}">${on ? (kind === 'sell' ? 'Hold' : 'Skip') : (kind === 'sell' ? 'Sell again' : 'Buy again')}</button>`}</span>`;
   const buyCols = [(x) => `<b>${esc(x.symbol)}</b>${r.id === 'stock_buy' ? `<br><small>${esc(x.system || '')}</small>` : ''}`, (x) => `${x.qty} @ ${px(x.price)}<br><small>${esc(x.order || '')}</small>`, (x) => `${inr(x.value)}<br><small>stop ${px(x.stop)} · risk ${inr(x.risk)}</small>`, (x) => acts(x, 'buy', true)];
+  const mtfCols = [(x) => `<b>${esc(x.symbol)}</b>${r.id === 'stock_buy' ? `<br><small>${esc(x.system || '')}</small>` : ''}`, (x) => `${x.qty_full} @ ${px(x.price)}<br><small>${inr(x.value_full)}</small>`, (x) => `<small>stop ${px(x.stop)}<br>risk ${inr(x.risk_full)}</small>`, (x) => acts(x, 'buy', null)];
+  const mtf = (L) => (L.length ? `<h4 class="au6-h">Needs cash – full system size (for your own order, e.g. MTF)</h4>${tbl(L, mtfCols, '')}<p class="au3-foot">These pass every system check except cash. The app doesn't place them; buy them yourself if you choose (MTF adds interest and margin calls).</p>` : '');
   const backCols = [(x) => `<b>${esc(x.symbol)}</b>${r.id === 'stock_buy' ? ` <small>${esc(x.system || '')}</small>` : ''}`, (x) => `<small>${esc(x.why)}</small>`, (x) => acts(x, 'buy', x.skipped ? false : null)];
   const head = `<p class="au6-sum">Next session · plan of ${esc(PV.asof || '–')} · own cash <b>${inr(PV.cash)}</b>${PV.mode === 'LIVE' ? '' : ' · <b>Live orders OFF</b>'}</p>`;
   if (r.sys) {
     const on = r.on; const B = pvB(r.sys), H = pvH(r.sys);
     return head + (on ? '' : '<p class="au6-off">OFF: these are shown for your call – nothing is bought by itself. Open the stock in Trade to see its chart and buy it.</p>')
-      + `<h4 class="au6-h">${on ? 'Will buy at 09:20 IST' : 'Signals'}</h4>${tbl(B, buyCols, 'No buy for the next session.')}`
+      + `<h4 class="au6-h">${on ? 'Will buy at 09:20 IST' : 'Signals'}</h4>${tbl(B, buyCols, 'No buy for the next session.')}` + mtf((PV.mtf || []).filter((x) => H.includes(x) || H.some((h) => h.symbol === x.symbol)))
       + (H.length ? `<details class="au6-back"><summary>Held back (${H.length})</summary>${tbl(H, backCols, '')}</details>` : '')
       + (PV.buy_block && on ? `<p class="au6-off">No buys while: ${esc(PV.buy_block)}</p>` : '');
   }
   if (r.id === 'stock_buy') {
     const B = PV.buys || [], H = PV.held_back || [];
-    return head + (PV.buy_block ? `<p class="au6-off">No buys while: ${esc(PV.buy_block)}</p>` : '') + `<h4 class="au6-h">All systems · 09:20 IST</h4>${tbl(B, buyCols, PV.on && !PV.on.stock_buy ? 'Stock buys is OFF.' : 'No buy for the next session.')}`
+    return head + (PV.buy_block ? `<p class="au6-off">No buys while: ${esc(PV.buy_block)}</p>` : '') + `<h4 class="au6-h">All systems · 09:20 IST</h4>${tbl(B, buyCols, PV.on && !PV.on.stock_buy ? 'Stock buys is OFF.' : 'No buy for the next session.')}` + mtf(PV.mtf || [])
       + `<details class="au6-back"><summary>Held back (${H.length}) – already held, no slot, no cash, watch only…</summary>${tbl(H, backCols, 'None.')}</details>
       <p class="au3-foot">One position per stock: a buy is skipped when the stock is already held, its order is waiting, or another system signalled it first.</p>`;
   }
