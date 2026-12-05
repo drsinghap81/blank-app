@@ -10740,7 +10740,8 @@ async function tdChart(r, mk, back) {
     <button class="bg-ghost sm tdc-full" id="tdcfull">Full detail</button>`;
   $('#sheet').hidden = false; document.body.style.overflow = 'hidden'; if (!back) history.pushState({ sheet: 1 }, '');
   { const sz = $('#tdcsize'); if (state._tdRows && state._tdRows.includes(r)) sz.addEventListener('click', () => tdPick(state._tdRows.indexOf(r), state._tdEl, state._tdBg, true)); else sz.remove(); }
-  $('#tdcfull').addEventListener('click', () => { closeSheet(); lvOpen(r, mk); });
+  if (['wk', 'dc', 'l2'].includes(bkOf(r))) $('#tdcfull').remove();          // its own chart is the full detail (lvOpen opens this)
+  else $('#tdcfull').addEventListener('click', () => { closeSheet(); lvOpen(r, mk); });
   const D = await tdChartData(r, mk); const box = $('#tdcv'); if (!box) return;
   if (!D || !window.LightweightCharts) { box.innerHTML = `<p class="muted pad">Chart not in today's files. Open it in TradingView or Full detail.</p>`; return; }
   const n = D.t.length, k0 = Math.max(0, n - (D.tf === 'Weekly' ? 104 : 150));
