@@ -15,3 +15,7 @@ if "Authorization" in h:
 import requests
 r = requests.get("https://13-126-118-48.sslip.io/api/public/crypto_sq", headers=h, timeout=30)
 print("R| server answers", r.status_code)
+
+for e in ("crypto_sq", "opt_paper", "chart_diag"):
+    print("R| without key", e, requests.get("https://13-126-118-48.sslip.io/api/public/" + e, timeout=30).status_code,
+          "| with job token", requests.get("https://13-126-118-48.sslip.io/api/public/" + e, headers=h, timeout=30).status_code)
