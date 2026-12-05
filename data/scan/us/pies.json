@@ -1,6 +1,6 @@
 {
-"generated": "2026-12-04 11:40 UTC",
-"asof": "2026-12-03",
+"generated": "2026-12-05 04:42 UTC",
+"asof": "2026-12-04",
 "broker": "Trading 212 (Australia)",
 "note": "Rebalance on the first trading day after the month-end decision. FX fee 0.15% each way on Trading 212 AU. Pies have no stop-loss: the month-end check is the exit.",
 "pies": [
@@ -151,6 +151,11 @@
 "2026-12-03",
 0.96144,
 0.66358
+],
+[
+"2026-12-04",
+0.96173,
+0.66204
 ]
 ]
 },
@@ -183,16 +188,7 @@
 "pct": 66.7
 }
 ],
-"provisional": [
-{
-"ticker": "XBI",
-"pct": 33.3
-},
-{
-"ticker": "VOO",
-"pct": 66.7
-}
-],
+"provisional": null,
 "record": [
 [
 "2026-11-30",
@@ -314,6 +310,11 @@
 "2026-12-03",
 0.99178,
 0.66358
+],
+[
+"2026-12-04",
+0.99171,
+0.66204
 ]
 ]
 }
@@ -474,6 +475,11 @@
 "2026-12-03",
 0.96144,
 0.66358
+],
+[
+"2026-12-04",
+0.96173,
+0.66204
 ]
 ]
 },
@@ -512,20 +518,7 @@
 "name": "Vanguard S&P 500 UCITS (Acc)"
 }
 ],
-"provisional": [
-{
-"ticker": "BTEK",
-"pct": 33.3,
-"us": "XBI",
-"name": "iShares Nasdaq US Biotechnology UCITS (close twin)"
-},
-{
-"ticker": "VUAG",
-"pct": 66.7,
-"us": "VOO",
-"name": "Vanguard S&P 500 UCITS (Acc)"
-}
-],
+"provisional": null,
 "record": [
 [
 "2026-11-30",
@@ -647,6 +640,11 @@
 "2026-12-03",
 0.99178,
 0.66358
+],
+[
+"2026-12-04",
+0.99171,
+0.66204
 ]
 ]
 }
