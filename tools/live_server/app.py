@@ -7501,13 +7501,13 @@ def crypto_bot_live(body: BotLive, request: Request, _=Depends(auth)):
         raise HTTPException(400, "the squeeze bot trades ETH only")
     job, name = jobs[body.bot][0](), jobs[body.bot][1]
     cur = job._lcfg(coin)
-    up = body.live or (body.inr or 0) > cur.get("inr", 0) or (body.lev or 0) > cur.get("lev", 1) or (body.risk or 0) > cur.get("risk", 0)
+    up = (body.live and not cur.get("on")) or (body.inr or 0) > cur.get("inr", 0) or (body.lev or 0) > cur.get("lev", 1) or (body.risk or 0) > cur.get("risk", 0)
     if up:
         ip = request.client.host if request.client else "?"
         n, t0 = FAILS.get(ip, (0, 0))
         if n >= 5 and time.time() - t0 < 900:
             raise HTTPException(429, "too many attempts, wait 15 minutes")
-        if body.live and body.confirm.strip().upper() != "LIVE":
+        if body.live and not cur.get("on") and body.confirm.strip().upper() != "LIVE":   # 5 Dec: changing risk while ON needs only the password
             raise HTTPException(400, "type LIVE to confirm")
         if not check_pw(body.password):
             FAILS[ip] = (n + 1, time.time()); raise HTTPException(401, "wrong password")

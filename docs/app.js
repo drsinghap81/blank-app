@@ -2305,6 +2305,14 @@ async function sqLoad(box) {
     ${(T.notes || []).length ? `<details class="info"><summary>Log</summary><p class="lv-sub" style="white-space:pre-line">${T.notes.slice().reverse().map(esc).join('\n')}</p></details>` : ''}
     <div class="tb-auto" style="margin-top:6px"><span><b>Live on CoinDCX · ETH</b><small>${L.on ? `ON · capital ₹${fmt(L.inr, 0, 'en-IN')} · risk ${L.risk}% (about ₹${fmt(risk, 0, 'en-IN')} a trade) · up to ${L.lev}x · mirrors the ${esc(L.book)} book${lp ? ` · in a ${lp.side > 0 ? 'long' : 'short'} of ${lp.qty} ETH, CoinDCX stop ${usd(lp.stop)}` : ' · joins at the next entry'}` : 'OFF · paper only'}</small></span>
       <button class="ad-sy" aria-pressed="${!!L.on}" data-sql="1">${L.on ? 'On' : 'Off'}</button></div>
+    ${L.on ? `<details class="info" style="margin-top:4px"><summary>Change risk per trade (stays live)</summary><div class="lv-form">
+      <p class="lv-sub">Applies from the next entry; an open trade keeps its size. Raising capital, risk or leverage needs the app password; lowering does not.</p>
+      <label class="lv-sub">Risk % a trade <input data-sqr2 type="number" min="0.05" max="1" step="0.05" value="${L.risk}"></label>
+      <label class="lv-sub">Capital ₹ <input data-sqi2 type="number" min="5000" max="500000" step="1000" value="${L.inr}"></label>
+      <label class="lv-sub">Max leverage <input data-sqv2 type="number" min="1" max="5" step="1" value="${L.lev}"></label>
+      <p class="lv-sub" data-sqrisk></p>
+      <input data-sqp2 type="password" placeholder="App password (only when raising)">
+      <button class="lv-btn" data-sqsave="1">Save</button></div></details>` : ''}
     <div class="lv-form" data-sqf hidden>
       ${T.keys ? '' : '<p class="lv-sub down">No CoinDCX API key on the server yet (deploy/coindcx_keys.sh).</p>'}
       <p class="lv-sub">The size is set by risk: each trade risks capital × risk % (the position = that ÷ the stop distance, at most capital × leverage). Keep at least the capital ÷ leverage free in the CoinDCX futures INR wallet. Only one crypto bot can be live on ETH. Live joins at the next entry.</p>
@@ -2321,6 +2329,15 @@ async function sqLoad(box) {
   box.querySelector('[data-sql]').addEventListener('click', async () => {
     if (L.on) { try { await lvApi('/api/crypto_bot/live', { method: 'POST', body: JSON.stringify({ bot: 'sq', coin: 'ETH', live: false }) }); alertMsg('ETH squeeze: live OFF. No new CoinDCX orders; an open CoinDCX position keeps its stop there.', true); sqLoad(box); } catch (e) { alertMsg(e.message); } return; }
     const f = box.querySelector('[data-sqf]'); f.hidden = !f.hidden; });
+  const rf = box.querySelector('[data-sqr2]');
+  if (rf) {
+    const show = () => { const r = +rf.value || 0, c = +box.querySelector('[data-sqi2]').value || 0;
+      box.querySelector('[data-sqrisk]').innerHTML = `About ₹${fmt(c * r / 100, 0, 'en-IN')} a trade. Backtest worst losing run (about −127R, ${esc(L.book)} book) at this risk: <b class="down">−${fmt(127 * r, 0)}% of capital</b> (₹${fmt(c * r * 1.27, 0, 'en-IN')}).`; };
+    rf.addEventListener('input', show); box.querySelector('[data-sqi2]').addEventListener('input', show); show();
+    box.querySelector('[data-sqsave]').addEventListener('click', async () => {
+      const body = { bot: 'sq', coin: 'ETH', live: true, risk: +rf.value || L.risk, inr: +box.querySelector('[data-sqi2]').value || L.inr, lev: +box.querySelector('[data-sqv2]').value || L.lev, book: L.book, password: box.querySelector('[data-sqp2]').value || '', confirm: '' };
+      try { await lvApi('/api/crypto_bot/live', { method: 'POST', body: JSON.stringify(body) }); alertMsg(`ETH squeeze: risk ${body.risk}% a trade on ₹${fmt(body.inr, 0, 'en-IN')} from the next entry.`, true); sqLoad(box); } catch (e) { alertMsg(e.message); } });
+  }
   box.querySelector('[data-sqgo]').addEventListener('click', async () => { const f = box.querySelector('[data-sqf]');
     const body = { bot: 'sq', coin: 'ETH', live: true, inr: +f.querySelector('[data-sqi]').value || 50000, risk: +f.querySelector('[data-sqr]').value || 0.25, lev: +f.querySelector('[data-sqv]').value || 3, book: f.querySelector('[data-sqb]').value, password: f.querySelector('[data-sqp]').value, confirm: f.querySelector('[data-sqc]').value };
     try { await lvApi('/api/crypto_bot/live', { method: 'POST', body: JSON.stringify(body) }); alertMsg(`ETH squeeze: LIVE on CoinDCX from the next entry. Capital ₹${fmt(body.inr, 0, 'en-IN')}, risk ${body.risk}% a trade.`, true); sqLoad(box); } catch (e) { alertMsg(e.message); } });

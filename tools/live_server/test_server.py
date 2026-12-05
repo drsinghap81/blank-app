@@ -2618,3 +2618,29 @@ def test_pub_key(tmp_path):
         assert c.get("/api/public/chart_diag").status_code == 200
     finally:
         A.PUB_ENV, A._gh_job_ok = old, okf; A.ENV.pop("PUB_OPEN", None); os.unlink(f.name)
+
+
+def test_sq_risk_change_while_live(tmp_path):
+    """5 Dec 2026: while the ETH squeeze is LIVE, risk can be changed without typing LIVE; raising needs the password, lowering not."""
+    A, c = client(tmp_path)
+    tok = c.post("/api/login", json={"password": "pw"}).json()["token"]; h = {"Authorization": "Bearer " + tok}
+
+    class J:
+        cfg = dict(on=True, inr=50000, lev=3, risk=0.25, book="2%"); calls = []
+
+        def _lcfg(self, coin):
+            return self.cfg
+
+        def set_live(self, coin, on, **kw):
+            self.calls.append((on, kw)); self.cfg.update({k: v for k, v in kw.items() if v is not None}); return dict(self.cfg)
+    j = J(); A.sq_job = lambda: j
+    A._crypto_live_owner = lambda coin: "ETH squeeze"
+    b = dict(bot="sq", coin="ETH", live=True, inr=50000, lev=3, risk=0.5, book="2%", password="", confirm="")
+    r = c.post("/api/crypto_bot/live", json=b, headers=h); assert r.status_code == 401, r.text          # raising: password needed
+    b["password"] = "pw"
+    assert c.post("/api/crypto_bot/live", json=b, headers=h).status_code == 200          # no LIVE needed while already on
+    assert j.cfg["risk"] == 0.5
+    b.update(risk=0.1, password="")
+    assert c.post("/api/crypto_bot/live", json=b, headers=h).status_code == 200          # lowering: no password
+    j.cfg["on"] = False; b.update(risk=0.25, password="pw")
+    assert c.post("/api/crypto_bot/live", json=b, headers=h).status_code == 400          # turning ON still needs LIVE
