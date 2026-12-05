@@ -2765,6 +2765,11 @@ def test_capital_clean_room_and_all_live(tmp_path):
     A.is_etf = lambda s: s.endswith("BEES")
     C = {x["symbol"]: x["why"] for x in A.clean_candidates(A.account_cached(0))}
     assert C == {"PFC": "My pick", "OLDONE": "no system"}                 # 9/21 kept; ETF and the BEL cash bot's shares never sold
+    A.clean_keep_set(A.CleanKeep(symbol="pfc", keep=True))                  # 6 Dec 2026: Keep = the clean-up skips it
+    assert {x["symbol"] for x in A.clean_candidates(A.account_cached(0))} == {"OLDONE"}
+    assert [x["symbol"] for x in A.clean_candidates(A.account_cached(0), kept=True)] == ["PFC"]
+    A.clean_keep_set(A.CleanKeep(symbol="PFC", keep=False))
+    assert {x["symbol"] for x in A.clean_candidates(A.account_cached(0))} == {"PFC", "OLDONE"}
     nx = A.ist_now().date() + _td(days=1)
     while nx.weekday() >= 5:
         nx += _td(days=1)

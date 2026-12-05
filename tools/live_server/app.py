@@ -4015,11 +4015,39 @@ def fo_room(force=False) -> dict:
                 by_pledge=round(by_pledge), room=round(max(0.0, limit - used)), near_expiry=d.get("near_expiry") or [], buf=buf - 1)
 
 
-def clean_candidates(acc=None) -> list:
+CLEAN_KEEP = os.path.join(DATA, "clean_keep.json")
+
+
+def clean_keep() -> dict:
+    """6 Dec 2026 (Amritpal: "see chart here for each and decide to skip sell if needed"): holdings you chose to KEEP - the 09:17
+    clean-up never sells them until you tap Sell again."""
+    try:
+        return json.load(open(CLEAN_KEEP))
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+class CleanKeep(BaseModel):
+    symbol: str
+    keep: bool = True
+
+
+@app.post("/api/auto/clean_keep")
+def clean_keep_set(body: CleanKeep, _=Depends(auth)):
+    k = clean_keep(); sym = body.symbol.upper().strip()
+    if body.keep:
+        k[sym] = ist_now().strftime("%Y-%m-%d %H:%M")
+    else:
+        k.pop(sym, None)
+    os.makedirs(DATA, exist_ok=True); json.dump(k, open(CLEAN_KEEP, "w")); log("clean_keep", symbol=sym, keep=body.keep)
+    return dict(keep=k)
+
+
+def clean_candidates(acc=None, kept=False) -> list:
     """5 Dec 2026 (Amritpal: "Auto-sell non-system holdings"): Angel holdings that no LIVE system manages -> whole holding sold by the
     stock_clean auto part at 09:17 IST. Sold: not in the journal, "My pick", or a system switched off (0% in Systems & allocation).
     Never: ETFs, the Top Bottom cash bots' shares (BANKBEES / BEL / L&T), baskets, Momentum / Trend 9/21 and other live systems."""
-    acc = acc or account_cached(60); J = journal(); AL = alloc(); out = []
+    acc = acc or account_cached(60); J = journal(); AL = alloc(); out = []; KP = clean_keep()
     cash_syms = {v[1] for v in TB_CASH.values()}
     for h in acc.get("holdings") or []:
         sym = h["symbol"]; q = int(h.get("qty") or 0)
@@ -4037,8 +4065,9 @@ def clean_candidates(acc=None) -> list:
                 why = "My pick"
             elif b and float(AL.get(b, 0) or 0) <= 0:
                 why = f"{sysn} (system switched off)"
-        if why:
-            out.append(dict(symbol=sym, qty=q, ltp=h.get("ltp"), value=round(q * float(h.get("ltp") or 0)), pnl=h.get("pnl"), why=why))
+        if why and (sym in KP) == kept:
+            out.append(dict(symbol=sym, qty=q, ltp=h.get("ltp"), avg=h.get("avg"), value=round(q * float(h.get("ltp") or 0)), pnl=h.get("pnl"), why=why,
+                            kept=KP.get(sym)))
     return out
 
 
@@ -4386,7 +4415,8 @@ def auto_preview(_=Depends(auth)):
     out["cash"] = S.get("cash"); out["slots"] = S.get("slots"); out["picks"] = S.get("picks"); out["swing_slots"] = (S.get("swing") or {}).get("slots")
     out["asof"] = S.get("asof")
     try:
-        out["clean"] = [dict(symbol=x["symbol"], qty=x["qty"], why=x.get("why"), value=x.get("value")) for x in clean_candidates()] if c.get("stock_clean") else []
+        out["clean"] = [dict(symbol=x["symbol"], qty=x["qty"], why=x.get("why"), value=x.get("value"), ltp=x.get("ltp"), avg=x.get("avg")) for x in clean_candidates()] if c.get("stock_clean") else []
+        out["clean_kept"] = [dict(symbol=x["symbol"], qty=x["qty"], why=x.get("why"), value=x.get("value"), ltp=x.get("ltp"), avg=x.get("avg"), kept=x.get("kept")) for x in clean_candidates(kept=True)]
     except Exception as ex:  # noqa: BLE001
         out["clean"] = []; out["clean_err"] = str(ex)[:120]
     sells = []

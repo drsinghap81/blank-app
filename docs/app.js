@@ -2110,8 +2110,8 @@ async function btChart(t, back) {
   $('#sheet-body').innerHTML = `<div class="tdc-h"><div class="t2-sh"><b>${esc(t.name)}</b><span>${esc(t.bot)} · ${t.side} · ${t.state}${t.live ? ' · LIVE' : t.live === false ? ' · paper' : ''}</span></div></div>
     <div class="tdc-chart" id="btcv"><p class="muted pad">Loading chart…</p></div>
     <p class="tdc-key"><span style="color:#2563EB">▲ entry</span> · <span style="color:${C.fall}">stop at entry</span>${t.stop_now != null && t.stop_now !== t.stop ? ` · <span style="color:#E8A33D">stop ${t.exit != null ? 'at exit' : 'now'}</span>` : ''}${t.target != null ? ` · <span style="color:${C.rise}">target</span>` : ''}${t.exit != null ? ' · ● exit' : ''}</p>
-    <div class="bg-tiles"><div><span>Entry ${tm(t.entry_t)}</span><b>${px(t.entry)}</b></div><div><span>Stop at entry</span><b>${px(t.stop)}</b></div>${tgt}
-      ${t.exit != null ? `<div class="${(t.side === 'SELL' ? t.entry - t.exit : t.exit - t.entry) >= 0 ? 'up' : 'risk'}"><span>${esc(outLab)} ${tm(t.exit_t)}</span><b>${px(t.exit)}</b></div>` : `<div><span>Stop now</span><b>${px(t.stop_now != null ? t.stop_now : t.stop)}</b></div>`}</div>
+    ${t.state === 'held' ? `<div class="bg-tiles"><div><span>Your buy (avg)</span><b>${px(t.entry)}</b></div><div><span>Now</span><b>${px(t.ltp)}</b></div><div><span>Why listed</span><b style="font-size:13px">${esc(t.why_list || '')}</b></div></div>` : `<div class="bg-tiles"><div><span>Entry ${tm(t.entry_t)}</span><b>${px(t.entry)}</b></div><div><span>Stop at entry</span><b>${px(t.stop)}</b></div>${tgt}
+      ${t.exit != null ? `<div class="${(t.side === 'SELL' ? t.entry - t.exit : t.exit - t.entry) >= 0 ? 'up' : 'risk'}"><span>${esc(outLab)} ${tm(t.exit_t)}</span><b>${px(t.exit)}</b></div>` : `<div><span>Stop now</span><b>${px(t.stop_now != null ? t.stop_now : t.stop)}</b></div>`}</div>`}
     ${t.live_entry != null ? `<p class="tdc-why">Real fills on Angel: in ${px(t.live_entry)}${t.live_exit != null ? `, out ${px(t.live_exit)}` : ''}.</p>` : ''}`;
   $('#sheet').hidden = false; document.body.style.overflow = 'hidden'; if (!back) history.pushState({ sheet: 1 }, '');
   const box = $('#btcv');
@@ -2128,7 +2128,7 @@ async function btChart(t, back) {
       IND = { lines: L }; imap = D.t;
     } else {
       const c = t.chart; daily = c.iv === 'ONE_DAY' || c.res === '1D';
-      const m5 = c.res === '5', span = daily ? 120 * 86400 : c.res === '240' ? 40 * 86400 : m5 ? 8 * 3600 : 86400;   /* 5 Dec: ETH squeeze 5-minute charts - 8 h before the entry, 2 h after the exit */
+      const m5 = c.res === '5', span = t.span ? t.span : daily ? 120 * 86400 : c.res === '240' ? 40 * 86400 : m5 ? 8 * 3600 : 86400;   /* 5 Dec: ETH squeeze 5-minute charts - 8 h before the entry, 2 h after the exit */
       const t0 = (t.entry_t || Date.now() / 1000) - span, t1 = (t.exit_t || Date.now() / 1000) + (daily ? 20 * 86400 : c.res === '240' ? 6 * 86400 : m5 ? 7200 : 3600);
       const j = await lvApi('/api/auto/chart', { method: 'POST', body: JSON.stringify({ ...c, t0: Math.floor(t0), t1: Math.floor(t1), ind: t.ind || '' }), timeout: 40000 });
       const day = (s) => new Date((s + IST) * 1000).toISOString().slice(0, 10);
@@ -2170,7 +2170,11 @@ async function btChart(t, back) {
   if (mk.length) cs.setMarkers(mk.sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0)));
   const line = (p, color, title, style = 2) => { if (p != null) cs.createPriceLine({ price: p, color, lineWidth: 2, lineStyle: style, axisLabelVisible: true, title }); };
   line(t.trigger && t.trigger !== t.entry ? t.trigger : null, C.slate, 'Trigger', 1);
-  line(t.entry, '#2563EB', 'Entry');
+  line(t.entry, '#2563EB', t.state === 'held' ? 'Your buy' : 'Entry');
+  if (t.state === 'held' && bars.length > 50) {      /* 6 Dec 2026: holdings on the clean-up list - 50 / 200-day averages for the keep-or-sell call */
+    const cl = bars.map((b) => b.close); const sm = (n) => bars.map((b, i) => (i >= n - 1 ? { time: b.time, value: cl.slice(i - n + 1, i + 1).reduce((a, v) => a + v, 0) / n } : { time: b.time }));
+    [[50, '#E8A33D'], [200, '#7C8CFF']].forEach(([n, col]) => { if (bars.length >= n) ch.addLineSeries({ color: col, lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }).setData(sm(n)); });
+    const k = document.querySelector('#sheet-body .tdc-key'); if (k) k.innerHTML = '<span style="color:#2563EB">— your buy price</span> · <span style="color:#E8A33D">— 50-day average</span> · <span style="color:#7C8CFF">— 200-day average</span>'; }
   line(t.stop, C.fall, 'Stop');
   if (t.stop_now != null && t.stop_now !== t.stop) line(t.stop_now, '#E8A33D', t.exit != null ? 'Stop at exit' : 'Stop now');
   line(t.target, C.rise, t.target_name || 'Target');
@@ -2760,7 +2764,7 @@ async function loadAuto() {
     if (r.id === 'crypto_ut') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; utLoad(box); return; }
     if (r.id === 'crypto_paper') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; cryptoPaperLoad(box); return; }
     if (r.id === 'turtle') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; tmcxLoad(box); return; }
-    if (r.sys || ['stock_buy', 'stock_sell', 'stock_clean', 'b5'].includes(r.id)) { box.innerHTML = pvRowHtml(r, PV, pvB, pvH); return; }
+    if (r.sys || ['stock_buy', 'stock_sell', 'stock_clean', 'b5'].includes(r.id)) { pvRowWire(box, r, PV, pvB, pvH); return; }
     if (r.id === 'stock_buy') { box.innerHTML = `<p class="lv-sub">Buys the plan's picks after the 09:09 industry check, with the same checks as the Buy button, in ranked order, within your split and slots, keeping ${fmt(A.reserve_pct, 0)}% of the account in cash. Split and capital: Live › India › Settings.</p>`; return; }
     if (r.id === 'stock_sell') { box.innerHTML = '<p class="lv-sub">Sells the plan\'s system exits at the open, only stocks a system bought or you adopted. Other holdings are never touched.</p>'; return; }
     if (r.id === 'b5') { box.innerHTML = '<p class="lv-sub">Each morning 09:20-09:45 IST, every India basket in Buy now that is not yet on Angel gets one GTT buy per stock and a protective stop; a basket that drops out of Buy now gets a sell row. Capital, risk and the baskets themselves are on Trade Live › Baskets.</p>'; return; }
@@ -2790,10 +2794,29 @@ function pvRowHtml(r, PV, pvB, pvH) {
       <p class="au3-foot">One position per stock: a buy is skipped when the stock is already held, its order is waiting, or another system signalled it first.</p>`;
   }
   if (r.id === 'stock_sell') return head + `<h4 class="au6-h">System sells · 09:16 IST</h4>` + tbl(PV.sells || [], [(x) => `<b>${esc(x.symbol)}</b>`, (x) => x.qty, (x) => `<small>${esc(x.system || '')}: ${esc(x.why || '')}</small>`, (x) => (x.auto ? '<span class="au5-pill on">AUTO</span>' : '<span class="au5-pill">YOU</span>')], 'No system exit for the next session.') + '<p class="au3-foot">Only stocks a system bought or you adopted are sold (AUTO). Others are listed for you (YOU).</p>';
-  if (r.id === 'stock_clean') return head + `<h4 class="au6-h">Clean-up sells · 09:17 IST</h4>` + tbl(PV.clean || [], [(x) => `<b>${esc(x.symbol)}</b>`, (x) => x.qty, (x) => inr(x.value), (x) => `<small>${esc(x.why || '')}</small>`], PV.on && !PV.on.stock_clean ? 'Clean-up is OFF.' : 'Nothing to clean up.');
+  if (r.id === 'stock_clean') {      /* 6 Dec 2026 (Amritpal: "click and see chart here for each and decide to skip sell if needed") */
+    const pl = (x) => (x.avg ? `<br><small class="${x.ltp >= x.avg ? 'up' : 'down'}">${x.ltp >= x.avg ? '+' : ''}${fmt((x.ltp / x.avg - 1) * 100, 1)}% vs buy</small>` : '');
+    const btn = (x, keep) => `<button class="lv-btn ghost" data-pvchart="${esc(x.symbol)}">📈 Chart</button> <button class="lv-btn ${keep ? '' : 'ghost'}" data-keep="${esc(x.symbol)}" data-k="${keep ? 1 : 0}">${keep ? 'Keep' : 'Sell again'}</button>`;
+    return head + `<h4 class="au6-h">Clean-up sells · 09:17 IST</h4>` + tbl(PV.clean || [], [(x) => `<b>${esc(x.symbol)}</b>${pl(x)}`, (x) => `${x.qty}<br><small>${inr(x.value)}</small>`, (x) => `<small>${esc(x.why || '')}</small>`, (x) => btn(x, true)], PV.on && !PV.on.stock_clean ? 'Clean-up is OFF.' : 'Nothing to clean up.')
+      + ((PV.clean_kept || []).length ? `<h4 class="au6-h">Kept by you – not sold</h4>` + tbl(PV.clean_kept, [(x) => `<b>${esc(x.symbol)}</b>${pl(x)}`, (x) => `${x.qty}<br><small>${inr(x.value)}</small>`, (x) => `<small>${esc(x.why || '')}<br>kept ${esc(x.kept || '')}</small>`, (x) => btn(x, false)], '') : '')
+      + '<p class="au3-foot">Keep = the 09:17 clean-up skips this stock until you tap Sell again. Nothing is sold from this screen.</p>';
+  }
   if (r.id === 'b5') return head + (PV.baskets_on ? '' : '<p class="au6-off">Baskets is OFF – nothing is pushed by itself.</p>') + `<h4 class="au6-h">Buy-now baskets · 09:20-09:45 IST</h4>`
     + tbl(PV.baskets || [], [(x) => `<b>${esc(x.name)}</b><br><small>${esc(x.system || '')}</small>`, (x) => `<small>${(x.members || []).map(esc).join(', ')}</small>`, (x) => `<small>stop ${px(x.stop)}${x.risk_pct != null ? `<br>${fmt(x.risk_pct, 1)}% to stop` : ''}</small>`, (x) => (x.auto && PV.baskets_on ? '<span class="au5-pill on">AUTO</span>' : `<small>${esc(x.why || 'your Buy')}</small>`)], 'No basket in Buy now.');
   return '';
+}
+
+function pvRowWire(box, r, PV, pvB, pvH) {
+  box.innerHTML = pvRowHtml(r, PV, pvB, pvH);
+  box.querySelectorAll('[data-pvchart]').forEach((b) => b.addEventListener('click', () => { const sym = b.dataset.pvchart;
+    const x = [...(PV.clean || []), ...(PV.clean_kept || []), ...(PV.sells || [])].find((y) => y.symbol === sym) || {};
+    btChart({ id: 'hold:' + sym, name: sym, bot: 'Holding', why_list: x.why || '', ltp: x.ltp, side: 'BUY', state: 'held', entry: x.avg || null, stop: null, span: 420 * 86400,
+      chart: { src: 'angel', exch: 'NSE', token: '', und: sym, iv: 'ONE_DAY' } }); }));
+  box.querySelectorAll('[data-keep]').forEach((b) => b.addEventListener('click', async () => { b.disabled = true;
+    try { await lvApi('/api/auto/clean_keep', { method: 'POST', body: JSON.stringify({ symbol: b.dataset.keep, keep: b.dataset.k === '1' }) });
+      alertMsg(b.dataset.k === '1' ? `${b.dataset.keep}: kept – the clean-up will not sell it.` : `${b.dataset.keep}: back on the clean-up list.`, true);
+      const P2 = await lvApi('/api/auto/preview', { timeout: 30000 }); Object.assign(PV, P2); pvRowWire(box, r, PV, pvB, pvH);
+    } catch (e) { alertMsg(e.message); b.disabled = false; } }));
 }
 
 /* settings of one moomoo market: capital, risk, ETF chips, manual order ticket */
