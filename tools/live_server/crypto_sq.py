@@ -37,6 +37,10 @@ from crypto_live import LiveMirror
 COIN = "ETH"
 BAR = 300
 F1, F2, G = 0.001, 0.002, 0.002
+# 6 Dec 2026 (Amritpal: "ok let's increase average move to 0.3%", after claude/eth-squeeze-filters-test.md): on the 5-minute books the
+# 200 SMA may move up to F2W over 2 hours when it moves WITH the trade (falling for a short, rising for a long); against the trade it
+# stays <= F2. Test 2020-26: 2% book +26R/yr (live rule +29), 6% book +114R/yr (+116), a few more trades. 15-minute book unchanged.
+F2W = 0.003
 MINR, MAXR = 0.001, 0.04
 BBN, BWQ, SQLB, QTL = 20, 480, 10, 0.2
 BOOKS = {"2%": 0.02, "6%": 0.06, "15m Q": 0.02}
@@ -71,12 +75,15 @@ def setup_at(o, h, l, c, i, bb=True):
         return c[k - n + 1:k + 1].mean()
 
     s200, s200b, s20, s20b, s20p, s200p = sma(200, i), sma(200, i - 24), sma(20, i), sma(20, i - 6), sma(20, i - 1), sma(200, i - 1)
-    if not (abs(s200 / s200b - 1) <= F2 and abs(s20 / s20b - 1) <= F1 and abs(s20 / s200 - 1) <= G):
+    sl2 = s200 / s200b - 1
+    if not (abs(sl2) <= (max(F2, F2W) if bb else F2) and abs(s20 / s20b - 1) <= F1 and abs(s20 / s200 - 1) <= G):
         return None
     hi, lo = max(s20, s200), min(s20, s200); ph, pl = max(s20p, s200p), min(s20p, s200p)
     side = 1 if c[i] > hi and not c[i - 1] > ph else -1 if c[i] < lo and not c[i - 1] < pl else 0
     if not side:
         return None
+    if bb and abs(sl2) > F2 and not ((side < 0 and sl2 < 0) or (side > 0 and sl2 > 0)):
+        return None                                   # beyond 0.20% only when the 200 SMA slopes with the trade
     if not bb:
         ent = h[i] * 1.00001 if side > 0 else l[i] * 0.99999; stp = l[i] if side > 0 else h[i]
         if not (MINR <= abs(ent - stp) / ent <= MAXR):
@@ -494,7 +501,7 @@ class CryptoSQ(LiveMirror):
                             ret_pct=round((D.get("equity", CAP) / CAP - 1) * 100, 2), rsum=D.get("rsum", 0),
                             setups=[dict(x, side="BUY" if x["side"] > 0 else "SELL") for x in reversed((D.get("setups") or [])[-100:])])
         return dict(start=self.st.get("start"), coin=COIN, price=self.price, gap_pct=None if self.gap is None else round(self.gap * 100, 3),
-                    rules="ETH 5-minute: 20 & 200 SMA flat and within 0.2%, a fresh close beyond both AND beyond the Bollinger band after a "
+                    rules="ETH 5-minute: 20 & 200 SMA flat (the 200 may slope up to 0.3% over 2h with the trade) and within 0.2%, a fresh close beyond both AND beyond the Bollinger band after a "
                           "squeeze that is widening; stop-entry past the setup candle (3 bars), stop at its other end, out when the 20/200 are "
                           "2% (or 6%) apart; a third paper book runs the same squeeze on 15-minute bars in the quiet hours (6 am - midnight Melbourne) "
                           "without the Bollinger test", capital=CAP, risk_pct=RISK * 100, cost_pct=COST * 100, books=books,
