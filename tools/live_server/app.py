@@ -4481,7 +4481,9 @@ def auto_preview(_=Depends(auth)):
                                 for r in buys] if blk and c.get("stock_buy") else [])
     # 6 Dec 2026 (Amritpal: "even if you are limiting due to cash issue, show me stock buys in auto, i may trade on mtf"): the buys that only
     # cash stops, at their full system size (risk / stop, max 10% a stock) - for your own order (MTF); the app does not place them
-    out["mtf"] = [x for x in out["held_back"] if x.get("cash_short") and (x.get("qty_full") or 0) > 0]
+    AL_ = alloc()
+    out["mtf"] = [x for x in out["held_back"] if x.get("cash_short") and (x.get("qty_full") or 0) > 0
+                  and float(AL_.get(SYS_BUCKET.get(x.get("system") or "", "mom"), 0) or 0) > 0]      # only systems you have switched on
     out["held"] = sorted(k for k, v in (S.get("held") or {}).items() if v)
     fo = []
     for inst in TB_DIRS:
