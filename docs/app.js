@@ -1619,8 +1619,10 @@ function alertMsg(t, ok, more) {
   let keep = false; m.addEventListener('click', () => { keep = true; m.classList.toggle('open'); });
   let y0 = null; m.addEventListener('touchstart', (e) => { y0 = e.touches[0].clientY; }, { passive: true });
   m.addEventListener('touchend', (e) => { if (y0 != null && e.changedTouches[0].clientY - y0 < -25) close(); y0 = null; }, { passive: true });
+  if (ok && !more) box.querySelectorAll('.ntf.ok:not(.al)').forEach((x) => x.remove());      // one confirmation at a time
+  if (more !== undefined) m.classList.add('al');
   box.prepend(m); [...box.children].slice(3).forEach((x) => x.remove());
-  const ms = ok ? Math.min(10000, 5000 + String(t).length * 30) : 15000;
+  const ms = ok ? (more !== undefined ? 8000 : 4000) : 15000;
   setTimeout(() => { if (!keep && m.isConnected) close(); }, ms);
 }
 function lvRowMsg(id, t, ok) {
@@ -8724,7 +8726,7 @@ function bgMe(el) {
 
 /* Alerts (11 Nov 2026): the server's events — stop hit, buy filled, sold, sell signal, stop raised, stop not placed.
    Shown on Today, toasted when new while the app is open, and pushed to this phone once you turn notifications on. */
-const AL_KIND = { stop: ['🛑', 'Stop hit'], sold: ['✅', 'Sold'], filled: ['🟢', 'Bought'], exit: ['↘', 'Sell signal'], raised: ['↑', 'Stop raised'], nostop: ['⚠️', 'No stop'], pie: ['🥧', 'Pie'], tb: ['🎯', 'Top Bottom'], setup: ['🦅', 'Condor setup'], test: ['🔔', 'Test'] };
+const AL_KIND = { stop: ['🛑', 'Stop hit'], sold: ['✅', 'Sold'], filled: ['🟢', 'Bought'], exit: ['↘', 'Sell signal'], raised: ['↑', 'Stop raised'], nostop: ['⚠️', 'No stop'], pie: ['🥧', 'Pie'], tb: ['🎯', 'Top Bottom'], setup: ['🦅', 'Condor setup'], test: ['🔔', 'Test'], margin: ['⚠️', 'Margin'], auto: ['🤖', 'Auto'], condor: ['🦅', 'Condors'], guard: ['🛡️', 'Loss alarm'], stop_missing: ['⚠️', 'Stop missing'], info: ['ℹ️', 'Info'] };
 const b64u = (s) => { const p = '='.repeat((4 - (s.length % 4)) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map((c) => c.charCodeAt(0))); };
 async function alPush(btn) {
   try {
@@ -8777,16 +8779,59 @@ async function alReview(el, tries = 0) {
     <button class="bg-ghost sm" id="alrevf">Rebuild now</button>`;
   el.querySelector('#alrevf').addEventListener('click', async () => { try { await lvApi('/api/alerts/review?fresh=1'); } catch (e) { /* */ } setTimeout(() => alReview(el), 4000); });
 }
+/* 5 Dec 2026 (Amritpal: "bell button: it shows count only and details when pressed"): server alerts go to the header bell (red
+   count of unread). Only ones you must act on still pop up while the app is open: stop hit, no stop, margin, an order Angel rejected,
+   a bot that crashed / is stuck / was NOT sent. Tap the bell for the list (today / earlier, filters, phone alerts). */
+const alImportant = (x) => ['stop', 'nostop', 'stop_missing', 'margin', 'guard'].includes(x.kind) || /reject|crash|stuck|NOT sent|CHECK ANGEL|could NOT|shortfall/i.test(x.text || '');
+const alGet = (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+const alSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* */ } };
+function alBadge(items) {
+  const b = $('#btn-bell'), n = $('#bell-n'); if (!b) return; b.hidden = false; state.alItems = items;
+  const seen = alGet('td.alSeen'); const wk = Date.now() - 7 * 864e5;
+  const L = items.filter((x) => x.kind !== 'test' && new Date(x.t).getTime() >= wk);
+  const k = seen ? L.findIndex((x) => x.id === seen) : -1; const unread = seen ? (k < 0 ? L.length : k) : Math.min(L.length, 9);
+  n.hidden = !unread; n.textContent = unread > 99 ? '99+' : String(unread); n.classList.toggle('red', L.slice(0, unread).some(alImportant));
+  b.setAttribute('aria-label', unread ? `Alerts: ${unread} new` : 'Alerts');
+}
 async function alPoll() {
   const c = lvCfg(); if (!c.url || !c.token) return;
-  try { const A = await lvApi('/api/alerts'); const last = localStorage.getItem('td.alLast') || ''; const it = (A.items || [])[0];
-    if (it && it.id !== last) { if (last) { const n = (A.items || []).findIndex((x) => x.id === last); const fresh = (n < 0 ? A.items.slice(0, 3) : A.items.slice(0, n)).filter((x) => x.kind !== 'test');
-      const line = (x) => `${(AL_KIND[x.kind] || ['🔔'])[0]} ${x.symbol ? x.symbol + ': ' : ''}${x.text}`, okk = (x) => x.kind !== 'stop' && x.kind !== 'nostop';
-      if (fresh.length > 1) alertMsg(`🔔 ${fresh.length} new alerts · ${line(fresh[0])}`, fresh.every(okk), fresh.slice(1).map(line));
-      else if (fresh.length) alertMsg(line(fresh[0]), okk(fresh[0])); }
-      localStorage.setItem('td.alLast', it.id); } } catch (e) { /* server off */ }
+  try { const A = await lvApi('/api/alerts'); const items = A.items || []; const last = alGet('td.alLast'); const it = items[0];
+    alBadge(items);
+    if (it && it.id !== last) { if (last) { const n = items.findIndex((x) => x.id === last); const fresh = (n < 0 ? items.slice(0, 3) : items.slice(0, n)).filter((x) => x.kind !== 'test' && alImportant(x));
+      const line = (x) => `${(AL_KIND[x.kind] || ['🔔'])[0]} ${x.symbol ? x.symbol + ': ' : ''}${x.text}`;
+      if (fresh.length > 1) alertMsg(`${fresh.length} alerts need you · ${line(fresh[0])}`, false, fresh.slice(1).map(line));
+      else if (fresh.length) alertMsg(line(fresh[0]), false, []); }
+      alSet('td.alLast', it.id); } } catch (e) { /* server off */ }
 }
-setTimeout(alPoll, 3000); setInterval(alPoll, 120000);
+function alPanel() {
+  let p = $('#alpanel'); if (p) { p.remove(); return; }
+  const items = (state.alItems || []).filter((x) => x.kind !== 'test' && new Date(x.t).getTime() >= Date.now() - 7 * 864e5);
+  const seen = alGet('td.alSeen'); const k = seen ? items.findIndex((x) => x.id === seen) : items.length; const unread = k < 0 ? items.length : k;
+  if (items[0]) alSet('td.alSeen', items[0].id); alBadge(state.alItems || []);
+  let on = false; try { on = alGet('td.pushOn') === '1' && Notification.permission === 'granted'; } catch (e) { /* */ }
+  const day = (x) => { const d = new Date(x.t), t = new Date(); const y = new Date(t - 864e5);
+    return d.toDateString() === t.toDateString() ? 'Today' : d.toDateString() === y.toDateString() ? 'Yesterday' : d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
+  const F = { all: () => true, act: alImportant, NSE: (x) => alMk(x) === 'NSE', US: (x) => alMk(x) === 'US', CRYPTO: (x) => x.mk === 'CRYPTO' || /crypto/.test(x.kind) };
+  p = document.createElement('div'); p.id = 'alpanel'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Alerts');
+  const draw = (f) => { const L = items.filter(F[f]); let g = '';
+    p.querySelector('.alp-list').innerHTML = L.length ? L.map((x, i) => { const [ic, lab] = AL_KIND[x.kind] || ['•', x.kind]; const h = day(x) !== g ? (g = day(x), `<h4>${g}</h4>`) : '';
+      return `${h}<div class="alp-it${alImportant(x) ? ' bad' : ''}${items.indexOf(x) < unread ? ' new' : ''}"><span class="alp-ic">${ic}</span><div><b>${esc(x.symbol || lab)}</b> <time>${new Date(x.t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</time><p>${esc(x.text)}</p></div></div>`; }).join('')
+      : '<p class="muted">Nothing here in the last 7 days.</p>';
+    p.querySelectorAll('[data-alf]').forEach((b) => b.classList.toggle('on', b.dataset.alf === f)); };
+  p.innerHTML = `<div class="alp-hd"><b>Alerts</b><span class="muted">${unread ? unread + ' new · ' : ''}last 7 days</span><button class="ntf-x" id="alpx" aria-label="Close">✕</button></div>
+    <div class="alp-f">${[['all', 'All'], ['act', 'Needs you'], ['NSE', 'India'], ['US', 'US'], ['CRYPTO', 'Crypto']].map(([k2, t]) => `<button data-alf="${k2}">${t}</button>`).join('')}</div>
+    <div class="alp-list"></div>
+    <div class="alp-ft"><button class="bg-ghost sm" id="alpon">${on ? 'Phone alerts on ✓' : '🔔 Turn on phone alerts'}</button> <button class="bg-ghost sm" id="alprev">How alerts worked</button><div id="alprevbox"></div></div>`;
+  document.body.appendChild(p); draw('all');
+  p.querySelectorAll('[data-alf]').forEach((b) => b.addEventListener('click', () => draw(b.dataset.alf)));
+  p.querySelector('#alpx').onclick = () => p.remove();
+  p.querySelector('#alpon').onclick = (e) => alPush(e.target);
+  p.querySelector('#alprev').onclick = () => alReview(p.querySelector('#alprevbox'));
+  setTimeout(() => document.addEventListener('click', function off(e) { if (!p.isConnected) { document.removeEventListener('click', off); return; }
+    if (!p.contains(e.target) && !e.target.closest('#btn-bell')) { p.remove(); document.removeEventListener('click', off); } }), 0);
+}
+{ const bb = $('#btn-bell'); if (bb) bb.addEventListener('click', async () => { if (!state.alItems) { try { const A = await lvApi('/api/alerts'); alBadge(A.items || []); } catch (e) { alertMsg('Alerts unavailable: ' + e.message); return; } } alPanel(); }); }
+setTimeout(alPoll, 3000); setInterval(alPoll, 60000);
 /* ------------------------------------------------------------------ Today (11 Nov 2026)
    The promo screen: stocks scanned → setups found → tap one for its chart and a size calculator (your own capital
    and risk, editable) → open risk to your stops, and stops raised this week. Setups are the output of the scans,
