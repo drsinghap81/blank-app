@@ -4,8 +4,11 @@ of a landing on a rising 20 SMA and selling the 10th close after made +1.65% a t
 +0.64% / +0.58%), but -3.8% in 2026 and -3.5% in 2025 - a timing aid for Momentum stocks, NOT a tested standalone system.
   Momentum holding : the live route of tools/research/ath_confirm_test.py (monthly ATH close after a 24+ month base, buy above the next
                      day's high, out on a weekly close under the 30-week SMA), held today
-  landing          : 20 SMA rising (above its value 5 sessions ago); low <= SMA x 1.01; close >= SMA x 0.99; close in the upper half of
-                     the day's range; a push first (highest high of the 20 sessions before >= SMA x 1.05)
+  landing (band)   : 5 Dec 2026 (Amritpal: "Keep a 20 sma low high band"): band = 20 SMA of the highs / 20 SMA of the lows; 20 SMA rising
+                     (above its value 5 sessions ago); the low enters the band (<= 20 SMA of highs); the close holds above the 20 SMA of lows;
+                     close in the upper half of the day's range; a push first (highest high of the 20 sessions before >= band top x 1.04).
+                     Backtest (tools/research/sma_landing_band.py), Momentum holdings, 10-day hold: +1.34% / +0.75% a trade (2016-22 / 2023-26)
+                     vs +1.65% / +0.72% for the single-line version and +0.64% / +0.58% for any day; 2025 -4.1%, 2026 -2.4%
   trade            : buy at the landing close; sell at the 10th close after (no stop in the test; the card suggests watching a close
                      3% under the 20 SMA)
 Rows (latest close): 'landed' (today), 'active' (landed 1-9 sessions ago - day n of 10), 'near' (Momentum stock 1-3% above a rising
@@ -38,6 +41,7 @@ def scan(sym, x, reg):
     since = T[-1]["d"]; n = len(x)
     o, h, l, c = (x[k].values.astype(float) for k in "OHLC")
     s20 = x.C.rolling(20).mean().values; hh20 = x.H.rolling(20).max().values; val = (x.C * x.V).rolling(20).mean().values
+    sH = x.H.rolling(20).mean().values; sL = x.L.rolling(20).mean().values
     if val[-1] < 2e8:
         return [], None
     a = x.index.searchsorted(since)
@@ -46,7 +50,7 @@ def scan(sym, x, reg):
         if i - last < 5 or not s20[i] > s20[i - 5]:
             continue
         rng = h[i] - l[i]
-        if l[i] <= s20[i] * 1.01 and c[i] >= s20[i] * 0.99 and hh20[i - 1] >= s20[i] * 1.05 and rng > 0 and c[i] >= l[i] + 0.5 * rng:
+        if l[i] <= sH[i] and c[i] >= sL[i] and hh20[i - 1] >= sH[i] * 1.04 and rng > 0 and c[i] >= l[i] + 0.5 * rng:
             last = i
             out.append(i)
     rows = []
@@ -55,12 +59,12 @@ def scan(sym, x, reg):
         if age > HOLD:
             continue
         rows.append(dict(symbol=sym, status="landed" if age == 0 else "done" if age == HOLD else "active", land=str(x.index[i].date()), buy=round(c[i], 2), s20=round(s20[i], 2),
-                         push_pct=round((hh20[i - 1] / s20[i] - 1) * 100, 1), day=age, sell_after=HOLD - age, now=round(c[-1], 2),
-                         pnl_pct=round((c[-1] / c[i] - 1) * 100, 2), watch_stop=round(s20[-1] * 0.97, 2), mom_since=str(since.date()), i=i))
+                         push_pct=round((hh20[i - 1] / sH[i] - 1) * 100, 1), day=age, sell_after=HOLD - age, now=round(c[-1], 2),
+                         pnl_pct=round((c[-1] / c[i] - 1) * 100, 2), watch_stop=round(sL[-1] * 0.97, 2), band=[round(sL[-1], 2), round(sH[-1], 2)], mom_since=str(since.date()), i=i))
     near = None
-    if not rows and s20[-1] > s20[-6] and hh20[-1] >= s20[-1] * 1.05 and s20[-1] * 1.01 < l[-1] <= s20[-1] * 1.03:
-        near = dict(symbol=sym, status="near", gap_pct=round((l[-1] / s20[-1] - 1) * 100, 1), s20=round(s20[-1], 2), now=round(c[-1], 2),
-                    push_pct=round((hh20[-1] / s20[-1] - 1) * 100, 1), mom_since=str(since.date()), i=None)
+    if not rows and s20[-1] > s20[-6] and hh20[-1] >= sH[-1] * 1.04 and sH[-1] < l[-1] <= sH[-1] * 1.02:
+        near = dict(symbol=sym, status="near", gap_pct=round((l[-1] / sH[-1] - 1) * 100, 1), s20=round(sH[-1], 2), now=round(c[-1], 2),
+                    push_pct=round((hh20[-1] / sH[-1] - 1) * 100, 1), mom_since=str(since.date()), band=[round(sL[-1], 2), round(sH[-1], 2)], i=None)
     return rows, near
 
 
@@ -69,8 +73,10 @@ def _js(o):
 
 
 def bars(x, k=75):
-    z = x.tail(k); s = x.C.rolling(20).mean().tail(k)
-    return [[str(d.date()), round(r.H, 2), round(r.L, 2), round(r.C, 2), round(r.O, 2), None if np.isnan(m) else round(m, 2)] for d, r, m in zip(z.index, z.itertuples(), s)]
+    """[date, high, low, close, open, 20 SMA of highs, 20 SMA of lows] - the band."""
+    z = x.tail(k); a = x.H.rolling(20).mean().tail(k); b = x.L.rolling(20).mean().tail(k)
+    R = lambda v: None if np.isnan(v) else round(float(v), 2)  # noqa: E731
+    return [[str(d.date()), round(r.H, 2), round(r.L, 2), round(r.C, 2), round(r.O, 2), R(m), R(q)] for d, r, m, q in zip(z.index, z.itertuples(), a, b)]
 
 
 def main():

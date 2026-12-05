@@ -3431,12 +3431,14 @@ async function emaBounce(box) {
 function landSvg(r) {
   const B = r.bars || []; if (B.length < 10) return '';
   const W = 340, H = 190, pl = 4, pr = 52, pt = 10, pb = 18, n = B.length;
-  const lv = [...B.map((b) => b[1]), ...B.map((b) => b[2]), ...B.map((b) => b[5]).filter((v) => v), r.watch_stop].filter((v) => v > 0);
+  const lv = [...B.map((b) => b[1]), ...B.map((b) => b[2]), ...B.map((b) => b[6]).filter((v) => v), r.watch_stop].filter((v) => v > 0);
   const lo = Math.min(...lv) * 0.995, hi = Math.max(...lv) * 1.005;
   const X = (i) => pl + (i + 0.5) * (W - pl - pr) / n, Y = (v) => pt + (hi - v) / (hi - lo) * (H - pt - pb), bw = Math.max(1.2, (W - pl - pr) / n * 0.6);
   let g = B.map((b, i) => { const up = b[3] >= b[4], col = up ? '#26a69a' : '#ef5350';
     return `<line x1="${X(i)}" x2="${X(i)}" y1="${Y(b[1])}" y2="${Y(b[2])}" stroke="${col}" stroke-width="1"/><rect x="${X(i) - bw / 2}" y="${Y(Math.max(b[3], b[4]))}" width="${bw}" height="${Math.max(1, Math.abs(Y(b[3]) - Y(b[4])))}" fill="${col}"/>`; }).join('');
-  g += `<polyline points="${B.map((b, i) => (b[5] ? `${X(i)},${Y(b[5])}` : '')).filter(Boolean).join(' ')}" fill="none" stroke="#2962ff" stroke-width="1.6"/>`;
+  { const top = B.map((b, i) => (b[5] ? `${X(i)},${Y(b[5])}` : '')).filter(Boolean), bot = B.map((b, i) => (b[6] ? `${X(i)},${Y(b[6])}` : '')).filter(Boolean);   /* 20 SMA high / low band */
+    g = `<polygon points="${[...top, ...bot.reverse()].join(' ')}" fill="#2962ff" opacity=".12"/>` + g
+      + `<polyline points="${top.join(' ')}" fill="none" stroke="#2962ff" stroke-width="1.2"/><polyline points="${B.map((b, i) => (b[6] ? `${X(i)},${Y(b[6])}` : '')).filter(Boolean).join(' ')}" fill="none" stroke="#2962ff" stroke-width="1.2"/>`; }
   if (r.mark != null && B[r.mark]) {
     const k = r.mark; g += `<circle cx="${X(k)}" cy="${Y(B[k][2])}" r="7" fill="none" stroke="#ff9800" stroke-width="2"/>`;
     if (k + r.sell_after + r.day > 0 && r.status !== 'near') { const e = Math.min(n - 1, k + 10); g += `<rect x="${X(k) + bw}" y="${pt}" width="${Math.max(0, X(e) - X(k))}" height="${H - pt - pb}" fill="#ff9800" opacity=".07"/>`; }
@@ -3445,7 +3447,7 @@ function landSvg(r) {
   if (r.buy) g += lvl(r.buy, '#2e7d32', 'buy');
   g += lvl(r.watch_stop, '#ff8a98', 'watch', '3 3');
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(r.symbol)} 20 SMA landing chart" style="display:block;max-width:520px">${g}
-    <text x="${pl}" y="${H - 4}" font-size="9" fill="currentColor" opacity=".6">${esc(B[0][0])}</text><text x="${W - pr}" y="${H - 4}" font-size="9" text-anchor="end" fill="currentColor" opacity=".6">${esc(B[n - 1][0])} · blue 20 SMA</text></svg>`;
+    <text x="${pl}" y="${H - 4}" font-size="9" fill="currentColor" opacity=".6">${esc(B[0][0])}</text><text x="${W - pr}" y="${H - 4}" font-size="9" text-anchor="end" fill="currentColor" opacity=".6">${esc(B[n - 1][0])} · blue band = 20 SMA of highs / lows</text></svg>`;
 }
 async function momLanding(box) {
   if (!box) return;
@@ -3454,16 +3456,16 @@ async function momLanding(box) {
   if (!J) { box.innerHTML = '<article class="bs-c"><div class="bs-h"><span class="bs-n">⤓</span><div><b>Momentum stocks landing on the 20 SMA · watch</b><small>The first list appears after tonight\'s scan (21:25 IST).</small></div></div></article>'; return; }
   const R = (J.rows || []).filter((r) => r.status !== 'done'), N = J.near || [], rec = J.record || {}, H = J.hold || 10, all = [...R, ...N];
   const pc = (v) => `<b class="${v >= 0 ? 'up' : 'down'}">${v >= 0 ? '+' : ''}${fmt(v, 2)}%</b>`;
-  const row = (r) => { const i = all.indexOf(r); return `<li class="cb-r" data-ml="${i}" role="button" tabindex="0" style="flex-wrap:wrap"><div><b>${esc(r.symbol)}</b><small>Momentum since ${esc(r.mom_since)} · push ${fmt(r.push_pct, 1)}% above the 20 SMA</small>
-      <span class="cb-t">${r.status === 'landed' ? '<i>landed today</i>' : r.status === 'active' ? `<i>day ${r.day} of ${H}</i>` : `<i class="w">${fmt(r.gap_pct, 1)}% above the 20 SMA</i>`}</span></div>
-    <div class="cb-a">${r.status === 'near' ? `<span>20 SMA <b>${f2(r.s20)}</b><small>may land in the next sessions · close ${f2(r.now)}</small></span>`
+  const row = (r) => { const i = all.indexOf(r); return `<li class="cb-r" data-ml="${i}" role="button" tabindex="0" style="flex-wrap:wrap"><div><b>${esc(r.symbol)}</b><small>Momentum since ${esc(r.mom_since)} · push ${fmt(r.push_pct, 1)}% above the band</small>
+      <span class="cb-t">${r.status === 'landed' ? '<i>landed today</i>' : r.status === 'active' ? `<i>day ${r.day} of ${H}</i>` : `<i class="w">${fmt(r.gap_pct, 1)}% above the band</i>`}</span></div>
+    <div class="cb-a">${r.status === 'near' ? `<span>Band top <b>${f2(r.s20)}</b><small>may land in the next sessions · close ${f2(r.now)}</small></span>`
       : `<span>${r.status === 'landed' ? 'Buy at the close' : 'Bought'} <b>${f2(r.buy)}</b><small>${r.status === 'landed' ? `sell at the ${H}th close` : `now ${f2(r.now)} ${pc(r.pnl_pct)} · sell in ${r.sell_after} session${r.sell_after === 1 ? '' : 's'}`} · watch a close under ${f2(r.watch_stop)}</small></span>`}</div></li>`; };
   const L = R.filter((r) => r.status === 'landed'), A = R.filter((r) => r.status === 'active');
-  box.innerHTML = `<article class="bs-c"><div class="bs-h"><span class="bs-n">⤓</span><div><b>Momentum stocks landing on the 20 SMA · watch</b><small>Stocks the Momentum system holds whose price pulls back and lands on a rising 20 SMA after a push. Buy the landing close, sell the ${H}th close. Tap a stock for its chart.</small></div></div>
-    <p class="bs-note"><b>Watch only — a timing aid, not a system.</b> Backtest 2016–26: +1.65% a trade (2016–22) and +0.72% (2023–26) against +0.6% for buying on any day, but <b>negative in 2025 and 2026</b> (about −3.5% a trade) and about 1 in 2 trades loses. Dashed line = a close 3% under the 20 SMA, a sensible protective exit. Forward record: ${rec.n ? `${rec.n} landings, ${rec.closed} closed${rec.closed ? `, ${rec.won} won, avg ${rec.avg_pct >= 0 ? '+' : ''}${fmt(rec.avg_pct, 2)}%` : ''}` : 'starts tonight'}.</p>
+  box.innerHTML = `<article class="bs-c"><div class="bs-h"><span class="bs-n">⤓</span><div><b>Momentum stocks landing on the 20 SMA band · watch</b><small>Stocks the Momentum system holds whose price pulls back into the rising 20 SMA band (20 SMA of the highs and of the lows) after a push and closes above the band's bottom. Buy the landing close, sell the ${H}th close. Tap a stock for its chart.</small></div></div>
+    <p class="bs-note"><b>Watch only — a timing aid, not a system.</b> Backtest 2016–26: +1.34% a trade (2016–22) and +0.75% (2023–26) against about +0.6% for buying on any day, but <b>negative in 2025 and 2026</b> (−4.1% and −2.4% a trade) and about 1 in 2 trades loses. Dashed line = a close 3% under the band's bottom, a sensible protective exit. Forward record: ${rec.n ? `${rec.n} landings, ${rec.closed} closed${rec.closed ? `, ${rec.won} won, avg ${rec.avg_pct >= 0 ? '+' : ''}${fmt(rec.avg_pct, 2)}%` : ''}` : 'starts tonight'}.</p>
     <p class="bs-p"><b>Landed today · ${L.length}</b></p><ul class="cb-l">${L.map(row).join('') || '<li class="cb-none">None today</li>'}</ul>
     <p class="bs-p"><b>Active · day 1–${H - 1} · ${A.length}</b></p><ul class="cb-l">${A.map(row).join('') || '<li class="cb-none">None right now</li>'}</ul>
-    <p class="bs-p"><b>Near the 20 SMA · may land next · ${N.length}</b></p><ul class="cb-l">${N.map(row).join('') || '<li class="cb-none">None right now</li>'}</ul>
+    <p class="bs-p"><b>Just above the band · may land next · ${N.length}</b></p><ul class="cb-l">${N.map(row).join('') || '<li class="cb-none">None right now</li>'}</ul>
     ${(J.recent || []).length ? `<details class="info"><summary>Last closed landings</summary><p class="lv-sub">${J.recent.map((e) => `${esc(e.symbol)} landed ${esc(e.land)} at ${f2(e.buy)} → ${e.sell != null ? f2(e.sell) : '–'} ${e.ret_pct != null ? pc(e.ret_pct) : ''}`).join('<br>')}</p></details>` : ''}
     <p class="bs-note">Scan ${esc(J.asof || '')}.</p></article>`;
   box.querySelectorAll('[data-ml]').forEach((b) => b.addEventListener('click', (ev) => {
