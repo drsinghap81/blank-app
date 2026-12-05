@@ -8210,6 +8210,8 @@ def auto_chart(body: BTChart, _=Depends(auth)):
         if not body.token:                                                  # 5 Dec 2026: expired contract -> its underlying straight away
             tk = None
             try:                                   # 6 Dec 2026: NSE stocks from the broker's equity token list (the master is trimmed to F&O)
+                if not getattr(broker, "tokens", None) and hasattr(broker, "_session"):
+                    broker._session()                  # loads the equity token list
                 tk = (getattr(broker, "tokens", None) or {}).get(f"{body.und.upper()}-EQ", {}).get("token")
             except Exception:  # noqa: BLE001
                 tk = None
