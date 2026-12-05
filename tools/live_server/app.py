@@ -7021,7 +7021,16 @@ def alerts_list(mk: str = "", _=Depends(auth)):
     A = alerts_load(); L = list(reversed(A.get("items", [])))
     if mk:
         L = [x for x in L if (("US" if (x.get("text", "").startswith("US ") or x.get("kind") == "pie") else (x.get("mk") or "NSE")) == mk)]
-    return dict(items=L[:50], push=len(A.get("subs", [])))
+        return dict(items=L[:50], push=len(A.get("subs", [])))
+    # 5 Dec 2026 (Amritpal: "No coindcx notifications" in the bell): the newest 50 overall let busy India alerts push the quieter markets
+    # out. The bell now gets every alert of the last 7 days (at most 400), and at least the newest 20 of each market even if older.
+    cut = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat(timespec="seconds"); mko = lambda x: "CRYPTO" if (x.get("mk") == "CRYPTO" or "crypto" in str(x.get("kind") or "")) else (x.get("mk") or "NSE")  # noqa: E731
+    keep, per = [], {}
+    for x in L:
+        m = mko(x); per[m] = per.get(m, 0) + 1
+        if (str(x.get("t") or "") >= cut and len(keep) < 400) or per[m] <= 20:
+            keep.append(x)
+    return dict(items=keep, push=len(A.get("subs", [])))
 
 
 # 27 Nov 2026 (Amritpal: "whatever notifications or alerts have been generated till date ... categorise them and tell me how they

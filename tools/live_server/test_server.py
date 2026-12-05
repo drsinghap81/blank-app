@@ -556,6 +556,13 @@ def test_alerts(tmp_path):
     A.alert("raised", "INFY", "Stop raised to 1,500", key="raised:INFY:d")
     j = c.get("/api/alerts", headers=h).json()
     assert [x["symbol"] for x in j["items"]] == ["INFY", "TCS"] and j["push"] == 0
+    for i in range(80):                                            # 5 Dec 2026: busy India alerts must not hide the crypto ones
+        A.alert("exit", f"S{i}", "x", key=f"x{i}")
+    A.alert("crypto_sq", "CRYPTO", "ETH paper long", key="c1", mk="CRYPTO")
+    for i in range(80):
+        A.alert("exit", f"T{i}", "x", key=f"y{i}")
+    j = c.get("/api/alerts", headers=h).json()
+    assert any(x.get("mk") == "CRYPTO" for x in j["items"]) and len(j["items"]) >= 160
     try:
         import cryptography  # noqa: F401
         k = c.get("/api/push/key", headers=h).json()["key"]; assert len(k) > 80
