@@ -2718,3 +2718,21 @@ def test_crypto_sq_combined_live():
         assert bot._leg_open("2%", 1, 1500, 1497, T.now - 600) is False           # a stale entry is never chased
     finally:
         S.time, CL.time = ot, olt
+
+
+def test_risk_cap_once(tmp_path):
+    """5 Dec 2026: one-time cap of Momentum / Trend 9/21 risk at 0.75% (never raises a lower one); the app can set Momentum risk."""
+    A, c = client(tmp_path)
+    import json as _j
+    _j.dump(dict(n=5, swing_risk=1.0), open(os.path.join(A.DATA, "picks.json"), "w"))
+    A.RISK = 0.006                                   # 0.6% x 10 / 5 picks = 1.2% -> capped 1% before
+    A._risk_cap_once()
+    assert abs(A.risk_now() - 0.0075) < 1e-9 and abs(A.swing_risk() - 0.0075) < 1e-9
+    _j.dump(dict(n=10, swing_risk=0.5), open(os.path.join(A.DATA, "picks.json"), "w"))
+    A.RISK = 0.004
+    A._risk_cap_once()
+    assert abs(A.risk_now() - 0.004) < 1e-9 and abs(A.swing_risk() - 0.005) < 1e-9   # lower settings kept
+    A._risk_cap_once()                                                                # runs once only
+    tok = c.post("/api/login", json={"password": "pw"}).json()["token"]
+    r = c.post("/api/picks", json={"risk": 0.5}, headers={"Authorization": "Bearer " + tok}).json()
+    assert r["risk_pct"] == 0.5

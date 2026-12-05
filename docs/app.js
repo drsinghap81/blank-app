@@ -909,7 +909,9 @@ function lvSwingSize(rows, C0, idle, sr, sel) {
 }
 function lvSwingHead(sr, idle, mk, nOpen) {
   const opts = [0.25, 0.5, 0.75, 1].concat([+riskForBudget(lvBudget()).toFixed(2)]).filter((v, i, a) => a.indexOf(v) === i).sort((a, b) => a - b);
-  return `<label class="lv-sub lv-pick-n">Risk per trade (Trend 9/21, retests, patterns) <select id="lvsr">${opts.map((v) => `<option value="${v}" ${Math.abs(v - sr) < 0.005 ? 'selected' : ''}>${fmt(v, 2)}%${Math.abs(v - riskForBudget(lvBudget())) < 0.005 ? ' (your loss limit)' : ''}</option>`).join('')}</select>
+  const mr = state._lvMomRisk;   // 5 Dec 2026: Momentum risk set on the server (one-time cap 0.75%: total open risk across all bots ≈ 15%)
+  return (mr != null ? `<label class="lv-sub lv-pick-n">Risk per trade (Momentum, new entries) <select id="lvmr">${[0.25, 0.5, 0.75, 1].concat([+(+mr).toFixed(2)]).filter((v, i, a) => a.indexOf(v) === i).sort((a, b) => a - b).map((v) => `<option value="${v}" ${Math.abs(v - mr) < 0.005 ? 'selected' : ''}>${fmt(v, 2)}%</option>`).join('')}</select><span>Holdings keep their size; this sizes new buys. 0.75% keeps total open risk across all bots near 15%.</span></label>` : '')
+    + `<label class="lv-sub lv-pick-n">Risk per trade (Trend 9/21, retests, patterns) <select id="lvsr">${opts.map((v) => `<option value="${v}" ${Math.abs(v - sr) < 0.005 ? 'selected' : ''}>${fmt(v, 2)}%${Math.abs(v - riskForBudget(lvBudget())) < 0.005 ? ' (your loss limit)' : ''}</option>`).join('')}</select>
     <span>Cash these can use (capital minus Momentum picks, minus 15% kept for Momentum): <b>${money(idle, mk)}</b>${nOpen != null ? ` · ${nOpen} swing trade(s) open` : ''}. Each system is also held to its max % above.</span></label>`;
 }
 function lvIdle(P, C0) { // no broker link: capital minus your ATH picks, minus the 15% reserve
@@ -1276,6 +1278,7 @@ async function loadLive() {
   const inUseN = S && S.buckets ? Object.fromEntries(S.buckets.map((b) => [b.key, b.used])) : rows.reduce((a, r) => { if (!r.skip && r.qty > 0 && r.tier !== 'more' && (r.tier === 'swing' ? r.want !== false : (S ? true : r.picked))) a[bkOf(r)] = (a[bkOf(r)] || 0) + r.value; return a; }, {});
   const nP = S && S.picks ? S.picks : lvN('NSE'); const rP = S && S.risk_pct ? S.risk_pct : lvRiskN(nP);
   state._lvGuardRisk = S && S.guard ? S.guard.risk_pct : +rP.toFixed(2);
+  state._lvMomRisk = S && S.risk_pct ? +S.risk_pct : null;
   const live = S && S.mode === 'LIVE';
   const head = S ? `<div class="lv-card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Angel One</b><span class="lv-mode ${live ? 'live' : 'dry'}">${live ? 'LIVE ORDERS' : 'DRY RUN'}</span></div>
       <div class="lv-kpis"><div><span>Capital</span><b>${money(S.capital, 'NSE')}</b></div><div><span>Cash</span><b>${money(S.cash, 'NSE')}</b></div><div><span>Free slots</span><b>${S.slots} of 10</b></div></div>
@@ -1454,6 +1457,9 @@ async function loadLive() {
     const idle = Math.max(0, (S ? S.cash : C0i) - plan - 0.15 * C0i); lvIdleCard($('#lvidle'), idle, !!S); lvCurveCard($('#lvcurves')); }
   if (!S) lvSelWire(el, 'NSE', P.asof, rows, nP, lvSel('NSE', P.asof, P.top || [], nP));
   lvSwWire(el, 'NSE', P.asof, rows);
+  const mrs = $('#lvmr'); if (mrs) mrs.addEventListener('change', async () => {
+    try { const j = await lvApi('/api/picks', { method: 'POST', body: JSON.stringify({ risk: +mrs.value }) }); alertMsg(`Momentum: ${fmt(j.risk_pct, 2)}% risk a trade on new buys.`, true); } catch (e) { alertMsg(`Not saved (${e.message}) - update the server first.`); }
+    lvKeep(); });
   const srs = $('#lvsr'); if (srs) srs.addEventListener('change', async () => {
     try { localStorage.setItem('td.lvSR_NSE', srs.value); } catch (e) { /* private mode */ }
     if (S) { try { await lvApi('/api/picks', { method: 'POST', body: JSON.stringify({ n: nP, swing_risk: +srs.value }) }); } catch (e) { alertMsg(`Server not updated yet (${e.message}); it picks this up after its next update.`); } }

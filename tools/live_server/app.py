@@ -120,7 +120,26 @@ def alloc() -> dict:
 
 
 def risk_now() -> float:
+    r = _picks_cfg().get("risk")              # 5 Dec 2026: Momentum risk set in the app (picks.json); else the drawdown-budget rule
+    if r is not None:
+        return max(0.0025, min(MAX_RISK, float(r) / 100))
     return min(MAX_RISK, RISK * MAX_POSITIONS / picks())
+
+
+def _risk_cap_once():
+    """5 Dec 2026 (Amritpal: total open risk within ~15% -> "Yes" to 0.75% for NEW stock-system entries): one-time cap of Momentum
+    and Trend 9/21 risk at 0.75% a trade. Never raises a lower setting; open holdings keep their size (sizing applies at entry)."""
+    p = os.path.join(DATA, "picks.json")
+    try:
+        cfg = _picks_cfg()
+        if cfg.get("risk_v") == 1:
+            return
+        cfg["risk"] = round(min(0.75, risk_now() * 100), 3)
+        cfg["swing_risk"] = round(min(0.75, swing_risk() * 100), 3)
+        cfg["risk_v"] = 1
+        os.makedirs(DATA, exist_ok=True); json.dump(cfg, open(p, "w"))
+    except Exception:  # noqa: BLE001
+        pass
 MAX_ORDER_VALUE = float(ENV.get("MAX_ORDER_VALUE", "300000"))
 MAX_ORDERS_DAY = int(ENV.get("MAX_ORDERS_DAY", "10"))
 # protective stop on Angel (GTT) after each filled buy. 9/21: at the plan stop (as backtested, intraday 5-day-low stop).
@@ -281,6 +300,7 @@ class Picks(BaseModel):
     n: int | None = None
     swing_risk: float | None = None
     capital: float | None = None     # trading capital set in the app; 0 = use the account value; never above the account value
+    risk: float | None = None        # 5 Dec 2026: Momentum risk per trade % (0.25-1); None = keep
     alloc: dict | None = None        # bucket -> max % of capital it may hold (Live "Systems & allocation")
     idx_gate: bool | str | None = None   # 26 Nov 2026: Momentum gate - "off", "trend" (Nifty 500 + size index trend) or "rsi60" (weekly RSI >= 60: market, size, sector)
 
@@ -305,7 +325,9 @@ def set_picks(body: Picks, _=Depends(auth)):
         if k in BUCKETS:
             al[k] = max(0.0, min(100.0, float(v)))
     ig = gate_mode(cfg.get("idx_gate")) if body.idx_gate is None else gate_mode(body.idx_gate)
-    json.dump(dict(n=n, swing_risk=sr, capital=capv, alloc=al, alloc_v=ALLOC_V, idx_gate=ig, at=time.time()), open(os.path.join(DATA, "picks.json"), "w"))
+    rk = cfg.get("risk") if body.risk is None else max(0.25, min(MAX_RISK * 100, float(body.risk)))
+    json.dump(dict(n=n, swing_risk=sr, risk=rk, risk_v=cfg.get("risk_v"), capital=capv, alloc=al, alloc_v=ALLOC_V, idx_gate=ig, at=time.time()),
+              open(os.path.join(DATA, "picks.json"), "w"))
     log("picks", n=n, swing_risk=sr, capital=capv, alloc=al, idx_gate=ig)
     return dict(picks=n, risk_pct=round(risk_now() * 100, 2), swing_risk_pct=round(swing_risk() * 100, 2), capital=capv, alloc=alloc(), idx_gate=ig)
 
@@ -7757,6 +7779,7 @@ def _tb_loss_limit_once():
 def _start():
     _tb_loss_limit_once()
     if ENV.get("MOCK_BROKER") != "1":
+        _risk_cap_once()
         import threading
         threading.Thread(target=_loop, daemon=True).start()
         threading.Thread(target=_tb_loop, daemon=True).start()
