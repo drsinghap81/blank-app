@@ -2672,6 +2672,49 @@ def test_crypto_sq_15m_book():
     ev = b.bar_close(quiet, c, h, l, c, n - 1)
     assert ev and ev[0][0] == "setup" and ev[0][1]["exp"] == quiet + 4 * 900
     try:
-        bot.set_live("ETH", False, book="15m Q"); assert False
+        bot.set_live("ETH", False, books=[]); assert False
     except ValueError as e:
-        assert "paper only" in str(e)
+        assert "at least one" in str(e)
+
+
+def test_crypto_sq_combined_live():
+    """5 Dec 2026: live mirrors several ticked books as legs of ONE CoinDCX position: each fill adds its own risk-sized qty, each exit
+    takes only its leg out, the CoinDCX stop sits at the farthest stop on the net side; a CoinDCX-side close is never re-opened."""
+    import tempfile
+    import crypto_sq as S
+
+    class FT:
+        now = 1_800_000_000
+        def time(self): return self.now
+        def sleep(self, s): pass
+    import crypto_live as CL
+    T = FT(); ot, olt = S.time, CL.time; S.time = T; CL.time = T
+    try:
+        class F:
+            def __init__(s): s.net = 0.0; s.orders = []; s.stops = []
+            def has_keys(s): return True
+            def usdtinr(s): return 100.0
+            def market(s, pair, side, q, lev): s.orders.append((side, q)); s.net = round(s.net + (q if side == "buy" else -q), 3)
+            def position(s, pair): return dict(id="P1", active_pos=s.net, avg_price=1500) if abs(s.net) > 0 else None
+            def set_stop(s, pid, st): s.stops.append(st)
+            def exit(s, pid): s.orders.append(("exit",)); s.net = 0.0
+        dx = F(); bot = S.CryptoSQ(tempfile.mkdtemp(), dcx=dx); bot.price = 1500
+        c = bot.set_live("ETH", True, inr=50000, lev=3, risk=0.25, books=["2%", "15m Q"])
+        assert c["books"] == ["2%", "15m Q"]
+        assert bot._leg_open("6%", 1, 1500, 1497, T.now) is False              # not ticked -> no order
+        assert bot._leg_open("2%", 1, 1500, 1497, T.now) is True
+        q1 = dx.net; assert q1 > 0 and dx.stops[-1] == 1497
+        assert bot._leg_open("15m Q", 1, 1500, 1490, T.now) is True           # second long adds; stop moves to the farther one
+        assert dx.net > q1 and dx.stops[-1] == 1490
+        bot._leg_close("2%", "20/200 2% apart")                                # only the 2% leg comes out
+        assert abs(dx.net - bot._legs()["15m Q"]["qty"]) < 1e-9 and "2%" not in bot._legs()
+        dx.net = 0.0; n0 = len(dx.orders)                                      # CoinDCX stop filled
+        bot._leg_close("15m Q", "Stop (setup candle)")
+        assert bot._legs() == {} and dx.net == 0.0 and len(dx.orders) == n0       # nothing sent / re-opened after CoinDCX went flat
+        assert bot._leg_open("2%", -1, 1500, 1503, T.now) and dx.net < 0          # a short leg
+        assert bot._leg_open("15m Q", 1, 1500, 1495, T.now)                       # an opposite leg nets against it
+        bot._leg_close("2%", "exit")
+        assert abs(dx.net - bot._legs()["15m Q"]["qty"]) < 1e-9
+        assert bot._leg_open("2%", 1, 1500, 1497, T.now - 600) is False           # a stale entry is never chased
+    finally:
+        S.time, CL.time = ot, olt

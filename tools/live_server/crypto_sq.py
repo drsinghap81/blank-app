@@ -46,7 +46,7 @@ BOOKS = {"2%": 0.02, "6%": 0.06, "15m Q": 0.02}
 # (the 5-minute live rules: +0.45R, 76 a year, +34R, worst run -127R). Paper only (live mirrors the 2% or 6% book).
 TF = {"2%": 300, "6%": 300, "15m Q": 900}
 QUIET = set(range(19, 24)) | set(range(0, 13))
-LIVE_BOOKS = ("2%", "6%")
+LIVE_BOOKS = ("2%", "6%", "15m Q")   # 5 Dec 2026 (Amritpal: "Give me a tick mark multiple selection"): live may mirror several books
 COST = 0.0015
 CAP = 50000.0
 RISK = 0.0025
@@ -221,9 +221,53 @@ class CryptoSQ(LiveMirror):
 
     # ---------------------------------------------------------------- live config (capital, risk %, leverage, which book)
     def _lcfg(self, coin):
-        return self.st.setdefault("live", {}).setdefault(coin, dict(on=False, inr=50000, lev=3, risk=0.25, book="2%"))
+        c = self.st.setdefault("live", {}).setdefault(coin, dict(on=False, inr=50000, lev=3, risk=0.25, book="2%"))
+        if not c.get("books"):
+            c["books"] = [c.get("book") or "2%"]
+        c["book"] = c["books"][0]                                               # older app versions read one book
+        return c
 
-    def set_live(self, coin, on, inr=None, lev=None, risk=None, book=None):
+    # 5 Dec 2026: COMBINED live mirror. CoinDCX holds ONE net position per coin, so every ticked book is a "leg" of it:
+    #  - a ticked book's paper fill  -> a market order of that leg's own risk-sized quantity (adds to / nets against the position)
+    #  - that book's paper stop / exit -> a market order taking just that leg's quantity back out (reconciled to the remaining legs)
+    #  - the CoinDCX stop-market sits at the FARTHEST stop of the legs on the position's side (a safety net if the server is down);
+    #    nearer leg stops are run by the bot on 1-minute data (checked every 10 s)
+    #  - CoinDCX flat while legs are recorded (its stop filled, or closed by hand) -> the legs are cleared, never re-opened
+    def _legs(self):
+        if "legs" not in self.st:                                               # a position opened by the single-book version -> one leg
+            lp = (self.st.get("lpos") or {}).get(COIN); b = ((self.st.get("live") or {}).get(COIN) or {}).get("book") or "2%"
+            self.st["legs"] = {b: dict(side=lp["side"], qty=lp["qty"], stop=lp["stop"], entry=lp.get("avg"), t=lp.get("t"))} if lp else {}
+        return self.st["legs"]
+
+    def _net(self):
+        return round(sum(L["side"] * L["qty"] for L in self._legs().values()), 3)
+
+    def _exch(self):
+        p = self.dcx.position(ct.PAIRS[COIN])
+        return p, (float(p.get("active_pos") or 0) if p else 0.0)
+
+    def _sync(self, p):
+        """CoinDCX stop at the farthest stop of the legs on the net side; the app's lpos summary."""
+        net = self._net(); L = [x for x in self._legs().values() if x["side"] * net > 0]
+        if not p or not L or abs(net) < 0.001:
+            self._lpos().pop(COIN, None); return
+        st = self._rd(COIN, min(x["stop"] for x in L) if net > 0 else max(x["stop"] for x in L))
+        old = (self._lpos().get(COIN) or {}).get("stop")
+        if st != old:
+            try:
+                self.dcx.set_stop(p["id"], st)
+            except Exception as ex:  # noqa: BLE001
+                self.note(f"LIVE ERROR setting the CoinDCX stop: {str(ex)[:160]} - set it in the CoinDCX app", push=True)
+        self._lpos()[COIN] = dict(side=1 if net > 0 else -1, qty=abs(net), id=p["id"], avg=p.get("avg_price"), stop=st, t=int(time.time()),
+                                  legs={k: dict(side="BUY" if x["side"] > 0 else "SELL", qty=x["qty"], stop=x["stop"]) for k, x in self._legs().items()})
+
+    def _order(self, side, q, lev):
+        q = round(abs(q), 3)
+        if q >= 0.001:
+            self.dcx.market(ct.PAIRS[COIN], "buy" if side > 0 else "sell", q, lev)
+            time.sleep(2)
+
+    def set_live(self, coin, on, inr=None, lev=None, risk=None, book=None, books=None):
         """inr = the capital the risk % is taken from (not a fixed Rs a trade); lev = the most leverage a position may use."""
         if coin != COIN:
             raise ValueError("ETH only")
@@ -241,17 +285,18 @@ class CryptoSQ(LiveMirror):
                 if not (0.05 <= risk <= 1.0):
                     raise ValueError("risk 0.05% - 1% of capital a trade")
                 c["risk"] = round(float(risk), 3)
-            if book is not None:
-                if book not in LIVE_BOOKS:
-                    raise ValueError("book 2% or 6% (the 15-minute book is paper only)")
-                if book != c.get("book") and COIN in self._lpos():
-                    raise ValueError("a live position is open - change the book after it closes")
-                c["book"] = book
+            if books is None and book is not None:
+                books = [book]
+            if books is not None:
+                books = [b for b in LIVE_BOOKS if b in books]
+                if not books:
+                    raise ValueError("tick at least one book")
+                c["books"] = books; c["book"] = books[0]                      # an unticked book's open leg is still closed by its own exit
             if on and not self.dcx.has_keys():
                 raise ValueError("add the CoinDCX API key on the server first (deploy/coindcx_keys.sh)")
             c["on"] = bool(on)
             self.note(f"LIVE {'ON' if on else 'OFF'}: capital Rs {c['inr']:,}, risk {c['risk']}% a trade (about Rs {c['inr'] * c['risk'] / 100:,.0f}), "
-                      f"up to {c['lev']}x, mirrors the {c['book']} book" + ("; joins at the next entry" if on else "; an open CoinDCX position keeps its stop there"))
+                      f"up to {c['lev']}x, mirrors: {', '.join(c['books'])}" + ("; joins at the next entry" if on else "; an open CoinDCX position keeps its stop there"))
             self._save()
             return dict(c)
 
@@ -264,37 +309,75 @@ class CryptoSQ(LiveMirror):
         q, why = ct.size_qty(notional, fx, px, COIN)
         return q, c["lev"], notional, why
 
-    def _live_open(self, coin, side, px, stop, ts=None):
-        """risk-based size (not the base class's fixed Rs a trade)."""
-        c = self._lcfg(coin)
-        if not c.get("on") or coin in self._lpos():
-            return
-        if ts is not None and time.time() - ts > 120:      # a 5-minute system: never chase an entry more than 2 minutes old
-            self.note(f"LIVE: the paper entry was {int((time.time() - ts) / 60)} min ago (server catch-up) - no live order", push=True)
-            return
+    def _leg_open(self, k, side, px, stop, ts):
+        """a ticked book's paper entry filled -> its live leg. True when the order went through."""
+        c = self._lcfg(COIN)
+        if not c.get("on") or k not in c["books"] or k in self._legs():
+            return False
+        if time.time() - ts > 120:                         # never chase an entry more than 2 minutes old
+            self.note(f"LIVE ({k}): the paper entry was {int((time.time() - ts) / 60)} min ago (server catch-up) - no live order", push=True)
+            return False
+        if self.price is not None and ((side > 0 and self.price <= stop) or (side < 0 and self.price >= stop)):
+            self.note(f"LIVE ({k}): no order - the price is already through the stop", push=True); return False
         try:
             q, lev, notional, why = self._size(px, stop)
             if q < 0.001:
-                self.note(f"LIVE: no order - {why}", push=True); return
-            if (side > 0 and self.price is not None and self.price <= stop) or (side < 0 and self.price is not None and self.price >= stop):
-                self.note("LIVE: no order - the price is already through the stop", push=True); return
-            self.dcx.market(ct.PAIRS[coin], "buy" if side > 0 else "sell", q, lev)
-            time.sleep(2)
-            p = self.dcx.position(ct.PAIRS[coin])
-            if p and abs(float(p.get("active_pos") or 0)) > 0:
-                st = self._rd(coin, stop)
-                self.dcx.set_stop(p["id"], st)
-                self._lpos()[coin] = dict(side=side, qty=q, id=p["id"], avg=p.get("avg_price"), stop=st, t=int(time.time()))
-                self.note(f"LIVE: {'bought' if side > 0 else 'sold'} {q} ETH on CoinDCX at ~${float(p.get('avg_price') or px):,.2f} "
-                          f"(about Rs {notional:,.0f}, {lev}x), stop-market ${st:,.2f}", push=True)
-            else:
-                self.note("LIVE: order sent but no position seen on CoinDCX - check the CoinDCX app", push=True)
+                self.note(f"LIVE ({k}): no order - {why}", push=True); return False
+            p, act = self._exch()
+            if self._legs() and abs(act) < 0.001:
+                self.note("LIVE: CoinDCX is flat while legs were recorded (its stop filled or it was closed by hand) - legs cleared", push=True)
+                self._legs().clear()
+            self._order(side, q, lev)
+            p, act = self._exch()
+            self._legs()[k] = dict(side=side, qty=q, stop=float(stop), entry=round(px, 2), t=int(time.time()))
+            if abs(act - self._net()) >= 0.001:
+                self.note(f"LIVE ({k}): CoinDCX shows {act:+.3f} ETH but the legs add up to {self._net():+.3f} - check the CoinDCX app", push=True)
+            self._sync(p)
+            self.note(f"LIVE ({k}): {'bought' if side > 0 else 'sold'} {q} ETH on CoinDCX (about Rs {notional:,.0f}, {lev}x); "
+                      f"position now {act:+.3f} ETH, CoinDCX stop ${(self._lpos().get(COIN) or {}).get('stop', 0):,.2f}", push=True)
+            return True
         except Exception as ex:  # noqa: BLE001
             try:
                 msg = self.dcx.explain(ex) if hasattr(self.dcx, "explain") else str(ex)[:180]
             except Exception:  # noqa: BLE001
                 msg = str(ex)[:180]
-            self.note(f"LIVE ERROR: {msg} - check the CoinDCX app", push=True)
+            self.note(f"LIVE ERROR ({k}): {msg} - check the CoinDCX app", push=True)
+            return False
+
+    def _leg_close(self, k, why):
+        """that book's paper trade closed -> take its leg out of the CoinDCX position (never re-opens a position CoinDCX already closed)."""
+        if k not in self._legs():
+            return
+        c = self._lcfg(COIN)
+        try:
+            p, act = self._exch()
+            if abs(act) < 0.001:
+                self._legs().clear(); self._lpos().pop(COIN, None)
+                self.note(f"LIVE ({k}): CoinDCX already flat ({why}) - live is flat", push=True); return
+            self._legs().pop(k)
+            want = self._net(); delta = want - act
+            if abs(want) < 0.001:
+                self.dcx.exit(p["id"]); time.sleep(2)
+            elif abs(delta) >= 0.001:
+                self._order(1 if delta > 0 else -1, delta, c.get("lev", 1))
+            p, act = self._exch()
+            self._sync(p) if abs(act) >= 0.001 else self._lpos().pop(COIN, None)
+            self.note(f"LIVE ({k}): leg closed on CoinDCX ({why}); position now {act:+.3f} ETH", push=True)
+        except Exception as ex:  # noqa: BLE001
+            self.note(f"LIVE ERROR closing the {k} leg: {str(ex)[:180]} - check the CoinDCX app", push=True)
+
+    def _live_check(self, coin):
+        """every 5 minutes: CoinDCX flat while legs are recorded -> clear them (its stop filled, or closed by hand)."""
+        if not self._legs() or time.time() - self.st.get("lchk", 0) < 300 or not self.dcx.has_keys():
+            return
+        self.st["lchk"] = time.time()
+        try:
+            p, act = self._exch()
+        except Exception:  # noqa: BLE001
+            return
+        if abs(act) < 0.001:
+            self._legs().clear(); self._lpos().pop(COIN, None)
+            self.note("LIVE: no position on CoinDCX any more (its stop filled, or closed by hand) - live is flat until the next entry", push=True)
 
     # ---------------------------------------------------------------- data
     def _load_bars(self, now):
@@ -308,7 +391,7 @@ class CryptoSQ(LiveMirror):
         return Book(BOOKS[k], self.st["books"].setdefault(k, Book(BOOKS[k]).d), tf=TF[k], quiet=TF[k] == 900)
 
     def _events(self, k, ev):
-        main = self._lcfg(COIN).get("book", "2%") == k
+        main = k in self._lcfg(COIN)["books"] or k in self._legs()
         for kind, x in ev:
             if kind == "setup":
                 self.note(f"{k} book: setup - {'buy' if x['side'] > 0 else 'sell'} stop ${x['entry']:,.2f}, stop-loss ${x['stop']:,.2f} "
@@ -318,14 +401,11 @@ class CryptoSQ(LiveMirror):
             elif kind == "fill":
                 self.note(f"{k} book: paper {'long' if x['side'] > 0 else 'short'} at ${x['entry']:,.2f}, stop ${x['stop']:,.2f}, "
                           f"size about Rs {x['notional']:,.0f}", push=main)
-                if main:
-                    self._live_open(COIN, x["side"], x["entry"], x["stop"], x["ets"])
-                    if COIN in self._lpos():
-                        x["live"] = True; x["live_qty"] = self._lpos()[COIN].get("qty"); x["live_avg"] = self._lpos()[COIN].get("avg")
+                if self._leg_open(k, x["side"], x["entry"], x["stop"], x["ets"]):
+                    x["live"] = True; x["live_qty"] = self._legs()[k]["qty"]; x["live_avg"] = (self._lpos().get(COIN) or {}).get("avg")
             elif kind in ("stop", "exit"):
                 self.note(f"{k} book: closed at ${x['exit']:,.2f} ({x['why']}) {x['pct']:+.2f}% = {x['R']:+.2f}R, Rs {x['pnl']:+,.0f}", push=main)
-                if main:
-                    (self._live_after_stop if kind == "stop" else lambda c: self._live_close(c, x["why"]))(COIN)
+                self._leg_close(k, x["why"])
 
     def _pass(self):
         now = int(time.time())
@@ -418,7 +498,7 @@ class CryptoSQ(LiveMirror):
                           "squeeze that is widening; stop-entry past the setup candle (3 bars), stop at its other end, out when the 20/200 are "
                           "2% (or 6%) apart; a third paper book runs the same squeeze on 15-minute bars in the quiet hours (6 am - midnight Melbourne) "
                           "without the Bollinger test", capital=CAP, risk_pct=RISK * 100, cost_pct=COST * 100, books=books,
-                    notes=(self.st.get("notes") or [])[-40:], last_run=self.last_run, last_error=self.last_error, **self.live_status())
+                    notes=(self.st.get("notes") or [])[-40:], last_run=self.last_run, last_error=self.last_error, legs=self._legs(), **self.live_status())
 
     def loop(self):
         while True:

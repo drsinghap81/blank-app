@@ -7483,6 +7483,7 @@ class BotLive(BaseModel):
     lev: int | None = None
     risk: float | None = None        # 5 Dec 2026: ETH squeeze bot - % of capital risked a trade
     book: str | None = None          # 5 Dec 2026: ETH squeeze bot - which paper book live mirrors ("2%" / "6%")
+    books: list[str] | None = None   # 5 Dec 2026: ETH squeeze bot - the ticked books live mirrors together (one combined position)
     password: str = ""
     confirm: str = ""
 
@@ -7501,7 +7502,7 @@ def crypto_bot_live(body: BotLive, request: Request, _=Depends(auth)):
         raise HTTPException(400, "the squeeze bot trades ETH only")
     job, name = jobs[body.bot][0](), jobs[body.bot][1]
     cur = job._lcfg(coin)
-    up = (body.live and not cur.get("on")) or (body.inr or 0) > cur.get("inr", 0) or (body.lev or 0) > cur.get("lev", 1) or (body.risk or 0) > cur.get("risk", 0)
+    up = (body.live and not cur.get("on")) or (body.inr or 0) > cur.get("inr", 0) or (body.lev or 0) > cur.get("lev", 1) or (body.risk or 0) > cur.get("risk", 0) or bool(set(body.books or []) - set(cur.get("books") or [cur.get("book")]))
     if up:
         ip = request.client.host if request.client else "?"
         n, t0 = FAILS.get(ip, (0, 0))
@@ -7516,7 +7517,7 @@ def crypto_bot_live(body: BotLive, request: Request, _=Depends(auth)):
         if own and own != name:
             raise HTTPException(409, f"{own} is already LIVE on {coin}. CoinDCX holds one position per coin - turn {own} off for {coin} first.")
     try:
-        c = job.set_live(coin, body.live, inr=body.inr, lev=body.lev, risk=body.risk, book=body.book) if body.bot == "sq" else \
+        c = job.set_live(coin, body.live, inr=body.inr, lev=body.lev, risk=body.risk, book=body.book, books=body.books) if body.bot == "sq" else \
             job.set_live(coin, body.live, inr=body.inr, lev=body.lev)
     except ValueError as ex:
         raise HTTPException(400, str(ex))
