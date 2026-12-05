@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-04 21:42 UTC",
+"generated": "2026-12-05 10:43 UTC",
 "method": "News clues: government / regulator actions that can move a whole industry (22 Nov 2026, Amritpal, after the PSU-bank look-back\nfound the 21 Oct \"FDI cap in PSU banks to 49%\" report a week before the rally: \"add all authentic news clues, especially similar\ntypes as for PSU\").\n\nSources (checked from GitHub Actions 22 Nov 2026):\n  official  RBI press releases + notifications (rbi.org.in RSS); government outlets in Google News (PIB, DD News, News On AIR)\n  reports   Google News RSS, India edition, ONLY from named financial / national outlets (OUTLETS) - shown as \"Report\"\nEvent types searched (TYPES): FDI / foreign-ownership caps, Cabinet approvals and outlays, PLI, anti-dumping / safeguard / customs\nduty, export bans / curbs, minimum import price, bank mergers, privatisation / stake sales, GST rate changes, MSP / FRP,\nDefence Acquisition Council approvals, ethanol blending, RBI rule changes, plus \"government plans / considering\" reports.\nEach item is matched to NSE basic industries by keywords (IND_KEYS). Direction is only marked where the words say it\n(denies / no plan / rollback / ban = negative). Nothing here is a tested signal - it tells you a story exists.\nWrites data/scan/news_clues.json (last 60 days, de-duplicated).",
 "items": [
 {
@@ -83,6 +83,34 @@
 "Breweries & Distilleries"
 ],
 "neg": true
+},
+{
+"key": "pmmodihailsmegainfrapushascabinetapprovesprojectsworthoverrs13000croreforrailwaymultitrack",
+"date": "2026-12-04",
+"title": "PM Modi hails mega infra push as Cabinet approves projects worth over Rs 13,000 crore for railway multitracking and Bihar NH-22",
+"url": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxQdHdMWm9YTUhuQjB2b29vNTNSalhDS2ttU3ExV2ZKcWxhbVlqNm1BVkV1cG82VW5LSWZleWJxa2MtM0dLckVqWlZZS215a29iWEhXdERsVE9ZSFY5LWVVOHpJLUVCWVlKWmtxNlN2c0E2RDA3SENTMDFpdkVOclgyM0pqS2ZCbXFiYWY4NU9UbXdtNUU2MkIyZno5b2I3RGlVaERLak16WnJibXhYV21oeWRIMUxDc01mYXVxRHktWFVMTGtKVlhGOUhadXpabGJZMmxUcVVGU0liX1lWVzNUQXNMbDFlZE0?oc=5",
+"source": "DD News",
+"official": true,
+"type": "Cabinet approval",
+"industries": [
+"Railway Wagons",
+"Civil Construction"
+],
+"neg": false
+},
+{
+"key": "governmentnotifies62500croremobilephonemanufacturingschemetoboostdomesticvalueaddition",
+"date": "2026-12-04",
+"title": "Government Notifies \u20b962,500 Crore Mobile Phone Manufacturing Scheme to Boost Domestic Value Addition",
+"url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQQzViN01PNm1DZkxad1VBcGpSOUctczk1aGFvY1gyY2RTVVF6bEVvTXZ3TXd0SXFBZFBPVkZSbWRvVnotd0w4eXIwc2NhSDJXNEhQVS1lU3cwc0NFNFQ1X20xTzVfbUpwNVFvOEE1YjBZWng2Rzl2bzZ6TVVHNnltZmY0VjR4a1hud2x5djhKVnNZNl8zVWV0cDVCOUV6c0dQV2t5ZzMyWmQyeWNqRy1vd2FRTmRqc1VlZ3F1cmlpMlFHSlRsQi1IajY1Z3Z6UQ?oc=5",
+"source": "DD News",
+"official": true,
+"type": "PLI / incentive",
+"industries": [
+"Telecom - Cellular & Fixed line services",
+"Telecom - Equipment & Accessories"
+],
+"neg": false
 },
 {
 "key": "indiaustradetalksthechallengeforindiastextileexportersgoesbeyondtariffs",
@@ -4084,16 +4112,8 @@
 "sugarcanefarmerswelcomepanelbutwontendprotest",
 "governmentallows5841tonnesofsugarexporttoeuunderquotabaseddutyconcessionscheme"
 ],
-"Public Sector Bank": [
-"servicesatsomepsubankshitasunionsobservestrikeagainstidbiprivatisation",
-"ciiwantsforeigninvestmentcapinpsubanksraisedto49",
-"ciipitches15financialsectorreformsseekshigherforeigninvestmentinpsubanks",
-"psbsseeuptors30000croreinforeigninflowsifinvestmentcapraisedto49",
-"govteyesstakecutsin4psubanksincludingcentralbankucobank2moreinprivatisationplan",
-"afteridbibanksalecentrelooksatcentralbankucobank2otherpsubanksforstakecutschecktermshere",
-"governmentplanstoparestakesin4psubanksto75"
-],
 "Railway Wagons": [
+"pmmodihailsmegainfrapushascabinetapprovesprojectsworthoverrs13000croreforrailwaymultitrack",
 "cabinetapprovesfiverailwaymultitrackingprojectsworthrs10021croreacrossfourstates",
 "willensurestrongconnectivitypmmodihailscabinetdecisiononrailwayprojects",
 "cabinetapproves78daysproductivitylinkedbonusforrailwayemployees",
@@ -4106,6 +4126,7 @@
 "pmmodiapplaudsmajorrailwayprojectsboostingconnectivityacrosssixindianstates"
 ],
 "Civil Construction": [
+"pmmodihailsmegainfrapushascabinetapprovesprojectsworthoverrs13000croreforrailwaymultitrack",
 "cabinetapprovesfiverailwaymultitrackingprojectsworthrs10021croreacrossfourstates",
 "cabinetclearsrs6969crore4lanehighwayprojectinuttarpradesh",
 "willensurestrongconnectivitypmmodihailscabinetdecisiononrailwayprojects",
@@ -4120,6 +4141,33 @@
 "cabinetclearsrs18662croreunderwaterroadrailtunnelunderbrahmaputrainassam",
 "jupiterwagonsformsjvwithsouthkoreaswoojinformetropropulsionbiz",
 "pmmodiapplaudsmajorrailwayprojectsboostingconnectivityacrosssixindianstates"
+],
+"Telecom - Cellular & Fixed line services": [
+"governmentnotifies62500croremobilephonemanufacturingschemetoboostdomesticvalueaddition",
+"62500croremobilephonemanufacturingschemetoboostindiaselectronicssector",
+"cabinetapprovesrs62500croremobilephonemanufacturingschemetoboostproductionexportsandindian",
+"jefferiesseestelecomtariffhikeinaprilnextyearairteltoppick",
+"plischemetohelptelecomfirmsstaycompetitiveamidustariffsscindia",
+"plischemetohelptelecommanufacturersremaincompetitivescindia",
+"nitiaayogpraisesmobilephoneproductionlinkedincentivessayslaptopschemelosttimeindianews"
+],
+"Telecom - Equipment & Accessories": [
+"governmentnotifies62500croremobilephonemanufacturingschemetoboostdomesticvalueaddition",
+"62500croremobilephonemanufacturingschemetoboostindiaselectronicssector",
+"cabinetapprovesrs62500croremobilephonemanufacturingschemetoboostproductionexportsandindian",
+"jefferiesseestelecomtariffhikeinaprilnextyearairteltoppick",
+"plischemetohelptelecomfirmsstaycompetitiveamidustariffsscindia",
+"plischemetohelptelecommanufacturersremaincompetitivescindia",
+"nitiaayogpraisesmobilephoneproductionlinkedincentivessayslaptopschemelosttimeindianews"
+],
+"Public Sector Bank": [
+"servicesatsomepsubankshitasunionsobservestrikeagainstidbiprivatisation",
+"ciiwantsforeigninvestmentcapinpsubanksraisedto49",
+"ciipitches15financialsectorreformsseekshigherforeigninvestmentinpsubanks",
+"psbsseeuptors30000croreinforeigninflowsifinvestmentcapraisedto49",
+"govteyesstakecutsin4psubanksincludingcentralbankucobank2moreinprivatisationplan",
+"afteridbibanksalecentrelooksatcentralbankucobank2otherpsubanksforstakecutschecktermshere",
+"governmentplanstoparestakesin4psubanksto75"
 ],
 "Other Agricultural Products": [
 "elninoimpactpulsesindustrycallsforimportdutywaiver",
@@ -4153,22 +4201,6 @@
 "howindiaisbuildingitssemiconductorecosystemfromelectronicsmanufacturingtosemicon20",
 "stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
 "plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
-],
-"Telecom - Cellular & Fixed line services": [
-"62500croremobilephonemanufacturingschemetoboostindiaselectronicssector",
-"cabinetapprovesrs62500croremobilephonemanufacturingschemetoboostproductionexportsandindian",
-"jefferiesseestelecomtariffhikeinaprilnextyearairteltoppick",
-"plischemetohelptelecomfirmsstaycompetitiveamidustariffsscindia",
-"plischemetohelptelecommanufacturersremaincompetitivescindia",
-"nitiaayogpraisesmobilephoneproductionlinkedincentivessayslaptopschemelosttimeindianews"
-],
-"Telecom - Equipment & Accessories": [
-"62500croremobilephonemanufacturingschemetoboostindiaselectronicssector",
-"cabinetapprovesrs62500croremobilephonemanufacturingschemetoboostproductionexportsandindian",
-"jefferiesseestelecomtariffhikeinaprilnextyearairteltoppick",
-"plischemetohelptelecomfirmsstaycompetitiveamidustariffsscindia",
-"plischemetohelptelecommanufacturersremaincompetitivescindia",
-"nitiaayogpraisesmobilephoneproductionlinkedincentivessayslaptopschemelosttimeindianews"
 ],
 "Life Insurance": [
 "insurancesectorroundupbiggestmadealsof2026",
