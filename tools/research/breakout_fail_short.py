@@ -19,8 +19,8 @@ from global_universe import symbols  # noqa: E402
 COST = 0.002
 FNO = set(pd.read_csv(os.path.join(HERE, "..", "..", "data", "universe", "fno_stocks.csv")).Symbol)
 tick = list(symbols("NSE").ticker)
-if os.environ.get("PILOT"):
-    tick = sorted(tick)[:300]
+if os.environ.get("PILOT") or os.environ.get("FNO_ONLY", "1") == "1":     # 6 Dec 2026 (Amritpal: "pilot test on fno stocks")
+    tick = [t for t in tick if t.replace(".NS", "") in FNO]
 TR = []
 
 
