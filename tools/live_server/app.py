@@ -3436,9 +3436,14 @@ def _tb_set_auto(inst, on):
         json.dump(dict(on=bool(on), at=time.time()), open(os.path.join(d, "auto.json"), "w"))
 
 
+TB_RETIRED = {"nifty"}   # 5 Dec 2026 (Amritpal: "Drop nifty from top bottom"); its timer is switched off by deploy/autoupdate.sh once flat
+
+
 def auto_status() -> dict:
     c = auto_cfg(); tb = {}
     for inst, d in TB_DIRS.items():
+        if inst in TB_RETIRED and not ((_tbr("status.json", {}, inst) or {}).get("pos") or 0):
+            continue                                                            # shown only while a position is still open
         if os.path.isdir(d):
             tb[inst] = dict(name=TB_NAME.get(inst, inst), auto=tb_auto(inst), live=tb_live(inst), pos=(_tbr("status.json", {}, inst) or {}).get("pos") or 0)
     try:
