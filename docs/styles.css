@@ -2294,3 +2294,4 @@ body.classic #ideasbar .nav-5x{display:none}
 .au4-more { margin-top: 8px; } .au4-more > summary { cursor: pointer; font-size: 13px; color: var(--slate); padding: 4px 2px; }
 .au4-warn { margin-top: 6px; }
 .au4-grid > div.warn dd { color: #d99a2b; } .au4-grid > div.w2 { grid-column: span 2; }
+.au4-at { margin: 0 0 6px; font-size: 11.5px; color: var(--slate); } .au4-at span::before { content: "● "; color: var(--rise); }

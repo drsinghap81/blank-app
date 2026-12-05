@@ -3874,7 +3874,7 @@ def margin_check(force=False):
     """futures exposure vs account value, and the SEBI cash half of the F&O margin. Cached 10 minutes."""
     if not force and _MW["d"] is not None and time.time() - _MW["t"] < 600:
         return _MW["d"]
-    acc = account_cached(300); rms = acc.get("rms") or {}
+    acc = account_cached(30 if force else 300); rms = acc.get("rms") or {}
     try:
         fo = broker.fo_positions()
     except Exception as ex:  # noqa: BLE001
@@ -3942,7 +3942,7 @@ def fo_room(force=False) -> dict:
       - your pledge budget: total margin <= ledger cash + opt_pledge_pct% of the pledge margin.
     room = that limit - margin in use (never below 0)."""
     d = margin_check(force) or {}
-    acc = account_cached(300); rms = acc.get("rms") or {}
+    acc = account_cached(30 if force else 300); rms = acc.get("rms") or {}
     cash = max(0.0, float(acc.get("cash") or 0)); pledge = float(rms.get("collateral") or 0)
     used = float(d.get("margin") or 0); buf = 1 + (EXP_BUF if d.get("near_expiry") else 0)
     pct = opt_pledge_pct(); by_cash = 2 * cash / buf; by_pledge = cash + pct / 100 * pledge

@@ -2598,8 +2598,8 @@ async function loadAuto() {
   const all = ROWS.flatMap(([, r]) => r).filter((r) => r.kind !== 'paper'); const rowsAll = ROWS.flatMap(([, r]) => r); const nOn = all.filter((r) => r.on).length;
   const L = (v) => '₹' + fmt(Math.abs(v || 0) / 1e5, 2) + ' L';
   const live = (r) => r.on || (r.kind === 'paper' && r.live);
-  const money = CAP ? (() => { const O = CAP.opt || {}, sf = CAP.shortfall > 0;
-    return `<div class="au4-money"><dl class="au4-grid">
+  const mkMoney = (CAP) => CAP ? (() => { const O = CAP.opt || {}, sf = CAP.shortfall > 0;
+    return `<div class="au4-money" id="au4m"><p class="au4-at">Angel · ${esc((CAP.at || '').slice(11, 16))} IST <span id="au4live">updates every 30 s</span></p><dl class="au4-grid">
         <div class="tot"><dt>Your money</dt><dd>${L(CAP.total)}</dd></div><div><dt>Your cash</dt><dd>${CAP.cash < 0 ? '−' : ''}${L(CAP.cash)}</dd></div><div><dt>Holdings</dt><dd>${L(CAP.holdings)}</dd></div>
         <div><dt>Angel cash ledger</dt><dd>${L(CAP.ledger != null ? CAP.ledger : CAP.cash)}</dd></div>
         <div class="${(CAP.opt_value || 0) < 0 ? 'warn' : ''}"><dt>${(CAP.opt_value || 0) < 0 ? 'Option credit (owed back)' : 'Options held'}</dt><dd>${(CAP.opt_value || 0) ? L(CAP.opt_value) : '–'}</dd></div>
@@ -2614,6 +2614,7 @@ async function loadAuto() {
       <div class="au4-opt"><div><b>F&amp;O bots' room ${L(O.room)}</b><small>Limit ${L(O.limit)}: the lower of 2× cash and cash + ${O.pledge_pct}% of the pledge.</small></div>
         <label>Pledge they may use <select id="au4pp">${[0, 25, 50, 75, 100].map((v) => `<option value="${v}"${+O.pledge_pct === v ? ' selected' : ''}>${v}%</option>`).join('')}</select></label></div>
       ${(CAP.clean || []).length ? `<details class="info" open><summary>Not in a live system: ${CAP.clean.length} holding${CAP.clean.length > 1 ? 's' : ''}, ${L(CAP.clean_value)}${A.stock_clean ? ' · sold at 09:17 IST by Clean-up sells' : ' · Clean-up sells is OFF'}</summary><p class="lv-sub">${CAP.clean.map((x) => `${esc(x.symbol)} ${x.qty} · ₹${fmt(x.value, 0, 'en-IN')} · ${esc(x.why)}`).join('<br>')}</p></details>` : ''}</details></div>`; })() : '<p class="au3-foot">Money view arrives with your server\'s next update.</p>';
+  const money = mkMoney(CAP);
   const SEL = (r) => ['part', 'tb', 'b5'].includes(r.kind) || r.id === 'condor' || /^crypto_(dcx|ut|kb|kb4|sq|sq15)$/.test(r.id);
   const isOn = (r) => (['part', 'tb', 'b5'].includes(r.kind) ? !!r.on : !!r.live);
   const sel = rowsAll.filter(SEL), other = rowsAll.filter((r) => !SEL(r)), nLive = sel.filter(isOn).length;
@@ -2699,6 +2700,19 @@ async function loadAuto() {
     const ks = el.querySelector('#aukstk'); if (ks) ks.addEventListener('click', () => killRun('stocks')); }
   const pz = el.querySelector('#aupause'); if (pz) pz.addEventListener('click', async () => { try { await lvApi('/api/auto/manual', { method: 'POST', body: '{}' }); alertMsg('Paused: nothing trades by itself. Open trades keep their stops.', true); loadAuto(); } catch (e) { alertMsg(e.message); } });
   { const ga = el.querySelector('#augoall'); if (ga) ga.addEventListener('click', () => ask({ id: 'all', n: 'EVERY system live (real orders)', kind: 'all' })); }
+  /* 5 Dec 2026 (Amritpal: "Will these figures be updated live"): while Auto is on screen, the money strip re-reads Angel every 30 s
+     (open folds stay open); the server caches the account 30 s, so this is at most one Angel read per half minute. */
+  clearInterval(state.capTimer);
+  if (CAP) state.capTimer = setInterval(async () => {
+    const box = el.querySelector('#au4m'); if (!box || !document.body.contains(box)) { clearInterval(state.capTimer); return; }
+    if (document.visibilityState !== 'visible') return;
+    const C2 = await lvApi('/api/capital', { timeout: 15000 }).catch(() => null); if (!C2) return;
+    const open = [...box.querySelectorAll('details')].map((d) => d.open);
+    const t = document.createElement('div'); t.innerHTML = mkMoney(C2); const nb = t.firstElementChild; if (!nb) return;
+    [...nb.querySelectorAll('details')].forEach((d, i) => { d.open = !!open[i]; });
+    box.replaceWith(nb);
+    const pp2 = nb.querySelector('#au4pp'); if (pp2) pp2.addEventListener('change', async () => { try { const r = await lvApi('/api/capital/opt_pledge', { method: 'POST', body: JSON.stringify({ pct: +pp2.value }) }); alertMsg(`Bots may use ${r.pledge_pct}% of the pledge · room now ₹${fmt(r.room, 0, 'en-IN')}`, true); loadAuto(); } catch (e) { alertMsg(e.message); } });
+  }, 30000);
   { const pp = el.querySelector('#au4pp'); if (pp) pp.addEventListener('change', async () => { try { const r = await lvApi('/api/capital/opt_pledge', { method: 'POST', body: JSON.stringify({ pct: +pp.value }) }); alertMsg(`Bots may use ${r.pledge_pct}% of the pledge · room now ₹${fmt(r.room, 0, 'en-IN')}`, true); loadAuto(); } catch (e) { alertMsg(e.message); } }); }
   const rs = el.querySelector('#auresume'); if (rs) rs.addEventListener('click', () => ask({ id: 'resume', n: 'everything that was ON before', kind: 'resume' }));
   // settings, only when a row is opened
