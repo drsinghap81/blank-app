@@ -89,7 +89,10 @@ def eval_stock(x, today_i=None, months=12):
     val20 = pd.Series(c * v).rolling(20, min_periods=10).mean().to_numpy()
     start = x.index.searchsorted(x.index[-1] - pd.DateOffset(months=months))
     last = n - 1
-    vd = lambda i: str(x.index[min(last, i)].date())  # noqa: E731
+    def vd(i):                      # the session date i (past) or the weekday it falls on after the last bar (future)
+        if i <= last:
+            return str(x.index[i].date())
+        return str(np.busday_offset(np.datetime64(x.index[last].date()), i - last, roll="forward"))
 
     # ---------------- weekly cup
     wk = x.index.to_period("W-FRI")
