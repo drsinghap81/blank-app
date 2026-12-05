@@ -147,10 +147,17 @@ class OptBT:
     def _get(self, exchange, token, interval, d0, d1):
         while not _quiet():
             self.st["progress"] = "paused for market hours"; self._save(); time.sleep(300)
-        api = self.b._session()
-        r = self.b._call(api.getCandleData, dict(exchange=exchange, symboltoken=str(token), interval=interval,
-                                                 fromdate=d0.strftime("%Y-%m-%d 09:15"), todate=d1.strftime("%Y-%m-%d 15:30")), tries=4) or {}
-        time.sleep(0.45)
+        api = self.b._session(); r = {}
+        for wait in (30, 60, 120, 240, None):      # 6 Dec 2026: v18 run died on "exceeding access rate" - back off and carry on
+            try:
+                r = self.b._call(api.getCandleData, dict(exchange=exchange, symboltoken=str(token), interval=interval,
+                                                         fromdate=d0.strftime("%Y-%m-%d 09:15"), todate=d1.strftime("%Y-%m-%d 15:30")), tries=4) or {}
+                break
+            except Exception as ex:  # noqa: BLE001
+                if wait is None or not any(w in str(ex) for w in ("access rate", "Access denied")):
+                    raise
+                self.st["progress"] = f"Angel rate limit - waiting {wait} s"; self._save(); time.sleep(wait)
+        time.sleep(0.7)
         return [(str(x[0])[:16], float(x[1]), float(x[2]), float(x[3]), float(x[4]), float(x[5] if len(x) > 5 else 0)) for x in (self.b._data(r) or [])]
 
     def _cached(self, key, exchange, token, interval, d0, d1):
