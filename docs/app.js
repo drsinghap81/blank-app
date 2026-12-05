@@ -2613,6 +2613,9 @@ async function loadAuto() {
         .map(([k, n, d]) => { const lv = (A.swing_live || {})[k] ?? ['mom', 'tf'].includes(k);   /* an older server has no mom / tf key: they are on (100%) */
           return { id: 'alloc:' + k, n: `${n}${lv ? '' : ' · paper'}`, s: `${d}${swRec(k)}${lv ? ' · buys by itself' : ' · OFF = your call: open a signal\'s chart in Trade and buy it yourself'}`, on: !!lv, kind: 'alloc', sys: k }; }).map((r) => ({ ...r, s: r.s + pvTxt(r.sys) })),
       { id: 'stock_clean', n: 'Clean-up sells', s: `09:17 IST · sells holdings no live system manages (My pick, switched-off systems, no system)${CAP && CAP.clean ? ` · ${CAP.clean.length ? CAP.clean.length + ' now, ₹' + fmt(CAP.clean_value, 0, 'en-IN') : 'none now'}` : ''}`, on: !!A.stock_clean, kind: 'part' },
+      { id: 'etf_IN', n: 'ETFs · India · monthly ATH', s: 'NSE ETFs on the Momentum rules · listed for your call (not tested on ETFs)', kind: 'mkt', on: false, mk: 'NSE' },
+      { id: 'etf_rot', n: 'ETF rotation · monthly', s: 'best 2 of NIFTYBEES / MID150BEES / GOLDBEES / MON100 by 3 months, else LIQUIDBEES', kind: 'mkt', on: false, mk: 'NSE' },
+      { id: 'mf_IN', n: 'Mutual funds · India', s: 'funds at / near a monthly all-time high · buy in your MF app (no API orders)', kind: 'mkt', on: false, mk: 'NSE' },
       ...(B5 ? [{ id: 'b5', n: 'Baskets', s: `09:20-09:45 IST · GTTs for Buy-now baskets${b5.capital ? ` · ₹${fmt(b5.capital, 0, 'en-IN')} at ${fmt(b5.risk || 1, 1)}% risk` : ''}`, on: !!b5.on, kind: 'b5' }] : []),
       ...Object.entries(tb).filter(([k]) => !TB_MCX.includes(k)).map(([k, v]) => ({ id: 'tb:' + k, n: `Top Bottom · ${TB_CASH.includes(k) ? (TB_LABEL[k] || k).split(' · ')[0] : TB_SHORT[k] || k}`, s: `${TB_CASH.includes(k) ? 'cash, ₹5,000 risk a trade' : 'futures'}${v.live ? '' : ' · dry run (Bots tab)'}${v.pos ? ` · ${v.pos > 0 ? 'long' : 'short'} now` : ''}`, on: !!v.auto, kind: 'tb', inst: k })),
       { id: 'opt_trader', n: 'Option trader', s: A.opt_trader_live ? '5-min options · real orders' : '5-min options · paper only', on: !!A.opt_trader_live, kind: 'part', fut: true },
@@ -2621,10 +2624,11 @@ async function loadAuto() {
     /* 26 Nov 2026: the Top Bottom MCX minis bots sit with Turtle under MCX (installed from Futures) */
     ...((A.turtle || TB_MCX.some((k) => tb[k])) ? [['MCX', [...TB_MCX.filter((k) => tb[k]).map((k) => { const v = tb[k]; return { id: 'tb:' + k, n: `Top Bottom · ${TB_SHORT[k]}`, s: `MCX ${{ crude: 'CRUDEOILM · both sides', silver: 'SILVERMIC · buy only', natgas: 'NATGASMINI · buy only', gold: 'GOLDPETAL · buy only' }[k]}${v.live ? '' : ' · dry run (Bots tab)'}${v.pos ? ` · ${v.pos > 0 ? 'long' : 'short'} now` : ''}`, on: !!v.auto, kind: 'tb', inst: k }; }),
       ...(A.turtle ? [{ id: 'turtle', n: 'Turtle', s: (A.turtle.armed || []).length ? 'markets: ' + esc(A.turtle.armed.join(' · ')) : 'MCX 20/10 breakouts · open to arm markets', on: !!A.turtle_on, kind: 'part', fut: true }] : [])]]] : []),
-    ['US', [{ id: 'mm_us', n: 'ETF Top Bottom', s: `moomoo · QQQ SMH XLF XLE${paper ? ' · paper' : ''}`, on: !!A.mm_us, kind: 'part', warn: A.mm_us && !cap('US') ? 'set capital in settings' : '', mm: 'US' }]],
+    ['US', [{ id: 'sys_US', n: 'Stock systems · US', s: 'Momentum + Trend 9/21 on US stocks · next session plan, sized on your US capital', kind: 'mkt', on: false, mk: 'US' }, { id: 'etf_US', n: 'ETFs · US · monthly ATH', s: 'US ETFs on the Momentum rules', kind: 'mkt', on: false, mk: 'US' }, { id: 'mm_us', n: 'ETF Top Bottom', s: `moomoo · QQQ SMH XLF XLE${paper ? ' · paper' : ''}`, on: !!A.mm_us, kind: 'part', warn: A.mm_us && !cap('US') ? 'set capital in settings' : '', mm: 'US' }]],
     /* 27 Nov 2026: BTC / ETH Top Bottom paper (no exchange yet) - a row with no switch, opens its card */
     ['Crypto', [{ id: 'crypto_dcx', n: 'Top Bottom · BTC / ETH · CoinDCX', s: CT && Object.values(CT.live || {}).some((c) => c && c.on) ? 'LIVE on CoinDCX: ' + Object.entries(CT.live).filter(([, c]) => c.on).map(([k]) => k).join(', ') + ' · paper books too' : 'paper · tap to open the Live switch · CoinDCX prices, checked every minute', on: false, kind: 'paper', live: !!(CT && Object.values(CT.live || {}).some((c) => c && c.on)) }, { id: 'crypto_ut', n: 'UT Bot · BTC / ETH · CoinDCX', s: (UT && Object.values(UT.live || {}).some((c) => c && c.on) ? 'LIVE on CoinDCX: ' + Object.entries(UT.live).filter(([, c]) => c.on).map(([k]) => k).join(', ') + ' · paper too · ' : 'paper · tap to open the Live switch · ') + '4-hour, key 4.5, ATR 7, both sides, stop at the signal candle', on: false, kind: 'paper', live: !!(UT && Object.values(UT.live || {}).some((c) => c && c.on)) }, { id: 'crypto_kb', n: 'Kalman Bands daily · BTC / ETH · CoinDCX', s: (KB && Object.values(KB.live || {}).some((c) => c && c.on) ? 'LIVE on CoinDCX: ' + Object.entries(KB.live).filter(([, c]) => c.on).map(([k]) => k).join(', ') + ' · paper too · ' : 'paper · tap to open the Live switch · ') + 'daily, buy only, close above the upper band, 3 x ATR(100) trailing stop', on: false, kind: 'paper', live: !!(KB && Object.values(KB.live || {}).some((c) => c && c.on)) }, { id: 'crypto_kb4', n: 'Kalman Bands 4-hour · BTC / ETH · CoinDCX', s: (KB4 && Object.values(KB4.live || {}).some((c) => c && c.on) ? 'LIVE on CoinDCX: ' + Object.entries(KB4.live).filter(([, c]) => c.on).map(([k]) => k).join(', ') + ' · paper too · ' : 'paper · tap to open the Live switch · ') + '4-hour, BTC buy only, ETH buy and sell, 3 x ATR(100) trailing stop', on: false, kind: 'paper', live: !!(KB4 && Object.values(KB4.live || {}).some((c) => c && c.on)) }, { id: 'crypto_sq', n: 'ETH squeeze · 5-minute · CoinDCX', s: (SQ && SQ.live && SQ.live.ETH && SQ.live.ETH.on ? 'LIVE on CoinDCX (' + (SQ.live.ETH.books || [SQ.live.ETH.book]).join(' + ') + ', ' + SQ.live.ETH.risk + '% risk each) · paper too · ' : 'paper · tap to open the Live switch · ') + '20/200 SMA squeeze + Bollinger walk, candle stop, out at 2% / 6% apart', on: false, kind: 'paper', live: !!(SQ && SQ.live && SQ.live.ETH && SQ.live.ETH.on) }, { id: 'crypto_sq15', n: 'ETH squeeze · 15-minute quiet hours · CoinDCX', s: (SQ && SQ.live && SQ.live.ETH && SQ.live.ETH.on && (SQ.live.ETH.books || []).includes('15m Q') ? 'LIVE (shares the ETH position with the ticked 5-minute book) · ' : 'paper (tick it in the ETH squeeze live settings to trade it live) · ') + (SQ && SQ.books && SQ.books['15m Q'] ? SQ.books['15m Q'].n + ' closed, ' + (SQ.books['15m Q'].rsum >= 0 ? '+' : '') + fmt(SQ.books['15m Q'].rsum, 1) + 'R · ' : '') + 'setups 6 am – midnight Melbourne, out at 2% apart', on: false, kind: 'paper' }, { id: 'crypto_paper', n: 'Top Bottom · BTC / ETH · Yahoo paper', s: 'earlier paper book on Yahoo prices (since 27 Nov) · updates every 4 h', on: false, kind: 'paper' }]],
-    ['ASX', [{ id: 'mm_au', n: 'ETF Top Bottom', s: 'moomoo · TECH HACK OZR ASIA', on: !!A.mm_au, kind: 'part', warn: paper ? 'paper account can\'t trade ASX' : (A.mm_au && !cap('AU') ? 'set capital in settings' : ''), mm: 'AU' }]]];
+    ['UK', [{ id: 'sys_UK', n: 'Stock systems · UK', s: 'FTSE 350 · listed only (no UK broker connected)', kind: 'mkt', on: false, mk: 'UK' }, { id: 'etf_UK', n: 'ETFs · UK · monthly ATH', s: 'listed only', kind: 'mkt', on: false, mk: 'UK' }]],
+    ['ASX', [{ id: 'sys_ASX', n: 'Stock systems · ASX', s: 'Momentum + Trend 9/21 on ASX stocks · sized on your ASX capital', kind: 'mkt', on: false, mk: 'ASX' }, { id: 'etf_ASX', n: 'ETFs · ASX · monthly ATH', s: 'ASX ETFs on the Momentum rules', kind: 'mkt', on: false, mk: 'ASX' }, { id: 'mm_au', n: 'ETF Top Bottom', s: 'moomoo · TECH HACK OZR ASIA', on: !!A.mm_au, kind: 'part', warn: paper ? 'paper account can\'t trade ASX' : (A.mm_au && !cap('AU') ? 'set capital in settings' : ''), mm: 'AU' }]]];
   const all = ROWS.flatMap(([, r]) => r).filter((r) => r.kind !== 'paper'); const rowsAll = ROWS.flatMap(([, r]) => r); const nOn = all.filter((r) => r.on).length;
   const L = (v) => '₹' + fmt(Math.abs(v || 0) / 1e5, 2) + ' L';
   const live = (r) => r.on || (r.kind === 'paper' && r.live);
@@ -2648,7 +2652,8 @@ async function loadAuto() {
   const SEL = (r) => ['part', 'tb', 'b5', 'alloc'].includes(r.kind) || r.id === 'condor' || /^crypto_(dcx|ut|kb|kb4|sq|sq15)$/.test(r.id);
   const isOn = (r) => (['part', 'tb', 'b5', 'alloc'].includes(r.kind) ? !!r.on : !!r.live);
   const sel = rowsAll.filter(SEL), other = rowsAll.filter((r) => !SEL(r)), nLive = sel.filter(isOn).length;
-  const GN = { India: 'India · Angel', MCX: 'MCX · Angel', US: 'US · moomoo', Crypto: 'Crypto · CoinDCX', ASX: 'ASX · moomoo' };
+  const GN = { India: 'India · Angel', MCX: 'MCX · Angel', US: 'US · moomoo', Crypto: 'Crypto · CoinDCX', ASX: 'ASX · moomoo', UK: 'UK · listed (no broker)' };
+  const VIS = (r) => SEL(r) || r.kind === 'mkt';      /* 6 Dec 2026: plan rows of every market show (no switch yet) */
   const row = (r) => `<div class="au3-row au5-row${isOn(r) ? ' on' : ''}" data-row="${r.id}">
       ${SEL(r) ? `<label class="au5-ck"><input type="checkbox" data-ck="${r.id}" aria-label="Select ${esc(r.n)}"></label>` : '<span class="au5-ck"></span>'}
       <button class="au3-main" data-open="${r.id}" aria-expanded="false"><b>${r.n}</b><small>${r.s}</small>${r.warn ? `<small class="au2-w">⚠ ${r.warn}</small>` : ''}</button>
@@ -2661,9 +2666,9 @@ async function loadAuto() {
       <button class="au2-big" id="au5on" disabled>▶ Go live</button><button class="au2-big ghost" id="au5off" disabled>Turn off</button>${nLive ? '<button class="au2-big stop" id="aupause" title="Stop every automatic entry">⏸ Pause all</button>' : (A.snapshot ? '<button class="au2-big" id="auresume">▶ Resume</button>' : '')}</div>
     <details class="au6-next" id="aunext"><summary><b>📋 Next session</b> <small>every trade Auto will place, and why others are held back</small></summary><div class="au6-body">Loading…</div></details>
     <div id="ausheet" class="au2-arm" hidden><b id="ausheett"></b><input id="aupw" type="password" placeholder="App password"><input id="aucf" autocapitalize="characters"><button class="au2-big" id="augo">Turn on</button><button class="au2-x" id="aucancel" aria-label="Cancel">✕</button></div>
-    ${group(sel)}
+    ${group(rowsAll.filter(VIS))}
     <p class="au3-foot">Tick systems, then Go live (app password + LIVE, also turns Live orders on) or Turn off (one tap). Turning off never closes a position: open trades keep their stops and exits. Tap a name for its settings.</p>
-    ${other.length ? `<details class="au4-off"><summary>Paper only · tracked, not switchable here (${other.length})</summary>${group(other)}</details>` : ''}
+    ${other.filter((r) => !VIS(r)).length ? `<details class="au4-off"><summary>Paper only · tracked, not switchable here (${other.filter((r) => !VIS(r)).length})</summary>${group(other.filter((r) => !VIS(r)))}</details>` : ''}
     <h3 class="au3-h">Safety · India (Angel)</h3>
     ${TD ? `<p class="au3-foot" style="margin-top:0">Loss alarms at −10 / −15 / −20% from your high and −3% in a day · now <b class="${(TD.top.from_high || 0) <= -10 ? 'down' : ''}">${TD.top.from_high == null ? '–' : fmt(TD.top.from_high, 1) + '%'}</b> from the high, today <b class="${TD.top.day_pnl < 0 ? 'down' : 'up'}">${TD.top.day_pct == null ? '–' : fmt(TD.top.day_pct, 2) + '%'}</b> · open risk ${TD.risk && TD.risk.pct != null ? fmt(TD.risk.pct, 1) + '%' : '–'}</p>` : ''}
     <div class="au3-kill"><button class="au2-big stop" id="aukbots">Square off bot positions</button><button class="au2-big stop" id="aukstk">Exit all stocks · keep F&amp;O</button><button class="au2-big stop kill" id="aukall">⛔ Kill switch</button></div>
@@ -2765,6 +2770,7 @@ async function loadAuto() {
     if (r.id === 'crypto_paper') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; cryptoPaperLoad(box); return; }
     if (r.id === 'turtle') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; tmcxLoad(box); return; }
     if (r.sys || ['stock_buy', 'stock_sell', 'stock_clean', 'b5'].includes(r.id)) { pvRowWire(box, r, PV, pvB, pvH); return; }
+    if (r.kind === 'mkt') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; mktRowLoad(box, r); return; }
     if (r.id === 'stock_buy') { box.innerHTML = `<p class="lv-sub">Buys the plan's picks after the 09:09 industry check, with the same checks as the Buy button, in ranked order, within your split and slots, keeping ${fmt(A.reserve_pct, 0)}% of the account in cash. Split and capital: Live › India › Settings.</p>`; return; }
     if (r.id === 'stock_sell') { box.innerHTML = '<p class="lv-sub">Sells the plan\'s system exits at the open, only stocks a system bought or you adopted. Other holdings are never touched.</p>'; return; }
     if (r.id === 'b5') { box.innerHTML = '<p class="lv-sub">Each morning 09:20-09:45 IST, every India basket in Buy now that is not yet on Angel gets one GTT buy per stock and a protective stop; a basket that drops out of Buy now gets a sell row. Capital, risk and the baskets themselves are on Trade Live › Baskets.</p>'; return; }
@@ -2773,6 +2779,7 @@ async function loadAuto() {
 
 /* 6 Dec 2026 (Amritpal: "full plan with what is to be bought should be visible to me under Auto different bot tabs"): the next
    session's trades of one Auto row, from /api/auto/preview (the same functions the morning run uses). */
+const SYSK_ALL = { 'Monthly ATH': 'mom', 'Trend 9/21': 'tf', 'Weekly cup': 'wk', 'Daily cup': 'dc', '2nd landing': 'l2' };
 function pvRowHtml(r, PV, pvB, pvH) {
   if (!PV) return '<p class="lv-sub">The next-session plan is not available (server not reachable or not updated yet).</p>';
   const px = (v) => (v == null ? '–' : fmt(v, v >= 1000 ? 1 : 2, 'en-IN')), inr = (v) => (v == null ? '–' : '₹' + fmt(v, 0, 'en-IN'));
@@ -2781,20 +2788,24 @@ function pvRowHtml(r, PV, pvB, pvH) {
   const acts = (x, kind, on) => `<span class="au6-acts"><button class="lv-btn ghost" data-pvc="${esc(x.symbol)}" data-pk="${kind}">📈</button>${tv(x.symbol)}${on == null ? '' : `<button class="lv-btn ${on ? '' : 'ghost'}" data-skip="${kind}" data-key="${esc(x.symbol)}" data-on="${on ? 1 : 0}">${on ? (kind === 'sell' ? 'Hold' : 'Skip') : (kind === 'sell' ? 'Sell again' : 'Buy again')}</button>`}</span>`;
   const buyCols = [(x) => `<b>${esc(x.symbol)}</b>${r.id === 'stock_buy' ? `<br><small>${esc(x.system || '')}</small>` : ''}`, (x) => `${x.qty} @ ${px(x.price)}<br><small>${esc(x.order || '')}</small>`, (x) => `${inr(x.value)}<br><small>stop ${px(x.stop)} · risk ${inr(x.risk)}</small>`, (x) => acts(x, 'buy', true)];
   const mtfCols = [(x) => `<b>${esc(x.symbol)}</b>${r.id === 'stock_buy' ? `<br><small>${esc(x.system || '')}</small>` : ''}`, (x) => `${x.qty_full} @ ${px(x.price)}<br><small>${inr(x.value_full)}</small>`, (x) => `<small>stop ${px(x.stop)}<br>risk ${inr(x.risk_full)}</small>`, (x) => acts(x, 'buy', null)];
-  const mtf = (L) => (L.length ? `<h4 class="au6-h">Needs cash – full system size (for your own order, e.g. MTF)</h4>${tbl(L, mtfCols, '')}<p class="au3-foot">These pass every system check except cash. The app doesn't place them; buy them yourself if you choose (MTF adds interest and margin calls).</p>` : '');
+  const mtf = (L) => (L.length ? `<h4 class="au6-h">Your action – system signals the app can't fund (${L.length})</h4>${tbl(L, mtfCols, '')}<p class="au3-foot">Every system check passed; held only by cash or a full slot. Full system size (0.5% risk, max 10% a stock). The app doesn't place these – buy them yourself if you choose (MTF adds interest and margin calls; put the stop in yourself).</p>` : '');
+  /* 6 Dec 2026 (Amritpal: "Anything that is appearing on top with our systems we should not hold back" -> "Show them as buys, I act") */
+  const YOU = (L) => L.filter((x) => SYSK_ALL[x.system] && (x.qty_full || 0) > 0 && /cash|slot|reserve|bucket full|keeps the/.test(x.why || ''));
+  const notYou = (L) => L.filter((x) => !YOU([x]).length);
   const backCols = [(x) => `<b>${esc(x.symbol)}</b>${r.id === 'stock_buy' ? ` <small>${esc(x.system || '')}</small>` : ''}`, (x) => `<small>${esc(x.why)}</small>`, (x) => acts(x, 'buy', x.skipped ? false : null)];
   const head = `<p class="au6-sum">Next session · plan of ${esc(PV.asof || '–')} · own cash <b>${inr(PV.cash)}</b>${PV.mode === 'LIVE' ? '' : ' · <b>Live orders OFF</b>'}</p>`;
   if (r.sys) {
     const on = r.on; const B = pvB(r.sys), H = pvH(r.sys);
     return head + (on ? '' : '<p class="au6-off">OFF: these are shown for your call – nothing is bought by itself. Open the stock in Trade to see its chart and buy it.</p>')
-      + `<h4 class="au6-h">${on ? 'Will buy at 09:20 IST' : 'Signals'}</h4>${tbl(B, buyCols, 'No buy for the next session.')}` + mtf((PV.mtf || []).filter((x) => H.includes(x) || H.some((h) => h.symbol === x.symbol)))
-      + (H.length ? `<details class="au6-back"><summary>Held back (${H.length})</summary>${tbl(H, backCols, '')}</details>` : '')
+      + `<h4 class="au6-h">${on ? 'App buys at 09:20 IST' : 'Signals'}</h4>${tbl(B, buyCols, YOU(H).length ? 'None the app can fund – see Your action below.' : 'No buy for the next session.')}` + mtf(YOU(H))
+      + (notYou(H).length ? `<details class="au6-back"><summary>Not a buy (${notYou(H).length}) – already held, watch only, skipped…</summary>${tbl(notYou(H), backCols, '')}</details>` : '')
       + (PV.buy_block && on ? `<p class="au6-off">No buys while: ${esc(PV.buy_block)}</p>` : '');
   }
   if (r.id === 'stock_buy') {
-    const B = PV.buys || [], H = PV.held_back || [];
-    return head + (PV.buy_block ? `<p class="au6-off">No buys while: ${esc(PV.buy_block)}</p>` : '') + `<h4 class="au6-h">All systems · 09:20 IST</h4>${tbl(B, buyCols, PV.on && !PV.on.stock_buy ? 'Stock buys is OFF.' : 'No buy for the next session.')}` + mtf(PV.mtf || [])
-      + `<details class="au6-back"><summary>Held back (${H.length}) – already held, no slot, no cash, watch only…</summary>${tbl(H, backCols, 'None.')}</details>
+    const B = PV.buys || [], H = PV.held_back || [];   /* main list = app buys + your-action buys; the rest folded */
+    return head + (PV.buy_block ? `<p class="au6-off">The app places no buys while: ${esc(PV.buy_block)}</p>` : '') + `<h4 class="au6-h">App buys · 09:20 IST</h4>${tbl(B, buyCols, PV.on && !PV.on.stock_buy ? 'Stock buys is OFF.' : YOU(H).length ? 'None the app can fund – see Your action below.' : 'No buy for the next session.')}`
+      + mtf(YOU(H))
+      + `<details class="au6-back"><summary>Not a buy (${notYou(H).length}) – already held, watch only, skipped, system off…</summary>${tbl(notYou(H), backCols, 'None.')}</details>
       <p class="au3-foot">One position per stock: a buy is skipped when the stock is already held, its order is waiting, or another system signalled it first.</p>`;
   }
   if (r.id === 'stock_sell') return head + `<h4 class="au6-h">System sells · 09:16 IST</h4>` + tbl(PV.sells || [], [(x) => `<b>${esc(x.symbol)}</b><br><small>${x.qty}</small>`, (x) => `<small>${esc(x.system || '')}: ${esc(x.why || '')}</small>`, (x) => (x.skipped ? '<span class="au5-pill">HELD</span>' : x.auto ? '<span class="au5-pill on">AUTO</span>' : '<span class="au5-pill">YOU</span>'), (x) => acts(x, 'sell', x.skipped ? false : x.auto ? true : null)], 'No system exit for the next session.') + '<p class="au3-foot">Only stocks a system bought or you adopted are sold (AUTO); others are listed for you (YOU). Hold = skip this sell for the next session only; the system checks again after the next scan.</p>';
@@ -2836,6 +2847,53 @@ function pvRowWire(box, r, PV, pvB, pvH) {
       alertMsg(b.dataset.k === '1' ? `${b.dataset.keep}: kept – the clean-up will not sell it.` : `${b.dataset.keep}: back on the clean-up list.`, true);
       const P2 = await lvApi('/api/auto/preview', { timeout: 30000 }); Object.assign(PV, P2); pvRowWire(box, r, PV, pvB, pvH);
     } catch (e) { alertMsg(e.message); b.disabled = false; } }));
+}
+
+/* 6 Dec 2026 (Amritpal: "where are etf and mutual funds that are coming in our systems? I need all of them in auto ... for all markets"):
+   Auto rows for every market's stock-system plan, ETFs (India / US / ASX / UK) and Indian mutual funds, from the nightly scan files. */
+async function mktRowLoad(box, r) {
+  const mk = r.mk; const L = MKT[mk].loc, M = (v) => money(v, mk), P2 = (v) => (v == null ? '–' : fmt(v, 2, L));
+  const tvA = (sym, m) => `<a class="lv-btn ghost" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym(sym, m))}" target="_blank" rel="noopener">TV ↗</a>`;
+  const tbl = (rows, cols, none) => (rows.length ? `<table class="au6-t"><tbody>${rows.map((x, i) => `<tr>${cols.map((c) => `<td>${c(x, i)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : `<p class="muted">${none}</p>`);
+  const RISK = 0.005;
+  try {
+    if (r.id.startsWith('sys_')) {
+      const P = await getJSON(MAIN + MKT[mk].path + 'trade_plan.json', 'plan_' + mk); const live = new Set((P.buckets || []).filter((b) => b.pct > 0 && ['mom', 'tf'].includes(b.key)).map((b) => b.key));
+      const seen = new Set(); const rows = [...(P.top || []), ...(P.swing || [])].filter((x) => x.order && x.kind !== 'WATCH' && live.has(x.bucket) && !seen.has(x.symbol) && seen.add(x.symbol));
+      const watch = [...(P.top || []), ...(P.swing || [])].filter((x) => x.kind === 'WATCH' && live.has(x.bucket));
+      const C0 = cap(mk);
+      const sz = (x) => { const E = x.trigger || x.price; if (!C0 || !(E > x.stop)) return null; const q = Math.floor(Math.min(C0 * RISK / (E - x.stop), C0 * 0.10 / E)); return { q, v: q * E, rk: q * (E - x.stop) }; };
+      state._mkRows = rows.concat(watch);
+      box.innerHTML = `<p class="au6-sum">Plan of ${esc(P.asof || '–')} · capital ${C0 ? M(C0) : '<b>not set</b> (Live › Settings)'} · 0.5% risk, max 10% a stock</p>
+        <p class="${mk === 'UK' ? 'au6-off' : 'au3-foot'}">${mk === 'UK' ? 'No UK broker is connected: these are for your own orders.' : 'Your action for now: place these on moomoo yourself. Automatic US / ASX stock orders through moomoo come next, on the paper account first.'}</p>
+        <h4 class="au6-h">Buy signals · next session (${rows.length})</h4>${tbl(rows, [(x) => `<b>${esc(x.symbol)}</b><br><small>${esc(x.system || '')} · ${esc(x.when || '')}</small>`, (x) => { const z = sz(x); return `${z ? z.q + ' @ ' : ''}${P2(x.trigger || x.price)}<br><small>${esc(x.order)}${z ? ' · ' + M(z.v) : ''}</small>`; },
+          (x) => { const z = sz(x); return `<small>stop ${P2(x.stop)}${z ? '<br>risk ' + M(z.rk) : ''}</small>`; }, (x, i) => `<span class="au6-acts"><button class="lv-btn ghost" data-mkc="${i}">📈</button>${tvA(x.symbol, mk)}</span>`], 'No buy signal for the next session.')}
+        ${watch.length ? `<details class="au6-back"><summary>Watch – near a trigger (${watch.length})</summary>${tbl(watch, [(x) => `<b>${esc(x.symbol)}</b>`, (x) => `<small>${esc(x.system || '')} · ${esc((x.note || '').slice(0, 90))}</small>`, (x, i) => `<span class="au6-acts"><button class="lv-btn ghost" data-mkc="${rows.length + i}">📈</button>${tvA(x.symbol, mk)}</span>`], '')}</details>` : ''}
+        ${(P.exits || []).length ? `<h4 class="au6-h">Sell signals – if you hold them (${P.exits.length})</h4>${tbl(P.exits, [(x) => `<b>${esc(x.symbol)}</b>`, (x) => `<small>${esc(x.system || '')}: ${esc(x.why || '')}</small>`, (x) => tvA(x.symbol, mk)], '')}` : ''}`;
+      box.querySelectorAll('[data-mkc]').forEach((b) => b.addEventListener('click', () => tdChart(state._mkRows[+b.dataset.mkc], mk)));
+      return;
+    }
+    if (r.id === 'etf_rot') {
+      const E = await getJSON(MAIN + 'data/scan/etf_rotation.json', 'etfrot'); const c = E.current || {}, pv = E.provisional || {};
+      box.innerHTML = `<p class="au6-sum">${esc(E.rule || '')}</p>
+        <h4 class="au6-h">This month (${esc(c.month || '')}, decided ${esc(c.decided || '')})</h4><p>Hold: <b>${(c.hold || []).map(esc).join(' + ')}</b>${(c.buy || []).length ? ` · buy ${c.buy.map(esc).join(', ')}` : ''}${(c.sell || []).length ? ` · sell ${c.sell.map(esc).join(', ')}` : ''}</p>
+        ${tbl(c.ranks || [], [(x) => `<b>${esc(x.sym)}</b>`, (x) => `${x.ret_3m_pct >= 0 ? '+' : ''}${fmt(x.ret_3m_pct, 1)}% in 3 months`, (x) => (x.beats_cash ? 'beats cash' : '<small>below cash</small>'), (x) => tvA(x.sym, 'NSE')], '')}
+        ${pv.hold ? `<p class="au3-foot">If the month ended today (${esc(pv.asof || '')}): hold ${pv.hold.map(esc).join(' + ')}.</p>` : ''}<p class="au3-foot">Listed for your call; automatic monthly switching through Angel can be added.</p>`;
+      return;
+    }
+    const F = state.fund || (state.fund = await getJSON(MAIN + 'data/scan/funds.json', 'funds'));
+    const mkc = { NSE: 'IN', US: 'US', ASX: 'AU', UK: 'UK' }[mk]; const isMF = r.id === 'mf_IN';
+    const all = (F.rows || []).filter((x) => x.kind === (isMF ? 'fund' : 'etf') && (x.market || 'IN') === mkc && x.ath && ['breakout', 'open', 'near'].includes(x.ath.status) && !x.inverse);
+    const grp = { breakout: all.filter((x) => x.ath.status === 'breakout'), open: all.filter((x) => x.ath.status === 'open'), near: all.filter((x) => x.ath.status === 'near').sort((a, b) => (a.ath.trigger / a.close) - (b.ath.trigger / b.close)) };
+    state._fdRows = [...grp.breakout, ...grp.open, ...grp.near];
+    const row = (x) => { const a = x.ath; const E = a.status === 'near' ? a.trigger : x.close; const z = a.sma30 ? sizeATH(E, a.sma30, cap(mk)) : null; const i = state._fdRows.indexOf(x);
+      return `<tr><td><b>${esc(x.symbol || x.name)}</b><br><small>${esc(x.name || '')}</small></td><td>${a.status === 'near' ? 'above ' + P2(a.trigger) : P2(x.close)}<br><small>${a.status === 'open' ? `in since ${esc(a.date || '')} · ${a.ret >= 0 ? '+' : ''}${fmt(a.ret || 0, 1)}%` : a.status === 'near' ? fmt((a.trigger / x.close - 1) * 100, 1) + '% away' : 'monthly close above the ATH'}</small></td>
+        <td><small>${z && z.val ? (isMF ? 'invest ' : z.sh + ' units · ') + money(z.val, mk) + '<br>' : ''}exit 30-wk avg ${P2(a.sma30)}</small></td><td><span class="au6-acts"><button class="lv-btn ghost" data-fdc="${i}">📈</button>${isMF ? '' : tvA(x.symbol, mk)}</span></td></tr>`; };
+    const sec = (t, L2) => (L2.length ? `<h4 class="au6-h">${t} (${L2.length})</h4><table class="au6-t"><tbody>${L2.map(row).join('')}</tbody></table>` : '');
+    box.innerHTML = `<p class="au6-off">${esc(F.ath_note || '')}</p>${sec('Buy signal', grp.breakout)}${sec('In a trade on the system', grp.open)}${grp.near.length ? `<details class="au6-back"><summary>Near the trigger (${grp.near.length})</summary><table class="au6-t"><tbody>${grp.near.slice(0, 40).map(row).join('')}</tbody></table></details>` : ''}
+      ${!all.length ? '<p class="muted">Nothing at or near an all-time-high signal now.</p>' : ''}<p class="au3-foot">${isMF ? 'Mutual funds can\'t be ordered through Angel\'s API: buy or redeem in your MF app (Angel / Groww / Kuvera). Redeem before the 3 pm cut-off for that day\'s NAV.' : mk === 'NSE' ? 'Listed for your call now; automatic ETF buys through Angel come next (Live tick like stocks).' : mk === 'UK' ? 'No UK broker connected – for your own orders.' : 'Listed for your call now; automatic orders through moomoo come next (paper first).'}</p>`;
+    box.querySelectorAll('[data-fdc]').forEach((b) => b.addEventListener('click', () => fundSelect(state._fdRows[+b.dataset.fdc])));
+  } catch (e) { box.innerHTML = `<p class="lv-sub">Not available: ${esc(e.message || String(e))}</p>`; }
 }
 
 /* settings of one moomoo market: capital, risk, ETF chips, manual order ticket */
