@@ -4016,8 +4016,11 @@ def capital_get(_=Depends(auth)):
     # 5 Dec 2026 (Amritpal: "that's not my cash that I put in. That's credit"): premium from options you SOLD sits in Angel's ledger, but
     # buying them back costs money. Your own cash = ledger + what the open options are worth now (longs +, shorts -) + the futures'
     # unsettled P&L. The ledger itself stays the figure for SEBI's cash half (Angel counts the premium there).
-    opt_val = sum(p["netqty"] * float(p.get("ltp") or 0) for p in fo if str(p.get("itype") or "").startswith("OPT") or p.get("opt"))
-    fut_pnl = sum(float(p.get("pnl") or 0) for p in fo if not (str(p.get("itype") or "").startswith("OPT") or p.get("opt")))
+    # 5 Dec 2026: an option = instrument type OPT* or option type CE / PE. Angel gives futures an option type too ("XX"), which counted
+    # the short crude future's full value (Rs 1.54 L) as option credit and showed Your cash at -1.46 L.
+    isopt = lambda p: str(p.get("itype") or "").upper().startswith("OPT") or str(p.get("opt") or "").upper() in ("CE", "PE")  # noqa: E731
+    opt_val = sum(p["netqty"] * float(p.get("ltp") or 0) for p in fo if isopt(p))
+    fut_pnl = sum(float(p.get("pnl") or 0) for p in fo if not isopt(p))
     own = cash + opt_val + fut_pnl
     C = clean_candidates(acc)
     return dict(at=ist_now().isoformat(timespec="minutes"), cash=round(own), ledger=round(cash), opt_value=round(opt_val), fut_pnl=round(fut_pnl),
@@ -4025,8 +4028,8 @@ def capital_get(_=Depends(auth)):
                 pledge=round(float(rms.get("collateral") or 0)), used=R["used"], free=round(float(rms.get("availablecash") or 0)),
                 cash_need=M.get("cash_need"), shortfall=round(max(0.0, float(M.get("cash_need") or 0) - cash)), near_expiry=R["near_expiry"],
                 exp_buf=EXP_BUF, opt=R, fo=[dict(tsym=p["tsym"], netqty=p["netqty"], ltp=p.get("ltp"), pnl=round(p.get("pnl") or 0), expiry=p.get("expiry"),
-                                                   opt=bool(str(p.get("itype") or "").startswith("OPT") or p.get("opt")),
-                                                   value=round(p["netqty"] * float(p.get("ltp") or 0))) for p in fo],
+                                                   opt=isopt(p),
+                                                   value=round(p["netqty"] * float(p.get("ltp") or 0)) if isopt(p) else round(p.get("pnl") or 0)) for p in fo],
                 clean=C, clean_value=sum(x["value"] for x in C), stock_clean=bool(auto_cfg().get("stock_clean")))
 
 
