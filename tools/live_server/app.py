@@ -221,12 +221,35 @@ def _pub_key():
     return ENV.get("PUB_KEY", "")
 
 
-def pub_auth(x_pub_key: str = Header(default="")):
-    k = _pub_key()
-    if k and not hmac.compare_digest(x_pub_key.encode(), k.encode()):
-        raise HTTPException(403, "not allowed")
-    return True
+GH_ISS = "https://token.actions.githubusercontent.com"
+GH_REPO = "drsinghap81/blank-app"
+_JWKS = []
 
+
+def _gh_job_ok(tok):
+    """a GitHub Actions OIDC token for this repo (audience "trenddesk"): signature, issuer, audience, expiry, repository."""
+    try:
+        import jwt
+        if not _JWKS:
+            _JWKS.append(jwt.PyJWKClient(GH_ISS + "/.well-known/jwks"))
+        key = _JWKS[0].get_signing_key_from_jwt(tok).key
+        c = jwt.decode(tok, key, algorithms=["RS256"], audience="trenddesk", issuer=GH_ISS)
+        return c.get("repository") == GH_REPO
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def pub_auth(x_pub_key: str = Header(default=""), authorization: str = Header(default="")):
+    """5 Dec 2026: the /api/public/* links answer only this repo's GitHub jobs (GitHub's signed job token - no stored
+    secret) or the PUB_KEY from deploy/pub_key.sh. PUB_OPEN=1 in the .env opens them again."""
+    if ENV.get("PUB_OPEN") == "1":
+        return True
+    k = _pub_key()
+    if k and x_pub_key and hmac.compare_digest(x_pub_key.encode(), k.encode()):
+        return True
+    if authorization.startswith("Bearer ") and _gh_job_ok(authorization[7:]):
+        return True
+    raise HTTPException(403, "not allowed")
 
 FAILS = {}
 

@@ -39,6 +39,7 @@ import yfinance as yf
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, "angel"))
 import nse_bhav; nse_bhav.install()  # noqa: E402,E702
+import pub_hdr  # noqa: E402
 
 OUT = "data/scan/paper20.json"
 START = pd.Timestamp("2026-11-09"); CAP = 2_000_000.0
@@ -156,7 +157,7 @@ def top_bottom(sym, over, start=None):
 
 def opt_paper(prev):
     try:
-        j = requests.get(OPT_URL, timeout=40, headers={"X-Pub-Key": os.environ.get("PUB_KEY", "")}).json()
+        j = requests.get(OPT_URL, timeout=40, headers=pub_hdr.headers()).json()
         if "days" not in j:
             raise RuntimeError(f"no days in the answer: {str(j)[:120]}")
         days = {d["day"]: d for d in j.get("days") or [] if d.get("day") >= str(START.date())}

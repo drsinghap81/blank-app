@@ -2599,16 +2599,21 @@ def test_crypto_sq():
 
 
 def test_pub_key(tmp_path):
-    """5 Dec 2026: /api/public/* stay open until deploy/pub_key.sh sets PUB_KEY; then only with the X-Pub-Key header."""
+    """5 Dec 2026: /api/public/* answer only this repo's GitHub jobs (signed token) or the PUB_KEY; PUB_OPEN=1 opens them."""
     import tempfile
     A, c = client(tmp_path)
     f = tempfile.NamedTemporaryFile("w", delete=False, suffix=".env"); f.close()
-    old = A.PUB_ENV; A.PUB_ENV = f.name
+    old, okf = A.PUB_ENV, A._gh_job_ok
+    A.PUB_ENV = f.name
+    A._gh_job_ok = lambda t: t == "good"
     try:
-        assert c.get("/api/public/chart_diag").status_code == 200
-        open(f.name, "w").write("OTHER=1\nPUB_KEY='abc123'\n")
         assert c.get("/api/public/chart_diag").status_code == 403
+        assert c.get("/api/public/chart_diag", headers={"Authorization": "Bearer bad"}).status_code == 403
+        assert c.get("/api/public/chart_diag", headers={"Authorization": "Bearer good"}).status_code == 200
+        open(f.name, "w").write("OTHER=1\nPUB_KEY='abc123'\n")
         assert c.get("/api/public/chart_diag", headers={"X-Pub-Key": "wrong"}).status_code == 403
         assert c.get("/api/public/chart_diag", headers={"X-Pub-Key": "abc123"}).status_code == 200
+        A.ENV["PUB_OPEN"] = "1"
+        assert c.get("/api/public/chart_diag").status_code == 200
     finally:
-        A.PUB_ENV = old; os.unlink(f.name)
+        A.PUB_ENV, A._gh_job_ok = old, okf; A.ENV.pop("PUB_OPEN", None); os.unlink(f.name)
