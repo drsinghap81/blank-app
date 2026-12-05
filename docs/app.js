@@ -1607,11 +1607,21 @@ function srvWait(start) {
 }
 function srvResume() { try { const t = +localStorage.getItem('td.srvRestartAt'); if (t && Date.now() - t < 360000) srvWait(t); } catch (e) { /* */ } }
 
-function alertMsg(t, ok) {
-  document.querySelectorAll('.lv-toast').forEach((x) => x.remove());
-  const m = document.createElement('div'); m.className = 'lv-toast ' + (ok ? 'ok' : 'bad'); m.setAttribute('role', 'alert');
-  m.innerHTML = `<div>${esc(t)}</div><button aria-label="Close">✕</button>`; m.querySelector('button').onclick = () => m.remove();
-  document.body.appendChild(m); if (ok) setTimeout(() => m.remove(), 20000);
+/* 5 Dec 2026 (Amritpal: "all notifications come in the middle-bottom of the screen and hinder the view"): notifications are slim
+   cards at the top, under the header (like a trading terminal's order ticker), max 3 stacked. Two lines, tap to read all; swipe up
+   or ✕ to close. Good news goes after 5-10 s, problems after 15 s (a tap keeps them). Several server alerts at once = one card. */
+function ntfBox() { let b = document.getElementById('ntf'); if (!b) { b = document.createElement('div'); b.id = 'ntf'; b.setAttribute('aria-live', 'polite'); document.body.appendChild(b); } return b; }
+function alertMsg(t, ok, more) {
+  const box = ntfBox(); const m = document.createElement('div'); m.className = 'ntf ' + (ok ? 'ok' : 'bad'); m.setAttribute('role', ok ? 'status' : 'alert');
+  m.innerHTML = `<span class="ntf-i" aria-hidden="true">${ok ? '✓' : '!'}</span><div class="ntf-t">${esc(t)}${more ? `<div class="ntf-more">${more.map((x) => `<div>${esc(x)}</div>`).join('')}</div>` : ''}</div><button class="ntf-x" aria-label="Close">✕</button>`;
+  const close = () => { m.classList.add('out'); setTimeout(() => m.remove(), 180); };
+  m.querySelector('.ntf-x').onclick = (e) => { e.stopPropagation(); close(); };
+  let keep = false; m.addEventListener('click', () => { keep = true; m.classList.toggle('open'); });
+  let y0 = null; m.addEventListener('touchstart', (e) => { y0 = e.touches[0].clientY; }, { passive: true });
+  m.addEventListener('touchend', (e) => { if (y0 != null && e.changedTouches[0].clientY - y0 < -25) close(); y0 = null; }, { passive: true });
+  box.prepend(m); [...box.children].slice(3).forEach((x) => x.remove());
+  const ms = ok ? Math.min(10000, 5000 + String(t).length * 30) : 15000;
+  setTimeout(() => { if (!keep && m.isConnected) close(); }, ms);
 }
 function lvRowMsg(id, t, ok) {
   const d = document.querySelector(`.lv-q[data-q="${CSS.escape(id)}"]`); if (!d) return;
@@ -8771,7 +8781,9 @@ async function alPoll() {
   const c = lvCfg(); if (!c.url || !c.token) return;
   try { const A = await lvApi('/api/alerts'); const last = localStorage.getItem('td.alLast') || ''; const it = (A.items || [])[0];
     if (it && it.id !== last) { if (last) { const n = (A.items || []).findIndex((x) => x.id === last); const fresh = (n < 0 ? A.items.slice(0, 3) : A.items.slice(0, n)).filter((x) => x.kind !== 'test');
-      fresh.reverse().forEach((x, k) => setTimeout(() => alertMsg(`${(AL_KIND[x.kind] || ['🔔'])[0]} ${x.symbol ? x.symbol + ': ' : ''}${x.text}`, x.kind !== 'stop' && x.kind !== 'nostop'), k * 400)); }
+      const line = (x) => `${(AL_KIND[x.kind] || ['🔔'])[0]} ${x.symbol ? x.symbol + ': ' : ''}${x.text}`, okk = (x) => x.kind !== 'stop' && x.kind !== 'nostop';
+      if (fresh.length > 1) alertMsg(`🔔 ${fresh.length} new alerts · ${line(fresh[0])}`, fresh.every(okk), fresh.slice(1).map(line));
+      else if (fresh.length) alertMsg(line(fresh[0]), okk(fresh[0])); }
       localStorage.setItem('td.alLast', it.id); } } catch (e) { /* server off */ }
 }
 setTimeout(alPoll, 3000); setInterval(alPoll, 120000);

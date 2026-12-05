@@ -2295,3 +2295,23 @@ body.classic #ideasbar .nav-5x{display:none}
 .au4-warn { margin-top: 6px; }
 .au4-grid > div.warn dd { color: #d99a2b; } .au4-grid > div.w2 { grid-column: span 2; }
 .au4-at { margin: 0 0 6px; font-size: 11.5px; color: var(--slate); } .au4-at span::before { content: "● "; color: var(--rise); }
+
+/* 5 Dec 2026: notifications at the top, under the header (were mid-bottom over the content) */
+#ntf { position: fixed; z-index: 70; top: calc(var(--safe-top) + 60px); left: 10px; right: 10px; max-width: 560px; margin: 0 auto;
+  display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+.ntf { pointer-events: auto; display: flex; gap: 10px; align-items: flex-start; padding: 9px 10px 9px 12px; border-radius: 12px;
+  font-size: 13.5px; line-height: 1.35; box-shadow: 0 6px 20px rgba(0,0,0,.28); cursor: pointer; animation: ntf-in .18s ease-out;
+  background: #0F2F25; color: #E8FFF4; border: 1px solid #1F6B4E; }
+.ntf.bad { background: #3A1414; color: #FFECEC; border-color: #8A2A2A; }
+.ntf-i { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800;
+  background: #1F6B4E; color: #fff; margin-top: 1px; }
+.ntf.bad .ntf-i { background: #C0392B; }
+.ntf-t { flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ntf.open .ntf-t { display: block; -webkit-line-clamp: unset; max-height: 50vh; overflow: auto; }
+.ntf-more { display: none; margin-top: 6px; opacity: .9; } .ntf-more > div { padding-top: 4px; border-top: 1px solid rgba(255,255,255,.12); margin-top: 4px; }
+.ntf.open .ntf-more { display: block; }
+.ntf-x { flex: none; background: transparent; border: 0; color: inherit; font-size: 15px; padding: 0 2px; cursor: pointer; opacity: .8; }
+.ntf.out { opacity: 0; transform: translateY(-8px); transition: opacity .18s, transform .18s; }
+@keyframes ntf-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ntf { animation: none; } .ntf.out { transition: none; } }
+.toast { top: calc(var(--safe-top) + 60px); bottom: auto; z-index: 70; }
