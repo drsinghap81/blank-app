@@ -2595,7 +2595,7 @@ async function loadAuto() {
   const CD = await lvApi('/api/condor', { timeout: 8000 }).catch(() => null);   // 4 Dec 2026: monthly iron condors
   const CAP = await lvApi('/api/capital', { timeout: 15000 }).catch(() => null); // 5 Dec 2026: cash / pledge / margin / clean-up
   const PV = await lvApi('/api/auto/preview', { timeout: 30000 }).catch(() => null); // 6 Dec 2026: each system's next-session trades in its own row
-  const SYSK = { 'Monthly ATH': 'mom', 'Trend 9/21': 'tf', 'Weekly cup': 'wk', 'Daily cup': 'dc', '2nd landing': 'l2' };
+  const SYSK = { 'Monthly ATH': 'mom', 'Trend 9/21': 'tf', 'Weekly cup': 'wk', 'Daily cup': 'dc', '2nd landing': 'l2', 'ETF ATH': 'etf' };
   const pvB = (k) => (PV ? (PV.buys || []).filter((x) => SYSK[x.system] === k) : []), pvH = (k) => (PV ? (PV.held_back || []).filter((x) => SYSK[x.system] === k) : []);
   const pvTxt = (k) => { if (!PV) return ''; const b = pvB(k); return b.length ? ` · <b>next: buy ${b.map((x) => esc(x.symbol)).join(', ')}</b>` : ` · next: no buy${pvH(k).length ? ` (${pvH(k).length} held back)` : ''}`; };
   const SWS = await getJSON(MAIN + 'data/scan/swing_systems.json', 'swing_sys').catch(() => null);   // 5 Dec 2026: new systems' paper record
@@ -2609,11 +2609,10 @@ async function loadAuto() {
     ['India', [
       { id: 'stock_sell', n: 'Stock sells', s: `09:16 IST · sells system exits${nEx != null ? ` · ${nEx ? nEx + ' due now' : 'none due'}` : ''}`, on: !!A.stock_sell, kind: 'part' },
       { id: 'stock_buy', n: 'Stock buys', s: `09:20 IST · buys the plan's picks${PV ? ` · <b>next: ${(PV.buys || []).length ? (PV.buys || []).length + ' buy' + ((PV.buys || []).length > 1 ? 's' : '') : 'none'}</b>` : nBuy != null ? ` · ${nBuy} waiting` : ''}`, on: !!A.stock_buy, kind: 'part' },
-      ...[['mom', 'Momentum · monthly ATH', 'month closes at an all-time high after a 2-year base → buy at the open · 30-week SMA exit'], ['tf', 'Trend 9/21', 'cup near the high, 9 EMA over 21 → limit buy · 21 EMA / 5-day low exit'], ['wk', 'Weekly cup', 'week closes above its cup rim → buy-stop 5 sessions · 30-week SMA exit'], ['dc', 'Daily cup', 'day closes above its cup rim → buy-stop 5 sessions · Supertrend exit'], ['l2', '2nd landing', '2nd 20 SMA band landing on watched stocks → buy next open · out after 10 sessions']]
+      ...[['mom', 'Momentum · monthly ATH', 'month closes at an all-time high after a 2-year base → buy at the open · 30-week SMA exit'], ['tf', 'Trend 9/21', 'cup near the high, 9 EMA over 21 → limit buy · 21 EMA / 5-day low exit'], ['wk', 'Weekly cup', 'week closes above its cup rim → buy-stop 5 sessions · 30-week SMA exit'], ['dc', 'Daily cup', 'day closes above its cup rim → buy-stop 5 sessions · Supertrend exit'], ['l2', '2nd landing', '2nd 20 SMA band landing on watched stocks → buy next open · out after 10 sessions'], ['etf', 'ETFs · India · monthly ATH', 'one ETF per index, monthly close above its ATH → buy at the open · 30-week average exit · max 5 · not separately tested on ETFs']]
         .map(([k, n, d]) => { const lv = (A.swing_live || {})[k] ?? ['mom', 'tf'].includes(k);   /* an older server has no mom / tf key: they are on (100%) */
           return { id: 'alloc:' + k, n: `${n}${lv ? '' : ' · paper'}`, s: `${d}${swRec(k)}${lv ? ' · buys by itself' : ' · OFF = your call: open a signal\'s chart in Trade and buy it yourself'}`, on: !!lv, kind: 'alloc', sys: k }; }).map((r) => ({ ...r, s: r.s + pvTxt(r.sys) })),
       { id: 'stock_clean', n: 'Clean-up sells', s: `09:17 IST · sells holdings no live system manages (My pick, switched-off systems, no system)${CAP && CAP.clean ? ` · ${CAP.clean.length ? CAP.clean.length + ' now, ₹' + fmt(CAP.clean_value, 0, 'en-IN') : 'none now'}` : ''}`, on: !!A.stock_clean, kind: 'part' },
-      { id: 'etf_IN', n: 'ETFs · India · monthly ATH', s: 'NSE ETFs on the Momentum rules · listed for your call (not tested on ETFs)', kind: 'mkt', on: false, mk: 'NSE' },
       { id: 'etf_rot', n: 'ETF rotation · monthly', s: 'best 2 of NIFTYBEES / MID150BEES / GOLDBEES / MON100 by 3 months, else LIQUIDBEES', kind: 'mkt', on: false, mk: 'NSE' },
       { id: 'mf_IN', n: 'Mutual funds · India', s: 'funds at / near a monthly all-time high · buy in your MF app (no API orders)', kind: 'mkt', on: false, mk: 'NSE' },
       ...(B5 ? [{ id: 'b5', n: 'Baskets', s: `09:20-09:45 IST · GTTs for Buy-now baskets${b5.capital ? ` · ₹${fmt(b5.capital, 0, 'en-IN')} at ${fmt(b5.risk || 1, 1)}% risk` : ''}`, on: !!b5.on, kind: 'b5' }] : []),
@@ -2779,7 +2778,7 @@ async function loadAuto() {
 
 /* 6 Dec 2026 (Amritpal: "full plan with what is to be bought should be visible to me under Auto different bot tabs"): the next
    session's trades of one Auto row, from /api/auto/preview (the same functions the morning run uses). */
-const SYSK_ALL = { 'Monthly ATH': 'mom', 'Trend 9/21': 'tf', 'Weekly cup': 'wk', 'Daily cup': 'dc', '2nd landing': 'l2' };
+const SYSK_ALL = { 'Monthly ATH': 'mom', 'Trend 9/21': 'tf', 'Weekly cup': 'wk', 'Daily cup': 'dc', '2nd landing': 'l2', 'ETF ATH': 'etf' };
 function pvRowHtml(r, PV, pvB, pvH) {
   if (!PV) return '<p class="lv-sub">The next-session plan is not available (server not reachable or not updated yet).</p>';
   const px = (v) => (v == null ? '–' : fmt(v, v >= 1000 ? 1 : 2, 'en-IN')), inr = (v) => (v == null ? '–' : '₹' + fmt(v, 0, 'en-IN'));

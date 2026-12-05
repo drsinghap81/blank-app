@@ -100,10 +100,10 @@ def swing_risk() -> float:
 # swing buckets keep SWING_RESERVE in cash). NSE 2017-26 one-account test: Momentum <= 60% + Trend 9/21 <= 40% 23.1%/yr,
 # worst fall -21.4%, vs Momentum alone 17.3%, -16.8%. Top Bottom runs on pledge margin (its own bot), not this cash.
 BUCKETS = {"mom": 100, "tf": 100, "t9": 0, "rt": 0, "pt": 0, "vcp": 0, "my": 0, "s1": 0, "wc": 0, "tb": 100, "pr": 0, "fl": 0, "gd": 0,
-           "wk": 0, "dc": 0, "l2": 0}   # 5 Dec 2026: Weekly cup / Daily cup / 2nd landing - paper (0% = your call only) until ticked live   # optimised 9 Nov (trade_plan.buckets); pr = Pulse rotation trial (22 Nov, starts at 0%); fl / gd = Flags / Gold (26 Nov, start at 0%)
+           "wk": 0, "dc": 0, "l2": 0, "etf": 0}   # 6 Dec 2026: etf = India ETFs on the monthly ATH rules (Auto tick, off = your call)   # 5 Dec 2026: Weekly cup / Daily cup / 2nd landing - paper (0% = your call only) until ticked live   # optimised 9 Nov (trade_plan.buckets); pr = Pulse rotation trial (22 Nov, starts at 0%); fl / gd = Flags / Gold (26 Nov, start at 0%)
 PR_N = 10          # Pulse rotation: equal weight, your % / 10 a stock
 ALLOC_V = 3         # 24 Nov 2026 (Amritpal: "Remove capital split"): no caps on Momentum / Trend 9/21; older saved splits are dropped
-SYS_BUCKET = {"Weekly cup": "wk", "Daily cup": "dc", "2nd landing": "l2", "Monthly ATH": "mom", "Trend 9/21": "tf", "9/21 trend": "t9", "Breakout retest": "rt", "Bottom pattern": "pt", "VCP": "vcp", "My pick": "my", "Pulse rotation": "pr", "Flag breakout": "fl", "Gold": "gd"}
+SYS_BUCKET = {"ETF ATH": "etf", "Weekly cup": "wk", "Daily cup": "dc", "2nd landing": "l2", "Monthly ATH": "mom", "Trend 9/21": "tf", "9/21 trend": "t9", "Breakout retest": "rt", "Bottom pattern": "pt", "VCP": "vcp", "My pick": "my", "Pulse rotation": "pr", "Flag breakout": "fl", "Gold": "gd"}
 GOLD_SYM = ENV.get("GOLD_SYM", "GOLDBEES")
 GOLD_BAND = 0.85     # 26 Nov 2026: the Gold sleeve is topped up when it is under 85% of its target (your % of capital)
 STOP_KINDS = ("ATH_STOP", "TF_STOP", "VCP_STOP", "PAT_STOP", "ADD_STOP", "WK_STOP", "DC_STOP")   # buy-stop rows (stop-limit day orders); PAT_STOP 25 Nov 2026; ADD_STOP 2 Dec 2026
@@ -2021,7 +2021,8 @@ def sized(acc=None):
         expo[b] = expo.get(b, 0.0) + (held.get(s_, 0) or e_.get("qty") or 0) * float(ltp.get(s_) or e_.get("entry") or 0)
     room = {k: AL[k] / 100 * cap - expo.get(k, 0.0) for k in AL}
     pr_open = [s for s in sys_open if J[s].get("system") == "Pulse rotation"]          # Pulse rotation: its own 10 slots
-    ath_open = [s for s in sys_open if s not in sw_open and s not in pr_open]
+    etf_open = [s for s in sys_open if J[s].get("system") == "ETF ATH"]                 # 6 Dec 2026: ETFs have their own 5 places
+    ath_open = [s for s in sys_open if s not in sw_open and s not in pr_open and s not in etf_open]
     slots = max(0, N - len(ath_open)); sw_slots = max(0, SWING_MAX - len(sw_open))
     cash = min(acc["cash"], float(acc.get("own_cash", acc["cash"])))     # 5 Dec 2026: option premium you owe back is not spendable cash
     rows = []; SV = surv_load()
@@ -2077,7 +2078,7 @@ def sized(acc=None):
     left, used = cash, 0
     pr_left, pr_used = cash, 0
     sw_cash = max(0.0, cash - SWING_RESERVE * cap); sw_left, sw_used = sw_cash, 0
-    taken = {}                                              # 6 Dec 2026: one position per stock - a stock signalled by 2 systems is bought once
+    taken = {}; etf_used = 0                                # 6 Dec 2026: one position per stock - a stock signalled by 2 systems is bought once
     for r in rows:
         if r["skip"] or r["qty"] <= 0:
             continue
@@ -2111,6 +2112,16 @@ def sized(acc=None):
             r["risk_amt"] = round(r["qty"] * (E0 - r["stop"]), 0); r["pct_cap"] = round(r["qty"] * E0 / cap * 100, 1) if cap else None
             pr_left -= r["value"]; pr_used += 1; room["pr"] = room.get("pr", 0) - r["value"]
             continue
+        if bk == "etf" and AL.get("etf", 0) > 0:          # 6 Dec 2026: no stock slot, at most ETF_MAX ETFs, cash only
+            if len(etf_open) + etf_used >= ETF_MAX:
+                r["skip"] = f"ETFs already hold {ETF_MAX} places"; continue
+            if r["value"] > left:
+                q = math.floor(max(0.0, left) / E0)
+                if q <= 0 or q < 0.25 * r["qty"]:
+                    r["skip"] = "not enough cash"; continue
+                r["qty"], r["value"] = q, round(q * E0, 0); r["note"] = r.get("note", "") + " · cut to your cash"
+                r["risk_amt"] = round(q * (E0 - r["stop"]), 0)
+            left -= r["value"]; etf_used += 1; continue
         if AL.get(bk, 0) <= 0:
             r["outside"] = True; r["note"] = (r.get("note") or "") + " · outside your split (0% in Systems & allocation): your call"
             if r["value"] > cash:
@@ -2154,6 +2165,12 @@ def sized(acc=None):
     have = {x["symbol"] for x in ex}
     ex += [dict(x, qty=min(held.get(x["symbol"], 0), int(J[x["symbol"]].get("qty") or 0) or held.get(x["symbol"], 0))) for x in basket_exits(J, held) if x["symbol"] not in have]
     have = {x["symbol"] for x in ex}
+    try:                                                    # 6 Dec 2026: ETF ATH exits for ETFs a system bought
+        ex += [dict(x, qty=held.get(x["symbol"], 0)) for x in etf_rows(exits=True)
+               if held.get(x["symbol"], 0) > 0 and x["symbol"] not in have and (J.get(x["symbol"]) or {}).get("system") == "ETF ATH"]
+        have = {x["symbol"] for x in ex}
+    except Exception as ex_:  # noqa: BLE001
+        log("etf_exits", error=str(ex_)[:120])
     try:
         ex += [dict(x, qty=held.get(x["symbol"], 0)) for x in outside_exits(J, held) if x["symbol"] not in have]
     except Exception as ex_:  # noqa: BLE001
@@ -2792,7 +2809,60 @@ def plan_rows(P):
                  note=(x.get("note") or "") + (f" · pushed from {x['src']}" if x.get("src") else ""),
                  risk_pct=round((1 - float(x["stop"]) / float(x["trigger"])) * 100, 1)) for x in mypicks().values()]
     return [dict(x, tier="top") for x in P.get("top") or []] + [dict(x, tier="more") for x in P.get("more") or []] + \
-        [dict(x, tier="swing") for x in (P.get("swing") or []) + pat + mine]
+        [dict(x, tier="swing") for x in (P.get("swing") or []) + pat + mine] + [dict(x, tier="etf") for x in etf_rows()]
+
+
+# 6 Dec 2026 (Amritpal: "where are etf and mutual funds that are coming in our systems? I need all of them in auto" -> "ETFs auto, MFs
+# listed"): India ETFs on the monthly ATH rules (data/scan/funds.json, fund-scan job 03:00 IST). One ETF per index: the scan's core
+# ETF for that index (e.g. NIFTYBEES for Nifty 50) decides - clones that differ by a tracking error are not bought separately.
+# NOT separately tested on ETFs (claude: funds.json ath_note) - bucket "etf" starts at 0% (listed, your call) until you tick it live.
+ETF_URL = ENV.get("ETF_URL", PLAN_URL.rsplit("/", 1)[0] + "/funds.json")
+ETF_MAX = int(ENV.get("ETF_MAX", "5"))
+_ETF = {"t": 0, "d": None}
+_AMC = ("icici prudential", "hdfc", "axis", "nippon india", "sbi", "kotak", "mirae asset", "motilal oswal", "uti", "aditya birla sun life",
+        "bajaj finserv", "dsp", "zerodha", "groww", "edelweiss", "tata", "invesco", "bandhan", "navi", "hsbc", "lic", "quantum", "360 one",
+        "angel one", "etf", "index", "fund", "s&p", "&")
+
+
+def _etf_json():
+    if _ETF["d"] is None or time.time() - _ETF["t"] > 1800:
+        try:
+            _ETF.update(t=time.time(), d=requests.get(ETF_URL, timeout=30).json())
+        except Exception as ex:  # noqa: BLE001
+            log("etf_fetch_error", error=str(ex)[:120]); _ETF["t"] = time.time()
+    return _ETF["d"] or {}
+
+
+def _etf_index(name):
+    n = " " + str(name or "").lower() + " "
+    for a in _AMC:
+        n = n.replace(" " + a + " ", " ")
+    return " ".join(n.replace("nifty50", "nifty 50").split())
+
+
+def etf_rows(exits=False):
+    """India ETF buy rows (or exit rows with exits=True) in the trade-plan shape. Core ETF per index decides."""
+    F = _etf_json(); rows = [x for x in F.get("rows") or [] if x.get("kind") == "etf" and (x.get("market") or "IN") == "IN" and x.get("ath") and not x.get("inverse")]
+    by = {}
+    for x in rows:
+        k = _etf_index(x.get("name")); cur = by.get(k)
+        if cur is None or (cur.get("extra") and not x.get("extra")):      # the core list (non-"extra") ETF wins
+            by[k] = x
+    out = []
+    for x in by.values():
+        a = x["ath"]; sym = x.get("symbol") or x.get("key"); close = float(x.get("close") or 0); sma = float(a.get("sma30") or 0)
+        if exits:
+            if a.get("status") == "exit next open":
+                out.append(dict(id=f"EX-ETF-{sym}", symbol=sym, system="ETF ATH", side="SELL", order="LIMIT", when="next open", ref=close,
+                                why="weekly close below the 30-week average (ETF monthly ATH rules)"))
+            continue
+        if a.get("status") != "breakout" or not close or not sma or sma >= close:
+            continue
+        out.append(dict(id=f"ETF-{sym}-{a.get('date', '')}", symbol=sym, name=x.get("name", ""), system="ETF ATH", bucket="etf", kind="ATH_BRK", side="BUY",
+                        order="LIMIT", when="next open", price=round(close, 2), ref=close, stop=round(sma, 2),
+                        exit_rule="weekly close below the 30-week average (as Momentum)", note=f"monthly close above its all-time high · index: {x.get('name', '')} · not separately tested on ETFs",
+                        risk_pct=round((1 - sma / close) * 100, 1)))
+    return out
 
 
 # ------------------------------------------------------------------ your own picks -> Live -> Angel GTT buy (10 Nov 2026)
@@ -3541,7 +3611,7 @@ def auto_status() -> dict:
     except Exception:  # noqa: BLE001
         cdl = None
     try:
-        AL_ = alloc(); swl = {k: float(AL_.get(k, 0) or 0) > 0 for k in ("wk", "dc", "l2", "mom", "tf")}
+        AL_ = alloc(); swl = {k: float(AL_.get(k, 0) or 0) > 0 for k in ("wk", "dc", "l2", "mom", "tf", "etf")}
     except Exception:  # noqa: BLE001
         swl = {}
     return dict(**{k: bool(c.get(k)) for k in AUTO_PARTS}, tb=tb, opt_trader_live=otr, turtle=tml, orders_live=is_live(), condor_live=cdl, swing_live=swl,
@@ -4215,11 +4285,11 @@ def _switch_one(rid, on, c):
         _tb_set_auto(inst, on); return f"Top Bottom {TB_NAME.get(inst, inst)}"
     if rid.startswith("alloc:"):           # 5 Dec 2026: Weekly cup / Daily cup / 2nd landing - live = automatic buys (100%), off = paper
         bk = rid[6:]
-        if bk not in ("wk", "dc", "l2", "mom", "tf"):         # 6 Dec 2026: Momentum and Trend 9/21 get their own Auto rows too
+        if bk not in ("wk", "dc", "l2", "mom", "tf", "etf"):         # 6 Dec 2026: Momentum and Trend 9/21 get their own Auto rows too
             raise ValueError("unknown system")
         cfg = _picks_cfg(); al = dict(cfg.get("alloc") or {}) if cfg.get("alloc_v") == ALLOC_V else {}
         al[bk] = 100.0 if on else 0.0; cfg.update(alloc=al, alloc_v=ALLOC_V, at=time.time())
-        json.dump(cfg, open(os.path.join(DATA, "picks.json"), "w")); return {"wk": "Weekly cup", "dc": "Daily cup", "l2": "2nd landing", "mom": "Momentum", "tf": "Trend 9/21"}[bk]
+        json.dump(cfg, open(os.path.join(DATA, "picks.json"), "w")); return {"wk": "Weekly cup", "dc": "Daily cup", "l2": "2nd landing", "mom": "Momentum", "tf": "Trend 9/21", "etf": "ETFs"}[bk]
     if rid == "opt_trader":
         otr_job().set_live(bool(on)); return "option trader"
     if rid == "turtle":

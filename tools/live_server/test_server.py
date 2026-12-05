@@ -2858,3 +2858,17 @@ def test_auto_preview_and_one_position_per_stock(tmp_path):
     b2, k2 = A.auto_buy_list(S); assert not b2 and any(x["skipped"] for x in k2)
     A.auto_skip_set(A.AutoSkip(kind="buy", key="X", asof="2026-12-04", skip=False)); S["asof"] = None
     assert [b["symbol"] for b in buys] == ["X"] and {(b["symbol"], b["why"]) for b in back} == {("X", "already in today's list"), ("Y", "already held")}
+
+
+def test_etf_rows_one_per_index_and_exits(tmp_path):
+    A, c = client(tmp_path, live="1")
+    rows = [dict(kind="etf", market="IN", key="NIFTYBEES", name="Nifty 50", close=290.0, ath=dict(status="near", sma30=270.0)),
+            dict(kind="etf", market="IN", key="NIFTYETF", symbol="NIFTYETF", name="Nifty 50", extra=True, close=280.0, ath=dict(status="breakout", sma30=260.0, date="2026-12-04")),
+            dict(kind="etf", market="IN", key="BFSI", symbol="BFSI", name="Nifty Financial Services Index", extra=True, close=30.0, ath=dict(status="breakout", sma30=27.0, date="2026-12-04")),
+            dict(kind="etf", market="IN", key="PHARMABEES", name="Nifty Pharma", close=30.8, ath=dict(status="exit next open", sma30=31.0)),
+            dict(kind="etf", market="US", key="QQQ", symbol="QQQ", name="Nasdaq 100", close=500.0, ath=dict(status="breakout", sma30=450.0))]
+    A._ETF.update(t=1e12, d=dict(rows=rows))
+    B = A.etf_rows()
+    assert [r["symbol"] for r in B] == ["BFSI"] and B[0]["bucket"] == "etf" and B[0]["stop"] == 27.0   # NIFTYBEES (core) is only near
+    assert [r["symbol"] for r in A.etf_rows(exits=True)] == ["PHARMABEES"]
+    assert A._etf_index("ICICI Prudential Nifty Infrastructure ETF") == A._etf_index("Nifty Infrastructure")
