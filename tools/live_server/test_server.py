@@ -2797,3 +2797,25 @@ def test_auto_set_many(tmp_path):
     assert A.is_live() and r["status"]["stock_buy"] and r["status"]["stock_clean"] and any(x.startswith("nope") for x in r["skipped"])
     r = c.post("/api/auto/set", headers=h, json={"ids": ["stock_buy"], "on": False}).json()
     assert not r["status"]["stock_buy"] and r["status"]["stock_clean"]
+
+
+def test_swing_systems_paper_and_live(tmp_path):
+    """5 Dec 2026: Weekly cup / Daily cup / 2nd landing rows are sized but 'outside' (your call) while paper; ticking alloc:<k> live makes
+    them normal (automatic) rows; WK_STOP / DC_STOP are buy-stop kinds; their exits match the system name."""
+    A, c = client(tmp_path)
+    tok = c.post("/api/login", json={"password": "pw"}).json()["token"]; h = {"Authorization": "Bearer " + tok}
+    P0 = A.plan()
+    rows = [dict(id="WK-ABC-2026-12-04", symbol="ABCX", name="", system="Weekly cup", bucket="wk", kind="WK_STOP", order="STOPLOSS_LIMIT", side="BUY",
+                 when="next session only", trigger=100.0, price=101.0, ref=100.0, stop=90.0, exit_rule="x", lane=None, score=0, rank=1, risk_pct=11.1),
+            dict(id="L2-DEFX-2026-12-04", symbol="DEFX", name="", system="2nd landing", bucket="l2", kind="L2", order="LIMIT", side="BUY",
+                 when="next open", price=202.0, ref=200.0, stop=185.0, exit_rule="x", lane=None, score=0, rank=1, risk_pct=8.0)]
+    A.plan = lambda: dict(P0, swing=rows, top=[], more=[])
+    assert "WK_STOP" in A.STOP_KINDS and A.SYS_BUCKET["2nd landing"] == "l2"
+    S = A.sized(A.account_cached(0)); R = {r["symbol"]: r for r in S["rows"]}
+    assert R["ABCX"]["outside"] and R["DEFX"]["outside"] and R["DEFX"]["qty"] > 0
+    r = c.post("/api/auto/set", headers=h, json={"ids": ["alloc:wk"], "on": True, "password": "pw", "confirm": "LIVE"}).json()
+    assert r["status"]["swing_live"]["wk"] and not r["status"]["swing_live"]["l2"]
+    S = A.sized(A.account_cached(0)); R = {r["symbol"]: r for r in S["rows"]}
+    assert not R["ABCX"].get("outside") and R["DEFX"]["outside"]
+    c.post("/api/auto/manual", headers=h, json={})
+    assert not A.auto_status()["swing_live"]["wk"]

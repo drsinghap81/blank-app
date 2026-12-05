@@ -99,13 +99,14 @@ def swing_risk() -> float:
 # Systems as buckets (9 Nov 2026): each may hold at most alloc% of capital; all share one cash pool (Momentum first,
 # swing buckets keep SWING_RESERVE in cash). NSE 2017-26 one-account test: Momentum <= 60% + Trend 9/21 <= 40% 23.1%/yr,
 # worst fall -21.4%, vs Momentum alone 17.3%, -16.8%. Top Bottom runs on pledge margin (its own bot), not this cash.
-BUCKETS = {"mom": 100, "tf": 100, "t9": 0, "rt": 0, "pt": 0, "vcp": 0, "my": 0, "s1": 0, "wc": 0, "tb": 100, "pr": 0, "fl": 0, "gd": 0}   # optimised 9 Nov (trade_plan.buckets); pr = Pulse rotation trial (22 Nov, starts at 0%); fl / gd = Flags / Gold (26 Nov, start at 0%)
+BUCKETS = {"mom": 100, "tf": 100, "t9": 0, "rt": 0, "pt": 0, "vcp": 0, "my": 0, "s1": 0, "wc": 0, "tb": 100, "pr": 0, "fl": 0, "gd": 0,
+           "wk": 0, "dc": 0, "l2": 0}   # 5 Dec 2026: Weekly cup / Daily cup / 2nd landing - paper (0% = your call only) until ticked live   # optimised 9 Nov (trade_plan.buckets); pr = Pulse rotation trial (22 Nov, starts at 0%); fl / gd = Flags / Gold (26 Nov, start at 0%)
 PR_N = 10          # Pulse rotation: equal weight, your % / 10 a stock
 ALLOC_V = 3         # 24 Nov 2026 (Amritpal: "Remove capital split"): no caps on Momentum / Trend 9/21; older saved splits are dropped
-SYS_BUCKET = {"Monthly ATH": "mom", "Trend 9/21": "tf", "9/21 trend": "t9", "Breakout retest": "rt", "Bottom pattern": "pt", "VCP": "vcp", "My pick": "my", "Pulse rotation": "pr", "Flag breakout": "fl", "Gold": "gd"}
+SYS_BUCKET = {"Weekly cup": "wk", "Daily cup": "dc", "2nd landing": "l2", "Monthly ATH": "mom", "Trend 9/21": "tf", "9/21 trend": "t9", "Breakout retest": "rt", "Bottom pattern": "pt", "VCP": "vcp", "My pick": "my", "Pulse rotation": "pr", "Flag breakout": "fl", "Gold": "gd"}
 GOLD_SYM = ENV.get("GOLD_SYM", "GOLDBEES")
 GOLD_BAND = 0.85     # 26 Nov 2026: the Gold sleeve is topped up when it is under 85% of its target (your % of capital)
-STOP_KINDS = ("ATH_STOP", "TF_STOP", "VCP_STOP", "PAT_STOP", "ADD_STOP")   # buy-stop rows (stop-limit day orders); PAT_STOP 25 Nov 2026; ADD_STOP 2 Dec 2026
+STOP_KINDS = ("ATH_STOP", "TF_STOP", "VCP_STOP", "PAT_STOP", "ADD_STOP", "WK_STOP", "DC_STOP")   # buy-stop rows (stop-limit day orders); PAT_STOP 25 Nov 2026; ADD_STOP 2 Dec 2026
 
 
 def alloc() -> dict:
@@ -1996,7 +1997,8 @@ def sized(acc=None):
         app_cap = 0.0
     cap = min(app_cap, acct) if app_cap > 0 and acct else acct      # capital set in the app, never above the account value
     N = picks(); RK = risk_now(); SR = swing_risk()
-    sw_open = [s for s in sys_open if J[s].get("system") in ("9/21 trend", "Trend 9/21", "Breakout retest", "Bottom pattern", "VCP", "My pick", "Flag breakout")]
+    sw_open = [s for s in sys_open if J[s].get("system") in ("9/21 trend", "Trend 9/21", "Breakout retest", "Bottom pattern", "VCP", "My pick", "Flag breakout",
+                                                             "Weekly cup", "Daily cup", "2nd landing")]
     AL = alloc(); ltp = {h["symbol"]: h.get("ltp") for h in acc["holdings"]}
     expo = {k: 0.0 for k in AL}
     for s_ in sys_open:
@@ -3495,7 +3497,11 @@ def auto_status() -> dict:
         cdl = bool(condor_job().live())
     except Exception:  # noqa: BLE001
         cdl = None
-    return dict(**{k: bool(c.get(k)) for k in AUTO_PARTS}, tb=tb, opt_trader_live=otr, turtle=tml, orders_live=is_live(), condor_live=cdl,
+    try:
+        AL_ = alloc(); swl = {k: float(AL_.get(k, 0) or 0) > 0 for k in ("wk", "dc", "l2")}
+    except Exception:  # noqa: BLE001
+        swl = {}
+    return dict(**{k: bool(c.get(k)) for k in AUTO_PARTS}, tb=tb, opt_trader_live=otr, turtle=tml, orders_live=is_live(), condor_live=cdl, swing_live=swl,
                 crypto_set=[list(x) for x in c.get("crypto_set") or []],
                 turtle_on=bool(tml and (tml["armed"] or tml["auto"]) and tml["live"]),
                 any_on=bool(on), on=on, manual_at=c.get("manual_at"), snapshot=c.get("snapshot"), reserve_pct=AUTO_RESERVE * 100,
@@ -3536,6 +3542,11 @@ def auto_set(body: AutoSet, request: Request, _=Depends(auth)):
         for inst in S.get("tb") or []:
             if inst in TB_DIRS:
                 _tb_set_auto(inst, True)
+        for k in S.get("swing_alloc") or []:
+            try:
+                _switch_one("alloc:" + k, True, c)
+            except Exception as ex:  # noqa: BLE001
+                log("auto_resume_swing", k=k, error=str(ex)[:120])
         if S.get("opt_trader"):
             otr_job().set_live(True)
         for name, a in (S.get("turtle") or {}).items():
@@ -3606,6 +3617,16 @@ def auto_manual(_=Depends(auth)):
             tmcx_job().arm(name, 1, False)
         except Exception as ex:  # noqa: BLE001
             log("auto_manual_turtle", name=name, error=str(ex)[:120])
+    try:                                                 # 5 Dec 2026: Weekly cup / Daily cup / 2nd landing back to paper (0%)
+        cfg_ = _picks_cfg(); al_ = dict(cfg_.get("alloc") or {}) if cfg_.get("alloc_v") == ALLOC_V else {}
+        on_ = [k for k in ("wk", "dc", "l2") if float(al_.get(k, 0) or 0) > 0]
+        if on_:
+            snap["swing_alloc"] = on_
+            for k in on_:
+                al_[k] = 0.0
+            cfg_.update(alloc=al_, alloc_v=ALLOC_V); json.dump(cfg_, open(os.path.join(DATA, "picks.json"), "w"))
+    except Exception as ex:  # noqa: BLE001
+        log("auto_manual_swing", error=str(ex)[:120])
     try:                                                 # 3 Dec 2026: the India automatic GTT baskets go off too
         d5 = _b5_cfg()
         if ((d5.get("NSE") or {}).get("A") or {}).get("on"):
@@ -4117,6 +4138,13 @@ def _switch_one(rid, on, c):
         if on:
             json.dump(dict(live=True, at=time.time()), open(os.path.join(d, "mode.json"), "w"))
         _tb_set_auto(inst, on); return f"Top Bottom {TB_NAME.get(inst, inst)}"
+    if rid.startswith("alloc:"):           # 5 Dec 2026: Weekly cup / Daily cup / 2nd landing - live = automatic buys (100%), off = paper
+        bk = rid[6:]
+        if bk not in ("wk", "dc", "l2"):
+            raise ValueError("unknown system")
+        cfg = _picks_cfg(); al = dict(cfg.get("alloc") or {}) if cfg.get("alloc_v") == ALLOC_V else {}
+        al[bk] = 100.0 if on else 0.0; cfg.update(alloc=al, alloc_v=ALLOC_V, at=time.time())
+        json.dump(cfg, open(os.path.join(DATA, "picks.json"), "w")); return {"wk": "Weekly cup", "dc": "Daily cup", "l2": "2nd landing"}[bk]
     if rid == "opt_trader":
         otr_job().set_live(bool(on)); return "option trader"
     if rid == "turtle":

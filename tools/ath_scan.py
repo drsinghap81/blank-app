@@ -51,6 +51,7 @@ BASE_MAIN, BASE_MIN = 24, 12
 # then buy the NEXT session only, above that candle's high + 0.15%. 25 Nov 2026 (Amritpal: "Apply it all across"): every market.
 CONFIRM = True
 CONF_BUF = 0.0015
+SWING = []                # 5 Dec 2026: Weekly cup / Daily cup / 2nd landing systems (tools/swing_systems.py), NSE only
 WSHORT, DSHORT = [], []   # 15 Nov 2026: reverse cup closes under a falling 30-week SMA (watch only; shorts lost in tests)
 WCLOSE, DCLOSE = [], []   # 15 Nov 2026: week / day CLOSED above the all-time high (cup >= 26 weeks & 20% / >= 20 days & 15%)
 WK_MIN, WK_DEP, DY_MIN, DY_DEP, WK_K, DY_K = 26, -0.20, 20, -0.15, 104, 250
@@ -479,6 +480,34 @@ def analyse(sym, x, today, lookback_days=550):
     return events, near, chart
 
 
+def write_swing(asof, vals):
+    """5 Dec 2026: data/scan/swing_systems.json - today's signals (buy-stop waiting / buy next open), the sells due (exit next open),
+    and the paper record of every replayed signal in the last 12 months, per system (tools/swing_systems.py)."""
+    from swing_systems import SYS, summary
+    names = {}
+    try:
+        U = json.load(open(f"{OUT}/ath.json"))
+        for k_ in ("near", "breakouts", "tracked", "week_close", "day_close"):
+            for r_ in U.get(k_) or []:
+                names.setdefault(r_["symbol"], r_.get("name"))
+    except Exception:  # noqa: BLE001
+        pass
+    R = sorted(SWING, key=lambda r: r["signal"], reverse=True)
+    for r in R:
+        r["system"] = SYS[r["sys"]]; r["name"] = names.get(r["symbol"]) or ""
+        r["value_cr"] = round(vals.get(r["symbol"], 0) / UNIT, 2) if vals.get(r["symbol"]) else None
+    live = [r for r in R if r["status"] in ("wait", "buy next open")]
+    exits = [r for r in R if r["status"] == "exit next open"]
+    hold = [r for r in R if r["status"] in ("open", "exit next open")]
+    fwd = "2026-12-07"                                # forward record starts the first session after these were built
+    out = dict(asof=asof, generated=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), forward_from=fwd,
+               systems={k: dict(name=v, paper_12m=summary([r for r in R if r["sys"] == k]),
+                                forward=summary([r for r in R if r["sys"] == k and r["signal"] >= fwd])) for k, v in SYS.items()},
+               signals=clean(live), exits=clean(exits), open=clean(hold), record=clean(R[:600]))
+    json.dump(out, open(f"{OUT}/swing_systems.json", "w"), indent=0, allow_nan=False)
+    print("swing systems:", {k: v["paper_12m"] for k, v in out["systems"].items()}, "signals", len(live), "exits", len(exits))
+
+
 def daily_block(x, n=320):
     """Last n daily bars with EMA 9/21/50 for the app's setup chart (Today tab)."""
     c = x.Close
@@ -556,6 +585,22 @@ def main():
                 if len(x) >= 252:                              # 1-year return for the 1-99 RS rating (17 Nov 2026)
                     R1Y[sym] = float(x.Close.iloc[-1] / x.Close.iloc[-252] - 1)
                 ev, nr, ch = analyse(sym, x, today)
+                sw_hit = False
+                if MARKET == "NSE" and len(x) >= 300 and float(x.Close.iloc[-1]) >= MIN_CLOSE:
+                    try:                                   # 5 Dec 2026: the three swing systems on the same (split-fixed) bars
+                        from swing_systems import eval_stock
+                        from adjust import fix_gaps
+                        from session import drop_partial as _dp2
+                        xs = _dp2(x.dropna(subset=["Close"]), MARKET); xs = xs[(xs.Close > 0) & (xs.High > 0)]
+                        o_, h_, l_, c_, v_ = fix_gaps(xs.Open, xs.High, xs.Low, xs.Close, xs.Volume)
+                        xs = pd.DataFrame({"Open": o_, "High": h_, "Low": l_, "Close": c_, "Volume": v_}, index=xs.index)
+                        for k_, L_ in eval_stock(xs).items():
+                            for r_ in L_:
+                                SWING.append(dict(r_, symbol=sym))
+                                if r_.get("status") in ("wait", "buy next open", "open", "exit next open"):
+                                    sw_hit = True
+                    except Exception as e:  # noqa: BLE001
+                        print("swing", sym, str(e)[:80])
                 if low_px:          # below the tested price floor: month-close list only, no signals
                     ev, nr = [], None
                     if not (ch and ch.get("mclose")):
@@ -584,7 +629,8 @@ def main():
                 for L_ in (MCLOSE, WCLOSE, DCLOSE, WSHORT, DSHORT):
                     if L_ and L_[-1]["symbol"] == sym:
                         L_[-1].update(rsd_)
-            if ev or nr or (ch and ch.get("mclose")):
+            if ev or nr or (ch and ch.get("mclose")) or sw_hit:
+                ch = ch or {}
                 ch["d"] = daily_block(x)                        # daily bars for the app's Today chart (11 Nov 2026)
                 charts[sym] = ch
         print(a + len(chunk), "done;", len(events), "signals,", len(near), "near", flush=True)
@@ -663,7 +709,7 @@ def main():
             print("cup watch lanes", str(e)[:80])
         CW["_s"] = CW.status.map({"breakout": 0, "near": 1})
         CW = CW.sort_values(["_s", "cup_days"], ascending=[True, False]).drop(columns=["_s"])   # breakouts first, longest cups first
-    keep = (set(E.symbol) if len(E) else set()) | (set(N.symbol) if len(N) else set()) | (set(MC.symbol) if len(MC) else set()) | (set(WC.symbol) if len(WC) else set()) | (set(DC.symbol) if len(DC) else set()) | (set(WS_.symbol) if len(WS_) else set()) | (set(DS_.symbol) if len(DS_) else set()) | (set(CW.symbol) if len(CW) else set())
+    keep = {r["symbol"] for r in SWING if r.get("status") in ("wait", "buy next open", "open", "exit next open")} | (set(E.symbol) if len(E) else set()) | (set(N.symbol) if len(N) else set()) | (set(MC.symbol) if len(MC) else set()) | (set(WC.symbol) if len(WC) else set()) | (set(DC.symbol) if len(DC) else set()) | (set(WS_.symbol) if len(WS_) else set()) | (set(DS_.symbol) if len(DS_) else set()) | (set(CW.symbol) if len(CW) else set())
     for f in os.listdir(CH):
         if f[:-5] not in keep:
             os.remove(os.path.join(CH, f))
@@ -683,6 +729,8 @@ def main():
                cup_watch_rules={k: dict(window=v[0], min_age=v[1], depth=v[2], near_pct=v[3] * 100, breakout_bars=v[4]) for k, v in CUPW_RULES.items()},
                wd_rules=dict(week_min=WK_MIN, week_depth=WK_DEP, week_window=WK_K, day_min=DY_MIN, day_depth=DY_DEP, day_window=DY_K))
     json.dump(out, open(f"{OUT}/ath.json", "w"), indent=0, allow_nan=False)
+    if MARKET == "NSE":
+        write_swing(data_asof, vals)
     print("breakouts", len(brk), "near", len(N), "tracked", len(E))
     nb = brk[brk.main] if len(brk) else brk
     ex = E[E.status == "exit next open"] if len(E) else E

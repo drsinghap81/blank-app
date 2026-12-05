@@ -948,8 +948,8 @@ function guardCard(G) {
     : `<label class="lv-sub" style="display:block;margin-top:6px">Worst fall you can sit through: <select id="lvbud">${opts}</select></label>`}
     <details class="info"><summary>How it works</summary><p>Your account value (cash + shares) is compared with its highest point. Risk per trade is set so that in 95% of 2,000 simulated 10-year histories the fall stayed within your limit. It warns at 75% and 100% of the limit, pauses new buys for 2 weeks after ${G ? G.streak_max : 5} losses in a row, caps one stock at 10%, and never sells for you. The limit is DD_BUDGET_PCT on the server.</p></details></div>`;
 }
-const isStopK = (k) => k === 'ATH_STOP' || k === 'TF_STOP' || k === 'VCP_STOP' || k === 'PAT_STOP';
-const KIND_TXT = { PR: 'Pulse rotation · weekly pick', MY_GTT: 'Your pick · GTT buy', VCP: 'VCP breakout', VCP_STOP: 'Buy-stop: VCP closed above its pivot, next session above that day\'s high', PAT_STOP: 'Buy-stop: bottom pattern, next session above the breakout day\'s high', PATTERN: 'Bottom pattern',  ATH_BRK: 'Monthly ATH breakout', ATH_STOP: 'Buy-stop at ATH trigger', ADD_STOP: 'Add: 2nd try at a swing high (GTT buy)', TF_BRK: 'Cup breakout (1–2 yr cup)', TF_STOP: 'Buy-stop at the cup high', T921: '9/21 trend entry', RETEST: 'Breakout retest (support)', PATTERN: 'Bottom-pattern breakout' };
+const isStopK = (k) => k === 'ATH_STOP' || k === 'TF_STOP' || k === 'VCP_STOP' || k === 'PAT_STOP' || k === 'WK_STOP' || k === 'DC_STOP';
+const KIND_TXT = { WK_STOP: 'Buy-stop: week closed above its cup rim, above that week\'s high', DC_STOP: 'Buy-stop: day closed above its cup rim, above that day\'s high', L2: '2nd landing in the 20 SMA band (1st held)', PR: 'Pulse rotation · weekly pick', MY_GTT: 'Your pick · GTT buy', VCP: 'VCP breakout', VCP_STOP: 'Buy-stop: VCP closed above its pivot, next session above that day\'s high', PAT_STOP: 'Buy-stop: bottom pattern, next session above the breakout day\'s high', PATTERN: 'Bottom pattern',  ATH_BRK: 'Monthly ATH breakout', ATH_STOP: 'Buy-stop at ATH trigger', ADD_STOP: 'Add: 2nd try at a swing high (GTT buy)', TF_BRK: 'Cup breakout (1–2 yr cup)', TF_STOP: 'Buy-stop at the cup high', T921: '9/21 trend entry', RETEST: 'Breakout retest (support)', PATTERN: 'Bottom-pattern breakout' };
 /* Systems as capital buckets (9 Nov 2026): % = the most of your capital a system may hold; all share one cash pool,
    Momentum first, swing buckets keep 15% in cash for Momentum. NSE one-account test 2017-26: Momentum <= 60% + Trend 9/21 <= 40%
    23.1%/yr, worst fall -21.4%; Momentum alone 17.3%, -16.8%. */
@@ -970,7 +970,7 @@ function slTrack(o) {
     <div class="slt-lab"><span class="s" style="left:${P(stop)}%">${f(stop)}<small>Stop</small></span>${target ? `<span class="t" style="left:${P(target)}%">${f(target)}<small>${ref ? '2R mark' : 'Target' + (rr ? ' · ' + fmt(rr, 1) + 'R' : '')}</small></span>` : ''}</div>
     ${now ? `<div class="slt-foot"><span>Now ${f(now)} · <b class="${nowUp ? 'up' : 'down'}">${nowUp ? '+' : ''}${fmt((now / entry - 1) * 100, 1)}%</b></span>${!ref ? `<span>Target ${left > 0 ? `<b class="up">▲ ${fmt(left, 1)}%</b> away` : '<b class="up">reached</b>'}</span>` : `<span>Stop ${fmt((1 - stop / now) * 100, 1)}% below</span>`}</div>` : ''}${ref ? `<div class="slt-foot"><span>No fixed target · exit as tested: ${esc(o.exitTxt || 'trailing stop')}</span></div>` : ''}</div>`;
 }
-const BK_NAME = { mom: 'Momentum Investing', tf: 'Trend Following 9/21', t9: '9/21 Trend (any stock)', rt: 'Breakout retest', pt: 'Bottom pattern', vcp: 'VCP', my: 'My picks', s1: 'System 1', wc: 'Wealth Creation', tb: 'Top Bottom', pr: 'Pulse rotation', fl: 'Flags', gd: 'Gold' };
+const BK_NAME = { wk: 'Weekly cup', dc: 'Daily cup', l2: '2nd landing', mom: 'Momentum Investing', tf: 'Trend Following 9/21', t9: '9/21 Trend (any stock)', rt: 'Breakout retest', pt: 'Bottom pattern', vcp: 'VCP', my: 'My picks', s1: 'System 1', wc: 'Wealth Creation', tb: 'Top Bottom', pr: 'Pulse rotation', fl: 'Flags', gd: 'Gold' };
 const bkOf = (r) => r.bucket || (r.system === 'Flag breakout' ? 'fl' : r.system === 'Gold' ? 'gd' : null) || (r.system === 'Monthly ATH' ? 'mom' : r.kind === 'RETEST' ? 'rt' : (r.kind === 'PATTERN' || r.kind === 'PAT_STOP') ? 'pt' : r.kind === 'T921' ? 't9' : 'tf');
 function lvAlloc(mk, P, S) {
   if (S && S.buckets) return { ...BK_DEF, ...Object.fromEntries(S.buckets.map((b) => [b.key, b.pct])) };
@@ -1068,6 +1068,9 @@ async function lvCurveCard(box) {
   ch.timeScale().fitContent(); new ResizeObserver(() => ch.applyOptions({ width: el.clientWidth })).observe(el);
 }
 const BK_HEAD = {
+  wk: 'A week closed above its cup rim (2-year rim, 26+ weeks old, 20%+ deep, room to the next peak). Buy-stop above that week\'s high for 5 sessions; stop = week low − ½ weekly ATR; sell after a weekly close below the 30-week SMA. NSE 2017–26: 15.6%/yr, worst fall −28%. Paper until you tick it live in Auto — tap a stock for its chart, then buy it yourself if it looks clean.',
+  dc: 'A day closed above its cup rim (250-day rim, 20+ days old, 15%+ deep, room rule). Buy-stop above that day\'s high for 5 sessions; stop = day low − 1 ATR (max 12%); sell when Supertrend(10,3) turns red. NSE 2017–26: 10.9%/yr, worst fall −35%. Paper until ticked live — check the chart first.',
+  l2: '2nd pullback into the 20 SMA high/low band after the 1st held (higher high and higher low), on a stock the systems watch (Momentum / Cup 9/21 near trigger, or just after a weekly / daily cup close). Buy next open; protective stop under the 1st landing\'s low; sell after 10 sessions. NSE 2016–26: +1.2–1.6% a trade, ~34 a year. Paper until ticked live.',
   fl: 'Flag, pennant or rectangle breakout on the last close (tight pause, volume dried up, 1.5× breakout volume, room to the next resistance). Buy next open, stop at the flag low, sell after a daily close below the 21-day EMA. New mix: 20%.',
   gd: 'GOLDBEES held at your % of capital as a hedge, no stop, topped up when under 85% of the target, never sold by the app. New mix: 10%.',
   pr: 'Trial system (22 Nov 2026). Each Friday close: NSE industries in the top 10% by Pulse that are also Leading or Improving on rotation; hold the 10 strongest trending stocks of those industries (3-month return), equal weight = your % ÷ 10 a stock; a holding is sold when it drops out of the top 20 or its industry drops out. Buy and sell at Monday\'s open. If the traffic light is RED at the Friday close there is no basket that week (all sold, cash). Safety stop 20% below the buy (not part of the test). Tested NSE 2016–26 with the RED skip: 37.4%/yr, worst fall −23.0% (without it 34.5% / −35.9%; survivor stocks, so likely flattering). Starts at 0% — set a small % in Systems & allocation.',
@@ -1541,6 +1544,7 @@ async function loadLive() {
 /* tap a Live row -> its chart: ATH rows open the ATH panel (monthly / weekly + 30 SMA), 9/21 rows the trend chart */
 async function lvOpen(r, mk = 'NSE') {
   const MP = MAIN + MKT[mk].path, tag = mk === 'NSE' ? '' : '_' + mk;
+  if (['wk', 'dc', 'l2'].includes(bkOf(r))) { await tdChart(r, mk); return; }      // 5 Dec 2026: Weekly cup / Daily cup / 2nd landing - chart first
   if (bkOf(r) === 'vcp') { vcpSelect(r, mk); return; }
   if (r.kind === 'PATTERN' || r.kind === 'PAT_STOP') {                      // bottom-pattern picks: the pattern chart from the Bottoms scan
     state.botMk = mk; state.patC = state.patC || {};
@@ -2586,6 +2590,9 @@ async function loadAuto() {
   let A, MT, OT, CT, UT, KB, KB4, SD, SX, SQ; try { [A, MT, OT, CT, UT, KB, KB4, SD, SX, SQ] = await Promise.all([lvApi('/api/auto'), lvApi('/api/mmtb').catch(() => null), lvApi('/api/opt/trader').catch(() => null), lvApi('/api/crypto_tb').catch(() => null), lvApi('/api/crypto_ut').catch(() => null), lvApi('/api/crypto_kb').catch(() => null), lvApi('/api/crypto_kb4').catch(() => null), lvApi('/api/straddle').catch(() => null), lvApi('/api/straddle?name=SENSEX').catch(() => null), lvApi('/api/crypto_sq').catch(() => null)]); } catch (e) { el.innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
   const CD = await lvApi('/api/condor', { timeout: 8000 }).catch(() => null);   // 4 Dec 2026: monthly iron condors
   const CAP = await lvApi('/api/capital', { timeout: 15000 }).catch(() => null); // 5 Dec 2026: cash / pledge / margin / clean-up
+  const SWS = await getJSON(MAIN + 'data/scan/swing_systems.json', 'swing_sys').catch(() => null);   // 5 Dec 2026: new systems' paper record
+  const swRec = (k) => { const x = SWS && SWS.systems && SWS.systems[k]; const p = x && x.paper_12m; const n = SWS ? (SWS.signals || []).filter((r) => r.sys === k).length : 0;
+    return (n ? ` · ${n} signal${n > 1 ? 's' : ''} now` : '') + (p && p.closed ? ` · paper 12 m: ${p.closed} trades, ${p.won}% won, avg ${p.avg >= 0 ? '+' : ''}${fmt(p.avg, 1)}%` : ''); };
   const tb = A.tb || {}; const paper = (MT || {}).env === 'SIMULATE'; const cap = (m) => +((((MT || {}).cfg || {})[m] || {}).capital || 0);
   const [B5, TD] = await Promise.all([B5p, TDp]); const b5 = ((B5 || {}).NSE || {}).A || {};
   const nBuy = TD ? TD.buys.filter((b) => b.kind !== 'MY_GTT' && !tmOut(b) && ['limit', 'amo', 'wait_open', 'gtt'].includes(b.action)).length : null;
@@ -2594,6 +2601,8 @@ async function loadAuto() {
     ['India', [
       { id: 'stock_sell', n: 'Stock sells', s: `09:16 IST · sells system exits${nEx != null ? ` · ${nEx ? nEx + ' due now' : 'none due'}` : ''}`, on: !!A.stock_sell, kind: 'part' },
       { id: 'stock_buy', n: 'Stock buys', s: `09:20 IST · buys the plan's picks${nBuy != null ? ` · ${nBuy} waiting` : ''}`, on: !!A.stock_buy, kind: 'part' },
+      ...[['wk', 'Weekly cup', 'week closes above its cup rim → buy-stop 5 sessions · 30-week SMA exit'], ['dc', 'Daily cup', 'day closes above its cup rim → buy-stop 5 sessions · Supertrend exit'], ['l2', '2nd landing', '2nd 20 SMA band landing on watched stocks → buy next open · out after 10 sessions']]
+        .map(([k, n, d]) => ({ id: 'alloc:' + k, n: `${n}${(A.swing_live || {})[k] ? '' : ' · paper'}`, s: `${d}${swRec(k)}${(A.swing_live || {})[k] ? ' · buys by itself' : ' · OFF = your call: open a signal\'s chart in Trade and buy it yourself'}`, on: !!(A.swing_live || {})[k], kind: 'alloc' })),
       { id: 'stock_clean', n: 'Clean-up sells', s: `09:17 IST · sells holdings no live system manages (My pick, switched-off systems, no system)${CAP && CAP.clean ? ` · ${CAP.clean.length ? CAP.clean.length + ' now, ₹' + fmt(CAP.clean_value, 0, 'en-IN') : 'none now'}` : ''}`, on: !!A.stock_clean, kind: 'part' },
       ...(B5 ? [{ id: 'b5', n: 'Baskets', s: `09:20-09:45 IST · GTTs for Buy-now baskets${b5.capital ? ` · ₹${fmt(b5.capital, 0, 'en-IN')} at ${fmt(b5.risk || 1, 1)}% risk` : ''}`, on: !!b5.on, kind: 'b5' }] : []),
       ...Object.entries(tb).filter(([k]) => !TB_MCX.includes(k)).map(([k, v]) => ({ id: 'tb:' + k, n: `Top Bottom · ${TB_CASH.includes(k) ? (TB_LABEL[k] || k).split(' · ')[0] : TB_SHORT[k] || k}`, s: `${TB_CASH.includes(k) ? 'cash, ₹5,000 risk a trade' : 'futures'}${v.live ? '' : ' · dry run (Bots tab)'}${v.pos ? ` · ${v.pos > 0 ? 'long' : 'short'} now` : ''}`, on: !!v.auto, kind: 'tb', inst: k })),
@@ -2627,8 +2636,8 @@ async function loadAuto() {
         <label>Pledge they may use <select id="au4pp">${[0, 25, 50, 75, 100].map((v) => `<option value="${v}"${+O.pledge_pct === v ? ' selected' : ''}>${v}%</option>`).join('')}</select></label></div>
       ${(CAP.clean || []).length ? `<details class="info" open><summary>Not in a live system: ${CAP.clean.length} holding${CAP.clean.length > 1 ? 's' : ''}, ${L(CAP.clean_value)}${A.stock_clean ? ' · sold at 09:17 IST by Clean-up sells' : ' · Clean-up sells is OFF'}</summary><p class="lv-sub">${CAP.clean.map((x) => `${esc(x.symbol)} ${x.qty} · ₹${fmt(x.value, 0, 'en-IN')} · ${esc(x.why)}`).join('<br>')}</p></details>` : ''}</details></div>`; })() : '<p class="au3-foot">Money view arrives with your server\'s next update.</p>';
   const money = mkMoney(CAP);
-  const SEL = (r) => ['part', 'tb', 'b5'].includes(r.kind) || r.id === 'condor' || /^crypto_(dcx|ut|kb|kb4|sq|sq15)$/.test(r.id);
-  const isOn = (r) => (['part', 'tb', 'b5'].includes(r.kind) ? !!r.on : !!r.live);
+  const SEL = (r) => ['part', 'tb', 'b5', 'alloc'].includes(r.kind) || r.id === 'condor' || /^crypto_(dcx|ut|kb|kb4|sq|sq15)$/.test(r.id);
+  const isOn = (r) => (['part', 'tb', 'b5', 'alloc'].includes(r.kind) ? !!r.on : !!r.live);
   const sel = rowsAll.filter(SEL), other = rowsAll.filter((r) => !SEL(r)), nLive = sel.filter(isOn).length;
   const GN = { India: 'India · Angel', MCX: 'MCX · Angel', US: 'US · moomoo', Crypto: 'Crypto · CoinDCX', ASX: 'ASX · moomoo' };
   const row = (r) => `<div class="au3-row au5-row${isOn(r) ? ' on' : ''}" data-row="${r.id}">
@@ -8846,7 +8855,7 @@ setTimeout(alPoll, 3000); setInterval(alPoll, 60000);
    The promo screen: stocks scanned → setups found → tap one for its chart and a size calculator (your own capital
    and risk, editable) → open risk to your stops, and stops raised this week. Setups are the output of the scans,
    not recommendations; the calculator only does the arithmetic on numbers you choose. */
-const TD_KIND = { ATH_BRK: ['All-time-high breakout', 'ath'], ATH_STOP: ['Near all-time high', 'ath', 'to the trigger'], TF_BRK: ['Base breakout · 9/21 trend', 'tr'],
+const TD_KIND = { WK_STOP: ['Weekly cup close', 'tr', 'to the trigger'], DC_STOP: ['Daily cup close', 'tr', 'to the trigger'], L2: ['2nd landing (20 SMA band)', 'vc'], ATH_BRK: ['All-time-high breakout', 'ath'], ATH_STOP: ['Near all-time high', 'ath', 'to the trigger'], TF_BRK: ['Base breakout · 9/21 trend', 'tr'],
   TF_STOP: ['Near base breakout', 'tr', 'to the trigger'], T921: ['9/21 EMA trend', 'tr'], RETEST: ['Breakout retest', 'tr'], PATTERN: ['Bottom at support', 'vc'],
   VCP: ['VCP breakout', 'vc'], VCP_STOP: ['VCP', 'vc', 'from pivot'], MY_GTT: ['My pick', 'vc', 'to your trigger'] };
 const TD_COL = { ath: 'var(--rise)', tr: 'var(--saffron)', vc: '#B49CFF' };
@@ -10730,7 +10739,7 @@ async function tdChart(r, mk, back) {
     <div class="bg-btns"><button class="bg-cta" id="tdcsize">Size it</button><a class="bg-ghost tdc-a" href="${tv}" target="_blank" rel="noopener">TradingView ↗</a></div>
     <button class="bg-ghost sm tdc-full" id="tdcfull">Full detail</button>`;
   $('#sheet').hidden = false; document.body.style.overflow = 'hidden'; if (!back) history.pushState({ sheet: 1 }, '');
-  $('#tdcsize').addEventListener('click', () => tdPick(state._tdRows.indexOf(r), state._tdEl, state._tdBg, true));
+  { const sz = $('#tdcsize'); if (state._tdRows && state._tdRows.includes(r)) sz.addEventListener('click', () => tdPick(state._tdRows.indexOf(r), state._tdEl, state._tdBg, true)); else sz.remove(); }
   $('#tdcfull').addEventListener('click', () => { closeSheet(); lvOpen(r, mk); });
   const D = await tdChartData(r, mk); const box = $('#tdcv'); if (!box) return;
   if (!D || !window.LightweightCharts) { box.innerHTML = `<p class="muted pad">Chart not in today's files. Open it in TradingView or Full detail.</p>`; return; }

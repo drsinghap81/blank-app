@@ -114,6 +114,25 @@ def buckets(mk):
          dict(key="s1", name="System 1", status="off", pct=0, rules="Weekly RSI system (rules kept privately).",
               test="Off on NSE: below the Nifty in every version tested; a US paper candidate."),
          dict(key="wc", name="Wealth Creation", status="sip", pct=0, rules="ETF Pie funded by a monthly SIP, outside the systems' capital: Nifty 50, Midcap 150, Gold and US Nasdaq 100 ETFs at fixed weights (Equal, Balanced or Aggressive) rebalanced each quarter, or the monthly rotation (best 2 by 3-month return).", test="2016-26 monthly, price indices, 0.2% per switch: Equal 25% each 18.3%/yr, worst -15.7%; Balanced 30/20/30/20 17.6%, -14.7%; Aggressive 30/30/10/30 18.4%, -20.2%; rotation 17.7%, -12.8%; Nifty 50 11.6%, -29.3%.")]
+    if india:   # 5 Dec 2026 (Amritpal: "build both with option to turn on live too ... see chart first ... buy live if I find chart clean")
+        B += [dict(key="wk", name="Weekly cup", system="Weekly cup", status="paper", pct=0,
+                   rules="A week closes above the cup rim (rim = highest weekly high of 2 years, at least 26 weeks old, cup 20%+ deep, room to the next "
+                         "older peak at least the cup depth). Buy-stop at that week's high + 0.15% for 5 sessions; stop = week low - 0.5 weekly ATR; "
+                         "sell next open after a weekly close below the 30-week SMA.",
+                   test="NSE 2017-26 (point-in-time panel, 1% risk + add): 15.6%/yr, worst fall -28% (2017-21 11.2%, 2022-26 19.4%). "
+                        "Paper by default: tick it live in Auto, or buy a signal yourself after checking its chart."),
+              dict(key="dc", name="Daily cup", system="Daily cup", status="paper", pct=0,
+                   rules="A day closes above the cup rim (highest high of 250 days, at least 20 days old, cup 15%+ deep, room rule). Buy-stop at that "
+                         "day's high + 0.15% for 5 sessions; stop = day low - 1 ATR(14) (skipped if more than 12% away); sell next open after "
+                         "Supertrend(10,3) turns red.",
+                   test="NSE 2017-26: 10.9%/yr, worst fall -35% (2017-21 14.9%, 2022-26 7.3%). Weaker than the monthly cup - paper by default."),
+              dict(key="l2", name="2nd landing", system="2nd landing", status="paper", pct=0,
+                   rules="20 SMA high/low band: after a close above the band top with a rising 20 SMA, the 2nd pullback into the band "
+                         "(close holding above the bottom, upper half of the bar) after the 1st held with a higher high and a higher low, on a stock "
+                         "the systems watch (Momentum / Cup 9/21 near trigger, or just after a weekly / daily cup close). Buy next open; "
+                         "protective stop 1% under the 1st landing's low; sell next open after 10 sessions.",
+                   test="NSE 2016-26, watch-list stocks: +1.58% / +1.20% a trade (2016-22 / 2023-26) vs +0.32 / +0.64% for any day on the "
+                        "same lists, ~34 a year, positive 7 of 11 years; small (~+2-4%/yr on the account). Paper by default.")]
     B = [b for b in B if b]
     if india:
         B.append(dict(key="tb", name="Top Bottom", system="Top Bottom", status="active", pct=100, margin=True,
@@ -554,6 +573,41 @@ def main(mk="NSE"):
         if str(r.get("status", "")).startswith("EXIT"):
             exits.append(dict(id=f"EXIT-T921-{r['symbol']}", symbol=r["symbol"], system="9/21 trend", side="SELL", order="LIMIT",
                               when="next open", ref=num(r.get("close")), why="Supertrend turned red"))
+    # 5 Dec 2026: Weekly cup / Daily cup / 2nd landing (data/scan/swing_systems.json from ath_scan.py -> tools/swing_systems.py).
+    # Buy-stops waiting (5-session window) and 2nd-landing buys for the next open; sells due tomorrow. 0% allocation = your call only.
+    if india:
+        try:
+            SWJ = json.load(open(D + "swing_systems.json"))
+            KN = {"wk": "WK_STOP", "dc": "DC_STOP", "l2": "L2"}
+            EXR = {"wk": "weekly close below the 30-week SMA", "dc": "Supertrend(10,3) turns red",
+                   "l2": "sell next open after 10 sessions (protective stop under the 1st landing's low)"}
+            for r in SWJ.get("signals") or []:
+                k = r["sys"]; trig = num(r.get("trigger")); st = num(r.get("stop"))
+                if not trig or not st or st >= trig:
+                    continue
+                stopk = k in ("wk", "dc")
+                row = dict(id=f"{k.upper()}-{r['symbol']}-{r['signal']}", symbol=r["symbol"], name=r.get("name", ""), system=r["system"], bucket=k,
+                           kind=KN[k], order="STOPLOSS_LIMIT" if stopk else "LIMIT", side="BUY",
+                           when=f"next session only (buy-stop valid until {r.get('valid_until')})" if stopk else "next open",
+                           price=round(trig * 1.01, 2), ref=trig, stop=round(st, 2), exit_rule=EXR[k], lane=None,
+                           note=(f"{'week' if k == 'wk' else 'day'} of {r['signal']} closed above its cup rim; buy above its high + 0.15% = {trig:,.2f}"
+                                 if stopk else f"2nd landing in the 20 SMA band on {r['signal']} after the 1st ({r.get('first_landing')}) held; "
+                                               f"watch list: {r.get('watch') or '-'}"),
+                           score=0, value_cr=num(r.get("value_cr")), signal_date=r["signal"])
+                if stopk:
+                    row["trigger"] = round(trig, 2)
+                swing.append(row)
+            for b_ in ("wk", "dc", "l2"):
+                for i_, c_ in enumerate([c for c in swing if c.get("bucket") == b_]):
+                    c_["rank"] = i_ + 1
+                    E_ = c_.get("trigger") or c_["price"]; c_["risk_pct"] = round(E_ / c_["stop"] * 100 - 100, 1)
+            for r in SWJ.get("exits") or []:
+                exits.append(dict(id=f"EXIT-{r['sys'].upper()}-{r['symbol']}", symbol=r["symbol"], system=r["system"], side="SELL", order="LIMIT",
+                                  when="next open", ref=None, why=EXR[r["sys"]]))
+        except FileNotFoundError:
+            pass
+        except Exception as ex:  # noqa: BLE001
+            print("swing systems rows failed", ex)
     # 22 Nov 2026 (Amritpal: "try live too with a small allocation"): Pulse rotation - the week's 10 holdings as buy rows (the
     # server skips what you already hold and sizes each at your % / 10) and the stocks dropped on Friday as sells
     if india:
