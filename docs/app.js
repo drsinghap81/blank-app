@@ -2778,6 +2778,16 @@ async function loadAuto() {
 
 /* 6 Dec 2026 (Amritpal: "full plan with what is to be bought should be visible to me under Auto different bot tabs"): the next
    session's trades of one Auto row, from /api/auto/preview (the same functions the morning run uses). */
+/* 6 Dec 2026 (benchmark: block / flag stale data): a plan older than the last full session is flagged red */
+function staleTag(asof, mk = 'NSE') {
+  if (!asof) return ' <b class="down">· no plan date</b>';
+  const tz = { NSE: 'Asia/Kolkata', US: 'America/New_York', ASX: 'Australia/Sydney', UK: 'Europe/London' }[mk] || 'Asia/Kolkata';
+  const now = new Date(new Date().toLocaleString('en-US', { timeZone: tz })); let d = new Date(now); d.setHours(0, 0, 0, 0);
+  const hr = now.getHours(); let need = 1;           /* before the evening scan the last full session is yesterday */
+  if (hr >= 22) need = 0;
+  let k = 0; const a = new Date(asof + 'T00:00:00'); while (d > a && k < 15) { d.setDate(d.getDate() - 1); if (d.getDay() % 6 !== 0) k++; }
+  return k > need + 1 ? ` <b class="down">· STALE: ${k} sessions old – check the evening scan</b>` : '';
+}
 const SYSK_ALL = { 'Monthly ATH': 'mom', 'Trend 9/21': 'tf', 'Weekly cup': 'wk', 'Daily cup': 'dc', '2nd landing': 'l2', 'ETF ATH': 'etf' };
 function pvRowHtml(r, PV, pvB, pvH) {
   if (!PV) return '<p class="lv-sub">The next-session plan is not available (server not reachable or not updated yet).</p>';
@@ -2792,7 +2802,7 @@ function pvRowHtml(r, PV, pvB, pvH) {
   const YOU = (L) => L.filter((x) => SYSK_ALL[x.system] && (x.qty_full || 0) > 0 && /cash|slot|reserve|bucket full|keeps the/.test(x.why || ''));
   const notYou = (L) => L.filter((x) => !YOU([x]).length);
   const backCols = [(x) => `<b>${esc(x.symbol)}</b>${r.id === 'stock_buy' ? ` <small>${esc(x.system || '')}</small>` : ''}`, (x) => `<small>${esc(x.why)}</small>`, (x) => acts(x, 'buy', x.skipped ? false : null)];
-  const head = `<p class="au6-sum">Next session · plan of ${esc(PV.asof || '–')} · own cash <b>${inr(PV.cash)}</b>${PV.mode === 'LIVE' ? '' : ' · <b>Live orders OFF</b>'}</p>`;
+  const head = `<p class="au6-sum">Next session · plan of ${esc(PV.asof || '–')}${staleTag(PV.asof)} · own cash <b>${inr(PV.cash)}</b>${PV.mode === 'LIVE' ? '' : ' · <b>Live orders OFF</b>'}</p>`;
   if (r.sys) {
     const on = r.on; const B = pvB(r.sys), H = pvH(r.sys);
     return head + (on ? '' : '<p class="au6-off">OFF: these are shown for your call – nothing is bought by itself. Open the stock in Trade to see its chart and buy it.</p>')
@@ -2864,7 +2874,7 @@ async function mktRowLoad(box, r) {
       const C0 = cap(mk) * PX;
       const sz = (x) => { const E = x.trigger || x.price; if (!C0 || !(E > x.stop)) return null; const q = Math.floor(Math.min(C0 * RISK / (E - x.stop), C0 * 0.10 / E)); return { q, v: q * E, rk: q * (E - x.stop) }; };
       state._mkRows = rows.concat(watch);
-      box.innerHTML = `<p class="au6-sum">Plan of ${esc(P.asof || '–')} · capital ${C0 ? M(C0) : '<b>not set</b> (Live › Settings)'} · 0.5% risk, max 10% a stock</p>
+      box.innerHTML = `<p class="au6-sum">Plan of ${esc(P.asof || '–')}${staleTag(P.asof, mk)} · capital ${C0 ? M(C0) : '<b>not set</b> (Live › Settings)'} · 0.5% risk, max 10% a stock</p>
         <p class="${mk === 'UK' ? 'au6-off' : 'au3-foot'}">${mk === 'UK' ? 'No UK broker is connected: these are for your own orders.' : 'Your action for now: place these on moomoo yourself. Automatic US / ASX stock orders through moomoo come next, on the paper account first.'}</p>
         <h4 class="au6-h">Buy signals · next session (${rows.length})</h4>${tbl(rows, [(x) => `<b>${esc(x.symbol)}</b><br><small>${esc(x.system || '')} · ${esc(x.when || '')}</small>`, (x) => { const z = sz(x); return `${z ? z.q + ' @ ' : ''}${P2(x.trigger || x.price)}<br><small>${esc(x.order)}${z ? ' · ' + M(z.v) : ''}</small>`; },
           (x) => { const z = sz(x); return `<small>stop ${P2(x.stop)}${z ? '<br>risk ' + M(z.rk) : ''}</small>`; }, (x, i) => `<span class="au6-acts"><button class="lv-btn ghost" data-mkc="${i}">📈</button>${tvA(x.symbol, mk)}</span>`], 'No buy signal for the next session.')}
@@ -2910,7 +2920,7 @@ async function worldAutoLoad(box, r) {
   const tbl = (rows, cols, none) => (rows.length ? `<table class="au6-t"><tbody>${rows.map((x) => `<tr>${cols.map((f) => `<td>${f(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : `<p class="muted">${none}</p>`);
   const held = Object.entries(book).filter(([, e]) => ['open', 'pending', 'exiting'].includes(e.state));
   box.innerHTML = `<div class="au2-mmh"><label>Capital ${MKT[mk].cur}<input id="wc_cap" inputmode="decimal" value="${c.capital || ''}" placeholder="0"></label><label>Risk %<input id="wc_rk" inputmode="decimal" value="${c.risk_pct || 0.5}"></label><label>Max places<input id="wc_mp" inputmode="numeric" value="${c.max_pos || 13}"></label><button class="au2-save" id="wc_save">Save</button></div>
-    <p class="au6-sum">Plan of ${esc(X.asof || '–')} · moomoo account: <b>${esc(W.env || '?')}</b>${W.env === 'SIMULATE' ? ' (paper)' : ''}${r.on ? ' · <b>automatic ON</b>' : ' · automatic OFF: tick the row and Go live to let moomoo place these'}</p>
+    <p class="au6-sum">Plan of ${esc(X.asof || '–')}${staleTag(X.asof, mk)} · moomoo account: <b>${esc(W.env || '?')}</b>${W.env === 'SIMULATE' ? ' (paper)' : ''}${r.on ? ' · <b>automatic ON</b>' : ' · automatic OFF: tick the row and Go live to let moomoo place these'}</p>
     ${mk === 'ASX' && W.env === 'SIMULATE' ? '<p class="au6-off">moomoo\'s paper account can\'t trade ASX through the API: ASX runs on the real account only.</p>' : ''}
     <h4 class="au6-h">${r.on ? 'Placed before the open' : 'Would place'} (${(X.buys || []).length})</h4>${tbl(X.buys || [], [(x) => `<b>${esc(x.symbol)}</b><br><small>${esc(x.system || '')}</small>`, (x) => `${x.qty} @ ${P2(x.price)}<br><small>${M(x.value)}</small>`, (x) => `<small>stop ${P2(x.stop)}<br>risk ${M(x.risk)}</small>`,
       (x) => `<span class="au6-acts">${ch(x.symbol)}${tv(x.symbol)}<button class="lv-btn" data-wsk="${esc(x.symbol)}" data-on="1">Skip</button></span>`], c.capital ? 'No buy for the next session.' : 'Set the capital above first.')}
