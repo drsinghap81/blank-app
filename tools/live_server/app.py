@@ -3244,7 +3244,7 @@ def tb_state(inst: str = "bn", _=Depends(auth)):
         lots_cfg = int(json.load(open(os.path.join(d, "config.json"))).get("lots") or 1)
     except Exception:  # noqa: BLE001
         lots_cfg = None
-    return dict(inst=inst, retired=inst in TB_RETIRED, cash=TB_CASH.get(inst, (None, None))[1], installed=os.path.isdir(d), mode="LIVE" if tb_live(inst) else "DRY RUN", auto=tb_auto(inst), lots_cfg=lots_cfg, status=_tbr("status.json", {}, inst),
+    return dict(inst=inst, retired=inst in TB_RETIRED, cash=TB_CASH.get(inst, (None, None))[1], proxy=TB_PROXY.get(inst, (None, None))[1], installed=os.path.isdir(d), mode="LIVE" if tb_live(inst) else "DRY RUN", auto=tb_auto(inst), lots_cfg=lots_cfg, status=_tbr("status.json", {}, inst),
                 pending=[dict(key=k, **v) for k, v in P.items()], answers=A, messages=msgs[::-1], live_trades=live_trades)
 
 
@@ -4738,12 +4738,13 @@ def _auto_loop():
                     dd_watch()
                 except Exception as ex:  # noqa: BLE001
                     log("dd_watch_error", error=str(ex)[:160])
-            if t.weekday() < 5 and (9, 15) <= (t.hour, t.minute) <= (15, 30):
-                margin_check()
-                try:                                # 5 Dec 2026: the proxy Top Bottom bots read the F&O room from this file
+            if t.weekday() < 5 and (9, 0) <= (t.hour, t.minute) <= (15, 30):
+                try:                                # 5-6 Dec 2026: every NSE futures Top Bottom bot reads the F&O room from this file (from 09:00 so it is fresh at the open)
                     r = dict(fo_room(), at=time.time()); json.dump(r, open(FO_ROOM_FILE + ".tmp", "w")); os.replace(FO_ROOM_FILE + ".tmp", FO_ROOM_FILE)
                 except Exception as ex:  # noqa: BLE001
                     log("fo_room_file_error", error=str(ex)[:160])
+            if t.weekday() < 5 and (9, 15) <= (t.hour, t.minute) <= (15, 30):
+                margin_check()
                 slot = "am" if (t.hour, t.minute) >= (9, 20) and t.hour < 13 else "pm" if t.hour >= 13 else None
                 if slot and _RECON.get(slot) != t.date():
                     _RECON[slot] = t.date()

@@ -492,7 +492,11 @@ class TradingDay:
     def _margin_ok(self, con, qty):
         """None when the new position fits the server's F&O room (SEBI cash half + your pledge budget), else the reason. Live only."""
         f = self.cfg.get("fo_room_file")
-        if not f or getattr(self.br, "dry", True):
+        # 6 Dec 2026 (Amritpal: "I dont want a shortfall"): every live NSE futures bot (Bank Nifty, stock futures) checks the room,
+        # not only the proxy bots. Cash (share) bots and MCX are outside it (MCX trades after the server's 15:30 room update).
+        if not f and not self.cash and getattr(self.br, "ex", "NFO") == "NFO" and os.path.isdir("/opt/trenddesk/var"):
+            f = "/opt/trenddesk/var/fo_room.json"
+        if not f or self.cash or getattr(self.br, "dry", True):
             return None
         try:
             r = json.load(open(f))
@@ -504,7 +508,7 @@ class TradingDay:
             px = float(self.br.quote(con)["ltp"])
         except Exception as e:  # noqa: BLE001
             return f"no price for {con} ({e})"
-        need = px * qty * float(self.cfg.get("margin_pct") or 25) / 100 * (1 + float(r.get("buf") or 0))
+        need = px * qty * float(self.cfg.get("margin_pct") or (15 if str(self.cfg.get("symbol")) in ("BANKNIFTY", "NIFTY", "FINNIFTY", "MIDCPNIFTY") else 25)) / 100 * (1 + float(r.get("buf") or 0))
         if need > float(r.get("room") or 0):
             return f"needs about Rs {need:,.0f} margin, room is Rs {float(r.get('room') or 0):,.0f} (keeps you clear of a cash shortfall)"
         return None
@@ -523,7 +527,7 @@ class TradingDay:
         why_not = self._margin_ok(con, qty)
         if why_not:
             self._lock_free()
-            self.say(f"⚠️ {why}: no trade in {con} - {why_not}."); return
+            self.say(f"⚠️ {why}: no trade in {con} - {why_not}. Add cash (or free margin) and the next level is traded."); return
         fill = self.br.execute(con, "BUY" if side > 0 else "SELL", qty, why)
         if fill is None:
             self._lock_free()
