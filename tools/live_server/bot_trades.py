@@ -241,7 +241,7 @@ def crypto_sq(st):
     held the position. signal_t = the setup candle (marked 'Signal' on the chart); R and Rs P&L are the paper book's (0.15% cost)."""
     out = []; main = (((st.get("live") or {}).get("ETH")) or {}).get("book", "2%")
     for k, D in (st.get("books") or {}).items():
-        lab = f"ETH squeeze ({k} exit)"
+        lab = "ETH squeeze (15-min quiet hours)" if k == "15m Q" else f"ETH squeeze ({k} exit)"
         rows = [(t, "closed") for t in (D.get("trades") or [])] + ([(D["pos"], "open")] if D.get("pos") else [])
         for t, state in rows:
             side = t.get("side")
@@ -252,7 +252,7 @@ def crypto_sq(st):
                             signal_t=t.get("sbar"), entry_t=t.get("ets"), entry=_num(t.get("entry")), exit_t=t.get("xts"), exit=_num(t.get("exit")),
                             stop=_num(t.get("stop")), stop_now=_num(t.get("stop")), target=None, why=t.get("why"),
                             pnl=t.get("pnl"), pnl_pct=t.get("pct"), R=t.get("R"), notional=t.get("notional"), ind="sq",
-                            chart=dict(src="dcx", pair="B-ETH_USDT", res="5")))
+                            chart=dict(src="dcx", pair="B-ETH_USDT", res="15" if k == "15m Q" else "5")))
     return out
 
 

@@ -2644,3 +2644,34 @@ def test_sq_risk_change_while_live(tmp_path):
     assert c.post("/api/crypto_bot/live", json=b, headers=h).status_code == 200          # lowering: no password
     j.cfg["on"] = False; b.update(risk=0.25, password="pw")
     assert c.post("/api/crypto_bot/live", json=b, headers=h).status_code == 400          # turning ON still needs LIVE
+
+
+def test_crypto_sq_15m_book():
+    """5 Dec 2026: the 15-minute quiet-hours paper book - 15-minute bars built from 5-minute ones, setups only in quiet UTC hours,
+    no Bollinger test, paper only (live may mirror 2% / 6% only)."""
+    import tempfile
+    import crypto_sq as S
+    import numpy as np
+    bot = S.CryptoSQ(tempfile.mkdtemp(), dcx=type("D", (), {"has_keys": lambda s: True})())
+    t0 = 1_800_000_000 // 900 * 900
+    bot.bars = dict(t=[t0 + 300 * k for k in range(9)], o=list(range(9)), h=[x + 1 for x in range(9)], l=[x - 1 for x in range(9)], c=[x + .5 for x in range(9)])
+    Q = bot._agg(900, t0 + 2700)
+    assert Q["t"] == [t0, t0 + 900, t0 + 1800] and Q["o"] == [0, 3, 6] and Q["h"] == [3, 6, 9] and Q["l"] == [-1, 2, 5] and Q["c"] == [2.5, 5.5, 8.5]
+    del bot.bars["t"][4]; [bot.bars[k].pop(4) for k in "ohlc"]
+    assert bot._agg(900, t0 + 1800) is None                           # a missing 5-minute part -> no 15-minute bar
+    # setup on 15-minute data without the BB test
+    n = 300; c = [1500 + (0.05 if k % 2 else -0.05) for k in range(n)]; c[-2] = 1499.95; c[-1] = 1502.8
+    h = [x + 0.1 for x in c]; l = [x - 0.1 for x in c]; h[-1] = 1503.0; l[-1] = 1499.5
+    s = S.setup_at(c, h, l, c, n - 1, bb=False)
+    assert s and s["side"] == 1 and abs(s["stop"] - 1499.5) < 1e-9
+    assert S.setup_at(c, h, l, c, n - 1, bb=True) is None             # the 5-minute rule needs 700+ bars and the BB test
+    b = S.Book(0.02, tf=900, quiet=True)
+    loud = (int(np.ceil(t0 / 86400)) * 86400 + 14 * 3600) - 900       # bar closing 14:00 UTC (US session) -> skipped
+    assert b.bar_close(loud, c, h, l, c, n - 1) == []
+    quiet = loud - 6 * 3600                                           # closing 08:00 UTC -> taken
+    ev = b.bar_close(quiet, c, h, l, c, n - 1)
+    assert ev and ev[0][0] == "setup" and ev[0][1]["exp"] == quiet + 4 * 900
+    try:
+        bot.set_live("ETH", False, book="15m Q"); assert False
+    except ValueError as e:
+        assert "paper only" in str(e)

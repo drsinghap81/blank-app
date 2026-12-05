@@ -39,7 +39,14 @@ BAR = 300
 F1, F2, G = 0.001, 0.002, 0.002
 MINR, MAXR = 0.001, 0.04
 BBN, BWQ, SQLB, QTL = 20, 480, 10, 0.2
-BOOKS = {"2%": 0.02, "6%": 0.06}
+BOOKS = {"2%": 0.02, "6%": 0.06, "15m Q": 0.02}
+# 5 Dec 2026 (Amritpal: "Let's try 1 and 2"): a third PAPER book - the same squeeze on 15-minute bars, setups only in the quiet
+# hours (setup candle closing 19:00-12:59 UTC, about 6 am - midnight Melbourne), no Bollinger filter, out 2% apart.
+# Backtest at CoinDCX costs 2021-26 (tools/research/crypto_sq_coins.py): +0.34R a trade, 55 a year, +19R a year, worst run -60R
+# (the 5-minute live rules: +0.45R, 76 a year, +34R, worst run -127R). Paper only (live mirrors the 2% or 6% book).
+TF = {"2%": 300, "6%": 300, "15m Q": 900}
+QUIET = set(range(19, 24)) | set(range(0, 13))
+LIVE_BOOKS = ("2%", "6%")
 COST = 0.0015
 CAP = 50000.0
 RISK = 0.0025
@@ -53,9 +60,10 @@ def _t(ts):
     return datetime.fromtimestamp(ts, IST).strftime("%d %b %H:%M")
 
 
-def setup_at(o, h, l, c, i):
-    """-> None or dict(side, entry, stop, gap) for the bar i (needs i >= NEED). Same tests as crypto_sma_squeeze.trades(bb="both")."""
-    if i < NEED or i >= len(c):
+def setup_at(o, h, l, c, i, bb=True):
+    """-> None or dict(side, entry, stop, gap) for the bar i (needs i >= NEED). Same tests as crypto_sma_squeeze.trades(bb="both");
+    bb=False (15-minute book): no Bollinger walk / squeeze test, so 230 bars are enough."""
+    if i < (NEED if bb else 230) or i >= len(c):
         return None
     c = np.asarray(c, float)
 
@@ -69,6 +77,11 @@ def setup_at(o, h, l, c, i):
     side = 1 if c[i] > hi and not c[i - 1] > ph else -1 if c[i] < lo and not c[i - 1] < pl else 0
     if not side:
         return None
+    if not bb:
+        ent = h[i] * 1.00001 if side > 0 else l[i] * 0.99999; stp = l[i] if side > 0 else h[i]
+        if not (MINR <= abs(ent - stp) / ent <= MAXR):
+            return None
+        return dict(side=side, entry=float(ent), stop=float(stp), gap=round(float(abs(s20 / s200 - 1)) * 100, 3))
 
     def bw(k):
         w = c[k - BBN + 1:k + 1]
@@ -102,8 +115,8 @@ def gap_at(c, i):
 class Book:
     """one paper book - pure logic (tested by replaying 5-minute bars as 'minutes')."""
 
-    def __init__(self, W, d=None):
-        self.W = W
+    def __init__(self, W, d=None, tf=300, quiet=False):
+        self.W = W; self.tf = tf; self.quiet = quiet
         self.d = d or dict(pos=None, pend=[], trades=[], n=0, wins=0, equity=CAP, rsum=0.0)
         self.d.setdefault("setups", [])                                         # every setup and what became of it (journal)
 
@@ -129,7 +142,7 @@ class Book:
                     px = max(o, p["entry"]) if s > 0 else min(o, p["entry"])
                     eq = D["equity"]; rp = abs(px - p["stop"]) / px
                     notional = min(eq * RISK / rp, eq * MAXLEV) if rp > 0 else 0
-                    D["pos"] = dict(side=s, entry=round(px, 2), stop=p["stop"], ets=int(ts), entry_t=_t(ts), fill_bar=ts // BAR * BAR,
+                    D["pos"] = dict(side=s, entry=round(px, 2), stop=p["stop"], ets=int(ts), entry_t=_t(ts), fill_bar=ts // self.tf * self.tf,
                                     setup_t=p["setup_t"], sbar=p["sbar"], notional=round(notional, 2), eq0=eq, riskpct=rp)
                     self._slog(p, "filled")
                     for q in D["pend"]:
@@ -146,7 +159,8 @@ class Book:
         return ev
 
     def bar_close(self, bt, o, h, l, c, i):
-        """the 5-minute bar starting at bt (index i in the arrays) has closed. -> list of events."""
+        """the bar (5 or 15 minutes) starting at bt (index i in the arrays) has closed. -> list of events."""
+        BAR = self.tf
         ev = []; D = self.d; P = D["pos"]
         if P is not None:
             if bt > P["fill_bar"]:
@@ -156,7 +170,9 @@ class Book:
             return ev
         if bt <= D.get("xbar", -1):
             return ev
-        s = setup_at(o, h, l, c, i)
+        if self.quiet and datetime.fromtimestamp(bt + BAR, timezone.utc).hour not in QUIET:
+            return ev
+        s = setup_at(o, h, l, c, i, bb=self.tf == 300)
         if s:
             p = dict(s, setup_t=_t(bt + BAR), sbar=bt, exp=bt + 4 * BAR)
             D["pend"].append(p); ev.append(("setup", p))
@@ -172,7 +188,7 @@ class Book:
                  exit_t=_t(ts), xts=int(ts), why=why, pct=round(mv * 100, 2), R=round(r, 2), pnl=round(pnl, 0), setup_t=P.get("setup_t"),
                  sbar=P.get("sbar"), notional=P.get("notional"), live=P.get("live"))
         D["trades"] = (D["trades"] + [t])[-TRADES_KEEP:]
-        D["n"] += 1; D["wins"] += pnl > 0; D["pos"] = None; D["xbar"] = int(ts) // BAR * BAR
+        D["n"] += 1; D["wins"] += pnl > 0; D["pos"] = None; D["xbar"] = int(ts) // self.tf * self.tf
         return t
 
 
@@ -226,8 +242,8 @@ class CryptoSQ(LiveMirror):
                     raise ValueError("risk 0.05% - 1% of capital a trade")
                 c["risk"] = round(float(risk), 3)
             if book is not None:
-                if book not in BOOKS:
-                    raise ValueError("book 2% or 6%")
+                if book not in LIVE_BOOKS:
+                    raise ValueError("book 2% or 6% (the 15-minute book is paper only)")
                 if book != c.get("book") and COIN in self._lpos():
                     raise ValueError("a live position is open - change the book after it closes")
                 c["book"] = book
@@ -289,7 +305,7 @@ class CryptoSQ(LiveMirror):
         self.bars = dict(t=[int(r[0]) for r in rows], o=[r[1] for r in rows], h=[r[2] for r in rows], l=[r[3] for r in rows], c=[r[4] for r in rows])
 
     def _book(self, k):
-        return Book(BOOKS[k], self.st["books"][k])
+        return Book(BOOKS[k], self.st["books"].setdefault(k, Book(BOOKS[k]).d), tf=TF[k], quiet=TF[k] == 900)
 
     def _events(self, k, ev):
         main = self._lcfg(COIN).get("book", "2%") == k
@@ -354,9 +370,28 @@ class CryptoSQ(LiveMirror):
             i = B["t"].index(bt)
             self.gap = gap_at(B["c"], i)
             for k in BOOKS:
-                self._events(k, self._book(k).bar_close(bt, B["o"], B["h"], B["l"], B["c"], i))
+                if TF[k] == 300:
+                    self._events(k, self._book(k).bar_close(bt, B["o"], B["h"], B["l"], B["c"], i))
+                elif (bt + BAR) % TF[k] == 0:                                   # a 15-minute bar ends with this 5-minute bar
+                    Q = self._agg(TF[k], bt + BAR)
+                    if Q:
+                        self._events(k, self._book(k).bar_close(Q["t"][-1], Q["o"], Q["h"], Q["l"], Q["c"], len(Q["c"]) - 1))
             self.st["last_bar"] = bt
         return True
+
+    def _agg(self, tf, upto):
+        """complete tf-second bars built from the loaded 5-minute bars, the last one ending at `upto` (None if any part is missing)."""
+        B = self.bars; k = tf // BAR; out = dict(t=[], o=[], h=[], l=[], c=[]); pos = {t: j for j, t in enumerate(B["t"])}
+        t0 = (B["t"][0] + tf - 1) // tf * tf
+        for st in range(t0, upto, tf):
+            js = [pos.get(st + m * BAR) for m in range(k)]
+            if any(j is None for j in js):
+                if st + tf == upto:
+                    return None
+                continue
+            out["t"].append(st); out["o"].append(B["o"][js[0]]); out["h"].append(max(B["h"][j] for j in js))
+            out["l"].append(min(B["l"][j] for j in js)); out["c"].append(B["c"][js[-1]])
+        return out if out["t"] and out["t"][-1] + tf == upto else None
 
     def run_once(self):
         with self.lock:
@@ -381,7 +416,8 @@ class CryptoSQ(LiveMirror):
         return dict(start=self.st.get("start"), coin=COIN, price=self.price, gap_pct=None if self.gap is None else round(self.gap * 100, 3),
                     rules="ETH 5-minute: 20 & 200 SMA flat and within 0.2%, a fresh close beyond both AND beyond the Bollinger band after a "
                           "squeeze that is widening; stop-entry past the setup candle (3 bars), stop at its other end, out when the 20/200 are "
-                          "2% (or 6%) apart", capital=CAP, risk_pct=RISK * 100, cost_pct=COST * 100, books=books,
+                          "2% (or 6%) apart; a third paper book runs the same squeeze on 15-minute bars in the quiet hours (6 am - midnight Melbourne) "
+                          "without the Bollinger test", capital=CAP, risk_pct=RISK * 100, cost_pct=COST * 100, books=books,
                     notes=(self.st.get("notes") or [])[-40:], last_run=self.last_run, last_error=self.last_error, **self.live_status())
 
     def loop(self):
