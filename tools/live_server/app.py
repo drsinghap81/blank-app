@@ -4002,7 +4002,9 @@ def capital_get(_=Depends(auth)):
                 holdings=round(hold), fo_mtm=round(mtm), total=round(own + hold),
                 pledge=round(float(rms.get("collateral") or 0)), used=R["used"], free=round(float(rms.get("availablecash") or 0)),
                 cash_need=M.get("cash_need"), shortfall=round(max(0.0, float(M.get("cash_need") or 0) - cash)), near_expiry=R["near_expiry"],
-                exp_buf=EXP_BUF, opt=R, fo=[dict(tsym=p["tsym"], netqty=p["netqty"], pnl=round(p.get("pnl") or 0), expiry=p.get("expiry"), bot=None) for p in fo],
+                exp_buf=EXP_BUF, opt=R, fo=[dict(tsym=p["tsym"], netqty=p["netqty"], ltp=p.get("ltp"), pnl=round(p.get("pnl") or 0), expiry=p.get("expiry"),
+                                                   opt=bool(str(p.get("itype") or "").startswith("OPT") or p.get("opt")),
+                                                   value=round(p["netqty"] * float(p.get("ltp") or 0))) for p in fo],
                 clean=C, clean_value=sum(x["value"] for x in C), stock_clean=bool(auto_cfg().get("stock_clean")))
 
 
