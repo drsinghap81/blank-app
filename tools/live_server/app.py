@@ -2076,9 +2076,13 @@ def sized(acc=None):
     left, used = cash, 0
     pr_left, pr_used = cash, 0
     sw_cash = max(0.0, cash - SWING_RESERVE * cap); sw_left, sw_used = sw_cash, 0
+    taken = {}                                              # 6 Dec 2026: one position per stock - a stock signalled by 2 systems is bought once
     for r in rows:
         if r["skip"] or r["qty"] <= 0:
             continue
+        if r["symbol"] in taken:
+            r["skip"] = f"also signalled by {taken[r['symbol']]} above - one position per stock"; continue
+        taken[r["symbol"]] = r.get("system") or "another system"
         sw = r["tier"] == "swing"
         bk = r.get("bucket") or ("tf" if sw else "mom"); r["bucket"] = bk
         E0 = r.get("trigger") or r["price"]
@@ -4337,13 +4341,11 @@ def auto_trade():
         if blk:
             alert("auto", "AUTO BUY", f"No automatic buys today: {blk}.", key=f"autobuy:{day}"); return
         S = sized(account_cached(30)); res = []
-        cash = float(S.get("cash") or 0); keep = AUTO_RESERVE * float(S.get("real_value") or 0)
-        for r_ in S.get("rows") or []:
-            if r_.get("skip") or r_.get("qty", 0) <= 0 or r_.get("reserve") or r_.get("outside") or r_.get("kind") == "MY_GTT" or r_.get("surv"):
-                continue
+        buys, held_back = auto_buy_list(S)
+        res += [f"{x['symbol']} skipped ({x['why']})" for x in held_back if x.get("cash_reserve")]
+        cash = float(S.get("cash") or 0)
+        for r_ in buys:
             v = float(r_.get("value") or 0)
-            if cash - v < keep:
-                res.append(f"{r_['symbol']} skipped (keeps {AUTO_RESERVE * 100:.0f}% cash reserve)"); continue
             try:
                 o = order(Order(id=r_["id"], qty=r_["qty"], confirm=f"BUY {r_['qty']} {r_['symbol']}"), True)
                 cash -= v; res.append(f"{r_['symbol']} {r_['qty']} ({r_.get('system')}) {'sent' if o.get('sent') else 'dry run'}")
@@ -4356,6 +4358,64 @@ def auto_trade():
             time.sleep(0.5)
         log("auto_buy", results=res)
         alert("auto", "AUTO BUY", ("Automatic system buys: " + "; ".join(res)) if res else "Automatic buys: nothing to buy today.", key=f"autobuy:{day}")
+
+
+def auto_buy_list(S):
+    """6 Dec 2026: the exact rows the morning auto-buyer sends (same filters, rank order, cash reserve), and the ones it holds back
+    with the reason - used by auto_trade and by the 'Next session' preview so the two can never disagree."""
+    cash = float(S.get("cash") or 0); keep = AUTO_RESERVE * float(S.get("real_value") or 0); buys, back, seen = [], [], set()
+    for r_ in S.get("rows") or []:
+        why = r_.get("skip") or ("size 0" if r_.get("qty", 0) <= 0 else "") or ("would use cash / a slot ranked trades need" if r_.get("reserve") else "") \
+            or ("outside the systems - your tap" if r_.get("outside") else "") or ("your own pick - GTT only" if r_.get("kind") == "MY_GTT" else "") \
+            or ("in ASM / GSM surveillance" if r_.get("surv") else "") or ("already in today's list" if r_["symbol"] in seen else "")
+        if why:
+            back.append(dict(symbol=r_["symbol"], system=r_.get("system"), why=why)); continue
+        v = float(r_.get("value") or 0)
+        if cash - v < keep:
+            back.append(dict(symbol=r_["symbol"], system=r_.get("system"), why=f"keeps the {AUTO_RESERVE * 100:.0f}% cash reserve", cash_reserve=True)); continue
+        cash -= v; seen.add(r_["symbol"]); buys.append(r_)
+    return buys, back
+
+
+@app.get("/api/auto/preview")
+def auto_preview(_=Depends(auth)):
+    """6 Dec 2026 (Amritpal: "Can I see on one screen what trades will be done?"): what Auto will do at the next session, from the same
+    functions the morning run uses - clean-up sells, system sells, system buys (and what is held back, with why), Top Bottom levels."""
+    c = auto_cfg(); out = dict(on={k: bool(c.get(k)) for k in ("stock_clean", "stock_sell", "stock_buy")}, mode="LIVE" if is_live() else "DRY RUN")
+    acc = account_cached(120); S = sized(acc); J = journal()
+    out["cash"] = S.get("cash"); out["slots"] = S.get("slots"); out["picks"] = S.get("picks"); out["swing_slots"] = (S.get("swing") or {}).get("slots")
+    out["asof"] = S.get("asof")
+    try:
+        out["clean"] = [dict(symbol=x["symbol"], qty=x["qty"], why=x.get("why"), value=x.get("value")) for x in clean_candidates()] if c.get("stock_clean") else []
+    except Exception as ex:  # noqa: BLE001
+        out["clean"] = []; out["clean_err"] = str(ex)[:120]
+    sells = []
+    for e in S.get("exits") or []:
+        if e.get("qty", 0) <= 0:
+            continue
+        if e.get("outside") or not (J.get(e["symbol"]) or {}).get("system"):
+            sells.append(dict(symbol=e["symbol"], qty=e["qty"], system=e.get("system"), why=e.get("why"), auto=False)); continue
+        sells.append(dict(symbol=e["symbol"], qty=e["qty"], system=e.get("system"), why=e.get("why"), auto=bool(c.get("stock_sell"))))
+    out["sells"] = sells
+    blk = margin_block("cash_block"); out["buy_block"] = blk or ""
+    buys, back = auto_buy_list(S)
+    out["buys"] = [dict(symbol=r["symbol"], system=r.get("system"), qty=r.get("qty"), price=r.get("trigger") or r.get("price"), value=r.get("value"),
+                        stop=r.get("stop"), order=r.get("order"), risk=r.get("risk_amt")) for r in buys] if c.get("stock_buy") and not blk else []
+    out["held_back"] = back + ([dict(symbol=r["symbol"], system=r.get("system"), why=blk) for r in buys] if blk and c.get("stock_buy") else [])
+    out["held"] = sorted(k for k, v in (S.get("held") or {}).items() if v)
+    fo = []
+    for inst in TB_DIRS:
+        if inst in TB_RETIRED or not os.path.isdir(TB_DIRS[inst]):
+            continue
+        try:
+            P = _tbr("pending.json", {}, inst); A = _tbr("answers.json", {}, inst); st = _tbr("status.json", {}, inst) or {}
+            lv = [dict(key=k, text=(v.get("text") if isinstance(v, dict) else str(v))[:200], ok=(A.get(k) if isinstance(A, dict) else None))
+                  for k, v in (P.items() if isinstance(P, dict) else [])]
+            fo.append(dict(inst=inst, name=TB_NAME.get(inst, inst), live=tb_live(inst), auto=tb_auto(inst), pos=st.get("pos") or st.get("position"), levels=lv[:4]))
+        except Exception:  # noqa: BLE001
+            pass
+    out["fo"] = fo
+    return out
 
 
 def _mark_auto(match):

@@ -2650,6 +2650,7 @@ async function loadAuto() {
     ${money}
     <div class="au5-bar" id="au5bar"><label class="au5-all"><input type="checkbox" id="au5all"> <span>Select all</span></label><span class="au5-n" id="au5n">${nLive} of ${sel.length} live${A.orders_live ? '' : ' · Live orders OFF'}</span>
       <button class="au2-big" id="au5on" disabled>▶ Go live</button><button class="au2-big ghost" id="au5off" disabled>Turn off</button>${nLive ? '<button class="au2-big stop" id="aupause" title="Stop every automatic entry">⏸ Pause all</button>' : (A.snapshot ? '<button class="au2-big" id="auresume">▶ Resume</button>' : '')}</div>
+    <details class="au6-next" id="aunext"><summary><b>📋 Next session</b> <small>every trade Auto will place, and why others are held back</small></summary><div class="au6-body">Loading…</div></details>
     <div id="ausheet" class="au2-arm" hidden><b id="ausheett"></b><input id="aupw" type="password" placeholder="App password"><input id="aucf" autocapitalize="characters"><button class="au2-big" id="augo">Turn on</button><button class="au2-x" id="aucancel" aria-label="Cancel">✕</button></div>
     ${group(sel)}
     <p class="au3-foot">Tick systems, then Go live (app password + LIVE, also turns Live orders on) or Turn off (one tap). Turning off never closes a position: open trades keep their stops and exits. Tap a name for its settings.</p>
@@ -2719,6 +2720,7 @@ async function loadAuto() {
   };
   { const kb = el.querySelector('#aukbots'); if (kb) kb.addEventListener('click', () => killRun('bots')); const ka = el.querySelector('#aukall'); if (ka) ka.addEventListener('click', () => killRun('all'));
     const ks = el.querySelector('#aukstk'); if (ks) ks.addEventListener('click', () => killRun('stocks')); }
+  const nx = el.querySelector('#aunext'); if (nx) nx.addEventListener('toggle', () => { if (nx.open) auNext(nx.querySelector('.au6-body')); });
   const pz = el.querySelector('#aupause'); if (pz) pz.addEventListener('click', async () => { try { await lvApi('/api/auto/manual', { method: 'POST', body: '{}' }); alertMsg('Paused: nothing trades by itself. Open trades keep their stops.', true); loadAuto(); } catch (e) { alertMsg(e.message); } });
   { const ga = el.querySelector('#augoall'); if (ga) ga.addEventListener('click', () => ask({ id: 'all', n: 'EVERY system live (real orders)', kind: 'all' })); }
   /* 5 Dec 2026 (Amritpal: "Will these figures be updated live"): while Auto is on screen, the money strip re-reads Angel every 30 s
@@ -8812,6 +8814,25 @@ async function alPoll() {
       else if (fresh.length) alertMsg(line(fresh[0]), false, []); }
       alSet('td.alLast', it.id); } } catch (e) { /* server off */ }
 }
+/* 6 Dec 2026 (Amritpal: "Can I see on one screen what trades will be done? And if something is already in holding how app will avoid
+   duplicating"): the next session's automatic trades from /api/auto/preview - the same functions the 09:16-09:45 IST run uses. */
+async function auNext(box) {
+  box.innerHTML = '<p class="muted">Loading…</p>';
+  let P; try { P = await lvApi('/api/auto/preview', { timeout: 30000 }); } catch (e) { box.innerHTML = `<p class="muted">${esc(e.message)}</p>`; return; }
+  const inr = (v) => (v == null ? '–' : '₹' + fmt(v, 0, 'en-IN'));
+  const off = (k, t) => (P.on[k] ? '' : `<p class="au6-off">${t} is OFF – nothing here is sent.</p>`);
+  const tbl = (rows, cols) => (rows.length ? `<table class="au6-t"><tbody>${rows.map((r) => `<tr>${cols.map((c) => `<td>${c(r)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '<p class="muted">None.</p>');
+  const lv = (P.fo || []).filter((b) => b.live || (b.levels || []).length);
+  box.innerHTML = `<p class="au6-sum">${P.mode === 'LIVE' ? '' : '<b>Live orders OFF</b> – a dry run. '}Plan of ${esc(P.asof || '')} · own cash <b>${inr(P.cash)}</b> · free slots Momentum <b>${P.slots ?? '–'}</b> of ${P.picks ?? '–'}, swing <b>${P.swing_slots ?? '–'}</b></p>
+    <h4>1 · Clean-up sells <small>09:17 IST</small></h4>${off('stock_clean', 'Clean-up')}${tbl(P.clean || [], [(r) => `<b>${esc(r.symbol)}</b>`, (r) => r.qty, (r) => inr(r.value), (r) => `<small>${esc(r.why || '')}</small>`])}
+    <h4>2 · System sells <small>09:16 IST</small></h4>${off('stock_sell', 'System sells')}${tbl(P.sells || [], [(r) => `<b>${esc(r.symbol)}</b>`, (r) => r.qty, (r) => `<small>${esc(r.system || '')}: ${esc(r.why || '')}</small>`, (r) => (r.auto ? '<span class="au5-pill on">AUTO</span>' : '<span class="au5-pill">YOU</span>')])}
+    <h4>3 · System buys <small>09:20 IST</small></h4>${off('stock_buy', 'System buys')}${P.buy_block ? `<p class="au6-off">No buys while: ${esc(P.buy_block)}</p>` : ''}
+    ${tbl(P.buys || [], [(r) => `<b>${esc(r.symbol)}</b><br><small>${esc(r.system || '')}</small>`, (r) => `${r.qty} @ ${fmt(r.price, 2, 'en-IN')}`, (r) => inr(r.value), (r) => `<small>stop ${fmt(r.stop, 2, 'en-IN')}<br>risk ${inr(r.risk)}</small>`])}
+    <details class="au6-back"><summary>Held back (${(P.held_back || []).length}) – already held, no slot, no cash…</summary>${tbl(P.held_back || [], [(r) => `<b>${esc(r.symbol)}</b>`, (r) => `<small>${esc(r.system || '')}</small>`, (r) => `<small>${esc(r.why)}</small>`])}</details>
+    <h4>4 · Futures bots <small>through the day</small></h4>${tbl(lv, [(b) => `<b>${esc(b.name)}</b><br><span class="au5-pill ${b.live ? 'on' : 'paper'}">${b.live ? (b.auto ? 'LIVE · AUTO' : 'LIVE · ASKS') : 'PAPER'}</span>`, (b) => (b.levels || []).map((l) => `<small>${esc(l.text)}${l.ok === true ? ' ✅' : l.ok === false ? ' ✖' : ''}</small>`).join('<br>') || '<small>no level yet (set after the close)</small>'])}
+    <p class="au3-foot"><b>No duplicates:</b> a buy is skipped when the stock is already in your Angel holdings or today's positions, when its order is already waiting, or when another system signalled it first (one position per stock). The list is rebuilt from your account just before 09:20, so a fill earlier in the morning is seen too.</p>`;
+}
+
 function alPanel() {
   let p = $('#alpanel'); if (p) { p.remove(); return; }
   const items = (state.alItems || []).filter((x) => x.kind !== 'test' && new Date(x.t).getTime() >= Date.now() - 7 * 864e5);

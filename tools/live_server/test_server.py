@@ -2837,3 +2837,16 @@ def test_slots_once_moves_10_to_13(tmp_path):
     assert A.picks() == 13 and A._picks_cfg()["risk"] == 0.75
     json.dump(dict(n=6, risk_v=1), open(p, "w")); A._slots_once(); assert A.picks() == 6
     A._slots_once(); assert A.picks() == 6
+
+
+def test_auto_preview_and_one_position_per_stock(tmp_path):
+    A, c = client(tmp_path, live="1")
+    tok = c.post("/api/login", json={"password": "pw"}).json()["token"]; h = {"Authorization": "Bearer " + tok}
+    j = c.get("/api/auto/preview", headers=h).json()
+    for k in ("on", "clean", "sells", "buys", "held_back", "fo", "cash", "held"):
+        assert k in j
+    S = dict(cash=1e6, real_value=1e6, rows=[dict(symbol="X", system="Trend 9/21", qty=10, value=1000, skip=""),
+                                             dict(symbol="X", system="Pulse rotation", qty=10, value=1000, skip=""),
+                                             dict(symbol="Y", system="Momentum", qty=5, value=500, skip="already held")])
+    buys, back = A.auto_buy_list(S)
+    assert [b["symbol"] for b in buys] == ["X"] and {(b["symbol"], b["why"]) for b in back} == {("X", "already in today's list"), ("Y", "already held")}
