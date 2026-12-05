@@ -129,6 +129,12 @@ def rnd(v, tick=0.05, up=False):
     return round((math.ceil(n - 1e-9) if up else math.floor(n + 1e-9)) * tick, 2)
 
 
+
+def _stop_base(t):
+    """6 Dec 2026 (Amritpal: "yes go ahead with -0.5 ATR", opt_bt v18 stop test: +0.36% a trade vs +0.24%, 12 vs 9 up days of 24):
+    the first stop sits 0.5 x ATR(14, 5-min) under the signal candle's low (still at least 3% under the entry)."""
+    return float(t["sig_low"]) - CFG.get("stop_atr", 0.5) * float(t.get("sig_atr") or 0)
+
 class OptTrader:
     def __init__(self, broker, data_dir, rows_fn, pcr_fn, log=lambda ev, **kw: print(ev, kw), alert=None):
         self.b, self.rows_fn, self.pcr_fn, self.log = broker, rows_fn, pcr_fn, log
@@ -829,7 +835,7 @@ class OptTrader:
             self.st["stopped"] = True; self.note("daily loss limit reached: no new entries today"); return
         trig = rnd(A[i][2] + CFG["tick"], up=True); lim = rnd(trig * (1 + CFG["limit_pct"]), up=True)
         t = dict(key=key, symbol=u["symbol"], side=side.upper(), tsym=info["tsym"], token=info["token"], lot=lot, lot1=u["lot"], lots_n=CFG["lots"], signal=A[i][0],
-                 sig_low=A[i][3], trigger=trig, limit=lim, state="pending", bars_waited=0, pcr_q=q, nf=round(nf, 2), bn=round(bn, 2),
+                 sig_low=A[i][3], sig_atr=round(atr[i], 2), trigger=trig, limit=lim, state="pending", bars_waited=0, pcr_q=q, nf=round(nf, 2), bn=round(bn, 2),
                  live=self.live())
         why = self._liq(u, info, trig, A[i][3]) if t["live"] else None
         if why:
@@ -851,7 +857,7 @@ class OptTrader:
             return
         live_o = (om or {}).get(t.get("oid")) if t.get("oid") else None
         if t["state"] == "pending" and live_o and str(live_o.get("status", "")).lower() == "complete":
-            e = float(live_o.get("avg") or t["trigger"]); risk = max(e - t["sig_low"], e * 0.03)      # Angel filled first: follow it
+            e = float(live_o.get("avg") or t["trigger"]); risk = max(e - _stop_base(t), e * 0.03)      # Angel filled first: follow it
             t.update(state="open", entry=round(e, 2), stop=rnd(e - risk), stop0=rnd(e - risk), filled_at=A[last][0], fill_bar=last)
             self.note(f"{t['key']} bought on Angel {e}, stop {t['stop']}")
         if t["state"] == "pending":
@@ -867,7 +873,7 @@ class OptTrader:
                             e = t["limit"]
                         else:
                             continue
-                    risk = max(e - t["sig_low"], e * 0.03)
+                    risk = max(e - _stop_base(t), e * 0.03)
                     t.update(state="open", entry=round(e, 2), stop=rnd(e - risk), stop0=rnd(e - risk), filled_at=x[0], fill_bar=k)
                     self.note(f"{t['key']} bought (paper) {t['entry']} at {x[0][11:16]}, stop {t['stop']}")
                     break
