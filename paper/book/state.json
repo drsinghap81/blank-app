@@ -19,9 +19,9 @@
 "sh": 109,
 "avg": 1871.0,
 "cost": 204500.21463562502,
-"last": 1904.0,
+"last": 1921.9000244140625,
 "stop": 1687.9,
-"checked": "2026-12-02",
+"checked": "2026-12-03",
 "sell_next": false,
 "stop_note": "stop 1687.9, then Supertrend red"
 },
@@ -32,9 +32,9 @@
 "sh": 291,
 "avg": 683.7,
 "cost": 199504.20396881254,
-"last": 720.25,
+"last": 712.4000244140625,
 "stop": 615.2,
-"checked": "2026-12-02",
+"checked": "2026-12-03",
 "sell_next": false,
 "stop_note": "stop 615.2, then Supertrend red"
 },
@@ -45,9 +45,9 @@
 "sh": 66,
 "avg": 3070.0,
 "cost": 203177.5849125,
-"last": 3443.10009765625,
+"last": 3471.800048828125,
 "stop": 2769.8,
-"checked": "2026-12-02",
+"checked": "2026-12-03",
 "sell_next": false,
 "stop_note": "stop 2769.8, then Supertrend red"
 },
@@ -69,9 +69,9 @@
 "sh": 955,
 "avg": 303.9,
 "cost": 291023.1615459375,
-"last": 331.3999938964844,
+"last": 333.75,
 "stop": 283.25,
-"checked": "2026-12-02",
+"checked": "2026-12-03",
 "sell_next": false,
 "stop_note": "stop 283.25, then Supertrend red"
 },
@@ -82,9 +82,9 @@
 "sh": 621,
 "avg": 363.0,
 "cost": 226043.335918125,
-"last": 363.8999938964844,
+"last": 360.04998779296875,
 "stop": 331.3,
-"checked": "2026-12-02",
+"checked": "2026-12-03",
 "sell_next": false,
 "stop_note": "stop 331.3, then Supertrend red"
 },
@@ -139,8 +139,8 @@
 "sh": 106,
 "avg": 1577.0,
 "cost": 167622.00892875,
-"last": 1643.0,
-"stop_note": "weekly close < 30-wk SMA (1396.1367)",
+"last": 1663.0,
+"stop_note": "weekly close < 30-wk SMA (1409.41)",
 "added": false
 },
 "ath:ASAHIINDIA:2026-11-12": {
@@ -150,8 +150,8 @@
 "sh": 14,
 "avg": 1100.7987,
 "cost": 15453.591445915878,
-"last": 1170.4,
-"stop_note": "weekly close < 30-wk SMA (935.9433)",
+"last": 1164.8,
+"stop_note": "weekly close < 30-wk SMA (946.9)",
 "added": false
 }
 },
@@ -243,5 +243,5 @@
 "why": "stop"
 }
 ],
-"tb_total": -12026.846153846154
+"tb_total": -40770.34615384615
 }
