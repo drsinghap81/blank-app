@@ -90,7 +90,7 @@ class CondorBot:
         self.mp = os.path.join(data_dir, "condor_mode.json"); self.cp = os.path.join(data_dir, "condor_cfg.json")
         self.log = log or (lambda *a, **k: None); self.alert = alert or (lambda *a, **k: None)
         self.lock = threading.RLock(); self.thread = None; self.last_error = None; self.last_tick = None; self._last_try = {}
-        self.c = {n: dict(on=True, lots=1) for n in BOOKS}; self.ask = True; self.risk_rs = RISK_RS; self._load_cfg(); self.st = self._load()
+        self.c = {n: dict(on=True, lots=1) for n in BOOKS}; self.ask = True; self.risk_rs = RISK_RS; self.room_fn = None; self._load_cfg(); self.st = self._load()
 
     # ------------------------------------------------------------------ settings / mode / state
     def _load_cfg(self):
@@ -418,6 +418,16 @@ class CondorBot:
 
     def _live_enter(self, p):
         lv = p["live"] = dict(on=True, stage="wings", legs={k: dict(state="none") for k in p["legs"]})
+        need = CFG["margin_lot"][p.get("book", p["name"])] * p["lots"]
+        if self.room_fn:                    # 5 Dec 2026: the app's F&O room (SEBI cash half + your pledge budget, expiry buffer)
+            try:
+                room = float(self.room_fn())
+                if room < need:
+                    lv.update(on=False, why=f"margin room Rs {room:,.0f} < about Rs {need:,.0f} needed (cash half / pledge budget in Auto)")
+                    self.note("LIVE not sent - " + lv["why"]); self.alert(f"{p.get('label', p['name'])} NOT sent live - {lv['why']}", key=f"condor:room:{p['id']}")
+                    return
+            except Exception as ex:  # noqa: BLE001
+                self.note(f"margin room check failed ({str(ex)[:80]}) - Angel's own check applies")
         try:
             acc = self.b.account(); rm = acc.get("rms") or {}
             free = rm.get("availablelimitmargin") or rm.get("net") or acc.get("net") or 0

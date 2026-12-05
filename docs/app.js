@@ -2573,6 +2573,7 @@ async function loadAuto() {
   const B5p = lvApi('/api/basket5', { timeout: 8000 }).catch(() => null); const TDp = termData().catch(() => null);
   let A, MT, OT, CT, UT, KB, KB4, SD, SX, SQ; try { [A, MT, OT, CT, UT, KB, KB4, SD, SX, SQ] = await Promise.all([lvApi('/api/auto'), lvApi('/api/mmtb').catch(() => null), lvApi('/api/opt/trader').catch(() => null), lvApi('/api/crypto_tb').catch(() => null), lvApi('/api/crypto_ut').catch(() => null), lvApi('/api/crypto_kb').catch(() => null), lvApi('/api/crypto_kb4').catch(() => null), lvApi('/api/straddle').catch(() => null), lvApi('/api/straddle?name=SENSEX').catch(() => null), lvApi('/api/crypto_sq').catch(() => null)]); } catch (e) { el.innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
   const CD = await lvApi('/api/condor', { timeout: 8000 }).catch(() => null);   // 4 Dec 2026: monthly iron condors
+  const CAP = await lvApi('/api/capital', { timeout: 15000 }).catch(() => null); // 5 Dec 2026: cash / pledge / margin / clean-up
   const tb = A.tb || {}; const paper = (MT || {}).env === 'SIMULATE'; const cap = (m) => +((((MT || {}).cfg || {})[m] || {}).capital || 0);
   const [B5, TD] = await Promise.all([B5p, TDp]); const b5 = ((B5 || {}).NSE || {}).A || {};
   const nBuy = TD ? TD.buys.filter((b) => b.kind !== 'MY_GTT' && !tmOut(b) && ['limit', 'amo', 'wait_open', 'gtt'].includes(b.action)).length : null;
@@ -2581,6 +2582,7 @@ async function loadAuto() {
     ['India', [
       { id: 'stock_sell', n: 'Stock sells', s: `09:16 IST · sells system exits${nEx != null ? ` · ${nEx ? nEx + ' due now' : 'none due'}` : ''}`, on: !!A.stock_sell, kind: 'part' },
       { id: 'stock_buy', n: 'Stock buys', s: `09:20 IST · buys the plan's picks${nBuy != null ? ` · ${nBuy} waiting` : ''}`, on: !!A.stock_buy, kind: 'part' },
+      { id: 'stock_clean', n: 'Clean-up sells', s: `09:17 IST · sells holdings no live system manages (My pick, switched-off systems, no system)${CAP && CAP.clean ? ` · ${CAP.clean.length ? CAP.clean.length + ' now, ₹' + fmt(CAP.clean_value, 0, 'en-IN') : 'none now'}` : ''}`, on: !!A.stock_clean, kind: 'part' },
       ...(B5 ? [{ id: 'b5', n: 'Baskets', s: `09:20-09:45 IST · GTTs for Buy-now baskets${b5.capital ? ` · ₹${fmt(b5.capital, 0, 'en-IN')} at ${fmt(b5.risk || 1, 1)}% risk` : ''}`, on: !!b5.on, kind: 'b5' }] : []),
       ...Object.entries(tb).filter(([k]) => !TB_MCX.includes(k)).map(([k, v]) => ({ id: 'tb:' + k, n: `Top Bottom · ${TB_CASH.includes(k) ? (TB_LABEL[k] || k).split(' · ')[0] : TB_SHORT[k] || k}`, s: `${TB_CASH.includes(k) ? 'cash, ₹5,000 risk a trade' : 'futures'}${v.live ? '' : ' · dry run (Bots tab)'}${v.pos ? ` · ${v.pos > 0 ? 'long' : 'short'} now` : ''}`, on: !!v.auto, kind: 'tb', inst: k })),
       { id: 'opt_trader', n: 'Option trader', s: A.opt_trader_live ? '5-min options · real orders' : '5-min options · paper only', on: !!A.opt_trader_live, kind: 'part', fut: true },
@@ -2599,12 +2601,28 @@ async function loadAuto() {
       ${r.kind === 'paper' ? (r.live ? '<span class="au3-word" style="color:var(--up,#3fb950)">LIVE</span>' : '<span class="au3-word">PAPER</span>') : `<span class="au3-word">${r.on ? 'ON' : 'OFF'}</span>
       <button class="au2-sw${r.on ? ' on' : ''}" role="switch" aria-checked="${r.on}" data-sw="${r.id}" aria-label="${r.n}: ${r.on ? 'turn off' : 'turn on'}"><i></i></button>`}
       <div class="au3-set" id="set-${r.id.replace(':', '-')}" hidden></div></div>`;
+  const L = (v) => '₹' + fmt(Math.abs(v || 0) / 1e5, 2) + ' L';
+  const live = (r) => r.on || (r.kind === 'paper' && r.live);
+  const money = CAP ? (() => { const O = CAP.opt || {}, sf = CAP.shortfall > 0;
+    return `<div class="au4-money"><div class="au4-tot"><small>Your money (Angel)</small><b>${L(CAP.total)}</b><span>cash ${L(CAP.cash)} · holdings ${L(CAP.holdings)}${CAP.fo_mtm ? ` · open F&amp;O ${CAP.fo_mtm < 0 ? '−' : '+'}₹${fmt(Math.abs(CAP.fo_mtm), 0, 'en-IN')}` : ''}</span></div>
+      <dl class="au4-grid"><div><dt>Cash</dt><dd>${L(CAP.cash)}</dd></div><div><dt>Pledge margin</dt><dd>${L(CAP.pledge)}</dd></div><div><dt>Margin in use</dt><dd>${L(CAP.used)}</dd></div>
+        <div class="${sf ? 'bad' : ''}"><dt>Cash needed (half of margin${(CAP.near_expiry || []).length ? `, +${Math.round(CAP.exp_buf * 100)}% expiry` : ''})</dt><dd>${L(CAP.cash_need)}${sf ? ` · short ${L(CAP.shortfall)}` : ' ✓'}</dd></div></dl>
+      ${sf ? `<p class="au4-warn">Cash is ${L(CAP.shortfall)} short of SEBI's cash half — Angel charges interest on it, and new automatic futures / option entries and stock buys wait until it's fixed. ${CAP.clean_value ? `Clean-up sells would free ${L(CAP.clean_value)}.` : 'Add cash or close a position.'}</p>` : ''}
+      ${(CAP.near_expiry || []).length ? `<p class="au4-warn">Expiring today / next trading day: ${esc(CAP.near_expiry.join(', '))} — margin counted ${Math.round(CAP.exp_buf * 100)}% higher.</p>` : ''}
+      <div class="au4-opt"><div><b>Option &amp; futures bots: room ${L(O.room)}</b><small>Limit ${L(O.limit)} = the lower of 2× cash (SEBI half) and cash + ${O.pledge_pct}% of the pledge. New condors / futures entries need this room.</small></div>
+        <label>Pledge they may use <select id="au4pp">${[0, 25, 50, 75, 100].map((v) => `<option value="${v}"${+O.pledge_pct === v ? ' selected' : ''}>${v}%</option>`).join('')}</select></label></div>
+      ${(CAP.clean || []).length ? `<details class="info"><summary>Not in a live system: ${CAP.clean.length} holding${CAP.clean.length > 1 ? 's' : ''}, ${L(CAP.clean_value)}${A.stock_clean ? ' · sold at 09:17 IST by Clean-up sells' : ' · Clean-up sells is OFF'}</summary><p class="lv-sub">${CAP.clean.map((x) => `${esc(x.symbol)} ${x.qty} · ₹${fmt(x.value, 0, 'en-IN')} · ${esc(x.why)}`).join('<br>')}</p></details>` : ''}</div>`; })() : '<p class="au3-foot">Money view arrives with your server\'s next update.</p>';
   el.innerHTML = `<div class="au3">
+    ${money}
+    ${all.some((r) => !r.on) || !A.orders_live ? '<button class="au2-big au4-go" id="augoall">▶ Go live — every system</button>' : ''}
     <div class="au3-top${nOn ? ' on' : ''}"><div><b>${nOn ? `🤖 ${nOn} of ${all.length} trade by themselves` : '✋ Nothing trades by itself'}</b><small>${nOn ? 'ON rows place orders without asking you.' : 'Every order waits for you.'}${A.orders_live ? '' : ' Live orders is OFF: nothing reaches a broker.'}</small></div>
       ${nOn ? '<button class="au2-big stop" id="aupause">⏸ Pause all</button>' : (A.snapshot ? '<button class="au2-big" id="auresume">▶ Resume all</button>' : '')}</div>
     <div id="aubt"></div>
     <div id="ausheet" class="au2-arm" hidden><b id="ausheett"></b><input id="aupw" type="password" placeholder="App password"><input id="aucf" autocapitalize="characters"><button class="au2-big" id="augo">Turn on</button><button class="au2-x" id="aucancel" aria-label="Cancel">✕</button></div>
-    ${ROWS.map(([g, rs]) => `<h3 class="au3-h">${{ India: 'India · Angel', MCX: 'MCX · Angel', US: 'US · moomoo', Crypto: 'Crypto · CoinDCX', ASX: 'ASX · moomoo' }[g] || g}</h3><div class="au3-list">${rs.map(row).join('')}</div>`).join('')}
+    <h3 class="au3-h" style="font-size:15px;color:var(--ink)">Trading now</h3>
+    ${ROWS.map(([g, rs]) => rs.filter(live).length ? `<h3 class="au3-h">${{ India: 'India · Angel', MCX: 'MCX · Angel', US: 'US · moomoo', Crypto: 'Crypto · CoinDCX', ASX: 'ASX · moomoo' }[g] || g}</h3><div class="au3-list">${rs.filter(live).map(row).join('')}</div>` : '').join('') || '<p class="au3-foot">Nothing is trading by itself.</p>'}
+    <details class="au4-off"><summary>Off or paper only (${rowsAll.filter((r) => !live(r)).length})</summary>
+    ${ROWS.map(([g, rs]) => rs.filter((r) => !live(r)).length ? `<h3 class="au3-h">${{ India: 'India · Angel', MCX: 'MCX · Angel', US: 'US · moomoo', Crypto: 'Crypto · CoinDCX', ASX: 'ASX · moomoo' }[g] || g}</h3><div class="au3-list">${rs.filter((r) => !live(r)).map(row).join('')}</div>` : '').join('')}</details>
     <p class="au3-foot">ON needs your app password. OFF and Pause all are one tap. Pausing never closes a position: open trades keep their stops. Tap a row for its settings.</p>
     <h3 class="au3-h">Safety · India (Angel)</h3>
     ${TD ? `<p class="au3-foot" style="margin-top:0">Loss alarms at −10 / −15 / −20% from your high and −3% in a day · now <b class="${(TD.top.from_high || 0) <= -10 ? 'down' : ''}">${TD.top.from_high == null ? '–' : fmt(TD.top.from_high, 1) + '%'}</b> from the high, today <b class="${TD.top.day_pnl < 0 ? 'down' : 'up'}">${TD.top.day_pct == null ? '–' : fmt(TD.top.day_pct, 2) + '%'}</b> · open risk ${TD.risk && TD.risk.pct != null ? fmt(TD.risk.pct, 1) + '%' : '–'}</p>` : ''}
@@ -2612,11 +2630,13 @@ async function loadAuto() {
     <p class="au3-foot">Square off: closes only what the bots hold (Top Bottom, Turtle, option trader), cancels their orders, turns them off. Kill switch: pauses everything, cancels EVERY order and GTT on Angel and closes every futures, options, MCX and intraday position; your delivery holdings are kept unless you choose to sell them too. Exit all stocks: sells every delivery holding and today's stock buys, cancels stock orders and GTTs, turns stock automation off - every F&amp;O, options and MCX trade and bot keeps running. All three show the list first and need your password.</p></div>`;
   btLoad(el.querySelector('#aubt'));
   const sheet = el.querySelector('#ausheet'); let want = null;
-  const word = () => 'AUTO';
+  const word = (r) => (r && r.kind === 'all' ? 'LIVE' : 'AUTO');
   const call = async (r, on, pw, cf) => {
     if (r.kind === 'part') return lvApi('/api/auto', { method: 'POST', body: JSON.stringify({ part: r.id, on, password: pw || '', confirm: cf || '' }) });
     if (r.kind === 'tb') return lvApi('/api/tb/auto' + (r.inst === 'bn' ? '' : '?inst=' + r.inst), { method: 'POST', body: JSON.stringify({ on, password: pw || '', confirm: cf || '' }) });
     if (r.kind === 'resume') return lvApi('/api/auto', { method: 'POST', body: JSON.stringify({ part: 'resume', on: true, password: pw, confirm: cf }) });
+    if (r.kind === 'all') { const x = await lvApi('/api/auto/all', { method: 'POST', body: JSON.stringify({ password: pw, confirm: cf }) });
+      alertMsg('Live: ' + x.done.join(', ') + (x.skipped.length ? '. Not switched: ' + x.skipped.join('; ') : ''), !x.skipped.length); return x; }
     if (r.kind === 'b5') { if (on && !b5.capital) throw new Error('Set the baskets\' capital first (Trade Live › Baskets).');
       return lvApi('/api/basket5', { method: 'POST', body: JSON.stringify({ market: 'NSE', basket: 'A', on, capital: b5.capital || 0, risk: b5.risk || 1, password: pw || '', confirm: cf || '' }) }); }
   };
@@ -2657,6 +2677,8 @@ async function loadAuto() {
   { const kb = el.querySelector('#aukbots'); if (kb) kb.addEventListener('click', () => killRun('bots')); const ka = el.querySelector('#aukall'); if (ka) ka.addEventListener('click', () => killRun('all'));
     const ks = el.querySelector('#aukstk'); if (ks) ks.addEventListener('click', () => killRun('stocks')); }
   const pz = el.querySelector('#aupause'); if (pz) pz.addEventListener('click', async () => { try { await lvApi('/api/auto/manual', { method: 'POST', body: '{}' }); alertMsg('Paused: nothing trades by itself. Open trades keep their stops.', true); loadAuto(); } catch (e) { alertMsg(e.message); } });
+  { const ga = el.querySelector('#augoall'); if (ga) ga.addEventListener('click', () => ask({ id: 'all', n: 'EVERY system live (real orders)', kind: 'all' })); }
+  { const pp = el.querySelector('#au4pp'); if (pp) pp.addEventListener('change', async () => { try { const r = await lvApi('/api/capital/opt_pledge', { method: 'POST', body: JSON.stringify({ pct: +pp.value }) }); alertMsg(`Bots may use ${r.pledge_pct}% of the pledge · room now ₹${fmt(r.room, 0, 'en-IN')}`, true); loadAuto(); } catch (e) { alertMsg(e.message); } }); }
   const rs = el.querySelector('#auresume'); if (rs) rs.addEventListener('click', () => ask({ id: 'resume', n: 'everything that was ON before', kind: 'resume' }));
   // settings, only when a row is opened
   el.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => { const r = rowsAll.find((x) => x.id === b.dataset.open); const box = el.querySelector('#set-' + r.id.replace(':', '-'));

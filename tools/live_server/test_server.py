@@ -2232,10 +2232,11 @@ def test_auto_adopt_and_outside_exits(tmp_path, monkeypatch):
 def test_guard_excludes_pledge(tmp_path):
     """3 Dec 2026: the account value is your own cash + holdings - Angel's net (which adds pledged-share margin) is not used."""
     A, c = client(tmp_path, live="1")
-    acc = dict(cash=1_000_000.0, net=2_150_000.0, holdings_value=1_400_000.0, positions_value=0.0,
-               rms=dict(availablecash=1_000_000.0, collateral=1_150_000.0, net=2_150_000.0))
+    # 5 Dec 2026: brokers.account() returns the ledger cash (available + used - pledge: 7.69 L + 6.33 L - 13.08 L = 0.94 L); guard uses it as is
+    acc = dict(cash=94_329.0, net=769_120.0, holdings_value=1_400_000.0, positions_value=0.0,
+               rms=dict(availablecash=769_120.0, collateral=1_307_782.0, utiliseddebits=632_991.0, net=769_120.0))
     g = A.guard(acc)
-    assert g["nav"] == 1_250_000.0          # 1.0 L available - 11.5 L pledge collateral (Angel counts it in) + 14 L holdings
+    assert g["nav"] == 1_494_329.0
 
 
 def test_terminal(tmp_path):
@@ -2741,3 +2742,40 @@ def test_risk_cap_once(tmp_path):
     tok = c.post("/api/login", json={"password": "pw"}).json()["token"]
     r = c.post("/api/picks", json={"risk": 0.5}, headers={"Authorization": "Bearer " + tok}).json()
     assert r["risk_pct"] == 0.5
+
+
+def test_capital_clean_room_and_all_live(tmp_path):
+    """5 Dec 2026: Auto page money view, the clean-up list (holdings no live system manages), the option margin room with the
+    expiry buffer, and the one Go live button (password + LIVE)."""
+    from datetime import date as _d, timedelta as _td
+    A, c = client(tmp_path)
+    tok = c.post("/api/login", json={"password": "pw"}).json()["token"]; h = {"Authorization": "Bearer " + tok}
+    b = A.broker; b.hold = {"ICICIBANK": 80, "PFC": 265, "OLDONE": 10, "NIFTYBEES": 50, "BEL": 100}
+    acc = b.account()
+    b.account = lambda: dict(acc, cash=94_000.0, rms=dict(availablecash=769_000.0, collateral=1_308_000.0, utiliseddebits=633_000.0))
+    J = A.journal(); J["ICICIBANK"] = dict(system="Trend 9/21", state="open", qty=80); J["PFC"] = dict(system="My pick", state="open", qty=265)
+    A.save_journal(J); A._acc["d"] = None
+    A.is_etf = lambda s: s.endswith("BEES")
+    C = {x["symbol"]: x["why"] for x in A.clean_candidates(A.account_cached(0))}
+    assert C == {"PFC": "My pick", "OLDONE": "no system"}                 # 9/21 kept; ETF and the BEL cash bot's shares never sold
+    nx = A.ist_now().date() + _td(days=1)
+    while nx.weekday() >= 5:
+        nx += _td(days=1)
+    exp = nx.strftime("%d%b%Y").upper()
+    b.fo = [dict(exchange="NFO", tsym="BANKNIFTY29DEC2664000PE", name="BANKNIFTY", netqty=-150, expiry=exp, pnl=-100.0)]
+    A._MW.update(t=0, d=None)
+    R = A.fo_room(True)
+    assert R["near_expiry"] and R["used"] == 633_000 and R["room"] == 0       # cash 0.94 L can't carry 6.33 L (+30% near expiry)
+    b.fo = []; A._MW.update(t=0, d=None)
+    b.account = lambda: dict(acc, cash=640_000.0, rms=dict(availablecash=1_315_000.0, collateral=1_308_000.0, utiliseddebits=633_000.0))
+    A._acc["d"] = None; R = A.fo_room(True)
+    assert R["limit"] == min(2 * 640_000, 640_000 + 0.5 * 1_308_000) and R["room"] == R["limit"] - 633_000
+    G = c.get("/api/capital", headers=h).json()
+    assert G["cash"] == 640_000 and G["pledge"] == 1_308_000 and G["opt"]["pledge_pct"] == 50 and {x["symbol"] for x in G["clean"]} == {"PFC", "OLDONE"}
+    assert c.post("/api/capital/opt_pledge", headers=h, json={"pct": 25}).json()["pledge_pct"] == 25
+    assert c.post("/api/auto/all", headers=h, json={"password": "pw", "confirm": "nope"}).status_code == 400
+    assert c.post("/api/auto/all", headers=h, json={"password": "bad", "confirm": "LIVE"}).status_code == 401
+    r = c.post("/api/auto/all", headers=h, json={"password": "pw", "confirm": "LIVE"})
+    assert r.status_code == 200, r.text
+    st = r.json()["status"]
+    assert A.is_live() and st["stock_buy"] and st["stock_sell"] and st["stock_clean"] and st["mm_us"]

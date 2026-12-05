@@ -144,7 +144,10 @@ class AngelEquity:
         avail = float(f.get("availablecash") or 0); coll = float(f.get("collateral") or 0)
         # Angel's availablecash = ledger cash + margin from pledged shares (11 Nov 2026: Funds showed ledger 10.86 L + pledge
         # 1.18 L = 12.04 L). Pledge margin can't buy delivery shares and those shares are already in holdings, so take it out.
-        cash = avail - coll if 0 < coll <= avail else avail
+        # 5 Dec 2026: ledger cash = availablecash + utiliseddebits - collateral in every case. The old "only when collateral <= available"
+        # branch kept the pledge margin in Cash once F&O margin used more than the ledger (Angel: ledger 0.95 L, pledge 13.08 L,
+        # used 6.33 L, available 7.69 L -> the app showed Rs 14.0 L of cash and the stock systems sized buys from it).
+        cash = avail - coll
         # 16 Nov 2026: money blocked for pending orders (Angel "utiliseddebits") is still yours: Angel's ledger was 5.84 L while
         # availablecash dropped to 3.40 L with 3.60 L utilised for a pending order, and the account value fell 3.6 L that never
         # left. Add the blocked part back, minus what today's executed delivery buys cost (those shares are counted already).

@@ -536,7 +536,7 @@ def guard(acc):
     # shares, and those shares are already counted in the holdings - the peak read ₹35.4 L on a ₹24 L account and the loss alarm fired at
     # -32%. Now: your own cash (Angel's available cash minus the pledge collateral, as the Cash figure) + holdings + today's delivery buys.
     rms = acc.get("rms") or {}; coll = float(rms.get("collateral") or 0); avail = float(rms.get("availablecash") or 0)
-    cash = float(acc.get("cash") or 0) - (coll if coll > avail else 0.0)
+    cash = float(acc.get("cash") or 0)            # 5 Dec 2026: brokers.account() now returns the ledger cash (pledge taken out) in every case
     nav = cash + float(acc.get("holdings_value") or 0) + float(acc.get("positions_value") or 0)
     if g.get("basis") != "own cash+holdings":                  # the measure changed: restart the peak from today's value
         g = {k: v for k, v in g.items() if k in ("streak", "pause_until")}; g["basis"] = "own cash+holdings"
@@ -1987,7 +1987,9 @@ def sized(acc=None):
     held = {h["symbol"]: h["qty"] for h in acc["holdings"] if h["qty"] > 0}
     held = held_map(acc, held)
     sys_open = [s for s in J if not s.startswith("_") and (held.get(s, 0) > 0 or J[s].get("state") == "pending")]
-    acct = CAPITAL or acc["net"]
+    # 5 Dec 2026: Angel's "net" includes the margin from pledged shares (7.69 L on a 19.5 L account with 6.33 L of F&O margin in use).
+    # Size from what you own: ledger cash + holdings + today's delivery buys.
+    acct = CAPITAL or max(0.0, float(acc.get("cash") or 0) + float(acc.get("holdings_value") or 0) + float(acc.get("positions_value") or 0)) or acc["net"]
     try:
         app_cap = float(_picks_cfg().get("capital") or 0)
     except Exception:  # noqa: BLE001
@@ -3432,8 +3434,14 @@ def _tb_holds(inst):
 AUTO_RESERVE = float(ENV.get("AUTO_CASH_RESERVE_PCT", "15")) / 100
 FUT_CAP_X = float(ENV.get("FUT_CAP_X", "1.0"))        # futures exposure above this x the account: warning, no new auto futures entries
 FUT_HARD_X = float(ENV.get("FUT_HARD_X", "1.3"))      # above this: red alert
-AUTO_PARTS = ("stock_buy", "stock_sell", "mm_us", "mm_au")     # mm_*: Top Bottom on moomoo (US / ASX ETFs), tools/live_server/mm_tb.py
+AUTO_PARTS = ("stock_buy", "stock_sell", "mm_us", "mm_au", "stock_clean")   # stock_clean (5 Dec 2026): sells holdings no live system manages     # mm_*: Top Bottom on moomoo (US / ASX ETFs), tools/live_server/mm_tb.py
 _MW = dict(t=0, d=None)
+# 5 Dec 2026 (Amritpal: "margins on the expiry day or a day before [are] raised. I don't want a shortfall but still use pledged money to
+# my advantage"; option bots may use "up to half" of the pledge): the margin in use is Angel's utiliseddebits (futures + options + MCX,
+# not only SPAN); while a short F&O position expires today or on the next trading day it is counted EXP_BUF higher (expiry-day ELM /
+# lost spread benefit), so the SEBI cash half is kept with room to spare before Angel raises it.
+EXP_BUF = float(ENV.get("EXPIRY_MARGIN_BUF", "0.3"))
+OPT_PLEDGE_PCT = 50.0
 
 
 def _auto_path():
@@ -3869,22 +3877,26 @@ def margin_check(force=False):
     fut = [p for p in fo if str(p.get("itype") or "").startswith("FUT")]
     notional = sum(abs(p["netqty"]) * (p.get("ltp") or 0) for p in fut)
     value = (acc.get("holdings_value") or 0) + (acc.get("positions_value") or 0) + max(0.0, acc.get("cash") or 0)
-    span = float(rms.get("utilisedspan") or 0)
-    margin = span if span > 0 else 0.12 * notional           # Angel's SPAN when it reports it, else ~12% of the futures value
+    span = float(rms.get("utilisedspan") or 0); used = float(rms.get("utiliseddebits") or 0)
+    margin = max(used, span, 0.12 * notional)                # 5 Dec 2026: all margin in use (Angel's utiliseddebits), not only futures
+    near = _near_expiry(fo)
+    margin_x = margin * (1 + EXP_BUF) if near else margin
     cash = float(acc.get("cash") or 0)
     x = notional / value if value else 0.0
     issues = []
     if cash < 0:
         issues.append(f"cash is negative ({cash:,.0f}): futures losses are being funded by a debit")
-    elif margin and cash < 0.5 * margin:
-        issues.append(f"cash {cash:,.0f} is below half the F&O margin ({0.5 * margin:,.0f}) - SEBI's cash part; top up or a pledged sale may follow")
+    elif margin and cash < 0.5 * margin_x:
+        issues.append(f"cash {cash:,.0f} is below half the F&O margin ({0.5 * margin_x:,.0f}"
+                      + (f", incl. +{EXP_BUF * 100:.0f}% for {', '.join(near[:3])} expiring" if near else "") + ") - SEBI's cash part; top up, close or sell a holding")
     cash_issue = "; ".join(issues)
     if x > FUT_HARD_X:
         issues.append(f"futures exposure {x:.2f}x the account (red line {FUT_HARD_X:.1f}x)")
     elif x > FUT_CAP_X:
         issues.append(f"futures exposure {x:.2f}x the account (limit {FUT_CAP_X:.1f}x)")
     d = dict(at=ist_now().isoformat(timespec="minutes"), account=round(value), cash=round(cash), collateral=round(float(rms.get("collateral") or 0)),
-             fut_value=round(notional), fut_x=round(x, 2), margin=round(margin), cash_need=round(0.5 * margin), n_fut=len(fut),
+             fut_value=round(notional), fut_x=round(x, 2), margin=round(margin), cash_need=round(0.5 * margin_x), n_fut=len(fut), near_expiry=near,
+             margin_expiry=round(margin_x), used=round(used),
              reserve_now=round(cash / value * 100, 1) if value else None, issues=issues, block="; ".join(issues), cash_block=cash_issue)
     _MW.update(t=time.time(), d=d)
     if issues:
@@ -3892,6 +3904,189 @@ def margin_check(force=False):
               + (" and so are automatic stock buys." if cash_issue else "."),
               key=f"margin:{ist_now().date()}:{'|'.join(i.split(' ')[0] for i in issues)}")
     return d
+
+
+def _near_expiry(fo, today=None):
+    """F&O / MCX positions with a SHORT leg expiring today or on the next trading day (their margin rises on and before expiry)."""
+    today = today or ist_now().date(); nxt = today + timedelta(days=1)
+    while nxt.weekday() >= 5:
+        nxt += timedelta(days=1)
+    out = []
+    for p in fo or []:
+        try:
+            e = datetime.strptime(str(p.get("expiry") or "").upper()[:9], "%d%b%Y").date()
+        except Exception:  # noqa: BLE001
+            continue
+        if today <= e <= nxt and any(q["netqty"] < 0 for q in fo if q.get("expiry") == p.get("expiry")):
+            nm = str(p.get("name") or p.get("tsym") or "")[:12]
+            if nm not in out:
+                out.append(nm)
+    return out
+
+
+def opt_pledge_pct() -> float:
+    try:
+        return max(0.0, min(100.0, float(auto_cfg().get("opt_pledge_pct", OPT_PLEDGE_PCT))))
+    except Exception:  # noqa: BLE001
+        return OPT_PLEDGE_PCT
+
+
+def fo_room(force=False) -> dict:
+    """5 Dec 2026: how much NEW F&O margin the bots may take now. Two limits, the lower wins:
+      - SEBI cash half: total margin (x 1 + EXP_BUF near expiry) <= 2 x ledger cash;
+      - your pledge budget: total margin <= ledger cash + opt_pledge_pct% of the pledge margin.
+    room = that limit - margin in use (never below 0)."""
+    d = margin_check(force) or {}
+    acc = account_cached(300); rms = acc.get("rms") or {}
+    cash = max(0.0, float(acc.get("cash") or 0)); pledge = float(rms.get("collateral") or 0)
+    used = float(d.get("margin") or 0); buf = 1 + (EXP_BUF if d.get("near_expiry") else 0)
+    pct = opt_pledge_pct(); by_cash = 2 * cash / buf; by_pledge = cash + pct / 100 * pledge
+    limit = min(by_cash, by_pledge)
+    return dict(cash=round(cash), pledge=round(pledge), used=round(used), pledge_pct=pct, limit=round(limit), by_cash=round(by_cash),
+                by_pledge=round(by_pledge), room=round(max(0.0, limit - used)), near_expiry=d.get("near_expiry") or [], buf=buf - 1)
+
+
+def clean_candidates(acc=None) -> list:
+    """5 Dec 2026 (Amritpal: "Auto-sell non-system holdings"): Angel holdings that no LIVE system manages -> whole holding sold by the
+    stock_clean auto part at 09:17 IST. Sold: not in the journal, "My pick", or a system switched off (0% in Systems & allocation).
+    Never: ETFs, the Top Bottom cash bots' shares (BANKBEES / BEL / L&T), baskets, Momentum / Trend 9/21 and other live systems."""
+    acc = acc or account_cached(60); J = journal(); AL = alloc(); out = []
+    cash_syms = {v[1] for v in TB_CASH.values()}
+    for h in acc.get("holdings") or []:
+        sym = h["symbol"]; q = int(h.get("qty") or 0)
+        if q <= 0 or sym in cash_syms or is_etf(sym):
+            continue
+        e = J.get(sym) if not sym.startswith("_") else None
+        why = None
+        if not e or e.get("state") not in ("open", "pending", "exiting"):
+            why = "no system"
+        elif e.get("state") == "exiting":
+            continue
+        else:
+            sysn = e.get("system") or ""; b = SYS_BUCKET.get(sysn)
+            if sysn == "My pick":
+                why = "My pick"
+            elif b and float(AL.get(b, 0) or 0) <= 0:
+                why = f"{sysn} (system switched off)"
+        if why:
+            out.append(dict(symbol=sym, qty=q, ltp=h.get("ltp"), value=round(q * float(h.get("ltp") or 0)), pnl=h.get("pnl"), why=why))
+    return out
+
+
+@app.get("/api/capital")
+def capital_get(_=Depends(auth)):
+    """5 Dec 2026 (Amritpal: "Cash, pledged amount all should be clearly shown"): the money picture for the Auto page."""
+    try:
+        acc = account_cached(30)
+    except Exception as ex:  # noqa: BLE001
+        raise HTTPException(502, f"couldn't read your Angel account: {angel_msg(ex)}")
+    rms = acc.get("rms") or {}; R = fo_room(True); M = _MW.get("d") or {}
+    hold = float(acc.get("holdings_value") or 0) + float(acc.get("positions_value") or 0); cash = float(acc.get("cash") or 0)
+    try:
+        fo = broker.fo_positions(); mtm = sum(float(p.get("pnl") or 0) for p in fo)
+    except Exception:  # noqa: BLE001
+        fo = []; mtm = 0.0
+    C = clean_candidates(acc)
+    return dict(at=ist_now().isoformat(timespec="minutes"), cash=round(cash), holdings=round(hold), fo_mtm=round(mtm), total=round(cash + hold + mtm),
+                pledge=round(float(rms.get("collateral") or 0)), used=R["used"], free=round(float(rms.get("availablecash") or 0)),
+                cash_need=M.get("cash_need"), shortfall=round(max(0.0, float(M.get("cash_need") or 0) - cash)), near_expiry=R["near_expiry"],
+                exp_buf=EXP_BUF, opt=R, fo=[dict(tsym=p["tsym"], netqty=p["netqty"], pnl=round(p.get("pnl") or 0), expiry=p.get("expiry"), bot=None) for p in fo],
+                clean=C, clean_value=sum(x["value"] for x in C), stock_clean=bool(auto_cfg().get("stock_clean")))
+
+
+class OptPledge(BaseModel):
+    pct: float
+
+
+@app.post("/api/capital/opt_pledge")
+def opt_pledge_set(body: OptPledge, _=Depends(auth)):
+    """share of the pledge margin the option / futures bots may use for NEW entries (0-100%). The cash half is always kept."""
+    if not 0 <= body.pct <= 100:
+        raise HTTPException(400, "0-100%")
+    c = auto_cfg(); c["opt_pledge_pct"] = float(body.pct); _auto_save(c); log("opt_pledge", pct=body.pct); _MW["t"] = 0
+    return fo_room(True)
+
+
+class AllLive(BaseModel):
+    password: str = ""
+    confirm: str = ""
+
+
+@app.post("/api/auto/all")
+def auto_all(body: AllLive, request: Request, _=Depends(auth)):
+    """5 Dec 2026 (Amritpal: "Think of it as one button and everything goes live"): one password + LIVE turns on every system he
+    trades: live orders, stock buys / sells / clean-up, India baskets (if their capital is set), Top Bottom cash + MCX bots (live +
+    auto-approve; the Bank Nifty FUTURES bot is left as it is), option trader, Turtle (auto-pick), condors (live; "ask me before live
+    orders" stays as set), moomoo US / ASX, and the crypto bots that were live before. Pause all (one tap) still stops every entry."""
+    if not ALLOW_APP_LIVE:
+        raise HTTPException(403, "switching to live from the app is turned off on the server (ALLOW_APP_LIVE=0)")
+    ip = request.client.host if request.client else "?"
+    n, t0 = FAILS.get(ip, (0, 0))
+    if n >= 5 and time.time() - t0 < 900:
+        raise HTTPException(429, "too many attempts, wait 15 minutes")
+    if body.confirm.strip().upper() != "LIVE":
+        raise HTTPException(400, "type LIVE to confirm")
+    if not check_pw(body.password):
+        FAILS[ip] = (n + 1, time.time()); raise HTTPException(401, "wrong password")
+    FAILS.pop(ip, None); done, skipped = [], []
+    set_live(True); done.append("live orders")
+    c = auto_cfg()
+    for k in AUTO_PARTS:
+        c[k] = True
+    _auto_save(c); done.append("stock buys / sells / clean-up, moomoo US + ASX")
+    try:
+        d5 = _b5_cfg(); a5 = (d5.get("NSE") or {}).get("A") or {}
+        if a5.get("capital"):
+            d5.setdefault("NSE", {})["A"] = dict(a5, on=True); p5 = os.path.join(DATA, "basket5.json")
+            json.dump(d5, open(p5 + ".tmp", "w")); os.replace(p5 + ".tmp", p5); done.append("India baskets")
+        else:
+            skipped.append("India baskets (set their capital in Trade Live > Baskets)")
+    except Exception as ex:  # noqa: BLE001
+        skipped.append(f"India baskets ({str(ex)[:60]})")
+    for inst, d in TB_DIRS.items():
+        if inst in TB_RETIRED or inst == "bn" or not os.path.isdir(d):
+            continue
+        try:
+            json.dump(dict(live=True, at=time.time()), open(os.path.join(d, "mode.json"), "w")); _tb_set_auto(inst, True)
+            done.append(f"Top Bottom {TB_NAME.get(inst, inst)}")
+        except Exception as ex:  # noqa: BLE001
+            skipped.append(f"Top Bottom {inst} ({str(ex)[:60]})")
+    for name, fn in (("option trader", lambda: otr_job().set_live(True)), ("Turtle", lambda: (tmcx_job().set_live(True), tmcx_job().set_auto(True))),
+                     ("condors", lambda: condor_job().set_live(True))):
+        try:
+            fn(); done.append(name)
+        except Exception as ex:  # noqa: BLE001
+            skipped.append(f"{name} ({str(ex)[:60]})")
+    jobs = {"kb4": kb4_job, "sq": sq_job, "ut": cut_job, "kb": kb_job}
+    if "crypto_set" not in c:
+        c["crypto_set"] = _crypto_set_now(); _auto_save(c)
+    for key, coin in (c.get("crypto_set") or []):
+        try:
+            j = jobs[key](); cur = j._lcfg(coin)
+            if not cur.get("on"):
+                own = _crypto_live_owner(coin)
+                if own:
+                    skipped.append(f"crypto {key} {coin} ({own} is live on {coin})"); continue
+                j.set_live(coin, True, **({"books": cur.get("books")} if key == "sq" and cur.get("books") else {}))
+            done.append(f"crypto {key} {coin}")
+        except Exception as ex:  # noqa: BLE001
+            skipped.append(f"crypto {key} {coin} ({str(ex)[:60]})")
+    log("auto_all", done=done, skipped=skipped)
+    alert("auto", "AUTO", "Everything live: " + ", ".join(done) + (". Not switched: " + "; ".join(skipped) if skipped else ""), key=f"auto:all:{time.time():.0f}")
+    return dict(ok=True, done=done, skipped=skipped, status=auto_status())
+
+
+def _crypto_set_now():
+    """the crypto bots live now (key, coin) - remembered so Go live turns the same ones back on."""
+    out = []
+    for key, fn in (("kb4", kb4_job), ("sq", sq_job), ("ut", cut_job), ("kb", kb_job)):
+        try:
+            for coin, v in ((fn().st.get("live") or {}) if hasattr(fn(), "st") else {}).items():
+                if (v or {}).get("on"):
+                    out.append((key, coin))
+        except Exception:  # noqa: BLE001
+            pass
+    return out
 
 
 def margin_block(key="block") -> str:
@@ -3911,9 +4106,26 @@ def margin_get(_=Depends(auth)):
 def auto_trade():
     """the morning automatic sells / buys (once a day each). Same order() path and checks as the app's buttons."""
     t = ist_now(); c = auto_cfg(); day = t.date().isoformat(); hm = (t.hour, t.minute)
-    if t.weekday() >= 5 or not (c["stock_buy"] or c["stock_sell"]):
+    if t.weekday() >= 5 or not (c["stock_buy"] or c["stock_sell"] or c.get("stock_clean")):
         return
     done = c.setdefault("done", {})
+    if c.get("stock_clean") and (9, 17) <= hm <= (9, 40) and done.get("clean") != day:
+        done["clean"] = day; _auto_save(c); res = []
+        for x in clean_candidates():
+            try:
+                r = term_sell(TermSell(symbol=x["symbol"], qty=x["qty"], confirm=f"SELL {x['qty']} {x['symbol']}"))
+                res.append(f"{x['symbol']} {x['qty']} ({x['why']}) {'sent' if r.get('sent') else 'dry run'}")
+                J_ = journal(); e_ = J_.get(x["symbol"])
+                if r.get("sent") and e_ is not None:
+                    e_["exit_why"] = "auto clean-up: " + x["why"]; J_[x["symbol"]] = e_; save_journal(J_)
+            except HTTPException as ex:
+                res.append(f"{x['symbol']} not sent ({ex.detail})")
+            except Exception as ex:  # noqa: BLE001
+                res.append(f"{x['symbol']} error ({angel_msg(ex)})")
+            time.sleep(0.5)
+        log("auto_clean", results=res)
+        if res:
+            alert("auto", "AUTO CLEAN", "Sold holdings no live system manages: " + "; ".join(res), key=f"autoclean:{day}")
     if c["stock_sell"] and (9, 16) <= hm <= (9, 40) and done.get("sell") != day:
         done["sell"] = day; _auto_save(c)
         S = sized(account_cached(30)); res = []; J = journal()
@@ -7001,6 +7213,7 @@ def condor_job():
         import condor_bot
         _condor.append(condor_bot.CondorBot(broker, DATA, log=lambda ev, **kw: log(ev, **kw),
                                             alert=lambda text, key=None: alert("condor", "OPTIONS", text, key=key, mk="NSE")))
+        _condor[0].room_fn = lambda: fo_room()["room"]
     return _condor[0]
 
 
@@ -7556,6 +7769,12 @@ def crypto_bot_live(body: BotLive, request: Request, _=Depends(auth)):
     except ValueError as ex:
         raise HTTPException(400, str(ex))
     log("crypto_bot_live", bot=body.bot, coin=coin, on=body.live, inr=c.get("inr"), lev=c.get("lev"))
+    try:                                                    # 5 Dec 2026: Go live (Auto) turns back on the crypto bots you left live
+        ac = auto_cfg(); cs = [tuple(x) for x in (ac.get("crypto_set") if "crypto_set" in ac else _crypto_set_now())]
+        cs = [x for x in cs if x != (body.bot, coin)] + ([(body.bot, coin)] if body.live else [])
+        ac["crypto_set"] = cs; _auto_save(ac)
+    except Exception:  # noqa: BLE001
+        pass
     return dict(ok=True, cfg=c)
 
 
