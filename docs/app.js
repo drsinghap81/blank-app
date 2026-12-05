@@ -826,8 +826,8 @@ async function lvApi(path, opt = {}) {
 const lvN = (mk) => { try { return Math.max(3, Math.min(10, +localStorage.getItem('td.lvN_' + mk) || 10)); } catch (e) { return 10; } };
 const lvRiskN = (n) => Math.min(1, riskForBudget(lvBudget()) * 10 / n);
 function lvPicker(n, risk) {
-  return `<label class="lv-sub lv-pick-n">Positions to hold <select id="lvn">${[3, 4, 5, 6, 7, 8, 10].map((v) => `<option value="${v}" ${v === n ? 'selected' : ''}>${v} → ${fmt(lvRiskN(v), 2)}% risk each</option>`).join('')}</select>
-    <span>${n < 10 ? `Fewer, bigger positions: ${n} × ${fmt(risk, 2)}% = ${fmt(n * risk, 1)}% total risk at entry (10 × ${fmt(riskForBudget(lvBudget()), 2)}% before).` : 'Default: 10 positions at your loss-limit risk.'} Tested on ATH: 5 × 1% made 11.7%/yr, worst fall −12.5%; 10 × 0.5% made 9.0%, −10.7%.</span></label>`;
+  return `<label class="lv-sub lv-pick-n">Positions to hold <select id="lvn">${[3, 4, 5, 6, 7, 8, 10, 12, 13].map((v) => `<option value="${v}" ${v === n ? 'selected' : ''}>${v} → ${fmt(lvRiskN(v), 2)}% risk each</option>`).join('')}</select>
+    <span>${n < 10 ? `Fewer, bigger positions: ${n} × ${fmt(risk, 2)}% = ${fmt(n * risk, 1)}% total risk at entry (10 × ${fmt(riskForBudget(lvBudget()), 2)}% before).` : (n > 10 ? `More, smaller positions: ${n} × ${fmt(risk, 2)}% = ${fmt(n * risk, 1)}% total risk at entry.` : 'Default: 10 positions at your loss-limit risk.')} Tested on ATH: 5 × 1% made 11.7%/yr, worst fall −12.5%; 10 × 0.5% made 9.0%, −10.7%.</span></label>`;
 }
 /* Your picks: tick up to N trades (default = the top N by rank, reset each new plan); export them as a PDF order sheet */
 const selKey = (mk, asof) => `td.lvSel_${mk}_${asof}`;
@@ -1284,7 +1284,7 @@ async function loadLive() {
   state._lvMomRisk = S && S.risk_pct ? +S.risk_pct : null;
   const live = S && S.mode === 'LIVE';
   const head = S ? `<div class="lv-card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Angel One</b><span class="lv-mode ${live ? 'live' : 'dry'}">${live ? 'LIVE ORDERS' : 'DRY RUN'}</span></div>
-      <div class="lv-kpis"><div><span>Capital</span><b>${money(S.capital, 'NSE')}</b></div><div><span>Cash</span><b>${money(S.cash, 'NSE')}</b></div><div><span>Free slots</span><b>${S.slots} of 10</b></div></div>
+      <div class="lv-kpis"><div><span>Capital</span><b>${money(S.capital, 'NSE')}</b></div><div><span>Cash</span><b>${money(S.cash, 'NSE')}</b></div><div><span>Free slots</span><b>${S.slots} of ${S.picks || 10}</b></div></div>
       <div class="lv-seg" role="group" aria-label="Order mode"><button id="lvdry" class="${live ? '' : 'on'}" aria-pressed="${!live}">Dry run</button><button id="lvlive" class="${live ? 'on live' : ''}" aria-pressed="${live}">Live orders</button></div>
       <div id="lvarm" class="lv-form" hidden><input id="lvmpw" type="password" placeholder="App password" autocomplete="current-password"><input id="lvmcf" placeholder="Type LIVE" autocomplete="off" autocapitalize="characters"><button class="lv-btn sell" id="lvmgo">Turn on live</button></div>
       <p class="lv-sub">${live ? '<b class="down">Real orders.</b>' : '<b>Practice:</b> nothing is sent.'} <a href="#" id="lvout" title="Signs this device out; the server keeps its mode">Log out</a></p></div>`

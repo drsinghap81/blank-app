@@ -701,7 +701,7 @@ def main(mk="NSE"):
             print("momentum ranking failed", ex)
     out = dict(generated=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), market=mk, watch_only=not india,
                asof=max(str(ath.get("asof") or ""), str(tr.get("asof") or "")),
-               rules=dict(risk_pct=1.0, max_pos_pct=20.0, max_positions=10, max_late_pct=MAX_LATE * 100, max_below_pct=MAX_BELOW * 100, top=TOP,
+               rules=dict(risk_pct=1.0, max_pos_pct=20.0, max_positions=13, max_late_pct=MAX_LATE * 100, max_below_pct=MAX_BELOW * 100, top=TOP,
                           limit_buffer_pct=1.0),
                index_gate=idx_gate, buckets=buckets(mk), top=trades[:TOP], more=trades[TOP:30], swing=swing, pattern_watch=pat_watch[:20], watch=[c for c in C if c["kind"] == "WATCH"], exits=exits,
                missed=sorted(missed, key=lambda x: -abs(x["late_pct"]))[:15])

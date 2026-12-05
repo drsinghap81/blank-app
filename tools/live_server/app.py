@@ -61,7 +61,7 @@ def risk_for_budget(b_pct):
 RISK = float(ENV["RISK_PCT"]) / 100 if ENV.get("RISK_PCT") else risk_for_budget(DD_BUDGET * 100)
 MAX_POS_PCT = float(ENV.get("MAX_POS_PCT", "10")) / 100     # 10%: caps a one-stock gap shock (cost ~0.3%/yr)
 STREAK, PAUSE_DAYS = int(ENV.get("STREAK", "5")), int(ENV.get("PAUSE_DAYS", "14"))
-MAX_POSITIONS = int(ENV.get("MAX_POSITIONS", "10"))
+MAX_POSITIONS = int(ENV.get("MAX_POSITIONS", "13"))   # 6 Dec 2026 (Amritpal: "Since we have reduced risk the positions can be more than 10"): 13 x 0.75% = the old 10 x 1% total risk
 # "Pick N" (8 Nov 2026): you choose how many positions the system book holds (3-10). Risk per trade then rises so the total
 # initial risk stays at 10 x the guard risk, never above MAX_RISK_PCT (1%). Slots test, ATH 2017-26, 10% cap:
 # 5 x 1% = 11.7% CAGR / -12.5% max DD vs 10 x 0.5% = 9.0% / -10.7% (fewer, larger positions did slightly better per unit DD).
@@ -86,7 +86,7 @@ def picks() -> int:
 # ATH breakouts (as in the backtest: ATH + 9/21 on idle cash 30.8%/yr, -24% at 1% each). Own risk (default = the guard
 # risk, max MAX_RISK) and own slot count.
 SWING_RESERVE = float(ENV.get("SWING_RESERVE_PCT", "15")) / 100
-SWING_MAX = int(ENV.get("SWING_MAX", "10"))
+SWING_MAX = int(ENV.get("SWING_MAX", "13"))         # 6 Dec 2026: 13 at 0.75% (was 10 at 1%)
 
 
 def swing_risk() -> float:
@@ -124,7 +124,22 @@ def risk_now() -> float:
     r = _picks_cfg().get("risk")              # 5 Dec 2026: Momentum risk set in the app (picks.json); else the drawdown-budget rule
     if r is not None:
         return max(0.0025, min(MAX_RISK, float(r) / 100))
-    return min(MAX_RISK, RISK * MAX_POSITIONS / picks())
+    return min(MAX_RISK, RISK * 10 / picks())        # total risk at entry = 10 x the guard risk (the drawdown-budget rule)
+
+
+def _slots_once():
+    """6 Dec 2026: one time, a Momentum book left at the old maximum (10, or never set) moves to 13 positions. A smaller choice stays."""
+    p = os.path.join(DATA, "picks.json")
+    try:
+        cfg = _picks_cfg()
+        if cfg.get("slots_v") == 1:
+            return
+        if int(cfg.get("n") or 10) == 10:
+            cfg["n"] = MAX_POSITIONS
+        cfg["slots_v"] = 1
+        os.makedirs(DATA, exist_ok=True); json.dump(cfg, open(p, "w"))
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def _risk_cap_once():
@@ -316,7 +331,7 @@ def gate_mode(v) -> str:
 
 @app.post("/api/picks")
 def set_picks(body: Picks, _=Depends(auth)):
-    """How many positions the system book holds (3-10); risk per trade follows (see risk_now)."""
+    """How many positions the system book holds (3-13); risk per trade follows (see risk_now)."""
     cfg = _picks_cfg()
     n = picks() if body.n is None else max(3, min(MAX_POSITIONS, int(body.n)))
     sr = cfg.get("swing_risk") if body.swing_risk is None else max(0.25, min(MAX_RISK * 100, float(body.swing_risk)))
@@ -327,7 +342,7 @@ def set_picks(body: Picks, _=Depends(auth)):
             al[k] = max(0.0, min(100.0, float(v)))
     ig = gate_mode(cfg.get("idx_gate")) if body.idx_gate is None else gate_mode(body.idx_gate)
     rk = cfg.get("risk") if body.risk is None else max(0.25, min(MAX_RISK * 100, float(body.risk)))
-    json.dump(dict(n=n, swing_risk=sr, risk=rk, risk_v=cfg.get("risk_v"), capital=capv, alloc=al, alloc_v=ALLOC_V, idx_gate=ig, at=time.time()),
+    json.dump(dict(n=n, swing_risk=sr, risk=rk, risk_v=cfg.get("risk_v"), slots_v=cfg.get("slots_v"), capital=capv, alloc=al, alloc_v=ALLOC_V, idx_gate=ig, at=time.time()),
               open(os.path.join(DATA, "picks.json"), "w"))
     log("picks", n=n, swing_risk=sr, capital=capv, alloc=al, idx_gate=ig)
     return dict(picks=n, risk_pct=round(risk_now() * 100, 2), swing_risk_pct=round(swing_risk() * 100, 2), capital=capv, alloc=alloc(), idx_gate=ig)
@@ -8186,7 +8201,7 @@ def _tb_loss_limit_once():
 def _start():
     _tb_loss_limit_once()
     if ENV.get("MOCK_BROKER") != "1":
-        _risk_cap_once()
+        _risk_cap_once(); _slots_once()
         import threading
         threading.Thread(target=_loop, daemon=True).start()
         threading.Thread(target=_tb_loop, daemon=True).start()

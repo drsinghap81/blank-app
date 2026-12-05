@@ -266,7 +266,7 @@ def test_picks(tmp_path):
     pf = tmp_path / "plan.json"; pf.write_text(_j.dumps(P0))
     A, c = client(tmp_path); A.ENV["PLAN_FILE"] = str(pf); A._plan.update(t=0, d=None)
     tok = c.post("/api/login", json={"password": "pw"}).json()["token"]; h = {"Authorization": "Bearer " + tok}
-    P10 = c.get("/api/plan", headers=h).json(); assert P10["picks"] == 10
+    P10 = c.get("/api/plan", headers=h).json(); assert P10["picks"] == 13   # 6 Dec 2026: 13 slots
     j = c.post("/api/picks", headers=h, json={"n": 5}).json()
     assert j["picks"] == 5 and abs(j["risk_pct"] - min(1.0, A.RISK * 100 * 2)) < 0.01
     P5 = c.get("/api/plan", headers=h).json(); assert P5["picks"] == 5 and P5["slots"] <= 5
@@ -2827,3 +2827,12 @@ def test_swing_systems_paper_and_live(tmp_path):
     assert not R["ABCX"].get("outside") and R["DEFX"]["outside"]
     c.post("/api/auto/manual", headers=h, json={})
     assert not A.auto_status()["swing_live"]["wk"]
+
+
+def test_slots_once_moves_10_to_13(tmp_path):
+    A, c = client(tmp_path, live="1")
+    p = os.path.join(A.DATA, "picks.json")
+    json.dump(dict(n=10, risk=0.75, risk_v=1), open(p, "w")); A._slots_once()
+    assert A.picks() == 13 and A._picks_cfg()["risk"] == 0.75
+    json.dump(dict(n=6, risk_v=1), open(p, "w")); A._slots_once(); assert A.picks() == 6
+    A._slots_once(); assert A.picks() == 6
