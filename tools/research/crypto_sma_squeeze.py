@@ -34,7 +34,9 @@ def load(sym, start):
     d = pd.concat(out); d.columns = ["t", "o", "h", "l", "c", "v"]; d["t"] = pd.to_datetime(d.t, unit="ms")
     return d.drop_duplicates("t").set_index("t").sort_index()
 
-def trades(d, F1, F2, G, rr, side_ok=("L", "S"), wide=None, surge=None, trend=False, minr=None, hours=None, weekdays=False, bb=None, part=None, be=False, bbx=None, ema=None, vwap=False, bbstop=None):
+def trades(d, F1, F2, G, rr, side_ok=("L", "S"), wide=None, surge=None, trend=False, minr=None, hours=None, weekdays=False, bb=None, part=None, be=False, bbx=None, ema=None, vwap=False, bbstop=None, f2w=None):
+    # f2w (6 Dec 2026, Amritpal: "200 sma 0.3% (falling could have aided the decision)"): the 200 SMA may move up to f2w over 2h when it
+    # moves IN the trade's direction (falling for shorts, rising for longs); against the trade it must stay within F2.
     c, h, l = d.c.values, d.h.values, d.l.values; n = len(c)
     s20 = d.c.rolling(20).mean().values; s200 = d.c.rolling(200).mean().values
     o = d.o.values; body = np.abs(d.c.values - o); avgb = pd.Series(body).rolling(50).mean().values
@@ -50,13 +52,17 @@ def trades(d, F1, F2, G, rr, side_ok=("L", "S"), wide=None, surge=None, trend=Fa
     while i < n - 4:
         if i < busy:
             i += 1; continue
-        f = abs(s200[i] / s200[i - 24] - 1) <= F2 and abs(s20[i] / s20[i - 6] - 1) <= F1 and abs(s20[i] / s200[i] - 1) <= G
+        f = abs(s200[i] / s200[i - 24] - 1) <= max(F2, f2w or 0) and abs(s20[i] / s20[i - 6] - 1) <= F1 and abs(s20[i] / s200[i] - 1) <= G
         if not f:
             i += 1; continue
         hi, lo = max(s20[i], s200[i]), min(s20[i], s200[i]); prev_hi, prev_lo = max(s20[i - 1], s200[i - 1]), min(s20[i - 1], s200[i - 1])
         side = "L" if c[i] > hi and not c[i - 1] > prev_hi else "S" if c[i] < lo and not c[i - 1] < prev_lo else None
         if not side or side not in side_ok or (surge and not body[i] >= surge * avgb[i - 1]):
             i += 1; continue
+        if f2w:
+            sl2 = s200[i] / s200[i - 24] - 1
+            if not (abs(sl2) <= F2 or (side == "S" and -f2w <= sl2 < 0) or (side == "L" and 0 < sl2 <= f2w)):
+                i += 1; continue
         if (hours is not None and end_h[i] not in hours) or (weekdays and wd[i] >= 5):
             i += 1; continue
         if bb:
