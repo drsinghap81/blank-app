@@ -2105,7 +2105,7 @@ async function btChart(t, back) {
   const px = (v) => (v == null ? '–' : fmt(v, v >= 1000 ? 1 : 2, 'en-IN'));
   const tm = (s) => (s ? new Date(s * 1000).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }) : '–');
   const why = String(t.why || ''); const isStop = /stop|sl\b/i.test(why); const isTgt = /target|1r|book/i.test(why);
-  const outLab = t.exit == null ? '' : isStop ? 'Stop hit' : isTgt ? 'Target hit' : `Exit${why ? ' · ' + why : ''}`;
+  const outLab = t.exit == null ? '' : /breakeven/i.test(why) ? 'Breakeven stop hit' : isStop ? 'Stop hit' : isTgt ? 'Target hit' : `Exit${why ? ' · ' + why : ''}`;
   const tgt = t.target != null ? `<div><span>${esc(t.target_name || 'Target')}</span><b>${px(t.target)}</b></div>` : '';
   $('#sheet-body').innerHTML = `<div class="tdc-h"><div class="t2-sh"><b>${esc(t.name)}</b><span>${esc(t.bot)} · ${t.side} · ${t.state}${t.live ? ' · LIVE' : t.live === false ? ' · paper' : ''}</span></div></div>
     <div class="tdc-chart" id="btcv"><p class="muted pad">Loading chart…</p></div>
