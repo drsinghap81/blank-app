@@ -259,15 +259,32 @@ class TradingDay:
             q = min(q, int(cap / px))
         return max(q, 0)
 
-    def to_cash(self, fut_px):
-        """a futures price level -> the cash instrument's price now (both quotes taken together)."""
-        f = float(self.br.quote(self.ref)["ltp"]); c = float(self.br.quote(self.cash)["ltp"])
+    @property
+    def proxy(self):
+        """5 Dec 2026: proxy mode - orders in another symbol's futures (cfg proxy_symbol, e.g. SBIN on the Bank Nifty signal)."""
+        return getattr(self.br, "proxy", None) if self.cfg.get("proxy_symbol") else None
+
+    @property
+    def alt(self):
+        """orders go to a different instrument than the signal (cash or proxy): stops are watched on the signal, the exchange stop
+        is converted by the price ratio."""
+        return bool(self.cash or self.proxy)
+
+    def to_cash(self, fut_px, con=None):
+        """a signal-futures price level -> the traded instrument's price now (both quotes taken together)."""
+        con = con or self.cash or self.st.contract or self.trade_contract()
+        f = float(self.br.quote(self.ref)["ltp"]); c = float(self.br.quote(con)["ltp"])
         return fut_px * c / f if f > 0 else fut_px
 
     def trade_contract(self):
         """contract for NEW positions"""
         if self.cash:
             return self.cash
+        if self.proxy:
+            pc = self.br.proxy_contract(self.today)
+            if self.cfg["next_month_on_expiry_day"] and self.br.expiry(pc) == self.today:
+                return self.br.next_contract(pc)
+            return pc
         if self.cfg["next_month_on_expiry_day"] and self.br.expiry(self.ref) == self.today:
             return self.br.next_contract(self.ref)
         return self.ref
@@ -295,7 +312,7 @@ class TradingDay:
             if p["buy_lvl"] and self.trend_ok:
                 self.keys["BUY"] = f"BUY:{p['buy_lvl']:.2f}"
                 if c["confirm_entries"]:
-                    self.ap.ask(self.keys["BUY"], f"Approve BUY {'about Rs ' + format(int(c.get('risk_rs') or 5000), ',') + ' risk in ' + c['cash_symbol'] + ' (cash)' if c.get('cash_symbol') else str(st.lots) + ' lots ' + c['symbol'] + ' FUT'} when {c['symbol']} FUT trades above {p['buy_lvl']:,.2f} today?")
+                    self.ap.ask(self.keys["BUY"], f"Approve BUY {'about Rs ' + format(int(c.get('risk_rs') or 5000), ',') + ' risk in ' + c['cash_symbol'] + ' (cash)' if c.get('cash_symbol') else str(st.lots) + ' lots ' + (c.get('proxy_symbol') or c['symbol']) + ' FUT'} when {c['symbol']} FUT trades above {p['buy_lvl']:,.2f} today?")
             if p["sell_lvl"] and not c.get("long_only"):
                 self.keys["SELL"] = f"SELL:{p['sell_lvl']:.2f}"
                 if c["confirm_entries"]:
@@ -428,6 +445,70 @@ class TradingDay:
                 self.entered_today = True
             self.save()
 
+    # ---- 5 Dec 2026 proxy bots (Bank Nifty signal -> SBIN / AXISBANK futures): one at a time, and only inside the F&O margin room
+    def _lock_path(self):
+        p = self.cfg.get("group_lock")
+        if not p:
+            return None
+        return p + (".dry" if getattr(self.br, "dry", True) else "")
+
+    def _lock_take(self):
+        """True when this bot may open: the group lock is free (or stale = its owner is flat) and is now ours."""
+        p = self._lock_path()
+        if not p:
+            return True
+        me = os.path.abspath(self.state_path or "")
+        for _ in range(2):
+            try:
+                fd = os.open(p, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+                os.write(fd, me.encode()); os.close(fd); return True
+            except FileExistsError:
+                try:
+                    own = open(p).read().strip()
+                except OSError:
+                    own = ""
+                if own == me:
+                    return True
+                try:
+                    busy = bool(json.load(open(own)).get("pos")) if own else False
+                except Exception:  # noqa: BLE001
+                    busy = False
+                if busy:
+                    self.owner = own; return False
+                try:
+                    os.remove(p)                      # stale: the owner is flat
+                except OSError:
+                    pass
+        return False
+
+    def _lock_free(self):
+        p = self._lock_path()
+        try:
+            if p and open(p).read().strip() == os.path.abspath(self.state_path or ""):
+                os.remove(p)
+        except OSError:
+            pass
+
+    def _margin_ok(self, con, qty):
+        """None when the new position fits the server's F&O room (SEBI cash half + your pledge budget), else the reason. Live only."""
+        f = self.cfg.get("fo_room_file")
+        if not f or getattr(self.br, "dry", True):
+            return None
+        try:
+            r = json.load(open(f))
+        except Exception:  # noqa: BLE001
+            return "the server's margin room is not available (server down?)"
+        if time.time() - float(r.get("at") or 0) > 1800:
+            return "the server's margin room is more than 30 minutes old"
+        try:
+            px = float(self.br.quote(con)["ltp"])
+        except Exception as e:  # noqa: BLE001
+            return f"no price for {con} ({e})"
+        need = px * qty * float(self.cfg.get("margin_pct") or 25) / 100 * (1 + float(r.get("buf") or 0))
+        if need > float(r.get("room") or 0):
+            return f"needs about Rs {need:,.0f} margin, room is Rs {float(r.get('room') or 0):,.0f} (keeps you clear of a cash shortfall)"
+        return None
+
     # ---- order actions
     def enter(self, side, sys_px, why):
         st = self.st
@@ -435,13 +516,22 @@ class TradingDay:
         qty = self.lots_qty(con, st.lots)
         if qty <= 0:
             self.say(f"⚠️ {why}: size works out to 0 shares (risk too small for the price) - no trade."); return
+        if self.cfg.get("group_wait_s"):
+            time.sleep(float(self.cfg["group_wait_s"]))       # the second bot of the group lets the first one take the signal
+        if not self._lock_take():
+            self.say(f"{why}: another bank-futures bot already holds this Bank Nifty signal - no trade (one at a time)."); return
+        why_not = self._margin_ok(con, qty)
+        if why_not:
+            self._lock_free()
+            self.say(f"⚠️ {why}: no trade in {con} - {why_not}."); return
         fill = self.br.execute(con, "BUY" if side > 0 else "SELL", qty, why)
         if fill is None:
+            self._lock_free()
             self.say(f"⚠️ {why}: order NOT filled — staying flat. Check Angel.")
             return
         st.pos, st.entry, st.entry_date, st.be_on = side, float(sys_px), str(self.today), False
         st.contract, st.qty = con, side * qty
-        self._since_entry = (float(sys_px), float(sys_px)) if self.cash else (fill, fill)   # cash: the entry-day stop is watched on the futures
+        self._since_entry = (float(sys_px), float(sys_px)) if self.alt else (fill, fill)   # cash / proxy: the entry-day stop is watched on the signal futures
         st.trades.append(dict(EntryDate=str(self.today), Side="BUY" if side > 0 else "SELL", Entry=round(sys_px, 2),
                               Fill=fill, Contract=con, Qty=qty, Signal=why))
         stop = sys_px * (1 - side * self.cfg["day_sl_pct"] / 100)
@@ -489,6 +579,8 @@ class TradingDay:
         self.say(f"⏹ Exit {st.contract} @ {fill:,.2f} ({why}). System points {pts_sys:+,.1f}, "
                  f"fill P&L ₹{last['PnL_fill']:,.0f}")
         st.pos, st.qty, st.contract, st.be_on = 0, 0, None, False
+        if not self.st.pos:
+            self.save(); self._lock_free()
 
     def _order_state(self, oid):
         if not oid or str(oid).startswith(("DRY", "BS")) or not hasattr(self.br, "order"):
@@ -535,9 +627,9 @@ class TradingDay:
             return
         k = c["backstop_pct"] / 100
         trig = stop * (1 - k) if st.pos > 0 else stop * (1 + k)
-        if self.cash:
+        if self.alt:
             try:
-                trig = self.to_cash(trig)
+                trig = self.to_cash(trig, st.contract)
             except Exception as e:  # noqa: BLE001
                 self.say(f"⚠️ Could not price the exchange stop in {st.contract} ({e}) - the bot still watches its stop while it runs.")
                 return

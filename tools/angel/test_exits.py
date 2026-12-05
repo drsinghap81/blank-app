@@ -234,3 +234,82 @@ def test_cash_exit_sells_only_the_bots_shares():
     d.enter(1, 57000.0, "Buy"); br.pos["BANKBEES-EQ"] += 100                               # 100 more held outside the bot
     d.exit_position("System point", 56500.0)
     assert br.pos["BANKBEES-EQ"] == 100 and st.pos == 0
+
+
+# ---- 5 Dec 2026: proxy bots (Bank Nifty signal -> SBIN futures), one at a time, margin room
+class ProxyFake(LiveFake):
+    proxy = "SBIN"
+
+    def __init__(self):
+        super().__init__(held=0); self.pos = {}; self.fut_px = 57000.0; self.sbi_px = 1140.0
+
+    def reference_contract(self, today):
+        return "BANKNIFTY26DECFUT"
+
+    def proxy_contract(self, today):
+        return "SBIN26DECFUT"
+
+    def next_contract(self, con):
+        return "SBIN27JANFUT" if con.startswith("SBIN") else "BANKNIFTY27JANFUT"
+
+    def expiry(self, con):
+        return date.today() + timedelta(days=10)
+
+    def lot_size(self, con):
+        return 750 if con.startswith("SBIN") else 30
+
+    def quote(self, con):
+        px = self.sbi_px if con.startswith("SBIN") else self.fut_px
+        return dict(ltp=px, open=px, high=px, low=px, prev_close=px)
+
+    def execute(self, con, side, qty, why, must_fill=False):
+        self.log_.append(("exec", con, side, qty, why))
+        self.pos[con] = self.pos.get(con, 0) + (qty if side == "BUY" else -qty)
+        return self.sbi_px if con.startswith("SBIN") else self.fut_px
+
+
+def proxy_day(br, tmp, name="bns", **kw):
+    import json as _j
+    room = os.path.join(tmp, "room.json"); _j.dump(dict(room=kw.pop("room", 500000), buf=0, at=__import__("time").time()), open(room, "w"))
+    cfg = dict(tl.DEFAULT_CFG, symbol="BANKNIFTY", proxy_symbol="SBIN", lots=1, confirm_entries=False, max_daily_loss_rs=0,
+               group_lock=os.path.join(tmp, "lock"), fo_room_file=room, margin_pct=25, **kw)
+    idx = pd.bdate_range(end=date.today() - timedelta(days=1), periods=60)
+    hist = pd.DataFrame(dict(Open=57000.0, High=57400.0, Low=56600.0, Close=57000.0), index=idx)
+    st = tl.State(); st.lots = 1; q = Q(); sp = os.path.join(tmp, name + ".json")
+    d = tl.TradingDay(date.today(), hist, st, cfg, br, q, q, state_path=sp)
+    return d, st
+
+
+def test_proxy_short_in_sbi_lot_stop_converted(tmp_path):
+    br = ProxyFake(); d, st = proxy_day(br, str(tmp_path))
+    d.enter(-1, 57000.0, "Sell below prev bottom")
+    assert br.log_[0][:4] == ("exec", "SBIN26DECFUT", "SELL", 750) and st.qty == -750 and st.contract == "SBIN26DECFUT"
+    stop = [x for x in br.log_ if x[0] == "stop"][-1]
+    assert stop[1] == "SBIN26DECFUT" and stop[2] == "BUY" and 1140 < stop[4] < 1160          # BN 1% stop priced in SBIN terms
+    assert d._since_entry == (57000.0, 57000.0)
+
+
+def test_proxy_one_at_a_time_and_lock_freed(tmp_path):
+    a = ProxyFake(); da, sa = proxy_day(a, str(tmp_path), "bns")
+    b = ProxyFake(); db, sb = proxy_day(b, str(tmp_path), "bna")
+    da.enter(1, 57000.0, "Buy")
+    db.enter(1, 57000.0, "Buy")
+    assert sa.pos == 1 and sb.pos == 0 and not any(x[0] == "exec" for x in b.log_)
+    da.exit_position("System point", 56500.0)
+    assert sa.pos == 0 and not os.path.exists(os.path.join(str(tmp_path), "lock"))
+    db.done_for_day = False; db.enter(1, 57000.0, "Buy")
+    assert sb.pos == 1
+
+
+def test_proxy_needs_margin_room(tmp_path):
+    br = ProxyFake(); d, st = proxy_day(br, str(tmp_path), room=100000)        # 750 x 1140 x 25% = Rs 2.14 L > 1 L
+    d.enter(1, 57000.0, "Buy")
+    assert st.pos == 0 and not any(x[0] == "exec" for x in br.log_)
+    assert not os.path.exists(os.path.join(str(tmp_path), "lock"))
+
+
+def test_proxy_rolls_in_own_family(tmp_path):
+    br = ProxyFake(); d, st = proxy_day(br, str(tmp_path))
+    d.enter(1, 57000.0, "Buy"); br.expiry = lambda con: date.today()
+    d.roll()
+    assert st.contract == "SBIN27JANFUT" and st.qty == 750

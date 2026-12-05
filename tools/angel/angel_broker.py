@@ -166,11 +166,33 @@ class AngelBroker:
                     self.cash = x["symbol"]
             if not self.cash:
                 raise RuntimeError(f"No NSE cash instrument {cs}-EQ in Angel's instrument list")
+        # 5 Dec 2026 (Amritpal: "if your backtest results are good on certain banks do it paper and live both"): PROXY mode - signals
+        # from the futures above (Bank Nifty), ORDERS in another symbol's near-month futures (SBIN / AXISBANK), both sides, carried
+        # forward and rolled like the Bank Nifty future. Their contracts form their own family (fam = the proxy name).
+        self.proxy = None
+        ps = self.cfg.get("proxy_symbol")
+        if ps:
+            for x in rows:
+                if x.get("exch_seg") == self.ex and x.get("name") == ps and x.get("instrumenttype") in ("FUTSTK", "FUTIDX"):
+                    self.contracts[x["symbol"]] = dict(
+                        token=x["token"], expiry=datetime.strptime(x["expiry"], "%d%b%Y").date(),
+                        lot=int(float(x["lotsize"])), tick=float(x.get("tick_size") or 5) / 100, fam=ps)
+                    self.proxy = ps
+            if not self.proxy:
+                raise RuntimeError(f"No {ps} futures found in Angel's instrument list")
         self.log("contracts: " + ", ".join(f"{k} (exp {v['expiry']}, lot {v['lot']})" for k, v in sorted(self.contracts.items(), key=lambda kv: kv[1]['expiry'])))
 
     # ------------------------------------------------------------ contracts
-    def _by_expiry(self):
-        return sorted((k for k in self.contracts if not self.contracts[k].get("cash")), key=lambda k: self.contracts[k]["expiry"])
+    def _by_expiry(self, fam=None):
+        """futures of one family by expiry: the signal symbol (fam None) or a proxy symbol's own futures."""
+        return sorted((k for k, v in self.contracts.items() if not v.get("cash") and v.get("fam") == fam), key=lambda k: self.contracts[k]["expiry"])
+
+    def proxy_contract(self, today: date) -> str:
+        """the proxy symbol's near-month future (earliest expiry on/after today)."""
+        for k in self._by_expiry(self.proxy):
+            if self.contracts[k]["expiry"] >= today:
+                return k
+        raise RuntimeError(f"no live {self.proxy} futures contract")
 
     def reference_contract(self, today: date) -> str:
         """near month = earliest expiry on/after today (same rule as the backtest series). MCX (26 Nov 2026): roll_days ahead -
@@ -182,7 +204,7 @@ class AngelBroker:
         raise RuntimeError("no live futures contract")
 
     def next_contract(self, con: str) -> str:
-        ks = self._by_expiry()
+        ks = self._by_expiry(self.contracts[con].get("fam"))
         return ks[ks.index(con) + 1]
 
     def expiry(self, con: str) -> date:
@@ -245,6 +267,8 @@ class AngelBroker:
                 q = int(float(p.get("netqty") or 0))
                 if q:
                     out[p["tradingsymbol"]] = out.get(p["tradingsymbol"], 0) + q
+        if getattr(self, "proxy", None):         # proxy bot: only its own (proxy) futures count - a Bank Nifty future held by the BN bot is not ours
+            out = {k: v for k, v in out.items() if self.contracts[k].get("fam") == self.proxy}
         if getattr(self, "cash", None):
             for h in (self.api.holding() or {}).get("data") or []:
                 if h.get("tradingsymbol") == self.cash:

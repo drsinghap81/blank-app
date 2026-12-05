@@ -3184,7 +3184,12 @@ TB_MCX = {"crude": "CRUDEOILM", "silver": "SILVERMIC", "natgas": "NATGASMINI", "
 # 5 Dec 2026 (Amritpal: Top Bottom at 0.25% risk, "keep only those bits that I can trade live"): CASH bots - signals from the futures,
 # orders in BANKBEES / the shares (delivery, buy only), Rs 5,000 risk a trade (0.25% of Rs 20 L). deploy/tb_cash_setup.sh, Dry run first.
 TB_CASH = {"bnc": ("BANKNIFTY", "BANKBEES"), "belc": ("BEL", "BEL"), "ltc": ("LT", "LT")}
-for _k in list(TB_STOCKS) + list(TB_MCX) + list(TB_CASH):
+# 5 Dec 2026 (Amritpal: "if your backtest results are good on certain banks do it paper and live both"): PROXY bots - the Bank Nifty
+# Top Bottom signal traded in one lot of SBI / Axis Bank futures (claude/top-bottom-bn-options-vs-futures-test.md: SBI +Rs 1.07 L/yr,
+# Axis +Rs 0.82 L/yr since 2016). Both sides, one at a time (shared lock), only inside fo_room. deploy/tb_proxy_setup.sh, Dry run first.
+TB_PROXY = {"bns": ("BANKNIFTY", "SBIN"), "bna": ("BANKNIFTY", "AXISBANK")}
+FO_ROOM_FILE = os.path.join(DATA, "fo_room.json")
+for _k in list(TB_STOCKS) + list(TB_MCX) + list(TB_CASH) + list(TB_PROXY):
     TB_DIRS[_k] = os.path.join(DATA, "tb_" + _k)
 
 
@@ -3381,7 +3386,7 @@ def tb_auto_set(body: TBAuto, request: Request, inst: str = "bn", _=Depends(auth
     return dict(ok=True, auto=bool(body.on))
 
 
-TB_NAME = {"bnc": "BANKBEES (cash)", "belc": "BEL (cash)", "ltc": "L&T (cash)", "bn": "Bank Nifty", "nifty": "Nifty", "bel": "BEL", "lt": "L&T", "tmpv": "Tata Motors PV", "tcs": "TCS", "crude": "Crude mini", "silver": "Silver micro", "natgas": "Nat gas mini", "gold": "Gold petal"}
+TB_NAME = {"bns": "BN signal → SBI fut", "bna": "BN signal → Axis fut", "bnc": "BANKBEES (cash)", "belc": "BEL (cash)", "ltc": "L&T (cash)", "bn": "Bank Nifty", "nifty": "Nifty", "bel": "BEL", "lt": "L&T", "tmpv": "Tata Motors PV", "tcs": "TCS", "crude": "Crude mini", "silver": "Silver micro", "natgas": "Nat gas mini", "gold": "Gold petal"}
 
 
 def tb_watch():
@@ -4717,6 +4722,10 @@ def _auto_loop():
                     log("dd_watch_error", error=str(ex)[:160])
             if t.weekday() < 5 and (9, 15) <= (t.hour, t.minute) <= (15, 30):
                 margin_check()
+                try:                                # 5 Dec 2026: the proxy Top Bottom bots read the F&O room from this file
+                    r = dict(fo_room(), at=time.time()); json.dump(r, open(FO_ROOM_FILE + ".tmp", "w")); os.replace(FO_ROOM_FILE + ".tmp", FO_ROOM_FILE)
+                except Exception as ex:  # noqa: BLE001
+                    log("fo_room_file_error", error=str(ex)[:160])
                 slot = "am" if (t.hour, t.minute) >= (9, 20) and t.hour < 13 else "pm" if t.hour >= 13 else None
                 if slot and _RECON.get(slot) != t.date():
                     _RECON[slot] = t.date()

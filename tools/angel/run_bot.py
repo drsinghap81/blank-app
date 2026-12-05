@@ -295,7 +295,8 @@ def account_flat(br: AngelBroker):
     if not isinstance(r, dict) or not r.get("status"):
         return None
     for p in r.get("data") or []:
-        if p.get("tradingsymbol") in br.contracts and int(float(p.get("netqty") or 0)):
+        if p.get("tradingsymbol") in br.contracts and int(float(p.get("netqty") or 0)) \
+                and (not getattr(br, "proxy", None) or br.contracts[p["tradingsymbol"]].get("fam") == br.proxy):
             return False
     return True
 

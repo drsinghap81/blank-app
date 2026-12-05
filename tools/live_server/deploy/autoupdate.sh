@@ -89,6 +89,11 @@ PY
      && { [ "$cdow" -gt 5 ] || [ "$chm" -lt 0815 ] || [ "$chm" -ge 1545 ]; }; then      # never during market hours (no Angel log-in clash)
     bash "$R/tools/live_server/deploy/tb_cash_setup.sh" >> "$LOG" 2>&1 && log "Top Bottom cash bots installed (Dry run)" || log "tb_cash_setup.sh failed"
   fi
+  # 5 Dec 2026: the proxy bots (Bank Nifty signal -> SBI / Axis futures, Dry run) - same rules
+  if [ ! -d $APP/var/tb_bns ] && [ -f /etc/systemd/system/trenddesk-tb.service ] && grep -q proxy_symbol "$R/tools/angel/angel_broker.py" 2>/dev/null \
+     && { [ "$cdow" -gt 5 ] || [ "$chm" -lt 0815 ] || [ "$chm" -ge 1545 ]; }; then
+    bash "$R/tools/live_server/deploy/tb_proxy_setup.sh" >> "$LOG" 2>&1 && log "Top Bottom proxy bots installed (Dry run)" || log "tb_proxy_setup.sh failed"
+  fi
 fi
 status() { echo "{\"waiting\": $1, \"version\": \"$(git -C "$R" rev-parse --short HEAD)\", \"latest\": \"$(git -C "$R" rev-parse --short origin/main 2>/dev/null)\", \"at\": \"$(date -u +%FT%TZ)\"}" > $APP/var/update_status.json; chown trenddesk $APP/var/update_status.json 2>/dev/null; }
 git -C "$R" fetch -q origin main || { log "fetch failed"; exit 0; }
