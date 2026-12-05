@@ -36,7 +36,12 @@ BOOKS = {"NIFTY": dict(index="NIFTY", kind="condor", label="Nifty condor", sl=2.
          "NIFTY_PCS": dict(index="NIFTY", kind="pcs", label="Nifty put spread", d_short=0.30, d_long=0.16, sl=None)}
 CFG = dict(dte=(42, 48), start="10:00", stop_entry="14:30", eod="15:20", tp=0.5, sl=2.0, exit_dte=21, max_gap=0.08, min_cr_ml=0.05,
            tick=0.05, margin_lot=dict(NIFTY=60000.0, BANKNIFTY=60000.0, NIFTY_PCS=45000.0))
-LIM = dict(lots=(1, 10))
+LIM = dict(lots=(1, 10), risk_rs=(1000, 200000))
+# 5 Dec 2026 (Amritpal: "stick to condor rules, can trade as per 0.75 percent risk"): textbook strikes and wings unchanged; the size comes
+# from the money at risk. Risk of 1 lot = the stop (2x the credit) for the condors, the full max loss for the put spread (no stop).
+# lots = the most that fit in risk_rs, capped by the book's lots setting. If even 1 lot is above it, the paper record still opens
+# (1 lot) but nothing goes to Angel for that trade. Default Rs 15,000 = 0.75% of the Rs 20 L base.
+RISK_RS = 15000.0
 
 
 def now_ist():
@@ -85,13 +90,14 @@ class CondorBot:
         self.mp = os.path.join(data_dir, "condor_mode.json"); self.cp = os.path.join(data_dir, "condor_cfg.json")
         self.log = log or (lambda *a, **k: None); self.alert = alert or (lambda *a, **k: None)
         self.lock = threading.RLock(); self.thread = None; self.last_error = None; self.last_tick = None; self._last_try = {}
-        self.c = {n: dict(on=True, lots=1) for n in BOOKS}; self.ask = True; self._load_cfg(); self.st = self._load()
+        self.c = {n: dict(on=True, lots=1) for n in BOOKS}; self.ask = True; self.risk_rs = RISK_RS; self._load_cfg(); self.st = self._load()
 
     # ------------------------------------------------------------------ settings / mode / state
     def _load_cfg(self):
         try:
             c = json.load(open(self.cp))
             self.ask = bool(c.get("ask", True))
+            self.risk_rs = float(min(LIM["risk_rs"][1], max(LIM["risk_rs"][0], c.get("risk_rs", RISK_RS))))
             for n in BOOKS:
                 if n in c:
                     self.c[n]["on"] = bool(c[n].get("on", True))
@@ -114,7 +120,19 @@ class CondorBot:
         return self.c[name]
 
     def _save_cfg(self):
-        json.dump(dict(self.c, ask=self.ask), open(self.cp, "w"))
+        json.dump(dict(self.c, ask=self.ask, risk_rs=self.risk_rs), open(self.cp, "w"))
+
+    def set_risk(self, rs):
+        rs = float(rs)
+        if not LIM["risk_rs"][0] <= rs <= LIM["risk_rs"][1]:
+            raise ValueError(f"risk per trade must be Rs {LIM['risk_rs'][0]:,} - {LIM['risk_rs'][1]:,}")
+        self.risk_rs = rs; self._save_cfg(); self.log("condor_risk", risk_rs=rs); return rs
+
+    @staticmethod
+    def lot_risk(book, credit, maxloss, lot1):
+        """rupees lost by 1 lot at the rule's exit: the 2x-credit stop (condors) or the max loss (put spread, no stop)."""
+        sl = BOOKS[book]["sl"]
+        return round(min(sl * credit, maxloss) * lot1 if sl else maxloss * lot1)
 
     def set_ask(self, on):
         """4 Dec 2026 (Amritpal: "show me payoff graph when it reads the option chain and ask me to deploy"): with ask on, a live
@@ -264,9 +282,13 @@ class CondorBot:
 
     def _enter(self, book, ex):
         B = BOOKS[book]; name = B["index"]; P = self.plan(book, ex); u = UNDER[name]
-        lot1 = int(self.b.opt_lot(name, ex, exchange=u["ex"]) or u["lot"]); lots = self.c[book]["lots"]; qty = lot1 * lots
+        lot1 = int(self.b.opt_lot(name, ex, exchange=u["ex"]) or u["lot"])
+        r1 = self.lot_risk(book, P["credit"], P["maxloss"], lot1); fit = int(self.risk_rs // max(r1, 1))
+        lots = max(1, min(self.c[book]["lots"], fit)); qty = lot1 * lots
         p = dict(id=f"{book}-{ex}", name=name, book=book, kind=B["kind"], label=B["label"], expiry=str(ex), opened=now_ist().strftime("%Y-%m-%d %H:%M"),
-                 lot1=lot1, lots=lots, qty=qty, status="open", **P)
+                 lot1=lot1, lots=lots, qty=qty, status="open", risk=r1 * lots, risk_lot=r1, risk_cap=self.risk_rs, **P)
+        if fit < 1:
+            p["over_risk"] = f"1 lot risks Rs {r1:,.0f}, above your Rs {self.risk_rs:,.0f} per trade - paper only"
         p["tp"] = round(CFG["tp"] * p["credit"], 2)
         p["sl"] = round(-B["sl"] * p["credit"], 2) if B["sl"] else round(-p["maxloss"] * 2, 2)       # no stop for the put spread (tasty)
         self.st.setdefault("pos", []).append(p); self.st.setdefault("skip", {}).pop(book, None)
@@ -275,7 +297,11 @@ class CondorBot:
                   f"{lots} lot{'s' if lots > 1 else ''}; 1 SD {p['sd']:g} pts, forward {p['fwd']:g}")
         self.alert(f"{B['label']} opened ({'LIVE' if self.live() else 'paper'}): {desc} {ex}, credit Rs {p['credit'] * qty:,.0f}, max loss Rs {p['maxloss'] * qty:,.0f}",
                    key=f"condor:in:{p['id']}")
-        if self.live() and self.ask:
+        if p.get("over_risk"):
+            self.note(f"{B['label']} {ex}: {p['over_risk']}")
+            if self.live():
+                self.alert(f"{B['label']} {ex} NOT sent live - {p['over_risk']}", key=f"condor:risk:{p['id']}")
+        elif self.live() and self.ask:
             p["await_ok"] = True
             self.alert(f"{B['label']} {ex} is ready - open the app to see its payoff and tap Deploy to place it on Angel", key=f"condor:ask:{p['id']}")
         elif self.live():
@@ -291,6 +317,8 @@ class CondorBot:
                 raise ValueError("this condor is already closing")
             if (p.get("live") or {}).get("on"):
                 raise ValueError("already placed on Angel")
+            if p.get("over_risk"):
+                raise ValueError(p["over_risk"] + " (raise Risk per trade in the card's settings for the next one)")
             dte = (date.fromisoformat(p["expiry"]) - now_ist().date()).days
             if dte <= CFG["exit_dte"]:
                 raise ValueError(f"only {dte} days to expiry - the rules close condors at {CFG['exit_dte']}")
@@ -590,7 +618,7 @@ class CondorBot:
                     nxt[n] = dict(window=True, next=str(ex))
             except Exception:  # noqa: BLE001
                 nxt[n] = {}
-        return dict(live=self.live(), ask=self.ask, cfg=self.c, books={k: dict(label=v["label"], kind=v["kind"], index=v["index"], stop=bool(v["sl"])) for k, v in BOOKS.items()}, under={n: dict(label=u["label"], k=u["k"], wing=u["wing"], rnd=u["rnd"]) for n, u in UNDER.items()},
+        return dict(live=self.live(), ask=self.ask, risk_rs=self.risk_rs, cfg=self.c, books={k: dict(label=v["label"], kind=v["kind"], index=v["index"], stop=bool(v["sl"])) for k, v in BOOKS.items()}, under={n: dict(label=u["label"], k=u["k"], wing=u["wing"], rnd=u["rnd"]) for n, u in UNDER.items()},
                     rules=dict(dte=CFG["dte"], start=CFG["start"], stop_entry=CFG["stop_entry"], tp=CFG["tp"], sl=CFG["sl"], exit_dte=CFG["exit_dte"],
                                max_gap=CFG["max_gap"], min_cr_ml=CFG["min_cr_ml"]),
                     open=self.open_pos(), windows=nxt, skip=self.st.get("skip", {}), notes=self.st.get("notes", [])[-20:],

@@ -7029,6 +7029,7 @@ class CondorCfg(BaseModel):
     name: str
     on: bool | None = None
     lots: int | None = None
+    risk_rs: float | None = None
     password: str = ""
 
 
@@ -7036,7 +7037,7 @@ class CondorCfg(BaseModel):
 def condor_cfg(body: CondorCfg, request: Request, _=Depends(auth)):
     """per index: on/off for new condors and lots (1-10). More lots needs the app password. Applies to the next entry."""
     J = condor_job(); nm = body.name.upper()
-    if body.lots is not None and nm in J.c and body.lots > J.c[nm]["lots"]:
+    if (body.lots is not None and nm in J.c and body.lots > J.c[nm]["lots"]) or (body.risk_rs is not None and body.risk_rs > J.risk_rs):
         ip = request.client.host if request.client else "?"
         n, t0 = FAILS.get(ip, (0, 0))
         if n >= 5 and time.time() - t0 < 900:
@@ -7044,7 +7045,9 @@ def condor_cfg(body: CondorCfg, request: Request, _=Depends(auth)):
         if not check_pw(body.password):
             FAILS[ip] = (n + 1, time.time()); raise HTTPException(401, "more lots needs your app password")
     try:
-        return dict(ok=True, cfg=J.set_cfg(nm, on=body.on, lots=body.lots))
+        if body.risk_rs is not None:
+            J.set_risk(body.risk_rs)
+        return dict(ok=True, cfg=J.set_cfg(nm, on=body.on, lots=body.lots), risk_rs=J.risk_rs)
     except ValueError as ex:
         raise HTTPException(400, str(ex))
 

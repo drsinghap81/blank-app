@@ -2521,6 +2521,11 @@ def test_condor_bot(tmp_path):
     assert all(P["BANKNIFTY"]["legs"][k]["k"] % 500 == 0 for k in L)
     assert n["credit"] > 0 and n["credit"] / n["maxloss"] >= 0.05 and n["qty"] == 65
     j.tick(); assert len(j.open_pos()) == 3                                     # one per book per expiry
+    # 5 Dec 2026: lots from the risk per trade (default Rs 15,000): risk of 1 lot = 2x credit (condor) / max loss (put spread)
+    for bk, x in P.items():
+        r1 = CB.CondorBot.lot_risk(bk, x["credit"], x["maxloss"], x["lot1"])
+        assert x["risk_lot"] == r1 and (x.get("over_risk") is not None) == (r1 > 15000)
+    print("RISK", {bk: (x["risk_lot"], x.get("over_risk")) for bk, x in P.items()})
     # theta: prices fall -> profit target
     F["NIFTY"] = 26000.0
     old = b.fo_quotes
