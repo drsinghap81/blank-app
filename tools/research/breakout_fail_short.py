@@ -51,6 +51,10 @@ def breakouts(b, kind):
 def run(sym, b, kind, fno, maxn):
     o, h, l, c = (b[k].values.astype(float) for k in "OHLC"); n = len(c); idx = b.index
     B = breakouts(b, kind); i = 1
+    # 6 Dec 2026 (Amritpal: "even if stock is trading below 200 sma and in downtrend?"): the long average of the breakout's own candles
+    # (200 days / 40 weeks / 10 months) and its slope over ~1 month (20 days / 4 weeks / 1 month)
+    nL, nS = {"day": (200, 20), "tight": (200, 20), "week": (40, 4), "month": (10, 1)}[kind]
+    sma = b.C.rolling(nL).mean().values
     while i < n - 3:
         if not B[i] or idx[i] < pd.Timestamp("2016-01-01"):
             i += 1; continue
@@ -79,7 +83,8 @@ def run(sym, b, kind, fno, maxn):
             if R is None:
                 kx = min(n - 1, ek + 20); R = (e - c[kx]) / risk
             res[rr] = R - COST * e / risk
-        TR.append(dict(sym=sym, kind=kind, maxn=maxn, d=idx[ek], fno=fno, r2=res[2], r3=res[3], risk=risk / e))
+        below = bool(np.isfinite(sma[i]) and c[i] < sma[i]); falling = bool(i >= nS and np.isfinite(sma[i - nS]) and sma[i] < sma[i - nS])
+        TR.append(dict(sym=sym, kind=kind, maxn=maxn, d=idx[ek], fno=fno, r2=res[2], r3=res[3], risk=risk / e, below=below, falling=falling))
         i = ek + 1
 
 
@@ -138,6 +143,12 @@ for kind in ("day", "tight", "week", "month"):
         Z = D[(D.kind == kind) & (D.maxn == maxn)]
         lab = f"{kind:5s} entry {'next candle' if maxn == 1 else 'within 3'}"
         line(Z, lab + " | all liquid"); line(Z[Z.fno], lab + " | F&O only")
+print("R| ===== trend filters at the breakout candle (entry next candle): below the 200-day (40-week / 10-month) average, average falling", flush=True)
+for kind in ("day", "tight", "week", "month"):
+    Z = D[(D.kind == kind) & (D.maxn == 1)]
+    for lab, m in (("above the average", ~Z.below), ("BELOW the average", Z.below), ("average FALLING", Z.falling),
+                   ("BELOW and FALLING (downtrend)", Z.below & Z.falling), ("above and rising", ~Z.below & ~Z.falling)):
+        line(Z[m.values], f"{kind:5s} {lab}")
 for kind in ("day", "tight", "week", "month"):
     Z = D[(D.kind == kind) & (D.maxn == 1)]
     by = Z.groupby(Z.d.dt.year).r2.agg(["sum", "count"])
