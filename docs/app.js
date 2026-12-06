@@ -2608,7 +2608,7 @@ const alTip = (r) => {
   return s[3] === 'uptrend' ? 'above a rising 30-week average, no cup setup' : 'under its 30-week average';
 };
 function alOf(sym) {
-  const A = state.AL; if (!A) return null; const st = (A.stocks || {})[sym]; if (!st) return null;
+  const A = state.AL; if (!A) return null; const st = (A.stocks || {})[sym] || [null, null, []];   /* ETFs / unmapped: market only */
   const th = (st[2] || []).map((t) => A._by['t:' + t]).filter(Boolean).sort((a, b) => AL_ST[b.st][2] - AL_ST[a.st][2])[0];
   return [['Market', (A.market || [])[0], 'm'], ['Sector', st[0] && A._by['s:' + st[0]], 's'], ['Industry', st[1] && A._by['i:' + st[1]], 'i'], ['Theme', th, 't']];
 }
@@ -2919,9 +2919,16 @@ function pvRowHtml(r, PV, pvB, pvH) {
   const tbl = (rows, cols, none) => (rows.length ? `<table class="au6-t"><tbody>${rows.map((x) => `<tr>${cols.map((c) => `<td>${c(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : `<p class="muted">${none}</p>`);
   const tv = (sym) => `<a class="lv-btn ghost" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym(sym, 'NSE'))}" target="_blank" rel="noopener">TV ↗</a>`;
   const acts = (x, kind, on) => `<span class="au6-acts"><button class="lv-btn ghost" data-pvc="${esc(x.symbol)}" data-pk="${kind}">📈</button>${tv(x.symbol)}${on == null ? '' : `<button class="lv-btn ${on ? '' : 'ghost'}" data-skip="${kind}" data-key="${esc(x.symbol)}" data-on="${on ? 1 : 0}">${on ? (kind === 'sell' ? 'Hold' : 'Skip') : (kind === 'sell' ? 'Sell again' : 'Buy again')}</button>`}</span>`;
-  const buyCols = [(x) => `<b>${esc(x.symbol)}</b>${r.id === 'stock_buy' ? `<br><small>${esc(x.system || '')}</small>` : ''}${alChips(x.symbol)}`, (x) => `${x.qty} @ ${px(x.price)}<br><small>${esc(x.order || '')}</small>`, (x) => `${inr(x.value)}<br><small>stop ${px(x.stop)} · risk ${inr(x.risk)}</small>`, (x) => acts(x, 'buy', true)];
-  const mtfCols = [(x) => `<b>${esc(x.symbol)}</b>${r.id === 'stock_buy' ? `<br><small>${esc(x.system || '')}</small>` : ''}${alChips(x.symbol)}`, (x) => `${x.qty_full} @ ${px(x.price)}<br><small>${inr(x.value_full)}</small>`, (x) => `<small>stop ${px(x.stop)}<br>risk ${inr(x.risk_full)}</small>`, (x) => acts(x, 'buy', null)];
-  const mtf = (L) => (L.length ? `<h4 class="au6-h">Your action – system signals the app can't fund (${L.length})</h4>${tbl(L, mtfCols, '')}<p class="au3-foot">Every system check passed; held only by cash or a full slot. Full system size (0.5% risk, max 10% a stock). The app doesn't place these – buy them yourself if you choose (MTF adds interest and margin calls; put the stop in yourself).</p>` : '');
+  const buyCols = [(x) => `<b>${esc(x.symbol)}</b>${r.id === 'stock_buy' ? `<br><small>${esc(x.system || '')}</small>` : ''}<br>${late(x)}${alChips(x.symbol)}`, (x) => `${x.qty} @ ${px(x.price)}<br><small>${esc(x.order || '')}</small>`, (x) => `${inr(x.value)}<br><small>stop ${px(x.stop)} · risk ${inr(x.risk)}</small>`, (x) => acts(x, 'buy', true)];
+  /* 6 Dec 2026 (Amritpal: "you need show late in this list and I will wait for a pullback but if I want buy fresh one I should have a buy
+     button for app to place auto buy with gtt in angel") */
+  const late = (x) => { const d = x.signal ? new Date(x.signal + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
+    if (x.late == null) return d ? `<small>signal ${d}</small>` : '';
+    if (x.waits) return `<small class="lt-w">buy-stop · needs +${fmt(-x.late, 1)}% to ${px(x.trigger)}<br>signal ${d}</small>`;
+    return x.late <= 1 ? `<small class="lt-f">fresh · signal ${d}</small>` : `<small class="${x.late > 3 ? 'lt-l' : 'lt-m'}">${fmt(x.late, 1)}% late · signal ${d}</small>`; };
+  const mineBtn = (x) => (x.id && (x.qty_full || 0) > 0 ? `<button class="lv-btn" data-mine="${esc(x.id)}" data-sym="${esc(x.symbol)}" data-q="${x.qty_full}" data-k="${esc(x.kind || '')}" data-px="${x.price}" data-st="${x.stop}">Buy</button>` : '');
+  const mtfCols = [(x) => `<b>${esc(x.symbol)}</b>${r.id === 'stock_buy' ? `<br><small>${esc(x.system || '')}</small>` : ''}<br>${late(x)}${alChips(x.symbol)}`, (x) => `${x.qty_full} @ ${px(x.price)}<br><small>${inr(x.value_full)}</small>`, (x) => `<small>stop ${px(x.stop)}<br>risk ${inr(x.risk_full)}</small>`, (x) => `${mineBtn(x)}${acts(x, 'buy', null)}`];
+  const mtf = (L) => (L.length ? `<h4 class="au6-h">Your action – system signals the app can't fund (${L.length})</h4>${tbl(L, mtfCols, '')}<p class="au3-foot">Every system check passed; held only by cash or a full slot. Full system size (0.5% risk, max 10% a stock). The app doesn't buy these by itself. <b>Buy</b> sends one for you on Angel (delivery, paid from your Angel cash): a buy-stop goes in as a GTT at its trigger, a next-open buy as a limit (after-market order outside market hours), and the system's protective GTT stop goes in after the fill. Late = how far the price already is past the system's entry; wait for a pullback or skip.</p>` : '');
   /* 6 Dec 2026 (Amritpal: "Anything that is appearing on top with our systems we should not hold back" -> "Show them as buys, I act") */
   const YOU = (L) => L.filter((x) => SYSK_ALL[x.system] && (x.qty_full || 0) > 0 && /cash|slot|reserve|bucket full|keeps the/.test(x.why || ''));
   const notYou = (L) => L.filter((x) => !YOU([x]).length);
@@ -2959,6 +2966,17 @@ function pvRowHtml(r, PV, pvB, pvH) {
 function pvRowWire(box, r, PV, pvB, pvH) {
   box.innerHTML = pvRowHtml(r, PV, pvB, pvH);
   alWire(box);
+  box.querySelectorAll('[data-mine]').forEach((b) => b.addEventListener('click', async () => {
+    const sym = b.dataset.sym, q0 = +b.dataset.q, stopK = isStopK(b.dataset.k), p = +b.dataset.px;
+    const how = stopK ? `a GTT buy on Angel at the trigger ${fmt(p, 2, 'en-IN')} (it waits until the price reaches it; a capped limit if already above)`
+      : `a limit buy near ${fmt(p, 2, 'en-IN')} at the open (after-market order now; refused in market hours if the price has run)`;
+    const typed = window.prompt(`BUY ${sym}: ${how}, with the system's protective GTT stop at ${fmt(+b.dataset.st, 2, 'en-IN')} after the fill. Cash comes from your Angel account (Angel refuses it if the cash isn't there).\nQuantity (system size ${q0}) - type it to confirm:`, '');
+    if (typed === null) return; const q = parseInt(String(typed).trim(), 10);
+    if (!(q >= 1 && q <= q0)) { alertMsg(`Not sent: type a quantity from 1 to ${q0}.`); return; }
+    b.disabled = true; b.textContent = '…';
+    try { const j = await lvApi('/api/order', { method: 'POST', body: JSON.stringify({ id: b.dataset.mine, qty: q, confirm: `BUY ${q} ${sym}`, mine: true }), timeout: 30000 });
+      b.textContent = j.sent ? 'Sent ✓' : 'Dry run ✓'; alertMsg((j.sent ? '' : 'Dry run (Live orders OFF): ') + (j.msg || 'sent') + (j.protect ? ` Stop GTT after the fill: ${fmt(j.protect.trigger, 2, 'en-IN')}.` : ''), true);
+    } catch (e) { b.disabled = false; b.textContent = 'Buy'; alertMsg(`${sym}: ${e.message}`); } }));
   box.querySelectorAll('[data-pvchart]').forEach((b) => b.addEventListener('click', () => { const sym = b.dataset.pvchart;
     const x = [...(PV.clean || []), ...(PV.clean_kept || []), ...(PV.sells || [])].find((y) => y.symbol === sym) || {};
     btChart({ id: 'hold:' + sym, name: sym, bot: 'Holding', why_list: x.why || '', ltp: x.ltp, side: 'BUY', state: 'held', entry: x.avg || null, stop: null, span: 420 * 86400,

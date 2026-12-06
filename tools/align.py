@@ -130,10 +130,17 @@ def build(weekly, out_path, asof=None, idx_path="data/scan/index_ohlcv.csv.gz"):
     for key in ("sectors", "industries", "themes"):
         res[key].sort(key=lambda r: (rank[r["st"]], -(r.get("d_line") or r.get("d_rim") or 0)))
     th_of = TH.groupby("Symbol").Theme.apply(list).to_dict()
-    for _, r in U.iterrows():
-        if r.symbol in weekly:
-            res["stocks"][r.symbol] = [r.sector if isinstance(r.sector, str) else None, r.basic_industry if isinstance(r.basic_industry, str) else None,
-                                       th_of.get(r.symbol, [])]
+    for _, r in U.iterrows():          # every listed stock (signals can come from stocks under the index-member liquidity floor)
+        res["stocks"][r.symbol] = [r.sector if isinstance(r.sector, str) else None, r.basic_industry if isinstance(r.basic_industry, str) else None,
+                                   th_of.get(r.symbol, [])]
+    try:                               # stocks missing from the industry file: their Industry Pulse group, if it is one of ours
+        gp = json.load(open("data/scan/group_pulse.json")).get("stock") or {}
+        ind_names = {r["name"] for r in res["industries"]}
+        for sym, v in gp.items():
+            if sym not in res["stocks"]:
+                res["stocks"][sym] = [None, v[0] if v and v[0] in ind_names else None, th_of.get(sym, [])]
+    except Exception:  # noqa: BLE001
+        pass
     json.dump(res, open(out_path, "w"), separators=(",", ":"), allow_nan=False)
     cnt = {k: {s: sum(1 for r in res[k] if r["st"] == s) for s in rank} for k in ("sectors", "industries", "themes")}
     print("align:", [(m["name"], m["st"]) for m in res["market"]], cnt)

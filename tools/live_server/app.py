@@ -2497,6 +2497,10 @@ class Order(BaseModel):
     id: str
     qty: int
     confirm: str
+    mine: bool = False          # 6 Dec 2026: Your action - a system signal held back only by cash / slot, bought by you from Auto
+
+
+MINE_OK = re.compile(r"^$|not enough cash|no free (swing )?slot|no idle cash|bucket full|cash reserve|would use cash")
 
 
 class Cleanup(BaseModel):
@@ -2640,13 +2644,25 @@ def order(body: Order, _=Depends(auth)):
     if not row and not ex:
         raise HTTPException(404, "not in today's plan")
     t = ist_now(); amo = amo_window(t) and not market_open(t)
+    if body.mine and not row:
+        raise HTTPException(404, "not in today's plan")
     if row:
-        if row["skip"]:
+        # 6 Dec 2026 (Amritpal: "if I want buy fresh one I should have a buy button for app to place auto buy with gtt in angel"):
+        # Your action = a system row held back only by cash / a full slot / the reserve. Same order path, sizes and protective stop as the
+        # app's own buys; the cash check is Angel's (its RMS refuses a buy the account can't pay for).
+        mine = bool(body.mine)
+        if mine:
+            if row.get("surv") or row.get("outside") or row.get("kind") == "MY_GTT" or not MINE_OK.search(row.get("skip") or ""):
+                raise HTTPException(400, f"not a Your-action buy: {row.get('skip') or 'the app buys this one itself'}")
+            if row["symbol"] in (S.get("held") or {}) and (S.get("held") or {}).get(row["symbol"]):
+                raise HTTPException(400, "already held")
+        elif row["skip"]:
             raise HTTPException(400, row["skip"])
-        if body.qty < 1 or body.qty > row["qty"]:
-            raise HTTPException(400, f"quantity must be 1..{row['qty']}")
+        qmax = int(row.get("qty_full") or 0) if mine else row["qty"]
+        if body.qty < 1 or body.qty > qmax:
+            raise HTTPException(400, f"quantity must be 1..{qmax}")
         E = row.get("trigger") or row["price"]
-        if body.qty * E > min(MAX_ORDER_VALUE, MAX_POS_PCT * S["capital"], S["cash"]):
+        if body.qty * E > min(MAX_ORDER_VALUE, MAX_POS_PCT * S["capital"], float("inf") if mine else S["cash"]):
             raise HTTPException(400, "order value above the limits")
         side = "BUY"
         if row["kind"] == "MY_GTT":
@@ -4498,6 +4514,30 @@ def auto_skip_set(body: AutoSkip, _=Depends(auth)):
     return dict(skip=d)
 
 
+def _late(r_):
+    """6 Dec 2026 (Amritpal: "you need show late in this list and I will wait for a pullback"): signal day and how far the price is from
+    the system's entry. Buy-stops still under the trigger -> gap to go (negative); limits / triggered -> % past the original entry."""
+    ref = r_.get("ref"); trig = r_.get("trigger"); e0 = r_.get("entry0")
+    sig = r_.get("signal_date") or r_.get("signal")
+    if not sig:
+        m = re.search(r"(\d{4}-\d{2}-\d{2})", str(r_.get("id") or ""))
+        sig = m.group(1) if m else None
+    out = dict(id=r_.get("id"), kind=r_.get("kind"), signal=sig, ref=ref, trigger=trig)
+    try:
+        if r_.get("kind") in STOP_KINDS and trig and ref:
+            out["late"] = round((float(ref) / float(trig) - 1) * 100, 1)          # < 0: still under the trigger (needs to rise)
+            out["waits"] = float(ref) < float(trig)
+        elif r_.get("late_pct") is not None:
+            out["late"] = round(float(r_["late_pct"]), 1)
+        elif e0 and ref:
+            out["late"] = round((float(ref) / float(e0) - 1) * 100, 1)
+        else:
+            out["late"] = 0.0
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
 def auto_buy_list(S):
     """6 Dec 2026: the exact rows the morning auto-buyer sends (same filters, rank order, cash reserve), and the ones it holds back
     with the reason - used by auto_trade and by the 'Next session' preview so the two can never disagree."""
@@ -4510,12 +4550,12 @@ def auto_buy_list(S):
         if why:
             back.append(dict(symbol=r_["symbol"], system=r_.get("system"), why=why, price=r_.get("trigger") or r_.get("price"), stop=r_.get("stop"),
                              skipped=why.startswith("skipped by you"), qty_full=r_.get("qty_full"), value_full=r_.get("value_full"), risk_full=r_.get("risk_full"),
-                             cash_short=("cash" in why or "would use cash" in why))); continue
+                             cash_short=("cash" in why or "would use cash" in why), **_late(r_))); continue
         v = float(r_.get("value") or 0)
         if cash - v < keep:
             back.append(dict(symbol=r_["symbol"], system=r_.get("system"), why=f"keeps the {AUTO_RESERVE * 100:.0f}% cash reserve", cash_reserve=True,
                              price=r_.get("trigger") or r_.get("price"), stop=r_.get("stop"), qty_full=r_.get("qty_full"), value_full=r_.get("value_full"),
-                             risk_full=r_.get("risk_full"), cash_short=True)); continue
+                             risk_full=r_.get("risk_full"), cash_short=True, **_late(r_))); continue
         cash -= v; seen.add(r_["symbol"]); buys.append(r_)
     return buys, back
 
@@ -4544,10 +4584,10 @@ def auto_preview(_=Depends(auth)):
     out["sells"] = sells
     blk = margin_block("cash_block"); out["buy_block"] = blk or ""
     buys, back = auto_buy_list(S)
-    out["buys"] = [dict(symbol=r["symbol"], system=r.get("system"), qty=r.get("qty"), price=r.get("trigger") or r.get("price"), value=r.get("value"), kind=r.get("kind"),
-                        stop=r.get("stop"), order=r.get("order"), risk=r.get("risk_amt")) for r in buys] if c.get("stock_buy") and not blk else []
+    out["buys"] = [dict(symbol=r["symbol"], system=r.get("system"), qty=r.get("qty"), price=r.get("trigger") or r.get("price"), value=r.get("value"),
+                        stop=r.get("stop"), order=r.get("order"), risk=r.get("risk_amt"), **_late(r)) for r in buys] if c.get("stock_buy") and not blk else []
     out["held_back"] = back + ([dict(symbol=r["symbol"], system=r.get("system"), why=blk, price=r.get("trigger") or r.get("price"), stop=r.get("stop"),
-                                     qty_full=r.get("qty_full"), value_full=r.get("value_full"), risk_full=r.get("risk_full"), cash_short=True)
+                                     qty_full=r.get("qty_full"), value_full=r.get("value_full"), risk_full=r.get("risk_full"), cash_short=True, **_late(r))
                                 for r in buys] if blk and c.get("stock_buy") else [])
     # 6 Dec 2026 (Amritpal: "even if you are limiting due to cash issue, show me stock buys in auto, i may trade on mtf"): the buys that only
     # cash stops, at their full system size (risk / stop, max 10% a stock) - for your own order (MTF); the app does not place them
