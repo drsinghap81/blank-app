@@ -2,7 +2,7 @@
 "market": "NSE",
 "asof": "2026-12-04",
 "scan_date": "2026-12-06",
-"generated": "2026-12-06 01:06 UTC",
+"generated": "2026-12-06 01:46 UTC",
 "scanned": 2063,
 "rules": {
 "base_main": 24,
@@ -6996,7 +6996,7 @@
 "theme_rs": null,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 20,
+"rs_rating": 19,
 "sector_pct": null,
 "theme_pct": null
 },
