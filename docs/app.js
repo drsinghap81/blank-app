@@ -2240,14 +2240,14 @@ function botLiveHtml(bot, T) {
   const L = T.live || {}, LP = T.lpos || {};
   return ['BTC', 'ETH'].map((coin) => { const c = L[coin] || { on: false, inr: 10000, lev: 1 }, lp = LP[coin];
     return `<div class="tb-auto" style="margin-top:6px"><span><b>Live on CoinDCX · ${coin}</b><small>${c.on ? `ON · ₹${fmt(c.inr, 0, 'en-IN')} a trade · ${c.lev}x${lp ? ` · in a ${lp.side > 0 ? 'long' : 'short'} of ${lp.qty} ${coin}, CoinDCX stop ${usd(lp.stop)}` : ' · joins at the next entry'}` : 'OFF · paper only'}</small></span>
-      <button class="ad-sy" aria-pressed="${!!c.on}" data-bl="${bot}:${coin}">${c.on ? 'On' : 'Off'}</button></div>
+      ${c.on ? `<button class="lv-btn ghost sm" data-bsz="${bot}:${coin}">Change size</button>` : ''}<button class="ad-sy" aria-pressed="${!!c.on}" data-bl="${bot}:${coin}">${c.on ? 'On' : 'Off'}</button></div>
       <div class="lv-form" data-bf="${bot}:${coin}" hidden>
         ${T.keys ? '' : '<p class="lv-sub down">No CoinDCX API key on the server yet. Make one on CoinDCX (trade only, no withdrawals, bound to 13.126.118.48), then in Lightsail\'s browser SSH run <code>sudo bash /opt/trenddesk/repo/tools/live_server/deploy/coindcx_keys.sh</code>.</p>'}
         <p class="lv-sub">Only one crypto bot can be live per coin (CoinDCX holds one position per coin). Live joins at this book's next entry.</p>
         <label class="lv-sub">₹ per trade <input data-bi type="number" min="1000" max="500000" step="1000" value="${c.inr}"></label>
         <label class="lv-sub">Leverage <input data-bv type="number" min="1" max="5" step="1" value="${c.lev}"></label>
-        <input data-bp type="password" placeholder="App password"><input data-bc placeholder="Type LIVE" autocapitalize="characters">
-        <button class="lv-btn sell" data-bgo="${bot}:${coin}">Turn on live for ${coin}</button></div>`; }).join('')
+        <input data-bp type="password" placeholder="App password">${c.on ? '<input data-bc type="hidden" value="">' : '<input data-bc placeholder="Type LIVE" autocapitalize="characters">'}
+        <button class="lv-btn sell" data-bgo="${bot}:${coin}">${c.on ? `Save size for ${coin}` : `Turn on live for ${coin}`}</button>${c.on ? '<p class="lv-sub">Applies from the next entry; an open position keeps its size. A bigger size needs the app password.</p>' : ''}</div>`; }).join('')
     + `<div style="margin-top:6px"><button class="more" data-dcxchk="1">Check my CoinDCX account (read-only)</button><div class="lv-sub" data-dcxout hidden></div></div>`;
 }
 
@@ -2264,9 +2264,11 @@ function botLiveWire(box, T, reload) {
   box.querySelectorAll('[data-bl]').forEach((b) => b.addEventListener('click', async () => { const [bot, coin] = b.dataset.bl.split(':'), c = L[coin] || {};
     if (c.on) { try { await lvApi('/api/crypto_bot/live', { method: 'POST', body: JSON.stringify({ bot, coin, live: false }) }); alertMsg(`${coin}: live OFF. No new CoinDCX orders; an open CoinDCX position keeps its stop there.`, true); reload(); } catch (e) { alertMsg(e.message); } return; }
     const f = box.querySelector(`[data-bf="${b.dataset.bl}"]`); f.hidden = !f.hidden; }));
+  /* 6 Dec 2026 (Amritpal: "I can't find btc size to change to 12000"): size / leverage of a coin that is already live */
+  box.querySelectorAll('[data-bsz]').forEach((b) => b.addEventListener('click', () => { const f = box.querySelector(`[data-bf="${b.dataset.bsz}"]`); if (f) f.hidden = !f.hidden; }));
   box.querySelectorAll('[data-bgo]').forEach((b) => b.addEventListener('click', async () => { const [bot, coin] = b.dataset.bgo.split(':'), f = box.querySelector(`[data-bf="${b.dataset.bgo}"]`);
     const body = { bot, coin, live: true, inr: +f.querySelector('[data-bi]').value || 10000, lev: +f.querySelector('[data-bv]').value || 1, password: f.querySelector('[data-bp]').value, confirm: f.querySelector('[data-bc]').value };
-    try { await lvApi('/api/crypto_bot/live', { method: 'POST', body: JSON.stringify(body) }); alertMsg(`${coin}: LIVE on CoinDCX from the next entry. ₹${fmt(body.inr, 0, 'en-IN')} a trade, ${body.lev}x.`, true); reload(); } catch (e) { alertMsg(e.message); } }));
+    try { await lvApi('/api/crypto_bot/live', { method: 'POST', body: JSON.stringify(body) }); alertMsg(`${coin}: ${(L[coin] || {}).on ? 'size saved' : 'LIVE on CoinDCX from the next entry'}. ₹${fmt(body.inr, 0, 'en-IN')} a trade, ${body.lev}x.`, true); reload(); } catch (e) { alertMsg(e.message); } }));
 }
 
 // 29 Nov 2026: UT Bot paper book on BTC / ETH (crypto_ut.py) - paper only, no orders
