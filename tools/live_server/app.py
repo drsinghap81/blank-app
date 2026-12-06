@@ -4808,6 +4808,41 @@ def world_book(_=Depends(auth)):
     return mmplan_job().status(skipped=lambda mk, sym, asof: skipped("buy", f"{mk}:{sym}", asof))
 
 
+class WorldAdopt(BaseModel):
+    market: str
+    symbol: str
+    confirm: str = ""
+
+
+@app.post("/api/world/adopt")
+def world_adopt(body: WorldAdopt, _=Depends(auth)):
+    """7 Dec 2026 (Amritpal: "Option to adopt to system for syi and aqlt"): a moomoo ETF (in an open ETF ATH trade on the scan) or a stock
+    (in today's plan) you hold joins the app's book: protective GTC stop, daily raise, sold on the system's exit."""
+    _mm_ready()
+    import mm_plan
+    mk = body.market.upper(); sym = body.symbol.upper().replace(".AX", "")
+    if mk not in ("US", "ASX"):
+        raise HTTPException(400, "market must be US or ASX")
+    mkt = "US" if mk == "US" else "AU"; hit = None
+    for x in _etf_json().get("rows") or []:
+        if x.get("kind") == "etf" and (x.get("market") or "IN") == mkt and str(x.get("symbol") or "").upper().replace(".AX", "") == sym:
+            a = x.get("ath") or {}
+            if a.get("status") in ("open", "breakout") and a.get("sma30"):
+                hit = ("ETF ATH", float(a["sma30"]), "ATH_BRK")
+            break
+    if not hit:
+        P = mkt_plan(mk) or {}
+        for r in [*(P.get("top") or []), *(P.get("swing") or []), *(P.get("more") or [])]:
+            if str(r.get("symbol", "")).upper().replace(".AX", "") == sym and r.get("stop") and r.get("system") in ("Monthly ATH", "Trend 9/21"):
+                hit = (r["system"], float(r["stop"]), r.get("kind") or "ATH_BRK"); break
+    if not hit:
+        raise HTTPException(400, f"{sym} is not in an open ETF ATH trade or in today's US/ASX plan - nothing to adopt it into")
+    try:
+        return mmplan_job().adopt(mk, sym, hit[0], hit[1], hit[2], body.confirm)
+    except mm_plan.Refused as ex:
+        raise HTTPException(400, str(ex))
+
+
 class WorldCfg(BaseModel):
     market: str
     capital: float | None = None

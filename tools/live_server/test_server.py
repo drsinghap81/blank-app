@@ -2934,3 +2934,35 @@ def test_mm_plan_etf_auto(tmp_path):
     P.set_cfg("US", capital=20000)
     P.step(auto_on=lambda mk: False, etf_on=lambda mk: mk == "US")
     assert mm.placed == [("XLP", "BUY", 20)]
+
+
+def test_mm_plan_adopt(tmp_path):
+    """7 Dec 2026: a held moomoo ETF adopted into ETF ATH gets the protective stop (15% under the 30-week average) and is refused twice."""
+    import mm_plan
+    import pytest
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    class MM:
+        enabled = True; trade_on = True; env_name = "REAL"
+
+        def __init__(self):
+            self.placed = []
+
+        def positions(self, m):
+            return [dict(sym="SYI", qty=57.0, cost=33.88, price=34.68)]
+
+        def place(self, sym, side, qty, ot, px, aux=None, tif="DAY", mk="US", remark=""):
+            self.placed.append((sym, side, qty, ot, px)); return "s1"
+    mm = MM()
+    P = mm_plan.PlanOrders(mm, str(tmp_path), lambda mk: {}, lambda s, m: 34.68, lambda *a, **k: None, lambda *a, **k: None, lambda: True,
+                           now=lambda mk: datetime(2026, 12, 7, 12, 0, tzinfo=ZoneInfo("Australia/Sydney")))
+    with pytest.raises(mm_plan.Refused):
+        P.adopt("ASX", "SYI", "ETF ATH", 31.63, "ATH_BRK", "ADOPT AQLT")
+    r = P.adopt("ASX", "SYI", "ETF ATH", 31.63, "ATH_BRK", "ADOPT SYI")
+    assert r["ok"] and mm.placed and mm.placed[0][:4] == ("SYI", "SELL", 57.0, "STOP") and abs(mm.placed[0][4] - 31.63 * 0.85) < 0.05
+    assert P.st["ASX"]["SYI"]["adopted"] and P.st["ASX"]["SYI"]["entry"] == 33.88
+    with pytest.raises(mm_plan.Refused):
+        P.adopt("ASX", "SYI", "ETF ATH", 31.63, "ATH_BRK", "ADOPT SYI")
+    with pytest.raises(mm_plan.Refused):
+        P.adopt("ASX", "AQLT", "ETF ATH", 35.13, "ATH_BRK", "ADOPT AQLT")       # not held

@@ -225,6 +225,37 @@ class PlanOrders:
         self.log("mm_plan_sell", mk=mk, symbol=sym, qty=qty, price=px, order_id=oid); self.note(mk, f"{sym}: SELL {qty} limit {px} ({oid})")
         return dict(ok=True, sent=True, mode="LIVE", order_id=oid, msg=f"Sell {qty} {sym} limit {px} sent to moomoo" + ("" if open_now else " (queued for the open)") + ".")
 
+    # ------------------------------------------------------------------ 7 Dec 2026: adopt a holding into a system
+    def adopt(self, mk, sym, system, stop, kind, confirm):
+        """Amritpal: "Option to adopt to system for syi and aqlt". A moomoo holding the app didn't buy joins the book as an open trade of
+        `system`: the protective GTC stop goes on (live), the daily raise and the system's exit apply from then on."""
+        with self.lock:
+            try:
+                sym = sym.upper().replace(".AX", ""); m = MMK[mk]; B = self.st[mk]
+                if sym in B:
+                    raise Refused(f"{sym} is already in the book ({B[sym]['state']})")
+                if confirm.strip().upper() != f"ADOPT {sym}":
+                    raise Refused(f'confirm must be "ADOPT {sym}"')
+                pos = next((p for p in self.mm.positions(m) if p["sym"] == sym and p["qty"] > 0), None)
+                if not pos:
+                    raise Refused(f"{sym} is not held in the moomoo account the server uses ({getattr(self.mm, 'env_name', '?')})")
+                px = float(pos.get("price") or 0) or (self._ltp(sym, mk) or 0); entry = float(pos.get("cost") or 0) or px
+                if not stop or (px and stop >= px):
+                    raise Refused(f"no valid system stop for {sym} (stop {stop}, price {px})")
+                n = self.now(mk); day = n.date().isoformat()
+                e = dict(state="open", plan_id=f"ADOPT-{sym}", kind=kind, system=system, stop=float(stop), qty=float(pos["qty"]), entry=round(entry, 4),
+                         filled=day, placed=n.isoformat(timespec="minutes"), adopted=True)
+                B[sym] = e
+                if self.live_on():
+                    ok = self._stop(mk, sym, e); how = f"protective stop {e.get('stop_px')} placed (GTC)" if ok else "STOP REFUSED - set it in moomoo"
+                else:
+                    e["stop_px"] = mm_tb.down(self.protect(kind, stop) or entry * 0.9, m); how = f"dry run - stop {e['stop_px']} not sent"
+                self.log("mm_plan_adopt", mk=mk, symbol=sym, system=system, qty=e["qty"], entry=e["entry"], stop=e.get("stop_px"))
+                self.note(mk, f"{sym}: adopted into {system} ({e['qty']:g} @ {e['entry']}) - {how}")
+                return dict(ok=True, msg=f"{sym}: adopted into {system}, {e['qty']:g} @ {e['entry']:.2f} - {how}. Its exit and daily stop raise apply from now.")
+            finally:
+                self._save()
+
     # ------------------------------------------------------------------ every 2 minutes
     def step(self, auto_on=None, skipped=None, etf_on=None):
         if not (getattr(self.mm, "enabled", False) and getattr(self.mm, "trade_on", False)):
@@ -232,7 +263,7 @@ class PlanOrders:
         with self.lock:
             for mk in MMK:
                 self.cfg(mk)["etf"] = bool(etf_on and etf_on(mk)); self.cfg(mk)["stocks"] = bool(auto_on and auto_on(mk))
-                if self.cfg(mk)["stocks"] or self.cfg(mk)["etf"]:
+                if self.cfg(mk)["stocks"] or self.cfg(mk)["etf"] or any(v.get("adopted") for v in self.st[mk].values() if isinstance(v, dict)):
                     try:
                         self._auto(mk, skipped)
                     except Exception as ex:  # noqa: BLE001
@@ -274,7 +305,7 @@ class PlanOrders:
         sells, out, skip = [], [], []
         for e in exits:
             sym = str(e.get("symbol", "")).replace(".AX", ""); b = B.get(sym)
-            if isetf(e) and not c.get("etf"):
+            if isetf(e) and not c.get("etf") and not (b or {}).get("adopted"):
                 continue
             if b and b.get("state") == "open" and (not b.get("system") or not e.get("system") or b["system"] == e["system"]):
                 sells.append(dict(id=e.get("id") or "X-" + sym, symbol=sym, qty=b.get("qty"), why=e.get("why")))

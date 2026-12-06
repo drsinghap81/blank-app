@@ -3162,8 +3162,22 @@ async function etfAutoLoad(box, r) {
       ${sells.length ? `<h4 class="au6-h">Sells</h4>${tbl(sells, [(x) => `<b>${esc(x.symbol)}</b>`, (x) => `${x.qty}`, (x) => `<small>${esc(x.why || '')}</small>`])}` : ''}
       ${sk.length ? `<details class="au6-back"><summary>Not placed (${sk.length})</summary>${tbl(sk, [(x) => `<b>${esc(x.symbol)}</b>`, (x) => `<small>${esc(x.why)}</small>`])}</details>` : ''}` : ''}
     ${held.length ? `<h4 class="au6-h">ETFs the app holds (${held.length})</h4>${tbl(held.map(([s2, e]) => ({ s2, e })), [(x) => `<b>${esc(x.s2)}</b>`, (x) => `${esc(x.e.state)} ${x.e.qty || ''} @ ${P2(x.e.entry)}`, (x) => `<small>stop ${P2(x.e.stop_px)}</small>`])}` : ''}
-    <div id="etflist"></div>`;
+    <div id="etfadopt"></div><div id="etflist"></div>`;
   box.innerHTML = head;
+  /* 7 Dec 2026 (Amritpal: "Option to adopt to system for syi and aqlt"): ETFs in an open system trade that the app doesn't hold yet */
+  try {
+    const F = state.fund || (state.fund = await getJSON(MAIN + 'data/scan/funds.json', 'funds')); const mkc = mk === 'US' ? 'US' : 'AU';
+    const op = (F.rows || []).filter((x) => x.kind === 'etf' && (x.market || 'IN') === mkc && x.ath && ['open', 'breakout'].includes(x.ath.status) && !x.inverse
+      && !book[String(x.symbol || '').replace('.AX', '')]);
+    if (op.length) box.querySelector('#etfadopt').innerHTML = `<details class="au6-back"><summary>Adopt an ETF you already hold (${op.length} in an open system trade)</summary>
+      <p class="lv-sub">Adopt = the app manages it from now: a GTC stop in moomoo 15% under the 30-week average, raised daily, sold on a weekly close below the 30-week average. The server checks you hold it in the moomoo account it uses.</p>
+      <table class="au6-t"><tbody>${op.map((x) => { const sy = String(x.symbol || '').replace('.AX', ''); return `<tr><td><b>${esc(sy)}</b><br><small>${esc(x.name || '')}</small></td><td><small>in since ${esc(x.ath.date || '')}<br>exit 30-wk avg ${P2(x.ath.sma30)}</small></td><td><button class="lv-btn" data-wadopt="${esc(sy)}">Adopt</button></td></tr>`; }).join('')}</tbody></table></details>`;
+    box.querySelectorAll('[data-wadopt]').forEach((b) => b.addEventListener('click', async () => {
+      const sy = b.dataset.wadopt; const t = window.prompt(`Adopt ${sy} into ETF ATH on moomoo: the server places a GTC protective stop on your whole ${sy} holding and sells it on the system's exit. Type ADOPT ${sy} to confirm:`);
+      if (t == null) return; b.disabled = true;
+      try { const j = await lvApi('/api/world/adopt', { method: 'POST', body: JSON.stringify({ market: mk, symbol: sy, confirm: t }) }); alertMsg(j.msg, true); etfAutoLoad(box, r); }
+      catch (e) { alertMsg(`${sy}: ${e.message}`); b.disabled = false; } }));
+  } catch (e) { /* listing still shows */ }
   mktRowLoad(box.querySelector('#etflist'), { ...r, id: 'etf_' + mk, kind: 'mkt' });
 }
 /* 6 Dec 2026 (Amritpal: "US + ASX auto"): the automatic US / ASX stock systems on moomoo - server's own sized list (/api/world/book auto),
