@@ -2378,3 +2378,5 @@ body.classic #ideasbar .nav-5x{display:none}
   body.au-dock .au3 { grid-template-columns: 340px minmax(520px, 620px) minmax(420px, 1fr); grid-template-areas: "l c r"; }
   body.au-dock .au7-l { position: sticky; top: 72px; max-height: calc(100vh - 88px); overflow-y: auto; padding-right: 4px; }
 }
+@media (min-width: 1500px) { body.au-dock .au7-l .au4-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.au6-sym { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; } .au6-sym:hover { color: var(--accent, #2563EB); }

@@ -2591,20 +2591,21 @@ const autoLoad = autoLink;
    right: TradingView's embed on top (NSE isn't licensed for embeds, so Indian stocks show the BSE listing, end of day) and the app's own
    chart with entry / stop under it (the chart sheet docks into that column instead of covering the page). */
 const au7On = () => state.view === 'auto' && window.matchMedia('(min-width: 1200px)').matches;
-function au7Dock() { const on = au7On(); document.body.classList.toggle('au-dock', on); if (on) au7Pos(); }
+function au7Dock() { const on = au7On() && !!document.getElementById('au7slot'); document.body.classList.toggle('au-dock', on); if (on) au7Pos(); }
 function au7Pos() {
-  const s = document.getElementById('au7slot'); if (!document.body.classList.contains('au-dock')) return; if (!s) { document.body.classList.remove('au-dock'); return; }
+  const s = document.getElementById('au7slot'); if (!s || !document.body.classList.contains('au-dock')) return;
   const r = s.getBoundingClientRect(), B = document.body.style;
   B.setProperty('--au7l', r.left + 'px'); B.setProperty('--au7t', Math.max(r.top, 64) + 'px'); B.setProperty('--au7w', r.width + 'px');
   B.setProperty('--au7h', Math.max(160, Math.min(r.bottom, window.innerHeight - 12) - Math.max(r.top, 64)) + 'px');
 }
+const au7Dark = () => { for (const e of [document.body, document.documentElement]) { const m = getComputedStyle(e).backgroundColor.match(/[\d.]+/g); if (m && !(m.length > 3 && +m[3] === 0)) return (+m[0] + +m[1] + +m[2]) < 384; } return matchMedia('(prefers-color-scheme: dark)').matches; };
 function au7TV(sym, mk) {
   if (!document.body.classList.contains('au-dock')) return; const box = document.getElementById('au7tv'), hd = document.getElementById('au7tvh'); if (!box || !sym) return;
   const s = String(sym).replace(/\.(NS|BO|AX|L)$/, ''), nse = !mk || mk === 'NSE';
   const emb = nse ? (TV_IDX[s.toUpperCase()] || 'BSE:' + s.replace(/[-&]/g, '_')) : tvSym(sym, mk);
   const full = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(nse ? tvSym(s, 'NSE') : tvSym(sym, mk));
   hd.innerHTML = `<b>${esc(s)}</b><small>TradingView${nse && !TV_IDX[s.toUpperCase()] ? ' · BSE listing, end of day (NSE can\'t be embedded)' : ''}</small><a class="lv-btn ghost" href="${full}" target="_blank" rel="noopener">Open ${nse ? 'NSE ' : ''}in TradingView ↗</a>`;
-  box.innerHTML = `<iframe title="TradingView chart of ${esc(s)}" loading="lazy" src="https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(emb)}&interval=D&theme=${document.documentElement.dataset.theme === 'dark' || matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'}&style=1&hidesidetoolbar=0&withdateranges=1&details=0&locale=en"></iframe>`;
+  box.innerHTML = `<iframe title="TradingView chart of ${esc(s)}" loading="lazy" src="https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(emb)}&interval=D&theme=${au7Dark() ? 'dark' : 'light'}&style=1&hidesidetoolbar=0&withdateranges=1&details=0&locale=en"></iframe>`;
   au7Pos();
 }
 window.addEventListener('scroll', () => au7Pos(), { passive: true });
@@ -2762,8 +2763,7 @@ async function loadAuto() {
   { const kb = el.querySelector('#aukbots'); if (kb) kb.addEventListener('click', () => killRun('bots')); const ka = el.querySelector('#aukall'); if (ka) ka.addEventListener('click', () => killRun('all'));
     const ks = el.querySelector('#aukstk'); if (ks) ks.addEventListener('click', () => killRun('stocks')); }
   const nx = el.querySelector('#aunext'); if (nx) nx.addEventListener('toggle', () => { if (nx.open) auNext(nx.querySelector('.au6-body')); });
-  if (nx && au7On()) nx.open = true;                  /* 6 Dec 2026: wide screens keep the plan open in the left column */
-  au7Pos();
+  au7Dock(); if (nx && au7On()) nx.open = true;       /* 6 Dec 2026: wide screens keep the plan open in the left column */
   const pz = el.querySelector('#aupause'); if (pz) pz.addEventListener('click', async () => { try { await lvApi('/api/auto/manual', { method: 'POST', body: '{}' }); alertMsg('Paused: nothing trades by itself. Open trades keep their stops.', true); loadAuto(); } catch (e) { alertMsg(e.message); } });
   { const ga = el.querySelector('#augoall'); if (ga) ga.addEventListener('click', () => ask({ id: 'all', n: 'EVERY system live (real orders)', kind: 'all' })); }
   /* 5 Dec 2026 (Amritpal: "Will these figures be updated live"): while Auto is on screen, the money strip re-reads Angel every 30 s
@@ -9034,6 +9034,14 @@ async function auNext(box) {
     <details class="au6-back"><summary>Held back (${(P.held_back || []).length}) – already held, no slot, no cash…</summary>${tbl(P.held_back || [], [(r) => `<b>${esc(r.symbol)}</b>`, (r) => `<small>${esc(r.system || '')}</small>`, (r) => `<small>${esc(r.why)}</small>`])}</details>
     <h4>4 · Futures bots <small>through the day</small></h4>${tbl(lv, [(b) => `<b>${esc(b.name)}</b><br><span class="au5-pill ${b.live ? 'on' : 'paper'}">${b.live ? (b.auto ? 'LIVE · AUTO' : 'LIVE · ASKS') : 'PAPER'}</span>`, (b) => (b.levels || []).map((l) => `<small>${esc(l.text)}${l.ok === true ? ' ✅' : l.ok === false ? ' ✖' : ''}</small>`).join('<br>') || '<small>no level yet (set after the close)</small>'])}
     <p class="au3-foot"><b>No duplicates:</b> a buy is skipped when the stock is already in your Angel holdings or today's positions, when its order is already waiting, or when another system signalled it first (one position per stock). The list is rebuilt from your account just before 09:20, so a fill earlier in the morning is seen too.</p>`;
+  /* 6 Dec 2026: tap a stock in the plan for its chart (docks on the right on wide screens) */
+  const SY = {}; (P.clean || []).forEach((r) => { SY[r.symbol] = ['held', r]; }); (P.sells || []).forEach((r) => { SY[r.symbol] = ['sell', r]; });
+  [...(P.buys || []), ...(P.held_back || [])].forEach((r) => { SY[r.symbol] = ['buy', r]; });
+  box.querySelectorAll('.au6-t td:first-child > b').forEach((b) => { const k = b.textContent.trim(); if (!SY[k]) return; b.classList.add('au6-sym'); b.title = 'Chart';
+    b.addEventListener('click', () => { const [kd, x] = SY[k];
+      btChart({ id: 'plan:' + k, name: k, bot: x.system || (kd === 'held' ? 'Clean-up' : kd === 'sell' ? 'Sell' : 'Buy'), why_list: x.why || '', side: kd === 'sell' ? 'SELL' : 'BUY',
+        state: kd === 'buy' ? 'plan' : 'held', entry: kd === 'buy' ? x.price : null, stop: kd === 'buy' ? x.stop : null, span: 420 * 86400,
+        chart: { src: 'angel', exch: 'NSE', token: '', und: k, iv: 'ONE_DAY' } }); }); });
 }
 
 function alPanel() {
