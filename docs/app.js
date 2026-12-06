@@ -2635,7 +2635,7 @@ async function alChart(kind, r, back) {
   const mem = kind === 'Market' ? [] : Object.entries((A && A.stocks) || {}).filter(([, v]) => (kind === 'Sector' ? v[0] === r.name : kind === 'Industry' ? v[1] === r.name : (v[2] || []).includes(r.name))).map(([k]) => k);
   const sigs = new Set(((state._pvLast || {}).buys || []).concat((state._pvLast || {}).held_back || []).map((x) => x.symbol));
   const hot = mem.filter((m) => sigs.has(m));
-  $('#sheet-body').innerHTML = `<div class="tdc-h"><div class="t2-sh"><b>${esc(r.name)}</b><span>${esc(kind)}${r.n ? ` · equal-weight index of ${r.n} liquid stocks` : ''} · weekly closes</span></div></div>
+  $('#sheet-body').innerHTML = `${document.body.classList.contains('au-dock') ? '' : `<button class="lv-btn ghost" data-alx style="margin:0 0 8px">‹ Back to ${state.view === 'topdown' ? 'Top-down' : 'Auto'}</button>`}<div class="tdc-h"><div class="t2-sh"><b>${esc(r.name)}</b><span>${esc(kind)}${r.n ? ` · equal-weight index of ${r.n} liquid stocks` : ''} · weekly closes</span></div></div>
     <div class="tdc-chart" id="alcv"></div>
     <p class="tdc-key"><span class="al-c ${AL_ST[r.st][1]}" style="cursor:default">${AL_ST[r.st][0]}</span> ${esc(alTip(r))}${r.rim ? ` · <span style="color:#7a7a7a">- - rim ${fmt(r.rim, 2)}</span>` : ''}${r.line ? ` · <span style="color:#2563EB">— trendline</span>` : ''}</p>
     ${hot.length ? `<p class="tdc-why">Signals in this ${kind.toLowerCase()} now: ${hot.map((m) => `<button class="lv-btn ghost" data-alpv="${esc(m)}">📈 ${esc(m)}</button>`).join(' ')}</p>` : ''}
@@ -2643,6 +2643,7 @@ async function alChart(kind, r, back) {
   if (document.body.classList.contains('au-dock')) { const tv = au7El('au7tv'), hd = au7El('au7tvh');      /* our own index: no TradingView symbol */
     if (tv) tv.innerHTML = ''; if (hd) hd.innerHTML = `<b>${esc(r.name)}</b><small>${esc(kind)} · the app's own weekly index (not on TradingView)</small>`; state.au7last = null; requestAnimationFrame(au7Pos); }
   $('#sheet').hidden = false; document.body.style.overflow = 'hidden'; if (!back) history.pushState({ sheet: 1 }, '');
+  { const x = document.querySelector('#sheet-body [data-alx]'); if (x) x.addEventListener('click', () => { if (history.state && history.state.sheet) history.back(); else closeSheet(); }); }
   document.querySelectorAll('#sheet-body [data-alpv]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.alpv;
     btChart({ id: 'al:' + k, name: k, bot: kind + ': ' + r.name, why_list: '', side: 'BUY', state: 'held', entry: null, stop: null, span: 420 * 86400, chart: { src: 'angel', exch: 'NSE', token: '', und: k, iv: 'ONE_DAY' } }); }));
   const box = $('#alcv'); if (!box || !window.LightweightCharts || !n) { if (box) box.innerHTML = '<p class="muted pad">No chart.</p>'; return; }
@@ -2734,12 +2735,12 @@ function tdnDraw(el, A, T) {
   // wiring
   el.querySelectorAll('.tdn-r, .tdn-mt').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.k; const [kind, r] = alFind(k) || [];
     if (k.startsWith('s:')) { T.sec = T.sec === k ? null : k; T.grp = null; } else if (/^[it]:/.test(k)) T.grp = T.grp === k ? null : k;
-    tdnDraw(el, A, T); if (r) alChart(kind, r, true); }));
+    tdnDraw(el, A, T); if (r) alChart(kind, r, document.body.classList.contains('au-dock')); }));
   el.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); T.mode = b.dataset.mode; T.grp = null; tdnDraw(el, A, T); }));
   el.querySelectorAll('[data-clr]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); if (b.dataset.clr === 'sec') { T.sec = null; T.grp = null; } else T.grp = null; tdnDraw(el, A, T); }));
   el.querySelectorAll('[data-stk]').forEach((b) => b.addEventListener('click', () => { const sym = b.dataset.stk, x = SY.get(sym) || {};
     btChart({ id: 'td:' + sym, name: sym, bot: x.system || 'Stock', why_list: x.why || '', side: 'BUY', state: x.system ? 'plan' : 'held', entry: x.system ? x.price : null, stop: x.system ? x.stop : null, span: 420 * 86400,
-      chart: { src: 'angel', exch: 'NSE', token: '', und: sym, iv: 'ONE_DAY' } }, true); }));
+      chart: { src: 'angel', exch: 'NSE', token: '', und: sym, iv: 'ONE_DAY' } }, document.body.classList.contains('au-dock')); }));
   el.querySelectorAll('[data-mine]').forEach((b) => b.addEventListener('click', () => auMineBuy(b)));
   alWire(el);
 }
