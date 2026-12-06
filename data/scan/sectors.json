@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-05 10:44 UTC",
+"generated": "2026-12-05 23:55 UTC",
 "asof": "2026-12-04",
 "market": "NIFTY 500",
 "indices": {
@@ -1411,7 +1411,6 @@
 "GMDCLTD": "Metals & Mining",
 "HBLENGINE": "Capital Goods",
 "HEGAM": "Capital Goods",
-"HEGRAPHITE": "Capital Goods",
 "HFCL": "Telecommunication",
 "HSCL": "Chemicals",
 "HOMEFIRST": "Financial Services",
