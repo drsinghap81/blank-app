@@ -51,6 +51,7 @@ BASE_MAIN, BASE_MIN = 24, 12
 # then buy the NEXT session only, above that candle's high + 0.15%. 25 Nov 2026 (Amritpal: "Apply it all across"): every market.
 CONFIRM = True
 CONF_BUF = 0.0015
+WKLY = {}                 # 6 Dec 2026: weekly closes of liquid NSE stocks for the top-down alignment (tools/align.py)
 SWING = []                # 5 Dec 2026: Weekly cup / Daily cup / 2nd landing systems (tools/swing_systems.py), NSE only
 WSHORT, DSHORT = [], []   # 15 Nov 2026: reverse cup closes under a falling 30-week SMA (watch only; shorts lost in tests)
 WCLOSE, DCLOSE = [], []   # 15 Nov 2026: week / day CLOSED above the all-time high (cup >= 26 weeks & 20% / >= 20 days & 15%)
@@ -594,6 +595,8 @@ def main():
                         xs = _dp2(x.dropna(subset=["Close"]), MARKET); xs = xs[(xs.Close > 0) & (xs.High > 0)]
                         o_, h_, l_, c_, v_ = fix_gaps(xs.Open, xs.High, xs.Low, xs.Close, xs.Volume)
                         xs = pd.DataFrame({"Open": o_, "High": h_, "Low": l_, "Close": c_, "Volume": v_}, index=xs.index)
+                        if float((xs.Close * xs.Volume).tail(60).mean()) >= 5e7:        # Rs 5 cr/day+: member of the sector / industry / theme indices
+                            WKLY[sym] = xs.Close.resample("W-FRI").last().dropna()
                         for k_, L_ in eval_stock(xs).items():
                             for r_ in L_:
                                 SWING.append(dict(r_, symbol=sym))
@@ -731,6 +734,11 @@ def main():
     json.dump(out, open(f"{OUT}/ath.json", "w"), indent=0, allow_nan=False)
     if MARKET == "NSE":
         write_swing(data_asof, vals)
+        try:                                           # 6 Dec 2026: market -> sector -> industry -> theme alignment (tools/align.py)
+            from align import build as _align
+            _align(WKLY, f"{OUT}/align.json", asof=data_asof)
+        except Exception as e:  # noqa: BLE001
+            print("align fail", str(e)[:120])
     print("breakouts", len(brk), "near", len(N), "tracked", len(E))
     nb = brk[brk.main] if len(brk) else brk
     ex = E[E.status == "exit next open"] if len(E) else E

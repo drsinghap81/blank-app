@@ -2586,6 +2586,91 @@ async function autoLink() {
 }
 const autoLoad = autoLink;
 
+/* 6 Dec 2026 (Amritpal: "My decisions of live approvals will be based on seeing the cup breakouts and cup trendlines happening in market if
+   not then sectors if not then industry themes stocks in this order, the more they align the good it is ... in auto show them as bits with
+   stocks"). Top-down alignment from tools/align.py (data/scan/align.json, weekly, built each evening): market -> sector -> industry -> theme.
+   Green = a weekly cup breakout or a break of the cup's down-trendline in the last 8 weeks and still holding; amber = above a rising
+   30-week average; grey = forming inside a cup (under its line) or down. Decision aid only - nothing is filtered by it. */
+const AL_ST = { cup: ['Cup ↑', 'al-y', 2, 'cup breakout'], tl: ['Line ↑', 'al-y', 2, 'trendline break'], up: ['Up', 'al-m', 1, 'uptrend'], base: ['Base', 'al-n', 0, 'forming in a cup'], down: ['Down', 'al-d', 0, 'down'] };
+async function alLoad() {
+  if (state.AL && Date.now() - state.AL._t < 20 * 60e3) return state.AL;
+  const j = await getJSON(MAIN + 'data/scan/align.json', 'align').catch(() => null);
+  if (j) { j._t = Date.now(); j._by = {}; ['sectors', 'industries', 'themes'].forEach((k) => (j[k] || []).forEach((r) => { j._by[k[0] + ':' + r.name] = r; })); }
+  state.AL = j; return j;
+}
+const alTip = (r) => {
+  if (!r) return 'no data';
+  const s = AL_ST[r.st] || AL_ST.down;
+  const w = r.wk == null ? '' : r.wk === 0 ? ' this week' : ` ${r.wk} week${r.wk > 1 ? 's' : ''} ago`;
+  if (r.st === 'cup') return `${s[3]}${w}, ${fmt(r.d_rim, 1)}% above the rim`;
+  if (r.st === 'tl') return `${s[3]}${w}, ${fmt(r.d_line, 1)}% above the line, ${fmt(-r.d_rim, 1)}% under the rim`;
+  if (r.st === 'base') return r.d_line != null ? `in a cup, ${fmt(-r.d_line, 1)}% under its trendline` : `in a cup, ${fmt(-(r.d_rim || 0), 1)}% under the rim`;
+  return s[3] === 'uptrend' ? 'above a rising 30-week average, no cup setup' : 'under its 30-week average';
+};
+function alOf(sym) {
+  const A = state.AL; if (!A) return null; const st = (A.stocks || {})[sym]; if (!st) return null;
+  const th = (st[2] || []).map((t) => A._by['t:' + t]).filter(Boolean).sort((a, b) => AL_ST[b.st][2] - AL_ST[a.st][2])[0];
+  return [['Market', (A.market || [])[0], 'm'], ['Sector', st[0] && A._by['s:' + st[0]], 's'], ['Industry', st[1] && A._by['i:' + st[1]], 'i'], ['Theme', th, 't']];
+}
+const alScore = (sym) => { const L = alOf(sym); return L ? L.filter(([, r]) => r && AL_ST[r.st][2] === 2).length : -1; };
+function alChips(sym) {
+  const L = alOf(sym); if (!L) return '';
+  const n = L.filter(([, r]) => r && AL_ST[r.st][2] === 2).length;
+  return `<span class="al-row">${L.map(([k, r, c]) => (r ? `<button class="al-c ${AL_ST[r.st][1]}" data-alg="${c}:${esc(r.name)}" title="${esc(k)}: ${esc(r.name)} · ${esc(alTip(r))}">${k[0]}<i>${AL_ST[r.st][0]}</i></button>`
+    : `<span class="al-c al-n" title="${k}: not mapped">${k[0]}<i>–</i></span>`)).join('')}<b class="al-sc al-s${n}" title="levels with a cup breakout or trendline break">${n}/4</b></span>`;
+}
+function alFind(key) {
+  const A = state.AL; if (!A) return null; const [c, ...nm] = key.split(':'); const name = nm.join(':');
+  return c === 'm' ? ['Market', (A.market || []).find((r) => r.name === name)] : [{ s: 'Sector', i: 'Industry', t: 'Theme' }[c], A._by[c + ':' + name]];
+}
+function alWire(box) {
+  box.querySelectorAll('[data-alg]').forEach((b) => { if (b.dataset.alw) return; b.dataset.alw = 1;
+    b.addEventListener('click', (e) => { e.stopPropagation(); const [k, r] = alFind(b.dataset.alg) || []; if (r) alChart(k, r); }); });
+}
+async function alChart(kind, r, back) {
+  const A = state.AL; const t1 = new Date((r.t1 || (A && A.asof) || '') + 'T00:00:00Z'); const n = (r.spark || []).length;
+  const day = (i) => new Date(t1.getTime() - (n - 1 - i) * 7 * 864e5).toISOString().slice(0, 10);
+  const mem = kind === 'Market' ? [] : Object.entries((A && A.stocks) || {}).filter(([, v]) => (kind === 'Sector' ? v[0] === r.name : kind === 'Industry' ? v[1] === r.name : (v[2] || []).includes(r.name))).map(([k]) => k);
+  const sigs = new Set(((state._pvLast || {}).buys || []).concat((state._pvLast || {}).held_back || []).map((x) => x.symbol));
+  const hot = mem.filter((m) => sigs.has(m));
+  $('#sheet-body').innerHTML = `<div class="tdc-h"><div class="t2-sh"><b>${esc(r.name)}</b><span>${esc(kind)}${r.n ? ` · equal-weight index of ${r.n} liquid stocks` : ''} · weekly closes</span></div></div>
+    <div class="tdc-chart" id="alcv"></div>
+    <p class="tdc-key"><span class="al-c ${AL_ST[r.st][1]}" style="cursor:default">${AL_ST[r.st][0]}</span> ${esc(alTip(r))}${r.rim ? ` · <span style="color:#7a7a7a">- - rim ${fmt(r.rim, 2)}</span>` : ''}${r.line ? ` · <span style="color:#2563EB">— trendline</span>` : ''}</p>
+    ${hot.length ? `<p class="tdc-why">Signals in this ${kind.toLowerCase()} now: ${hot.map((m) => `<button class="lv-btn ghost" data-alpv="${esc(m)}">📈 ${esc(m)}</button>`).join(' ')}</p>` : ''}
+    ${mem.length ? `<details class="au6-back"><summary>${mem.length} stocks in it</summary><p class="lv-sub">${mem.slice(0, 120).map((m) => `<button class="lv-btn ghost" data-alpv="${esc(m)}">${esc(m)}</button>`).join(' ')}</p></details>` : ''}`;
+  if (document.body.classList.contains('au-dock')) { const tv = document.getElementById('au7tv'), hd = document.getElementById('au7tvh');      /* our own index: no TradingView symbol */
+    if (tv) tv.innerHTML = ''; if (hd) hd.innerHTML = `<b>${esc(r.name)}</b><small>${esc(kind)} · the app's own weekly index (not on TradingView)</small>`; state.au7last = null; requestAnimationFrame(au7Pos); }
+  $('#sheet').hidden = false; document.body.style.overflow = 'hidden'; if (!back) history.pushState({ sheet: 1 }, '');
+  document.querySelectorAll('#sheet-body [data-alpv]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.alpv;
+    btChart({ id: 'al:' + k, name: k, bot: kind + ': ' + r.name, why_list: '', side: 'BUY', state: 'held', entry: null, stop: null, span: 420 * 86400, chart: { src: 'angel', exch: 'NSE', token: '', und: k, iv: 'ONE_DAY' } }); }));
+  const box = $('#alcv'); if (!box || !window.LightweightCharts || !n) { if (box) box.innerHTML = '<p class="muted pad">No chart.</p>'; return; }
+  const ch = window.LightweightCharts.createChart(box, { ...chartBase(), height: box.clientHeight, width: box.clientWidth });
+  const s = ch.addLineSeries({ color: C.ink, lineWidth: 2, priceLineVisible: false, lastValueVisible: true });
+  s.setData(r.spark.map((v, i) => ({ time: day(i), value: v })));
+  if (r.rim) s.createPriceLine({ price: r.rim, color: '#7a7a7a', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'rim' });
+  if (r.line != null && r.la != null) {
+    const i0 = Math.max(0, n - 1 - r.la), slope = (r.line - r.lav) / r.la, v0 = r.lav + slope * (i0 - (n - 1 - r.la));
+    const l = ch.addLineSeries({ color: '#2563EB', lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+    l.setData([{ time: day(i0), value: v0 }, { time: day(n - 1), value: r.line }]);
+  }
+  ch.timeScale().fitContent();
+}
+function alFlow(box, PV) {
+  const A = state.AL;
+  if (!A) { box.innerHTML = '<p class="muted">Top-down view: waiting for tonight\'s scan (data/scan/align.json).</p>'; return; }
+  const chip = (r, c) => `<button class="al-g ${AL_ST[r.st][1]}" data-alg="${c}:${esc(r.name)}" title="${esc(alTip(r))}">${esc(r.name.replace(/^NIFTY /, ''))}<i>${AL_ST[r.st][0]}</i></button>`;
+  const lvl = (title, L, c, all) => { const g = L.filter((r) => AL_ST[r.st][2] === 2), f = L.filter((r) => r.st === 'base' && r.d_line != null && r.d_line > -5);
+    const show = all ? L : g; return `<div class="al-lv"><h5>${title} <small>${g.length} of ${L.length} breaking out${f.length ? ` · ${f.length} within 5% of the line` : ''}</small></h5><div class="al-gs">${show.map((r) => chip(r, c)).join('') || '<span class="muted">none breaking out</span>'}</div>
+      ${!all && f.length ? `<details class="al-more"><summary>Forming: within 5% under the trendline (${f.length})</summary><div class="al-gs">${f.map((r) => chip(r, c)).join('')}</div></details>` : ''}</div>`; };
+  const SY = new Map(); [...((PV && PV.buys) || []), ...((PV && PV.held_back) || [])].forEach((x) => { if (!SY.has(x.symbol) && SYSK_ALL[x.system]) SY.set(x.symbol, x); });
+  const st = [...SY.values()].map((x) => [x, alScore(x.symbol)]).sort((a, b) => b[1] - a[1]);
+  box.innerHTML = `<p class="au6-sum">Weekly, as of ${esc(A.asof || '–')}. Green = cup breakout or trendline break (last 8 weeks, holding). Amber = uptrend. Grey = forming / down.</p>
+    ${lvl('1 · Market', A.market || [], 'm', true)}${lvl('2 · Sectors', A.sectors || [], 's', true)}${lvl('3 · Industries', A.industries || [], 'i')}${lvl('4 · Themes', A.themes || [], 't')}
+    <div class="al-lv"><h5>5 · Stocks signalling now <small>most aligned first</small></h5>${st.length ? `<table class="au6-t"><tbody>${st.map(([x]) => `<tr><td><b class="au6-sym" data-alpv="${esc(x.symbol)}">${esc(x.symbol)}</b><br><small>${esc(x.system || '')}</small></td><td>${alChips(x.symbol)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">No system signal for the next session.</p>'}</div>`;
+  alWire(box);
+  box.querySelectorAll('[data-alpv]').forEach((b) => b.addEventListener('click', () => { const x = SY.get(b.dataset.alpv) || {};
+    btChart({ id: 'plan:' + b.dataset.alpv, name: b.dataset.alpv, bot: x.system || 'Signal', why_list: x.why || '', side: 'BUY', state: 'plan', entry: x.price, stop: x.stop, span: 420 * 86400, chart: { src: 'angel', exch: 'NSE', token: '', und: b.dataset.alpv, iv: 'ONE_DAY' } }); }));
+}
 /* 6 Dec 2026 (Amritpal: "this page has lot of margins on left and right... show chart on the right directly from tradingview, and plan
    something for left"). Wide screens (>= 1200 px) on the Auto tab: plan + money on the left, rows in the centre, and a chart column on the
    right: TradingView's embed on top (NSE isn't licensed for embeds, so Indian stocks show the BSE listing, end of day) and the app's own
@@ -2623,6 +2708,7 @@ async function loadAuto() {
   const CD = await lvApi('/api/condor', { timeout: 8000 }).catch(() => null);   // 4 Dec 2026: monthly iron condors
   const CAP = await lvApi('/api/capital', { timeout: 15000 }).catch(() => null); // 5 Dec 2026: cash / pledge / margin / clean-up
   const PV = await lvApi('/api/auto/preview', { timeout: 30000 }).catch(() => null); // 6 Dec 2026: each system's next-session trades in its own row
+  await alLoad().catch(() => null); state._pvLast = PV || state._pvLast;
   const SYSK = { 'Monthly ATH': 'mom', 'Trend 9/21': 'tf', 'Weekly cup': 'wk', 'Daily cup': 'dc', '2nd landing': 'l2', 'ETF ATH': 'etf', 'Weekly trendline': 'tl' };
   const pvB = (k) => (PV ? (PV.buys || []).filter((x) => SYSK[x.system] === k) : []), pvH = (k) => (PV ? (PV.held_back || []).filter((x) => SYSK[x.system] === k) : []);
   const pvTxt = (k) => { if (!PV) return ''; const b = pvB(k); return b.length ? ` · <b>next: buy ${b.map((x) => esc(x.symbol)).join(', ')}</b>` : ` · next: no buy${pvH(k).length ? ` (${pvH(k).length} held back)` : ''}`; };
@@ -2689,7 +2775,9 @@ async function loadAuto() {
   const group = (rs) => ROWS.map(([g, list]) => { const x = list.filter((r) => rs.includes(r)); return x.length ? `<h3 class="au3-h">${GN[g] || g}</h3><div class="au3-list">${x.map(row).join('')}</div>` : ''; }).join('');
   const au7sc = ['.au7-l', '.au7-c'].map((q) => { const x = el.querySelector(q); return x ? x.scrollTop : 0; });   /* keep each panel's place on a re-draw */
   el.innerHTML = `<div class="au3">
-    <div class="au7-l"><div class="au7-ph"><b>Plan</b><small>money · next session's trades</small></div>${money}
+    <div class="au7-l"><div class="au7-ph"><b>Plan</b><small>top-down · money · next session's trades</small></div>
+    <details class="au6-next al-flow" id="auflow" open><summary><b>🧭 Top-down</b> <small>market → sectors → industries → themes → stocks: cup breakouts &amp; trendline breaks</small></summary><div class="au6-body" id="auflowb">Loading…</div></details>
+    ${money}
     <details class="au6-next" id="aunext"><summary><b>📋 Next session</b> <small>every trade Auto will place, and why others are held back</small></summary><div class="au6-body">Loading…</div></details></div>
     <aside class="au7-r" id="au7r" aria-label="Chart"><div class="au7-ph au7-tvh" id="au7tvh"><b>Chart</b><small>pick a stock</small></div>
       <div class="au7-tv" id="au7tv"></div><div class="au7-slot" id="au7slot">Tap 📈 on any row, or a stock name in the plan: TradingView shows above, the app's entry and stop levels here.</div></aside>
@@ -2766,6 +2854,7 @@ async function loadAuto() {
   { const kb = el.querySelector('#aukbots'); if (kb) kb.addEventListener('click', () => killRun('bots')); const ka = el.querySelector('#aukall'); if (ka) ka.addEventListener('click', () => killRun('all'));
     const ks = el.querySelector('#aukstk'); if (ks) ks.addEventListener('click', () => killRun('stocks')); }
   const nx = el.querySelector('#aunext'); if (nx) nx.addEventListener('toggle', () => { if (nx.open) auNext(nx.querySelector('.au6-body')); });
+  { const fb = el.querySelector('#auflowb'); if (fb) alFlow(fb, PV); }
   au7Dock(); if (nx && au7On()) nx.open = true;
   ['.au7-l', '.au7-c'].forEach((q, i) => { const x = el.querySelector(q); if (x && au7sc[i]) x.scrollTop = au7sc[i]; });
   if (document.body.classList.contains('au-dock') && state.au7last && !$('#sheet').hidden) au7TV(...state.au7last);   /* a re-draw keeps the chart */       /* 6 Dec 2026: wide screens keep the plan open in the left column */
@@ -2830,13 +2919,13 @@ function pvRowHtml(r, PV, pvB, pvH) {
   const tbl = (rows, cols, none) => (rows.length ? `<table class="au6-t"><tbody>${rows.map((x) => `<tr>${cols.map((c) => `<td>${c(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : `<p class="muted">${none}</p>`);
   const tv = (sym) => `<a class="lv-btn ghost" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym(sym, 'NSE'))}" target="_blank" rel="noopener">TV ↗</a>`;
   const acts = (x, kind, on) => `<span class="au6-acts"><button class="lv-btn ghost" data-pvc="${esc(x.symbol)}" data-pk="${kind}">📈</button>${tv(x.symbol)}${on == null ? '' : `<button class="lv-btn ${on ? '' : 'ghost'}" data-skip="${kind}" data-key="${esc(x.symbol)}" data-on="${on ? 1 : 0}">${on ? (kind === 'sell' ? 'Hold' : 'Skip') : (kind === 'sell' ? 'Sell again' : 'Buy again')}</button>`}</span>`;
-  const buyCols = [(x) => `<b>${esc(x.symbol)}</b>${r.id === 'stock_buy' ? `<br><small>${esc(x.system || '')}</small>` : ''}`, (x) => `${x.qty} @ ${px(x.price)}<br><small>${esc(x.order || '')}</small>`, (x) => `${inr(x.value)}<br><small>stop ${px(x.stop)} · risk ${inr(x.risk)}</small>`, (x) => acts(x, 'buy', true)];
-  const mtfCols = [(x) => `<b>${esc(x.symbol)}</b>${r.id === 'stock_buy' ? `<br><small>${esc(x.system || '')}</small>` : ''}`, (x) => `${x.qty_full} @ ${px(x.price)}<br><small>${inr(x.value_full)}</small>`, (x) => `<small>stop ${px(x.stop)}<br>risk ${inr(x.risk_full)}</small>`, (x) => acts(x, 'buy', null)];
+  const buyCols = [(x) => `<b>${esc(x.symbol)}</b>${r.id === 'stock_buy' ? `<br><small>${esc(x.system || '')}</small>` : ''}${alChips(x.symbol)}`, (x) => `${x.qty} @ ${px(x.price)}<br><small>${esc(x.order || '')}</small>`, (x) => `${inr(x.value)}<br><small>stop ${px(x.stop)} · risk ${inr(x.risk)}</small>`, (x) => acts(x, 'buy', true)];
+  const mtfCols = [(x) => `<b>${esc(x.symbol)}</b>${r.id === 'stock_buy' ? `<br><small>${esc(x.system || '')}</small>` : ''}${alChips(x.symbol)}`, (x) => `${x.qty_full} @ ${px(x.price)}<br><small>${inr(x.value_full)}</small>`, (x) => `<small>stop ${px(x.stop)}<br>risk ${inr(x.risk_full)}</small>`, (x) => acts(x, 'buy', null)];
   const mtf = (L) => (L.length ? `<h4 class="au6-h">Your action – system signals the app can't fund (${L.length})</h4>${tbl(L, mtfCols, '')}<p class="au3-foot">Every system check passed; held only by cash or a full slot. Full system size (0.5% risk, max 10% a stock). The app doesn't place these – buy them yourself if you choose (MTF adds interest and margin calls; put the stop in yourself).</p>` : '');
   /* 6 Dec 2026 (Amritpal: "Anything that is appearing on top with our systems we should not hold back" -> "Show them as buys, I act") */
   const YOU = (L) => L.filter((x) => SYSK_ALL[x.system] && (x.qty_full || 0) > 0 && /cash|slot|reserve|bucket full|keeps the/.test(x.why || ''));
   const notYou = (L) => L.filter((x) => !YOU([x]).length);
-  const backCols = [(x) => `<b>${esc(x.symbol)}</b>${r.id === 'stock_buy' ? ` <small>${esc(x.system || '')}</small>` : ''}`, (x) => `<small>${esc(x.why)}</small>`, (x) => acts(x, 'buy', x.skipped ? false : null)];
+  const backCols = [(x) => `<b>${esc(x.symbol)}</b>${r.id === 'stock_buy' ? ` <small>${esc(x.system || '')}</small>` : ''}${alChips(x.symbol)}`, (x) => `<small>${esc(x.why)}</small>`, (x) => acts(x, 'buy', x.skipped ? false : null)];
   const head = `<p class="au6-sum">Next session · plan of ${esc(PV.asof || '–')}${staleTag(PV.asof)} · own cash <b>${inr(PV.cash)}</b>${PV.mode === 'LIVE' ? '' : ' · <b>Live orders OFF</b>'}</p>`;
   if (r.sys) {
     const on = r.on; const B = pvB(r.sys), H = pvH(r.sys);
@@ -2869,6 +2958,7 @@ function pvRowHtml(r, PV, pvB, pvH) {
 
 function pvRowWire(box, r, PV, pvB, pvH) {
   box.innerHTML = pvRowHtml(r, PV, pvB, pvH);
+  alWire(box);
   box.querySelectorAll('[data-pvchart]').forEach((b) => b.addEventListener('click', () => { const sym = b.dataset.pvchart;
     const x = [...(PV.clean || []), ...(PV.clean_kept || []), ...(PV.sells || [])].find((y) => y.symbol === sym) || {};
     btChart({ id: 'hold:' + sym, name: sym, bot: 'Holding', why_list: x.why || '', ltp: x.ltp, side: 'BUY', state: 'held', entry: x.avg || null, stop: null, span: 420 * 86400,
@@ -9035,10 +9125,11 @@ async function auNext(box) {
     <h4>1 · Clean-up sells <small>09:17 IST</small></h4>${off('stock_clean', 'Clean-up')}${tbl(P.clean || [], [(r) => `<b>${esc(r.symbol)}</b>`, (r) => r.qty, (r) => inr(r.value), (r) => `<small>${esc(r.why || '')}</small>`])}
     <h4>2 · System sells <small>09:16 IST</small></h4>${off('stock_sell', 'System sells')}${tbl(P.sells || [], [(r) => `<b>${esc(r.symbol)}</b>`, (r) => r.qty, (r) => `<small>${esc(r.system || '')}: ${esc(r.why || '')}</small>`, (r) => (r.auto ? '<span class="au5-pill on">AUTO</span>' : '<span class="au5-pill">YOU</span>')])}
     <h4>3 · System buys <small>09:20 IST</small></h4>${off('stock_buy', 'System buys')}${P.buy_block ? `<p class="au6-off">No buys while: ${esc(P.buy_block)}</p>` : ''}
-    ${tbl(P.buys || [], [(r) => `<b>${esc(r.symbol)}</b><br><small>${esc(r.system || '')}</small>`, (r) => `${r.qty} @ ${fmt(r.price, 2, 'en-IN')}`, (r) => inr(r.value), (r) => `<small>stop ${fmt(r.stop, 2, 'en-IN')}<br>risk ${inr(r.risk)}</small>`])}
+    ${tbl(P.buys || [], [(r) => `<b>${esc(r.symbol)}</b><br><small>${esc(r.system || '')}</small>${alChips(r.symbol)}`, (r) => `${r.qty} @ ${fmt(r.price, 2, 'en-IN')}`, (r) => inr(r.value), (r) => `<small>stop ${fmt(r.stop, 2, 'en-IN')}<br>risk ${inr(r.risk)}</small>`])}
     <details class="au6-back"><summary>Held back (${(P.held_back || []).length}) – already held, no slot, no cash…</summary>${tbl(P.held_back || [], [(r) => `<b>${esc(r.symbol)}</b>`, (r) => `<small>${esc(r.system || '')}</small>`, (r) => `<small>${esc(r.why)}</small>`])}</details>
     <h4>4 · Futures bots <small>through the day</small></h4>${tbl(lv, [(b) => `<b>${esc(b.name)}</b><br><span class="au5-pill ${b.live ? 'on' : 'paper'}">${b.live ? (b.auto ? 'LIVE · AUTO' : 'LIVE · ASKS') : 'PAPER'}</span>`, (b) => (b.levels || []).map((l) => `<small>${esc(l.text)}${l.ok === true ? ' ✅' : l.ok === false ? ' ✖' : ''}</small>`).join('<br>') || '<small>no level yet (set after the close)</small>'])}
     <p class="au3-foot"><b>No duplicates:</b> a buy is skipped when the stock is already in your Angel holdings or today's positions, when its order is already waiting, or when another system signalled it first (one position per stock). The list is rebuilt from your account just before 09:20, so a fill earlier in the morning is seen too.</p>`;
+  alWire(box); state._pvLast = P;
   /* 6 Dec 2026: tap a stock in the plan for its chart (docks on the right on wide screens) */
   const SY = {}; (P.clean || []).forEach((r) => { SY[r.symbol] = ['held', r]; }); (P.sells || []).forEach((r) => { SY[r.symbol] = ['sell', r]; });
   [...(P.buys || []), ...(P.held_back || [])].forEach((r) => { SY[r.symbol] = ['buy', r]; });
