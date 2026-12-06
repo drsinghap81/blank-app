@@ -1,7 +1,21 @@
 {
-"generated": "2026-12-05 21:35 UTC",
+"generated": "2026-12-06 10:25 UTC",
 "method": "News clues: government / regulator actions that can move a whole industry (22 Nov 2026, Amritpal, after the PSU-bank look-back\nfound the 21 Oct \"FDI cap in PSU banks to 49%\" report a week before the rally: \"add all authentic news clues, especially similar\ntypes as for PSU\").\n\nSources (checked from GitHub Actions 22 Nov 2026):\n  official  RBI press releases + notifications (rbi.org.in RSS); government outlets in Google News (PIB, DD News, News On AIR)\n  reports   Google News RSS, India edition, ONLY from named financial / national outlets (OUTLETS) - shown as \"Report\"\nEvent types searched (TYPES): FDI / foreign-ownership caps, Cabinet approvals and outlays, PLI, anti-dumping / safeguard / customs\nduty, export bans / curbs, minimum import price, bank mergers, privatisation / stake sales, GST rate changes, MSP / FRP,\nDefence Acquisition Council approvals, ethanol blending, RBI rule changes, plus \"government plans / considering\" reports.\nEach item is matched to NSE basic industries by keywords (IND_KEYS). Direction is only marked where the words say it\n(denies / no plan / rollback / ban = negative). Nothing here is a tested signal - it tells you a story exists.\nWrites data/scan/news_clues.json (last 60 days, de-duplicated).",
 "items": [
+{
+"key": "solarindustryseeksincentiveschemetocutrelianceonimportedmachinery",
+"date": "2026-12-06",
+"title": "Solar industry seeks incentive scheme to cut reliance on imported machinery",
+"url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxPUEFScWVZNXdXaTBrZ3VpRWt3V0xnSHEzWFR0bWM3RmpvZlFRb3otbG1qdnlIT1RWWHZ4eldhdFo5bDM1d0sxOHBzLXdlWTBESV9OeVhPSGxmRlhlT09QbkVZWVYzcEJ2QkphMXlwRFZlRDlYVzRjeWRPR2xaazdneW4tMnNyMG1SYkJhTHRzdElWdk9GS3REMEZFMHNVWUVLY1BDaWhuVDFUU2ZWX3VDNFVOOGRhYWhTNkJaX2JhRFMtREtrelJhQWhMNWoyYWF2ck5hVTNEd3d4RnfSAeABQVVfeXFMTUlpWHZQQlZuSElZdXdNMGNHX0FyaFpfME5SZXVfRUZNTHk0TjVLZDBMdlJyY0Z1R3NRS2NaQzhLQnNXelNEeHJhQTdvRlhRY1AySFhPUVRlN000YjBjMGdxV3RORXlET3BvcUVpdXVfWnV6MjB0bkR5Rlp3YWpJVU5CYTQwV0VYd1hUdGs4U0ZxY1dPOE84R1Bia01sd3k3UHV5UjBacl9BMXJkU0lwakJleGxhTXJva0YySnUtNWRvdTVTRFNsMEt0Rm91OTNEMXlYTWhXdTI1WERPYS1MRzI?oc=5",
+"source": "Business Standard",
+"official": false,
+"type": "PLI / incentive",
+"industries": [
+"Power Generation",
+"Other Electrical Equipment"
+],
+"neg": false
+},
 {
 "key": "goldsmugglingseizuresriseafterimportdutyhikewhyaremoreillegalshipmentsbeingcaughtacrossind",
 "date": "2026-12-05",
@@ -3922,6 +3936,28 @@
 }
 ],
 "by_industry": {
+"Power Generation": [
+"solarindustryseeksincentiveschemetocutrelianceonimportedmachinery",
+"investmentsundersolarplischemerise25to81000crorebyoctober",
+"cabinetapprovesrs5070crorepmsuryasarovaryojanatodevelop5000mwfloatingsolarcapacity",
+"cabinetclearsgreenenergycorridorphaseiiiwithrs186lakhcroreoutlay",
+"indiasdefenceboomentersitsnextphasewhybelandsolarindustriesareinfocus",
+"waareerenewablesharepricerallies14aftersecuring120mwpepcorder",
+"cabinetapproves186lakhcrorepmdharaschemeforgreenenergytransmission",
+"indiassolarmanufacturinghits116gwasplischemeboostsdomesticoutput",
+"chinaconsidersnewexportcurbsonsolaraibiotech"
+],
+"Other Electrical Equipment": [
+"solarindustryseeksincentiveschemetocutrelianceonimportedmachinery",
+"investmentsundersolarplischemerise25to81000crorebyoctober",
+"cabinetapprovesrs5070crorepmsuryasarovaryojanatodevelop5000mwfloatingsolarcapacity",
+"cabinetclearsgreenenergycorridorphaseiiiwithrs186lakhcroreoutlay",
+"indiasdefenceboomentersitsnextphasewhybelandsolarindustriesareinfocus",
+"waareerenewablesharepricerallies14aftersecuring120mwpepcorder",
+"cabinetapproves186lakhcrorepmdharaschemeforgreenenergytransmission",
+"indiassolarmanufacturinghits116gwasplischemeboostsdomesticoutput",
+"chinaconsidersnewexportcurbsonsolaraibiotech"
+],
 "Gems Jewellery And Watches": [
 "goldsmugglingseizuresriseafterimportdutyhikewhyaremoreillegalshipmentsbeingcaughtacrossind",
 "illegalgoldrushseizuresofsmuggledgoldjumpafterdutyhike",
@@ -3946,26 +3982,6 @@
 "Coal": [
 "renewcoalindiaseeklowerincentivesundercentres7280crorerareearthmagnetscheme",
 "govtclearscoalindiathreeothersforrareearthmagnetproduction"
-],
-"Power Generation": [
-"investmentsundersolarplischemerise25to81000crorebyoctober",
-"cabinetapprovesrs5070crorepmsuryasarovaryojanatodevelop5000mwfloatingsolarcapacity",
-"cabinetclearsgreenenergycorridorphaseiiiwithrs186lakhcroreoutlay",
-"indiasdefenceboomentersitsnextphasewhybelandsolarindustriesareinfocus",
-"waareerenewablesharepricerallies14aftersecuring120mwpepcorder",
-"cabinetapproves186lakhcrorepmdharaschemeforgreenenergytransmission",
-"indiassolarmanufacturinghits116gwasplischemeboostsdomesticoutput",
-"chinaconsidersnewexportcurbsonsolaraibiotech"
-],
-"Other Electrical Equipment": [
-"investmentsundersolarplischemerise25to81000crorebyoctober",
-"cabinetapprovesrs5070crorepmsuryasarovaryojanatodevelop5000mwfloatingsolarcapacity",
-"cabinetclearsgreenenergycorridorphaseiiiwithrs186lakhcroreoutlay",
-"indiasdefenceboomentersitsnextphasewhybelandsolarindustriesareinfocus",
-"waareerenewablesharepricerallies14aftersecuring120mwpepcorder",
-"cabinetapproves186lakhcrorepmdharaschemeforgreenenergytransmission",
-"indiassolarmanufacturinghits116gwasplischemeboostsdomesticoutput",
-"chinaconsidersnewexportcurbsonsolaraibiotech"
 ],
 "Other Textile Products": [
 "arvindgokaldassrf7stocksinfocusasgovtpreparestoopenround4oftextilepli",
