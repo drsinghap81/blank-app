@@ -360,6 +360,7 @@ function show(view) {
   document.querySelectorAll('.views:not(.bg-nav) button').forEach((b) => (b.dataset.view === navv ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
   ['ath', 'inv', 'trd'].forEach((k) => { if (k !== view) { const s = document.getElementById('view-' + k); if (s) s.innerHTML = ''; } }); // one #athlist at a time
   document.querySelectorAll('.view').forEach((s) => (s.hidden = s.id !== `view-${view}`));
+  if (view !== 'auto' && document.body.classList.contains('au-dock')) { if (!$('#sheet').hidden) closeSheet(); } au7Dock();
   window.scrollTo(0, 0);
   if (view !== 'bg') document.body.classList.remove('bg-first');
   if (view !== 'bg') bgNav(document.body.classList.contains('mode-bg') ? 'explore' : '');
@@ -2102,6 +2103,7 @@ async function btLoad(box) {
   box.querySelectorAll('[data-bt]').forEach((b) => b.addEventListener('click', () => { const t = T.find((x) => x.id === b.dataset.bt); if (t) btChart(t); }));
 }
 async function btChart(t, back) {
+  if (t.chart && t.chart.src === 'angel' && t.chart.exch === 'NSE' && t.chart.und) au7TV(t.chart.und, 'NSE');
   const px = (v) => (v == null ? '–' : fmt(v, v >= 1000 ? 1 : 2, 'en-IN'));
   const tm = (s) => (s ? new Date(s * 1000).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }) : '–');
   const why = String(t.why || ''); const isStop = /stop|sl\b/i.test(why); const isTgt = /target|1r|book/i.test(why);
@@ -2584,6 +2586,29 @@ async function autoLink() {
 }
 const autoLoad = autoLink;
 
+/* 6 Dec 2026 (Amritpal: "this page has lot of margins on left and right... show chart on the right directly from tradingview, and plan
+   something for left"). Wide screens (>= 1200 px) on the Auto tab: plan + money on the left, rows in the centre, and a chart column on the
+   right: TradingView's embed on top (NSE isn't licensed for embeds, so Indian stocks show the BSE listing, end of day) and the app's own
+   chart with entry / stop under it (the chart sheet docks into that column instead of covering the page). */
+const au7On = () => state.view === 'auto' && window.matchMedia('(min-width: 1200px)').matches;
+function au7Dock() { const on = au7On(); document.body.classList.toggle('au-dock', on); if (on) au7Pos(); }
+function au7Pos() {
+  const s = document.getElementById('au7slot'); if (!document.body.classList.contains('au-dock')) return; if (!s) { document.body.classList.remove('au-dock'); return; }
+  const r = s.getBoundingClientRect(), B = document.body.style;
+  B.setProperty('--au7l', r.left + 'px'); B.setProperty('--au7t', Math.max(r.top, 64) + 'px'); B.setProperty('--au7w', r.width + 'px');
+  B.setProperty('--au7h', Math.max(160, Math.min(r.bottom, window.innerHeight - 12) - Math.max(r.top, 64)) + 'px');
+}
+function au7TV(sym, mk) {
+  if (!document.body.classList.contains('au-dock')) return; const box = document.getElementById('au7tv'), hd = document.getElementById('au7tvh'); if (!box || !sym) return;
+  const s = String(sym).replace(/\.(NS|BO|AX|L)$/, ''), nse = !mk || mk === 'NSE';
+  const emb = nse ? (TV_IDX[s.toUpperCase()] || 'BSE:' + s.replace(/[-&]/g, '_')) : tvSym(sym, mk);
+  const full = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(nse ? tvSym(s, 'NSE') : tvSym(sym, mk));
+  hd.innerHTML = `<b>${esc(s)}</b><small>TradingView${nse && !TV_IDX[s.toUpperCase()] ? ' · BSE listing, end of day (NSE can\'t be embedded)' : ''}</small><a class="lv-btn ghost" href="${full}" target="_blank" rel="noopener">Open ${nse ? 'NSE ' : ''}in TradingView ↗</a>`;
+  box.innerHTML = `<iframe title="TradingView chart of ${esc(s)}" loading="lazy" src="https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(emb)}&interval=D&theme=${document.documentElement.dataset.theme === 'dark' || matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'}&style=1&hidesidetoolbar=0&withdateranges=1&details=0&locale=en"></iframe>`;
+  au7Pos();
+}
+window.addEventListener('scroll', () => au7Pos(), { passive: true });
+window.addEventListener('resize', () => { if (state.view === 'auto') au7Dock(); });
 async function loadAuto() {
   const el = $('#view-auto'); if (!el) return;
   $('#title').textContent = 'Auto trade'; $('#asof').textContent = '';
@@ -2660,10 +2685,13 @@ async function loadAuto() {
       <div class="au3-set" id="set-${r.id.replace(':', '-')}" hidden></div></div>`;
   const group = (rs) => ROWS.map(([g, list]) => { const x = list.filter((r) => rs.includes(r)); return x.length ? `<h3 class="au3-h">${GN[g] || g}</h3><div class="au3-list">${x.map(row).join('')}</div>` : ''; }).join('');
   el.innerHTML = `<div class="au3">
-    ${money}
+    <div class="au7-l">${money}
+    <details class="au6-next" id="aunext"><summary><b>📋 Next session</b> <small>every trade Auto will place, and why others are held back</small></summary><div class="au6-body">Loading…</div></details></div>
+    <aside class="au7-r" id="au7r" aria-label="Chart"><div class="au7-tvh" id="au7tvh"><b>Chart</b><small>Tap 📈 on any row: TradingView shows here, the app's entry and stop levels under it.</small></div>
+      <div class="au7-tv" id="au7tv"></div><div class="au7-slot" id="au7slot"></div></aside>
+    <div class="au7-c">
     <div class="au5-bar" id="au5bar"><label class="au5-all"><input type="checkbox" id="au5all"> <span>Select all</span></label><span class="au5-n" id="au5n">${nLive} of ${sel.length} live${A.orders_live ? '' : ' · Live orders OFF'}</span>
       <button class="au2-big" id="au5on" disabled>▶ Go live</button><button class="au2-big ghost" id="au5off" disabled>Turn off</button>${nLive ? '<button class="au2-big stop" id="aupause" title="Stop every automatic entry">⏸ Pause all</button>' : (A.snapshot ? '<button class="au2-big" id="auresume">▶ Resume</button>' : '')}</div>
-    <details class="au6-next" id="aunext"><summary><b>📋 Next session</b> <small>every trade Auto will place, and why others are held back</small></summary><div class="au6-body">Loading…</div></details>
     <div id="ausheet" class="au2-arm" hidden><b id="ausheett"></b><input id="aupw" type="password" placeholder="App password"><input id="aucf" autocapitalize="characters"><button class="au2-big" id="augo">Turn on</button><button class="au2-x" id="aucancel" aria-label="Cancel">✕</button></div>
     ${group(rowsAll.filter(VIS))}
     <p class="au3-foot">Tick systems, then Go live (app password + LIVE, also turns Live orders on) or Turn off (one tap). Turning off never closes a position: open trades keep their stops and exits. Tap a name for its settings.</p>
@@ -2672,7 +2700,7 @@ async function loadAuto() {
     ${TD ? `<p class="au3-foot" style="margin-top:0">Loss alarms at −10 / −15 / −20% from your high and −3% in a day · now <b class="${(TD.top.from_high || 0) <= -10 ? 'down' : ''}">${TD.top.from_high == null ? '–' : fmt(TD.top.from_high, 1) + '%'}</b> from the high, today <b class="${TD.top.day_pnl < 0 ? 'down' : 'up'}">${TD.top.day_pct == null ? '–' : fmt(TD.top.day_pct, 2) + '%'}</b> · open risk ${TD.risk && TD.risk.pct != null ? fmt(TD.risk.pct, 1) + '%' : '–'}</p>` : ''}
     <div class="au3-kill"><button class="au2-big stop" id="aukbots">Square off bot positions</button><button class="au2-big stop" id="aukstk">Exit all stocks · keep F&amp;O</button><button class="au2-big stop kill" id="aukall">⛔ Kill switch</button></div>
     <p class="au3-foot">Square off: closes only what the bots hold (Top Bottom, Turtle, option trader), cancels their orders, turns them off. Kill switch: pauses everything, cancels EVERY order and GTT on Angel and closes every futures, options, MCX and intraday position; your delivery holdings are kept unless you choose to sell them too. Exit all stocks: sells every delivery holding and today's stock buys, cancels stock orders and GTTs, turns stock automation off - every F&amp;O, options and MCX trade and bot keeps running. All three show the list first and need your password.</p>
-    <details class="au4-off" id="au5hist"><summary>Bot trades &amp; history</summary><div id="aubt"></div></details></div>`;
+    <details class="au4-off" id="au5hist"><summary>Bot trades &amp; history</summary><div id="aubt"></div></details></div></div>`;
   { const ck = () => [...el.querySelectorAll('[data-ck]:checked')].map((x) => x.dataset.ck);
     const upd = () => { const n = ck().length; el.querySelector('#au5on').disabled = !n; el.querySelector('#au5off').disabled = !n;
       el.querySelector('#au5on').textContent = n ? `▶ Go live (${n})` : '▶ Go live'; el.querySelector('#au5off').textContent = n ? `Turn off (${n})` : 'Turn off';
@@ -2734,6 +2762,8 @@ async function loadAuto() {
   { const kb = el.querySelector('#aukbots'); if (kb) kb.addEventListener('click', () => killRun('bots')); const ka = el.querySelector('#aukall'); if (ka) ka.addEventListener('click', () => killRun('all'));
     const ks = el.querySelector('#aukstk'); if (ks) ks.addEventListener('click', () => killRun('stocks')); }
   const nx = el.querySelector('#aunext'); if (nx) nx.addEventListener('toggle', () => { if (nx.open) auNext(nx.querySelector('.au6-body')); });
+  if (nx && au7On()) nx.open = true;                  /* 6 Dec 2026: wide screens keep the plan open in the left column */
+  au7Pos();
   const pz = el.querySelector('#aupause'); if (pz) pz.addEventListener('click', async () => { try { await lvApi('/api/auto/manual', { method: 'POST', body: '{}' }); alertMsg('Paused: nothing trades by itself. Open trades keep their stops.', true); loadAuto(); } catch (e) { alertMsg(e.message); } });
   { const ga = el.querySelector('#augoall'); if (ga) ga.addEventListener('click', () => ask({ id: 'all', n: 'EVERY system live (real orders)', kind: 'all' })); }
   /* 5 Dec 2026 (Amritpal: "Will these figures be updated live"): while Auto is on screen, the money strip re-reads Angel every 30 s
@@ -10922,6 +10952,7 @@ async function tdChartData(r, mk) {
   return fromW(A);
 }
 async function tdChart(r, mk, back) {
+  au7TV(r.symbol, mk);
   const L = tdLabel(r), E = r.trigger || r.price, M = (v, d = 2) => (mk === 'NSE' ? inr(v, d) : `${MKT[mk].cur}${fmt(v, d, MKT[mk].loc)}`);
   const tv = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(tvSym(r.symbol, mk));
   const risk = E > r.stop ? (1 - r.stop / E) * 100 : null;

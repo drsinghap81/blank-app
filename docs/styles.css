@@ -2353,3 +2353,28 @@ body.classic #ideasbar .nav-5x{display:none}
 .au6-h { margin: 12px 0 6px; font-size: 14px; }
 .au6-acts { display: inline-flex; gap: 4px; flex-wrap: wrap; } .au6-acts .lv-btn, .au6-mem .lv-btn { padding: 4px 8px; font-size: 12px; }
 .au6-mem { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+/* 6 Dec 2026: Auto as a trading terminal on wide screens: plan left, rows centre, chart right (TradingView + the app's levels) */
+.au7-r { display: none; }
+@media (min-width: 1200px) {
+  body.au-dock #view-auto { max-width: 1800px; }
+  body.au-dock .au3 { max-width: none; display: grid; gap: 18px; align-items: start;
+    grid-template-columns: minmax(520px, 640px) minmax(380px, 1fr); grid-template-areas: "l r" "c r"; }
+  body.au-dock .au7-l { grid-area: l; } body.au-dock .au7-c { grid-area: c; min-width: 0; }
+  body.au-dock .au7-r { grid-area: r; display: flex; flex-direction: column; gap: 8px; position: sticky; top: 72px; height: calc(100vh - 88px); min-width: 0; }
+  body.au-dock .au6-next { margin-top: 10px; }
+  .au7-tvh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  .au7-tvh b { font-size: 16px; } .au7-tvh small { color: var(--slate); flex: 1 1 200px; } .au7-tvh .lv-btn { text-decoration: none; }
+  .au7-tv { flex: 1 1 52%; min-height: 220px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card); }
+  .au7-tv:empty { display: none; }
+  .au7-tv iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .au7-slot { flex: 1 1 48%; min-height: 160px; border: 1px dashed var(--line); border-radius: 12px; }
+  /* the chart sheet docks into the slot instead of covering the page */
+  body.au-dock { overflow: auto !important; }
+  body.au-dock .sheet { inset: auto; left: var(--au7l); top: var(--au7t); width: var(--au7w); height: var(--au7h); background: none; z-index: 15; }
+  body.au-dock .sheet-panel { position: absolute; inset: 0; max-width: none; margin: 0; border-radius: 12px; border: 1px solid var(--line); box-shadow: none; animation: none; padding: 6px 12px 12px; }
+  body.au-dock #sheet-body .tdc-chart { height: clamp(220px, 30vh, 380px); }
+}
+@media (min-width: 1500px) {
+  body.au-dock .au3 { grid-template-columns: 340px minmax(520px, 620px) minmax(420px, 1fr); grid-template-areas: "l c r"; }
+  body.au-dock .au7-l { position: sticky; top: 72px; max-height: calc(100vh - 88px); overflow-y: auto; padding-right: 4px; }
+}
