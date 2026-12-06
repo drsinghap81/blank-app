@@ -596,7 +596,8 @@ def main():
                         o_, h_, l_, c_, v_ = fix_gaps(xs.Open, xs.High, xs.Low, xs.Close, xs.Volume)
                         xs = pd.DataFrame({"Open": o_, "High": h_, "Low": l_, "Close": c_, "Volume": v_}, index=xs.index)
                         if float((xs.Close * xs.Volume).tail(60).mean()) >= 5e7:        # Rs 5 cr/day+: member of the sector / industry / theme indices
-                            WKLY[sym] = xs.Close.resample("W-FRI").last().dropna()
+                            WKLY[sym] = pd.DataFrame({"h": xs.High.resample("W-FRI").max(), "l": xs.Low.resample("W-FRI").min(),
+                                                      "c": xs.Close.resample("W-FRI").last()}).dropna()
                         for k_, L_ in eval_stock(xs).items():
                             for r_ in L_:
                                 SWING.append(dict(r_, symbol=sym))

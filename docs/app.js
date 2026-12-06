@@ -2725,11 +2725,23 @@ function tdnDraw(el, A, T) {
   const K = [...SY.values()].filter((x) => inGrp(x.symbol)).sort((a, b) => alScore(b.symbol) - alScore(a.symbol));
   const lateT = (x) => (x.late == null ? '' : x.waits ? `needs +${fmt(-x.late, 1)}%` : x.late <= 1 ? 'fresh' : `${fmt(x.late, 1)}% late`);
   const lateC = (x) => (x.late == null ? '' : x.waits ? 'lt-w' : x.late <= 1 ? 'lt-f' : x.late > 3 ? 'lt-l' : 'lt-m');
-  const mem = (T.grp || T.sec) && !K.length ? Object.entries(SS).filter(([k]) => inGrp(k)).map(([k]) => k).slice(0, 80) : [];
+  const mem = (T.grp || T.sec) ? Object.keys(SS).filter((k) => inGrp(k)) : [];
+  /* 6 Dec 2026 (Amritpal, ABREL near its line -> "Yes"): the group's leaders by their own weekly setup - the 3-year line (tested system)
+     and a 1-year line through this year's swing highs: breaks first, then the closest under a line (within 10%) */
+  const ST = A.st || {}; const lead = mem.map((k) => { const v = ST[k]; if (!v) return null;
+      const br = [[v[0], v[1], '3y', v[4]], [v[2], v[3], '1y', v[5]]].filter((z) => z[0] === 'tl' || z[0] === 'cup');
+      const nr = [[v[0], v[1], '3y'], [v[2], v[3], '1y']].filter((z) => z[0] === 'base' && z[1] != null && z[1] > -10).sort((a, b) => b[1] - a[1]);
+      if (br.length) return { k, sc: 100 - (br[0][3] || 0), t: br.map((z) => `${z[0] === 'cup' ? 'Cup ↑' : 'Trendline ↑'} ${z[2]}${z[3] ? ` · ${z[3]}w ago` : ''}`).join(' · '), c: 'lt-f' };
+      if (nr.length) return { k, sc: 50 + nr[0][1], t: `${fmt(-nr[0][1], 1)}% under the ${nr[0][2]} line`, c: nr[0][1] > -3 ? 'lt-m' : 'lt-w' };
+      return null; }).filter(Boolean).sort((a, b) => b.sc - a.sc).slice(0, 40);
   el.querySelector('#tdnk').innerHTML = `<div class="au7-ph"><b>4 · Stocks signalling</b><small>${K.length} · most aligned first</small></div>`
     + K.map((x) => `<div class="tdn-k"><button class="tdn-sym" data-stk="${esc(x.symbol)}"><b>${esc(x.symbol)}</b><small>${esc(x.system || '')}${x._app ? ' · app buys' : ''}</small><small class="${lateC(x)}">${lateT(x)}</small></button>${alChips(x.symbol)}
         ${!x._app && x.id && (x.qty_full || 0) > 0 ? `<button class="lv-btn sm" data-mine="${esc(x.id)}" data-sym="${esc(x.symbol)}" data-q="${x.qty_full}" data-k="${esc(x.kind || '')}" data-px="${x.price}" data-st="${x.stop}">Buy</button>` : ''}</div>`).join('')
-    + (K.length ? '' : `<p class="muted pad">No system signal here${P.asof ? '' : ' (open Auto once to load the plan)'}.${mem.length ? ' Its stocks:' : ''}</p>${mem.length ? `<div class="al-gs pad">${mem.map((m) => `<button class="al-g" data-stk="${esc(m)}">${esc(m)}</button>`).join('')}</div>` : ''}`);
+    + (K.length ? '' : `<p class="muted pad">No system buy signal in this group for the next session${P.asof ? '' : ' (open Auto once to load the plan)'}.</p>`)
+    + (mem.length ? `<div class="au7-ph tdn-sub"><b>Leaders by their own trendline</b><small>${lead.length} of ${mem.length} · 3-year line (the system) and 1-year line</small></div>`
+      + (lead.length ? lead.map((x) => `<div class="tdn-k"><button class="tdn-sym" data-stk="${esc(x.k)}"><b>${esc(x.k)}</b><small class="${x.c}">${esc(x.t)}</small></button>${alChips(x.k)}</div>`).join('')
+        : '<p class="muted pad">None of its liquid stocks has broken or is within 10% of a trendline.</p>')
+      + `<details class="al-more pad"><summary>All ${mem.length} stocks</summary><div class="al-gs">${mem.slice(0, 150).map((m) => `<button class="al-g" data-stk="${esc(m)}">${esc(m)}</button>`).join('')}</div></details>` : '');
   const crumb = [secName, T.grp ? T.grp.split(':').slice(1).join(':') : null].filter(Boolean);
   el.querySelector('#tdncrumb').innerHTML = crumb.length ? `<span class="tdn-cr">Market › ${crumb.map(esc).join(' › ')}</span>` : '';
   // wiring

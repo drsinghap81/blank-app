@@ -33,8 +33,9 @@ def _line_at(Hh, a, b, w):
     return Hh[a] + (Hh[b] - Hh[a]) * (w - a) / (b - a)
 
 
-def state(H, L, C, dep):
-    """weekly arrays (oldest first) -> dict(st, wk, rim, line, close, d_line, d_rim)."""
+def state(H, L, C, dep, look=156, minage=20, k=3, cup=True):
+    """weekly arrays (oldest first) -> dict(st, wk, rim, line, close, d_line, d_rim). Default = the 3-year line (the tested Weekly
+    trendline system); look=52, minage=6, k=2, cup=False = the shorter 1-year line a chartist draws through this year's swing highs."""
     H, L, C = (np.asarray(v, float) for v in (H, L, C)); n = len(C)
     out = dict(st="down", close=round(float(C[-1]), 2) if n else None)
     if n < 60:
@@ -43,20 +44,20 @@ def state(H, L, C, dep):
     if np.isfinite(sma[-1]) and C[-1] > sma[-1] and sma[-1] > sma[-6]:
         out["st"] = "up"
     # cup breakout in the last RECENT weeks, still above the rim
-    for w in range(n - 1, max(n - 1 - RECENT, 30), -1):
+    for w in (range(n - 1, max(n - 1 - RECENT, 30), -1) if cup else ()):
         r = cupclose(H[:w + 1], C[:w + 1], 104, 26, dep)
         if r and C[-1] > r[1]:
             out.update(st="cup", wk=n - 1 - w, rim=round(r[1], 2), d_rim=round((C[-1] / r[1] - 1) * 100, 1)); return out
     # down-trendline of the current cup
     piv = np.zeros(n, bool)
-    for q in range(3, n - 3):
-        if H[q] == H[q - 3:q + 4].max():
+    for q in range(k, n - k):
+        if H[q] == H[q - k:q + k + 1].max():
             piv[q] = True
-    lo = max(0, n - 157); a = lo + int(np.argmax(H[lo:n - 20])) if n - 20 > lo else -1
+    lo = max(0, n - look - 1); a = lo + int(np.argmax(H[lo:n - minage])) if n - minage > lo else -1
     if a < 0 or H[a:].max() > H[a] or L[a:].min() > (1 + dep) * H[a]:
         return out
     rim = float(H[a]); best = None
-    for b in range(a + 4, n - 3):
+    for b in range(a + k + 1, n - k):
         if not (piv[b] and H[b] < H[a]):
             continue
         xs = np.arange(a + 1, n)
@@ -64,7 +65,7 @@ def state(H, L, C, dep):
         cl = C[a + 1:n]
         brk = np.flatnonzero(cl > Lv + 1e-9)
         first = brk[0] + a + 1 if len(brk) else None
-        if first is not None and first <= b + 3:       # a close above the line before the pivot was confirmed: not a valid line
+        if first is not None and first <= b + k:       # a close above the line before the pivot was confirmed: not a valid line
             continue
         best = (b, first)
     out.update(rim=round(rim, 2), d_rim=round((C[-1] / rim - 1) * 100, 1))
@@ -81,7 +82,7 @@ def state(H, L, C, dep):
 
 def _ew(weekly, members, minn=3):
     """equal-weight weekly index from member weekly closes (returns clipped at +-40% a week) -> closes, or None."""
-    cols = [weekly[s] for s in members if s in weekly]
+    cols = [(weekly[s]["c"] if isinstance(weekly[s], pd.DataFrame) else weekly[s]).rename(s) for s in members if s in weekly]
     if len(cols) < minn:
         return None, 0
     D = pd.concat(cols, axis=1).sort_index()
@@ -130,6 +131,18 @@ def build(weekly, out_path, asof=None, idx_path="data/scan/index_ohlcv.csv.gz"):
     for key in ("sectors", "industries", "themes"):
         res[key].sort(key=lambda r: (rank[r["st"]], -(r.get("d_line") or r.get("d_rim") or 0)))
     th_of = TH.groupby("Symbol").Theme.apply(list).to_dict()
+    # 6 Dec 2026 (Amritpal, ABREL: "Don't you think abrel is near a trendline" -> "Yes"): each liquid stock's own weekly setup, on the
+    # 3-year line (the tested system) and on a 1-year line (this year's swing highs), so a group's leaders show before a system signals
+    res["st"] = {}
+    for sym, x in weekly.items():
+        if not isinstance(x, pd.DataFrame) or len(x) < 60:
+            continue
+        try:
+            a3 = state(x.h, x.l, x.c, -0.20); a1 = state(x.h, x.l, x.c, -0.10, look=52, minage=6, k=2, cup=False)
+            d = lambda s_: s_.get("d_line") if s_.get("d_line") is not None else s_.get("d_rim")      # noqa: E731
+            res["st"][sym] = [a3["st"], d(a3), a1["st"], d(a1), a3.get("wk"), a1.get("wk")]
+        except Exception:  # noqa: BLE001
+            pass
     for _, r in U.iterrows():          # every listed stock (signals can come from stocks under the index-member liquidity floor)
         res["stocks"][r.symbol] = [r.sector if isinstance(r.sector, str) else None, r.basic_industry if isinstance(r.basic_industry, str) else None,
                                    th_of.get(r.symbol, [])]

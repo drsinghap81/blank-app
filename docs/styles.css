@@ -2481,3 +2481,4 @@ body.classic #ideasbar .nav-5x{display:none}
 .au3-g > summary.au3-h small { margin-left: auto; font-weight: 600; color: var(--slate); font-size: 12px; }
 .au3-g > summary.au3-h:hover { background: color-mix(in srgb, var(--line) 50%, transparent); }
 @media (prefers-reduced-motion: reduce) { .au3-g > summary.au3-h::before { transition: none; } }
+.tdn-col .tdn-sub { position: static; margin: 12px -8px 4px; border-radius: 0; border-top: 1px solid var(--line); }
