@@ -4404,6 +4404,9 @@ def margin_get(_=Depends(auth)):
     return margin_check(force=True)
 
 
+BUY_UNTIL = (14, 30)        # 7 Dec 2026: the last time (IST) waiting buys / baskets are placed once cash is released
+
+
 def auto_trade():
     """the morning automatic sells / buys (once a day each). Same order() path and checks as the app's buttons."""
     t = ist_now(); c = auto_cfg(); day = t.date().isoformat(); hm = (t.hour, t.minute)
@@ -4450,14 +4453,33 @@ def auto_trade():
         log("auto_sell", results=res)
         if res:
             alert("auto", "AUTO SELL", "Automatic system sells: " + "; ".join(res), key=f"autosell:{day}")
-    if c["stock_buy"] and (9, 20) <= hm <= (9, 45) and done.get("buy") != day:
+    if c["stock_buy"] and (9, 20) <= hm <= BUY_UNTIL and done.get("buy") != day:
         M = morning_state()
         if not M.get("done") and hm < (9, 30):
             return                                          # wait for the 09:09 morning check (industry open) a little longer
-        done["buy"] = day; _auto_save(c)
+        # 7 Dec 2026 (Amritpal: "If cash gets released app should proceed with baskets and etfs and mutual funds"): when the cash half
+        # is short, wait (margin re-checked every few minutes) instead of giving up for the day: clean-up sales or a deposit release
+        # the buys up to BUY_UNTIL. At-open limits placed late still go through order()'s live check (refused if the price has run).
         blk = margin_block("cash_block")
         if blk:
-            alert("auto", "AUTO BUY", f"No automatic buys today: {blk}.", key=f"autobuy:{day}"); return
+            if done.get("buy_wait") != day:
+                done["buy_wait"] = day; _auto_save(c)
+                alert("auto", "AUTO BUY", f"Buys waiting for cash: {blk}. They go in as soon as the cash half is covered (clean-up sales "
+                      f"or a deposit), until {BUY_UNTIL[0]:02d}:{BUY_UNTIL[1]:02d} IST.", key=f"autobuywait:{day}")
+            if hm >= BUY_UNTIL:
+                done["buy"] = day; _auto_save(c)
+                alert("auto", "AUTO BUY", f"No automatic buys today: {blk}.", key=f"autobuy:{day}")
+            return
+        done["buy"] = day; _auto_save(c)
+        if done.get("buy_wait") == day:
+            mf = []
+            try:
+                mf = [r.get("name") or r.get("symbol") for r in (_etf_json().get("rows") or []) if r.get("kind") == "fund" and (r.get("market") or "IN") == "IN"
+                      and (r.get("ath") or {}).get("status") in ("breakout", "open") and not r.get("inverse")][:5]
+            except Exception:  # noqa: BLE001
+                pass
+            alert("auto", "AUTO BUY", "Cash half covered - placing today's buys now." + (f" Mutual funds to buy in your MF app: {', '.join(x for x in mf if x)}." if mf else ""),
+                  key=f"autobuygo:{day}")
         S = sized(account_cached(30)); res = []
         buys, held_back = auto_buy_list(S)
         res += [f"{x['symbol']} skipped ({x['why']})" for x in held_back if x.get("cash_reserve")]
@@ -4667,16 +4689,26 @@ def basket_auto():
     (password + AUTO) and Live orders on, every weekday 09:20-09:45 IST each new 'Buy now' basket from the nightly scan goes on Angel
     as GTT buys (same path and checks as the Push button), once per basket. MANUAL NOW switches it off."""
     t = ist_now(); hm = (t.hour, t.minute)
-    if t.weekday() >= 5 or not ((9, 20) <= hm <= (9, 45)):
+    if t.weekday() >= 5 or not ((9, 20) <= hm <= BUY_UNTIL):
         return
     d = _b5_cfg(); a = (d.get("NSE") or {}).get("A") or {}; day = t.date().isoformat()
     if not a.get("on") or not a.get("capital") or a.get("done") == day or not is_live():
         return
-    a["done"] = day; d.setdefault("NSE", {})["A"] = a; p = os.path.join(DATA, "basket5.json"); tmp = p + ".tmp"
-    json.dump(d, open(tmp, "w")); os.replace(tmp, p)
+    p = os.path.join(DATA, "basket5.json")
+
+    def _save(a_):
+        d.setdefault("NSE", {})["A"] = a_; tmp = p + ".tmp"; json.dump(d, open(tmp, "w")); os.replace(tmp, p)
     blk = margin_block("cash_block")
-    if blk:
-        alert("auto", "AUTO BASKETS", f"No automatic baskets today: {blk}.", key=f"autobk:{day}"); return
+    if blk:                     # 7 Dec 2026: wait for cash (clean-up sales / a deposit) until BUY_UNTIL instead of giving up
+        if a.get("wait") != day:
+            a["wait"] = day; _save(a)
+            alert("auto", "AUTO BASKETS", f"Baskets waiting for cash: {blk}. They go in once the cash half is covered, until "
+                  f"{BUY_UNTIL[0]:02d}:{BUY_UNTIL[1]:02d} IST.", key=f"autobkwait:{day}")
+        if hm >= BUY_UNTIL:
+            a["done"] = day; _save(a)
+            alert("auto", "AUTO BASKETS", f"No automatic baskets today: {blk}.", key=f"autobk:{day}")
+        return
+    a["done"] = day; _save(a)
     try:
         BJ = basket_json()
         rows = [r for r in BJ.get("rows") or [] if r.get("state") == "live" and r.get("buy_now") and r.get("variant") in B5_AUTO_VARIANTS
