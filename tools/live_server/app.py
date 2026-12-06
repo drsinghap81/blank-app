@@ -2856,9 +2856,10 @@ def _etf_index(name):
     return " ".join(n.replace("nifty50", "nifty 50").split())
 
 
-def etf_rows(exits=False):
-    """India ETF buy rows (or exit rows with exits=True) in the trade-plan shape. Core ETF per index decides."""
-    F = _etf_json(); rows = [x for x in F.get("rows") or [] if x.get("kind") == "etf" and (x.get("market") or "IN") == "IN" and x.get("ath") and not x.get("inverse")]
+def etf_rows(exits=False, mkt="IN"):
+    """ETF buy rows (or exit rows with exits=True) in the trade-plan shape. Core ETF per index decides. mkt IN (Angel) / US / AU (moomoo,
+    7 Dec 2026)."""
+    F = _etf_json(); rows = [x for x in F.get("rows") or [] if x.get("kind") == "etf" and (x.get("market") or "IN") == mkt and x.get("ath") and not x.get("inverse")]
     by = {}
     for x in rows:
         k = _etf_index(x.get("name")); cur = by.get(k)
@@ -3566,7 +3567,7 @@ def _tb_holds(inst):
 AUTO_RESERVE = float(ENV.get("AUTO_CASH_RESERVE_PCT", "15")) / 100
 FUT_CAP_X = float(ENV.get("FUT_CAP_X", "1.0"))        # futures exposure above this x the account: warning, no new auto futures entries
 FUT_HARD_X = float(ENV.get("FUT_HARD_X", "1.3"))      # above this: red alert
-AUTO_PARTS = ("stock_buy", "stock_sell", "mm_us", "mm_au", "stock_clean", "us_sys", "au_sys")   # us_sys / au_sys (6 Dec 2026): stock systems on moomoo   # stock_clean (5 Dec 2026): sells holdings no live system manages     # mm_*: Top Bottom on moomoo (US / ASX ETFs), tools/live_server/mm_tb.py
+AUTO_PARTS = ("stock_buy", "stock_sell", "mm_us", "mm_au", "stock_clean", "us_sys", "au_sys", "us_etf", "au_etf")   # us_etf / au_etf (7 Dec 2026): ETF ATH on moomoo   # us_sys / au_sys (6 Dec 2026): stock systems on moomoo   # stock_clean (5 Dec 2026): sells holdings no live system manages     # mm_*: Top Bottom on moomoo (US / ASX ETFs), tools/live_server/mm_tb.py
 _MW = dict(t=0, d=None)
 # 5 Dec 2026 (Amritpal: "margins on the expiry day or a day before [are] raised. I don't want a shortfall but still use pledged money to
 # my advantage"; option bots may use "up to half" of the pledge): the margin in use is Angel's utiliseddebits (futures + options + MCX,
@@ -4780,7 +4781,8 @@ def mmplan_job():
         _mmplan["j"] = mm_plan.PlanOrders(moomoo, DATA, mkt_plan, _plan_quote, log=lambda ev, **kw: log(ev, **kw),
                                           alert=lambda text, key=None: alert("mm_plan", "MOOMOO", text, key=key, mk="US"),
                                           live_on=is_live, chase=CHASE, net=TRAIL_GAP, max_value=MM_MAX_ORDER_VALUE,
-                                          candles=_plan_candles)
+                                          candles=_plan_candles,
+                                          etfs=lambda mk, ex: etf_rows(exits=ex, mkt="US" if mk == "US" else "AU"))
     return _mmplan["j"]
 
 
@@ -5101,7 +5103,8 @@ def _auto_loop():
                 mmtb_job().step()
                 try:
                     mmplan_job().step(auto_on=lambda mk: bool(auto_cfg().get("us_sys" if mk == "US" else "au_sys")),
-                                      skipped=lambda mk, sym, asof: skipped("buy", f"{mk}:{sym}", asof))
+                                      skipped=lambda mk, sym, asof: skipped("buy", f"{mk}:{sym}", asof),
+                                      etf_on=lambda mk: bool(auto_cfg().get("us_etf" if mk == "US" else "au_etf")))
                 except Exception as ex:  # noqa: BLE001
                     log("mm_plan_loop_error", error=str(ex)[:200])
         except Exception as ex:  # noqa: BLE001

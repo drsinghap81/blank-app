@@ -37,7 +37,7 @@ MMK = {"US": "US", "ASX": "AU"}                     # plan market -> moomoo mark
 TZ = {"US": ZoneInfo("America/New_York"), "ASX": ZoneInfo("Australia/Sydney")}
 HOURS = {"US": ((9, 30), (16, 0)), "ASX": ((10, 0), (16, 0))}
 TRAIL_AT = {"US": ((8, 30), (9, 29)), "ASX": ((9, 0), (9, 59))}     # the daily stop raise, before the open
-TRAIL_SYS = ("Monthly ATH", "Trend 9/21")
+TRAIL_SYS = ("Monthly ATH", "Trend 9/21", "ETF ATH")     # ETF ATH (7 Dec 2026): the 30-week guard, as Monthly ATH
 
 
 class Refused(Exception):
@@ -45,8 +45,9 @@ class Refused(Exception):
 
 
 class PlanOrders:
-    def __init__(self, mm, data_dir, plan, quote, log, alert, live_on, chase=0.03, net=0.15, max_value=25000.0, now=None, candles=None):
+    def __init__(self, mm, data_dir, plan, quote, log, alert, live_on, chase=0.03, net=0.15, max_value=25000.0, now=None, candles=None, etfs=None):
         self.mm, self.plan, self.quote, self.log, self.alert, self.live_on = mm, plan, quote, log, alert, live_on
+        self.etfs = etfs        # 7 Dec 2026 (Amritpal: ETFs on moomoo auto -> "Yes"): etfs(mk, exits) -> ETF ATH rows in the plan shape
         self.candles = candles
         self.chase, self.net, self.max_value = chase, net, max_value
         self._now = now
@@ -99,7 +100,15 @@ class PlanOrders:
             for r in P.get(k) or []:
                 if r.get("id"):
                     buys.setdefault(r["id"], r)
-        return P, buys, list(P.get("exits") or [])
+        exits = list(P.get("exits") or [])
+        if self.etfs:
+            try:
+                for r in self.etfs(mk, False):
+                    buys.setdefault(r["id"], r)
+                exits += list(self.etfs(mk, True))
+            except Exception as ex:  # noqa: BLE001
+                self.note(mk, f"ETF rows not available ({str(ex)[:60]})")
+        return P, buys, exits
 
     def _ltp(self, sym, mk):
         try:
@@ -217,12 +226,13 @@ class PlanOrders:
         return dict(ok=True, sent=True, mode="LIVE", order_id=oid, msg=f"Sell {qty} {sym} limit {px} sent to moomoo" + ("" if open_now else " (queued for the open)") + ".")
 
     # ------------------------------------------------------------------ every 2 minutes
-    def step(self, auto_on=None, skipped=None):
+    def step(self, auto_on=None, skipped=None, etf_on=None):
         if not (getattr(self.mm, "enabled", False) and getattr(self.mm, "trade_on", False)):
             return
         with self.lock:
             for mk in MMK:
-                if auto_on and auto_on(mk):
+                self.cfg(mk)["etf"] = bool(etf_on and etf_on(mk)); self.cfg(mk)["stocks"] = bool(auto_on and auto_on(mk))
+                if self.cfg(mk)["stocks"] or self.cfg(mk)["etf"]:
                     try:
                         self._auto(mk, skipped)
                     except Exception as ex:  # noqa: BLE001
@@ -239,6 +249,7 @@ class PlanOrders:
 
     def cfg(self, mk):
         c = self.st.setdefault("cfg", {}).setdefault(mk, {}); c.setdefault("capital", 0.0); c.setdefault("risk_pct", 0.5); c.setdefault("max_pos", 13)
+        c.setdefault("etf_max", 5); c.setdefault("stocks", True)
         return c
 
     def set_cfg(self, mk, capital=None, risk_pct=None, max_pos=None):
@@ -255,13 +266,19 @@ class PlanOrders:
     def auto_plan(self, mk, skipped=None):
         """what the automatic pass would do now: (sells, buys, skips) - the same list the app shows and the pre-open pass sends."""
         P, buys, exits = self._rows(mk); B = self.st[mk]; c = self.cfg(mk); asof = P.get("asof")
-        live = {b["key"] for b in P.get("buckets") or [] if b.get("pct", 0) > 0 and b.get("key") in ("mom", "tf")}
+        live = {b["key"] for b in P.get("buckets") or [] if b.get("pct", 0) > 0 and b.get("key") in ("mom", "tf")} if c.get("stocks", True) else set()
+        if c.get("etf"):
+            live.add("etf")
+        isetf = lambda v: (v or {}).get("system") == "ETF ATH"      # noqa: E731
+        n_etf = sum(1 for v in B.values() if v.get("state") in ("open", "pending") and isetf(v))
         sells, out, skip = [], [], []
         for e in exits:
             sym = str(e.get("symbol", "")).replace(".AX", ""); b = B.get(sym)
+            if isetf(e) and not c.get("etf"):
+                continue
             if b and b.get("state") == "open" and (not b.get("system") or not e.get("system") or b["system"] == e["system"]):
                 sells.append(dict(id=e.get("id") or "X-" + sym, symbol=sym, qty=b.get("qty"), why=e.get("why")))
-        cap = float(c["capital"] or 0); n_open = sum(1 for v in B.values() if v.get("state") in ("open", "pending"))
+        cap = float(c["capital"] or 0); n_open = sum(1 for v in B.values() if v.get("state") in ("open", "pending") and not isetf(v))
         seen = set()
         for pid, r in buys.items():
             sym = r["symbol"].replace(".AX", "")
@@ -279,7 +296,9 @@ class PlanOrders:
             q = int(min(cap * c["risk_pct"] / 100 / (E - stop), cap * 0.10 / E, self.max_value / E)) if not why else 0
             if not why and q < 1:
                 why = "too small for one share"
-            if not why and n_open + len(out) >= c["max_pos"]:
+            if not why and isetf(r) and n_etf + sum(1 for o_ in out if o_.get("system") == "ETF ATH") >= c["etf_max"]:
+                why = f"no free ETF place (max {c['etf_max']})"
+            elif not why and not isetf(r) and n_open + sum(1 for o_ in out if o_.get("system") != "ETF ATH") >= c["max_pos"]:
                 why = f"no free place (max {c['max_pos']})"
             row = dict(id=pid, symbol=sym, system=r.get("system"), kind=r.get("kind"), qty=q, price=E, stop=stop, value=round(q * E, 2),
                        risk=round(q * (E - stop), 2), why=why)
@@ -350,7 +369,7 @@ class PlanOrders:
             try:
                 C = [(date.fromisoformat(d), float(c)) for d, c in self.candles(sym, mk) if c]
                 C = [x for x in C if x[0] < today]
-                if e["system"] == "Monthly ATH":
+                if e["system"] in ("Monthly ATH", "ETF ATH"):
                     wk = {}
                     for d, c in C:
                         wk[d + timedelta(days=(4 - d.weekday()) % 7)] = c

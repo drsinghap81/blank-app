@@ -2897,3 +2897,40 @@ def test_moomoo_plan_auto_preopen(tmp_path):
     assert "GMAB" in J.st["US"] and J.st["auto_day"]["US"] == "2026-12-07"
     n0 = len(A.moomoo.orders); J.step(auto_on=lambda mk: mk == "US", skipped=sk); assert len(A.moomoo.orders) == n0     # once a day
     assert not J.auto_plan("US", sk)[1]                                              # already in the book
+
+
+def test_mm_plan_etf_auto(tmp_path):
+    """7 Dec 2026: ETF ATH rows on moomoo - placed when the ETF switch is on, even with the stock systems off; own 5 places."""
+    import mm_plan
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    class MM:
+        enabled = True; trade_on = True; env_name = "SIMULATE"
+
+        def __init__(self):
+            self.placed = []
+
+        def positions(self, m):
+            return []
+
+        def cash(self, m):
+            return 100000
+
+        def place(self, sym, side, qty, ot, px, aux=None, tif="DAY", mk="US", remark=""):
+            self.placed.append((sym, side, qty)); return f"o{len(self.placed)}"
+
+        def order(self, oid, mk="US"):
+            return dict(status="SUBMITTED", dealt=0, avg=0)
+
+        def cancel(self, *a, **k):
+            pass
+    plan = {"asof": "2026-12-04", "buckets": [{"key": "mom", "pct": 50}], "exits": [],
+            "top": [{"id": "ATH-AAA", "symbol": "AAA", "system": "Monthly ATH", "bucket": "mom", "kind": "ATH_BRK", "order": "LIMIT", "price": 100, "ref": 100, "stop": 80}]}
+    etf = lambda mk, ex: [] if ex else [dict(id="ETF-XLP", symbol="XLP", system="ETF ATH", bucket="etf", kind="ATH_BRK", order="LIMIT", price=80.0, ref=80.0, stop=75.0)]  # noqa: E731
+    mm = MM()
+    P = mm_plan.PlanOrders(mm, str(tmp_path), lambda mk: plan if mk == "US" else {}, lambda s, m: 100 if s == "AAA" else 80, lambda *a, **k: None,
+                           lambda *a, **k: None, lambda: True, now=lambda mk: datetime(2026, 12, 7, 9, 5, tzinfo=ZoneInfo("America/New_York")), etfs=etf)
+    P.set_cfg("US", capital=20000)
+    P.step(auto_on=lambda mk: False, etf_on=lambda mk: mk == "US")
+    assert mm.placed == [("XLP", "BUY", 20)]
