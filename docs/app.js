@@ -187,7 +187,7 @@ function setClassic(on, quiet) {
 try { if (localStorage.getItem('td.classic') === '1') setClassic(true, true); } catch (e) { /* */ }
 const IDEA_OF = { bot: 'trends', trd: 'trends' };
 /* 3 Dec 2026: the owner's five tabs (Trade · Ideas · Search · Auto · Portfolio): Today and Markets light up Ideas, Auto has its own tab */
-const NAV5 = { today: 'ideas', mk: 'ideas', mklive: 'ideas', auto: 'auto', tb: 'trade', live: 'trade', basket: 'trade', journal: 'auto' };
+const NAV5 = { today: 'ideas', mk: 'ideas', mklive: 'ideas', auto: 'auto', topdown: 'auto', tb: 'trade', live: 'trade', basket: 'trade', journal: 'auto' };
 const nav5 = () => !isClassic() && !document.body.classList.contains('pub');
 const ATH_GRP = { mom: ['brk', 'near', 'mclose', 'gm', 'tracked'], inv: ['imc', 'fund', 'themes', 'top', 'pie', 'super'], trd: ['wclose', 'dclose', 'ipo', 'short', 'opt'] };
 const athGrp = () => (state.view === 'inv' ? 'inv' : state.view === 'trd' ? 'trd' : 'mom');
@@ -355,17 +355,17 @@ function show(view) {
   state.view = view;
   { const ib = document.getElementById('ideasbar'); if (ib) { const on = ((nav5() && NAV5[view]) || NAV_OF[view]) === 'ideas'; ib.hidden = !on;
       if (on) { const k = IDEA_OF[view] || view; try { localStorage.setItem('td.ideas', k); } catch (e) { /* */ } ib.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.go === k)); } }
-    const lb = document.getElementById('livebar'); if (lb) { const on = !isClassic() && (view === 'live' || view === 'tb' || view === 'auto' || view === 'trade' || view === 'basket' || view === 'journal'); lb.hidden = !on; if (on) lb.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.go === view)); } }
+    const lb = document.getElementById('livebar'); if (lb) { const on = !isClassic() && (view === 'live' || view === 'tb' || view === 'auto' || view === 'topdown' || view === 'trade' || view === 'basket' || view === 'journal'); lb.hidden = !on; if (on) lb.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.go === view)); } }
   const navv = (nav5() && NAV5[view]) || NAV_OF[view] || view;
   document.querySelectorAll('.views:not(.bg-nav) button').forEach((b) => (b.dataset.view === navv ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
   ['ath', 'inv', 'trd'].forEach((k) => { if (k !== view) { const s = document.getElementById('view-' + k); if (s) s.innerHTML = ''; } }); // one #athlist at a time
   document.querySelectorAll('.view').forEach((s) => (s.hidden = s.id !== `view-${view}`));
-  if (view !== 'auto' && document.body.classList.contains('au-dock')) { if (!$('#sheet').hidden) closeSheet(); } au7Dock();
+  if (view !== 'auto' && view !== 'topdown' && document.body.classList.contains('au-dock')) { if (!$('#sheet').hidden) closeSheet(); } au7Dock();
   window.scrollTo(0, 0);
   if (view !== 'bg') document.body.classList.remove('bg-first');
   if (view !== 'bg') bgNav(document.body.classList.contains('mode-bg') ? 'explore' : '');
   setTimeout(liveTag, 1500); setTimeout(liveTag, 4000); if (view === 'trends' || view === 'ath' || view === 'trd') setTimeout(livePoll, 800);
-  ({ today: loadToday, strat: loadStrat, mk: loadMarkets, mklive: loadMkLive, live: loadLive, trade: loadTrade, score: loadScore, basket: loadBasket, auto: loadAuto, journal: loadJournal, trends: loadTrends, ath: loadATH, inv: loadInvest, trd: loadATH, tb: loadTB, oi: loadOI, ratio: loadRatio, results: loadResults, pf: loadPortfolio, bot: loadBottoms, bg: loadBeginner })[view]();
+  ({ today: loadToday, strat: loadStrat, mk: loadMarkets, mklive: loadMkLive, live: loadLive, trade: loadTrade, score: loadScore, basket: loadBasket, auto: loadAuto, topdown: loadTopDown, journal: loadJournal, trends: loadTrends, ath: loadATH, inv: loadInvest, trd: loadATH, tb: loadTB, oi: loadOI, ratio: loadRatio, results: loadResults, pf: loadPortfolio, bot: loadBottoms, bg: loadBeginner })[view]();
 }
 
 /* ------------------------------------------------------------------ Live hero + pie (9 Nov 2026)
@@ -2591,7 +2591,7 @@ const autoLoad = autoLink;
    stocks"). Top-down alignment from tools/align.py (data/scan/align.json, weekly, built each evening): market -> sector -> industry -> theme.
    Green = a weekly cup breakout or a break of the cup's down-trendline in the last 8 weeks and still holding; amber = above a rising
    30-week average; grey = forming inside a cup (under its line) or down. Decision aid only - nothing is filtered by it. */
-const AL_ST = { cup: ['Cup ↑', 'al-y', 2, 'cup breakout'], tl: ['Line ↑', 'al-y', 2, 'trendline break'], up: ['Up', 'al-m', 1, 'uptrend'], base: ['Base', 'al-n', 0, 'forming in a cup'], down: ['Down', 'al-d', 0, 'down'] };
+const AL_ST = { cup: ['Cup ↑', 'al-y', 2, 'cup breakout', 'Cup↑'], tl: ['Trendline ↑', 'al-y', 2, 'trendline break', 'TL↑'], up: ['Up', 'al-m', 1, 'uptrend', 'Up'], base: ['Base', 'al-n', 0, 'forming in a cup', 'Base'], down: ['Down', 'al-d', 0, 'down', 'Down'] };
 async function alLoad() {
   if (state.AL && Date.now() - state.AL._t < 20 * 60e3) return state.AL;
   const j = await getJSON(MAIN + 'data/scan/align.json', 'align').catch(() => null);
@@ -2616,7 +2616,7 @@ const alScore = (sym) => { const L = alOf(sym); return L ? L.filter(([, r]) => r
 function alChips(sym) {
   const L = alOf(sym); if (!L) return '';
   const n = L.filter(([, r]) => r && AL_ST[r.st][2] === 2).length;
-  return `<span class="al-row">${L.map(([k, r, c]) => (r ? `<button class="al-c ${AL_ST[r.st][1]}" data-alg="${c}:${esc(r.name)}" title="${esc(k)}: ${esc(r.name)} · ${esc(alTip(r))}">${k[0]}<i>${AL_ST[r.st][0]}</i></button>`
+  return `<span class="al-row">${L.map(([k, r, c]) => (r ? `<button class="al-c ${AL_ST[r.st][1]}" data-alg="${c}:${esc(r.name)}" title="${esc(k)}: ${esc(r.name)} · ${esc(alTip(r))}">${k[0]}<i>${AL_ST[r.st][4]}</i></button>`
     : `<span class="al-c al-n" title="${k}: not mapped">${k[0]}<i>–</i></span>`)).join('')}<b class="al-sc al-s${n}" title="levels with a cup breakout or trendline break">${n}/4</b></span>`;
 }
 function alFind(key) {
@@ -2638,7 +2638,7 @@ async function alChart(kind, r, back) {
     <p class="tdc-key"><span class="al-c ${AL_ST[r.st][1]}" style="cursor:default">${AL_ST[r.st][0]}</span> ${esc(alTip(r))}${r.rim ? ` · <span style="color:#7a7a7a">- - rim ${fmt(r.rim, 2)}</span>` : ''}${r.line ? ` · <span style="color:#2563EB">— trendline</span>` : ''}</p>
     ${hot.length ? `<p class="tdc-why">Signals in this ${kind.toLowerCase()} now: ${hot.map((m) => `<button class="lv-btn ghost" data-alpv="${esc(m)}">📈 ${esc(m)}</button>`).join(' ')}</p>` : ''}
     ${mem.length ? `<details class="au6-back"><summary>${mem.length} stocks in it</summary><p class="lv-sub">${mem.slice(0, 120).map((m) => `<button class="lv-btn ghost" data-alpv="${esc(m)}">${esc(m)}</button>`).join(' ')}</p></details>` : ''}`;
-  if (document.body.classList.contains('au-dock')) { const tv = document.getElementById('au7tv'), hd = document.getElementById('au7tvh');      /* our own index: no TradingView symbol */
+  if (document.body.classList.contains('au-dock')) { const tv = au7El('au7tv'), hd = au7El('au7tvh');      /* our own index: no TradingView symbol */
     if (tv) tv.innerHTML = ''; if (hd) hd.innerHTML = `<b>${esc(r.name)}</b><small>${esc(kind)} · the app's own weekly index (not on TradingView)</small>`; state.au7last = null; requestAnimationFrame(au7Pos); }
   $('#sheet').hidden = false; document.body.style.overflow = 'hidden'; if (!back) history.pushState({ sheet: 1 }, '');
   document.querySelectorAll('#sheet-body [data-alpv]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.alpv;
@@ -2671,23 +2671,94 @@ function alFlow(box, PV) {
   box.querySelectorAll('[data-alpv]').forEach((b) => b.addEventListener('click', () => { const x = SY.get(b.dataset.alpv) || {};
     btChart({ id: 'plan:' + b.dataset.alpv, name: b.dataset.alpv, bot: x.system || 'Signal', why_list: x.why || '', side: 'BUY', state: 'plan', entry: x.price, stop: x.stop, span: 420 * 86400, chart: { src: 'angel', exch: 'NSE', token: '', und: b.dataset.alpv, iv: 'ONE_DAY' } }); }));
 }
+/* 6 Dec 2026 (Amritpal: "The whole top down thing doesn't suit like this in auto page, too long scroll down" -> "Ok proceed ... am I able to
+   click and see chart there"). Auto keeps a one-line strip; the Top-down screen drills left to right in his order: Market -> Sectors ->
+   Industries / Themes -> Stocks signalling, with the chart column on the right (groups: the app's weekly index with rim + trendline;
+   stocks: TradingView + the app's chart with entry / stop). Tapping a sector narrows the next columns; tapping a group narrows the stocks. */
+function alStrip(box) {
+  const A = state.AL; if (!A) { box.innerHTML = ''; return; }
+  const m = (A.market || [])[0]; const g = (L) => (L || []).filter((r) => AL_ST[r.st][2] === 2).length;
+  box.innerHTML = `<button class="al-strip" id="alstripgo" title="Open the Top-down screen"><b>🧭 Top-down</b>
+    ${m ? `<span class="al-c ${AL_ST[m.st][1]}">Market <i>${AL_ST[m.st][0]}</i></span>` : ''}<span>Sectors <b>${g(A.sectors)}/${(A.sectors || []).length}</b></span>
+    <span>Industries <b>${g(A.industries)}/${(A.industries || []).length}</b></span><span>Themes <b>${g(A.themes)}/${(A.themes || []).length}</b></span><em>Open ›</em></button>`;
+  box.querySelector('#alstripgo').addEventListener('click', () => show('topdown'));
+}
+const tdnSpark = (a) => { const v = (a || []).slice(-52); if (v.length < 2) return ''; const lo = Math.min(...v), hi = Math.max(...v), W = 56, H = 16;
+  const pts = v.map((y, i) => `${(i / (v.length - 1) * W).toFixed(1)},${(H - (hi > lo ? (y - lo) / (hi - lo) : 0.5) * H).toFixed(1)}`).join(' ');
+  return `<svg class="tdn-sp" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>`; };
+async function loadTopDown() {
+  const el = $('#view-topdown'); if (!el) return; $('#title').textContent = 'Top-down'; $('#asof').textContent = '';
+  if (!el.querySelector('.tdn')) el.innerHTML = '<p class="empty">Loading…</p>';
+  const A = await alLoad().catch(() => null);
+  if (!A) { el.innerHTML = '<p class="empty">The top-down data is built by the evening scan - not available yet.</p>'; return; }
+  if (!state._pvLast && isOwner() && lvCfg().url) state._pvLast = await lvApi('/api/auto/preview', { timeout: 30000 }).catch(() => null);
+  const T = state.tdn || (state.tdn = { sec: null, grp: null, mode: 'i' });
+  el.innerHTML = `<div class="tdn">
+    <div class="tdn-top"><button class="lv-btn ghost" id="tdnback">‹ Auto</button><b>Top-down</b><small>weekly, as of ${esc(A.asof || '–')} · <span class="al-c al-y">Cup ↑</span> weekly close above the old high · <span class="al-c al-y">Trendline ↑</span> weekly close above the cup's down-trendline (both in the last 8 weeks, still holding) · <span class="al-c al-m">Up</span> rising 30-week average · <span class="al-c al-n">Base</span> forming under its line</small><span id="tdncrumb"></span></div>
+    <div class="tdn-m" id="tdnm"></div><section class="tdn-col" id="tdns"></section><section class="tdn-col" id="tdni"></section><section class="tdn-col" id="tdnk"></section>
+    <aside class="au7-r tdn-ch" id="au7r" aria-label="Chart"><div class="au7-ph au7-tvh" id="au7tvh"><b>Chart</b><small>tap any row</small></div><div class="au7-tv" id="au7tv"></div><div class="au7-slot" id="au7slot">Tap a market, sector, industry, theme or stock to see its chart here.</div></aside></div>`;
+  el.querySelector('#tdnback').addEventListener('click', () => show('auto'));
+  tdnDraw(el, A, T); au7Dock();
+}
+function tdnDraw(el, A, T) {
+  const SS = A.stocks || {}; const rank = { cup: 0, tl: 1, base: 2, up: 3, down: 4 };
+  const near = (r) => (r.st === 'base' && r.d_line != null ? -r.d_line : 99);
+  const sortL = (L) => [...L].sort((a, b) => rank[a.st] - rank[b.st] || near(a) - near(b));
+  const secOf = {}; Object.values(SS).forEach((v) => { [v[1], ...(v[2] || [])].forEach((g, i) => { if (!g) return; const k = (i === 0 ? 'i:' : 't:') + g; (secOf[k] = secOf[k] || new Set()).add(v[0]); }); });
+  const row = (r, key, kind) => `<button class="tdn-r ${AL_ST[r.st][1]}${T.grp === key || T.sec === key ? ' sel' : ''}" data-k="${esc(key)}" data-kind="${kind}" title="${esc(alTip(r))}">
+      <span class="tdn-n">${esc(r.name.replace(/^NIFTY (INDIA )?/, ''))}${r.n ? ` <small>${r.n}</small>` : ''}</span>${tdnSpark(r.spark)}<span class="tdn-st">${AL_ST[r.st][0]}${r.st === 'base' && r.d_line != null ? `<small>${fmt(-r.d_line, 1)}% to line</small>` : r.st === 'tl' || r.st === 'cup' ? `<small>${r.wk ? r.wk + 'w ago' : 'this week'}</small>` : ''}</span></button>`;
+  const head = (t, L, extra = '') => { const g = L.filter((r) => AL_ST[r.st][2] === 2).length; return `<div class="au7-ph"><b>${t}</b><small>${g} of ${L.length} breaking out</small>${extra}</div>`; };
+  const M = A.market || []; el.querySelector('#tdnm').innerHTML = `<b class="tdn-ml">1 · Market</b>` + M.map((r) => `<button class="tdn-mt ${AL_ST[r.st][1]}" data-k="m:${esc(r.name)}" title="${esc(alTip(r))}"><span>${esc(r.name.replace(/^NIFTY /, 'Nifty ').replace('MIDCAP', 'Midcap').replace('SMALLCAP', 'Smallcap'))}</span>${tdnSpark(r.spark)}<b>${AL_ST[r.st][0]}</b><small>${r.st === 'tl' || r.st === 'cup' ? (r.wk ? r.wk + ' weeks ago' : 'this week') : r.st === 'base' && r.d_line != null ? fmt(-r.d_line, 1) + '% under its line' : ''}</small></button>`).join('');
+  const S = sortL(A.sectors || []); el.querySelector('#tdns').innerHTML = head('2 · Sectors', S, T.sec ? '<button class="tdn-clr" data-clr="sec">show all</button>' : '') + S.map((r) => row(r, 's:' + r.name, 'Sector')).join('');
+  const secName = T.sec ? T.sec.slice(2) : null;
+  const G = sortL((T.mode === 't' ? A.themes : A.industries) || []).filter((r) => !secName || (secOf[(T.mode === 't' ? 't:' : 'i:') + r.name] || new Set()).has(secName));
+  el.querySelector('#tdni').innerHTML = head(`3 · <span class="tdn-seg"><button data-mode="i" aria-selected="${T.mode !== 't'}">Industries</button><button data-mode="t" aria-selected="${T.mode === 't'}">Themes</button></span>`, G,
+    T.grp ? '<button class="tdn-clr" data-clr="grp">show all</button>' : '') + (G.map((r) => row(r, (T.mode === 't' ? 't:' : 'i:') + r.name, T.mode === 't' ? 'Theme' : 'Industry')).join('') || '<p class="muted pad">None in this sector.</p>');
+  // 4 · stocks signalling now (the next-session plan), narrowed by the picks, most aligned first
+  const P = state._pvLast || {}; const SY = new Map();
+  [...(P.buys || []).map((x) => ({ ...x, _app: true })), ...(P.held_back || [])].forEach((x) => { if (!SY.has(x.symbol) && SYSK_ALL[x.system]) SY.set(x.symbol, x); });
+  const inGrp = (sym) => { const v = SS[sym] || [null, null, []]; if (secName && v[0] !== secName) return false; if (!T.grp) return true;
+    const [c, ...n] = T.grp.split(':'); const nm = n.join(':'); return c === 'i' ? v[1] === nm : c === 't' ? (v[2] || []).includes(nm) : true; };
+  const K = [...SY.values()].filter((x) => inGrp(x.symbol)).sort((a, b) => alScore(b.symbol) - alScore(a.symbol));
+  const lateT = (x) => (x.late == null ? '' : x.waits ? `needs +${fmt(-x.late, 1)}%` : x.late <= 1 ? 'fresh' : `${fmt(x.late, 1)}% late`);
+  const lateC = (x) => (x.late == null ? '' : x.waits ? 'lt-w' : x.late <= 1 ? 'lt-f' : x.late > 3 ? 'lt-l' : 'lt-m');
+  const mem = (T.grp || T.sec) && !K.length ? Object.entries(SS).filter(([k]) => inGrp(k)).map(([k]) => k).slice(0, 80) : [];
+  el.querySelector('#tdnk').innerHTML = `<div class="au7-ph"><b>4 · Stocks signalling</b><small>${K.length} · most aligned first</small></div>`
+    + K.map((x) => `<div class="tdn-k"><button class="tdn-sym" data-stk="${esc(x.symbol)}"><b>${esc(x.symbol)}</b><small>${esc(x.system || '')}${x._app ? ' · app buys' : ''}</small><small class="${lateC(x)}">${lateT(x)}</small></button>${alChips(x.symbol)}
+        ${!x._app && x.id && (x.qty_full || 0) > 0 ? `<button class="lv-btn sm" data-mine="${esc(x.id)}" data-sym="${esc(x.symbol)}" data-q="${x.qty_full}" data-k="${esc(x.kind || '')}" data-px="${x.price}" data-st="${x.stop}">Buy</button>` : ''}</div>`).join('')
+    + (K.length ? '' : `<p class="muted pad">No system signal here${P.asof ? '' : ' (open Auto once to load the plan)'}.${mem.length ? ' Its stocks:' : ''}</p>${mem.length ? `<div class="al-gs pad">${mem.map((m) => `<button class="al-g" data-stk="${esc(m)}">${esc(m)}</button>`).join('')}</div>` : ''}`);
+  const crumb = [secName, T.grp ? T.grp.split(':').slice(1).join(':') : null].filter(Boolean);
+  el.querySelector('#tdncrumb').innerHTML = crumb.length ? `<span class="tdn-cr">Market › ${crumb.map(esc).join(' › ')}</span>` : '';
+  // wiring
+  el.querySelectorAll('.tdn-r, .tdn-mt').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.k; const [kind, r] = alFind(k) || [];
+    if (k.startsWith('s:')) { T.sec = T.sec === k ? null : k; T.grp = null; } else if (/^[it]:/.test(k)) T.grp = T.grp === k ? null : k;
+    tdnDraw(el, A, T); if (r) alChart(kind, r, true); }));
+  el.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); T.mode = b.dataset.mode; T.grp = null; tdnDraw(el, A, T); }));
+  el.querySelectorAll('[data-clr]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); if (b.dataset.clr === 'sec') { T.sec = null; T.grp = null; } else T.grp = null; tdnDraw(el, A, T); }));
+  el.querySelectorAll('[data-stk]').forEach((b) => b.addEventListener('click', () => { const sym = b.dataset.stk, x = SY.get(sym) || {};
+    btChart({ id: 'td:' + sym, name: sym, bot: x.system || 'Stock', why_list: x.why || '', side: 'BUY', state: x.system ? 'plan' : 'held', entry: x.system ? x.price : null, stop: x.system ? x.stop : null, span: 420 * 86400,
+      chart: { src: 'angel', exch: 'NSE', token: '', und: sym, iv: 'ONE_DAY' } }, true); }));
+  el.querySelectorAll('[data-mine]').forEach((b) => b.addEventListener('click', () => auMineBuy(b)));
+  alWire(el);
+}
 /* 6 Dec 2026 (Amritpal: "this page has lot of margins on left and right... show chart on the right directly from tradingview, and plan
    something for left"). Wide screens (>= 1200 px) on the Auto tab: plan + money on the left, rows in the centre, and a chart column on the
    right: TradingView's embed on top (NSE isn't licensed for embeds, so Indian stocks show the BSE listing, end of day) and the app's own
    chart with entry / stop under it (the chart sheet docks into that column instead of covering the page). */
-const au7On = () => state.view === 'auto' && window.matchMedia('(min-width: 1200px)').matches;
-function au7Dock() { const on = au7On() && !!document.getElementById('au7slot'); document.body.classList.toggle('au-dock', on);
-  if (on) { const a = document.querySelector('#view-auto .au3'); if (a) { const top = a.getBoundingClientRect().top + window.scrollY;      // the workspace fills the window below the bars
+const au7On = () => (state.view === 'auto' || state.view === 'topdown') && window.matchMedia('(min-width: 1200px)').matches;
+const au7El = (id) => document.querySelector(`#view-${state.view} #${id}`);    /* Auto and Top-down each have a chart column */
+function au7Dock() { const on = au7On() && !!au7El('au7slot'); document.body.classList.toggle('au-dock', on);
+  if (on) { const a = document.querySelector(`#view-${state.view} .au3, #view-${state.view} .tdn`); if (a) { const top = a.getBoundingClientRect().top + window.scrollY;      // the workspace fills the window below the bars
       document.body.style.setProperty('--au7H', Math.max(480, window.innerHeight - top - 4) + 'px'); } requestAnimationFrame(au7Pos); } }
 function au7Pos() {
-  const s = document.getElementById('au7slot'); if (!s || !document.body.classList.contains('au-dock')) return;
+  const s = au7El('au7slot'); if (!s || !document.body.classList.contains('au-dock')) return;
   const r = s.getBoundingClientRect(), B = document.body.style;
   B.setProperty('--au7l', r.left + 'px'); B.setProperty('--au7t', Math.max(r.top, 64) + 'px'); B.setProperty('--au7w', r.width + 'px');
   B.setProperty('--au7h', Math.max(160, Math.min(r.bottom, window.innerHeight - 12) - Math.max(r.top, 64)) + 'px');
 }
 const au7Dark = () => { for (const e of [document.body, document.documentElement]) { const m = getComputedStyle(e).backgroundColor.match(/[\d.]+/g); if (m && !(m.length > 3 && +m[3] === 0)) return (+m[0] + +m[1] + +m[2]) < 384; } return matchMedia('(prefers-color-scheme: dark)').matches; };
 function au7TV(sym, mk) {
-  if (!document.body.classList.contains('au-dock')) return; const box = document.getElementById('au7tv'), hd = document.getElementById('au7tvh'); if (!box || !sym) return; state.au7last = [sym, mk];
+  if (!document.body.classList.contains('au-dock')) return; const box = au7El('au7tv'), hd = au7El('au7tvh'); if (!box || !sym) return; state.au7last = [sym, mk];
   const s = String(sym).replace(/\.(NS|BO|AX|L)$/, ''), nse = !mk || mk === 'NSE';
   const emb = nse ? (TV_IDX[s.toUpperCase()] || 'BSE:' + s.replace(/[-&]/g, '_')) : tvSym(sym, mk);
   const full = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(nse ? tvSym(s, 'NSE') : tvSym(sym, mk));
@@ -2696,7 +2767,7 @@ function au7TV(sym, mk) {
   au7Pos();
 }
 document.addEventListener('scroll', () => au7Pos(), { passive: true, capture: true });
-window.addEventListener('resize', () => { if (state.view === 'auto') au7Dock(); });
+window.addEventListener('resize', () => { if (state.view === 'auto' || state.view === 'topdown') au7Dock(); });
 async function loadAuto() {
   const el = $('#view-auto'); if (!el) return;
   $('#title').textContent = 'Auto trade'; $('#asof').textContent = '';
@@ -2776,7 +2847,7 @@ async function loadAuto() {
   const au7sc = ['.au7-l', '.au7-c'].map((q) => { const x = el.querySelector(q); return x ? x.scrollTop : 0; });   /* keep each panel's place on a re-draw */
   el.innerHTML = `<div class="au3">
     <div class="au7-l"><div class="au7-ph"><b>Plan</b><small>top-down · money · next session's trades</small></div>
-    <details class="au6-next al-flow" id="auflow" open><summary><b>🧭 Top-down</b> <small>market → sectors → industries → themes → stocks: cup breakouts &amp; trendline breaks</small></summary><div class="au6-body" id="auflowb">Loading…</div></details>
+    <div id="alstrip"></div>
     ${money}
     <details class="au6-next" id="aunext"><summary><b>📋 Next session</b> <small>every trade Auto will place, and why others are held back</small></summary><div class="au6-body">Loading…</div></details></div>
     <aside class="au7-r" id="au7r" aria-label="Chart"><div class="au7-ph au7-tvh" id="au7tvh"><b>Chart</b><small>pick a stock</small></div>
@@ -2854,7 +2925,7 @@ async function loadAuto() {
   { const kb = el.querySelector('#aukbots'); if (kb) kb.addEventListener('click', () => killRun('bots')); const ka = el.querySelector('#aukall'); if (ka) ka.addEventListener('click', () => killRun('all'));
     const ks = el.querySelector('#aukstk'); if (ks) ks.addEventListener('click', () => killRun('stocks')); }
   const nx = el.querySelector('#aunext'); if (nx) nx.addEventListener('toggle', () => { if (nx.open) auNext(nx.querySelector('.au6-body')); });
-  { const fb = el.querySelector('#auflowb'); if (fb) alFlow(fb, PV); }
+  { const sb = el.querySelector('#alstrip'); if (sb) alStrip(sb); }
   au7Dock(); if (nx && au7On()) nx.open = true;
   ['.au7-l', '.au7-c'].forEach((q, i) => { const x = el.querySelector(q); if (x && au7sc[i]) x.scrollTop = au7sc[i]; });
   if (document.body.classList.contains('au-dock') && state.au7last && !$('#sheet').hidden) au7TV(...state.au7last);   /* a re-draw keeps the chart */       /* 6 Dec 2026: wide screens keep the plan open in the left column */
@@ -2963,10 +3034,7 @@ function pvRowHtml(r, PV, pvB, pvH) {
   return '';
 }
 
-function pvRowWire(box, r, PV, pvB, pvH) {
-  box.innerHTML = pvRowHtml(r, PV, pvB, pvH);
-  alWire(box);
-  box.querySelectorAll('[data-mine]').forEach((b) => b.addEventListener('click', async () => {
+async function auMineBuy(b) {
     const sym = b.dataset.sym, q0 = +b.dataset.q, stopK = isStopK(b.dataset.k), p = +b.dataset.px;
     const how = stopK ? `a GTT buy on Angel at the trigger ${fmt(p, 2, 'en-IN')} (it waits until the price reaches it; a capped limit if already above)`
       : `a limit buy near ${fmt(p, 2, 'en-IN')} at the open (after-market order now; refused in market hours if the price has run)`;
@@ -2976,7 +3044,11 @@ function pvRowWire(box, r, PV, pvB, pvH) {
     b.disabled = true; b.textContent = '…';
     try { const j = await lvApi('/api/order', { method: 'POST', body: JSON.stringify({ id: b.dataset.mine, qty: q, confirm: `BUY ${q} ${sym}`, mine: true }), timeout: 30000 });
       b.textContent = j.sent ? 'Sent ✓' : 'Dry run ✓'; alertMsg((j.sent ? '' : 'Dry run (Live orders OFF): ') + (j.msg || 'sent') + (j.protect ? ` Stop GTT after the fill: ${fmt(j.protect.trigger, 2, 'en-IN')}.` : ''), true);
-    } catch (e) { b.disabled = false; b.textContent = 'Buy'; alertMsg(`${sym}: ${e.message}`); } }));
+    } catch (e) { b.disabled = false; b.textContent = 'Buy'; alertMsg(`${sym}: ${e.message}`); } }
+function pvRowWire(box, r, PV, pvB, pvH) {
+  box.innerHTML = pvRowHtml(r, PV, pvB, pvH);
+  alWire(box);
+  box.querySelectorAll('[data-mine]').forEach((b) => b.addEventListener('click', () => auMineBuy(b)));
   box.querySelectorAll('[data-pvchart]').forEach((b) => b.addEventListener('click', () => { const sym = b.dataset.pvchart;
     const x = [...(PV.clean || []), ...(PV.clean_kept || []), ...(PV.sells || [])].find((y) => y.symbol === sym) || {};
     btChart({ id: 'hold:' + sym, name: sym, bot: 'Holding', why_list: x.why || '', ltp: x.ltp, side: 'BUY', state: 'held', entry: x.avg || null, stop: null, span: 420 * 86400,
