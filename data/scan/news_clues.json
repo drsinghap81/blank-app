@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-06 10:25 UTC",
+"generated": "2026-12-06 21:32 UTC",
 "method": "News clues: government / regulator actions that can move a whole industry (22 Nov 2026, Amritpal, after the PSU-bank look-back\nfound the 21 Oct \"FDI cap in PSU banks to 49%\" report a week before the rally: \"add all authentic news clues, especially similar\ntypes as for PSU\").\n\nSources (checked from GitHub Actions 22 Nov 2026):\n  official  RBI press releases + notifications (rbi.org.in RSS); government outlets in Google News (PIB, DD News, News On AIR)\n  reports   Google News RSS, India edition, ONLY from named financial / national outlets (OUTLETS) - shown as \"Report\"\nEvent types searched (TYPES): FDI / foreign-ownership caps, Cabinet approvals and outlays, PLI, anti-dumping / safeguard / customs\nduty, export bans / curbs, minimum import price, bank mergers, privatisation / stake sales, GST rate changes, MSP / FRP,\nDefence Acquisition Council approvals, ethanol blending, RBI rule changes, plus \"government plans / considering\" reports.\nEach item is matched to NSE basic industries by keywords (IND_KEYS). Direction is only marked where the words say it\n(denies / no plan / rollback / ban = negative). Nothing here is a tested signal - it tells you a story exists.\nWrites data/scan/news_clues.json (last 60 days, de-duplicated).",
 "items": [
 {
@@ -13,6 +13,77 @@
 "industries": [
 "Power Generation",
 "Other Electrical Equipment"
+],
+"neg": false
+},
+{
+"key": "budgettorationalisemoreimporttariffscutdutiesforgreenenergy",
+"date": "2026-12-06",
+"title": "Budget to rationalise more import tariffs, cut duties for green energy",
+"url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxPaWFpSVVaZUVCQ29GbzA2a1ZzMkFsb0xTZFNmOVkwLXZwLVkxck5HT1h5U3dSeWluTzkySV9qTkQ0UnlSUjd6U3F3TXVRWFNkNGhmNUJId29FclNOblgxLU9rekxVdDZLYXBNMHVmWXRZT3lhTnI3ZmtNczFfSDF0UXVIYU94MHVEcHR2RndtOEp3ZXR4VFZZVldxUUV6SWUzRGlUZlBJRm4wX3Jody03dS0zNFBqTVh6RzlacEQ0Z2NSVHR0V3FVRFFOM2ExSy000gHWAUFVX3lxTFBuX2R3VUFnSnJIekZSVzd2Qk05NTQxQngxMFA1c1VxeVZaU1dadko0bG0yTWd5ZVpZQmJydzlVdEVjNE9aUGdxbEV6NVFPdnBVMllONjUwSU9QRWRaNFRUekgzMVowSm1iSkN1eE9YeGtReE85QUtoVkxJS3JmX1VZSFRQLXVoNmF2VTZMeXIteFBQTHVKcnBGOGFKRnhYX3daaEFEUkFhY2lkZWJObkxybU92TUM1bHYwb0tyLW54UGkzWW5RMVhEbHVCdklGV0xPUUpWdGc?oc=5",
+"source": "Business Standard",
+"official": false,
+"type": "Duty / trade",
+"industries": [
+"Power Generation",
+"Other Electrical Equipment"
+],
+"neg": false
+},
+{
+"key": "customsdutyreliefforgreenenergyinputslikely",
+"date": "2026-12-06",
+"title": "Customs duty relief for green energy inputs likely",
+"url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPSHJfRm5ITzktSmNJcFBhMGRvOU9oZGFqZ2h2SnNfZUpISGsxa0JYT2QxRUZZQVd5TURGZkpuTm5Nb2RVUk9fMDc4anlWR3VDOFM2aHJibGNhMjJMc2d5Q1hnSGJqeUlKdGVENEROVldYcVZRc2JaUjhkNkRiV2tuYkpQLTUzOHN2bGl3SWZweXV5bzVrSDdObDZFOVZ6YlUtakVYUEoycmY1NnfSAbIBQVVfeXFMUEtNUmFha3RVcEJUVHltMGVkU1lPalVUeVRqVVpnNFkxWVNiLURIZmN4UmlJdWtLNEJpcGhhYU9sdHBubUM1ZHJJLTRnaml2cmxlS0ZULTl6SlJCTnBtQ2EyVGN2N2JHVmxvdWczNnp2MGVCTUFmZ29uWERCbkJqQ0tsa1VDaENhemJDVlA3ZmM4VHFVR2ZaYkRIcFRoV2w0RDVBZzA5QTlGcWFmeWdZOGdxZw?oc=5",
+"source": "The Financial Express",
+"official": false,
+"type": "Duty / trade",
+"industries": [
+"Power Generation",
+"Other Electrical Equipment"
+],
+"neg": false
+},
+{
+"key": "afterfallingfor2yearsgoldsmugglingseizuresriseonimportdutyhike",
+"date": "2026-12-06",
+"title": "After falling for 2 years, gold smuggling, seizures rise on import duty hike",
+"url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxPNHpsVlU4YlVIaExyX1RHbFdoSkMzUlpGSXpUd1lONnZWdWZVODZNNWZPVkNiVmhFY0Q2dWMzVlJ6TXBKd0xlcUhEdzVQWUxZTWp2ei1GRm5sWmVuVzNhSE5TT0pvQS1UUVB0VnhKY2twamN6NG5fRnU2RVdVYUpndF9FejUyVi1DdEw4c3h0bmRZSTZhUnI0N2pFWndPM0lMb3EwdDRlRkZKMGpXRFRyYVVQWkxEaGdZOTVndWJWM19abzlUU01vbTZ5S1RjSjRUZ0HSAdIBQVVfeXFMTzR6bFZVOGJVSGhMcl9UR2xXaEpDM1JaRkl6VHdZTjZ2VnVmVTg2TTVmT1ZDYlZoRWNENnVjM1ZSek1wSndMZXFIRHc1UFlMWU1qdnotRkZubFplblczYUhOU09Kb0EtVFFQdFZ4SmNrcGpjejRuX0Z1NkVXVWFKZ3RfRXo1MlYtQ3RMOHN4dG5kWUk2YVJyNDdqRVp3TzNJTG9xMHQ0ZUZGSjBqV0RUcmFVUFpMRGhnWTk1Z3ViVjNfWm85VFNNb202eUtUY0o0VGdB?oc=5",
+"source": "The Financial Express",
+"official": false,
+"type": "Duty / trade",
+"industries": [
+"Gems Jewellery And Watches"
+],
+"neg": false
+},
+{
+"key": "asustightenschinachipcurbsindiagetsanaiopportunity",
+"date": "2026-12-06",
+"title": "As US tightens China chip curbs, India gets an AI opportunity",
+"url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxNVXZmWHV1ZVpkbnRtbGptQnhOMXhsRTFZZjFtNHFoemhaU2Y2U0ZMR0pSQldtekZ1ZHV5eWwyUWJSU1U2M000YUhhQ1pCQUx0bXkzMldCNWNYZ2FlLWp3THVSR2o4WV9zN3k1eHdmYjFKVkRhMC02Q3lPdVdhR2JaQk1SQXI2TkM0WmJlOWRSUkFEdGUxV3NRQm1mNEZHSm8yOHRabHhLRmZsRDdkSDdScjluMzl3SFJtU0FNeENYeUhlcXZpZW5EaDIyRk5wYWhMdERzMHhXclRHUmRUMWlzc3pfdm9SQ1RVUWFN0gHwAUFVX3lxTE5DYi0xOExRUlBtNzhKZU4zMjNDQkNHQllnVXk4VlBLRmY1cTBfS0t0eFJqLV9xU3dvbWlHaEtxRXhYajVtb1hDVXNRbEdDVHZjRHd0eWxhelFPSXpvNDhDVVFQR2tPMlVfcmN1MDZVclVEUHRiWXhUZTNtWmhTM0JMRVF1b01KY29YVlJWTHdIWEtPMXhJTjRyd0RRcXBNX1U3V19FVEwwUVA1VXR5WEMzeDBNWWZZcGJpLXdVeExCTGQ2ZC1pSnQ5QVBnUFh5OGZPZ3FwcV9TRmRRSTEtamh1NWFONTVmRXNoSFlHR2VaMw?oc=5",
+"source": "The Economic Times",
+"official": false,
+"type": "Duty / trade",
+"industries": [
+"Computers Hardware & Equipments",
+"Consumer Electronics",
+"Industrial Products"
+],
+"neg": true
+},
+{
+"key": "switchingtofastlaneinafirstmarutislocalsalescrosstwomillionmarksmallcarssetforgrowt",
+"date": "2026-12-06",
+"title": "Switching to fast lane: 'In a first, Maruti's local sales cross two million mark, small cars set for growt",
+"url": "https://news.google.com/rss/articles/CBMirwJBVV95cUxPOXNiNXV4TFFWbXE3Z3BRdHRWZ2l5VG92UWl1Y05GbDFmQWtCQ3dxWEFSS2VMRWQzbkl5MVExTVZIZWhOSDUtMnp0TzBzV0lJVDVwZDVuZG5PdGRyYVBXbDhDbWFGcmhqX1lsalRCVWtwX0FjeGZqVTdfSWI3RmxVSFQ4Q2ladGJKWDZtQWF6ZjBaRGczTmZvQm1kSVl2YmRYVHZlM3AybFlUT1JXQWhJc2dhdmR4MDFuZXdPNER2aFR0eXBiOGtNNmFBazBVamNGTU9QdEtfODNnbk1ETGo0MFdtVHphNDRiUldnQ1ZQU19DTVNnRkJRV2NVT05PaGlnUTB0Y2JpSjY5QXYzeF9RWGxJOFFfdE51NFNiQzk5NG9Sa2Q0a2NoSF9obk1NN2PSAagCQVVfeXFMUHd1TVdleU0tWDhUN1N4cTlvV0dNdHVGclFaQkVtSmFtdktHalNVckIydHExQ3NaeVVoQ1JfdXdXeWxUMlYwMF80OXgtOHB6azFXQnF6N2hJa2dsWmF0NmcxSHlCRFN0ZFJYUjd2bHhjODBzbHg3M20xTG0yZW9IV2ZPTVFwa0JqbGl4MG91WXZHRWs1VmhmaDNnb1RHVTMtOXlqMHR4T1hDOUczODdodldWXzAwOGEwVG9fbHdMWUF6TXUwSC1XOXp0OWFwblR6djRhUUNIdFUzUFdvTXpIZUtuX3ktRVpVZVdpUGpkTGwzU1NtM0drcnpQOFB4Q1lPTWM4dlhxR1hOM21ZSEJsc3ctdHdZSk5OMldNNWZMcThmNS16Tlc2VFM?oc=5",
+"source": "The Economic Times",
+"official": false,
+"type": "Tax / GST",
+"industries": [
+"Passenger Cars & Utility Vehicles",
+"2/3 Wheelers",
+"Auto Components & Equipments"
 ],
 "neg": false
 },
@@ -151,6 +222,21 @@
 "Railway Wagons",
 "Civil Construction",
 "Road Assets - Toll Annuity Hybrid-Annuity"
+],
+"neg": false
+},
+{
+"key": "halsnewgenerationmaritimeutilityhelicopterclearsmaidenflighttest",
+"date": "2026-12-04",
+"title": "HAL's new-generation maritime utility helicopter clears maiden flight test",
+"url": "https://news.google.com/rss/articles/CBMi-wFBVV95cUxNWkVKUEhDdmtjWWp4ZGFEYUZqYnlKTFFtcDR4SnZxS3BGeERfQm1Da2U5OUtpZ1MxdzhXYVJvbjZwRHJDa01famx0U0N2LU8yMU9xTlFjNng4S3VFWm02cHE2ZmNOSU9OdE9yVjYzQXQyUS1HY1VfSW11X3VpODdaY2tHTkZRRVNpa2E5QUFrQUVObldBa2RVMWFjX2k0MUdCSFpPc1pRZkRrTzFIR25yMG85VVlSYkR2UnYwSy16TkpxSkdoYk9WbU9FVkRzeXVvUDRfN1ZNbk44YUt4SmoxdFZKcU1BMkRuMVZua21sQ0NiSVVXNFE3THkwMNIBgAJBVV95cUxOc2hnTk40QXA2ZG5lMXFPM05tb1FmTk5QSkhJQmJHWDlpWVM1OVBaWGt3NHNpSkl0RXhEbnY4WmcwSXZ5V3ZycnlsZU16ZDQ0WG5wRk4zaUtUVWVhMnB6RWNmWkgtODdmZl9aamVGZ3ZPeEJGbldCVHp0NWs0aG03ZWFEYmpxVnU5MFRGY29UX3ZzRmhqUkZRSTVya2llUjhGazVsUkZDREhyNUtSbW1qeWR3VnJKVDFpd2tJcGN1Y1FiWC1uWk1QQ3AxZHAzYTZVZEc0elZ5dUlnYldQVUpZNjUwOUtFSUlDUzE0bUdKVmN6LUtpRzduNnhrd1dlZ19u?oc=5",
+"source": "Business Standard",
+"official": false,
+"type": "Defence",
+"industries": [
+"Ship Building & Allied Services",
+"Shipping",
+"Port & Port services"
 ],
 "neg": false
 },
@@ -3938,6 +4024,8 @@
 "by_industry": {
 "Power Generation": [
 "solarindustryseeksincentiveschemetocutrelianceonimportedmachinery",
+"budgettorationalisemoreimporttariffscutdutiesforgreenenergy",
+"customsdutyreliefforgreenenergyinputslikely",
 "investmentsundersolarplischemerise25to81000crorebyoctober",
 "cabinetapprovesrs5070crorepmsuryasarovaryojanatodevelop5000mwfloatingsolarcapacity",
 "cabinetclearsgreenenergycorridorphaseiiiwithrs186lakhcroreoutlay",
@@ -3949,6 +4037,8 @@
 ],
 "Other Electrical Equipment": [
 "solarindustryseeksincentiveschemetocutrelianceonimportedmachinery",
+"budgettorationalisemoreimporttariffscutdutiesforgreenenergy",
+"customsdutyreliefforgreenenergyinputslikely",
 "investmentsundersolarplischemerise25to81000crorebyoctober",
 "cabinetapprovesrs5070crorepmsuryasarovaryojanatodevelop5000mwfloatingsolarcapacity",
 "cabinetclearsgreenenergycorridorphaseiiiwithrs186lakhcroreoutlay",
@@ -3959,6 +4049,7 @@
 "chinaconsidersnewexportcurbsonsolaraibiotech"
 ],
 "Gems Jewellery And Watches": [
+"afterfallingfor2yearsgoldsmugglingseizuresriseonimportdutyhike",
 "goldsmugglingseizuresriseafterimportdutyhikewhyaremoreillegalshipmentsbeingcaughtacrossind",
 "illegalgoldrushseizuresofsmuggledgoldjumpafterdutyhike",
 "edraidsjewellersinchennairajkotandkolkataoverallegedgoldimportdutyevasion",
@@ -3978,6 +4069,96 @@
 "indiasgoldimportroutechangingcourseforabenefitalljewellerswant",
 "indiasgoldimportsdrop27aftercustomsdutyhiketo15",
 "goldsilverimportsbybanksnominatedagenciestoattract3igst"
+],
+"Computers Hardware & Equipments": [
+"asustightenschinachipcurbsindiagetsanaiopportunity",
+"62500croremobilephonemanufacturingschemetoboostindiaselectronicssector",
+"howindiaisbuildingitssemiconductorecosystemfromelectronicsmanufacturingtosemicon20",
+"stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
+"plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
+],
+"Consumer Electronics": [
+"asustightenschinachipcurbsindiagetsanaiopportunity",
+"62500croremobilephonemanufacturingschemetoboostindiaselectronicssector",
+"howindiaisbuildingitssemiconductorecosystemfromelectronicsmanufacturingtosemicon20",
+"stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
+"plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
+],
+"Industrial Products": [
+"asustightenschinachipcurbsindiagetsanaiopportunity",
+"62500croremobilephonemanufacturingschemetoboostindiaselectronicssector",
+"howindiaisbuildingitssemiconductorecosystemfromelectronicsmanufacturingtosemicon20",
+"stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
+"plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
+],
+"Passenger Cars & Utility Vehicles": [
+"switchingtofastlaneinafirstmarutislocalsalescrosstwomillionmarksmallcarssetforgrowt",
+"blackmasstoendchinasourcingdependenceevbatteryrecyclingtoboostindiascriticalmineralssuppl",
+"jswseeksreopeningofautoplischeme",
+"carbikeinsurancerulesmaychangegovtplanshigherpremiumsnofuelwithoutinsuranceaspartofmaj",
+"autoplischemedisburses4385croreinfirsteightmonthsoffy27",
+"pliautodisbursementssurgeto4385croreinfy27",
+"autoplischemedisburses4385croreinfy27investmentsexceedtargetby24",
+"pliautoschemerecordsrs4385crincentivedisbursementincurrentfiscalgovt",
+"pliautoschemeincentivedisbursementsreachrs4385croreinvestmentssurpasstarget",
+"plischemeforautomobilesectorrecords4385croreincentivedisbursementinfy202627",
+"pliautoschemegovernmentdisbursesrs4385croreincentivesinfy27",
+"autoplipayoutshit4365croresofarinfy27",
+"indiasevecosystemexpandswithover46lakhvehiclessupportedundermhischemes",
+"autoplireportcardinvestmenthits104oftargetsalesjust23industryflagslocalisationcompliance",
+"bajajautotopsautoplipayoutsinfy26aheadoftatamotorsolareport",
+"whyindiasblackmassexportbanmattersforitsevbatteryambitions",
+"indiaslithiumionbatteryblackmassexportbanwhatitmeansforrecyclersandevmakers",
+"samvat2083canautostocksbeatthegsthangoverafteran82rallyand35crash",
+"navratricarsalesfall22aslastyearsgstcuteffectfadesevsalesrise27",
+"indiasfestivecarbuyingjoyridemayhitpricehikebump",
+"gstcouncilproposes5gstoptionforevpassengertransportrentals"
+],
+"2/3 Wheelers": [
+"switchingtofastlaneinafirstmarutislocalsalescrosstwomillionmarksmallcarssetforgrowt",
+"blackmasstoendchinasourcingdependenceevbatteryrecyclingtoboostindiascriticalmineralssuppl",
+"jswseeksreopeningofautoplischeme",
+"carbikeinsurancerulesmaychangegovtplanshigherpremiumsnofuelwithoutinsuranceaspartofmaj",
+"autoplischemedisburses4385croreinfirsteightmonthsoffy27",
+"pliautodisbursementssurgeto4385croreinfy27",
+"autoplischemedisburses4385croreinfy27investmentsexceedtargetby24",
+"pliautoschemerecordsrs4385crincentivedisbursementincurrentfiscalgovt",
+"pliautoschemeincentivedisbursementsreachrs4385croreinvestmentssurpasstarget",
+"plischemeforautomobilesectorrecords4385croreincentivedisbursementinfy202627",
+"pliautoschemegovernmentdisbursesrs4385croreincentivesinfy27",
+"autoplipayoutshit4365croresofarinfy27",
+"indiasevecosystemexpandswithover46lakhvehiclessupportedundermhischemes",
+"autoplireportcardinvestmenthits104oftargetsalesjust23industryflagslocalisationcompliance",
+"bajajautotopsautoplipayoutsinfy26aheadoftatamotorsolareport",
+"whyindiasblackmassexportbanmattersforitsevbatteryambitions",
+"indiaslithiumionbatteryblackmassexportbanwhatitmeansforrecyclersandevmakers",
+"samvat2083canautostocksbeatthegsthangoverafteran82rallyand35crash",
+"navratricarsalesfall22aslastyearsgstcuteffectfadesevsalesrise27",
+"indiasfestivecarbuyingjoyridemayhitpricehikebump",
+"gstcouncilproposes5gstoptionforevpassengertransportrentals"
+],
+"Auto Components & Equipments": [
+"switchingtofastlaneinafirstmarutislocalsalescrosstwomillionmarksmallcarssetforgrowt",
+"blackmasstoendchinasourcingdependenceevbatteryrecyclingtoboostindiascriticalmineralssuppl",
+"jswseeksreopeningofautoplischeme",
+"carbikeinsurancerulesmaychangegovtplanshigherpremiumsnofuelwithoutinsuranceaspartofmaj",
+"autoplischemedisburses4385croreinfirsteightmonthsoffy27",
+"pliautodisbursementssurgeto4385croreinfy27",
+"autoplischemedisburses4385croreinfy27investmentsexceedtargetby24",
+"pliautoschemerecordsrs4385crincentivedisbursementincurrentfiscalgovt",
+"pliautoschemeincentivedisbursementsreachrs4385croreinvestmentssurpasstarget",
+"plischemeforautomobilesectorrecords4385croreincentivedisbursementinfy202627",
+"pliautoschemegovernmentdisbursesrs4385croreincentivesinfy27",
+"autoplipayoutshit4365croresofarinfy27",
+"indiasevecosystemexpandswithover46lakhvehiclessupportedundermhischemes",
+"autoplireportcardinvestmenthits104oftargetsalesjust23industryflagslocalisationcompliance",
+"bajajautotopsautoplipayoutsinfy26aheadoftatamotorsolareport",
+"whyindiasblackmassexportbanmattersforitsevbatteryambitions",
+"indiaslithiumionbatteryblackmassexportbanwhatitmeansforrecyclersandevmakers",
+"samvat2083canautostocksbeatthegsthangoverafteran82rallyand35crash",
+"navratricarsalesfall22aslastyearsgstcuteffectfadesevsalesrise27",
+"indiasfestivecarbuyingjoyridemayhitpricehikebump",
+"gstcouncilproposes5gstoptionforevpassengertransportrentals"
 ],
 "Coal": [
 "renewcoalindiaseeklowerincentivesundercentres7280crorerareearthmagnetscheme",
@@ -4215,6 +4396,62 @@
 "cabinetapprovestwoflyoversondelhismbroad",
 "cabinetclearsrs18662croreunderwaterroadrailtunnelunderbrahmaputrainassam"
 ],
+"Ship Building & Allied Services": [
+"halsnewgenerationmaritimeutilityhelicopterclearsmaidenflighttest",
+"cabinetclears12980crorebharatmaritimeinsurancepooltoreduceexternaldependency",
+"defenceindexsurges5intwodayshaldynamatictechhit52weekhighs",
+"indiasdefenceboomentersitsnextphasewhybelandsolarindustriesareinfocus",
+"bemlsharessurge17tohit52weekhighamidrallyindefencestockshereswhatinvestorsshouldknow",
+"2014crorefornewassamgreenfieldairport4000croreboosttotamilnaduportunioncabinetsbigdecision",
+"belhalsoilthreedefencestockstobuypostq2resultswhatmofslsays",
+"defencestocks37lkcrorderpipeline20capexboost3stocksmotilaloswalprefers",
+"cabinetapprovesrs4288croresecondcontainerterminalatkamarajarportintamilnadu",
+"cabinetapprovesrs4288crsecondcontainerterminalinkamarajarportandrs2014crsilcharairport",
+"newassamairporttotamilnaduportexpansioncabinetclears18000croreinfrastructureprojects",
+"cabinetapproves4288crorecontainerterminalprojectatkamarajarport",
+"indiaclearsdefenceacquisitionproposalsworthrs360lakhcrore",
+"dacclearsdefenceacquisitionproposalsworthrs212lakhcrore82procurementfromindianindustry",
+"indiasfirstportbasedemethanolplanttocomeupingujaratskandlawithinvestmentofrs2300crore",
+"dacclearsdefenceacquisitionproposalsworthrs110lakhcrore",
+"hyundaisamsungeyeindiasshipbuildingpushascentrelinesuprs69725crorepackage",
+"defencestockstakeoffbharatdynamicsbelbharatforgerally3keytriggersdrivingthegains",
+"worldairforcesdirectoryindiarafaleactivefighterjetsinventoryreducedto32from35defenceminist",
+"planforbiggerheavierstealthynextgenerationdestroyersgetsdefencecouncilsapproval",
+"defenceministryclears212lakhcroremilitaryacquisitionsincluding200helicopters",
+"dacclearsdefenceprocurementproposalsworth212lakhcrore",
+"defenceacquisitioncouncilclearscapitalacquisitionproposalswortharound212lakhcrore",
+"dronesgunsandmissileshieldsdacclearsrs212lakhcroredefenceproposalsforarmedforces",
+"dacclearsdefenceacquisitionproposalsworth212lakhcrore82tobesourceddomestically",
+"defenceministryclears212trillioninproposalsforthearmedforces",
+"rajnathleddefencecouncilclearsrs21lakhcrproposalsforchoppersairdefencesystemsdronesra",
+"dronesgunshelicoptersdacclearsrs212lakhcroredefencebuys",
+"bigupdatefordefencestocksdacclearsrs212lakhcroreproposalshereswhyhalbelbdlotherscouldbenef",
+"adanigroupsvizhinjamportstakesalekeralamassemblyrecordscontradictstatesclaimofbeingkeptint"
+],
+"Shipping": [
+"halsnewgenerationmaritimeutilityhelicopterclearsmaidenflighttest",
+"cabinetclears12980crorebharatmaritimeinsurancepooltoreduceexternaldependency",
+"2014crorefornewassamgreenfieldairport4000croreboosttotamilnaduportunioncabinetsbigdecision",
+"cabinetapprovesrs4288croresecondcontainerterminalatkamarajarportintamilnadu",
+"cabinetapprovesrs4288crsecondcontainerterminalinkamarajarportandrs2014crsilcharairport",
+"newassamairporttotamilnaduportexpansioncabinetclears18000croreinfrastructureprojects",
+"cabinetapproves4288crorecontainerterminalprojectatkamarajarport",
+"indiasfirstportbasedemethanolplanttocomeupingujaratskandlawithinvestmentofrs2300crore",
+"hyundaisamsungeyeindiasshipbuildingpushascentrelinesuprs69725crorepackage",
+"adanigroupsvizhinjamportstakesalekeralamassemblyrecordscontradictstatesclaimofbeingkeptint"
+],
+"Port & Port services": [
+"halsnewgenerationmaritimeutilityhelicopterclearsmaidenflighttest",
+"cabinetclears12980crorebharatmaritimeinsurancepooltoreduceexternaldependency",
+"2014crorefornewassamgreenfieldairport4000croreboosttotamilnaduportunioncabinetsbigdecision",
+"cabinetapprovesrs4288croresecondcontainerterminalatkamarajarportintamilnadu",
+"cabinetapprovesrs4288crsecondcontainerterminalinkamarajarportandrs2014crsilcharairport",
+"newassamairporttotamilnaduportexpansioncabinetclears18000croreinfrastructureprojects",
+"cabinetapproves4288crorecontainerterminalprojectatkamarajarport",
+"indiasfirstportbasedemethanolplanttocomeupingujaratskandlawithinvestmentofrs2300crore",
+"hyundaisamsungeyeindiasshipbuildingpushascentrelinesuprs69725crorepackage",
+"adanigroupsvizhinjamportstakesalekeralamassemblyrecordscontradictstatesclaimofbeingkeptint"
+],
 "Public Sector Bank": [
 "servicesatsomepsubankshitasunionsobservestrikeagainstidbiprivatisation",
 "ciiwantsforeigninvestmentcapinpsubanksraisedto49",
@@ -4238,24 +4475,6 @@
 "cabinetapprovesrs25530croresarthakpdsschemetomodernisepublicdistributionsystem",
 "amonthafterliftingofbanwheatexportsrisefourfoldshowsdata",
 "noplantoreduceimportdutiesonpulsesofficial"
-],
-"Computers Hardware & Equipments": [
-"62500croremobilephonemanufacturingschemetoboostindiaselectronicssector",
-"howindiaisbuildingitssemiconductorecosystemfromelectronicsmanufacturingtosemicon20",
-"stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
-"plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
-],
-"Consumer Electronics": [
-"62500croremobilephonemanufacturingschemetoboostindiaselectronicssector",
-"howindiaisbuildingitssemiconductorecosystemfromelectronicsmanufacturingtosemicon20",
-"stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
-"plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
-],
-"Industrial Products": [
-"62500croremobilephonemanufacturingschemetoboostindiaselectronicssector",
-"howindiaisbuildingitssemiconductorecosystemfromelectronicsmanufacturingtosemicon20",
-"stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
-"plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
 ],
 "Life Insurance": [
 "insurancesectorroundupbiggestmadealsof2026",
@@ -4300,59 +4519,6 @@
 "sectoraldeploymentofcreditbynbfcoctober2026",
 "governorreservebankofindiameetsmanagingdirectorschiefexecutiveofficersofselectnbfcshfcsand",
 "reservebankofindianonbankingfinancialcompaniessecuritisationtransactionsamendmentdirection"
-],
-"Ship Building & Allied Services": [
-"cabinetclears12980crorebharatmaritimeinsurancepooltoreduceexternaldependency",
-"defenceindexsurges5intwodayshaldynamatictechhit52weekhighs",
-"indiasdefenceboomentersitsnextphasewhybelandsolarindustriesareinfocus",
-"bemlsharessurge17tohit52weekhighamidrallyindefencestockshereswhatinvestorsshouldknow",
-"2014crorefornewassamgreenfieldairport4000croreboosttotamilnaduportunioncabinetsbigdecision",
-"belhalsoilthreedefencestockstobuypostq2resultswhatmofslsays",
-"defencestocks37lkcrorderpipeline20capexboost3stocksmotilaloswalprefers",
-"cabinetapprovesrs4288croresecondcontainerterminalatkamarajarportintamilnadu",
-"cabinetapprovesrs4288crsecondcontainerterminalinkamarajarportandrs2014crsilcharairport",
-"newassamairporttotamilnaduportexpansioncabinetclears18000croreinfrastructureprojects",
-"cabinetapproves4288crorecontainerterminalprojectatkamarajarport",
-"indiaclearsdefenceacquisitionproposalsworthrs360lakhcrore",
-"dacclearsdefenceacquisitionproposalsworthrs212lakhcrore82procurementfromindianindustry",
-"indiasfirstportbasedemethanolplanttocomeupingujaratskandlawithinvestmentofrs2300crore",
-"dacclearsdefenceacquisitionproposalsworthrs110lakhcrore",
-"hyundaisamsungeyeindiasshipbuildingpushascentrelinesuprs69725crorepackage",
-"defencestockstakeoffbharatdynamicsbelbharatforgerally3keytriggersdrivingthegains",
-"worldairforcesdirectoryindiarafaleactivefighterjetsinventoryreducedto32from35defenceminist",
-"planforbiggerheavierstealthynextgenerationdestroyersgetsdefencecouncilsapproval",
-"defenceministryclears212lakhcroremilitaryacquisitionsincluding200helicopters",
-"dacclearsdefenceprocurementproposalsworth212lakhcrore",
-"defenceacquisitioncouncilclearscapitalacquisitionproposalswortharound212lakhcrore",
-"dronesgunsandmissileshieldsdacclearsrs212lakhcroredefenceproposalsforarmedforces",
-"dacclearsdefenceacquisitionproposalsworth212lakhcrore82tobesourceddomestically",
-"defenceministryclears212trillioninproposalsforthearmedforces",
-"rajnathleddefencecouncilclearsrs21lakhcrproposalsforchoppersairdefencesystemsdronesra",
-"dronesgunshelicoptersdacclearsrs212lakhcroredefencebuys",
-"bigupdatefordefencestocksdacclearsrs212lakhcroreproposalshereswhyhalbelbdlotherscouldbenef",
-"adanigroupsvizhinjamportstakesalekeralamassemblyrecordscontradictstatesclaimofbeingkeptint"
-],
-"Shipping": [
-"cabinetclears12980crorebharatmaritimeinsurancepooltoreduceexternaldependency",
-"2014crorefornewassamgreenfieldairport4000croreboosttotamilnaduportunioncabinetsbigdecision",
-"cabinetapprovesrs4288croresecondcontainerterminalatkamarajarportintamilnadu",
-"cabinetapprovesrs4288crsecondcontainerterminalinkamarajarportandrs2014crsilcharairport",
-"newassamairporttotamilnaduportexpansioncabinetclears18000croreinfrastructureprojects",
-"cabinetapproves4288crorecontainerterminalprojectatkamarajarport",
-"indiasfirstportbasedemethanolplanttocomeupingujaratskandlawithinvestmentofrs2300crore",
-"hyundaisamsungeyeindiasshipbuildingpushascentrelinesuprs69725crorepackage",
-"adanigroupsvizhinjamportstakesalekeralamassemblyrecordscontradictstatesclaimofbeingkeptint"
-],
-"Port & Port services": [
-"cabinetclears12980crorebharatmaritimeinsurancepooltoreduceexternaldependency",
-"2014crorefornewassamgreenfieldairport4000croreboosttotamilnaduportunioncabinetsbigdecision",
-"cabinetapprovesrs4288croresecondcontainerterminalatkamarajarportintamilnadu",
-"cabinetapprovesrs4288crsecondcontainerterminalinkamarajarportandrs2014crsilcharairport",
-"newassamairporttotamilnaduportexpansioncabinetclears18000croreinfrastructureprojects",
-"cabinetapproves4288crorecontainerterminalprojectatkamarajarport",
-"indiasfirstportbasedemethanolplanttocomeupingujaratskandlawithinvestmentofrs2300crore",
-"hyundaisamsungeyeindiasshipbuildingpushascentrelinesuprs69725crorepackage",
-"adanigroupsvizhinjamportstakesalekeralamassemblyrecordscontradictstatesclaimofbeingkeptint"
 ],
 "Medical Equipment & Supplies": [
 "indiasmedicaldevicesmarketlikelytohit501billionby2030report",
@@ -4462,72 +4628,6 @@
 "rajnathleddefencecouncilclearsrs21lakhcrproposalsforchoppersairdefencesystemsdronesra",
 "dronesgunshelicoptersdacclearsrs212lakhcroredefencebuys",
 "bigupdatefordefencestocksdacclearsrs212lakhcroreproposalshereswhyhalbelbdlotherscouldbenef"
-],
-"Passenger Cars & Utility Vehicles": [
-"blackmasstoendchinasourcingdependenceevbatteryrecyclingtoboostindiascriticalmineralssuppl",
-"jswseeksreopeningofautoplischeme",
-"carbikeinsurancerulesmaychangegovtplanshigherpremiumsnofuelwithoutinsuranceaspartofmaj",
-"autoplischemedisburses4385croreinfirsteightmonthsoffy27",
-"pliautodisbursementssurgeto4385croreinfy27",
-"autoplischemedisburses4385croreinfy27investmentsexceedtargetby24",
-"pliautoschemerecordsrs4385crincentivedisbursementincurrentfiscalgovt",
-"pliautoschemeincentivedisbursementsreachrs4385croreinvestmentssurpasstarget",
-"plischemeforautomobilesectorrecords4385croreincentivedisbursementinfy202627",
-"pliautoschemegovernmentdisbursesrs4385croreincentivesinfy27",
-"autoplipayoutshit4365croresofarinfy27",
-"indiasevecosystemexpandswithover46lakhvehiclessupportedundermhischemes",
-"autoplireportcardinvestmenthits104oftargetsalesjust23industryflagslocalisationcompliance",
-"bajajautotopsautoplipayoutsinfy26aheadoftatamotorsolareport",
-"whyindiasblackmassexportbanmattersforitsevbatteryambitions",
-"indiaslithiumionbatteryblackmassexportbanwhatitmeansforrecyclersandevmakers",
-"samvat2083canautostocksbeatthegsthangoverafteran82rallyand35crash",
-"navratricarsalesfall22aslastyearsgstcuteffectfadesevsalesrise27",
-"indiasfestivecarbuyingjoyridemayhitpricehikebump",
-"gstcouncilproposes5gstoptionforevpassengertransportrentals"
-],
-"2/3 Wheelers": [
-"blackmasstoendchinasourcingdependenceevbatteryrecyclingtoboostindiascriticalmineralssuppl",
-"jswseeksreopeningofautoplischeme",
-"carbikeinsurancerulesmaychangegovtplanshigherpremiumsnofuelwithoutinsuranceaspartofmaj",
-"autoplischemedisburses4385croreinfirsteightmonthsoffy27",
-"pliautodisbursementssurgeto4385croreinfy27",
-"autoplischemedisburses4385croreinfy27investmentsexceedtargetby24",
-"pliautoschemerecordsrs4385crincentivedisbursementincurrentfiscalgovt",
-"pliautoschemeincentivedisbursementsreachrs4385croreinvestmentssurpasstarget",
-"plischemeforautomobilesectorrecords4385croreincentivedisbursementinfy202627",
-"pliautoschemegovernmentdisbursesrs4385croreincentivesinfy27",
-"autoplipayoutshit4365croresofarinfy27",
-"indiasevecosystemexpandswithover46lakhvehiclessupportedundermhischemes",
-"autoplireportcardinvestmenthits104oftargetsalesjust23industryflagslocalisationcompliance",
-"bajajautotopsautoplipayoutsinfy26aheadoftatamotorsolareport",
-"whyindiasblackmassexportbanmattersforitsevbatteryambitions",
-"indiaslithiumionbatteryblackmassexportbanwhatitmeansforrecyclersandevmakers",
-"samvat2083canautostocksbeatthegsthangoverafteran82rallyand35crash",
-"navratricarsalesfall22aslastyearsgstcuteffectfadesevsalesrise27",
-"indiasfestivecarbuyingjoyridemayhitpricehikebump",
-"gstcouncilproposes5gstoptionforevpassengertransportrentals"
-],
-"Auto Components & Equipments": [
-"blackmasstoendchinasourcingdependenceevbatteryrecyclingtoboostindiascriticalmineralssuppl",
-"jswseeksreopeningofautoplischeme",
-"carbikeinsurancerulesmaychangegovtplanshigherpremiumsnofuelwithoutinsuranceaspartofmaj",
-"autoplischemedisburses4385croreinfirsteightmonthsoffy27",
-"pliautodisbursementssurgeto4385croreinfy27",
-"autoplischemedisburses4385croreinfy27investmentsexceedtargetby24",
-"pliautoschemerecordsrs4385crincentivedisbursementincurrentfiscalgovt",
-"pliautoschemeincentivedisbursementsreachrs4385croreinvestmentssurpasstarget",
-"plischemeforautomobilesectorrecords4385croreincentivedisbursementinfy202627",
-"pliautoschemegovernmentdisbursesrs4385croreincentivesinfy27",
-"autoplipayoutshit4365croresofarinfy27",
-"indiasevecosystemexpandswithover46lakhvehiclessupportedundermhischemes",
-"autoplireportcardinvestmenthits104oftargetsalesjust23industryflagslocalisationcompliance",
-"bajajautotopsautoplipayoutsinfy26aheadoftatamotorsolareport",
-"whyindiasblackmassexportbanmattersforitsevbatteryambitions",
-"indiaslithiumionbatteryblackmassexportbanwhatitmeansforrecyclersandevmakers",
-"samvat2083canautostocksbeatthegsthangoverafteran82rallyand35crash",
-"navratricarsalesfall22aslastyearsgstcuteffectfadesevsalesrise27",
-"indiasfestivecarbuyingjoyridemayhitpricehikebump",
-"gstcouncilproposes5gstoptionforevpassengertransportrentals"
 ],
 "Aluminium Copper & Zinc Products": [
 "hindustancopperaimstotripleproductionin3yearscmdanupammisra",
