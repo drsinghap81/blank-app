@@ -2836,14 +2836,21 @@ async function loadAuto() {
   const SEL = (r) => ['part', 'tb', 'b5', 'alloc'].includes(r.kind) || r.id === 'condor' || /^crypto_(dcx|ut|kb|kb4|sq|sq15)$/.test(r.id);
   const isOn = (r) => (['part', 'tb', 'b5', 'alloc'].includes(r.kind) ? !!r.on : !!r.live);
   const sel = rowsAll.filter(SEL), other = rowsAll.filter((r) => !SEL(r)), nLive = sel.filter(isOn).length;
-  const GN = { India: 'India · Angel', MCX: 'MCX · Angel', US: 'US · moomoo', Crypto: 'Crypto · CoinDCX', ASX: 'ASX · moomoo', UK: 'UK · listed (no broker)' };
+  const GN = { India: 'India · Shares, ETFs & baskets · Angel', IndiaFO: 'India · F&O: futures & options · Angel', MCX: 'MCX · Angel', US: 'US · moomoo', Crypto: 'Crypto · CoinDCX', ASX: 'ASX · moomoo', UK: 'UK · listed (no broker)' };
   const VIS = (r) => SEL(r) || r.kind === 'mkt';      /* 6 Dec 2026: plan rows of every market show (no switch yet) */
   const row = (r) => `<div class="au3-row au5-row${isOn(r) ? ' on' : ''}" data-row="${r.id}">
       ${SEL(r) ? `<label class="au5-ck"><input type="checkbox" data-ck="${r.id}" aria-label="Select ${esc(r.n)}"></label>` : '<span class="au5-ck"></span>'}
       <button class="au3-main" data-open="${r.id}" aria-expanded="false"><b>${r.n}</b><small>${r.s}</small>${r.warn ? `<small class="au2-w">⚠ ${r.warn}</small>` : ''}</button>
       <span class="au5-pill ${isOn(r) ? 'on' : r.kind === 'paper' ? 'paper' : ''}">${isOn(r) ? (r.kind === 'paper' ? 'LIVE' : 'ON') : r.kind === 'paper' ? 'PAPER' : 'OFF'}</span>
       <div class="au3-set" id="set-${r.id.replace(':', '-')}" hidden></div></div>`;
-  const group = (rs) => ROWS.map(([g, list]) => { const x = list.filter((r) => rs.includes(r)); return x.length ? `<h3 class="au3-h">${GN[g] || g}</h3><div class="au3-list">${x.map(row).join('')}</div>` : ''; }).join('');
+  /* 6 Dec 2026 (Amritpal: "make categories like crypto options shares angel mcx as expandable so that scroll is not that long"):
+     each market a fold that remembers open / closed; India split into shares and F&O */
+  const FOr = (r) => r.kind === 'tb' || /^(opt_trader|straddle|straddle_sx|condor)$/.test(r.id);
+  const GR = ROWS.flatMap(([g, list]) => (g === 'India' ? [['India', list.filter((r) => !FOr(r))], ['IndiaFO', list.filter(FOr)]] : [[g, list]]));
+  const gSt = (() => { try { return JSON.parse(localStorage.getItem('td.auG') || '{}'); } catch (e) { return {}; } })();
+  const group = (rs, pre = '') => GR.map(([g, list]) => { const x = list.filter((r) => rs.includes(r)); if (!x.length) return ''; const k = pre + g, on = x.filter(isOn).length;
+    const op = k in gSt ? gSt[k] : g === 'India';
+    return `<details class="au3-g" data-g="${k}"${op ? ' open' : ''}><summary class="au3-h">${GN[g] || g}<small>${on ? `${on} on` : 'all off'} · ${x.length} row${x.length > 1 ? 's' : ''}</small></summary><div class="au3-list">${x.map(row).join('')}</div></details>`; }).join('');
   const au7sc = ['.au7-l', '.au7-c'].map((q) => { const x = el.querySelector(q); return x ? x.scrollTop : 0; });   /* keep each panel's place on a re-draw */
   el.innerHTML = `<div class="au3">
     <div class="au7-l"><div class="au7-ph"><b>Plan</b><small>top-down · money · next session's trades</small></div>
@@ -2858,12 +2865,13 @@ async function loadAuto() {
     <div id="ausheet" class="au2-arm" hidden><b id="ausheett"></b><input id="aupw" type="password" placeholder="App password"><input id="aucf" autocapitalize="characters"><button class="au2-big" id="augo">Turn on</button><button class="au2-x" id="aucancel" aria-label="Cancel">✕</button></div>
     ${group(rowsAll.filter(VIS))}
     <p class="au3-foot">Tick systems, then Go live (app password + LIVE, also turns Live orders on) or Turn off (one tap). Turning off never closes a position: open trades keep their stops and exits. Tap a name for its settings.</p>
-    ${other.filter((r) => !VIS(r)).length ? `<details class="au4-off"><summary>Paper only · tracked, not switchable here (${other.filter((r) => !VIS(r)).length})</summary>${group(other.filter((r) => !VIS(r)))}</details>` : ''}
+    ${other.filter((r) => !VIS(r)).length ? `<details class="au4-off"><summary>Paper only · tracked, not switchable here (${other.filter((r) => !VIS(r)).length})</summary>${group(other.filter((r) => !VIS(r)), 'p:')}</details>` : ''}
     <h3 class="au3-h">Safety · India (Angel)</h3>
     ${TD ? `<p class="au3-foot" style="margin-top:0">Loss alarms at −10 / −15 / −20% from your high and −3% in a day · now <b class="${(TD.top.from_high || 0) <= -10 ? 'down' : ''}">${TD.top.from_high == null ? '–' : fmt(TD.top.from_high, 1) + '%'}</b> from the high, today <b class="${TD.top.day_pnl < 0 ? 'down' : 'up'}">${TD.top.day_pct == null ? '–' : fmt(TD.top.day_pct, 2) + '%'}</b> · open risk ${TD.risk && TD.risk.pct != null ? fmt(TD.risk.pct, 1) + '%' : '–'}</p>` : ''}
     <div class="au3-kill"><button class="au2-big stop" id="aukbots">Square off bot positions</button><button class="au2-big stop" id="aukstk">Exit all stocks · keep F&amp;O</button><button class="au2-big stop kill" id="aukall">⛔ Kill switch</button></div>
     <p class="au3-foot">Square off: closes only what the bots hold (Top Bottom, Turtle, option trader), cancels their orders, turns them off. Kill switch: pauses everything, cancels EVERY order and GTT on Angel and closes every futures, options, MCX and intraday position; your delivery holdings are kept unless you choose to sell them too. Exit all stocks: sells every delivery holding and today's stock buys, cancels stock orders and GTTs, turns stock automation off - every F&amp;O, options and MCX trade and bot keeps running. All three show the list first and need your password.</p>
     <details class="au4-off" id="au5hist"><summary>Bot trades &amp; history</summary><div id="aubt"></div></details></div></div>`;
+  el.querySelectorAll('details.au3-g').forEach((d) => d.addEventListener('toggle', () => { try { const v = JSON.parse(localStorage.getItem('td.auG') || '{}'); v[d.dataset.g] = d.open; localStorage.setItem('td.auG', JSON.stringify(v)); } catch (e) { /* */ } }));
   { const ck = () => [...el.querySelectorAll('[data-ck]:checked')].map((x) => x.dataset.ck);
     const upd = () => { const n = ck().length; el.querySelector('#au5on').disabled = !n; el.querySelector('#au5off').disabled = !n;
       el.querySelector('#au5on').textContent = n ? `▶ Go live (${n})` : '▶ Go live'; el.querySelector('#au5off').textContent = n ? `Turn off (${n})` : 'Turn off';

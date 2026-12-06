@@ -2471,3 +2471,13 @@ body.classic #ideasbar .nav-5x{display:none}
 @media (min-width: 1200px) and (max-width: 1499px) {
   body.au-dock .tdn { grid-template-columns: minmax(200px, 0.9fr) minmax(230px, 1fr) minmax(250px, 1.05fr) minmax(360px, 1.5fr); }
 }
+/* 6 Dec 2026: market folds on Auto */
+.au3-g { margin: 0 0 8px; }
+.au3-g > summary.au3-h { display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; margin: 10px 0 6px; padding: 8px 10px; border-radius: 10px;
+  background: color-mix(in srgb, var(--line) 30%, transparent); color: var(--ink, inherit); font-size: 13.5px; }
+.au3-g > summary.au3-h::-webkit-details-marker { display: none; }
+.au3-g > summary.au3-h::before { content: '▸'; color: var(--slate); transition: transform .15s; }
+.au3-g[open] > summary.au3-h::before { transform: rotate(90deg); }
+.au3-g > summary.au3-h small { margin-left: auto; font-weight: 600; color: var(--slate); font-size: 12px; }
+.au3-g > summary.au3-h:hover { background: color-mix(in srgb, var(--line) 50%, transparent); }
+@media (prefers-reduced-motion: reduce) { .au3-g > summary.au3-h::before { transition: none; } }
