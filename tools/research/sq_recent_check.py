@@ -57,3 +57,19 @@ try:
         print(f"R|   {pd.Timestamp(x['ets'], unit='s')} UTC {x['side']} entry {x.get('entry')} exit {x.get('exit')} {x.get('why', '')} R {x.get('R')}", flush=True)
 except Exception as ex:  # noqa: BLE001
     print(f"R| 15m Q replay failed: {ex}", flush=True)
+# cross-check: whole Oct -> Dec in the bot replay and in the backtest engine (same rules), to show the replay itself finds trades
+import runpy
+M = runpy.run_path(os.path.join(HERE, "crypto_sma_squeeze.py"), run_name="lib")
+for W in (0.02, 0.06):
+    B = S.Book(W); B.d["trades"] = []
+    for i in range(len(c)):
+        B.minute(int(tt[i]), o[i], h[i], l[i], True)
+        B.bar_close(int(tt[i]), o, h, l, c, i)
+    T = M["trades"](d, S.F1, S.F2, S.G, 0, wide=W, bb="both", f2w=S.F2W)
+    print(f"R| {W * 100:g}% Oct 1 -> Dec 6: bot replay {len(B.d['trades'])} trades, engine {len(T)} trades; engine last 5: "
+          + "; ".join(f"{x.t} {x.side} {x.R:+.2f}R" for x in list(T.itertuples())[-5:]), flush=True)
+s20 = d.c.rolling(20).mean(); s200 = d.c.rolling(200).mean()
+gap = ((s20 - s200).abs() / d.c); slope = (s200 - s200.shift(24)).abs() / d.c
+z = pd.DataFrame(dict(gap=gap, slope=slope)).loc["2026-12-01":]
+print(f"R| since 1 Dec: bars with 20/200 within {S.F2 * 100:g}%: {(z.gap <= S.F2).sum()} of {len(z)}; and 200 flat (<= {S.F2W * 100:g}% / 2h): "
+      f"{((z.gap <= S.F2) & (z.slope <= S.F2W)).sum()}; median gap {z.gap.median() * 100:.2f}%, median 2h slope {z.slope.median() * 100:.2f}%", flush=True)
