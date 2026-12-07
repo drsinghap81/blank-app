@@ -2966,3 +2966,37 @@ def test_mm_plan_adopt(tmp_path):
         P.adopt("ASX", "SYI", "ETF ATH", 31.63, "ATH_BRK", "ADOPT SYI")
     with pytest.raises(mm_plan.Refused):
         P.adopt("ASX", "AQLT", "ETF ATH", 35.13, "ATH_BRK", "ADOPT AQLT")       # not held
+
+
+def test_condor_adopt(tmp_path):
+    """7 Dec 2026: a hand-placed Nifty iron condor on Angel is found, adopted with Angel's average prices as the credit, and closed by the
+    same exits (here: the 21-day rule) - shorts bought back first."""
+    import condor_bot
+    from datetime import timedelta
+
+    class B:
+        def __init__(self):
+            self.orders = []
+            ex = (condor_bot.now_ist().date() + timedelta(days=30)).strftime("%d%b%Y").upper()
+            mk = lambda k, t, n, avg, tok: dict(exchange="NFO", tsym=f"NIFTY{k}{t}", token=tok, name="NIFTY", netqty=n, avg=avg, ltp=avg, lotsize=65,  # noqa: E731
+                                               expiry=ex, strike=float(k), opt=t)
+            self.fo = [mk(23000, "PE", 65, 40.0, "1"), mk(23500, "PE", -65, 80.0, "2"), mk(26500, "CE", -65, 70.0, "3"), mk(27000, "CE", 65, 30.0, "4")]
+
+        def fo_positions(self):
+            return self.fo
+
+        def quote_many(self, toks):
+            return {t: dict(ltp=10.0, bid=9.9, ask=10.1) for t in toks}
+
+        def nfo_order(self, **k):
+            self.orders.append((k["tsym"], k["side"], k["qty"])); return f"o{len(self.orders)}"
+
+        def order_map(self):
+            return {}
+    b = B(); bot = condor_bot.CondorBot(b, str(tmp_path))
+    bot._q = lambda toks: {t: dict(ltp=10.0, bid=9.9, ask=10.1) for t in toks}
+    A = bot.adoptable(); assert len(A) == 1 and A[0]["kind"] == "condor" and A[0]["credit"] == 80.0 and A[0]["qty"] == 65
+    p = bot.adopt(A[0]["key"]); assert p["adopted"] and p["tp"] == 40.0 and p["sl"] == -160.0
+    assert bot.adoptable() == []                                    # its legs are now the bot's
+    bot._manage(p, condor_bot.now_ist().date() + timedelta(days=10), "11:00")   # 20 days left -> the 21-day exit
+    assert p.get("closing") and {o[1] for o in b.orders} == {"BUY"} and len(b.orders) == 2

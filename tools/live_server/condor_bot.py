@@ -534,6 +534,91 @@ class CondorBot:
             out += (o - x["fill_in"]) * L["side"] * p["qty"]
         return round(out)
 
+    # ------------------------------------------------------------------ 7 Dec 2026: adopt condors / put spreads placed by hand
+    @staticmethod
+    def _exp(v):
+        for f in ("%d%b%Y", "%Y-%m-%d", "%d-%b-%Y", "%d%b%y"):
+            try:
+                return datetime.strptime(str(v).strip().upper() if "%b" in f else str(v).strip(), f).date()
+            except Exception:  # noqa: BLE001
+                continue
+        return None
+
+    def adoptable(self):
+        """Amritpal: "Are condors which are already in angel will be managed too" -> "Yes". Option legs on Angel that no bot record owns,
+        grouped by index + expiry, recognised as an iron condor (short put + lower long put + short call + higher long call) or a put
+        credit spread (short put + lower long put), equal quantities. Credit = Angel's average prices."""
+        mine = {str(x.get("tsym")) for p in self.open_pos() for x in [p["legs"][k] for k in p["legs"]] if (p.get("live") or {}).get("on")}
+        G = {}
+        for q in self.b.fo_positions() or []:
+            nm = str(q.get("name") or "").upper()
+            if q.get("exchange") != "NFO" or nm not in UNDER or q.get("opt") not in ("CE", "PE") or not q.get("strike") or str(q.get("tsym")) in mine:
+                continue
+            ex = self._exp(q.get("expiry"))
+            if ex:
+                G.setdefault((nm, ex), []).append(q)
+        out = []
+        for (nm, ex), L in G.items():
+            P = sorted([q for q in L if q["opt"] == "PE"], key=lambda q: q["strike"]); C = sorted([q for q in L if q["opt"] == "CE"], key=lambda q: q["strike"])
+            sp = [q for q in P if q["netqty"] < 0]; lp = [q for q in P if q["netqty"] > 0]; sc = [q for q in C if q["netqty"] < 0]; lc = [q for q in C if q["netqty"] > 0]
+            why = None; kind = None
+            if len(sp) == 1 and len(lp) == 1 and len(sc) == 1 and len(lc) == 1 and lp[0]["strike"] < sp[0]["strike"] < sc[0]["strike"] < lc[0]["strike"]:
+                kind = "condor"; legs = dict(LP=lp[0], SP=sp[0], SC=sc[0], LC=lc[0])
+            elif len(sp) == 1 and len(lp) == 1 and not C and lp[0]["strike"] < sp[0]["strike"]:
+                kind = "pcs"; legs = dict(LP=lp[0], SP=sp[0])
+            else:
+                legs = {}; why = "not a 4-leg iron condor or a 2-leg put credit spread (" + ", ".join(f"{'+' if q['netqty'] > 0 else ''}{q['netqty']} {q['strike']:g}{q['opt']}" for q in L) + ")"
+            qs = {abs(int(q["netqty"])) for q in legs.values()}
+            if legs and len(qs) != 1:
+                why = "the legs have different quantities"; legs = {}
+            book = ("NIFTY_PCS" if kind == "pcs" else nm) if kind else None
+            if kind == "pcs" and nm != "NIFTY":
+                why = "the bot runs put spreads on Nifty only"; book = None
+            r = dict(key=f"{nm}:{ex}", name=nm, expiry=str(ex), kind=kind, book=book, why=why,
+                     legs={k: dict(k=q["strike"], typ=q["opt"], side=1 if q["netqty"] > 0 else -1, tsym=q["tsym"], token=str(q.get("token") or ""), entry=round(float(q.get("avg") or 0), 2),
+                               ltp=q.get("ltp")) for k, q in legs.items()})
+            if legs:
+                qty = qs.pop(); lot1 = int(legs["SP"].get("lotsize") or UNDER[nm]["lot"])
+                credit = sum(-x["side"] * x["entry"] for x in r["legs"].values())
+                width = max(r["legs"]["SP"]["k"] - r["legs"]["LP"]["k"], (r["legs"]["LC"]["k"] - r["legs"]["SC"]["k"]) if "SC" in r["legs"] else 0)
+                r.update(qty=qty, lot1=lot1, lots=max(1, qty // lot1), credit=round(credit, 2), width=width, maxloss=round(width - credit, 2),
+                         dte=(ex - now_ist().date()).days)
+                if credit <= 0:
+                    r["why"] = "the legs show no credit (check the average prices on Angel)"
+            out.append(r)
+        return out
+
+    def adopt(self, key):
+        with self.lock:
+            A = next((r for r in self.adoptable() if r["key"] == key), None)
+            if not A:
+                raise ValueError("no un-managed condor / put spread on Angel with that index and expiry")
+            if A.get("why"):
+                raise ValueError(A["why"])
+            if any(p.get("book", p["name"]) == A["book"] and p["expiry"] == A["expiry"] and (p.get("live") or {}).get("on") for p in self.open_pos()):
+                raise ValueError("the bot already has a live position for that book and expiry")
+            B = BOOKS[A["book"]]
+            # a paper record of the bot's own for this book + expiry is replaced by the adopted (real) one
+            self.st["pos"] = [p for p in self.st.get("pos", []) if not (p["status"] == "open" and p.get("book", p["name"]) == A["book"] and p["expiry"] == A["expiry"])]
+            p = dict(id=f"ADOPT-{A['book']}-{A['expiry']}", name=A["name"], book=A["book"], kind=A["kind"], label=B["label"] + " (adopted)", expiry=A["expiry"],
+                     opened=now_ist().strftime("%Y-%m-%d %H:%M"), lot1=A["lot1"], lots=A["lots"], qty=A["qty"], status="open", adopted=True,
+                     legs={k: dict(v) for k, v in A["legs"].items()}, credit=A["credit"], width=A["width"], maxloss=A["maxloss"], sd=None, fwd=None)
+            p["risk_lot"] = self.lot_risk(A["book"], A["credit"], A["maxloss"], A["lot1"]); p["risk"] = p["risk_lot"] * A["lots"]
+            p["tp"] = round(CFG["tp"] * p["credit"], 2)
+            p["sl"] = round(-B["sl"] * p["credit"], 2) if B["sl"] else round(-p["maxloss"] * 2, 2)
+            p["live"] = dict(on=True, stage="open", adopted=True,
+                             legs={k: dict(state="long" if L["side"] > 0 else "short", fill_in=L["entry"]) for k, L in p["legs"].items()})
+            self.st.setdefault("pos", []).append(p)
+            L = p["legs"]; desc = " / ".join(f"{'buy' if L[k]['side'] > 0 else 'sell'} {L[k]['k']:g} {L[k]['typ']}" for k in ("LP", "SP", "SC", "LC") if k in L)
+            msg = (f"{B['label']} {p['expiry']} ADOPTED from Angel: {desc}, {p['qty']} qty, credit {p['credit']:g} (Rs {p['credit'] * p['qty']:,.0f}). "
+                   f"Exits from now: profit {p['tp']:g} a unit (50%)" + (f", stop at a loss of {-p['sl']:g} a unit (2x credit)" if B["sl"] else ", no stop (put spread)")
+                   + f", close at {CFG['exit_dte']} days to expiry.")
+            self.note(msg); self.alert(msg, key=f"condor:adopt:{p['id']}"); self.log("condor_adopt", id=p["id"], qty=p["qty"], credit=p["credit"])
+            if (date.fromisoformat(p["expiry"]) - now_ist().date()).days <= CFG["exit_dte"]:
+                self.note(f"{p['id']}: already inside {CFG['exit_dte']} days - the rules close it at the next check")
+            self._save()
+            return p
+
     # ------------------------------------------------------------------ app actions
     def flat_all(self, why="square-off from the app", name=None):
         with self.lock:

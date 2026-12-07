@@ -7850,6 +7850,37 @@ def condor_deploy(body: CondorDeploy, request: Request, _=Depends(auth)):
     return condor_job().status()
 
 
+@app.get("/api/condor/adoptable")
+def condor_adoptable(_=Depends(auth)):
+    """7 Dec 2026: condors / Nifty put spreads on Angel that no bot record manages (read only)."""
+    try:
+        return dict(rows=condor_job().adoptable())
+    except Exception as ex:  # noqa: BLE001
+        raise HTTPException(502, f"Angel positions not available: {str(ex)[:120]}")
+
+
+class CondorAdopt(BaseModel):
+    key: str
+    password: str = ""
+
+
+@app.post("/api/condor/adopt")
+def condor_adopt(body: CondorAdopt, request: Request, _=Depends(auth)):
+    """7 Dec 2026 (Amritpal: condors already on Angel managed too -> "Yes"): the bot takes over a hand-placed condor / put spread with the
+    same exits (50% profit, 2x-credit stop for condors, 21 days to expiry) and closes it on Angel. Real orders later: app password."""
+    ip = request.client.host if request.client else "?"
+    n, t0 = FAILS.get(ip, (0, 0))
+    if n >= 5 and time.time() - t0 < 900:
+        raise HTTPException(429, "too many attempts, wait 15 minutes")
+    if not check_pw(body.password):
+        FAILS[ip] = (n + 1, time.time()); raise HTTPException(401, "wrong password")
+    try:
+        p = condor_job().adopt(body.key)
+    except ValueError as ex:
+        raise HTTPException(400, str(ex))
+    return dict(ok=True, id=p["id"], msg=f"{p['label']} {p['expiry']}: managed from now (credit {p['credit']:g}, {p['qty']} qty).")
+
+
 @app.post("/api/condor/skip")
 def condor_skip(id: str, _=Depends(auth)):
     condor_job().skip_live(id); return condor_job().status()

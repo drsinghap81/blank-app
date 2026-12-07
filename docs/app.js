@@ -2012,6 +2012,7 @@ async function condLoad(box) {
       <label class="lv-sub" style="display:block;margin:6px 0"><input type="checkbox" id="cdask"${T.ask ? ' checked' : ''}> Ask me before live orders (show the payoff, wait for Deploy)</label>
       <div class="lv-form"><input id="cdspw" type="password" placeholder="App password (more lots / risk)" style="width:13em"><button class="lv-btn" id="cdsave">Save</button></div>
       <p class="lv-sub">Applies to the next entry. Open condors keep their size.</p></details>
+    <div id="cdadopt"></div>
     ${open ? `<h4 style="margin:10px 0 4px">Open</h4>${open}` : '<p class="lv-sub">No condor open.</p>'}
     ${rec ? `<section class="summary">${rec}${H.live ? `<div class="stat"><b class="${H.live >= 0 ? 'up' : 'down'}">${rs(H.live)}</b><span>live on Angel (before charges)</span></div>` : ''}</section>` : '<p class="lv-sub">The record starts with the first closed condor.</p>'}
     ${(T.open || []).length ? '<div style="margin-top:8px"><button class="lv-btn sell" id="cdflat">Close all condors now</button></div>' : ''}
@@ -2028,6 +2029,20 @@ async function condLoad(box) {
   box.querySelectorAll('[data-cdep]').forEach((bt) => bt.addEventListener('click', async () => { const pw = window.prompt('Place this condor on Angel now (wings first, then shorts)?\n\nApp password:'); if (!pw) return;
     try { await lvApi('/api/condor/deploy', { method: 'POST', body: JSON.stringify({ id: bt.dataset.cdep, password: pw }) }); alertMsg('Sent: wings first, then the shorts once both fill. Watch the card.', true); condLoad(box); } catch (e) { alertMsg(e.message); } }));
   box.querySelectorAll('[data-cskip]').forEach((bt) => bt.addEventListener('click', async () => { try { await lvApi('/api/condor/skip?id=' + encodeURIComponent(bt.dataset.cskip), { method: 'POST', body: '{}' }); alertMsg('Not deployed. The paper record keeps tracking it.', true); condLoad(box); } catch (e) { alertMsg(e.message); } }));
+  /* 7 Dec 2026 (Amritpal: "Are condors which are already in angel will be managed too" -> "Yes"): hand-placed condors / Nifty put
+     spreads on Angel; Adopt = the bot manages them with the same exits and closes them on Angel */
+  (async () => { const ad = q('cdadopt'); if (!ad) return;
+    try { const j = await lvApi('/api/condor/adoptable'); const R2 = j.rows || []; if (!R2.length) return;
+      ad.innerHTML = `<h4 style="margin:10px 0 4px">On Angel, not managed (${R2.length})</h4>${R2.map((r) => { const L = r.legs || {};
+        const ks = ['LP', 'SP', 'SC', 'LC'].filter((k) => L[k]).map((k) => `${L[k].side > 0 ? '+' : '−'}${fmt(L[k].k, 0)} ${L[k].typ} @ ${fmt(L[k].entry, 2)}`).join(' · ');
+        return `<div class="lv-card" style="margin:6px 0"><b>${esc(r.name)} ${esc(r.expiry)}</b> ${r.kind ? `<span class="lv-sub">${r.kind === 'pcs' ? 'put credit spread' : 'iron condor'} · ${r.qty} qty (${r.lots} lot${r.lots > 1 ? 's' : ''}) · ${r.dte} days left</span>` : ''}
+          ${ks ? `<p class="lv-sub">${ks}</p>` : ''}
+          ${r.why ? `<p class="lv-sub down">${esc(r.why)}</p>` : `<p class="lv-sub">Credit ${fmt(r.credit, 2)} (${inr(r.credit * r.qty)}) · max loss ${fmt(r.maxloss, 2)} (${inr(r.maxloss * r.qty)}). After Adopt: take profit at 50% of the credit${r.kind === 'pcs' ? ', no stop' : ', stop at a loss of 2× the credit'}, close at 21 days to expiry${r.dte <= 21 ? ' — <b>it is already inside 21 days, so it closes at the next check</b>' : ''}.</p>
+            <button class="lv-btn" data-cdad="${esc(r.key)}">Adopt</button>`}</div>`; }).join('')}`;
+      ad.querySelectorAll('[data-cdad]').forEach((bt) => bt.addEventListener('click', async () => {
+        const pw = window.prompt('Let the bot manage this position and close it on Angel at its exit (real orders)?\n\nApp password:'); if (!pw) return; bt.disabled = true;
+        try { const r = await lvApi('/api/condor/adopt', { method: 'POST', body: JSON.stringify({ key: bt.dataset.cdad, password: pw }) }); alertMsg(r.msg, true); condLoad(box); }
+        catch (e) { alertMsg(e.message); bt.disabled = false; } })); } catch (e) { /* positions not available */ } })();
   const fl = q('cdflat'); if (fl) fl.addEventListener('click', async () => { if (!window.confirm('Close every open condor now (live ones: shorts bought back first, then wings sold)?')) return; try { await lvApi('/api/condor/flat', { method: 'POST', body: '{}' }); alertMsg('Condors closing.', true); condLoad(box); } catch (e) { alertMsg(e.message); } });
 }
 
