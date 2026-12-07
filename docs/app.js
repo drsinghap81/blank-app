@@ -2190,9 +2190,9 @@ const TB_STOCKS = ['bnc', 'belc', 'ltc', 'bel', 'lt', 'tmpv', 'tcs'];   // 5 Dec
 const TB_CASH = ['bnc', 'belc', 'ltc'];
 /* 26 Nov 2026: Top Bottom MCX mini commodity sleeves (server TB_MCX, deploy/tb_mcx_setup.sh) */
 const TB_MCX = ['crude', 'silver', 'natgas', 'gold'];
-const TB_LABEL = { bnc: 'BANKBEES (cash) · Bank Nifty futures signal · buy only', belc: 'BEL shares (cash) · BEL futures signal · buy only', ltc: 'L&T shares (cash) · L&T futures signal · buy only', bn: 'Bank Nifty futures', nifty: 'Nifty futures · buy only', bel: 'BEL futures · buy only', lt: 'L&T futures · buy only', tmpv: 'Tata Motors PV futures · buy only', tcs: 'TCS futures · buy only',
+const TB_LABEL = { bns: 'Bank Nifty signal → SBI futures · both sides', bna: 'Bank Nifty signal → Axis Bank futures · both sides', bnc: 'BANKBEES (cash) · Bank Nifty futures signal · buy only', belc: 'BEL shares (cash) · BEL futures signal · buy only', ltc: 'L&T shares (cash) · L&T futures signal · buy only', bn: 'Bank Nifty futures', nifty: 'Nifty futures · buy only', bel: 'BEL futures · buy only', lt: 'L&T futures · buy only', tmpv: 'Tata Motors PV futures · buy only', tcs: 'TCS futures · buy only',
   crude: 'MCX crude oil mini · both sides', silver: 'MCX silver micro · buy only above 200-day', natgas: 'MCX natural gas mini · buy only above 200-day', gold: 'MCX gold petal · buy only' };
-const TB_SHORT = { bnc: 'BN', belc: 'BEL', ltc: 'L&T', bn: 'BN', nifty: 'Nifty', bel: 'BEL', lt: 'L&T', tmpv: 'TMPV', tcs: 'TCS', crude: 'Crude', silver: 'Silver', natgas: 'Nat gas', gold: 'Gold' };
+const TB_SHORT = { bnc: 'BN', belc: 'BEL', ltc: 'L&T', bn: 'BN', bns: 'BN → SBI fut', bna: 'BN → Axis fut', nifty: 'Nifty', bel: 'BEL', lt: 'L&T', tmpv: 'TMPV', tcs: 'TCS', crude: 'Crude', silver: 'Silver', natgas: 'Nat gas', gold: 'Gold' };
 // 29 Nov 2026 (Amritpal: "connect BTC ETH bots to coin dcx and do a trial paper run" + "Live also as an option to me in app"):
 // the server's crypto_tb.py - CoinDCX futures prices minute by minute, two paper books per coin, LIVE per coin on CoinDCX.
 async function ctbLoad(boxIn = null) {
@@ -2536,7 +2536,9 @@ async function tbLoad(inst = 'bn', boxIn = null) {
   const ap = (T.pending || []).filter((p) => !p.options);
   const lvl = (side, v) => { if (!v) return ''; const k = `${side}:${v.toFixed(2)}`; const a = (T.answers || {})[k];
     return `<div class="tb-lvl"><span>${side === 'BUY' ? '▲ Buy' : '▼ Sell'} ${T.cash ? esc(T.cash) + ' (₹5,000 risk) when the future trades' : T.proxy ? lots + ' lot ' + esc(T.proxy) + ' fut when Bank Nifty fut trades' : lots + ' lot'} ${side === 'BUY' ? 'above' : 'below'} <b>${fmt(v, 2, 'en-IN')}</b></span>${a === true ? '<span class="lv-st go">Approved</span>' : a === false ? '<span class="lv-st no">Skipped</span>' : ''}</div>`; };
-  const pend = ap.map((p) => `<div class="tb-ask"><div>${esc(p.text)}</div><div><button class="lv-btn" data-tbk="${esc(p.key)}" data-v="1">Approve</button> <button class="lv-btn sell" data-tbk="${esc(p.key)}" data-v="0">Skip</button></div></div>`).join('');
+  /* 7 Dec 2026 (Amritpal: "What are these bns and bna bots"): a proxy bot's approval names what is really traded */
+  const pTxt = (t) => (T.proxy && !String(t).includes(T.proxy) ? String(t).replace(/(\d+ lot\(s\)) BANKNIFTY FUT if/, `$1 ${T.proxy} FUT when BANKNIFTY FUT`) : t);
+  const pend = ap.map((p) => `<div class="tb-ask"><div>${esc(pTxt(p.text))}</div><div><button class="lv-btn" data-tbk="${esc(p.key)}" data-v="1">Approve</button> <button class="lv-btn sell" data-tbk="${esc(p.key)}" data-v="0">Skip</button></div></div>`).join('');
   // 19 Nov 2026: a crash message shows its actual error line (the last line of the traceback), not just "Bot crashed:"
   const mline = (t) => { const L = String(t).split('\n'); if (!/crashed/i.test(L[0])) return L[0]; const e = L.filter((x) => x.trim() && !/backstop stop|^\s+(File|\^)|^Traceback/.test(x)).pop() || ''; return `${L[0]} ${e.trim().slice(0, 160)}`; };
   const msgs = (T.messages || []).slice(0, 6).map((m) => `<li>${new Date(m.t * 1000).toLocaleString('en-AU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · ${esc(mline(m.text))}</li>`).join('');
@@ -2547,7 +2549,7 @@ async function tbLoad(inst = 'bn', boxIn = null) {
       ${T.auto == null ? '<small class="muted">after your server updates</small>' : `<button class="ad-sy" aria-pressed="${!!T.auto}" id="${px}auto">${T.auto ? 'On' : 'Off'}</button>`}</div>
     <div id="${px}autoarm" class="lv-form" hidden><input id="${px}apw" type="password" placeholder="App password"><input id="${px}acf" placeholder="Type AUTO" autocapitalize="characters"><button class="lv-btn sell" id="${px}ago">Turn on auto</button></div>
     ${S.running && S.mode && (S.mode === 'LIVE') !== live ? `<p class="lv-sub" style="color:var(--warn,#e0a030)"><b>⚠ Running in ${esc(S.mode)} today</b> — it started before you switched. The switch applies from its next start (next weekday morning), or now: Settings › Server › <b>Restart the bot</b>.</p>` : ''}
-    <p class="lv-sub">${pos}${S.ltp ? ` · ${TB_SHORT[inst] || inst} fut ${fmt(S.ltp, 2, 'en-IN')}` : ''} · ${S.running ? '● bot running' : `bot idle (starts ${bn ? '08:25' : inst === 'nifty' ? '08:27' : TB_MCX.includes(inst) ? '08:31' : '08:29'} IST on weekdays)`}${S.note ? ' · ' + esc(S.note) : ''}</p>
+    <p class="lv-sub">${pos}${S.ltp ? ` · ${T.proxy ? 'Bank Nifty' : TB_SHORT[inst] || inst} fut ${fmt(S.ltp, 2, 'en-IN')}` : ''}${T.proxy ? ` · trades <b>${esc(T.proxy)} futures</b> on Bank Nifty's signal` : ''} · ${S.running ? '● bot running' : `bot idle (starts ${bn ? '08:25' : inst === 'nifty' ? '08:27' : TB_MCX.includes(inst) ? '08:31' : '08:29'} IST on weekdays)`}${S.note ? ' · ' + esc(S.note) : ''}</p>
     ${`<details class="info" data-tbdiag="${inst}"><summary>Diagnostics (the bot's own log)</summary><pre class="lv-sub" style="white-space:pre-wrap;font-size:11px;max-height:260px;overflow:auto">Loading…</pre></details>`}
     ${S.pos ? '' : lvl('BUY', S.buy_lvl) + (bn ? lvl('SELL', S.sell_lvl) : '')}
     ${pend ? `<p class="lv-sub" style="margin-top:8px"><b>Needs your OK</b> — the bot trades only approved levels; no answer = no trade.</p>${pend}` : ''}
