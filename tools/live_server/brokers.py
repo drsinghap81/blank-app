@@ -169,7 +169,10 @@ class AngelEquity:
                              utiliseddebits=float(f.get("utiliseddebits") or 0), m2munrealized=float(f.get("m2munrealized") or 0),
                              utilisedspan=float(f.get("utilisedspan") or 0), availablelimitmargin=float(f.get("availablelimitmargin") or 0)),
                     holdings_value=sum(h["qty"] * h["ltp"] for h in H),
-                    positions_value=self._pos_value(H, P))
+                    positions_value=self._pos_value(H, P),
+                    # 7 Dec 2026: today's delivery sale proceeds (the shares leave the holdings at once, the money arrives T+1)
+                    sold_today=sum(float(p.get("totalsellvalue") or p.get("sellamount") or 0) for p in pos
+                                   if p.get("exchange") in ("NSE", "BSE") and str(p.get("producttype")).upper() in ("DELIVERY", "CNC")))
 
     @staticmethod
     def _pos_value(H, P):

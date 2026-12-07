@@ -554,6 +554,15 @@ def guard(acc):
     rms = acc.get("rms") or {}; coll = float(rms.get("collateral") or 0); avail = float(rms.get("availablecash") or 0)
     cash = float(acc.get("own_cash", acc.get("cash")) or 0)   # 5 Dec 2026: ledger (pledge out) + open options at market (sold premium is owed)
     nav = cash + float(acc.get("holdings_value") or 0) + float(acc.get("positions_value") or 0)
+    # 7 Dec 2026 (Auto clean-up sold PFC / SMSPHARMA / RECLTD, Rs 2.47 L, and the loss alarm read "Down 13.2% today"): shares sold today
+    # leave the holdings at once but the money only reaches the ledger at settlement. Count today's sale proceeds, less whatever part
+    # Angel has already credited to cash since the day's first reading (so nothing is counted twice).
+    day = ist_now().date().isoformat(); co = g.get("cash_open") or {}
+    if co.get("day") != day:
+        co = dict(day=day, cash=cash); g["cash_open"] = co
+    sold = float(acc.get("sold_today") or 0)
+    if sold > 0:
+        nav += max(0.0, sold - max(0.0, cash - float(co.get("cash") or cash)))
     if g.get("basis") != "own cash+holdings":                  # the measure changed: restart the peak from today's value
         g = {k: v for k, v in g.items() if k in ("streak", "pause_until")}; g["basis"] = "own cash+holdings"
         try:
