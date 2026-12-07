@@ -1,13 +1,13 @@
 {
- "updated": "2026-12-06T20:27:54Z",
+ "updated": "2026-12-07T08:02:01Z",
  "start": "2026-11-27",
  "capital": 10000.0,
  "rules": "index 1/2/2, buffer 0.05%, cost 0.1%",
  "note": "Paper only - no orders. Daily UTC candles; trades from completed days.",
  "coins": {
   "BTC": {
-   "price": 46774.37,
-   "last_day": "2026-12-05",
+   "price": 48051.18,
+   "last_day": "2026-12-06",
    "both": {
     "equity": 9419.97,
     "ret_pct": -5.8,
@@ -57,9 +57,9 @@
     ],
     "pos": null,
     "buy_lvl": 59651.39,
-    "sell_lvl": 59505.89,
+    "sell_lvl": 42996.83,
     "top": 59621.58,
-    "bot": 59535.66
+    "bot": 43018.34
    },
    "buy": {
     "equity": 9701.3,
@@ -92,12 +92,12 @@
     "buy_lvl": 59651.39,
     "sell_lvl": null,
     "top": 59621.58,
-    "bot": 59535.66
+    "bot": 43018.34
    }
   },
   "ETH": {
-   "price": 1454.05,
-   "last_day": "2026-12-05",
+   "price": 1493.45,
+   "last_day": "2026-12-06",
    "both": {
     "equity": 9673.62,
     "ret_pct": -3.26,
@@ -137,9 +137,9 @@
     ],
     "pos": null,
     "buy_lvl": 1663.91,
-    "sell_lvl": 1645.17,
+    "sell_lvl": 1327.22,
     "top": 1663.07,
-    "bot": 1645.99
+    "bot": 1327.89
    },
    "buy": {
     "equity": 9781.21,
@@ -172,7 +172,7 @@
     "buy_lvl": 1663.91,
     "sell_lvl": null,
     "top": 1663.07,
-    "bot": 1645.99
+    "bot": 1327.89
    }
   }
  }
