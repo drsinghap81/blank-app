@@ -1,7 +1,20 @@
 {
-"generated": "2026-12-06 21:32 UTC",
+"generated": "2026-12-07 11:35 UTC",
 "method": "News clues: government / regulator actions that can move a whole industry (22 Nov 2026, Amritpal, after the PSU-bank look-back\nfound the 21 Oct \"FDI cap in PSU banks to 49%\" report a week before the rally: \"add all authentic news clues, especially similar\ntypes as for PSU\").\n\nSources (checked from GitHub Actions 22 Nov 2026):\n  official  RBI press releases + notifications (rbi.org.in RSS); government outlets in Google News (PIB, DD News, News On AIR)\n  reports   Google News RSS, India edition, ONLY from named financial / national outlets (OUTLETS) - shown as \"Report\"\nEvent types searched (TYPES): FDI / foreign-ownership caps, Cabinet approvals and outlays, PLI, anti-dumping / safeguard / customs\nduty, export bans / curbs, minimum import price, bank mergers, privatisation / stake sales, GST rate changes, MSP / FRP,\nDefence Acquisition Council approvals, ethanol blending, RBI rule changes, plus \"government plans / considering\" reports.\nEach item is matched to NSE basic industries by keywords (IND_KEYS). Direction is only marked where the words say it\n(denies / no plan / rollback / ban = negative). Nothing here is a tested signal - it tells you a story exists.\nWrites data/scan/news_clues.json (last 60 days, de-duplicated).",
 "items": [
+{
+"key": "225croredhagwarplanttoboosthimachaldairysectorhindustantimes",
+"date": "2026-12-07",
+"title": "\u20b9225-crore Dhagwar plant to boost Himachal dairy sector | Hindustan Times",
+"url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNR3poRVRiRFR0cFlMRVdVS3VKQUdaWU4tU2JJTFNpOWxkV0RaQTRkNFFnOGxSQmpaSzBIb19udl81VVYweGV4U1VhYUlza2U2MWFwelM3UDhIc0VOMGFab2hpMDdJSHRUM2pOa2dKZ05EN3FyaVFPRDBIZnFjcndiTW5NRDIwbTBjZ1VMcXM5RlJUcHVfSmFnX2ROSXdrRkdXSDRCWkpueUxOVENnMFkwV3Y4eXU3XzREUDFlUnNSRXBOSW5JQl9Z0gHMAUFVX3lxTE4xMmF6Ykd4MlNQdHJ1NjR4c1dKQlYzY1lBcmdfODJMNjNoQXgtWjEwMTV3U3VnTWc5ay1LVEVfOXlBd3YtdV9TRXBzeHFZZ2x0SXFRcUkxTFJkY1Rkb2wyUkRaNF80NGJnNnA5YV9yN1NKd3V6WktfQUQ4UW9Za29xNlo0Wnh6bXBXTHl6SERQR1Qzamw4WEJnclBwU3FSQ2x6X1JEeG1hMFFHOE9ucUJzV2pLT3p2REY2emlwVFZuTVdSTkE1Z2plSFNfUg?oc=5",
+"source": "Hindustan Times",
+"official": false,
+"type": "Plans / reports",
+"industries": [
+"Dairy Products"
+],
+"neg": false
+},
 {
 "key": "solarindustryseeksincentiveschemetocutrelianceonimportedmachinery",
 "date": "2026-12-06",
@@ -4022,6 +4035,9 @@
 }
 ],
 "by_industry": {
+"Dairy Products": [
+"225croredhagwarplanttoboosthimachaldairysectorhindustantimes"
+],
 "Power Generation": [
 "solarindustryseeksincentiveschemetocutrelianceonimportedmachinery",
 "budgettorationalisemoreimporttariffscutdutiesforgreenenergy",
