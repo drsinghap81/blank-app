@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-04 22:28 UTC",
- "asof": "2026-12-04",
+ "generated": "2026-12-08 04:18 UTC",
+ "asof": "2026-12-08",
  "decided": "2026-12-04",
  "picks": [
   "MEESHO",
@@ -38,168 +38,168 @@
   {
    "symbol": "MEESHO",
    "industry": "E-Retail/ E-Commerce",
-   "close": 268.7,
-   "r3m": 31.0,
-   "rank": 5,
+   "close": 274.5,
+   "r3m": 30.9,
+   "rank": 6,
    "entry": 259.92,
    "entry_d": "2026-11-20",
-   "since": 3.38
+   "since": 5.61
   },
   {
    "symbol": "NELCAST",
    "industry": "Castings & Forgings",
-   "close": 160.73,
-   "r3m": 38.1,
-   "rank": 4,
+   "close": 170.8,
+   "r3m": 43.8,
+   "rank": 3,
    "entry": 147.85,
    "entry_d": "2026-11-27",
-   "since": 8.71
+   "since": 15.52
   },
   {
    "symbol": "PNB",
    "industry": "Public Sector Bank",
-   "close": 149.1,
-   "r3m": 29.4,
-   "rank": 7,
+   "close": 153.52,
+   "r3m": 32.0,
+   "rank": null,
    "entry": 146.5,
    "entry_d": "2026-11-27",
-   "since": 1.77
+   "since": 4.79
   },
   {
    "symbol": "ICIL",
    "industry": "Other Textile Products",
-   "close": 681.5,
-   "r3m": 57.2,
+   "close": 688.1,
+   "r3m": 57.3,
    "rank": 1,
    "entry": 681.5,
    "entry_d": "2026-12-04",
-   "since": 0.0
+   "since": 0.97
   },
   {
    "symbol": "FILATEX",
    "industry": "Other Textile Products",
-   "close": 112.2,
-   "r3m": 52.7,
+   "close": 119.26,
+   "r3m": 56.0,
    "rank": 2,
    "entry": 112.2,
    "entry_d": "2026-12-04",
-   "since": 0.0
+   "since": 6.29
   },
   {
    "symbol": "WELSPUNLIV",
    "industry": "Other Textile Products",
-   "close": 283.9,
-   "r3m": 43.1,
-   "rank": 3,
+   "close": 282.25,
+   "r3m": 40.7,
+   "rank": 4,
    "entry": 283.9,
    "entry_d": "2026-12-04",
-   "since": 0.0
+   "since": -0.58
   },
   {
    "symbol": "ORIENTHOT",
    "industry": "Hotels & Resorts",
-   "close": 179.69,
-   "r3m": 29.6,
-   "rank": 6,
+   "close": 178.82,
+   "r3m": 26.0,
+   "rank": 8,
    "entry": 179.69,
    "entry_d": "2026-12-04",
-   "since": 0.0
+   "since": -0.48
   },
   {
    "symbol": "MANOMAY",
    "industry": "Other Textile Products",
-   "close": 287.05,
-   "r3m": 28.4,
-   "rank": 8,
+   "close": 286.2,
+   "r3m": 26.2,
+   "rank": 7,
    "entry": 287.05,
    "entry_d": "2026-12-04",
-   "since": 0.0
+   "since": -0.3
   },
   {
    "symbol": "BSE",
    "industry": "Exchange and Data Platform",
-   "close": 4121.4,
-   "r3m": 27.1,
-   "rank": 9,
+   "close": 4067.4,
+   "r3m": 23.0,
+   "rank": null,
    "entry": 4121.4,
    "entry_d": "2026-12-04",
-   "since": 0.0
+   "since": -1.31
   },
   {
    "symbol": "INDHOTEL",
    "industry": "Hotels & Resorts",
-   "close": 905.85,
-   "r3m": 26.2,
-   "rank": 10,
+   "close": 898.25,
+   "r3m": 22.7,
+   "rank": 12,
    "entry": 905.85,
    "entry_d": "2026-12-04",
-   "since": 0.0
+   "since": -0.84
   }
  ],
  "ranked": [
   "ICIL",
   "FILATEX",
-  "WELSPUNLIV",
   "NELCAST",
+  "WELSPUNLIV",
+  "UTTAMSUGAR",
   "MEESHO",
-  "ORIENTHOT",
-  "PNB",
   "MANOMAY",
-  "BSE",
-  "INDHOTEL",
-  "MCX",
-  "ITCHOTELS",
-  "BANKBARODA",
-  "PTCIL",
-  "ACE",
-  "MAHABANK",
-  "BEML",
+  "ORIENTHOT",
+  "DBOL",
   "THELEELA",
+  "SWARAJ",
+  "INDHOTEL",
+  "ITCHOTELS",
+  "BEML",
   "EIHOTEL",
-  "SWARAJ"
+  "LEMONTREE",
+  "NITINSPIN",
+  "ACE",
+  "DALMIASUG",
+  "ETERNAL"
  ],
  "industries": [
   {
-   "name": "Public Sector Bank",
-   "pulse": 60.7,
-   "momentum": 100.14,
-   "ratio": 104.39
-  },
-  {
-   "name": "Exchange and Data Platform",
-   "pulse": 50.8,
-   "momentum": 100.42,
-   "ratio": 105.26
+   "name": "Sugar",
+   "pulse": 54.4,
+   "momentum": 104.14,
+   "ratio": 104.6
   },
   {
    "name": "Castings & Forgings",
-   "pulse": 52.4,
-   "momentum": 100.16,
-   "ratio": 98.46
+   "pulse": 51.6,
+   "momentum": 101.77,
+   "ratio": 98.88
   },
   {
    "name": "E-Retail/ E-Commerce",
-   "pulse": 55.1,
-   "momentum": 101.43,
-   "ratio": 98.61
+   "pulse": 57.1,
+   "momentum": 101.6,
+   "ratio": 98.02
   },
   {
    "name": "Construction Vehicles",
-   "pulse": 61.9,
-   "momentum": 102.71,
-   "ratio": 104.06
+   "pulse": 65.1,
+   "momentum": 103.85,
+   "ratio": 106.26
   },
   {
    "name": "Hotels & Resorts",
-   "pulse": 57.1,
-   "momentum": 100.1,
-   "ratio": 100.48
+   "pulse": 59.0,
+   "momentum": 100.16,
+   "ratio": 99.54
+  },
+  {
+   "name": "Port & Port services",
+   "pulse": 82.5,
+   "momentum": 100.14,
+   "ratio": 96.09
   },
   {
    "name": "Other Textile Products",
-   "pulse": 51.5,
-   "momentum": 102.4,
-   "ratio": 101.77
+   "pulse": 52.7,
+   "momentum": 102.2,
+   "ratio": 102.11
   }
  ],
  "ledger": [
@@ -376,11 +376,11 @@
   }
  ],
  "mark": {
-  "date": "2026-12-04",
+  "date": "2026-12-08",
   "since": "2026-11-20",
-  "ret": -1.22,
-  "nifty": 0.49,
-  "week": 0.0,
+  "ret": 0.28,
+  "nifty": 1.54,
+  "week": 1.51,
   "open": 10,
   "closed": 9,
   "closed_ret": -2.88
