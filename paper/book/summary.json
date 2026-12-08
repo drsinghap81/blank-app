@@ -1,19 +1,19 @@
 {
- "asof": "2026-12-04",
- "updated_ist": "2026-12-05 05:41",
+ "asof": "2026-12-07",
+ "updated_ist": "2026-12-08 11:18",
  "start": "2026-10-29",
  "capital": 2000000,
- "equity": 2002194,
- "ret_pct": 0.11,
+ "equity": 1999749,
+ "ret_pct": -0.01,
  "cash": 397,
  "invested_pct": 102.0,
  "ath": {
-  "value": 854311,
+  "value": 853454,
   "open": 8,
   "realised": 0
  },
  "t921": {
-  "value": 1188257,
+  "value": 1186668,
   "open": 5,
   "realised": -49447
  },
