@@ -1,119 +1,53 @@
 {
- "expiry": "2026-12-08",
- "asof": "2026-12-01",
- "future": 26090.9,
+ "expiry": "2026-12-15",
+ "asof": "2026-12-08",
+ "future": 26104.0,
  "days_to_expiry": 7,
  "atm": 26100.0,
- "straddle": 434.3,
- "straddle_pct_of_future": 1.665,
- "ivn": 0.006291,
- "percentile": 64,
+ "straddle": 391.75,
+ "straddle_pct_of_future": 1.501,
+ "ivn": 0.005672,
+ "percentile": 51,
  "skip_above_pct": 80,
  "decision": "TRADE",
  "legs": {
   "CE": {
    "long": 25950.0,
-   "short2": 26450.0,
+   "short2": 26500.0,
    "short4": 26550.0,
    "prices": [
-    249.3,
-    64.1,
-    44.9
+    238.9,
+    40.45,
+    32.35
    ],
-   "net_debit": -58.5,
-   "best_at": 26450.0,
-   "best_pts": 558.5,
-   "breakeven_far": 26642.0,
-   "breakeven_near": 25892.0,
+   "net_debit": 28.6,
+   "best_at": 26500.0,
+   "best_pts": 521.4,
+   "breakeven_far": 26644.0,
+   "breakeven_near": 25979.0,
    "shift_trigger": 25950.0
   },
   "PE": {
    "long": 26250.0,
-   "short2": 25700.0,
+   "short2": 25750.0,
    "short4": 25650.0,
    "prices": [
-    351.25,
-    91.85,
-    77.8
+    320.8,
+    92.3,
+    66.75
    ],
-   "net_debit": -143.65,
-   "best_at": 25700.0,
-   "best_pts": 693.6,
-   "breakeven_far": 25521.0,
-   "breakeven_near": 26394.0,
+   "net_debit": -130.8,
+   "best_at": 25750.0,
+   "best_pts": 630.8,
+   "breakeven_far": 25544.0,
+   "breakeven_near": 26381.0,
    "shift_trigger": 26250.0
   }
  },
  "lot": 65,
  "margin": "Rs 8-10 lakh per set (estimate; check your broker)",
  "late": false,
- "updated": "2026-12-08 06:10 IST",
- "position": {
-  "expiry": "2026-12-08",
-  "entry": "2026-12-02",
-  "future": 25736.6,
-  "legs": {
-   "CE": {
-    "long": 25600.0,
-    "short2": 26100.0,
-    "short4": 26200.0,
-    "entry_prices": [
-     224.3,
-     52.05,
-     37.45
-    ],
-    "entry_value": -29.599999999999994,
-    "entry_cost": 7.033432307692308
-   },
-   "PE": {
-    "long": 25900.0,
-    "short2": 25350.0,
-    "short4": 25300.0,
-    "entry_prices": [
-     348.75,
-     83.75,
-     71.0
-    ],
-    "entry_value": -102.75,
-    "entry_cost": 8.869117307692308
-   }
-  }
- },
- "paper_start": "2026-11-04",
- "entered": {
-  "date": "2026-12-02",
-  "future": 25736.6,
-  "legs": {
-   "CE": {
-    "long": 25600.0,
-    "short2": 26100.0,
-    "short4": 26200.0,
-    "prices": [
-     224.3,
-     52.05,
-     37.45
-    ],
-    "net": -29.6,
-    "breakeven_far": 26286.0
-   },
-   "PE": {
-    "long": 25900.0,
-    "short2": 25350.0,
-    "short4": 25300.0,
-    "prices": [
-     348.75,
-     83.75,
-     71.0
-    ],
-    "net": -102.75,
-    "breakeven_far": 25179.0
-   }
-  }
- },
- "paper_mtm": {
-  "date": "2026-12-07",
-  "pts": 412.6,
-  "rs": 26819,
-  "future": 25990.3
- }
+ "updated": "2026-12-09 04:03 IST",
+ "position": null,
+ "paper_start": "2026-11-04"
 }

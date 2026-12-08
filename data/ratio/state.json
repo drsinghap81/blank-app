@@ -1,36 +1,6 @@
 {
  "last_day": "2026-12-07",
- "entry_pending": null,
- "position": {
-  "expiry": "2026-12-08",
-  "entry": "2026-12-02",
-  "future": 25736.6,
-  "legs": {
-   "CE": {
-    "long": 25600.0,
-    "short2": 26100.0,
-    "short4": 26200.0,
-    "entry_prices": [
-     224.3,
-     52.05,
-     37.45
-    ],
-    "entry_value": -29.599999999999994,
-    "entry_cost": 7.033432307692308
-   },
-   "PE": {
-    "long": 25900.0,
-    "short2": 25350.0,
-    "short4": 25300.0,
-    "entry_prices": [
-     348.75,
-     83.75,
-     71.0
-    ],
-    "entry_value": -102.75,
-    "entry_cost": 8.869117307692308
-   }
-  }
- },
+ "entry_pending": "2026-12-15",
+ "position": null,
  "paper_start": "2026-11-04"
 }
