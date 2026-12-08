@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-08 04:38 UTC",
+"generated": "2026-12-08 04:40 UTC",
 "market": "NSE",
 "watch_only": false,
 "asof": "2026-12-07",
@@ -339,7 +339,7 @@
 "HERITGFOOD"
 ],
 "morning_rule": false,
-"r3m": 46.1,
+"r3m": 45.8,
 "mom_parts": {
 "stock": 67.0,
 "size": 55.9,
@@ -419,7 +419,7 @@
 "CYIENTDLM"
 ],
 "morning_rule": false,
-"r3m": 13.4,
+"r3m": 13.5,
 "mom_parts": {
 "stock": 67.7,
 "size": 64.2,
@@ -481,13 +481,13 @@
 "VESUVIUS"
 ],
 "morning_rule": false,
-"r3m": null,
+"r3m": -47.6,
 "mom_parts": {
-"stock": null,
+"stock": 45.7,
 "size": 55.9,
 "sector": 55.2
 },
-"mom_score": 55.5
+"mom_score": 52.3
 },
 {
 "id": "ATH-BEML-2026-12-01",
@@ -546,7 +546,7 @@
 "BEML"
 ],
 "morning_rule": false,
-"r3m": 24.0,
+"r3m": 23.6,
 "mom_parts": {
 "stock": 68.1,
 "size": 55.9,
@@ -603,7 +603,7 @@
 "SUVEN"
 ],
 "morning_rule": false,
-"r3m": 18.1,
+"r3m": 17.9,
 "mom_parts": {
 "stock": 71.5,
 "size": 55.9,
@@ -814,7 +814,7 @@
 "EMAMILTD"
 ],
 "morning_rule": false,
-"r3m": 14.3,
+"r3m": 14.4,
 "mom_parts": {
 "stock": 70.3,
 "size": 55.9,
@@ -889,7 +889,7 @@
 "CUB"
 ],
 "morning_rule": false,
-"r3m": 17.1,
+"r3m": 17.2,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -955,7 +955,7 @@
 "MHRIL"
 ],
 "morning_rule": false,
-"r3m": 23.0,
+"r3m": 23.1,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1023,7 +1023,7 @@
 "KIRLOSENG"
 ],
 "morning_rule": false,
-"r3m": 79.2,
+"r3m": 78.9,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY INFRASTRUCTURE",
 "mom_parts": {
@@ -1109,7 +1109,7 @@
 "RAJRATAN"
 ],
 "morning_rule": false,
-"r3m": 25.7,
+"r3m": 25.5,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY AUTO",
 "mom_parts": {
@@ -1179,7 +1179,7 @@
 "MAXHEALTH"
 ],
 "morning_rule": false,
-"r3m": 9.6,
+"r3m": 9.5,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1465,7 +1465,7 @@
 "UNICHEMLAB"
 ],
 "morning_rule": false,
-"r3m": 24.9,
+"r3m": 25.1,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY PHARMA",
 "mom_parts": {
@@ -1552,7 +1552,7 @@
 "NYKAA"
 ],
 "morning_rule": true,
-"r3m": 30.7,
+"r3m": 30.9,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1787,7 +1787,7 @@
 "MHRIL"
 ],
 "morning_rule": true,
-"r3m": 23.0,
+"r3m": 23.1,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1837,7 +1837,7 @@
 "SEAMECLTD"
 ],
 "morning_rule": true,
-"r3m": 29.3,
+"r3m": 29.2,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY SERVICES SECTOR",
 "mom_parts": {
@@ -1885,7 +1885,7 @@
 "PFOCUS"
 ],
 "morning_rule": false,
-"r3m": 19.3,
+"r3m": 19.2,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY MEDIA",
 "mom_parts": {
@@ -1906,7 +1906,7 @@
 "when": "next open",
 "side": "BUY",
 "price": 670.99,
-"ref": 664.35,
+"ref": 664.3499755859375,
 "stop": 615.81,
 "target": 836.53,
 "exit_rule": "3R target 836.53 or the stop, max 120 days (as tested)",
@@ -2007,7 +2007,7 @@
 "ONEPOINT"
 ],
 "morning_rule": true,
-"r3m": 10.5,
+"r3m": 10.6,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY SERVICES SECTOR",
 "mom_parts": {
@@ -2028,7 +2028,7 @@
 "when": "next open",
 "side": "BUY",
 "price": 1212.2,
-"ref": 1200.2,
+"ref": 1200.199951171875,
 "stop": 1112.72,
 "target": 1510.64,
 "exit_rule": "3R target 1510.64 or the stop, max 120 days (as tested)",
@@ -2121,7 +2121,7 @@
 "group_rank": null,
 "rank": 5,
 "risk_pct": 11.1,
-"r3m": 8.7,
+"r3m": 8.5,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2162,7 +2162,7 @@
 "STEELCAS"
 ],
 "morning_rule": true,
-"r3m": 42.7,
+"r3m": 42.2,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2268,7 +2268,7 @@
 "RAJRATAN"
 ],
 "morning_rule": false,
-"r3m": 14.4,
+"r3m": 14.5,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY AUTO",
 "mom_parts": {
@@ -2385,7 +2385,7 @@
 "results_ind": "Glass - Industrial",
 "rank": 3,
 "risk_pct": 12.3,
-"r3m": 41.9,
+"r3m": 43.2,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2425,7 +2425,7 @@
 "symbol": "BLS",
 "name": "BLS International Services Limited",
 "typ": "DB",
-"close": 231.89,
+"close": 231.88999938964844,
 "neck": 229.49000549316406,
 "stop": 205.92,
 "signal_date": "2026-12-04",
@@ -2461,7 +2461,7 @@
 "symbol": "BALKRISIND",
 "name": "Balkrishna Industries Limited",
 "typ": "TW",
-"close": 2321.6,
+"close": 2321.60009765625,
 "neck": 2410.0,
 "stop": 2044.85,
 "signal_date": "2026-11-30",
@@ -2509,7 +2509,7 @@
 "symbol": "GRSE",
 "name": "Garden Reach Shipbuilders & Engineers Limited",
 "typ": "TW",
-"close": 2205.4,
+"close": 2205.39990234375,
 "neck": 2225.39990234375,
 "stop": 1834.47,
 "signal_date": "2026-12-01",
@@ -2629,7 +2629,7 @@
 "symbol": "GUJENERGY",
 "name": "GUJARAT ENERGY LIMITED",
 "typ": "TB",
-"close": 232.65,
+"close": 232.64999389648438,
 "neck": 237.47999572753906,
 "stop": 204.27,
 "signal_date": "2026-11-26",
@@ -2799,7 +2799,7 @@
 "BEML"
 ],
 "morning_rule": false,
-"r3m": 24.0,
+"r3m": 23.6,
 "mom_parts": {
 "stock": 68.1,
 "size": 55.9,
@@ -3179,7 +3179,7 @@
 "EMAMILTD"
 ],
 "morning_rule": false,
-"r3m": 14.3,
+"r3m": 14.4,
 "mom_parts": {
 "stock": 70.3,
 "size": 55.9,
@@ -3236,7 +3236,7 @@
 "SUVEN"
 ],
 "morning_rule": false,
-"r3m": 18.1,
+"r3m": 17.9,
 "mom_parts": {
 "stock": 71.5,
 "size": 55.9,
