@@ -2849,7 +2849,7 @@ async function loadAuto() {
   const L = (v) => '₹' + fmt(Math.abs(v || 0) / 1e5, 2) + ' L';
   const live = (r) => r.on || (r.kind === 'paper' && r.live);
   const mkMoney = (CAP) => CAP ? (() => { const O = CAP.opt || {}, sf = CAP.shortfall > 0;
-    return `<div class="au4-money" id="au4m"><p class="au4-at">Angel · ${esc((CAP.at || '').slice(11, 16))} IST <span id="au4live">updates every 30 s</span></p><dl class="au4-grid">
+    return `<div class="au4-money" id="au4m"><p class="au4-at">Angel · ${esc((CAP.at || '').slice(11, 16))} IST <span id="au4live">${CAP.stale ? '<b>last reading</b>' : 'updates every 30 s'}</span></p>${CAP.stale ? `<p class="au6-off">${esc(CAP.stale_note || '')}</p>` : ''}<dl class="au4-grid">
         <div class="tot"><dt>Your money</dt><dd>${L(CAP.total)}</dd></div><div><dt>Your cash</dt><dd>${CAP.cash < 0 ? '−' : ''}${L(CAP.cash)}</dd></div><div><dt>Holdings</dt><dd>${L(CAP.holdings)}</dd></div>
         <div><dt>Angel cash ledger</dt><dd>${L(CAP.ledger != null ? CAP.ledger : CAP.cash)}</dd></div>
         <div class="${(CAP.opt_value || 0) < 0 ? 'warn' : ''}"><dt>${(CAP.opt_value || 0) < 0 ? 'Option credit (owed back)' : 'Options held'}</dt><dd>${(CAP.opt_value || 0) ? L(CAP.opt_value) : '–'}</dd></div>

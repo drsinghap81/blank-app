@@ -4191,6 +4191,26 @@ def capital_get(_=Depends(auth)):
     fut_pnl = sum(float(p.get("pnl") or 0) for p in fo if not isopt(p))
     own = cash + opt_val + fut_pnl
     C = clean_candidates(acc)
+    # 9 Dec 2026 (Amritpal, 01:49 IST: "Why capital shows zero here"): overnight Angel's session lapses / its back office is down and the
+    # account reads all zeros. Show the last real reading (marked) instead of a wall of Rs 0.00 L.
+    if not (hold or cash or float(rms.get("collateral") or 0) or fo):
+        try:
+            last = json.load(open(os.path.join(DATA, "capital_last.json")))
+            if time.time() - float(last.get("_t", 0)) < 4 * 86400:
+                last.update(stale=True, stale_note=f"Angel returned no account data at {ist_now().strftime('%H:%M')} IST (overnight its session lapses and "
+                            f"its systems are down) - showing the last reading, {last.get('at', '')[:16].replace('T', ' ')} IST. Live figures return after Angel's morning login.")
+                return last
+        except Exception:  # noqa: BLE001
+            pass
+    out = _capital_dict(acc, rms, R, M, hold, cash, fo, mtm, isopt, opt_val, fut_pnl, own, C)
+    try:
+        tmp = os.path.join(DATA, "capital_last.json.tmp"); json.dump(dict(out, _t=time.time()), open(tmp, "w")); os.replace(tmp, os.path.join(DATA, "capital_last.json"))
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
+def _capital_dict(acc, rms, R, M, hold, cash, fo, mtm, isopt, opt_val, fut_pnl, own, C):
     return dict(at=ist_now().isoformat(timespec="minutes"), cash=round(own), ledger=round(cash), opt_value=round(opt_val), fut_pnl=round(fut_pnl),
                 holdings=round(hold), fo_mtm=round(mtm), total=round(own + hold),
                 pledge=round(float(rms.get("collateral") or 0)), used=R["used"], free=round(float(rms.get("availablecash") or 0)),
