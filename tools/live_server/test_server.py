@@ -1359,6 +1359,19 @@ def test_margin_watch_blocks_auto_tb(tmp_path):
     assert A._tbr("answers.json", {}, "nifty").get("BUY:26000.00") is True
 
 
+def test_margin_blank_read_holds_auto_tb(tmp_path):
+    """9 Dec 2026: an empty overnight Angel read must hold automatic entries, not pass them."""
+    A, c = client(tmp_path)
+    A.broker.fo_positions = lambda: []
+    A.account_cached = lambda *_a, **_k: dict(cash=0, holdings_value=0, positions_value=0, rms={})
+    d = A.margin_check(force=True)
+    assert "empty" in d["block"] and "empty" in d["cash_block"]
+    os.makedirs(os.path.join(A.TB_DIRS["bn"], "app"), exist_ok=True); A._tb_set_auto("bn", True)
+    A._tbw("pending.json", {"SELL:64419.80": dict(text="SELL 1 lot BANKNIFTY FUT below 64,419.80")}, "bn")
+    A.tb_watch()
+    assert A._tbr("answers.json", {}, "bn").get("SELL:64419.80") is None
+
+
 def test_moomoo_connect_form(tmp_path):
     """24 Nov 2026: Connect moomoo - only moomoo's https link, app password + MOOMOO; the login password goes only to a 600 file, never the log."""
     import json as _j

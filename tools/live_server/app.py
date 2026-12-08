@@ -4055,6 +4055,12 @@ def margin_check(force=False):
     elif margin and cash < 0.5 * margin_x:
         issues.append(f"cash {cash:,.0f} is below half the F&O margin ({0.5 * margin_x:,.0f}"
                       + (f", incl. +{EXP_BUF * 100:.0f}% for {', '.join(near[:3])} expiring" if near else "") + ") - SEBI's cash part; top up, close or sell a holding")
+    # 9 Dec 2026: overnight Angel answers with an empty account (no cash, holdings, positions or margin). That read used to pass
+    # every check, so three Top Bottom shorts were auto-approved at 00:02 IST after being held at 15:35 for cash. A blank read
+    # now holds automatic entries and buys until a real reading arrives.
+    blank = not value and not cash and not margin and not fo
+    if blank:
+        issues.append("Angel's account read came back empty (overnight or logged out), so cash and margin can't be checked yet")
     cash_issue = "; ".join(issues)
     if x > FUT_HARD_X:
         issues.append(f"futures exposure {x:.2f}x the account (red line {FUT_HARD_X:.1f}x)")
@@ -4065,7 +4071,7 @@ def margin_check(force=False):
              margin_expiry=round(margin_x), used=round(used),
              reserve_now=round(cash / value * 100, 1) if value else None, issues=issues, block="; ".join(issues), cash_block=cash_issue)
     _MW.update(t=time.time(), d=d)
-    if issues:
+    if issues and not blank:
         alert("margin", "MARGIN", "Margin watch: " + " · ".join(issues) + ". New automatic futures entries are on hold"
               + (" and so are automatic stock buys." if cash_issue else "."),
               key=f"margin:{ist_now().date()}:{'|'.join(i.split(' ')[0] for i in issues)}")
