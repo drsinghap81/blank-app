@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-08 07:41 UTC",
+"generated": "2026-12-08 19:51 UTC",
 "market": "NSE",
 "watch_only": false,
 "asof": "2026-12-07",
@@ -274,7 +274,7 @@
 "EMCURE"
 ],
 "morning_rule": false,
-"r3m": 24.9,
+"r3m": 25.3,
 "mom_parts": {
 "stock": 67.6,
 "size": 64.2,
@@ -339,7 +339,7 @@
 "VADILALIND"
 ],
 "morning_rule": false,
-"r3m": 44.9,
+"r3m": 45.8,
 "mom_parts": {
 "stock": 67.0,
 "size": 55.9,
@@ -419,7 +419,7 @@
 "PARAS"
 ],
 "morning_rule": false,
-"r3m": 15.7,
+"r3m": 15.5,
 "mom_parts": {
 "stock": 67.7,
 "size": 64.2,
@@ -546,7 +546,7 @@
 "AJAXENGG"
 ],
 "morning_rule": false,
-"r3m": 21.2,
+"r3m": 19.4,
 "mom_parts": {
 "stock": 68.1,
 "size": 55.9,
@@ -603,7 +603,7 @@
 "SUVEN"
 ],
 "morning_rule": false,
-"r3m": 15.1,
+"r3m": 16.7,
 "mom_parts": {
 "stock": 71.5,
 "size": 55.9,
@@ -687,7 +687,7 @@
 "EMCURE"
 ],
 "morning_rule": false,
-"r3m": 7.6,
+"r3m": 5.4,
 "mom_parts": {
 "stock": 56.8,
 "size": 64.2,
@@ -747,7 +747,7 @@
 "NEPHROPLUS"
 ],
 "morning_rule": false,
-"r3m": 5.7,
+"r3m": 4.9,
 "mom_parts": {
 "stock": 62.8,
 "size": 55.9,
@@ -814,7 +814,7 @@
 "HONASA"
 ],
 "morning_rule": false,
-"r3m": 12.9,
+"r3m": 13.2,
 "mom_parts": {
 "stock": 70.3,
 "size": 55.9,
@@ -889,7 +889,7 @@
 "IDFCFIRSTB"
 ],
 "morning_rule": false,
-"r3m": 16.4,
+"r3m": 16.5,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -955,7 +955,7 @@
 "CHALET"
 ],
 "morning_rule": false,
-"r3m": 23.2,
+"r3m": 23.6,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1023,7 +1023,7 @@
 "KIRLOSENG"
 ],
 "morning_rule": false,
-"r3m": 80.0,
+"r3m": 77.3,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY INFRASTRUCTURE",
 "mom_parts": {
@@ -1109,7 +1109,7 @@
 "TIINDIA"
 ],
 "morning_rule": false,
-"r3m": 26.1,
+"r3m": 29.1,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY AUTO",
 "mom_parts": {
@@ -1179,7 +1179,7 @@
 "YATHARTH"
 ],
 "morning_rule": false,
-"r3m": 8.8,
+"r3m": 9.0,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1245,7 +1245,7 @@
 "EMCURE"
 ],
 "morning_rule": false,
-"r3m": 24.9,
+"r3m": 25.3,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY PHARMA",
 "mom_parts": {
@@ -1296,7 +1296,7 @@
 "SPORTKING"
 ],
 "morning_rule": true,
-"r3m": 54.5,
+"r3m": 54.9,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1347,7 +1347,7 @@
 "SPORTKING"
 ],
 "morning_rule": true,
-"r3m": 40.9,
+"r3m": 43.2,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1390,7 +1390,7 @@
 "MAHABANK"
 ],
 "morning_rule": true,
-"r3m": 29.6,
+"r3m": 29.0,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1399,81 +1399,6 @@
 "sector": 64.9
 },
 "mom_score": 67.1
-},
-{
-"id": "FL-WOCKPHARMA-2026-12-07",
-"symbol": "WOCKPHARMA",
-"name": "Wockhardt Limited",
-"system": "Flag breakout",
-"bucket": "fl",
-"kind": "FLAG",
-"order": "LIMIT",
-"when": "next open",
-"side": "BUY",
-"price": 2527.12,
-"ref": 2502.1,
-"stop": 2341.0,
-"target": 3064.0,
-"exit_rule": "sell next open after a daily close below the 21-day EMA; stop at the flag low",
-"note": "Flag breakout 2026-12-07 on 6.0x volume, pole +29.5%",
-"score": 1,
-"value_cr": null,
-"sector": null,
-"sector_rs": null,
-"theme": null,
-"theme_rs": null,
-"stock_rs": null,
-"aligned": false,
-"td_score": null,
-"group": "Drug Manufacturers - Specialty & Generic",
-"lane": "hold",
-"group_pulse": 40.7,
-"group_rank": 17,
-"rank": 1,
-"risk_pct": 8.0,
-"ind": "Pharmaceuticals",
-"ind_members": [
-"CORONA",
-"JUBLPHARMA",
-"COHANCE",
-"SAILIFE",
-"LAURUSLABS",
-"ORCHPHARMA",
-"WOCKPHARMA",
-"DRREDDY",
-"ACUTAAS",
-"DCAL",
-"AARTIDRUGS",
-"ERIS",
-"GLAXO",
-"PPLPHARMA",
-"SUNPHARMA",
-"SOLARA",
-"AKUMS",
-"SUPRIYA",
-"GRANULES",
-"AAREYDRUGS",
-"VIYASH",
-"NEULANDLAB",
-"APLLTD",
-"ZYDUSLIFE",
-"PFIZER",
-"AARTIPHARM",
-"CIPLA",
-"SPARC",
-"SANOFI",
-"EMCURE"
-],
-"morning_rule": false,
-"r3m": 25.7,
-"size_index": "NIFTY SMALLCAP 250",
-"sector_index": "NIFTY PHARMA",
-"mom_parts": {
-"stock": 67.8,
-"size": 55.9,
-"sector": 76.4
-},
-"mom_score": 66.7
 },
 {
 "id": "PR-ORIENTHOT-2026-12-04",
@@ -1510,7 +1435,7 @@
 "CHALET"
 ],
 "morning_rule": true,
-"r3m": 26.5,
+"r3m": 26.4,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1552,7 +1477,7 @@
 "FIRSTCRY"
 ],
 "morning_rule": true,
-"r3m": 29.4,
+"r3m": 31.0,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1590,7 +1515,7 @@
 "IEX"
 ],
 "morning_rule": true,
-"r3m": 22.8,
+"r3m": 22.4,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1601,7 +1526,7 @@
 "mom_score": 64.6
 },
 {
-"id": "RET-BAJAJHLDNG-2026-12-07",
+"id": "RET-BAJAJHLDNG-2026-12-08",
 "symbol": "BAJAJHLDNG",
 "name": "Bajaj Holdings & Investment Limited",
 "system": "Breakout retest",
@@ -1610,12 +1535,12 @@
 "order": "LIMIT",
 "when": "next open",
 "side": "BUY",
-"price": 11719.03,
-"ref": 11603.0,
-"stop": 10786.71,
-"target": 14515.99,
-"exit_rule": "3R target 14515.99 or the stop, max 120 days (as tested)",
-"note": "retest of the old breakout level 11293.00 on 2026-12-07, next resistance 12205.00",
+"price": 11622.07,
+"ref": 11507.0,
+"stop": 10566.43,
+"target": 14788.99,
+"exit_rule": "3R target 14788.99 or the stop, max 120 days (as tested)",
+"note": "retest of the old breakout level 11079.00 on 2026-12-08, next resistance 11644.00",
 "score": 2,
 "value_cr": null,
 "sector": null,
@@ -1630,7 +1555,7 @@
 "group_pulse": 26.3,
 "group_rank": 34,
 "rank": 1,
-"risk_pct": 8.6,
+"risk_pct": 10.0,
 "ind": "Holding Company",
 "ind_members": [
 "BAJAJFINSV",
@@ -1640,7 +1565,7 @@
 "BAJAJHLDNG"
 ],
 "morning_rule": false,
-"r3m": 4.5,
+"r3m": 3.7,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1691,7 +1616,7 @@
 "SPORTKING"
 ],
 "morning_rule": true,
-"r3m": 24.4,
+"r3m": 22.4,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1742,7 +1667,7 @@
 "SPORTKING"
 ],
 "morning_rule": true,
-"r3m": 51.7,
+"r3m": 50.7,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1787,7 +1712,7 @@
 "CHALET"
 ],
 "morning_rule": true,
-"r3m": 23.2,
+"r3m": 23.6,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1837,7 +1762,7 @@
 "SCI"
 ],
 "morning_rule": true,
-"r3m": 27.8,
+"r3m": 23.6,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY SERVICES SECTOR",
 "mom_parts": {
@@ -1846,6 +1771,57 @@
 "sector": 66.2
 },
 "mom_score": 62.4
+},
+{
+"id": "RET-PTCIL-2026-12-08",
+"symbol": "PTCIL",
+"name": "PTC Industries Limited",
+"system": "Breakout retest",
+"bucket": "rt",
+"kind": "RETEST",
+"order": "LIMIT",
+"when": "next open",
+"side": "BUY",
+"price": 25063.15,
+"ref": 24815.0,
+"stop": 22907.86,
+"target": 31529.02,
+"exit_rule": "3R target 31529.02 or the stop, max 120 days (as tested)",
+"note": "retest of the old breakout level 23830.00 on 2026-12-08, next resistance 25715.00",
+"score": 2,
+"value_cr": null,
+"sector": null,
+"sector_rs": null,
+"theme": null,
+"theme_rs": null,
+"stock_rs": null,
+"aligned": false,
+"td_score": null,
+"group": "Metal Fabrication",
+"lane": "build",
+"group_pulse": 37.8,
+"group_rank": 23,
+"rank": 2,
+"risk_pct": 9.4,
+"ind": "Castings & Forgings",
+"ind_members": [
+"NELCAST",
+"HAPPYFORGE",
+"AIAENG",
+"BALUFORGE",
+"STEELCAS",
+"PTCIL"
+],
+"morning_rule": false,
+"r3m": 4.2,
+"size_index": "NIFTY SMALLCAP 250",
+"sector_index": "NIFTY INFRASTRUCTURE",
+"mom_parts": {
+"stock": 74.5,
+"size": 55.9,
+"sector": 55.2
+},
+"mom_score": 61.9
 },
 {
 "id": "RET-SAREGAMA-2026-12-07",
@@ -1857,11 +1833,11 @@
 "order": "LIMIT",
 "when": "next open",
 "side": "BUY",
-"price": 595.24,
-"ref": 589.35,
-"stop": 557.5,
-"target": 708.46,
-"exit_rule": "3R target 708.46 or the stop, max 120 days (as tested)",
+"price": 594.23,
+"ref": 588.35,
+"stop": 558.13,
+"target": 702.53,
+"exit_rule": "3R target 702.53 or the stop, max 120 days (as tested)",
 "note": "retest of the old breakout level 579.90 on 2026-12-07, next resistance 614.50",
 "score": 2,
 "value_cr": null,
@@ -1876,8 +1852,8 @@
 "lane": "hold",
 "group_pulse": 75.0,
 "group_rank": 1,
-"rank": 2,
-"risk_pct": 6.8,
+"rank": 3,
+"risk_pct": 6.5,
 "ind": "Media & Entertainment",
 "ind_members": [
 "TIPSMUSIC",
@@ -1885,7 +1861,7 @@
 "SAREGAMA"
 ],
 "morning_rule": false,
-"r3m": 19.0,
+"r3m": 19.2,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY MEDIA",
 "mom_parts": {
@@ -1905,11 +1881,11 @@
 "order": "LIMIT",
 "when": "next open",
 "side": "BUY",
-"price": 670.99,
-"ref": 664.3499755859375,
-"stop": 615.81,
-"target": 836.53,
-"exit_rule": "3R target 836.53 or the stop, max 120 days (as tested)",
+"price": 679.17,
+"ref": 672.45,
+"stop": 615.49,
+"target": 870.21,
+"exit_rule": "3R target 870.21 or the stop, max 120 days (as tested)",
 "note": "retest of the old breakout level 646.30 on 2026-12-07, next resistance 694.85",
 "score": 2,
 "value_cr": null,
@@ -1924,8 +1900,8 @@
 "lane": "mid",
 "group_pulse": 27.2,
 "group_rank": 32,
-"rank": 3,
-"risk_pct": 9.0,
+"rank": 4,
+"risk_pct": 10.3,
 "ind": "Residential Commercial Projects",
 "ind_members": [
 "AGIIL",
@@ -2006,7 +1982,7 @@
 "ECLERX"
 ],
 "morning_rule": true,
-"r3m": 11.1,
+"r3m": 10.8,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY SERVICES SECTOR",
 "mom_parts": {
@@ -2015,78 +1991,6 @@
 "sector": 66.2
 },
 "mom_score": 59.7
-},
-{
-"id": "RET-LODHA-2026-12-04",
-"symbol": "LODHA",
-"name": "Lodha Developers Limited",
-"system": "Breakout retest",
-"bucket": "rt",
-"kind": "RETEST",
-"order": "LIMIT",
-"when": "next open",
-"side": "BUY",
-"price": 1212.2,
-"ref": 1200.199951171875,
-"stop": 1112.72,
-"target": 1510.64,
-"exit_rule": "3R target 1510.64 or the stop, max 120 days (as tested)",
-"note": "retest of the old breakout level 1165.00 on 2026-12-04, next resistance 1220.75",
-"score": 2,
-"value_cr": null,
-"sector": null,
-"sector_rs": null,
-"theme": null,
-"theme_rs": null,
-"stock_rs": null,
-"aligned": false,
-"td_score": null,
-"group": "Real Estate - Development",
-"lane": "mid",
-"group_pulse": 27.2,
-"group_rank": 32,
-"rank": 4,
-"risk_pct": 8.9,
-"ind": "Residential Commercial Projects",
-"ind_members": [
-"AGIIL",
-"KOLTEPATIL",
-"ANANTRAJ",
-"MAHLIFE",
-"BRIGADE",
-"ALEMBICLTD",
-"PURVA",
-"OMAXE",
-"SIGNATURE",
-"RAYMONDREL",
-"OBEROIRLTY",
-"TARC",
-"SOBHA",
-"GARUDA",
-"DLF",
-"GODREJPROP",
-"LOTUSDEV",
-"MANINFRA",
-"PHOENIXLTD",
-"AJMERA",
-"ABREL",
-"PRESTIGE",
-"LODHA",
-"SUNTECK",
-"HUBTOWN",
-"ARVSMART",
-"DBREALTY"
-],
-"morning_rule": false,
-"r3m": -2.5,
-"size_index": "NIFTY MIDCAP 150",
-"sector_index": "NIFTY REALTY",
-"mom_parts": {
-"stock": 59.9,
-"size": 54.1,
-"sector": 62.3
-},
-"mom_score": 58.8
 },
 {
 "id": "RET-JLHL-2026-12-07",
@@ -2098,11 +2002,11 @@
 "order": "LIMIT",
 "when": "next open",
 "side": "BUY",
-"price": 317.85,
-"ref": 314.7,
-"stop": 285.97,
-"target": 413.49,
-"exit_rule": "3R target 413.49 or the stop, max 120 days (as tested)",
+"price": 318.76,
+"ref": 315.6,
+"stop": 286.21,
+"target": 416.41,
+"exit_rule": "3R target 416.41 or the stop, max 120 days (as tested)",
 "note": "retest of the old breakout level 308.60 on 2026-12-07, next resistance 319.04",
 "score": 2,
 "value_cr": null,
@@ -2118,8 +2022,8 @@
 "group_pulse": null,
 "group_rank": null,
 "rank": 5,
-"risk_pct": 11.1,
-"r3m": 8.9,
+"risk_pct": 11.4,
+"r3m": 8.7,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2160,7 +2064,7 @@
 "PTCIL"
 ],
 "morning_rule": true,
-"r3m": 43.4,
+"r3m": 44.5,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2180,12 +2084,12 @@
 "order": "LIMIT",
 "when": "next open",
 "side": "BUY",
-"price": 310.68,
-"ref": 307.6,
-"stop": 282.56,
-"target": 395.04,
-"exit_rule": "3R target 395.04 or the stop, max 120 days (as tested)",
-"note": "retest of the old breakout level 295.75 on 2026-12-07, next resistance 312.20",
+"price": 303.05,
+"ref": 300.05,
+"stop": 282.8,
+"target": 363.8,
+"exit_rule": "3R target 363.80 or the stop, max 120 days (as tested)",
+"note": "retest of the old breakout level 295.75 on 2026-12-07, next resistance 306.45",
 "score": 2,
 "value_cr": null,
 "sector": null,
@@ -2200,8 +2104,8 @@
 "group_pulse": null,
 "group_rank": null,
 "rank": 6,
-"risk_pct": 10.0,
-"r3m": 3.8,
+"risk_pct": 7.2,
+"r3m": 3.4,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2286,12 +2190,12 @@
 "order": "LIMIT",
 "when": "next open",
 "side": "BUY",
-"price": 955.66,
-"ref": 946.2,
-"stop": 897.16,
-"target": 1131.16,
-"exit_rule": "3R target 1131.16 or the stop, max 120 days (as tested)",
-"note": "retest of the old breakout level 927.35 on 2026-12-07, next resistance 957.15",
+"price": 991.92,
+"ref": 982.1,
+"stop": 895.94,
+"target": 1279.86,
+"exit_rule": "3R target 1279.86 or the stop, max 120 days (as tested)",
+"note": "retest of the old breakout level 927.35 on 2026-12-07, next resistance 994.35",
 "score": 2,
 "value_cr": null,
 "sector": null,
@@ -2306,7 +2210,7 @@
 "group_pulse": 25.9,
 "group_rank": 35,
 "rank": 7,
-"risk_pct": 6.5,
+"risk_pct": 10.7,
 "ind": "Civil Construction",
 "ind_members": [
 "SPMLINFRA",
@@ -2341,7 +2245,7 @@
 "CEMPRO"
 ],
 "morning_rule": false,
-"r3m": 29.0,
+"r3m": 28.3,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2383,7 +2287,7 @@
 "results_ind": "Glass - Industrial",
 "rank": 3,
 "risk_pct": 12.3,
-"r3m": 40.5,
+"r3m": 40.6,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2399,7 +2303,7 @@
 "symbol": "CMSINFO",
 "name": "CMS Info Systems Limited",
 "typ": "DB",
-"close": 215.05,
+"close": 213.79,
 "neck": 217.3300018310547,
 "stop": 195.69,
 "signal_date": "2026-12-03",
@@ -2411,7 +2315,7 @@
 "symbol": "SANOFICONR",
 "name": "Sanofi Consumer Healthcare India Limited",
 "typ": "TW",
-"close": 3643.3,
+"close": 3570.8,
 "neck": 3618.89990234375,
 "stop": 3168.0,
 "signal_date": "2026-12-03",
@@ -2423,7 +2327,7 @@
 "symbol": "BLS",
 "name": "BLS International Services Limited",
 "typ": "DB",
-"close": 231.88999938964844,
+"close": 233.81,
 "neck": 229.49000549316406,
 "stop": 205.92,
 "signal_date": "2026-12-04",
@@ -2435,7 +2339,7 @@
 "symbol": "ICRA",
 "name": "ICRA Limited",
 "typ": "TB",
-"close": 4618.5,
+"close": 4630.7,
 "neck": 4577.39990234375,
 "stop": 4156.22,
 "signal_date": "2026-12-07",
@@ -2447,7 +2351,7 @@
 "symbol": "KRSNAA",
 "name": "Krsnaa Diagnostics Limited",
 "typ": "TW",
-"close": 531.4,
+"close": 519.95,
 "neck": 528.75,
 "stop": 465.3,
 "signal_date": "2026-12-07",
@@ -2459,7 +2363,7 @@
 "symbol": "ABBOTINDIA",
 "name": "Abbott India Limited",
 "typ": "DB",
-"close": 27575.0,
+"close": 27825.0,
 "neck": 27120.0,
 "stop": 24403.5,
 "signal_date": "2026-11-26",
@@ -2471,7 +2375,7 @@
 "symbol": "BALKRISIND",
 "name": "Balkrishna Industries Limited",
 "typ": "TW",
-"close": 2321.60009765625,
+"close": 2340.4,
 "neck": 2410.0,
 "stop": 2044.85,
 "signal_date": "2026-11-30",
@@ -2483,7 +2387,7 @@
 "symbol": "BDL",
 "name": "Bharat Dynamics Limited",
 "typ": "TW",
-"close": 1130.0,
+"close": 1126.5,
 "neck": 1109.6500244140625,
 "stop": 964.26,
 "signal_date": "2026-11-30",
@@ -2495,7 +2399,7 @@
 "symbol": "MAZDOCK",
 "name": "Mazagon Dock Shipbuilders Limited",
 "typ": "TW",
-"close": 1940.0,
+"close": 1948.0,
 "neck": 1907.0,
 "stop": 1685.97,
 "signal_date": "2026-11-30",
@@ -2504,22 +2408,10 @@
 "group_rank": 27
 },
 {
-"symbol": "TENNIND",
-"name": "Tenneco Clean Air India Limited",
-"typ": "TB",
-"close": 450.05,
-"neck": 457.95001220703125,
-"stop": 415.95,
-"signal_date": "2026-11-30",
-"group": "Auto Parts",
-"lane": "hold",
-"group_rank": 25
-},
-{
 "symbol": "GRSE",
 "name": "Garden Reach Shipbuilders & Engineers Limited",
 "typ": "TW",
-"close": 2205.39990234375,
+"close": 2208.7,
 "neck": 2225.39990234375,
 "stop": 1834.47,
 "signal_date": "2026-12-01",
@@ -2531,7 +2423,7 @@
 "symbol": "SWIGGY",
 "name": "Swiggy Limited",
 "typ": "DB",
-"close": 177.0,
+"close": 174.7,
 "neck": 192.1999969482422,
 "stop": 172.75,
 "signal_date": "2026-12-01",
@@ -2540,10 +2432,22 @@
 "group_rank": 11
 },
 {
+"symbol": "TENNIND",
+"name": "Tenneco Clean Air India Limited",
+"typ": "TB",
+"close": 467.65,
+"neck": 460.29998779296875,
+"stop": 424.51,
+"signal_date": "2026-12-08",
+"group": "Auto Parts",
+"lane": "hold",
+"group_rank": 25
+},
+{
 "symbol": "SARDAEN",
 "name": "Sarda Energy & Minerals Limited",
 "typ": "TW",
-"close": 459.75,
+"close": 461.05,
 "neck": 476.1000061035156,
 "stop": 419.81,
 "signal_date": "2026-11-25",
@@ -2555,7 +2459,7 @@
 "symbol": "TATAINVEST",
 "name": "Tata Investment Corporation Limited",
 "typ": "TW",
-"close": 627.75,
+"close": 633.7,
 "neck": 609.5499877929688,
 "stop": 539.7,
 "signal_date": "2026-12-01",
@@ -2564,22 +2468,10 @@
 "group_rank": 34
 },
 {
-"symbol": "ACI",
-"name": "Archean Chemical Industries Limited",
-"typ": "DB",
-"close": 469.3,
-"neck": 455.04998779296875,
-"stop": 409.66,
-"signal_date": "2026-12-03",
-"group": "Chemicals",
-"lane": "mid",
-"group_rank": 49
-},
-{
 "symbol": "JUBLINGREA",
 "name": "Jubilant Ingrevia Limited",
 "typ": "DB",
-"close": 600.65,
+"close": 599.5,
 "neck": 599.8499755859375,
 "stop": 538.56,
 "signal_date": "2026-12-03",
@@ -2591,7 +2483,7 @@
 "symbol": "PROSTARM",
 "name": "Prostarm Info Systems Limited",
 "typ": "TW",
-"close": 140.03,
+"close": 139.76,
 "neck": 137.33999633789062,
 "stop": 116.54,
 "signal_date": "2026-12-03",
@@ -2603,7 +2495,7 @@
 "symbol": "OSWALPUMPS",
 "name": "Oswal Pumps Limited",
 "typ": "DB",
-"close": 231.59,
+"close": 227.64,
 "neck": 224.97999572753906,
 "stop": 206.12,
 "signal_date": "2026-12-07",
@@ -2612,25 +2504,37 @@
 "group_rank": 63
 },
 {
-"symbol": "INSECTICID",
-"name": "Insecticides (India) Limited",
+"symbol": "POLICYBZR",
+"name": "PB Fintech Limited",
 "typ": "TW",
-"close": 552.1,
-"neck": 555.1500244140625,
-"stop": 503.22,
-"signal_date": "2026-11-23",
+"close": 1198.6,
+"neck": 1105.0,
+"stop": 906.84,
+"signal_date": "2026-11-25",
 "group": null,
 "lane": null,
 "group_rank": null
 },
 {
-"symbol": "POLICYBZR",
-"name": "PB Fintech Limited",
+"symbol": "GUJENERGY",
+"name": "GUJARAT ENERGY LIMITED",
+"typ": "TB",
+"close": 237.18,
+"neck": 237.47999572753906,
+"stop": 204.27,
+"signal_date": "2026-11-26",
+"group": null,
+"lane": null,
+"group_rank": null
+},
+{
+"symbol": "FLAIR",
+"name": "Flair Writing Industries Limited",
 "typ": "TW",
-"close": 1209.0,
-"neck": 1105.0,
-"stop": 906.84,
-"signal_date": "2026-11-25",
+"close": 237.85,
+"neck": 249.99000549316406,
+"stop": 218.99,
+"signal_date": "2026-11-30",
 "group": null,
 "lane": null,
 "group_rank": null
@@ -2797,7 +2701,7 @@
 "AJAXENGG"
 ],
 "morning_rule": false,
-"r3m": 21.2,
+"r3m": 19.4,
 "mom_parts": {
 "stock": 68.1,
 "size": 55.9,
@@ -2857,7 +2761,7 @@
 "NEPHROPLUS"
 ],
 "morning_rule": false,
-"r3m": 5.7,
+"r3m": 4.9,
 "mom_parts": {
 "stock": 62.8,
 "size": 55.9,
@@ -2941,7 +2845,7 @@
 "EMCURE"
 ],
 "morning_rule": false,
-"r3m": 7.6,
+"r3m": 5.4,
 "mom_parts": {
 "stock": 56.8,
 "size": 64.2,
@@ -3177,7 +3081,7 @@
 "HONASA"
 ],
 "morning_rule": false,
-"r3m": 12.9,
+"r3m": 13.2,
 "mom_parts": {
 "stock": 70.3,
 "size": 55.9,
@@ -3234,7 +3138,7 @@
 "SUVEN"
 ],
 "morning_rule": false,
-"r3m": 15.1,
+"r3m": 16.7,
 "mom_parts": {
 "stock": 71.5,
 "size": 55.9,
