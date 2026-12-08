@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-07 11:35 UTC",
+"generated": "2026-12-08 03:14 UTC",
 "method": "News clues: government / regulator actions that can move a whole industry (22 Nov 2026, Amritpal, after the PSU-bank look-back\nfound the 21 Oct \"FDI cap in PSU banks to 49%\" report a week before the rally: \"add all authentic news clues, especially similar\ntypes as for PSU\").\n\nSources (checked from GitHub Actions 22 Nov 2026):\n  official  RBI press releases + notifications (rbi.org.in RSS); government outlets in Google News (PIB, DD News, News On AIR)\n  reports   Google News RSS, India edition, ONLY from named financial / national outlets (OUTLETS) - shown as \"Report\"\nEvent types searched (TYPES): FDI / foreign-ownership caps, Cabinet approvals and outlays, PLI, anti-dumping / safeguard / customs\nduty, export bans / curbs, minimum import price, bank mergers, privatisation / stake sales, GST rate changes, MSP / FRP,\nDefence Acquisition Council approvals, ethanol blending, RBI rule changes, plus \"government plans / considering\" reports.\nEach item is matched to NSE basic industries by keywords (IND_KEYS). Direction is only marked where the words say it\n(denies / no plan / rollback / ban = negative). Nothing here is a tested signal - it tells you a story exists.\nWrites data/scan/news_clues.json (last 60 days, de-duplicated).",
 "items": [
 {
@@ -12,6 +12,20 @@
 "type": "Plans / reports",
 "industries": [
 "Dairy Products"
+],
+"neg": false
+},
+{
+"key": "indiassteelboomisbackcanpolicykeeptheinvestmentcycleontrack",
+"date": "2026-12-07",
+"title": "India\u2019s steel boom is back. Can policy keep the investment cycle on track?",
+"url": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxNZWVrQmVJV2V5X3VCam83M1ltNXJHekRzcmxUeFYxSGpHRDluY0Rxd1dudEVrM0d1dEtPT0xSNHZ0QkJQekNjWFFXcWVNVkh2ZTFFd29Mc254WlNjazlPUTJocnZLNlRRXzA0ZnF0aUZXbUVBT21oangybFJLOXJNTjYwNmxTYVJXYmFISWFjNktwZURWUEhrZEtTdTVKTE9EZEwzNXNDdUhta2ZKX2gxQUk0Vjg4QjU2c3NnaldOeWNoOVd1MWJ5dEh5SjdhMkxwVWJfaldfYU5TeXpZcUQ1Zm5RUGhDS2o2cVFRRNIB5gFBVV95cUxNUmNvZXBGZ1MzSk00TjNGOUw3SWRMNGZIdVBNWEFMX1o1cjZaSEZBWl9nSVh2WlgyVjRweDF6ZDQ3blFqOVFnNkd1MlhyM0NDeE9lclVWVTFLOTRjQ21Wb2lIaUxBZDIzUWZJeXR1Vk4tcjNPOU8xQ2ItbzVUSkVENHN6UW0xVFlZMndXdzE0UkpUdURXY3hDM0FJSGRSMUtpNlFOaTJ1U1hoNVlZVzdHWkpCYjZCQzZlaS1tckthdXBEWWVtT0xsaElSNlFTTnlxS1pIakxpczNHQ0ZicHhCRFBjaFp4Zw?oc=5",
+"source": "The Economic Times",
+"official": false,
+"type": "Duty / trade",
+"industries": [
+"Iron & Steel",
+"Iron & Steel Products"
 ],
 "neg": false
 },
@@ -4038,6 +4052,46 @@
 "Dairy Products": [
 "225croredhagwarplanttoboosthimachaldairysectorhindustantimes"
 ],
+"Iron & Steel": [
+"indiassteelboomisbackcanpolicykeeptheinvestmentcycleontrack",
+"risingsteelpricesmayboostmarginsandearningsofdomesticsteelmakers",
+"indiamarketsregulatorexaminingtatasteelaplapollodealsourcessay",
+"tatasteeljswsteelsailjindalsteelcheckfreshtargetsonmetalstocksamidmeltdown",
+"steelpricesnearfouryearhighswhyanalystsexpecttherallytocoolinq4fy27",
+"aplapollostocktanks18onrs15510crorestakesaleplanstatasteelslidesnearly5",
+"steelsh2showhingesonpricegainscostpressure",
+"tatasteeltoselltubespipesbusinessandtatasteelcolorstoaplapolloforrs28000crore",
+"tatasteelsharesslidenearly2aseuantidumpingdutyandbearishtechnicalsweigh",
+"tatasteelsharepricestockfallsnearly2oneuantidumpingduty",
+"euimposesantidumpingdutyonsteelimportsfromindia4othernations",
+"eus95antidumpingdutyaddstotradebarriersforindiansteelmakersjswsteelceojayantacharya",
+"euimposes95dutyonindiancoldrolledsteelwhatitmeansforexporters",
+"euimposes95antidumpingdutyonsteelimportsfromindiafourothers",
+"euslapsantidumpingdutiesonsteelimportsfromindia4othercountries",
+"indiansteelassociationcallseusantidumpingdutyassessmentunfair",
+"indiancoldrolledsteelfaces95antidumpingdutyineuropeanunion",
+"euimposes95antidumpingdutyoncoldrolledsteelimportsfromindia"
+],
+"Iron & Steel Products": [
+"indiassteelboomisbackcanpolicykeeptheinvestmentcycleontrack",
+"risingsteelpricesmayboostmarginsandearningsofdomesticsteelmakers",
+"indiamarketsregulatorexaminingtatasteelaplapollodealsourcessay",
+"tatasteeljswsteelsailjindalsteelcheckfreshtargetsonmetalstocksamidmeltdown",
+"steelpricesnearfouryearhighswhyanalystsexpecttherallytocoolinq4fy27",
+"aplapollostocktanks18onrs15510crorestakesaleplanstatasteelslidesnearly5",
+"steelsh2showhingesonpricegainscostpressure",
+"tatasteeltoselltubespipesbusinessandtatasteelcolorstoaplapolloforrs28000crore",
+"tatasteelsharesslidenearly2aseuantidumpingdutyandbearishtechnicalsweigh",
+"tatasteelsharepricestockfallsnearly2oneuantidumpingduty",
+"euimposesantidumpingdutyonsteelimportsfromindia4othernations",
+"eus95antidumpingdutyaddstotradebarriersforindiansteelmakersjswsteelceojayantacharya",
+"euimposes95dutyonindiancoldrolledsteelwhatitmeansforexporters",
+"euimposes95antidumpingdutyonsteelimportsfromindiafourothers",
+"euslapsantidumpingdutiesonsteelimportsfromindia4othercountries",
+"indiansteelassociationcallseusantidumpingdutyassessmentunfair",
+"indiancoldrolledsteelfaces95antidumpingdutyineuropeanunion",
+"euimposes95antidumpingdutyoncoldrolledsteelimportsfromindia"
+],
 "Power Generation": [
 "solarindustryseeksincentiveschemetocutrelianceonimportedmachinery",
 "budgettorationalisemoreimporttariffscutdutiesforgreenenergy",
@@ -4217,44 +4271,6 @@
 "textilesplischemeround4applicationsopennovember1turnoverthresholdcut",
 "textileindustrywelcomeschangesinplischeme",
 "indiamayextenddutyfreecottonimportstilldecemberamidtightsupplies"
-],
-"Iron & Steel": [
-"risingsteelpricesmayboostmarginsandearningsofdomesticsteelmakers",
-"indiamarketsregulatorexaminingtatasteelaplapollodealsourcessay",
-"tatasteeljswsteelsailjindalsteelcheckfreshtargetsonmetalstocksamidmeltdown",
-"steelpricesnearfouryearhighswhyanalystsexpecttherallytocoolinq4fy27",
-"aplapollostocktanks18onrs15510crorestakesaleplanstatasteelslidesnearly5",
-"steelsh2showhingesonpricegainscostpressure",
-"tatasteeltoselltubespipesbusinessandtatasteelcolorstoaplapolloforrs28000crore",
-"tatasteelsharesslidenearly2aseuantidumpingdutyandbearishtechnicalsweigh",
-"tatasteelsharepricestockfallsnearly2oneuantidumpingduty",
-"euimposesantidumpingdutyonsteelimportsfromindia4othernations",
-"eus95antidumpingdutyaddstotradebarriersforindiansteelmakersjswsteelceojayantacharya",
-"euimposes95dutyonindiancoldrolledsteelwhatitmeansforexporters",
-"euimposes95antidumpingdutyonsteelimportsfromindiafourothers",
-"euslapsantidumpingdutiesonsteelimportsfromindia4othercountries",
-"indiansteelassociationcallseusantidumpingdutyassessmentunfair",
-"indiancoldrolledsteelfaces95antidumpingdutyineuropeanunion",
-"euimposes95antidumpingdutyoncoldrolledsteelimportsfromindia"
-],
-"Iron & Steel Products": [
-"risingsteelpricesmayboostmarginsandearningsofdomesticsteelmakers",
-"indiamarketsregulatorexaminingtatasteelaplapollodealsourcessay",
-"tatasteeljswsteelsailjindalsteelcheckfreshtargetsonmetalstocksamidmeltdown",
-"steelpricesnearfouryearhighswhyanalystsexpecttherallytocoolinq4fy27",
-"aplapollostocktanks18onrs15510crorestakesaleplanstatasteelslidesnearly5",
-"steelsh2showhingesonpricegainscostpressure",
-"tatasteeltoselltubespipesbusinessandtatasteelcolorstoaplapolloforrs28000crore",
-"tatasteelsharesslidenearly2aseuantidumpingdutyandbearishtechnicalsweigh",
-"tatasteelsharepricestockfallsnearly2oneuantidumpingduty",
-"euimposesantidumpingdutyonsteelimportsfromindia4othernations",
-"eus95antidumpingdutyaddstotradebarriersforindiansteelmakersjswsteelceojayantacharya",
-"euimposes95dutyonindiancoldrolledsteelwhatitmeansforexporters",
-"euimposes95antidumpingdutyonsteelimportsfromindiafourothers",
-"euslapsantidumpingdutiesonsteelimportsfromindia4othercountries",
-"indiansteelassociationcallseusantidumpingdutyassessmentunfair",
-"indiancoldrolledsteelfaces95antidumpingdutyineuropeanunion",
-"euimposes95antidumpingdutyoncoldrolledsteelimportsfromindia"
 ],
 "Sugar": [
 "sugarsectorwhyelninoimpactonoutputexportbanmaynothurtmillmargins",
