@@ -1,2 +1,1 @@
 symbol,trigger_date,trigger_close,trigger_rsi,ema21_then,stop,risk_pct,days_ago,move_since,name,list,score,r2,above21_60d,value_cr,close,rsi
-ANN,2026-12-01,47.38,62.1,46.24,45.91,3.2,4,2.2,ANSELL LIMITED,trend,155.4,0.9,93,21.22,48.4,67.1
