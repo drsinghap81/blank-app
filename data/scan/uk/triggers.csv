@@ -1,4 +1,4 @@
 symbol,trigger_date,trigger_close,trigger_rsi,ema21_then,stop,risk_pct,days_ago,move_since,name,list,score,r2,above21_60d,value_cr,close,rsi
 BPT,2026-12-04,427.0,62.2,406.16,405.0,5.4,0,0.0,Bridgepoint Group,watch,131.5,0.74,83,8.32,427.0,62.2
 ELM,2026-12-02,195.0,61.0,190.22,188.4,3.5,2,1.0,Elementis,watch,121.3,0.75,82,1.52,197.0,63.4
-REL,2026-12-02,3137.0,65.1,3020.24,3036.0,3.3,2,3.3,RELX,watch,116.0,0.73,77,106.99,3241.0,69.4
+REL,2026-12-02,3137.0,65.1,3020.24,3036.0,3.3,2,3.3,RELX,watch,116.0,0.73,77,108.49,3241.0,69.4

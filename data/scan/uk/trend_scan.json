@@ -4,7 +4,7 @@
  "currency": "p",
  "value_label": "\u00a3 m",
  "asof": "2026-12-04",
- "generated": "2026-12-04T23:52+00:00",
+ "generated": "2026-12-08T05:42+00:00",
  "scanned": 320,
  "rows": [
   {
@@ -782,7 +782,7 @@
    "r2": 0.73,
    "above21_60d": 77,
    "off_high": 0.0,
-   "value_cr": 106.99,
+   "value_cr": 108.49,
    "last_date": "2026-12-04",
    "spark": [
     2603.0,
@@ -904,7 +904,7 @@
    "score": 116.0,
    "r2": 0.73,
    "above21_60d": 77,
-   "value_cr": 106.99,
+   "value_cr": 108.49,
    "close": 3241.0,
    "rsi": 69.4,
    "size": "Large"
@@ -1499,7 +1499,7 @@
    "signal_close": 1900.5,
    "stop": 1820.5,
    "rsi_signal": 55.0,
-   "value_cr": 129.55,
+   "value_cr": 131.09,
    "supertrend": 1872.86,
    "st_up": true,
    "close": 2007.0,
@@ -3081,7 +3081,7 @@
    "signal_close": 726.0,
    "stop": 702.4,
    "rsi_signal": 58.3,
-   "value_cr": 45.29,
+   "value_cr": 45.31,
    "supertrend": 723.71,
    "st_up": true,
    "close": 758.0,

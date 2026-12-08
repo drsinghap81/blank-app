@@ -1,6 +1,6 @@
 {
-"generated": "2026-12-04T23:52+00:00",
-"asof": "2026-12-04",
+"generated": "2026-12-08T05:43+00:00",
+"asof": "2026-12-07",
 "market": "UK",
 "regime": null,
 "rules": "neighbouring swing lows (zigzag 3% on closes), neckline >= 6% above the low; after a 20%+ fall; DB +-3%, tilted W +3..12%, TB within 4%, IHS head 3% below shoulders; breakout = close above the neckline within 60 days of the last low",
