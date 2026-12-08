@@ -1,28 +1,28 @@
 {
   "BANKNIFTY": {
-    "date": "2026-12-04 00:00:00",
-    "close": 64606.6,
-    "prev_top": 64585.6,
+    "date": "2026-12-07 00:00:00",
+    "close": 64444.8,
+    "prev_top": 64606.6,
     "prev_bottom": 63563.2,
     "position": "FLAT",
     "orders": [
-      "Buy above +25 @ 64,611 (Prev Top 64,585.60); if triggers keep 1% SL at 63,964",
+      "Buy above +25 @ 64,632 (Prev Top 64,606.60); if triggers keep 1% SL at 63,985",
       "Sell below -25 @ 63,538 (Prev Bottom 63,563.20); if triggers keep 1% SL at 64,174",
       "Gap > 1% beyond a level at the open: exit only, no new trade (let the market settle)"
     ],
     "lines": {
-      "Buy above": 64610.6,
-      "Buy SL (1st day)": 63964.494,
+      "Buy above": 64631.6,
+      "Buy SL (1st day)": 63985.284,
       "Sell below": 63538.2,
       "Sell SL (1st day)": 64173.581999999995
     },
     "futures_contract_expiry": "2026-12-29",
     "lot_size": 30,
-    "spot_close": 64118.75
+    "spot_close": 64265.6
   },
   "NIFTY": {
-    "date": "2026-12-04 00:00:00",
-    "close": 25843.6,
+    "date": "2026-12-07 00:00:00",
+    "close": 25990.3,
     "prev_top": 26135.2,
     "prev_bottom": 25736.6,
     "position": "FLAT",
@@ -37,6 +37,6 @@
     },
     "futures_contract_expiry": "2026-12-29",
     "lot_size": 65,
-    "spot_close": 25698.9
+    "spot_close": 25921.2
   }
 }
