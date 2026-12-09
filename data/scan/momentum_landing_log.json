@@ -4,7 +4,7 @@
 "land": "2026-12-03",
 "buy": 628.25,
 "state": "open",
-"now": 593.1,
+"now": 589.35,
 "day": 2
 },
 {
@@ -12,23 +12,23 @@
 "land": "2026-12-01",
 "buy": 223.73,
 "state": "open",
-"now": 215.35,
-"day": 5
+"now": 219.11,
+"day": 4
 },
 {
 "symbol": "PARAS",
 "land": "2026-11-27",
 "buy": 1302.6,
 "state": "open",
-"now": 1513.1,
-"day": 7
+"now": 1478.1,
+"day": 6
 },
 {
 "symbol": "SAREGAMA",
 "land": "2026-11-26",
 "buy": 620.95,
 "state": "open",
-"now": 593.1,
+"now": 589.35,
 "day": 7
 },
 {

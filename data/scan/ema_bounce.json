@@ -1,7 +1,20 @@
 {
-"generated": "2026-12-08 04:44 UTC",
+"generated": "2026-12-09 01:32 UTC",
 "asof": "2026-12-08",
-"rows": [],
+"rows": [
+{
+"symbol": "MANOMAY",
+"touch": "2026-12-08",
+"touch_low": 274.2,
+"swing_high": 291.75,
+"ema20": 273.66,
+"close": 277.7,
+"date": "2026-12-08",
+"status": "watch",
+"needs": "close above 291.75 on >= 1.5x volume",
+"vol20": 259916.0
+}
+],
 "record": {
 "n": 0,
 "closed": 0,
