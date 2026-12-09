@@ -1,18 +1,18 @@
-*TOP BOTTOM LEVELS for 08/12/2026*
+*TOP BOTTOM LEVELS for 09/12/2026*
 
-*BANKNIFTY FUT (29-DEC) - Closing Price 64,444.80*
-Position: FLAT  (2 lots x 30)
-    Buy above +25 @ 64,632 (Prev Top 64,606.60); if triggers keep 1% SL at 63,985
-    Sell below -25 @ 63,538 (Prev Bottom 63,563.20); if triggers keep 1% SL at 64,174
+*BANKNIFTY FUT (29-DEC) - Closing Price 64,579.20*
+Position: LONG from 64,631.60 (2026-12-08)  (2 lots x 30)
+    HOLD long. Stop: Sell below 64,420 — system point (exit & REVERSE)
+    Move SL to breakeven (64,632) once price reaches 65,924
     Gap > 1% beyond a level at the open: exit only, no new trade (let the market settle)
 
-*TOP BOTTOM LEVELS for 08/12/2026*
+*TOP BOTTOM LEVELS for 09/12/2026*
 
-*NIFTY FUT (29-DEC) - Closing Price 25,990.30*
-Position: FLAT  (1 lot x 65)
-    Buy above +12 @ 26,147 (Prev Top 26,135.20); if triggers keep 1% SL at 25,886
-    (long only — no sell trades)
+*NIFTY FUT (29-DEC) - Closing Price 26,104.00*
+Position: LONG from 26,147.20 (2026-12-08)  (1 lot x 65)
+    HOLD long. Stop: Sell below 25,725 — system point (exit & REVERSE)
+    Move SL to breakeven (26,147) once price reaches 26,670
     Gap > 1% beyond a level at the open: exit only, no new trade (let the market settle)
 
-Paper P&L since 2026-10-19: realised Rs 384,370, open Rs 0, trades 7 (W 3/L 4)
+Paper P&L since 2026-10-19: realised Rs 384,370, open Rs -8,741, trades 9 (W 3/L 4)
 _Paper trading only - not investment advice_
