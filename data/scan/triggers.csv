@@ -1,9 +1,9 @@
 symbol,trigger_date,trigger_close,trigger_rsi,ema21_then,stop,risk_pct,days_ago,move_since,name,list,score,r2,above21_60d,value_cr,close,rsi
-ALICON,2026-12-07,1021.15,60.7,971.69,982.9,3.9,0,0.0,Alicon Castalloy Limited,trend,142.4,0.83,85,28.07,1021.15,60.7
-ETERNAL,2026-12-07,379.0,62.2,365.45,370.1,2.4,0,0.0,ETERNAL LIMITED,watch,129.5,0.84,72,751.05,379.0,62.2
-SAMBHV,2026-12-04,178.64,61.4,170.01,173.3,3.1,1,3.1,Sambhv Steel Tubes Limited,trend,150.6,0.91,87,43.38,184.16,65.6
-PNB,2026-12-04,149.1,64.2,143.23,144.73,3.0,1,1.8,Punjab National Bank,watch,122.6,0.71,87,599.72,151.8,67.2
-ALICON,2026-12-03,1019.6,61.4,963.01,980.1,4.0,2,0.2,Alicon Castalloy Limited,trend,142.4,0.83,85,28.07,1021.15,60.7
-AUROPHARMA,2026-12-03,1878.4,64.5,1798.82,1805.8,4.0,2,1.9,Aurobindo Pharma Limited,watch,116.7,0.76,73,259.75,1915.0,68.2
-KMEW,2026-12-02,727.35,61.4,692.18,690.0,5.4,3,-2.5,Knowledge Marine & Engineering Works Limited,watch,157.1,0.94,85,49.48,709.4,55.3
-ALICON,2026-12-01,1004.75,60.6,954.34,970.0,3.6,4,1.6,Alicon Castalloy Limited,trend,142.4,0.83,85,28.07,1021.15,60.7
+BOROLTD,2026-12-08,331.45,62.6,314.13,313.8,5.6,0,0.0,Borosil Limited,watch,123.3,0.73,82,14.64,331.45,62.6
+ALICON,2026-12-07,1021.15,60.7,971.69,982.9,3.9,1,3.9,Alicon Castalloy Limited,trend,137.5,0.84,85,28.76,1061.05,65.2
+ETERNAL,2026-12-07,379.0,62.2,365.45,370.1,2.4,1,0.1,ETERNAL LIMITED,watch,129.4,0.84,72,730.73,379.4,62.4
+SAMBHV,2026-12-04,178.64,61.4,170.01,173.3,3.1,2,4.5,Sambhv Steel Tubes Limited,trend,149.6,0.91,87,43.49,186.6,67.3
+PNB,2026-12-04,149.1,64.2,143.23,144.73,3.0,2,0.7,Punjab National Bank,watch,124.6,0.72,87,601.12,150.1,63.6
+ALICON,2026-12-03,1019.6,61.4,963.01,980.1,4.0,3,4.1,Alicon Castalloy Limited,trend,137.5,0.84,85,28.76,1061.05,65.2
+AUROPHARMA,2026-12-03,1878.4,64.5,1798.82,1805.8,4.0,3,0.7,Aurobindo Pharma Limited,watch,117.3,0.76,73,259.09,1890.7,63.3
+KMEW,2026-12-02,727.35,61.4,692.18,690.0,5.4,4,-0.4,Knowledge Marine & Engineering Works Limited,watch,156.7,0.94,85,48.45,724.1,58.9
