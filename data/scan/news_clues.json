@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-08 13:15 UTC",
+"generated": "2026-12-09 00:23 UTC",
 "method": "News clues: government / regulator actions that can move a whole industry (22 Nov 2026, Amritpal, after the PSU-bank look-back\nfound the 21 Oct \"FDI cap in PSU banks to 49%\" report a week before the rally: \"add all authentic news clues, especially similar\ntypes as for PSU\").\n\nSources (checked from GitHub Actions 22 Nov 2026):\n  official  RBI press releases + notifications (rbi.org.in RSS); government outlets in Google News (PIB, DD News, News On AIR)\n  reports   Google News RSS, India edition, ONLY from named financial / national outlets (OUTLETS) - shown as \"Report\"\nEvent types searched (TYPES): FDI / foreign-ownership caps, Cabinet approvals and outlays, PLI, anti-dumping / safeguard / customs\nduty, export bans / curbs, minimum import price, bank mergers, privatisation / stake sales, GST rate changes, MSP / FRP,\nDefence Acquisition Council approvals, ethanol blending, RBI rule changes, plus \"government plans / considering\" reports.\nEach item is matched to NSE basic industries by keywords (IND_KEYS). Direction is only marked where the words say it\n(denies / no plan / rollback / ban = negative). Nothing here is a tested signal - it tells you a story exists.\nWrites data/scan/news_clues.json (last 60 days, de-duplicated).",
 "items": [
 {
@@ -52,6 +52,33 @@
 "official": false,
 "type": "Plans / reports",
 "industries": [
+"Breweries & Distilleries"
+],
+"neg": false
+},
+{
+"key": "delhiexcisepolicy2027cabinetclearsnewexcisepolicyliquorpricesmayrisefromapril",
+"date": "2026-12-08",
+"title": "Delhi Excise Policy 2027: Cabinet clears new excise policy; liquor prices may rise from April",
+"url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNaU1hWG1ZUTJqSjB5UURaeGdpRVlNb3ZWaTdjc0toR0NDRjVBdWxuMEthOVdNTFI1WnMzeGpGajVvVVY3S3B1b0ZJdm51VFFfb2tUblJuUk1nS1Q3ZW05V0N4MnctNXpJdGhXQktaNGVIdm1UMzZnVENadmVrbHhvNHhKcXlVanlKN3YyQU1qeXVsNjE5V255ZU9IT090U1d1M2d4WHRqclEtcTlPckhtX1hXc2lxU0MtUy11aVJBazNlVFhmOGxFbmVIbUtSaXk0T05n0gHaAUFVX3lxTE5sdVRST240SlpCSzNYQmZ3aFpNWU1NYnJBQ0ZOcU5vLXlfSl96TlFUVnktNUFEcGJDZ0trSEZsdnUzMnV6MXhmVHdqZUFvdC1pNTh6RnhXRmV1SFFrZVdsb2dYNjQydnRPb1RvVDNnSW5rTGxSTGE0WG56X0xENkhuV2tUQmw1c0I3eFR6T0N3N2JCRW10US1xZEY3ajUybVpHM2NhbmFyN0MxWHVILVhCTVhxZ1E2SVZOTV82WE8tcnVSVUlMZFlBZjhjM2U4U0R3d0JzN2VRY3lR?oc=5",
+"source": "The Financial Express",
+"official": false,
+"type": "Cabinet approval",
+"industries": [
+"Breweries & Distilleries"
+],
+"neg": false
+},
+{
+"key": "karnatakalegislaturewintersessionmotoristsaresufferinglossashardly2ofvehicleshaveenginesco",
+"date": "2026-12-08",
+"title": "Karnataka legislature Winter Session: Motorists are suffering loss as hardly 2% of vehicles have engines compatible with 20% ethanol: Rizwan Arshad",
+"url": "https://news.google.com/rss/articles/CBMitwJBVV95cUxNQzdEQ1FsSkc1YUtpbExoSTBlVjRGcjZuVG5lQXhOcVZCR1ZNSVVZSEh3aW9FWWpUbVBFYUs4VEdOS3ZFMVBnNldnblBwZGo1ODhfS2ZlZko2UzNOSkNVVVg5T3J6OXpsWWdHZ29KZjVlSGI3NkNPNVhjd3h5ek1TWUtKTEVjTlVLZVVBNmdnT2FUVEdlbldGVVFVZEtoclRfZk1TbkpTWEl6bjlsaERlbl9KREJzY19LM3RoSThPN3V0NlNlZ0ROUURETDhVYTBrMm9EN2l0bW1TV05vOFktMnlwdGZLQXdLdEZvT25kczhEWmlBeVVjVTYtNHhVNDAwWTFMcDVsMU00T1ZDRXdTUE5YYURma1Q3ZmxqNmNpdGNVdTFlMG1oN1AxbjVBS1FuUjJ0ZnV6Y9IBvgJBVV95cUxOSDJSbWdXcXdRTXhwN1RjVUlLdTVmTzZTMW9VVFJSUzFDRWVVdTNtVTNwOXJmQWY1a0R6SDlsWlVPd3dhYnJ5andYRlhxb05CUW1yYXVZZjRCdGh6UG5LTWZ0UmtXakRyUzVPVE5zYmFXXzBIeEUwLWxldWpla2p2N21URzQzcFpLSDF4Ukh1eTZsREQtWHp4TTl4NDdjNzJtRmN4M1k0RFVyZ0NlYW5fSTJlOGRwY3dzNEZPOXlldElqTU05amI2bUlZT0d6R0ZVbzE4SXQ5Tjh6REJpQzhlOFpxM3o0eHJSYnRQLXBVa0pGY3U3dEVZcGVxX3hyZDBOeGRFR1ZzRFB2SGxBUlFCLWdtWURtQzdYT3VjR0ktNWtfOEJXVGd0N3h4cVhWaG93MWZtWTZTQllxS0JmTlE?oc=5",
+"source": "The Hindu",
+"official": false,
+"type": "Prices / support",
+"industries": [
+"Sugar",
 "Breweries & Distilleries"
 ],
 "neg": false
@@ -4072,40 +4099,14 @@
 "Auto Components & Equipments"
 ],
 "neg": false
-},
-{
-"key": "goldsilverimportsbybanksnominatedagenciestoattract3igst",
-"date": "2026-10-09",
-"title": "Gold, silver imports by banks, nominated agencies to attract 3% IGST",
-"url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxOY2xMUDBBSXBINUxQNzFFbmFwM2o2TE9CVklNYWZrUERURjdGbUttS2F3RkRaRlZMYXY3QWdPNno5NXBUSXVoS3pzNjRwX1kzMGEyM19jaU5hMy12bXJ5UTFlVGx3TC1RVjdfakpEb3dmbjFpV2RmYXhaaEkzclNkNGRUaDFETjFHZG1BSU1qMV9aYmtwMXBiajliSnlMbjE3OXBUTGFuSnVEckZ4cmdzcW1nbVBnWExtUGt5ZkJqUjR6c0RkZXfSAcwBQVVfeXFMT19Cd3RnMFlDNTNDYUx3VlB1TlhSRTc4ekNrNDVzTU9oTkUyWXVIN3VrRW5zMjE0bjVqMm9vN292Q1ZwcDduclJMa19IZmY2YWV4aU1nWk9MUUd0RkVyaVB5ZzUxWGtiOXR3YW42RWEwMWRHRWtMMXhvRlI1OWVCWWpNQjBRNVFtRFBrUWdEbm9Mcjh2ejZsS3ZhYWhWOGZ6MXBhNHZPakRXT2ZHT3E1LWZPanE5OE96R0NTeHhsZWNWNEJ6ajZnbndudXZF?oc=5",
-"source": "The Hindu",
-"official": false,
-"type": "Duty / trade",
-"industries": [
-"Gems Jewellery And Watches"
-],
-"neg": false
-},
-{
-"key": "gstcouncilproposes5gstoptionforevpassengertransportrentals",
-"date": "2026-10-09",
-"title": "GST Council proposes 5% GST option for EV passenger transport, rentals",
-"url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOTlVUbVZCMzM0dFZMWDBpMW9FT2dhRnpZRUI3ZnNFSVd0LUNteVJpTG84UHNRVHpkdTVyckdVMlZya1ZRZkJRZ0NVZlQ5cEtTRHk1VVEwSUdSYlFLRElSV3RfQmtTcVhtZk4xLWFFbGRmR3prUnVBNzlUdU84X2syMFB4VUFRTlVTamNmMWl0Ynhhbm5tUk1SdjAyQ0htUmc5ZGw5cjNpVkg3bF9FVUtjZlcwTzkwTkhndVI0VFNxQUVwMjTSAcoBQVVfeXFMTVltcEZpN3psbXJkc1AzRnZhRGx1UEgtX1BNMkYyWFNVamxTX1hmek1xa0JITlZCa0xkb1ZIRzVSUVdwenBqZjN3Q3l2TmhXM2FYZzVzRTRKc0xidEFPNlJhZzVCMVh4NHZlY0U1MGRKNFI3b3JRMTNuQUJQLUhWSms5ZFpWNWtTUEhtMHFJa19XdlpyazZBaGZYcmEzZlZpSHNqNFcwQlpicUR6X2NIYW1DbGZLWjJvbmZDT1pYTUpfTC03T3FDZ3FyQQ?oc=5",
-"source": "The Financial Express",
-"official": false,
-"type": "Tax / GST",
-"industries": [
-"Passenger Cars & Utility Vehicles",
-"2/3 Wheelers",
-"Auto Components & Equipments"
-],
-"neg": false
 }
 ],
 "by_industry": {
 "Breweries & Distilleries": [
 "delhicabinetapprovesnewexcisepolicyfromapril2027retailliquorpricesmayrise",
 "delhisnewexcisepolicytomakeliquorcostlierhigherdutiesandlicencefeesplannedfromapril",
+"delhiexcisepolicy2027cabinetclearsnewexcisepolicyliquorpricesmayrisefromapril",
+"karnatakalegislaturewintersessionmotoristsaresufferinglossashardly2ofvehicleshaveenginesco",
 "sugarsectorwhyelninoimpactonoutputexportbanmaynothurtmillmargins",
 "attentionfarmersyogiledupgovtmayhikesugarcaneratebyrs40quintal",
 "uttarpradeshgovernmenthikesstateadvisedpriceforsugarcanebyrs2050perquintal",
@@ -4213,6 +4214,55 @@
 "indiaraisesdieselandaviationturbinefuelexportduty",
 "govtraisesexportdutyondieselaviationfuelscrapspetrollevy"
 ],
+"Sugar": [
+"karnatakalegislaturewintersessionmotoristsaresufferinglossashardly2ofvehicleshaveenginesco",
+"sugarsectorwhyelninoimpactonoutputexportbanmaynothurtmillmargins",
+"attentionfarmersyogiledupgovtmayhikesugarcaneratebyrs40quintal",
+"uttarpradeshgovernmenthikesstateadvisedpriceforsugarcanebyrs2050perquintal",
+"upgovernmenthikessugarcanepricebyuptors50perquintal",
+"yogigovtsbigpayoutforfarmersupsugarcanepriceraisedbyrs50quintal",
+"maharashtracabinetapprovessoftloanstosugarmillsforclearingfrpdues",
+"factcheckgovernmentrebutsmisconceptionsonethanolblendedpetrolcitesscientificvalidationandf",
+"karnatakagovtissuesshowcausenoticetoindianoilwhatethanolmeasurementdiscrepanciesdiditfind",
+"karnatakaissuesshowcausenoticetoiocterminaloverethanolblending",
+"ethanolblendingrowkarnatakapullsupioclterminaloverexcessblendingissuesshowcausenotice",
+"karnatakaissuesnoticetoiocterminaloverethanolblendingdiscrepancies",
+"karnatakagovernmentservesshowcausenoticetoioclterminalinbengaluruoverethanolmeasurementdis",
+"governmentsaysethanolblendingprogrammesafeguardsfoodsecurityboostsenergysecurityandfarmeri",
+"willconducttestsdevelopfullecosystembeforeincreasingethanolblendingbeyonde20hardeepsinghpu",
+"indiasfirstportbasedemethanolplanttocomeupingujaratskandlawithinvestmentofrs2300crore",
+"indiaallocates8606tonnesofrawcanesugarforexporttousundertariffratequotascheme",
+"e20petrolcontroversysureshgopiquestionskarnatakasethanoltests",
+"highethanolreadingssureshgopiquestionssamplingprocess",
+"indiasethanolpolicyneedsrethink",
+"indiaachieves20ethanolblendingmilestonein202526maizeleadssupplies",
+"indiahits1999ethanolblendingin202526grainssupply735",
+"indiahits20ethanolblendinginesy202526grainnowpowersover73ofsuppliesaida",
+"governmentrulesoutimmediatemovebeyonde20reaffirmssafetyandbenefitsofethanolblendedpetrol",
+"indiaachieves20ethanolblendingin202526grainbasedfeedstockshareat74pcaida",
+"indiaachieves20ethanolblendingmilestoneinfy26grainbasedfeedstockaccountsfor74",
+"indiaeffectivelyachieves20ethanolblendingtargetin202526",
+"ethanolblendingtouches20milestoneinfy26",
+"niranidisputesministersclaimsonethanolblending",
+"e20petrolrowkarnatakawritestocentresaysstatenotagainstethanolblendingbutagainst",
+"karnatakatosendlettertocentreonexcessiveethanolblendingonnovember17",
+"eidparryseesethanolmarginsunderpressureconsumerproductstobreakeveninfy28",
+"karnatakacmshivakumaronethanolblendingamidbjpprotests",
+"karnatakatestspetrolsamplesat67locationsoverethanolblendingcomplaintscmshivakumar",
+"notsupportedbytestspetroleumministryrejectsover20ethanolblendinginkarnataka",
+"aistaseeks35hikeinsugarmspto42kgbackscentrescaneprice",
+"explainedwhycouldaweakmonsoonderailindiasambitiousethanolblendingprogramme",
+"karnatakamsprowfactoryownersunionstomeetassugarcanefarmersturnupheat",
+"indiaputsfoodbeforefuelaselniodentsethanolambitions",
+"karnatakasugarcanefarmersurgerameshchandpaneltofixexfieldpricingforfrp",
+"supremecourtquestionsif100ethanolvehiclesareallowedhowsupplywouldbearrangedamidfarmerempow",
+"nointentiontoincreaseethanolblendinginfuelbeyond20unionministerhardeeppuri",
+"noimmediateplantoraiseethanolblendinginpetrolbeyond20hardeeppuri",
+"sugarcanefarmersthreatentorestartprotestifmspfrpandsapnotrevisednow",
+"sugarcanefarmersprotestoverdelayinincreasingfrpobjecttoabsenceoffarmersrepresentativeinram",
+"sugarcanefarmerswelcomepanelbutwontendprotest",
+"governmentallows5841tonnesofsugarexporttoeuunderquotabaseddutyconcessionscheme"
+],
 "Dairy Products": [
 "225croredhagwarplanttoboosthimachaldairysectorhindustantimes"
 ],
@@ -4301,8 +4351,7 @@
 "indiasgolddemanddown29injulyseptemberat1625tonnesworldgoldcouncil",
 "indiasillegalgoldimportssurge1500toathreeyearhighwhatsbehindthejump",
 "indiasgoldimportroutechangingcourseforabenefitalljewellerswant",
-"indiasgoldimportsdrop27aftercustomsdutyhiketo15",
-"goldsilverimportsbybanksnominatedagenciestoattract3igst"
+"indiasgoldimportsdrop27aftercustomsdutyhiketo15"
 ],
 "Computers Hardware & Equipments": [
 "asustightenschinachipcurbsindiagetsanaiopportunity",
@@ -4345,8 +4394,7 @@
 "indiaslithiumionbatteryblackmassexportbanwhatitmeansforrecyclersandevmakers",
 "samvat2083canautostocksbeatthegsthangoverafteran82rallyand35crash",
 "navratricarsalesfall22aslastyearsgstcuteffectfadesevsalesrise27",
-"indiasfestivecarbuyingjoyridemayhitpricehikebump",
-"gstcouncilproposes5gstoptionforevpassengertransportrentals"
+"indiasfestivecarbuyingjoyridemayhitpricehikebump"
 ],
 "2/3 Wheelers": [
 "switchingtofastlaneinafirstmarutislocalsalescrosstwomillionmarksmallcarssetforgrowt",
@@ -4368,8 +4416,7 @@
 "indiaslithiumionbatteryblackmassexportbanwhatitmeansforrecyclersandevmakers",
 "samvat2083canautostocksbeatthegsthangoverafteran82rallyand35crash",
 "navratricarsalesfall22aslastyearsgstcuteffectfadesevsalesrise27",
-"indiasfestivecarbuyingjoyridemayhitpricehikebump",
-"gstcouncilproposes5gstoptionforevpassengertransportrentals"
+"indiasfestivecarbuyingjoyridemayhitpricehikebump"
 ],
 "Auto Components & Equipments": [
 "switchingtofastlaneinafirstmarutislocalsalescrosstwomillionmarksmallcarssetforgrowt",
@@ -4391,8 +4438,7 @@
 "indiaslithiumionbatteryblackmassexportbanwhatitmeansforrecyclersandevmakers",
 "samvat2083canautostocksbeatthegsthangoverafteran82rallyand35crash",
 "navratricarsalesfall22aslastyearsgstcuteffectfadesevsalesrise27",
-"indiasfestivecarbuyingjoyridemayhitpricehikebump",
-"gstcouncilproposes5gstoptionforevpassengertransportrentals"
+"indiasfestivecarbuyingjoyridemayhitpricehikebump"
 ],
 "Coal": [
 "renewcoalindiaseeklowerincentivesundercentres7280crorerareearthmagnetscheme",
@@ -4435,54 +4481,6 @@
 "textilesplischemeround4applicationsopennovember1turnoverthresholdcut",
 "textileindustrywelcomeschangesinplischeme",
 "indiamayextenddutyfreecottonimportstilldecemberamidtightsupplies"
-],
-"Sugar": [
-"sugarsectorwhyelninoimpactonoutputexportbanmaynothurtmillmargins",
-"attentionfarmersyogiledupgovtmayhikesugarcaneratebyrs40quintal",
-"uttarpradeshgovernmenthikesstateadvisedpriceforsugarcanebyrs2050perquintal",
-"upgovernmenthikessugarcanepricebyuptors50perquintal",
-"yogigovtsbigpayoutforfarmersupsugarcanepriceraisedbyrs50quintal",
-"maharashtracabinetapprovessoftloanstosugarmillsforclearingfrpdues",
-"factcheckgovernmentrebutsmisconceptionsonethanolblendedpetrolcitesscientificvalidationandf",
-"karnatakagovtissuesshowcausenoticetoindianoilwhatethanolmeasurementdiscrepanciesdiditfind",
-"karnatakaissuesshowcausenoticetoiocterminaloverethanolblending",
-"ethanolblendingrowkarnatakapullsupioclterminaloverexcessblendingissuesshowcausenotice",
-"karnatakaissuesnoticetoiocterminaloverethanolblendingdiscrepancies",
-"karnatakagovernmentservesshowcausenoticetoioclterminalinbengaluruoverethanolmeasurementdis",
-"governmentsaysethanolblendingprogrammesafeguardsfoodsecurityboostsenergysecurityandfarmeri",
-"willconducttestsdevelopfullecosystembeforeincreasingethanolblendingbeyonde20hardeepsinghpu",
-"indiasfirstportbasedemethanolplanttocomeupingujaratskandlawithinvestmentofrs2300crore",
-"indiaallocates8606tonnesofrawcanesugarforexporttousundertariffratequotascheme",
-"e20petrolcontroversysureshgopiquestionskarnatakasethanoltests",
-"highethanolreadingssureshgopiquestionssamplingprocess",
-"indiasethanolpolicyneedsrethink",
-"indiaachieves20ethanolblendingmilestonein202526maizeleadssupplies",
-"indiahits1999ethanolblendingin202526grainssupply735",
-"indiahits20ethanolblendinginesy202526grainnowpowersover73ofsuppliesaida",
-"governmentrulesoutimmediatemovebeyonde20reaffirmssafetyandbenefitsofethanolblendedpetrol",
-"indiaachieves20ethanolblendingin202526grainbasedfeedstockshareat74pcaida",
-"indiaachieves20ethanolblendingmilestoneinfy26grainbasedfeedstockaccountsfor74",
-"indiaeffectivelyachieves20ethanolblendingtargetin202526",
-"ethanolblendingtouches20milestoneinfy26",
-"niranidisputesministersclaimsonethanolblending",
-"e20petrolrowkarnatakawritestocentresaysstatenotagainstethanolblendingbutagainst",
-"karnatakatosendlettertocentreonexcessiveethanolblendingonnovember17",
-"eidparryseesethanolmarginsunderpressureconsumerproductstobreakeveninfy28",
-"karnatakacmshivakumaronethanolblendingamidbjpprotests",
-"karnatakatestspetrolsamplesat67locationsoverethanolblendingcomplaintscmshivakumar",
-"notsupportedbytestspetroleumministryrejectsover20ethanolblendinginkarnataka",
-"aistaseeks35hikeinsugarmspto42kgbackscentrescaneprice",
-"explainedwhycouldaweakmonsoonderailindiasambitiousethanolblendingprogramme",
-"karnatakamsprowfactoryownersunionstomeetassugarcanefarmersturnupheat",
-"indiaputsfoodbeforefuelaselniodentsethanolambitions",
-"karnatakasugarcanefarmersurgerameshchandpaneltofixexfieldpricingforfrp",
-"supremecourtquestionsif100ethanolvehiclesareallowedhowsupplywouldbearrangedamidfarmerempow",
-"nointentiontoincreaseethanolblendinginfuelbeyond20unionministerhardeeppuri",
-"noimmediateplantoraiseethanolblendinginpetrolbeyond20hardeeppuri",
-"sugarcanefarmersthreatentorestartprotestifmspfrpandsapnotrevisednow",
-"sugarcanefarmersprotestoverdelayinincreasingfrpobjecttoabsenceoffarmersrepresentativeinram",
-"sugarcanefarmerswelcomepanelbutwontendprotest",
-"governmentallows5841tonnesofsugarexporttoeuunderquotabaseddutyconcessionscheme"
 ],
 "Railway Wagons": [
 "pmmodihailsmegainfrapushascabinetapprovesprojectsworthoverrs13000croreforrailwaymultitrack",
