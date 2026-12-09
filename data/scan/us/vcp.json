@@ -1,267 +1,20 @@
 {
-"generated": "2026-12-04T22:45+00:00",
-"asof": "2026-12-04",
+"generated": "2026-12-09T22:48+00:00",
+"asof": "2026-12-09",
 "market": "US",
 "rules": "Stage 2 uptrend (close > EMA 50/150/200 stacked, EMA 200 rising, >= 30% above the 52-week low, within 25% of the high). Base from the highest swing high of the last 250 days; >= 2 contractions (zigzag 6% on highs/lows), each shallower with a higher low, the last <= 12%, volume drying up in the last one. Buy-stop just above the last contraction's high (pivot) on 1.4x volume; stop = the last contraction's low (max 10% away); sell after a daily close below EMA 50.",
 "backtest": "US 2008-26 (3,460 current stocks, so survivorship flatters it): 396 trades, +2.0% a trade, 36% win; alone 8.5-8.9%/yr in 2017-26 (worst fall -14%) vs the S&P 500 13.3%/yr (-34%), weak in 2008-16 (1.3%/yr); with 4% swings only +0.7% a trade. Weaker than NSE - watch bucket, your call.",
 "rows": [
 {
-"symbol": "OSPN",
-"name": "OneSpan Inc. Common Stock",
-"close": 25.58,
-"pivot": 24.64,
-"stop": 23.1,
-"setup_date": "2026-12-03",
-"base_start": "2026-10-30",
-"dry": 0.65,
-"ema50": 21.34,
-"contractions": [
-{
-"h_date": "2026-10-30",
-"h": 27.45,
-"l_date": "2026-11-06",
-"l": 21.29,
-"depth": 22.4
-},
-{
-"h_date": "2026-11-19",
-"h": 23.79,
-"l_date": "2026-11-20",
-"l": 21.83,
-"depth": 8.2
-},
-{
-"h_date": "2026-11-30",
-"h": 24.64,
-"l_date": "2026-12-01",
-"l": 23.1,
-"depth": 6.2
-}
-],
-"status": "forming",
-"to_pivot_pct": -3.7,
-"risk_pct": 6.2
-},
-{
-"symbol": "LNG",
-"name": "Cheniere Energy Inc. Common Stock",
-"close": 324.61,
-"pivot": 313.13,
-"stop": 291.0,
-"setup_date": "2026-11-30",
-"base_start": "2026-10-30",
-"dry": 0.62,
-"ema50": 296.46,
-"contractions": [
-{
-"h_date": "2026-10-30",
-"h": 330.73,
-"l_date": "2026-11-09",
-"l": 273.56,
-"depth": 17.3
-},
-{
-"h_date": "2026-11-13",
-"h": 313.13,
-"l_date": "2026-11-25",
-"l": 291.0,
-"depth": 7.1
-}
-],
-"status": "forming",
-"to_pivot_pct": -3.5,
-"risk_pct": 7.1
-},
-{
-"symbol": "JAZZ",
-"name": "Jazz Pharmaceuticals plc Common Stock (Ireland)",
-"close": 258.46,
-"pivot": 249.99,
-"stop": 227.95,
-"setup_date": "2026-11-24",
-"base_start": "2026-08-25",
-"dry": 0.92,
-"ema50": 236.68,
-"contractions": [
-{
-"h_date": "2026-08-25",
-"h": 266.38,
-"l_date": "2026-10-28",
-"l": 202.3,
-"depth": 24.1
-},
-{
-"h_date": "2026-11-12",
-"h": 249.99,
-"l_date": "2026-11-20",
-"l": 227.95,
-"depth": 8.8
-}
-],
-"status": "forming",
-"to_pivot_pct": -3.3,
-"risk_pct": 8.8
-},
-{
-"symbol": "PK",
-"name": "Park Hotels & Resorts Inc. Common Stock ",
-"close": 17.21,
-"pivot": 16.68,
-"stop": 15.58,
-"setup_date": "2026-12-02",
-"base_start": "2026-10-22",
-"dry": 0.65,
-"ema50": 16.05,
-"contractions": [
-{
-"h_date": "2026-10-22",
-"h": 17.14,
-"l_date": "2026-11-06",
-"l": 15.4,
-"depth": 10.2
-},
-{
-"h_date": "2026-11-09",
-"h": 16.68,
-"l_date": "2026-11-20",
-"l": 15.58,
-"depth": 6.6
-}
-],
-"status": "forming",
-"to_pivot_pct": -3.1,
-"risk_pct": 6.6
-},
-{
-"symbol": "SJM",
-"name": "The J.M. Smucker Company Common Stock",
-"close": 136.16,
-"pivot": 134.0,
-"stop": 124.68,
-"setup_date": "2026-11-04",
-"base_start": "2026-08-27",
-"dry": 0.86,
-"ema50": 128.65,
-"contractions": [
-{
-"h_date": "2026-08-27",
-"h": 135.89,
-"l_date": "2026-10-01",
-"l": 115.11,
-"depth": 15.3
-},
-{
-"h_date": "2026-10-23",
-"h": 134.0,
-"l_date": "2026-10-28",
-"l": 124.68,
-"depth": 7.0
-}
-],
-"status": "forming",
-"to_pivot_pct": -1.6,
-"risk_pct": 7.0
-},
-{
-"symbol": "CP",
-"name": "Canadian Pacific Kansas City Limited Common Shares",
-"close": 96.13,
-"pivot": 95.51,
-"stop": 89.2,
-"setup_date": "2026-12-01",
-"base_start": "2026-08-21",
-"dry": 0.79,
-"ema50": 91.63,
-"contractions": [
-{
-"h_date": "2026-08-21",
-"h": 96.9,
-"l_date": "2026-10-08",
-"l": 83.25,
-"depth": 14.1
-},
-{
-"h_date": "2026-11-05",
-"h": 95.51,
-"l_date": "2026-11-23",
-"l": 89.2,
-"depth": 6.6
-}
-],
-"status": "forming",
-"to_pivot_pct": -0.6,
-"risk_pct": 6.6
-},
-{
-"symbol": "CNI",
-"name": "Canadian National Railway Company Common Stock",
-"close": 128.96,
-"pivot": 130.22,
-"stop": 122.15,
-"setup_date": "2026-12-02",
-"base_start": "2026-07-24",
-"dry": 0.91,
-"ema50": 124.87,
-"contractions": [
-{
-"h_date": "2026-07-24",
-"h": 131.55,
-"l_date": "2026-10-08",
-"l": 115.0,
-"depth": 12.6
-},
-{
-"h_date": "2026-11-05",
-"h": 130.22,
-"l_date": "2026-11-20",
-"l": 122.15,
-"depth": 6.2
-}
-],
-"status": "forming",
-"to_pivot_pct": 1.0,
-"risk_pct": 6.2
-},
-{
-"symbol": "ZBH",
-"name": "Zimmer Biomet Holdings Inc. Common Stock",
-"close": 109.18,
-"pivot": 111.2,
-"stop": 103.16,
-"setup_date": "2026-12-04",
-"base_start": "2026-11-04",
-"dry": 0.78,
-"ema50": 101.33,
-"contractions": [
-{
-"h_date": "2026-11-04",
-"h": 112.55,
-"l_date": "2026-11-16",
-"l": 99.7,
-"depth": 11.4
-},
-{
-"h_date": "2026-11-30",
-"h": 111.2,
-"l_date": "2026-12-03",
-"l": 103.16,
-"depth": 7.2
-}
-],
-"status": "forming",
-"to_pivot_pct": 1.9,
-"risk_pct": 7.2
-},
-{
 "symbol": "ARQT",
 "name": "Arcutis Biotherapeutics Inc. Common Stock",
-"close": 29.86,
-"pivot": 30.89,
-"stop": 28.29,
-"setup_date": "2026-12-03",
+"close": 31.31,
+"pivot": 30.6,
+"stop": 28.57,
+"setup_date": "2026-12-08",
 "base_start": "2026-11-04",
-"dry": 0.81,
-"ema50": 28.42,
+"dry": 0.77,
+"ema50": 28.65,
 "contractions": [
 {
 "h_date": "2026-11-04",
@@ -283,22 +36,119 @@
 "l_date": "2026-12-02",
 "l": 28.29,
 "depth": 8.4
+},
+{
+"h_date": "2026-12-04",
+"h": 30.6,
+"l_date": "2026-12-07",
+"l": 28.57,
+"depth": 6.6
 }
 ],
 "status": "forming",
-"to_pivot_pct": 3.4,
-"risk_pct": 8.4
+"to_pivot_pct": -2.3,
+"risk_pct": 6.6
+},
+{
+"symbol": "JAZZ",
+"name": "Jazz Pharmaceuticals plc Common Stock (Ireland)",
+"close": 255.33,
+"pivot": 249.99,
+"stop": 227.95,
+"setup_date": "2026-11-24",
+"base_start": "2026-08-25",
+"dry": 0.92,
+"ema50": 238.67,
+"contractions": [
+{
+"h_date": "2026-08-25",
+"h": 266.38,
+"l_date": "2026-10-28",
+"l": 202.3,
+"depth": 24.1
+},
+{
+"h_date": "2026-11-12",
+"h": 249.99,
+"l_date": "2026-11-20",
+"l": 227.95,
+"depth": 8.8
+}
+],
+"status": "forming",
+"to_pivot_pct": -2.1,
+"risk_pct": 8.8
+},
+{
+"symbol": "PK",
+"name": "Park Hotels & Resorts Inc. Common Stock ",
+"close": 17.04,
+"pivot": 16.68,
+"stop": 15.58,
+"setup_date": "2026-12-02",
+"base_start": "2026-10-22",
+"dry": 0.65,
+"ema50": 16.18,
+"contractions": [
+{
+"h_date": "2026-10-22",
+"h": 17.14,
+"l_date": "2026-11-06",
+"l": 15.4,
+"depth": 10.2
+},
+{
+"h_date": "2026-11-09",
+"h": 16.68,
+"l_date": "2026-11-20",
+"l": 15.58,
+"depth": 6.6
+}
+],
+"status": "forming",
+"to_pivot_pct": -2.1,
+"risk_pct": 6.6
+},
+{
+"symbol": "CP",
+"name": "Canadian Pacific Kansas City Limited Common Shares",
+"close": 92.57,
+"pivot": 95.51,
+"stop": 89.2,
+"setup_date": "2026-12-01",
+"base_start": "2026-08-21",
+"dry": 0.79,
+"ema50": 91.79,
+"contractions": [
+{
+"h_date": "2026-08-21",
+"h": 96.9,
+"l_date": "2026-10-08",
+"l": 83.25,
+"depth": 14.1
+},
+{
+"h_date": "2026-11-05",
+"h": 95.51,
+"l_date": "2026-11-23",
+"l": 89.2,
+"depth": 6.6
+}
+],
+"status": "forming",
+"to_pivot_pct": 3.2,
+"risk_pct": 6.6
 },
 {
 "symbol": "CUZ",
 "name": "Cousins Properties Incorporated Common Stock",
-"close": 29.53,
+"close": 29.74,
 "pivot": 30.77,
 "stop": 28.36,
 "setup_date": "2026-11-25",
 "base_start": "2026-07-29",
 "dry": 0.84,
-"ema50": 29.19,
+"ema50": 29.23,
 "contractions": [
 {
 "h_date": "2026-07-29",
@@ -316,49 +166,79 @@
 }
 ],
 "status": "forming",
-"to_pivot_pct": 4.2,
+"to_pivot_pct": 3.5,
 "risk_pct": 7.8
 },
 {
-"symbol": "COP",
-"name": "ConocoPhillips Common Stock",
-"close": 137.33,
-"pivot": 143.55,
-"stop": 131.76,
-"setup_date": "2026-11-30",
-"base_start": "2026-10-30",
-"dry": 0.98,
-"ema50": 137.25,
+"symbol": "ZBH",
+"name": "Zimmer Biomet Holdings Inc. Common Stock",
+"close": 107.11,
+"pivot": 111.2,
+"stop": 103.16,
+"setup_date": "2026-12-04",
+"base_start": "2026-11-04",
+"dry": 0.78,
+"ema50": 102.07,
 "contractions": [
 {
-"h_date": "2026-10-30",
-"h": 154.28,
-"l_date": "2026-11-10",
-"l": 131.12,
-"depth": 15.0
+"h_date": "2026-11-04",
+"h": 112.55,
+"l_date": "2026-11-16",
+"l": 99.7,
+"depth": 11.4
 },
 {
-"h_date": "2026-11-17",
-"h": 143.55,
-"l_date": "2026-11-23",
-"l": 131.76,
-"depth": 8.2
+"h_date": "2026-11-30",
+"h": 111.2,
+"l_date": "2026-12-03",
+"l": 103.16,
+"depth": 7.2
 }
 ],
 "status": "forming",
-"to_pivot_pct": 4.5,
-"risk_pct": 8.2
+"to_pivot_pct": 3.8,
+"risk_pct": 7.2
+},
+{
+"symbol": "CNI",
+"name": "Canadian National Railway Company Common Stock",
+"close": 125.17,
+"pivot": 130.22,
+"stop": 122.15,
+"setup_date": "2026-12-02",
+"base_start": "2026-07-24",
+"dry": 0.91,
+"ema50": 124.96,
+"contractions": [
+{
+"h_date": "2026-07-24",
+"h": 131.55,
+"l_date": "2026-10-08",
+"l": 115.0,
+"depth": 12.6
+},
+{
+"h_date": "2026-11-05",
+"h": 130.22,
+"l_date": "2026-11-20",
+"l": 122.15,
+"depth": 6.2
+}
+],
+"status": "forming",
+"to_pivot_pct": 4.0,
+"risk_pct": 6.2
 },
 {
 "symbol": "VTRS",
 "name": "Viatris Inc. Common Stock",
-"close": 20.46,
+"close": 20.19,
 "pivot": 17.28,
 "stop": 16.15,
 "setup_date": "2026-09-17",
 "base_start": "2026-08-06",
 "dry": 0.82,
-"ema50": 19.12,
+"ema50": 19.25,
 "contractions": [
 {
 "h_date": "2026-08-06",
@@ -378,9 +258,9 @@
 "bo_date": "2026-09-25",
 "bo_vol": 1.21,
 "entry": 17.52,
-"days_since": 49,
+"days_since": 52,
 "risk_pct": 7.8,
-"ret_pct": 16.8,
+"ret_pct": 15.2,
 "status": "holding"
 }
 ]
