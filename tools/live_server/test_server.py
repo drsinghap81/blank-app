@@ -1377,6 +1377,20 @@ def test_margin_blank_read_holds_auto_tb(tmp_path):
     assert A._tbr("answers.json", {}, "bn").get("SELL:64419.80") is None
 
 
+def test_cash_half_switch(tmp_path):
+    """9 Dec 2026 (Amritpal: "Count on pledge"): with SEBI's cash half off, the F&O room counts the pledge and the cash warning
+    no longer holds automatic entries."""
+    A, c = client(tmp_path)
+    h = {"Authorization": "Bearer " + c.post("/api/login", json={"password": "pw"}).json()["token"]}
+    A.broker.fo_positions = lambda: []
+    A.account_cached = lambda *_a, **_k: dict(cash=100000, holdings_value=900000, positions_value=0, rms=dict(utiliseddebits=300000, collateral=400000))
+    r = c.post("/api/capital/opt_pledge", headers=h, json={"pct": 100}).json()
+    assert r["room"] == 0 and "cash" in A.margin_check(force=True)["cash_block"]
+    r = c.post("/api/capital/opt_pledge", headers=h, json={"cash_half": False}).json()
+    assert r["cash_half"] is False and r["limit"] == 500000 and r["room"] == 200000
+    assert A.margin_check(force=True)["cash_block"] == ""
+
+
 def test_moomoo_connect_form(tmp_path):
     """24 Nov 2026: Connect moomoo - only moomoo's https link, app password + MOOMOO; the login password goes only to a 600 file, never the log."""
     import json as _j

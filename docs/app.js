@@ -2800,6 +2800,16 @@ function au7TV(sym, mk) {
 }
 document.addEventListener('scroll', () => au7Pos(), { passive: true, capture: true });
 window.addEventListener('resize', () => { if (state.view === 'auto' || state.view === 'topdown') au7Dock(); });
+// 9 Dec 2026 (Amritpal: "Count on pledge"): pledge share + the SEBI cash-half switch for the F&O bots' room
+function auPledgeWire(root) {
+  const post = async (body) => { try { const r = await lvApi('/api/capital/opt_pledge', { method: 'POST', body: JSON.stringify(body) }); alertMsg(`Bots may use ${r.pledge_pct}% of the pledge${r.cash_half === false ? ' · cash half off' : ''} · room now ₹${fmt(r.room, 0, 'en-IN')}`, true); loadAuto(); } catch (e) { alertMsg(e.message); } };
+  const pp = root.querySelector('#au4pp'); if (pp) pp.addEventListener('change', () => post({ pct: +pp.value }));
+  const ch = root.querySelector('#au4ch'); if (ch) ch.addEventListener('change', () => {
+    if (!ch.checked && !confirm('Count the pledge like Angel does? The bots can then use margin beyond 2x your cash; Angel charges interest on the cash shortfall.')) { ch.checked = true; return; }
+    post({ cash_half: ch.checked });
+  });
+}
+
 async function loadAuto() {
   const el = $('#view-auto'); if (!el) return;
   $('#title').textContent = 'Auto trade'; $('#asof').textContent = '';
@@ -2858,11 +2868,12 @@ async function loadAuto() {
       ${(CAP.fo || []).filter((p) => p.opt).length ? `<details class="au4-more"><summary>Option credit by position: ${(CAP.opt_value || 0) < 0 ? `you owe ${L(CAP.opt_value)} to close` : `worth ${L(CAP.opt_value)}`} · open P&amp;L ${CAP.fo_mtm < 0 ? '−' : '+'}₹${fmt(Math.abs(CAP.fo_mtm || 0), 0, 'en-IN')}</summary>
         <p class="lv-sub">${CAP.fo.filter((p) => p.opt).map((p) => `${p.netqty < 0 ? 'Sold' : 'Bought'} ${Math.abs(p.netqty)} ${esc(p.tsym)} · now ${fmt(p.ltp || 0, 2)} · ${p.value < 0 ? 'owed' : 'worth'} ₹${fmt(Math.abs(p.value), 0, 'en-IN')} · P&amp;L ${p.pnl < 0 ? '−' : '+'}₹${fmt(Math.abs(p.pnl), 0, 'en-IN')}`).join('<br>')}</p>
         <p class="au3-foot" style="margin:4px 0 0">Angel's ledger = your cash + the credit you received for options you sold. That credit is owed back when you close them, so it isn't counted as your cash or used for stock buys. SEBI's cash half still counts the ledger.</p></details>` : ''}
-      ${sf ? `<p class="au4-warn">Cash ${L(CAP.shortfall)} short of the SEBI half: new auto F&amp;O entries and stock buys wait.${CAP.clean_value ? ` Clean-up sells free ${L(CAP.clean_value)}.` : ''}</p>` : ''}
+      ${sf ? `<p class="au4-warn">Cash ${L(CAP.shortfall)} short of the SEBI half: ${O.cash_half === false ? 'pledge counted (cash half off), so bots still trade; Angel charges interest on the shortfall.' : 'new auto F&amp;O entries and stock buys wait.'}${CAP.clean_value ? ` Clean-up sells free ${L(CAP.clean_value)}.` : ''}</p>` : ''}
       ${(CAP.near_expiry || []).length ? `<p class="au4-warn">Expiring today / next trading day: ${esc(CAP.near_expiry.join(', '))} — margin counted ${Math.round(CAP.exp_buf * 100)}% higher.</p>` : ''}
       <details class="au4-more"><summary>F&amp;O bots' room <b>${L(O.room)}</b> · pledge use ${O.pledge_pct}%${(CAP.clean || []).length ? ` · ${CAP.clean.length} holding${CAP.clean.length > 1 ? 's' : ''} outside systems` : ''}</summary>
-      <div class="au4-opt"><div><b>F&amp;O bots' room ${L(O.room)}</b><small>Limit ${L(O.limit)}: the lower of 2× cash and cash + ${O.pledge_pct}% of the pledge.</small></div>
-        <label>Pledge they may use <select id="au4pp">${[0, 25, 50, 75, 100].map((v) => `<option value="${v}"${+O.pledge_pct === v ? ' selected' : ''}>${v}%</option>`).join('')}</select></label></div>
+      <div class="au4-opt"><div><b>F&amp;O bots' room ${L(O.room)}</b><small>Limit ${L(O.limit)}: ${O.cash_half === false ? `cash + ${O.pledge_pct}% of the pledge (SEBI's cash half not applied)` : `the lower of 2× cash and cash + ${O.pledge_pct}% of the pledge`}.</small></div>
+        <label>Pledge they may use <select id="au4pp">${[0, 25, 50, 75, 100].map((v) => `<option value="${v}"${+O.pledge_pct === v ? ' selected' : ''}>${v}%</option>`).join('')}</select></label>
+        <label><input type="checkbox" id="au4ch"${O.cash_half === false ? '' : ' checked'}> Keep SEBI's cash half (off = count the pledge like Angel; Angel charges interest on any cash shortfall)</label></div>
       ${(CAP.clean || []).length ? `<details class="info" open><summary>Not in a live system: ${CAP.clean.length} holding${CAP.clean.length > 1 ? 's' : ''}, ${L(CAP.clean_value)}${A.stock_clean ? ' · sold at 09:17 IST by Clean-up sells' : ' · Clean-up sells is OFF'}</summary><p class="lv-sub">${CAP.clean.map((x) => `${esc(x.symbol)} ${x.qty} · ₹${fmt(x.value, 0, 'en-IN')} · ${esc(x.why)}`).join('<br>')}</p></details>` : ''}</details></div>`; })() : '<p class="au3-foot">Money view arrives with your server\'s next update.</p>';
   const money = mkMoney(CAP);
   const SEL = (r) => ['part', 'tb', 'b5', 'alloc'].includes(r.kind) || r.id === 'condor' || /^crypto_(dcx|ut|kb|kb4|sq|sq15)$/.test(r.id);
@@ -2982,9 +2993,9 @@ async function loadAuto() {
     const t = document.createElement('div'); t.innerHTML = mkMoney(C2); const nb = t.firstElementChild; if (!nb) return;
     [...nb.querySelectorAll('details')].forEach((d, i) => { d.open = !!open[i]; });
     box.replaceWith(nb);
-    const pp2 = nb.querySelector('#au4pp'); if (pp2) pp2.addEventListener('change', async () => { try { const r = await lvApi('/api/capital/opt_pledge', { method: 'POST', body: JSON.stringify({ pct: +pp2.value }) }); alertMsg(`Bots may use ${r.pledge_pct}% of the pledge · room now ₹${fmt(r.room, 0, 'en-IN')}`, true); loadAuto(); } catch (e) { alertMsg(e.message); } });
+    auPledgeWire(nb);
   }, 30000);
-  { const pp = el.querySelector('#au4pp'); if (pp) pp.addEventListener('change', async () => { try { const r = await lvApi('/api/capital/opt_pledge', { method: 'POST', body: JSON.stringify({ pct: +pp.value }) }); alertMsg(`Bots may use ${r.pledge_pct}% of the pledge · room now ₹${fmt(r.room, 0, 'en-IN')}`, true); loadAuto(); } catch (e) { alertMsg(e.message); } }); }
+  auPledgeWire(el);
   const rs = el.querySelector('#auresume'); if (rs) rs.addEventListener('click', () => ask({ id: 'resume', n: 'everything that was ON before', kind: 'resume' }));
   // settings, only when a row is opened
   el.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => { const r = rowsAll.find((x) => x.id === b.dataset.open); const box = el.querySelector('#set-' + r.id.replace(':', '-'));

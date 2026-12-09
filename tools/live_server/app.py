@@ -4052,7 +4052,7 @@ def margin_check(force=False):
     issues = []
     if cash < 0:
         issues.append(f"cash is negative ({cash:,.0f}): futures losses are being funded by a debit")
-    elif margin and cash < 0.5 * margin_x:
+    elif margin and cash < 0.5 * margin_x and cash_half():
         issues.append(f"cash {cash:,.0f} is below half the F&O margin ({0.5 * margin_x:,.0f}"
                       + (f", incl. +{EXP_BUF * 100:.0f}% for {', '.join(near[:3])} expiring" if near else "") + ") - SEBI's cash part; top up, close or sell a holding")
     # 9 Dec 2026: overnight Angel answers with an empty account (no cash, holdings, positions or margin). That read used to pass
@@ -4103,6 +4103,13 @@ def opt_pledge_pct() -> float:
         return OPT_PLEDGE_PCT
 
 
+def cash_half() -> bool:
+    """9 Dec 2026 (Amritpal: "Count on pledge"): True (default) keeps SEBI's cash half (new F&O margin <= 2 x cash, else Angel charges
+    interest on the cash shortfall). Off = the bots count the pledge like Angel's trading balance does (cash + the pledge share set in
+    Auto); the cash-half warning then no longer holds futures entries or stock buys."""
+    return bool(auto_cfg().get("cash_half", True))
+
+
 def fo_room(force=False) -> dict:
     """5 Dec 2026: how much NEW F&O margin the bots may take now. Two limits, the lower wins:
       - SEBI cash half: total margin (x 1 + EXP_BUF near expiry) <= 2 x ledger cash;
@@ -4113,8 +4120,8 @@ def fo_room(force=False) -> dict:
     cash = max(0.0, float(acc.get("cash") or 0)); pledge = float(rms.get("collateral") or 0)
     used = float(d.get("margin") or 0); buf = 1 + (EXP_BUF if d.get("near_expiry") else 0)
     pct = opt_pledge_pct(); by_cash = 2 * cash / buf; by_pledge = cash + pct / 100 * pledge
-    limit = min(by_cash, by_pledge)
-    return dict(cash=round(cash), pledge=round(pledge), used=round(used), pledge_pct=pct, limit=round(limit), by_cash=round(by_cash),
+    ch = cash_half(); limit = min(by_cash, by_pledge) if ch else by_pledge
+    return dict(cash=round(cash), pledge=round(pledge), used=round(used), pledge_pct=pct, limit=round(limit), by_cash=round(by_cash), cash_half=ch,
                 by_pledge=round(by_pledge), room=round(max(0.0, limit - used)), near_expiry=d.get("near_expiry") or [], buf=buf - 1)
 
 
@@ -4228,15 +4235,21 @@ def _capital_dict(acc, rms, R, M, hold, cash, fo, mtm, isopt, opt_val, fut_pnl, 
 
 
 class OptPledge(BaseModel):
-    pct: float
+    pct: float | None = None
+    cash_half: bool | None = None
 
 
 @app.post("/api/capital/opt_pledge")
 def opt_pledge_set(body: OptPledge, _=Depends(auth)):
     """share of the pledge margin the option / futures bots may use for NEW entries (0-100%). The cash half is always kept."""
-    if not 0 <= body.pct <= 100:
+    if body.pct is not None and not 0 <= body.pct <= 100:
         raise HTTPException(400, "0-100%")
-    c = auto_cfg(); c["opt_pledge_pct"] = float(body.pct); _auto_save(c); log("opt_pledge", pct=body.pct); _MW["t"] = 0
+    c = auto_cfg()
+    if body.pct is not None:
+        c["opt_pledge_pct"] = float(body.pct)
+    if body.cash_half is not None:
+        c["cash_half"] = bool(body.cash_half)
+    _auto_save(c); log("opt_pledge", pct=body.pct, cash_half=body.cash_half); _MW["t"] = 0
     return fo_room(True)
 
 
