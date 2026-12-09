@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-09 01:28 UTC",
+"generated": "2026-12-09 01:30 UTC",
 "market": "NSE",
 "watch_only": false,
 "asof": "2026-12-08",
@@ -1343,6 +1343,44 @@
 "mom_score": 64.7
 },
 {
+"id": "PR-BSE-2026-12-04",
+"symbol": "BSE",
+"name": "",
+"system": "Pulse rotation",
+"bucket": "pr",
+"kind": "PR",
+"order": "LIMIT",
+"when": "next open (Monday after the Friday pick)",
+"side": "BUY",
+"price": 4088.48,
+"ref": 4048.0,
+"stop": 3238.4,
+"exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
+"note": "industry Exchange and Data Platform (top-10% Pulse + Leading/Improving), 3-month 22.4%, rank None \u00b7 NEW this week; equal weight; safety stop 20% below",
+"score": 0,
+"value_cr": null,
+"rank": 6,
+"risk_pct": 20.0,
+"lane": null,
+"group": "Exchange and Data Platform",
+"ind": "Exchange and Data Platform",
+"ind_members": [
+"MCX",
+"BSE",
+"IEX"
+],
+"morning_rule": true,
+"r3m": 22.4,
+"size_index": "NIFTY 50",
+"sector_index": "NIFTY FINANCIAL SERVICES",
+"mom_parts": {
+"stock": 64.8,
+"size": 64.2,
+"sector": 64.9
+},
+"mom_score": 64.6
+},
+{
 "id": "RET-BAJAJHLDNG-2026-12-08",
 "symbol": "BAJAJHLDNG",
 "name": "Bajaj Holdings & Investment Limited",
@@ -1382,53 +1420,15 @@
 "BAJAJHLDNG"
 ],
 "morning_rule": false,
-"r3m": null,
+"r3m": 3.7,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
-"stock": null,
+"stock": 64.0,
 "size": 64.2,
 "sector": 64.9
 },
-"mom_score": 64.6
-},
-{
-"id": "PR-BSE-2026-12-04",
-"symbol": "BSE",
-"name": "",
-"system": "Pulse rotation",
-"bucket": "pr",
-"kind": "PR",
-"order": "LIMIT",
-"when": "next open (Monday after the Friday pick)",
-"side": "BUY",
-"price": 4088.48,
-"ref": 4048.0,
-"stop": 3238.4,
-"exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry Exchange and Data Platform (top-10% Pulse + Leading/Improving), 3-month 22.4%, rank None \u00b7 NEW this week; equal weight; safety stop 20% below",
-"score": 0,
-"value_cr": null,
-"rank": 6,
-"risk_pct": 20.0,
-"lane": null,
-"group": "Exchange and Data Platform",
-"ind": "Exchange and Data Platform",
-"ind_members": [
-"MCX",
-"BSE",
-"IEX"
-],
-"morning_rule": true,
-"r3m": 22.4,
-"size_index": "NIFTY 50",
-"sector_index": "NIFTY FINANCIAL SERVICES",
-"mom_parts": {
-"stock": 64.8,
-"size": 64.2,
-"sector": 64.9
-},
-"mom_score": 64.6
+"mom_score": 64.4
 },
 {
 "id": "PR-MANOMAY-2026-12-04",
