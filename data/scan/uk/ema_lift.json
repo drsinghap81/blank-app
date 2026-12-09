@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-08T05:40+00:00",
- "asof": "2026-12-07",
+ "generated": "2026-12-09T02:33+00:00",
+ "asof": "2026-12-08",
  "market": "UK",
  "ema": 9,
  "rows": [
@@ -10,11 +10,11 @@
    "status": "riding",
    "signal": "2026-12-03",
    "signal_close": 24383.8,
-   "gain": 0.2,
-   "days": 2,
-   "ema": 24299.45,
-   "close": 24432.3,
-   "low": 24389.2
+   "gain": -0.3,
+   "days": 3,
+   "ema": 24301.06,
+   "close": 24307.5,
+   "low": 24269.5
   }
  ],
  "test": "Tested 2007\u201326: indices +0.30% vs +0.32% holding any 16 days; top-50 stocks +0.03% vs +0.40%. No edge in the UK: reference only.",
