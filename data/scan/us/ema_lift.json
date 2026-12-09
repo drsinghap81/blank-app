@@ -1,19 +1,19 @@
 {
- "generated": "2026-12-08T07:23+00:00",
- "asof": "2026-12-07",
+ "generated": "2026-12-09T06:11+00:00",
+ "asof": "2026-12-08",
  "market": "US",
  "ema": 9,
  "rows": [
   {
-   "symbol": "S&P 500",
+   "symbol": "Russell 2000",
    "index": true,
    "status": "left below",
-   "signal": "2026-11-30",
-   "signal_close": 7344.73,
-   "gain": -1.7,
-   "days": 5,
-   "ema": 7309.98,
-   "close": 7222.54
+   "signal": "2026-11-27",
+   "signal_close": 2750.3,
+   "gain": -1.2,
+   "days": 7,
+   "ema": 2740.42,
+   "close": 2716.49
   },
   {
    "symbol": "Health Care (XLV)",
@@ -21,11 +21,11 @@
    "status": "riding",
    "signal": "2026-12-04",
    "signal_close": 185.38,
-   "gain": -0.0,
-   "days": 1,
-   "ema": 183.73,
-   "close": 185.34,
-   "low": 184.57
+   "gain": -0.2,
+   "days": 2,
+   "ema": 184.0,
+   "close": 185.1,
+   "low": 184.7
   },
   {
    "symbol": "Materials (XLB)",
@@ -33,123 +33,33 @@
    "status": "riding",
    "signal": "2026-11-27",
    "signal_close": 52.15,
-   "gain": -0.8,
-   "days": 6,
-   "ema": 51.7,
-   "close": 51.72,
-   "low": 51.64
+   "gain": -2.0,
+   "days": 7,
+   "ema": 51.58,
+   "close": 51.13,
+   "low": 50.84
   },
   {
-   "symbol": "Russell 2000",
-   "index": true,
-   "status": "riding",
-   "signal": "2026-11-27",
-   "signal_close": 2750.3,
-   "gain": -0.9,
-   "days": 6,
-   "ema": 2746.4,
-   "close": 2725.26,
-   "low": 2720.94
-  },
-  {
-   "symbol": "LLY",
-   "index": false,
-   "status": "lift-off today",
-   "signal": "2026-12-07",
-   "signal_close": 1428.54,
-   "gain": 0.0,
-   "days": 0,
-   "ema": 1404.32,
-   "close": 1428.54,
-   "low": 1408.27
-  },
-  {
-   "symbol": "LITE",
-   "index": false,
-   "status": "left below",
-   "signal": "2026-12-01",
-   "signal_close": 580.35,
-   "gain": -4.8,
-   "days": 4,
-   "ema": 562.94,
-   "close": 552.29
-  },
-  {
-   "symbol": "GS",
-   "index": false,
-   "status": "left below",
-   "signal": "2026-12-02",
-   "signal_close": 846.95,
-   "gain": -5.4,
-   "days": 3,
-   "ema": 826.31,
-   "close": 801.5
-  },
-  {
-   "symbol": "INTC",
-   "index": false,
-   "status": "left below",
-   "signal": "2026-11-30",
-   "signal_close": 59.2,
-   "gain": -6.0,
-   "days": 5,
-   "ema": 58.6,
-   "close": 55.64
-  },
-  {
-   "symbol": "WDC",
-   "index": false,
-   "status": "left below",
-   "signal": "2026-11-30",
-   "signal_close": 321.46,
-   "gain": -7.0,
-   "days": 5,
-   "ema": 309.19,
-   "close": 298.83
-  },
-  {
-   "symbol": "MU",
-   "index": false,
-   "status": "left below",
-   "signal": "2026-12-01",
-   "signal_close": 731.58,
-   "gain": -7.3,
-   "days": 4,
-   "ema": 703.58,
-   "close": 678.12
-  },
-  {
-   "symbol": "STX",
-   "index": false,
-   "status": "left below",
-   "signal": "2026-11-30",
-   "signal_close": 563.59,
-   "gain": -9.6,
-   "days": 5,
-   "ema": 539.56,
-   "close": 509.63
-  },
-  {
-   "symbol": "CRWV",
-   "index": false,
-   "status": "left below",
-   "signal": "2026-12-01",
-   "signal_close": 51.03,
-   "gain": -11.4,
-   "days": 4,
-   "ema": 48.34,
-   "close": 45.23
-  },
-  {
-   "symbol": "NBIS",
+   "symbol": "SNDK",
    "index": false,
    "status": "left below",
    "signal": "2026-12-03",
-   "signal_close": 114.85,
-   "gain": -18.4,
-   "days": 2,
-   "ema": 100.53,
-   "close": 93.71
+   "signal_close": 101.12,
+   "gain": -11.4,
+   "days": 3,
+   "ema": 92.88,
+   "close": 89.6
+  },
+  {
+   "symbol": "BE",
+   "index": false,
+   "status": "left below",
+   "signal": "2026-12-01",
+   "signal_close": 227.22,
+   "gain": -16.9,
+   "days": 5,
+   "ema": 198.05,
+   "close": 188.74
   },
   {
    "symbol": "PANW",
@@ -157,11 +67,11 @@
    "status": "riding",
    "signal": "2026-11-19",
    "signal_close": 361.73,
-   "gain": 25.8,
-   "days": 11,
-   "ema": 416.93,
-   "close": 455.14,
-   "low": 445.46
+   "gain": 30.2,
+   "days": 12,
+   "ema": 427.77,
+   "close": 471.11,
+   "low": 458.0
   },
   {
    "symbol": "CSCO",
@@ -169,35 +79,11 @@
    "status": "riding",
    "signal": "2026-11-30",
    "signal_close": 98.13,
-   "gain": 12.7,
-   "days": 5,
-   "ema": 103.84,
-   "close": 110.64,
-   "low": 108.61
-  },
-  {
-   "symbol": "MRNA",
-   "index": false,
-   "status": "riding",
-   "signal": "2026-11-30",
-   "signal_close": 243.8,
-   "gain": 6.0,
-   "days": 5,
-   "ema": 242.53,
-   "close": 258.39,
-   "low": 245.79
-  },
-  {
-   "symbol": "META",
-   "index": false,
-   "status": "riding",
-   "signal": "2026-11-27",
-   "signal_close": 628.96,
-   "gain": 3.4,
+   "gain": 19.2,
    "days": 6,
-   "ema": 631.0,
-   "close": 650.6,
-   "low": 637.32
+   "ema": 106.47,
+   "close": 117.01,
+   "low": 111.7
   },
   {
    "symbol": "PLTR",
@@ -205,11 +91,35 @@
    "status": "riding",
    "signal": "2026-11-27",
    "signal_close": 172.17,
-   "gain": 3.1,
+   "gain": 7.1,
+   "days": 7,
+   "ema": 176.5,
+   "close": 184.42,
+   "low": 178.8
+  },
+  {
+   "symbol": "MRNA",
+   "index": false,
+   "status": "riding",
+   "signal": "2026-11-30",
+   "signal_close": 243.8,
+   "gain": 5.3,
    "days": 6,
-   "ema": 174.52,
-   "close": 177.56,
-   "low": 174.28
+   "ema": 245.36,
+   "close": 256.68,
+   "low": 247.6
+  },
+  {
+   "symbol": "META",
+   "index": false,
+   "status": "riding",
+   "signal": "2026-11-27",
+   "signal_close": 628.96,
+   "gain": 5.0,
+   "days": 7,
+   "ema": 636.92,
+   "close": 660.62,
+   "low": 655.2
   },
   {
    "symbol": "UNH",
@@ -217,11 +127,23 @@
    "status": "riding",
    "signal": "2026-12-03",
    "signal_close": 360.64,
-   "gain": -0.6,
-   "days": 2,
-   "ema": 356.41,
-   "close": 358.6,
-   "low": 357.1
+   "gain": 0.3,
+   "days": 3,
+   "ema": 357.45,
+   "close": 361.58,
+   "low": 358.0
+  },
+  {
+   "symbol": "LLY",
+   "index": false,
+   "status": "riding",
+   "signal": "2026-12-07",
+   "signal_close": 1428.54,
+   "gain": -0.3,
+   "days": 1,
+   "ema": 1408.28,
+   "close": 1424.1,
+   "low": 1421.76
   },
   {
    "symbol": "GOOGL",
@@ -229,11 +151,11 @@
    "status": "riding",
    "signal": "2026-12-01",
    "signal_close": 299.75,
-   "gain": -4.0,
-   "days": 4,
-   "ema": 287.13,
-   "close": 287.75,
-   "low": 286.74
+   "gain": -5.1,
+   "days": 5,
+   "ema": 286.61,
+   "close": 284.55,
+   "low": 283.87
   },
   {
    "symbol": "GOOG",
@@ -241,35 +163,11 @@
    "status": "riding",
    "signal": "2026-12-01",
    "signal_close": 296.37,
-   "gain": -4.2,
-   "days": 4,
-   "ema": 283.85,
-   "close": 283.98,
-   "low": 283.1
-  },
-  {
-   "symbol": "SNDK",
-   "index": false,
-   "status": "riding",
-   "signal": "2026-12-03",
-   "signal_close": 101.12,
-   "gain": -10.2,
-   "days": 2,
-   "ema": 93.7,
-   "close": 90.83,
-   "low": 88.28
-  },
-  {
-   "symbol": "BE",
-   "index": false,
-   "status": "riding",
-   "signal": "2026-12-01",
-   "signal_close": 227.22,
-   "gain": -14.1,
-   "days": 4,
-   "ema": 200.37,
-   "close": 195.27,
-   "low": 189.64
+   "gain": -5.5,
+   "days": 5,
+   "ema": 283.09,
+   "close": 280.06,
+   "low": 279.84
   }
  ],
  "test": "Tested 2007\u201326: indices +0.45% a trade vs +0.67% holding any 16 days; top-50 stocks +1.48% vs +1.61%. No edge in the US: shown for reference only.",
