@@ -629,8 +629,9 @@ class OptTrader:
                     self.alert(f"Option trader could not get ready before the open: {str(ex)[:120]}", key=f"otr:warm:{t.date()}")
                     time.sleep(60)
                 continue
-            if t.weekday() < 5 and (9, 20) <= (t.hour, t.minute) <= (15, 31):
-                # run 25 s after each 5-minute candle closes
+            if t.weekday() < 5 and (9, 20) <= (t.hour, t.minute) < (15, 30):
+                # run 8 s after each 5-minute candle closes; the last check is 15:30:08 (9 Dec 2026: a 15:35 check after the close
+                # had no live quotes, fell back to a history call for every contract and took ~165 s)
                 nxt = (t.replace(second=0, microsecond=0) + timedelta(minutes=5 - t.minute % 5)) + timedelta(seconds=8)
                 time.sleep(max(1, (nxt - now_ist()).total_seconds()))
                 try:
@@ -690,10 +691,37 @@ class OptTrader:
                 self.hist_fail = fails; fails[token] = time.time(); raise
             self.hist[token] = [x for x in B if x[0][:10] < day]; self.api_today[token] = [x for x in B if x[0][:10] == day]
 
+    def _held(self, token):
+        return any(str(t.get("token")) == str(token) and t.get("state") in ("pending", "open") for t in self.st.get("trades", []))
+
+    def _bg_hist(self, token):
+        q = self.__dict__.setdefault("_bgq", [])
+        if token not in q:
+            q.append(token)
+        th = getattr(self, "_bgt", None)
+        if th is None or not th.is_alive():
+            self._bgt = threading.Thread(target=self._bg_run, daemon=True); self._bgt.start()
+
+    def _bg_run(self):
+        q = self._bgq
+        while q:
+            tk = q[0]
+            try:
+                self._load_hist(tk)
+            except Exception as ex:  # noqa: BLE001
+                self.log("opt_trader_fetch_bg", token=str(tk), error=str(ex)[:120])
+            q.pop(0)
+
     def _bars(self, token):
         """earlier days (once a day) + today's candles: built from the quote feed; Angel's own candles for the part of today before
         the feed started (e.g. after a restart); a history call only when the feed is not running."""
         cut = now_ist() - timedelta(minutes=5)
+        if not (self.hist_day == str(now_ist().date()) and token in self.hist) and not self._held(token):
+            # 9 Dec 2026: a contract whose earlier days are missing (Angel refused them at 09:00, or a restart in market hours) used
+            # to download them inside the check, 8-12 s each, so checks took 150-170 s. Now they load in the background and that
+            # contract is skipped for this check only. A contract with an open trade still loads here, so its exit is never skipped.
+            self._bg_hist(token)
+            raise RuntimeError("earlier days loading in the background")
         self._load_hist(token)
         F = self._feed_bars(token)
         if F is None:

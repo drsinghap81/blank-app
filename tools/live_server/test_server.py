@@ -1236,6 +1236,11 @@ def test_opt_trader_builds_candles_from_quotes(tmp_path):
             b.fq = {"1": dict(ltp=ltp, vol=vol, high=hi, low=lo, open=100, atp=101)}
             T._poll(); T.feed_ok = _t.time()
         O.now_ist = lambda: datetime.fromisoformat("2026-11-19T09:20:10").replace(tzinfo=O.IST)
+        try:                                       # 9 Dec 2026: earlier days not loaded yet -> loaded in the background, contract skipped once
+            T._bars("1"); assert False
+        except RuntimeError as ex:
+            assert "background" in str(ex)
+        T._bgt.join(5)
         B = T._bars("1")
         assert B[0] == ("2026-11-18T15:25", 90, 91, 89, 90, 10)
         assert B[1] == ("2026-11-19T09:15", 100, 105, 98, 103, 80) and len(B) == 2       # the 09:20 candle is still forming
