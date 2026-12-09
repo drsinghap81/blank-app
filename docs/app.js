@@ -819,7 +819,11 @@ async function lvApi(path, opt = {}) {
     try { r = await go(); } catch (e2) { throw new Error('no answer from your server (connection dropped or it is restarting) - try again in a minute'); } }
   const j = await r.json().catch(() => ({}));
   if (r.status === 401) { lvSave({ token: null }); }
-  if (!r.ok) throw new Error(j.detail || `server error ${r.status}`);
+  if (!r.ok) {
+    // 9 Dec 2026: a 422 (request the server doesn't understand yet - e.g. the app updated before the server) has a list as detail
+    const d = j.detail; const msg = Array.isArray(d) ? (r.status === 422 ? 'your server is on older code - this works after its next update (after the Indian close)' : d.map((x) => x.msg || JSON.stringify(x)).join('; ')) : (d && typeof d === 'object' ? JSON.stringify(d) : d);
+    throw new Error(msg || `server error ${r.status}`);
+  }
   return j;
 }
 /* Pick N: how many positions you hold; risk per trade rises so total initial risk stays 10 x the guard risk, max 1%.
