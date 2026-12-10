@@ -19,9 +19,9 @@
 "sh": 109,
 "avg": 1871.0,
 "cost": 204500.21463562502,
-"last": 1917.800048828125,
+"last": 1909.800048828125,
 "stop": 1687.9,
-"checked": "2026-12-08",
+"checked": "2026-12-10",
 "sell_next": false,
 "stop_note": "stop 1687.9, then Supertrend red"
 },
@@ -32,9 +32,9 @@
 "sh": 291,
 "avg": 683.7,
 "cost": 199504.20396881254,
-"last": 718.4500122070312,
+"last": 711.3499755859375,
 "stop": 615.2,
-"checked": "2026-12-08",
+"checked": "2026-12-10",
 "sell_next": false,
 "stop_note": "stop 615.2, then Supertrend red"
 },
@@ -45,9 +45,9 @@
 "sh": 66,
 "avg": 3070.0,
 "cost": 203177.5849125,
-"last": 3432.199951171875,
+"last": 3404.60009765625,
 "stop": 2769.8,
-"checked": "2026-12-08",
+"checked": "2026-12-10",
 "sell_next": false,
 "stop_note": "stop 2769.8, then Supertrend red"
 },
@@ -69,9 +69,9 @@
 "sh": 955,
 "avg": 303.9,
 "cost": 291023.1615459375,
-"last": 339.29998779296875,
+"last": 348.95001220703125,
 "stop": 283.25,
-"checked": "2026-12-08",
+"checked": "2026-12-10",
 "sell_next": false,
 "stop_note": "stop 283.25, then Supertrend red"
 },
@@ -139,7 +139,7 @@
 "sh": 106,
 "avg": 1577.0,
 "cost": 167622.00892875,
-"last": 1666.5,
+"last": 1665.3,
 "stop_note": "weekly close < 30-wk SMA (1409.41)",
 "added": false
 },
@@ -150,7 +150,7 @@
 "sh": 14,
 "avg": 1100.7987,
 "cost": 15453.591445915878,
-"last": 1239.7,
+"last": 1221.2,
 "stop_note": "weekly close < 30-wk SMA (946.9)",
 "added": false
 }
@@ -246,5 +246,5 @@
 "why": "stop"
 }
 ],
-"tb_total": -44804.653846153844
+"tb_total": -55066.30769230769
 }
