@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-10 05:31 UTC",
+"generated": "2026-12-10 05:41 UTC",
 "market": "NSE",
 "watch_only": false,
 "asof": "2026-12-09",
@@ -275,7 +275,7 @@
 "SMSPHARMA"
 ],
 "morning_rule": false,
-"r3m": 25.5,
+"r3m": 25.1,
 "mom_parts": {
 "stock": 67.6,
 "size": 64.2,
@@ -341,7 +341,7 @@
 "PTCIL"
 ],
 "morning_rule": false,
-"r3m": 66.1,
+"r3m": 65.8,
 "mom_parts": {
 "stock": 61.3,
 "size": 55.9,
@@ -403,7 +403,7 @@
 "KRSNAA"
 ],
 "morning_rule": false,
-"r3m": 6.5,
+"r3m": 6.4,
 "mom_parts": {
 "stock": 62.8,
 "size": 55.9,
@@ -483,7 +483,7 @@
 "BEL"
 ],
 "morning_rule": false,
-"r3m": 14.1,
+"r3m": 13.9,
 "mom_parts": {
 "stock": 67.7,
 "size": 64.2,
@@ -548,7 +548,7 @@
 "ACE"
 ],
 "morning_rule": false,
-"r3m": 17.2,
+"r3m": 16.9,
 "mom_parts": {
 "stock": 68.1,
 "size": 55.9,
@@ -682,7 +682,7 @@
 "DODLA"
 ],
 "morning_rule": false,
-"r3m": 48.6,
+"r3m": 47.9,
 "mom_parts": {
 "stock": 67.0,
 "size": 55.9,
@@ -823,7 +823,7 @@
 "SMSPHARMA"
 ],
 "morning_rule": false,
-"r3m": 7.3,
+"r3m": 7.2,
 "mom_parts": {
 "stock": 56.8,
 "size": 64.2,
@@ -956,7 +956,7 @@
 "COLPAL"
 ],
 "morning_rule": false,
-"r3m": 16.3,
+"r3m": 16.1,
 "mom_parts": {
 "stock": 70.3,
 "size": 55.9,
@@ -1018,7 +1018,7 @@
 "BALRAMCHIN"
 ],
 "morning_rule": false,
-"r3m": 21.4,
+"r3m": 19.5,
 "mom_parts": {
 "stock": 62.1,
 "size": 55.9,
@@ -1092,7 +1092,7 @@
 "KARURVYSYA"
 ],
 "morning_rule": false,
-"r3m": 16.5,
+"r3m": 16.6,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1226,7 +1226,7 @@
 "KIRLPNU"
 ],
 "morning_rule": false,
-"r3m": 78.7,
+"r3m": 78.6,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY INFRASTRUCTURE",
 "mom_parts": {
@@ -1246,11 +1246,11 @@
 "order": "LIMIT",
 "when": "next open (Monday after the Friday pick)",
 "side": "BUY",
-"price": 684.22,
-"ref": 677.45,
-"stop": 541.96,
+"price": 701.34,
+"ref": 694.4,
+"stop": 555.52,
 "exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry Other Textile Products (top-10% Pulse + Leading/Improving), 3-month 54.9%, rank 1 \u00b7 NEW this week; equal weight; safety stop 20% below",
+"note": "industry Other Textile Products (top-10% Pulse + Leading/Improving), 3-month 53.1%, rank 1 \u00b7 NEW this week; equal weight; safety stop 20% below",
 "score": 0,
 "value_cr": null,
 "rank": 1,
@@ -1278,7 +1278,7 @@
 "SPORTKING"
 ],
 "morning_rule": true,
-"r3m": 57.4,
+"r3m": 52.7,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1298,11 +1298,11 @@
 "order": "LIMIT",
 "when": "next open (Monday after the Friday pick)",
 "side": "BUY",
-"price": 290.22,
-"ref": 287.35,
-"stop": 229.88,
+"price": 291.84,
+"ref": 288.95,
+"stop": 231.16,
 "exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry Other Textile Products (top-10% Pulse + Leading/Improving), 3-month 43.2%, rank 4 \u00b7 NEW this week; equal weight; safety stop 20% below",
+"note": "industry Other Textile Products (top-10% Pulse + Leading/Improving), 3-month 36.3%, rank 4 \u00b7 NEW this week; equal weight; safety stop 20% below",
 "score": 0,
 "value_cr": null,
 "rank": 2,
@@ -1330,7 +1330,7 @@
 "SPORTKING"
 ],
 "morning_rule": true,
-"r3m": 36.7,
+"r3m": 36.4,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1350,11 +1350,11 @@
 "order": "LIMIT",
 "when": "next open (Monday after the Friday pick)",
 "side": "BUY",
-"price": 151.6,
-"ref": 150.1,
-"stop": 120.08,
+"price": 155.62,
+"ref": 154.08,
+"stop": 123.26,
 "exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry Public Sector Bank (top-10% Pulse + Leading/Improving), 3-month 29.0%, rank None; equal weight; safety stop 20% below",
+"note": "industry Public Sector Bank (top-10% Pulse + Leading/Improving), 3-month 33.3%, rank None; equal weight; safety stop 20% below",
 "score": 0,
 "value_cr": null,
 "rank": 3,
@@ -1373,7 +1373,7 @@
 "UNIONBANK"
 ],
 "morning_rule": true,
-"r3m": 33.2,
+"r3m": 33.3,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1393,11 +1393,11 @@
 "order": "LIMIT",
 "when": "next open (Monday after the Friday pick)",
 "side": "BUY",
-"price": 181.26,
-"ref": 179.47,
-"stop": 143.58,
+"price": 183.34,
+"ref": 181.52,
+"stop": 145.22,
 "exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry Hotels & Resorts (top-10% Pulse + Leading/Improving), 3-month 26.4%, rank 7 \u00b7 NEW this week; equal weight; safety stop 20% below",
+"note": "industry Hotels & Resorts (top-10% Pulse + Leading/Improving), 3-month 30.5%, rank 7 \u00b7 NEW this week; equal weight; safety stop 20% below",
 "score": 0,
 "value_cr": null,
 "rank": 4,
@@ -1438,11 +1438,11 @@
 "order": "LIMIT",
 "when": "next open (Monday after the Friday pick)",
 "side": "BUY",
-"price": 277.5,
-"ref": 274.75,
-"stop": 219.8,
+"price": 269.82,
+"ref": 267.15,
+"stop": 213.72,
 "exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry E-Retail/ E-Commerce (top-10% Pulse + Leading/Improving), 3-month 31.0%, rank 6; equal weight; safety stop 20% below",
+"note": "industry E-Retail/ E-Commerce (top-10% Pulse + Leading/Improving), 3-month 27.0%, rank 10; equal weight; safety stop 20% below",
 "score": 0,
 "value_cr": null,
 "rank": 5,
@@ -1460,7 +1460,7 @@
 "SWIGGY"
 ],
 "morning_rule": true,
-"r3m": 27.2,
+"r3m": 27.1,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1480,11 +1480,11 @@
 "order": "LIMIT",
 "when": "next open (Monday after the Friday pick)",
 "side": "BUY",
-"price": 4088.48,
-"ref": 4048.0,
-"stop": 3238.4,
+"price": 4054.75,
+"ref": 4014.6,
+"stop": 3211.68,
 "exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry Exchange and Data Platform (top-10% Pulse + Leading/Improving), 3-month 22.4%, rank None \u00b7 NEW this week; equal weight; safety stop 20% below",
+"note": "industry Exchange and Data Platform (top-10% Pulse + Leading/Improving), 3-month 16.5%, rank None \u00b7 NEW this week; equal weight; safety stop 20% below",
 "score": 0,
 "value_cr": null,
 "rank": 6,
@@ -1498,7 +1498,7 @@
 "BSE"
 ],
 "morning_rule": true,
-"r3m": 16.7,
+"r3m": 16.4,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1548,7 +1548,7 @@
 "EDELWEISS"
 ],
 "morning_rule": false,
-"r3m": 8.1,
+"r3m": 8.5,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1568,11 +1568,11 @@
 "order": "LIMIT",
 "when": "next open (Monday after the Friday pick)",
 "side": "BUY",
-"price": 280.48,
-"ref": 277.7,
-"stop": 222.16,
+"price": 282.4,
+"ref": 279.6,
+"stop": 223.68,
 "exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry Other Textile Products (top-10% Pulse + Leading/Improving), 3-month 22.4%, rank 12 \u00b7 NEW this week; equal weight; safety stop 20% below",
+"note": "industry Other Textile Products (top-10% Pulse + Leading/Improving), 3-month 19.2%, rank 16 \u00b7 NEW this week; equal weight; safety stop 20% below",
 "score": 0,
 "value_cr": null,
 "rank": 7,
@@ -1620,11 +1620,11 @@
 "order": "LIMIT",
 "when": "next open (Monday after the Friday pick)",
 "side": "BUY",
-"price": 116.37,
-"ref": 115.22,
-"stop": 92.18,
+"price": 116.91,
+"ref": 115.75,
+"stop": 92.6,
 "exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry Other Textile Products (top-10% Pulse + Leading/Improving), 3-month 50.7%, rank 2 \u00b7 NEW this week; equal weight; safety stop 20% below",
+"note": "industry Other Textile Products (top-10% Pulse + Leading/Improving), 3-month 51.6%, rank 2 \u00b7 NEW this week; equal weight; safety stop 20% below",
 "score": 0,
 "value_cr": null,
 "rank": 8,
@@ -1652,7 +1652,7 @@
 "SPORTKING"
 ],
 "morning_rule": true,
-"r3m": 52.2,
+"r3m": 51.5,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1672,11 +1672,11 @@
 "order": "LIMIT",
 "when": "next open (Monday after the Friday pick)",
 "side": "BUY",
-"price": 913.54,
-"ref": 904.5,
-"stop": 723.6,
+"price": 920.01,
+"ref": 910.9,
+"stop": 728.72,
 "exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry Hotels & Resorts (top-10% Pulse + Leading/Improving), 3-month 23.6%, rank 11 \u00b7 NEW this week; equal weight; safety stop 20% below",
+"note": "industry Hotels & Resorts (top-10% Pulse + Leading/Improving), 3-month 27.2%, rank 9 \u00b7 NEW this week; equal weight; safety stop 20% below",
 "score": 0,
 "value_cr": null,
 "rank": 9,
@@ -1871,7 +1871,7 @@
 "TIPSMUSIC"
 ],
 "morning_rule": false,
-"r3m": 16.2,
+"r3m": 16.0,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY MEDIA",
 "mom_parts": {
@@ -1943,7 +1943,7 @@
 "LOTUSDEV"
 ],
 "morning_rule": false,
-"r3m": 3.4,
+"r3m": 3.3,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1984,7 +1984,7 @@
 "group_rank": null,
 "rank": 5,
 "risk_pct": 11.4,
-"r3m": 9.3,
+"r3m": 9.0,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2004,11 +2004,11 @@
 "order": "LIMIT",
 "when": "next open (Monday after the Friday pick)",
 "side": "BUY",
-"price": 173.27,
-"ref": 171.55,
-"stop": 137.24,
+"price": 192.1,
+"ref": 190.2,
+"stop": 152.16,
 "exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry Castings & Forgings (top-10% Pulse + Leading/Improving), 3-month 44.5%, rank 3; equal weight; safety stop 20% below",
+"note": "industry Castings & Forgings (top-10% Pulse + Leading/Improving), 3-month 65.7%, rank None; equal weight; safety stop 20% below",
 "score": 0,
 "value_cr": null,
 "rank": 10,
@@ -2025,7 +2025,7 @@
 "PTCIL"
 ],
 "morning_rule": true,
-"r3m": 66.1,
+"r3m": 65.8,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2142,7 +2142,7 @@
 "EXIDEIND"
 ],
 "morning_rule": true,
-"r3m": 13.9,
+"r3m": 13.7,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY AUTO",
 "mom_parts": {
@@ -2217,7 +2217,7 @@
 "VINDHYATEL"
 ],
 "morning_rule": false,
-"r3m": 28.1,
+"r3m": 27.6,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2289,7 +2289,7 @@
 "TATAELXSI"
 ],
 "morning_rule": true,
-"r3m": 3.0,
+"r3m": 2.9,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY IT",
 "mom_parts": {
@@ -2597,7 +2597,7 @@
 "BALRAMCHIN"
 ],
 "morning_rule": false,
-"r3m": 21.4,
+"r3m": 19.5,
 "mom_parts": {
 "stock": 62.1,
 "size": 55.9,
@@ -2732,7 +2732,7 @@
 "ACE"
 ],
 "morning_rule": false,
-"r3m": 17.2,
+"r3m": 16.9,
 "mom_parts": {
 "stock": 68.1,
 "size": 55.9,
@@ -2849,7 +2849,7 @@
 "SMSPHARMA"
 ],
 "morning_rule": false,
-"r3m": 7.3,
+"r3m": 7.2,
 "mom_parts": {
 "stock": 56.8,
 "size": 64.2,
@@ -3080,7 +3080,7 @@
 "DODLA"
 ],
 "morning_rule": false,
-"r3m": 48.6,
+"r3m": 47.9,
 "mom_parts": {
 "stock": 67.0,
 "size": 55.9,
@@ -3184,7 +3184,7 @@
 "COLPAL"
 ],
 "morning_rule": false,
-"r3m": 16.3,
+"r3m": 16.1,
 "mom_parts": {
 "stock": 70.3,
 "size": 55.9,
