@@ -411,7 +411,8 @@ class CondorBot:
         ref = (q.get("ask") if side == "BUY" else q.get("bid")) or q.get("ltp") or L["entry"]
         px = rnd(ref * (1 + bump), up=True) if side == "BUY" else rnd(max(CFG["tick"], ref * (1 - bump)))
         try:
-            x["oid"] = self.b.nfo_order(exchange="NFO", tsym=L["tsym"], token=L["token"], side=side, qty=p["qty"], price=px)
+            # 10 Dec 2026: CARRYFORWARD - condor legs are held for weeks; INTRADAY legs would be squared off by Angel at the close
+            x["oid"] = self.b.nfo_order(exchange="NFO", tsym=L["tsym"], token=L["token"], side=side, qty=p["qty"], price=px, product="CARRYFORWARD")
             x.update(side_now=side, px=px, sent=time.time(), tries=x.get("tries", 0) + 1, err=None)
         except Exception as ex:  # noqa: BLE001
             x.update(err=str(ex)[:140], sent=time.time(), tries=x.get("tries", 0) + 1, oid=None)

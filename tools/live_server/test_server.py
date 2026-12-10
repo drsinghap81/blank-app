@@ -3021,7 +3021,7 @@ def test_condor_adopt(tmp_path):
             return {t: dict(ltp=10.0, bid=9.9, ask=10.1) for t in toks}
 
         def nfo_order(self, **k):
-            self.orders.append((k["tsym"], k["side"], k["qty"])); return f"o{len(self.orders)}"
+            self.orders.append((k["tsym"], k["side"], k["qty"], k.get("product"))); return f"o{len(self.orders)}"
 
         def order_map(self):
             return {}
@@ -3032,3 +3032,4 @@ def test_condor_adopt(tmp_path):
     assert bot.adoptable() == []                                    # its legs are now the bot's
     bot._manage(p, condor_bot.now_ist().date() + timedelta(days=10), "11:00")   # 20 days left -> the 21-day exit
     assert p.get("closing") and {o[1] for o in b.orders} == {"BUY"} and len(b.orders) == 2
+    assert {o[3] for o in b.orders} == {"CARRYFORWARD"}            # 10 Dec 2026: condor legs are carry-forward, never INTRADAY
