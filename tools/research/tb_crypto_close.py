@@ -24,9 +24,9 @@ def yh(t):
     x = d[["Open", "High", "Low", "Close"]].dropna(); return x[(x.High >= x.Low) & (x.Low > 0)]
 
 
-def engine(df, entry="wick", stop="wick", day="intraday"):
+def engine(df, entry="wick", stop="wick", day="intraday", swing=0.0):
     o, h, l, c = (df[k].to_numpy(float) for k in ("Open", "High", "Low", "Close")); idx = df.index
-    T, B, _ = tbb.confirmed_swings(c, 0.0); n = len(c)
+    T, B, _ = tbb.confirmed_swings(c, swing); n = len(c)
     usedT = usedB = np.nan; pos = 0; ent = 0.0; ei = 0; be = False; out = []
     buf = lambda x: x * BUF / 100  # noqa: E731
 
@@ -149,6 +149,14 @@ for coin, bsym in (("BTC-USD", "BTCUSDT"), ("ETH-USD", "ETHUSDT")):
          "D wick entry, ALL stops on the close": ("wick", "close", "close"),
          "E close entry, all stops on the close": ("close", "close", "close"),
          "F close entry, wick stops": ("close", "wick", "close")}
+    if os.environ.get("SWING_ONLY"):
+        V = {}
+        for sw in (0.0, 0.5, 1.0, 2.0, 3.0):
+            for dy in ("exact", "close"):
+                T = engine(df, "wick", "wick", dy, sw)
+                rows = [("all", stats(T))] + [(f"last {y}y", stats(T, end - pd.DateOffset(years=y), end + pd.Timedelta(days=1))) for y in (1, 2, 3)] + \
+                       [("2020-23", stats(T, pd.Timestamp("2020-01-01"), pd.Timestamp("2024-01-01"))), ("2024-26", stats(T, pd.Timestamp("2024-01-01"), end + pd.Timedelta(days=1)))]
+                print(f"R| {coin} min swing {sw}% day stop {dy} | " + " | ".join(f"{k}: {v}" for k, v in rows), flush=True)
     for lab, (en, st, dy) in V.items():
         T = engine(df, en, st, dy)
         rows = [("all", stats(T))] + [(f"last {y}y", stats(T, end - pd.DateOffset(years=y), end + pd.Timedelta(days=1))) for y in (1, 2, 3)] + \
