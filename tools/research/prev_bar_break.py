@@ -75,8 +75,11 @@ for sym in (("ETHUSDT",) if os.environ.get("PILOT") else ("ETHUSDT", "BTCUSDT"))
     d5 = M["load"](sym, (2024, 1) if os.environ.get("PILOT") else (2020, 1))
     end = d5.index[-1]; s = d5.index[0]
     T0, SPLIT, L12 = s, pd.Timestamp("2024-01-01"), end - pd.Timedelta(days=365)
-    c0 = d5.c; print(f"R| {sym} {s.date()} -> {end.date()} | buy & hold 2020-23 {((c0[c0.index < SPLIT].iloc[-1] / c0.iloc[0]) ** (1 / max(1e-9, (SPLIT - s).days / 365.25)) - 1) * 100:+.0f}%/yr, "
-          f"2024-26 {((c0.iloc[-1] / c0[c0.index >= SPLIT].iloc[0]) ** (365.25 / (end - SPLIT).days) - 1) * 100:+.0f}%/yr, last 12m {(c0.iloc[-1] / c0[c0.index >= L12].iloc[0] - 1) * 100:+.0f}%", flush=True)
+    c0 = d5.c
+    def cg(a, b):
+        x = c0[(c0.index >= a) & (c0.index < b)]
+        return "n/a" if len(x) < 2 else f"{((x.iloc[-1] / x.iloc[0]) ** (365.25 / max(1, (x.index[-1] - x.index[0]).days)) - 1) * 100:+.0f}%/yr"
+    print(f"R| {sym} {s.date()} -> {end.date()} | buy & hold 2020-23 {cg(s, SPLIT)}, 2024-26 {cg(SPLIT, end)}, last 12m {cg(L12, end)}", flush=True)
     for tf in ("15min", "1h", "4h", "1D"):
         d = d5.resample(tf).agg(dict(o="first", h="max", l="min", c="last")).dropna()
         for mode in ("REV", "TRAIL", "LONG", "EMA", "RAND"):
