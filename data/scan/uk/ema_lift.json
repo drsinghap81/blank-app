@@ -1,22 +1,9 @@
 {
- "generated": "2026-12-09T02:33+00:00",
- "asof": "2026-12-08",
+ "generated": "2026-12-10T06:49+00:00",
+ "asof": "2026-12-09",
  "market": "UK",
  "ema": 9,
- "rows": [
-  {
-   "symbol": "FTSE 250",
-   "index": true,
-   "status": "riding",
-   "signal": "2026-12-03",
-   "signal_close": 24383.8,
-   "gain": -0.3,
-   "days": 3,
-   "ema": 24301.06,
-   "close": 24307.5,
-   "low": 24269.5
-  }
- ],
+ "rows": [],
  "test": "Tested 2007\u201326: indices +0.30% vs +0.32% holding any 16 days; top-50 stocks +0.03% vs +0.40%. No edge in the UK: reference only.",
  "rule": "EMA 9 lift-off alert (19 Nov 2026, Amritpal: \"can an alert be generated if a candle leaves a rising EMA\").\nINFORMATION ONLY. Tested in tools/research/ema_liftoff.py (project doc ema-liftoff-candle-test), daily futures 2007-26:\n  lift-off = first candle whose LOW is above a RISING EMA 9 (EMA above its value 3 sessions ago), none in the previous 10 sessions\n  ride until the first candle whose HIGH is below EMA 9 (\"left below\") -> out next open\n  Bank Nifty: 5 trades/yr, 42% win, avg +1.95% (median -0.6%), profit factor 2.1; 2017-26 avg +0.94%. Nifty avg +0.96%, PF 2.0.\n  53 F&O stocks: avg +1.46%, PF 1.6. The candle alone does not predict direction (10-day return = any day); the gain comes from\n  riding the few big trends. Short side (candle fully below a falling EMA) LOST money - not alerted as a short."
 }
