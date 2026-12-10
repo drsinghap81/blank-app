@@ -2441,12 +2441,25 @@ async function sqJournal(el, T) {
    strategy: trades, win rate, average, best / worst, longest losing run, P&L, a running-total curve; tap a strategy for all its trades,
    tap a trade for its chart (signal, entry, stop, target, exit and the bot's own indicators). CSV of everything or one strategy. */
 const JR = { d: 3650, sel: null, f: 'all' };
+/* 11 Dec 2026 (Amritpal: "mark everything on chart and put in not traded journal"): every forward-test signal of the systems you don't
+   trade (Flags, Retest, Bottom pattern, 9/21 any stock, Daily cup, trendline...) joins the Journal as its own strategy "<system> · not traded",
+   paper, with the daily chart marking signal day, buy, first stop, trailed stop, target and exit. Size = 1% risk of the capital, max 20% a stock. */
+async function fwdJournal() {
+  const E = state._pfE || await perfEvery('NSE').catch(() => null); if (!E) return [];
+  const ts = (d, hm = '09:15') => (d ? Math.floor(Date.parse(`${String(d).slice(0, 10)}T${hm}:00+05:30`) / 1000) : null);
+  const WHY = { stop: 'stop hit', target: 'target hit', exit: 'exit signal', done: 'time exit (120 days)' };
+  return E.rows.filter((r) => r.on === false).map((r) => { const x = r.open ? null : +(r.e * (1 + (r.ret || 0) / 100)).toFixed(2);
+    return { id: 'fwd:' + (r.id || r.sym + ':' + r.d0), bot: (PF_SYS[r.b] || r.sys || r.b) + ' · not traded', name: r.sym, mk: 'NSE', side: 'BUY', state: r.open ? 'open' : 'closed', live: false,
+      signal_t: ts(r.d, '15:30'), entry_t: ts(r.d0), entry: r.e, stop: r.s, stop_now: r.ts || r.s, target: r.t || null, exit_t: r.open ? null : ts(r.end, '15:30'), exit: x,
+      why: r.open ? null : (r.st === 'stop' && r.trail ? 'trailed stop hit' : WHY[r.st] || r.st), pnl: Math.round(r.pnl), pnl_pct: r.ret, qty: r.q,
+      chart: { src: 'angel', exch: 'NSE', token: '', und: r.sym, iv: 'ONE_DAY' } }; });
+}
 async function loadJournal() {
   const el = $('#view-journal'); if (!el) return;
   if (!isOwner()) { el.innerHTML = '<p class="empty">The journal needs your server login.</p>'; return; }
   el.innerHTML = '<p class="muted pad">Loading every bot trade…</p>';
   let J; try { J = await lvApi('/api/auto/trades?days=' + JR.d, { timeout: 45000 }); } catch (e) { el.innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
-  const T = J.trades || [];
+  const T = (J.trades || []).concat(await fwdJournal().catch(() => []));
   const tm = (s) => (s ? new Date(s * 1000).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) : '–');
   const px = (v) => (v == null ? '–' : fmt(v, v >= 1000 ? 1 : 2, 'en-IN'));
   const rs = (v) => (v == null ? '–' : `${v >= 0 ? '+' : '−'}₹${fmt(Math.abs(v), 0, 'en-IN')}`), pc = (v) => (v == null ? '–' : `${v >= 0 ? '+' : ''}${fmt(v, 2)}%`);

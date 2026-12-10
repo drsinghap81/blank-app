@@ -62,6 +62,38 @@ def trail(r, c, W):
         r["ts"] = round(lvl, 2); r["tr"] = r.get("tr", 0) + 1
 
 
+SPLITS = (1 / 2, 1 / 3, 2 / 3, 1 / 4, 1 / 5, 1 / 10, 2, 3, 4, 5, 10)
+PXK = ("e", "s", "ts", "t", "ema", "trig")
+
+
+def split_factor(ratio):
+    """11 Dec 2026: TECHM (-49%) and KAPSTON (-78%) were logged as stop-outs when a bonus / split halved or fifth-ed the price overnight.
+    An overnight move beyond 30% / 45% that lands near a standard split or bonus ratio (within ~10%) is a corporate action: return that
+    ratio. A real crash (F&O stocks have no 20% band) that matches no standard ratio is left alone: None."""
+    if not ratio or 0.7 <= ratio <= 1.45:
+        return None
+    import math
+    best = min(SPLITS, key=lambda f: abs(math.log(ratio / f)))
+    return best if abs(math.log(ratio / best)) < 0.1 else None
+
+
+def rescale(r, f, why):
+    for k in PXK:
+        if r.get(k):
+            r[k] = round(r[k] * f, 2)
+    r.setdefault("adj", []).append(why)
+
+
+def repair(rows):
+    """one-off: reopen setups that a split / bonus wrongly stopped out (a 'loss' deeper than any close-based stop can give)"""
+    for r in rows:
+        if r.get("st") == "stop" and (r.get("lo") or 0) <= -30 and not r.get("adj") and r.get("e"):
+            f = split_factor(1 + r["lo"] / 100)
+            if f:
+                rescale(r, f, f"split/bonus x{f:.3g} (repaired)")
+                r["st"] = "open"; [r.pop(k, None) for k in ("end", "trail", "lo", "ret")]
+
+
 def main(mk):
     D = DIR[mk]; P = load(D + "trade_plan.json"); W = load(D + "stock_weekly.json")
     if not P.get("asof"):
@@ -72,12 +104,17 @@ def main(mk):
     exits = {e["symbol"]: e for e in P.get("exits") or []}
     rows = L["rows"]; open_syms = {r["sym"] for r in rows if r["st"] in ("open", "waiting")}
     new_night = L.get("asof") != asof
+    repair(rows)
     # 1. advance every running setup one trading day (once per scan date)
     if new_night:
         for r in rows:
             c = px.get(r["sym"])
             if r["st"] not in ("open", "waiting") or not c:
                 continue
+            f = split_factor(c / r["lc"]) if r.get("lc") else None
+            if f:
+                rescale(r, f, f"{asof}: split/bonus x{f:.3g}")
+            r["lc"] = c
             if r["st"] == "waiting":
                 r["wd"] = r.get("wd", 0) + 1
                 if c >= r["trig"]:
