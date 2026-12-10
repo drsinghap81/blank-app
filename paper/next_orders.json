@@ -1,30 +1,30 @@
 {
   "BANKNIFTY": {
-    "date": "2026-12-08 00:00:00",
-    "close": 64579.2,
-    "prev_top": 64606.6,
+    "date": "2026-12-09 00:00:00",
+    "close": 64539.4,
+    "prev_top": 64579.2,
     "prev_bottom": 64444.8,
-    "position": "LONG from 64,631.60 (2026-12-08)",
+    "position": "SHORT from 64,419.80 (2026-12-09)",
     "orders": [
-      "HOLD long. Stop: Sell below 64,420 \u2014 system point (exit & REVERSE)",
-      "Move SL to breakeven (64,632) once price reaches 65,924",
+      "HOLD short. Stop: Buy above 64,604 \u2014 system point (exit & REVERSE)",
+      "Move SL to breakeven (64,420) once price reaches 63,131",
       "Gap > 1% beyond a level at the open: exit only, no new trade (let the market settle)"
     ],
     "lines": {
-      "Entry": 64631.6,
-      "Stop-loss (reverse)": 64419.8,
-      "Breakeven trigger": 65924.232
+      "Entry": 64419.8,
+      "Stop-loss (reverse)": 64604.2,
+      "Breakeven trigger": 63131.404
     },
-    "open_pnl": -52.4,
+    "open_pnl": -119.6,
     "breakeven_active": "False",
     "futures_contract_expiry": "2026-12-29",
     "lot_size": 30,
-    "spot_close": 64155.65
+    "spot_close": 64295.95
   },
   "NIFTY": {
-    "date": "2026-12-08 00:00:00",
-    "close": 26104.0,
-    "prev_top": 26135.2,
+    "date": "2026-12-09 00:00:00",
+    "close": 26068.0,
+    "prev_top": 26104.0,
     "prev_bottom": 25736.6,
     "position": "LONG from 26,147.20 (2026-12-08)",
     "orders": [
@@ -37,10 +37,10 @@
       "Stop-loss (reverse)": 25724.6,
       "Breakeven trigger": 26670.144
     },
-    "open_pnl": -43.2,
+    "open_pnl": -79.2,
     "breakeven_active": "False",
     "futures_contract_expiry": "2026-12-29",
     "lot_size": 65,
-    "spot_close": 25935.35
+    "spot_close": 25963.35
   }
 }

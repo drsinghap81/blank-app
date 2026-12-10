@@ -3,8 +3,9 @@ BANKNIFTY,2026-10-21,BUY,55943.0,Buy above prev top,2026-10-21,55383.57,Entry-da
 BANKNIFTY,2026-10-27,SELL,54217.2,Sell below prev bottom,2026-10-28,54403.0,System point,False,144.6,-0.343,-186.0,330.40000000000146,60,8676.0,1627.0,7049.0,Closed
 BANKNIFTY,2026-10-28,BUY,54403.0,Reverse at system point,2026-12-03,63256.2,System point,False,8530.6,16.273,8853.0,-322.59999999999854,60,511836.0,1632.0,510204.0,Closed
 BANKNIFTY,2026-12-03,SELL,63256.2,Reverse at system point,2026-12-04,64521.32,Max SL,False,-1265.12,-2.0,-1265.0,0.0,60,-75907.0,1898.0,-77805.0,Closed
-BANKNIFTY,2026-12-08,BUY,64631.6,Buy above prev top,2026-12-08,64579.2,Open position,True,-52.4,-0.081,-52.0,0.0,60,-3144.0,1939.0,-5083.0,OPEN (marked to last close)
+BANKNIFTY,2026-12-08,BUY,64631.6,Buy above prev top,2026-12-09,64419.8,System point,False,-211.8,-0.328,-212.0,0.0,60,-12708.0,1939.0,-14647.0,Closed
+BANKNIFTY,2026-12-09,SELL,64419.8,Reverse at system point,2026-12-09,64539.4,Open position,True,-119.6,-0.186,-120.0,0.0,60,-7176.0,1933.0,-9109.0,OPEN (marked to last close)
 NIFTY,2026-10-21,BUY,23131.2,Buy above prev top,2026-10-21,22899.89,Entry-day SL,False,-231.31,-1.0,-231.0,0.0,65,-15035.0,752.0,-15787.0,Closed
 NIFTY,2026-11-16,BUY,25320.7,Buy above prev top,2026-11-18,25159.0,System point,False,-161.7,-0.639,-162.0,0.0,65,-10510.0,823.0,-11333.0,Closed
 NIFTY,2026-11-19,BUY,25427.3,Buy above prev top,2026-12-02,25687.3,System point,False,124.8,1.023,260.0,-135.20000000000073,65,8112.0,826.0,7286.0,Closed
-NIFTY,2026-12-08,BUY,26147.2,Buy above prev top,2026-12-08,26104.0,Open position,True,-43.2,-0.165,-43.0,0.0,65,-2808.0,850.0,-3658.0,OPEN (marked to last close)
+NIFTY,2026-12-08,BUY,26147.2,Buy above prev top,2026-12-09,26068.0,Open position,True,-79.2,-0.303,-79.0,0.0,65,-5148.0,850.0,-5998.0,OPEN (marked to last close)
