@@ -299,16 +299,34 @@ class TurtleMCX:
                 if str(s.get("status", "")).lower() == "complete":
                     px = float(s.get("avg") or stop)
                     self._closed(name, pos, px, "stop / 10-day low"); return
-                if str(s.get("status", "")).lower() in ("rejected", "cancelled") and o.get("stop_day") == day:
-                    # 3 Dec 2026: Angel refused the stop - say why, and place it again once (inside the price band)
+                if str(s.get("status", "")).lower() in ("rejected", "cancelled") and o.get("stop_day") == day and o.get("rej_oid") != o["stop_oid"]:
+                    # 3 Dec 2026: Angel refused the stop - say why, and place it again once (inside the price band).
+                    # 11 Dec 2026: count each refused order ONCE (the same refused order was counted every minute -> an alert a minute), and when
+                    # the stop sits outside today's circuit band the bot watches the price itself and sells if it reaches the stop.
+                    o["rej_oid"] = o["stop_oid"]
                     if o.get("stop_rej_day") != day:
                         o["stop_rej"] = 0; o["stop_rej_day"] = day
                     o["stop_rej"] = o.get("stop_rej", 0) + 1; o["angel_text"] = str(s.get("text") or "")[:140]
+                    band = "circuit" in o["angel_text"].lower() or "price band" in o["angel_text"].lower()
+                    if band:
+                        o["srv_stop"] = day
                     self.alert(f"Turtle MCX {name}: Angel {s.get('status')} the stop order ({o['angel_text'][:90]}). "
-                               + ("Placing it again." if o["stop_rej"] <= 1 else f"NO stop on Angel - place SELL {pos['qty']} {c['tsym']} SL at {pos['stop']} yourself."),
-                               key=f"tmcx:stoprej:{name}:{day}:{o['stop_rej']}")
+                               + ("Placing it again." if o["stop_rej"] <= 1 else
+                                  (f"The stop {pos['stop']} is outside today's price band, so Angel won't hold it: the bot watches the price every minute and "
+                                   f"sells {pos['qty']} {c['tsym']} if it trades at or below {pos['stop']}; it places the Angel stop again next session."
+                                   if band else f"NO stop on Angel - place SELL {pos['qty']} {c['tsym']} SL at {pos['stop']} yourself.")),
+                               key=f"tmcx:stoprej:{name}:{day}:{min(o['stop_rej'], 2)}")
                     if o["stop_rej"] <= 1:
                         o["stop_day"] = None
+            if o.get("srv_stop") == day and not o.get("srv_sold"):
+                ltp = self.b.ltp_ex("MCX", c["tsym"], c["token"])
+                if ltp and ltp <= pos["stop"]:
+                    oid = self.b.fut_order("MCX", c["tsym"], c["token"], "SELL", pos["qty"], rnd(ltp * 0.995, tick), tick=tick)
+                    o.update(stop_oid=oid, srv_sold=day, rej_oid=None); self.note(f"{name}: price {ltp} reached the stop {pos['stop']} - limit sell sent (bot-watched stop)")
+                    self.alert(f"Turtle MCX {name}: price {ltp} reached the stop {pos['stop']} - limit sell sent on Angel (bot-watched stop)", key=f"tmcx:srvout:{name}:{day}")
+                    return
+            if o.get("srv_sold") and o.get("srv_sold") != day:
+                o.pop("srv_sold", None)
             dte = (date.fromisoformat(str(c["expiry"])[:10]) - now_ist().date()).days
             if dte <= 3:
                 self.alert(f"Turtle MCX {name}: {c['tsym']} expires in {dte} day(s). Roll it by hand: sell this contract, buy the next one, "

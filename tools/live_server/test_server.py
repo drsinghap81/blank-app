@@ -1210,9 +1210,24 @@ def test_turtle_mcx_dry_then_live(tmp_path):
         assert P["entry"] == L["trigger"] and len(s) == 1 and s[0]["trigger"] == P["stop"] and any("bought" in x for x in sent)
         T.run_once()
         assert len([x for x in b.nfo.values() if x["side"] == "SELL"]) == 1          # no duplicate stop the same day
-        s[0].update(status="complete", avg=P["stop"])
+        # 11 Dec 2026: Angel refuses the stop (outside the circuit band) - one alert per refused order, not one a minute; then the bot
+        # watches the price itself and sells when it reaches the stop
+        b.order_map = lambda: {k: dict(status=v["status"], avg=v["avg"], text=v.get("text", "")) for k, v in b.nfo.items()}
+        s[0].update(status="rejected", text="Your order price exceeds the circuit limit")
+        n0 = len(sent); T.run_once()                         # 1st refusal -> placed again
+        s2 = [x for x in b.nfo.values() if x["side"] == "SELL" and x["status"] == "open"]
+        assert len(s2) == 1; s2[0].update(status="rejected", text="Your order price exceeds the circuit limit")
+        for _ in range(5):
+            T.run_once()
+        assert len(sent) - n0 == 2 and "watches the price" in sent[-1]
+        assert not [x for x in b.nfo.values() if x["side"] == "SELL" and x["status"] == "open"]
+        b.fltp["NATGASMINI24DEC26FUT"] = P["stop"] - 1; T.run_once()
+        s3 = [x for x in b.nfo.values() if x["side"] == "SELL" and x["status"] == "open"]
+        assert len(s3) == 1 and s3[0]["trigger"] is None and "bot-watched" in sent[-1]
+        s = s3
+        s[0].update(status="complete", avg=P["stop"] - 1)
         T.run_once()
-        assert "NATGASMINI" not in T.st["pos"] and T.st["hist"][-1]["exit"] == P["stop"]
+        assert "NATGASMINI" not in T.st["pos"] and T.st["hist"][-1]["exit"] == P["stop"] - 1
     finally:
         M.now_ist = now0
 
