@@ -9294,11 +9294,12 @@ async function alCard(box, mk) {
 async function alReview(el, tries = 0) {
   if (!el) return; el.innerHTML = '<p class="muted td-rs">Reading every alert and the prices after it…</p>';
   let R; try { R = await lvApi('/api/alerts/review', { timeout: 30000 }); } catch (e) { el.innerHTML = `<p class="muted td-rs">${esc(e.message)}</p>`; return; }
-  if (!R.ready) { if (tries < 30) setTimeout(() => alReview(el, tries + 1), 8000); el.innerHTML = '<p class="muted td-rs">Building the review (about a minute: one price read per stock)…</p>'; return; }
+  if (!R.ready) { if (tries < 60) setTimeout(() => alReview(el, tries + 1), 8000);
+    el.innerHTML = `<p class="muted td-rs">${tries >= 60 ? 'Still building - open it again in a few minutes.' : `Building the review: prices read for ${R.done || 0} of ${R.todo || '…'} stocks (Angel allows about 2 a second)…`}</p>`; return; }
   const pc = (v) => v == null ? '–' : `<b class="${v >= 0 ? 'up' : 'down'}">${v >= 0 ? '+' : ''}${fmt(v, 1)}%</b>`;
   const dir = (d) => d > 0 ? 'expects a rise' : d < 0 ? 'expects a fall' : 'information';
   const sig = R.categories.filter((c) => c.direction), inf = R.categories.filter((c) => !c.direction);
-  el.innerHTML = `<p class="muted td-rs">${R.total} alerts since ${esc(R.since || '–')} · built ${esc((R.built || '').slice(11, 16))} IST. Moves are close of the alert day → 1 / 5 / 10 sessions later, India stocks; + means the price went the way the alert pointed.</p>
+  el.innerHTML = `${R.note ? `<p class="au4-warn">${esc(R.note)}</p>` : ''}<p class="muted td-rs">${R.total} alerts since ${esc(R.since || '–')} · built ${esc((R.built || '').slice(11, 16))} IST. Moves are close of the alert day → 1 / 5 / 10 sessions later, India stocks; + means the price went the way the alert pointed.</p>
     <table class="mini"><tr><th>Signal alerts</th><th>Sent</th><th>Right after 5 days</th><th>1 day</th><th>5 days</th><th>10 days</th></tr>
     ${sig.map((c) => `<tr><td><b>${esc(c.category)}</b><br><small class="muted">${dir(c.direction)} · ${c.symbols} stocks · ${esc(c.first)} → ${esc(c.last)}</small></td><td>${c.n}</td><td>${c.hit5 == null ? '–' : c.hit5 + '% of ' + c.n5}</td><td>${pc(c.avg1)}</td><td>${pc(c.avg5)}</td><td>${pc(c.avg10)}</td></tr>`).join('')}</table>
     <table class="mini"><tr><th>Information alerts</th><th>Sent</th><th>Period</th></tr>${inf.map((c) => `<tr><td>${esc(c.category)}</td><td>${c.n}</td><td><small>${esc(c.first)} → ${esc(c.last)}</small></td></tr>`).join('')}</table>

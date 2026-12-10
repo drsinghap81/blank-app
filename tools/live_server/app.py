@@ -7517,10 +7517,17 @@ def _al_review_build():
             if dirn and alMk_(x) == "NSE" and x.get("symbol") and " (index)" not in x.get("text", ""):
                 cand.setdefault(x["symbol"], []).append((x, nm, dirn))
         ist = lambda t: (datetime.fromisoformat(t.replace("Z", "+00:00")).astimezone(timezone(timedelta(hours=5, minutes=30)))).date().isoformat()  # noqa: E731
-        for sym, L in list(cand.items())[:150]:
+        # 11 Dec 2026 (Amritpal: "Analysis is taking long"): one shared per-day price cache, progress for the app, and a stop after 5
+        # failed reads in a row (overnight Angel often refuses history calls; each refusal was retried 4 times - 150 stocks took 20+ min)
+        todo = list(cand.items())[:150]; _ALR.update(done=0, todo=len(todo)); fails = 0; skipped = 0
+        for sym, L in todo:
+            _ALR["done"] += 1
+            if fails >= 5:
+                skipped += 1; continue
             try:
-                C = broker.daily_candles(sym, days=120)
+                C = _daily(sym, 120); fails = 0
             except Exception:  # noqa: BLE001
+                fails += 1; skipped += 1
                 continue
             D = [c[0] for c in C]
             for x, nm, dirn in L:
@@ -7541,7 +7548,10 @@ def _al_review_build():
             c["examples"] = sorted(M, key=lambda m: m["date"], reverse=True)[:8]
             out.append(c)
         out.sort(key=lambda c: (c["direction"] == 0, -c["n"]))
-        _ALR.update(t=time.time(), d=dict(built=ist_now().isoformat(timespec="minutes"), total=len(items), since=min((x["t"][:10] for x in items), default=None), categories=out))
+        _ALR.update(t=time.time() - (5.5 * 3600 if skipped else 0),     # a partial build is rebuilt after 30 minutes
+                    d=dict(built=ist_now().isoformat(timespec="minutes"), total=len(items), since=min((x["t"][:10] for x in items), default=None), categories=out,
+                           note=(f"Prices for {skipped} of {len(todo)} stocks couldn't be read from Angel just now (it often refuses history overnight); "
+                                 "those alerts are counted but not measured - open this again after 09:00 IST.") if skipped else None))
     except Exception as ex:  # noqa: BLE001
         log("alert_review_error", error=str(ex)[:200])
     finally:
@@ -7552,11 +7562,19 @@ def alMk_(x):
     return "US" if (str(x.get("text", "")).startswith("US ") or x.get("kind") == "pie") else (x.get("mk") or "NSE")
 
 
+def _daily(sym, days):
+    """daily candles, read from Angel once a day per stock (shared by the alert review and the system-trades chart)"""
+    today = ist_now().date().isoformat(); hit = _SC.get(sym)
+    if not hit or hit[0] != today or (hit[1] and hit[1][0][0] > (ist_now().date() - timedelta(days=days - 10)).isoformat()):
+        _SC[sym] = (today, broker.daily_candles(sym, days=days))
+    return _SC[sym][1]
+
+
 @app.get("/api/alerts/review")
 def alerts_review(fresh: int = 0, _=Depends(auth)):
     if (fresh or _ALR["d"] is None or time.time() - _ALR["t"] > 6 * 3600) and not _ALR["busy"]:
         _ALR["busy"] = True; threading.Thread(target=_al_review_build, daemon=True).start()
-    return dict(ready=_ALR["d"] is not None, building=_ALR["busy"], **(_ALR["d"] or {}))
+    return dict(ready=_ALR["d"] is not None, building=_ALR["busy"], done=_ALR.get("done", 0), todo=_ALR.get("todo", 0), **(_ALR["d"] or {}))
 
 
 @app.get("/api/push/key")
@@ -8472,11 +8490,7 @@ def sys_curve(J=None, candles=None):
             if candles is not None:
                 rows = candles(sym)
             else:
-                hit = _SC.get(sym)
-                if not hit or hit[0] != today:
-                    days = max(30, (ist_now().date() - date.fromisoformat(d0)).days + 10)
-                    _SC[sym] = (today, broker.daily_candles(sym, days=min(days, 800)))
-                rows = _SC[sym][1]
+                rows = _daily(sym, min(800, max(30, (ist_now().date() - date.fromisoformat(d0)).days + 10)))
             C[sym] = {r[0]: float(r[4]) for r in rows}
         except Exception:  # noqa: BLE001
             missing.append(sym)
