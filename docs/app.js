@@ -2880,7 +2880,7 @@ async function loadAuto() {
         <label><input type="checkbox" id="au4ch"${O.cash_half === false ? '' : ' checked'}> Keep SEBI's cash half (off = count the pledge like Angel; Angel charges interest on any cash shortfall)</label></div>
       ${(CAP.clean || []).length ? `<details class="info" open><summary>Not in a live system: ${CAP.clean.length} holding${CAP.clean.length > 1 ? 's' : ''}, ${L(CAP.clean_value)}${A.stock_clean ? ' · sold at 09:17 IST by Clean-up sells' : ' · Clean-up sells is OFF'}</summary><p class="lv-sub">${CAP.clean.map((x) => `${esc(x.symbol)} ${x.qty} · ₹${fmt(x.value, 0, 'en-IN')} · ${esc(x.why)}`).join('<br>')}</p></details>` : ''}</details></div>`; })() : '<p class="au3-foot">Money view arrives with your server\'s next update.</p>';
   const money = mkMoney(CAP);
-  const SEL = (r) => ['part', 'tb', 'b5', 'alloc'].includes(r.kind) || r.id === 'condor' || /^crypto_(dcx|ut|kb|kb4|sq|sq15)$/.test(r.id);
+  const SEL = (r) => ['part', 'tb', 'b5', 'alloc'].includes(r.kind) || /^(condor|straddle|straddle_sx)$/.test(r.id) || /^crypto_(dcx|ut|kb|kb4|sq|sq15)$/.test(r.id);   /* 10 Dec 2026: expiry straddles switchable here */
   const isOn = (r) => (['part', 'tb', 'b5', 'alloc'].includes(r.kind) ? !!r.on : !!r.live);
   const sel = rowsAll.filter(SEL), other = rowsAll.filter((r) => !SEL(r)), nLive = sel.filter(isOn).length;
   const GN = { India: 'India · Shares, ETFs & baskets · Angel', IndiaFO: 'India · F&O: futures & options · Angel', MCX: 'MCX · Angel', US: 'US · moomoo', Crypto: 'Crypto · CoinDCX', ASX: 'ASX · moomoo', UK: 'UK · listed (no broker)' };

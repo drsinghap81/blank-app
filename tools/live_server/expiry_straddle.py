@@ -255,6 +255,16 @@ class ExpiryStraddle:
 
     def _live_enter(self):
         lv = self.st["live"] = dict(on=True, rule=self.c["rule"], legs={})
+        rf = getattr(self, "room_fn", None)       # 10 Dec 2026: the app's F&O room (SEBI cash half + pledge budget), as for the condors
+        if rf:
+            try:
+                room = float(rf()); need = CFG["margin_lot"] * self.c["lots"]
+                if room < need:
+                    lv.update(on=False, why=f"F&O room Rs {room:,.0f} < about Rs {need:,.0f} needed (cash half / pledge budget in Auto)")
+                    self.note("LIVE not sent - " + lv["why"]); self.alert(self.u["label"] + " expiry straddle NOT sent live - " + lv["why"], key=f"strd:{self.name}:room:{self.st['day']}")
+                    return
+            except Exception as ex:  # noqa: BLE001
+                self.note(f"F&O room check failed ({str(ex)[:80]}) - Angel's own check applies")
         try:
             acc = self.b.account(); rm = acc.get("rms") or {}
             free = rm.get("availablelimitmargin") or rm.get("net") or acc.get("net") or 0

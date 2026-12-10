@@ -2453,6 +2453,12 @@ def test_straddle_api(tmp_path):
     assert c.post("/api/straddle/stop", headers=h).json()["stopped"] is True
     sx = c.get("/api/straddle?name=SENSEX", headers=h).json(); assert sx["name"] == "SENSEX" and sx["live"] is False and sx["cfg"]["lots"] == 1
     assert c.get("/api/straddle?name=FOO", headers=h).status_code == 400
+    # 10 Dec 2026: the Auto list switches the straddles too, and live entries respect the F&O room
+    r = c.post("/api/auto/set", headers=h, json={"ids": ["straddle_sx"], "on": True, "password": "pw", "confirm": "LIVE"}).json()
+    assert "expiry straddle Sensex" in r["done"] and c.get("/api/straddle?name=SENSEX", headers=h).json()["live"] is True
+    j = A.strd_job("SENSEX"); j.room_fn = lambda: 1000.0; j.st["legs"] = {"CE": dict(entry=100.0, tsym="X", token="1")}; j.st["qty"] = 20
+    j._live_enter(); assert j.st["live"]["on"] is False and "F&O room" in j.st["live"]["why"]
+    r = c.post("/api/auto/set", headers=h, json={"ids": ["straddle_sx"], "on": False}).json(); assert c.get("/api/straddle?name=SENSEX", headers=h).json()["live"] is False
 
 
 def test_auto_trades_and_chart(tmp_path):

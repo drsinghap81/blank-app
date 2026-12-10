@@ -4366,6 +4366,10 @@ def _switch_one(rid, on, c):
         return "Turtle"
     if rid == "condor":
         condor_job().set_live(bool(on)); return "condors"
+    if rid in ("straddle", "straddle_sx"):     # 10 Dec 2026 (Amritpal: "Put them here. I want to put on live")
+        nm = "SENSEX" if rid == "straddle_sx" else "NIFTY"
+        strd_job(nm).set_live(bool(on)); log("straddle_mode", name=nm, live=bool(on), via="auto")
+        return f"expiry straddle {nm.title()}"
     if rid in CRYPTO_ROWS:
         key = CRYPTO_ROWS[rid]; j = _crypto_jobs()[key]()
         if "crypto_set" not in c:
@@ -7747,6 +7751,7 @@ def strd_job(name="NIFTY"):
         import expiry_straddle
         _strd[name] = expiry_straddle.ExpiryStraddle(broker, DATA, log=lambda ev, **kw: log(ev, **kw), name=name,
                                                      alert=lambda text, key=None: alert("straddle", "OPTIONS", text, key=key, mk="NSE"))
+        _strd[name].room_fn = lambda: fo_room()["room"]
     return _strd[name]
 
 
