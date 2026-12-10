@@ -1,8 +1,8 @@
 {
-"generated": "2026-12-09 22:48 UTC",
+"generated": "2026-12-10 05:17 UTC",
 "market": "NSE",
 "watch_only": false,
-"asof": "2026-12-08",
+"asof": "2026-12-09",
 "rules": {
 "risk_pct": 1.0,
 "max_pos_pct": 20.0,
@@ -275,7 +275,7 @@
 "SMSPHARMA"
 ],
 "morning_rule": false,
-"r3m": 25.5,
+"r3m": 26.1,
 "mom_parts": {
 "stock": 67.6,
 "size": 64.2,
@@ -355,7 +355,7 @@
 "BEL"
 ],
 "morning_rule": false,
-"r3m": 12.0,
+"r3m": 14.4,
 "mom_parts": {
 "stock": 67.7,
 "size": 64.2,
@@ -420,7 +420,7 @@
 "ACE"
 ],
 "morning_rule": false,
-"r3m": 19.5,
+"r3m": 17.7,
 "mom_parts": {
 "stock": 68.1,
 "size": 55.9,
@@ -491,7 +491,7 @@
 "MONARCH"
 ],
 "morning_rule": false,
-"r3m": 13.8,
+"r3m": 13.5,
 "mom_parts": {
 "stock": 61.6,
 "size": 54.1,
@@ -548,7 +548,7 @@
 "INDGN"
 ],
 "morning_rule": false,
-"r3m": 14.9,
+"r3m": 15.5,
 "mom_parts": {
 "stock": 71.5,
 "size": 55.9,
@@ -632,7 +632,7 @@
 "SMSPHARMA"
 ],
 "morning_rule": false,
-"r3m": 9.8,
+"r3m": 7.3,
 "mom_parts": {
 "stock": 56.8,
 "size": 64.2,
@@ -692,7 +692,7 @@
 "KRSNAA"
 ],
 "morning_rule": false,
-"r3m": 9.2,
+"r3m": 6.6,
 "mom_parts": {
 "stock": 62.8,
 "size": 55.9,
@@ -759,7 +759,7 @@
 "COLPAL"
 ],
 "morning_rule": false,
-"r3m": 17.3,
+"r3m": 16.4,
 "mom_parts": {
 "stock": 70.3,
 "size": 55.9,
@@ -821,7 +821,7 @@
 "BALRAMCHIN"
 ],
 "morning_rule": false,
-"r3m": 26.2,
+"r3m": 21.7,
 "mom_parts": {
 "stock": 62.1,
 "size": 55.9,
@@ -896,7 +896,7 @@
 "KARURVYSYA"
 ],
 "morning_rule": false,
-"r3m": 17.0,
+"r3m": 16.4,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -962,7 +962,7 @@
 "EIHOTEL"
 ],
 "morning_rule": false,
-"r3m": 27.9,
+"r3m": 27.3,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1030,7 +1030,7 @@
 "KIRLPNU"
 ],
 "morning_rule": false,
-"r3m": 79.8,
+"r3m": 80.3,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY INFRASTRUCTURE",
 "mom_parts": {
@@ -1100,7 +1100,7 @@
 "GKSL"
 ],
 "morning_rule": false,
-"r3m": 6.9,
+"r3m": 6.6,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1152,7 +1152,7 @@
 "SPORTKING"
 ],
 "morning_rule": true,
-"r3m": 55.1,
+"r3m": 58.4,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1204,7 +1204,7 @@
 "SPORTKING"
 ],
 "morning_rule": true,
-"r3m": 40.0,
+"r3m": 36.7,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1247,7 +1247,7 @@
 "UNIONBANK"
 ],
 "morning_rule": true,
-"r3m": 31.2,
+"r3m": 32.7,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1292,7 +1292,7 @@
 "EIHOTEL"
 ],
 "morning_rule": true,
-"r3m": 31.5,
+"r3m": 30.3,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1334,7 +1334,7 @@
 "SWIGGY"
 ],
 "morning_rule": true,
-"r3m": 31.2,
+"r3m": 27.2,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1372,7 +1372,7 @@
 "BSE"
 ],
 "morning_rule": true,
-"r3m": 20.7,
+"r3m": 16.9,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1422,7 +1422,7 @@
 "EDELWEISS"
 ],
 "morning_rule": false,
-"r3m": 2.9,
+"r3m": 8.6,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1474,7 +1474,7 @@
 "SPORTKING"
 ],
 "morning_rule": true,
-"r3m": 18.9,
+"r3m": 19.1,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1483,60 +1483,6 @@
 "sector": null
 },
 "mom_score": 64.2
-},
-{
-"id": "T921-BANKINDIA-2026-12-08",
-"symbol": "BANKINDIA",
-"name": "Bank of India",
-"system": "9/21 trend",
-"bucket": "t9",
-"kind": "T921",
-"order": "LIMIT",
-"when": "next open",
-"side": "BUY",
-"price": 177.83,
-"ref": 176.07,
-"stop": 159.73,
-"exit_rule": "Supertrend(10,3) turns red -> sell next open",
-"note": "EMA 9/21 cross 2026-12-08, stop 10.2% below",
-"score": 3,
-"value_cr": 256.44,
-"sector": null,
-"sector_rs": null,
-"theme": null,
-"theme_rs": null,
-"stock_rs": null,
-"aligned": false,
-"td_score": null,
-"group": "Banks - PSU",
-"lane": "build",
-"group_pulse": 57.7,
-"group_rank": 6,
-"results_score": 1.19,
-"results_ind": "Public Sector Bank",
-"rank": 1,
-"risk_pct": 11.3,
-"ind": "Public Sector Bank",
-"ind_members": [
-"MAHABANK",
-"BANKINDIA",
-"BANKBARODA",
-"INDIANB",
-"SBIN",
-"CANBK",
-"PNB",
-"UNIONBANK"
-],
-"morning_rule": true,
-"r3m": 25.2,
-"size_index": "NIFTY MIDCAP 150",
-"sector_index": "NIFTY FINANCIAL SERVICES",
-"mom_parts": {
-"stock": 70.8,
-"size": 54.1,
-"sector": 64.9
-},
-"mom_score": 63.3
 },
 {
 "id": "PR-FILATEX-2026-12-04",
@@ -1580,7 +1526,7 @@
 "SPORTKING"
 ],
 "morning_rule": true,
-"r3m": 52.5,
+"r3m": 52.6,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1625,7 +1571,7 @@
 "EIHOTEL"
 ],
 "morning_rule": true,
-"r3m": 27.9,
+"r3m": 27.3,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1676,7 +1622,7 @@
 "PTCIL"
 ],
 "morning_rule": false,
-"r3m": -0.4,
+"r3m": -0.8,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY INFRASTRUCTURE",
 "mom_parts": {
@@ -1751,7 +1697,7 @@
 "EXIDEIND"
 ],
 "morning_rule": false,
-"r3m": 28.0,
+"r3m": 27.9,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY AUTO",
 "mom_parts": {
@@ -1799,7 +1745,7 @@
 "TIPSMUSIC"
 ],
 "morning_rule": false,
-"r3m": 18.0,
+"r3m": 16.3,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY MEDIA",
 "mom_parts": {
@@ -1871,7 +1817,7 @@
 "LOTUSDEV"
 ],
 "morning_rule": false,
-"r3m": 3.8,
+"r3m": 3.1,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1912,7 +1858,7 @@
 "group_rank": null,
 "rank": 5,
 "risk_pct": 11.4,
-"r3m": 8.8,
+"r3m": 9.0,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1953,7 +1899,7 @@
 "PTCIL"
 ],
 "morning_rule": true,
-"r3m": 67.3,
+"r3m": 68.3,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1994,7 +1940,7 @@
 "group_rank": null,
 "rank": 6,
 "risk_pct": 7.2,
-"r3m": 6.0,
+"r3m": 7.7,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2003,6 +1949,82 @@
 "sector": null
 },
 "mom_score": 58.5
+},
+{
+"id": "T921-BANCOINDIA-2026-12-09",
+"symbol": "BANCOINDIA",
+"name": "Banco Products (I) Limited",
+"system": "9/21 trend",
+"bucket": "t9",
+"kind": "T921",
+"order": "LIMIT",
+"when": "next open",
+"side": "BUY",
+"price": 707.71,
+"ref": 700.7,
+"stop": 686.25,
+"exit_rule": "Supertrend(10,3) turns red -> sell next open",
+"note": "EMA 9/21 cross 2026-12-09, stop 2.1% below",
+"score": 3,
+"value_cr": 20.67,
+"sector": null,
+"sector_rs": null,
+"theme": null,
+"theme_rs": null,
+"stock_rs": null,
+"aligned": false,
+"td_score": null,
+"group": "Auto Parts",
+"lane": "hold",
+"group_pulse": 37.0,
+"group_rank": 24,
+"results_score": 0.98,
+"results_ind": "Auto Components & Equipments",
+"rank": 1,
+"risk_pct": 3.1,
+"ind": "Auto Components & Equipments",
+"ind_members": [
+"ROLEXRINGS",
+"BHARATFORG",
+"NRBBEARING",
+"SHARDAMOTR",
+"GABRIEL",
+"CARRARO",
+"ASAHIINDIA",
+"WHEELS",
+"ALICON",
+"TENNIND",
+"SEDEMAC",
+"LUMAXIND",
+"SUNDRMFAST",
+"LUMAXTECH",
+"CIEINDIA",
+"SANDHAR",
+"ASKAUTOLTD",
+"CRAFTSMAN",
+"PRICOLLTD",
+"TIINDIA",
+"SANSERA",
+"UNOMINDA",
+"ENDURANCE",
+"JBMA",
+"RML",
+"MINDACORP",
+"BOSCHLTD",
+"RACLGEAR",
+"TALBROAUTO",
+"EXIDEIND"
+],
+"morning_rule": true,
+"r3m": 13.9,
+"size_index": "NIFTY SMALLCAP 250",
+"sector_index": "NIFTY AUTO",
+"mom_parts": {
+"stock": 61.4,
+"size": 55.9,
+"sector": 54.8
+},
+"mom_score": 57.4
 },
 {
 "id": "RET-ISGEC-2026-12-07",
@@ -2069,7 +2091,7 @@
 "VINDHYATEL"
 ],
 "morning_rule": false,
-"r3m": 26.4,
+"r3m": 28.2,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2080,22 +2102,22 @@
 "mom_score": 57.3
 },
 {
-"id": "T921-SEJALLTD-2026-12-08",
-"symbol": "SEJALLTD",
-"name": "Sejal Glass Limited",
+"id": "T921-MPHASIS-2026-12-09",
+"symbol": "MPHASIS",
+"name": "MphasiS Limited",
 "system": "9/21 trend",
 "bucket": "t9",
 "kind": "T921",
 "order": "LIMIT",
 "when": "next open",
 "side": "BUY",
-"price": 955.26,
-"ref": 945.8,
-"stop": 850.05,
+"price": 2549.14,
+"ref": 2523.9,
+"stop": 2306.6,
 "exit_rule": "Supertrend(10,3) turns red -> sell next open",
-"note": "EMA 9/21 cross 2026-12-08, stop 11.3% below",
+"note": "EMA 9/21 cross 2026-12-09, stop 9.4% below",
 "score": 3,
-"value_cr": 4.6,
+"value_cr": 161.87,
 "sector": null,
 "sector_rs": null,
 "theme": null,
@@ -2103,23 +2125,53 @@
 "stock_rs": null,
 "aligned": false,
 "td_score": null,
-"group": "Building Products & Equipment",
-"lane": "weak",
-"group_pulse": 12.5,
-"group_rank": 59,
-"results_score": null,
-"results_ind": "Glass - Industrial",
+"group": "Information Technology Services",
+"lane": "bounce",
+"group_pulse": 25.2,
+"group_rank": 38,
+"results_score": 0.49,
+"results_ind": "Computers - Software & Consulting",
 "rank": 2,
-"risk_pct": 12.4,
-"r3m": 33.2,
-"size_index": "NIFTY SMALLCAP 250",
-"sector_index": null,
+"risk_pct": 10.5,
+"ind": "Computers - Software & Consulting",
+"ind_members": [
+"AURIONPRO",
+"RATEGAIN",
+"LATENTVIEW",
+"HCLTECH",
+"SILVERTUC",
+"ZENSARTECH",
+"LTM",
+"KPITTECH",
+"HAPPSTMNDS",
+"COFORGE",
+"WIPRO",
+"INFY",
+"PERSISTENT",
+"HEXT",
+"TCS",
+"BSOFT",
+"NEWGEN",
+"TECHM",
+"63MOONS",
+"FRACTAL",
+"INFOBEAN",
+"MPHASIS",
+"MASTEK",
+"INTELLECT",
+"SONATSOFTW",
+"TATAELXSI"
+],
+"morning_rule": true,
+"r3m": 2.9,
+"size_index": "NIFTY MIDCAP 150",
+"sector_index": "NIFTY IT",
 "mom_parts": {
-"stock": 57.5,
-"size": 55.9,
-"sector": null
+"stock": 47.9,
+"size": 54.1,
+"sector": 59.4
 },
-"mom_score": 56.7
+"mom_score": 53.8
 }
 ],
 "pattern_watch": [
@@ -2419,7 +2471,7 @@
 "BALRAMCHIN"
 ],
 "morning_rule": false,
-"r3m": 26.2,
+"r3m": 21.7,
 "mom_parts": {
 "stock": 62.1,
 "size": 55.9,
@@ -2554,7 +2606,7 @@
 "ACE"
 ],
 "morning_rule": false,
-"r3m": 19.5,
+"r3m": 17.7,
 "mom_parts": {
 "stock": 68.1,
 "size": 55.9,
@@ -2614,7 +2666,7 @@
 "KRSNAA"
 ],
 "morning_rule": false,
-"r3m": 9.2,
+"r3m": 6.6,
 "mom_parts": {
 "stock": 62.8,
 "size": 55.9,
@@ -2698,7 +2750,7 @@
 "SMSPHARMA"
 ],
 "morning_rule": false,
-"r3m": 9.8,
+"r3m": 7.3,
 "mom_parts": {
 "stock": 56.8,
 "size": 64.2,
@@ -2802,7 +2854,7 @@
 "MONARCH"
 ],
 "morning_rule": false,
-"r3m": 13.8,
+"r3m": 13.5,
 "mom_parts": {
 "stock": 61.6,
 "size": 54.1,
@@ -2973,7 +3025,7 @@
 "COLPAL"
 ],
 "morning_rule": false,
-"r3m": 17.3,
+"r3m": 16.4,
 "mom_parts": {
 "stock": 70.3,
 "size": 55.9,
@@ -3030,7 +3082,7 @@
 "INDGN"
 ],
 "morning_rule": false,
-"r3m": 14.9,
+"r3m": 15.5,
 "mom_parts": {
 "stock": 71.5,
 "size": 55.9,
