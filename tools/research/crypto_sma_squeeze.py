@@ -34,7 +34,7 @@ def load(sym, start):
     d = pd.concat(out); d.columns = ["t", "o", "h", "l", "c", "v"]; d["t"] = pd.to_datetime(d.t, unit="ms")
     return d.drop_duplicates("t").set_index("t").sort_index()
 
-def trades(d, F1, F2, G, rr, side_ok=("L", "S"), wide=None, surge=None, trend=False, minr=None, hours=None, weekdays=False, bb=None, part=None, be=False, bbx=None, ema=None, vwap=False, bbstop=None, f2w=None):
+def trades(d, F1, F2, G, rr, side_ok=("L", "S"), wide=None, surge=None, trend=False, minr=None, hours=None, weekdays=False, bb=None, part=None, be=False, bbx=None, ema=None, vwap=False, bbstop=None, f2w=None, bwq=0.2, bwn=480, sqw=10):
     # f2w (6 Dec 2026, Amritpal: "200 sma 0.3% (falling could have aided the decision)"): the 200 SMA may move up to f2w over 2h when it
     # moves IN the trade's direction (falling for shorts, rising for longs); against the trade it must stay within F2.
     c, h, l = d.c.values, d.h.values, d.l.values; n = len(c)
@@ -43,7 +43,7 @@ def trades(d, F1, F2, G, rr, side_ok=("L", "S"), wide=None, surge=None, trend=Fa
     end_h = ((d.index + (d.index[1] - d.index[0])).hour).values; wd = d.index.weekday.values     # UTC hour at the setup candle's close
     if bb or bbx or bbstop:     # 5 Dec 2026: Bollinger(20, 2) walk candle after a squeeze that has started to expand
         sd = d.c.rolling(20).std().values; up, dn = s20 + 2 * sd, s20 - 2 * sd; bw = pd.Series(4 * sd / s20)
-        low = bw <= bw.rolling(480).quantile(0.2); sq = low.rolling(10).max().fillna(0).values.astype(bool); bwv = bw.values
+        low = bw <= bw.rolling(bwn).quantile(bwq); sq = low.rolling(sqw).max().fillna(0).values.astype(bool); bwv = bw.values   # 10 Dec: bwq/bwn/sqw testable (live 0.2/480/10)
     e5 = d.c.ewm(span=5, adjust=False).mean().values
     if vwap:    # 5 Dec 2026: session VWAP from 00:00 UTC (typical price x volume)
         tp = (d.h + d.l + d.c) / 3 * d.v; day = d.index.floor("D")
