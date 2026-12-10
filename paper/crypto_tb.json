@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-10T02:58:13Z",
+ "updated": "2026-12-10T19:39:11Z",
  "start": "2026-11-27",
  "capital": 10000.0,
  "rules": "index 1/2/2, buffer 0.05%, cost 0.1%",
  "note": "Paper only - no orders. Daily UTC candles; trades from completed days.",
  "coins": {
   "BTC": {
-   "price": 48941.07,
+   "price": 47333.15,
    "last_day": "2026-12-09",
    "both": {
     "equity": 9419.97,
@@ -60,8 +60,8 @@
      "entry_date": "2026-12-09",
      "entry": 47427.14,
      "stop": 47427.14,
-     "open_pct": 3.19,
-     "open_pnl": 300.7
+     "open_pct": -0.2,
+     "open_pnl": -18.67
     },
     "buy_lvl": null,
     "sell_lvl": null,
@@ -100,8 +100,8 @@
      "entry_date": "2026-12-09",
      "entry": 47427.14,
      "stop": 47427.14,
-     "open_pct": 3.19,
-     "open_pnl": 309.68
+     "open_pct": -0.2,
+     "open_pnl": -19.23
     },
     "buy_lvl": null,
     "sell_lvl": null,
@@ -110,7 +110,7 @@
    }
   },
   "ETH": {
-   "price": 1483.46,
+   "price": 1467.61,
    "last_day": "2026-12-09",
    "both": {
     "equity": 9673.62,
@@ -154,8 +154,8 @@
      "entry_date": "2026-12-09",
      "entry": 1442.82,
      "stop": 1442.82,
-     "open_pct": 2.82,
-     "open_pnl": 272.48
+     "open_pct": 1.72,
+     "open_pnl": 166.21
     },
     "buy_lvl": null,
     "sell_lvl": null,
@@ -194,8 +194,8 @@
      "entry_date": "2026-12-09",
      "entry": 1442.82,
      "stop": 1442.82,
-     "open_pct": 2.82,
-     "open_pnl": 275.51
+     "open_pct": 1.72,
+     "open_pnl": 168.06
     },
     "buy_lvl": null,
     "sell_lvl": null,
