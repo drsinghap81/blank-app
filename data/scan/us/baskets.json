@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09T06:11+00:00",
+ "generated": "2026-12-10T10:00+00:00",
  "rows": [
   {
    "slug": "fang10",
@@ -16,21 +16,12 @@
     "PLTR",
     "MU"
    ],
-   "close": 133.86,
-   "day": 0.99,
-   "m1": -1.5,
-   "w": {
-    "status": "forming",
-    "stage": "2nd low now",
-    "broke_on": null,
-    "days_ago": null,
-    "since": null,
-    "line_now": 136.79,
-    "dist_pct": 2.2,
-    "mid": 139.27
-   },
+   "close": 135.25,
+   "day": 1.04,
+   "m1": -3.5,
+   "w": null,
    "lift": null,
-   "asof": "2026-12-08"
+   "asof": "2026-12-09"
   }
  ]
 }
