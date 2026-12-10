@@ -9301,9 +9301,18 @@ async function alReview(el, tries = 0) {
   const sig = R.categories.filter((c) => c.direction), inf = R.categories.filter((c) => !c.direction);
   el.innerHTML = `${R.note ? `<p class="au4-warn">${esc(R.note)}</p>` : ''}<p class="muted td-rs">${R.total} alerts since ${esc(R.since || '–')} · built ${esc((R.built || '').slice(11, 16))} IST. Moves are close of the alert day → 1 / 5 / 10 sessions later, India stocks; + means the price went the way the alert pointed.</p>
     <table class="mini"><tr><th>Signal alerts</th><th>Sent</th><th>Right after 5 days</th><th>1 day</th><th>5 days</th><th>10 days</th></tr>
-    ${sig.map((c) => `<tr><td><b>${esc(c.category)}</b><br><small class="muted">${dir(c.direction)} · ${c.symbols} stocks · ${esc(c.first)} → ${esc(c.last)}</small></td><td>${c.n}</td><td>${c.hit5 == null ? '–' : c.hit5 + '% of ' + c.n5}</td><td>${pc(c.avg1)}</td><td>${pc(c.avg5)}</td><td>${pc(c.avg10)}</td></tr>`).join('')}</table>
+    ${sig.map((c, ci) => `<tr><td><b>${esc(c.category)}</b><br><small class="muted">${dir(c.direction)} · ${c.symbols} stocks · ${esc(c.first)} → ${esc(c.last)}</small></td><td>${c.n}</td><td>${c.hit5 == null ? '–' : c.hit5 + '% of ' + c.n5}</td><td>${pc(c.avg1)}</td><td>${pc(c.avg5)}</td><td>${pc(c.avg10)}</td></tr>
+      ${(c.examples || []).length ? `<tr><td colspan="6"><details class="p20-d"><summary>${c.examples.length} measured alerts · tap one for its chart</summary>${c.examples.map((m, mi) => { const pl = m.c_end && m.c0 ? (m.dir || c.direction) * (m.c_end / m.c0 - 1) * 1e5 : null;
+        return `<button class="p20-r" data-alx="${ci}:${mi}"><span><b>${esc(m.symbol)}</b><small>${esc(day(m.date))} · 1d ${m.d1 == null ? '–' : (m.d1 >= 0 ? '+' : '') + fmt(m.d1, 1) + '%'} · 5d ${m.d5 == null ? '–' : (m.d5 >= 0 ? '+' : '') + fmt(m.d5, 1) + '%'} · 10d ${m.d10 == null ? '–' : (m.d10 >= 0 ? '+' : '') + fmt(m.d10, 1) + '%'}</small></span><span></span><em class="${(pl || 0) >= 0 ? 'up' : 'down'}">${pl == null ? '' : (pl >= 0 ? '+' : '−') + '₹' + fmt(Math.abs(pl), 0, 'en-IN')}</em></button>`; }).join('')}<p class="muted" style="font-size:11.5px">₹ = the move on ₹1 lakh, the way the alert pointed, from the alert day's close to 10 sessions later (or the latest close).</p></details></td></tr>` : ''}`).join('')}</table>
     <table class="mini"><tr><th>Information alerts</th><th>Sent</th><th>Period</th></tr>${inf.map((c) => `<tr><td>${esc(c.category)}</td><td>${c.n}</td><td><small>${esc(c.first)} → ${esc(c.last)}</small></td></tr>`).join('')}</table>
     <button class="bg-ghost sm" id="alrevf">Rebuild now</button>`;
+  /* 11 Dec 2026 (Amritpal: "only showing count, not trade chart and P&L"): each measured alert opens the daily chart with the alert day,
+     its close and the close 10 sessions later marked */
+  el.querySelectorAll('[data-alx]').forEach((b) => b.addEventListener('click', () => { const [ci, mi] = b.dataset.alx.split(':').map(Number); const c = sig[ci], m = c.examples[mi];
+    const ts = (d) => Math.floor(Date.parse(`${d}T15:30:00+05:30`) / 1000); const dn = m.dir || c.direction;
+    btChart({ id: `alx:${m.symbol}:${m.date}`, bot: c.category + ' (alert)', name: m.symbol, mk: 'NSE', side: dn > 0 ? 'BUY' : 'SELL', state: 'closed', live: false,
+      signal_t: ts(m.date), entry_t: ts(m.date), entry: m.c0, exit_t: m.d_end ? ts(m.d_end) : null, exit: m.c_end, why: '10 sessions later', pnl: m.c_end ? Math.round(dn * (m.c_end / m.c0 - 1) * 1e5) : null,
+      pnl_pct: m.d10, note: m.text, chart: { src: 'angel', exch: 'NSE', token: '', und: m.symbol, iv: 'ONE_DAY' } }); }));
   el.querySelector('#alrevf').addEventListener('click', async () => { try { await lvApi('/api/alerts/review?fresh=1'); } catch (e) { /* */ } setTimeout(() => alReview(el), 4000); });
 }
 /* 5 Dec 2026 (Amritpal: "bell button: it shows count only and details when pressed"): server alerts go to the header bell (red

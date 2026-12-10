@@ -7538,14 +7538,16 @@ def _al_review_build():
                 for h in (1, 5, 10):
                     if i + h < len(C):
                         mv[h] = round(dirn * (C[i + h][4] / c0 - 1) * 100, 2)
-                cats[nm]["measured"].append(dict(symbol=sym, date=d, **{f"d{h}": v for h, v in mv.items()}))
+                j = min(i + 10, len(C) - 1)      # 11 Dec 2026: what the app needs to chart each alert (close on the day, close 10 sessions on)
+                cats[nm]["measured"].append(dict(symbol=sym, date=d, c0=c0, d_end=C[j][0], c_end=C[j][4], dir=dirn, text=str(x.get("text") or "")[:160],
+                                                 **{f"d{h}": v for h, v in mv.items()}))
         out = []
         for c in cats.values():
             M = c.pop("measured"); c["symbols"] = len(c["symbols"] - {""})
             for h in (1, 5, 10):
                 v = [m[f"d{h}"] for m in M if f"d{h}" in m]
                 c[f"n{h}"] = len(v); c[f"avg{h}"] = round(sum(v) / len(v), 2) if v else None; c[f"hit{h}"] = round(sum(1 for z in v if z > 0) / len(v) * 100) if v else None
-            c["examples"] = sorted(M, key=lambda m: m["date"], reverse=True)[:8]
+            c["examples"] = sorted(M, key=lambda m: m["date"], reverse=True)[:80]
             out.append(c)
         out.sort(key=lambda c: (c["direction"] == 0, -c["n"]))
         _ALR.update(t=time.time() - (5.5 * 3600 if skipped else 0),     # a partial build is rebuilt after 30 minutes
