@@ -1,7 +1,49 @@
 {
-"generated": "2026-12-09 14:54 UTC",
+"generated": "2026-12-10 04:42 UTC",
 "method": "News clues: government / regulator actions that can move a whole industry (22 Nov 2026, Amritpal, after the PSU-bank look-back\nfound the 21 Oct \"FDI cap in PSU banks to 49%\" report a week before the rally: \"add all authentic news clues, especially similar\ntypes as for PSU\").\n\nSources (checked from GitHub Actions 22 Nov 2026):\n  official  RBI press releases + notifications (rbi.org.in RSS); government outlets in Google News (PIB, DD News, News On AIR)\n  reports   Google News RSS, India edition, ONLY from named financial / national outlets (OUTLETS) - shown as \"Report\"\nEvent types searched (TYPES): FDI / foreign-ownership caps, Cabinet approvals and outlays, PLI, anti-dumping / safeguard / customs\nduty, export bans / curbs, minimum import price, bank mergers, privatisation / stake sales, GST rate changes, MSP / FRP,\nDefence Acquisition Council approvals, ethanol blending, RBI rule changes, plus \"government plans / considering\" reports.\nEach item is matched to NSE basic industries by keywords (IND_KEYS). Direction is only marked where the words say it\n(denies / no plan / rollback / ban = negative). Nothing here is a tested signal - it tells you a story exists.\nWrites data/scan/news_clues.json (last 60 days, de-duplicated).",
 "items": [
+{
+"key": "cabinetapprovesindiamyanmarcoastalshippingagreementtoboostmaritimeconnectivityandbilateral",
+"date": "2026-12-10",
+"title": "Cabinet approves India-Myanmar Coastal Shipping Agreement to boost maritime connectivity and bilateral trade",
+"url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxNZ1lKLW0wWVBrUkJ5bFlZN1VoM3hGeF9yMkJGYVRZellfWV9KSTNvSDE5NHhCQTFBSE92QXBmVUEzd1p6M2RjSGZtUnRBRVZtc0xwYk1uRzJNb3lkS1pKaGtrZFVOd2NQNG1YX0pFOFk4SzVkMjNKak9tSzMwQW91TXJFUFlveDJxdXFSQzF0blp5ekVZOUpycE9Td2NKT3h2TjhnUXQtRlZuVkhleGpma0pMSW9UNkpXcGJic2lEV2pGMlg4bGNHX3ZMMnpKcWM?oc=5",
+"source": "News On AIR",
+"official": true,
+"type": "Cabinet approval",
+"industries": [
+"Ship Building & Allied Services",
+"Shipping",
+"Port & Port services"
+],
+"neg": false
+},
+{
+"key": "cabinetapprovesgumanimaldatownraillineexpansionproject",
+"date": "2026-12-10",
+"title": "Cabinet approves Gumani-Malda Town rail line expansion project",
+"url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxPY2N2aU1qMU9tMkdValI3b2t2TVgzNGhPMVJScVh0MF8tX3dKc05NVzlSY25EUDJFNldRYlFKeDdiTXZSZmdYVmVuS1VBam93MGdLWmpGQTdZTGZCQ0t1NThiSUlKb1V5QTUwY2tSZ3RSYjFXSGwwRXNSVVFGdmc0THlDazFtNTJXR1g2VVQyUjhOUXY4aFREeTkzcFFmNVB4MEoxNlplUW5pdW51OEYzLTI3X1RpWmdUejZXMVBWcEI4YWRpMlpnb0hGd2tJU1JpM0loRkI5MHHSAdgBQVVfeXFMT2NjdmlNajFPbTJHVWpSN29rdk1YMzRoTzFSUnFYdDBfLV93SnNOTVc5UmNuRFAyRTZXUWJRSng3Yk12UmZnWFZlbktVQWpvdzBnS1pqRkE3WUxmQkNLdTU4YklJSm9VeUE1MGNrUmd0UmIxV0hsMEVzUlVRRnZnNEx5Q2sxbTUyV0dYNlVUMlI4TlF2OGhURHk5M3BRZjVQeDBKMTZaZVFuaXVudThGMy0yN19UaVpnVHo2VzFQVnBCOGFkaTJaZ29IRndrSVNSaTNJaEZCOTBx?oc=5",
+"source": "The Times of India",
+"official": false,
+"type": "Cabinet approval",
+"industries": [
+"Railway Wagons",
+"Civil Construction"
+],
+"neg": false
+},
+{
+"key": "stockstowatchtodaydec10sailcoalindiahalmphasisgrowwmeeshoandmore",
+"date": "2026-12-10",
+"title": "Stocks to Watch Today (Dec 10): SAIL, Coal India, HAL, Mphasis, Groww, Meesho and more",
+"url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQcEo5WUY2U0Zfd0RCN1cxei1aTWYxUVNWelozNW1iUXMtT1NoNjdzSHNfRGdXMlZUOVFPZzRWakFHa19JQl9SckJYcHgtU2FmWVl0U3lhTjlhbGtvQ2IyMlJwOEtlT0hPUjZMUnBlSDdCb1JpZGc1d0xGTHRjV0pDRTlFaVBtb2ZSNHRPVWpUQVhzMjNzRV9PRUJXS0haOVVMZFFTR09jZlJCVU5WOWhQVkpYOGR0NDZnQjdFcEFJNFpWTUE?oc=5",
+"source": "Zee Business",
+"official": false,
+"type": "Merger / sale",
+"industries": [
+"Coal"
+],
+"neg": false
+},
 {
 "key": "indiaregulatormaydiluteproposedinsurancedistributionreformsindustrysourcessay",
 "date": "2026-12-09",
@@ -169,6 +211,121 @@
 "type": "Duty / trade",
 "industries": [
 "Other Agricultural Products"
+],
+"neg": false
+},
+{
+"key": "unioncabinetapprovessagarmala20withoutlayofrs8872croretoboostportleddevelopment",
+"date": "2026-12-09",
+"title": "Union Cabinet approves Sagarmala 2.0 with outlay of Rs 8,872 crore to boost Port-led development",
+"url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxNT0lycEhCMHVoNFpYNy1KbGtNMnI1YlNJcU5sZFkxM2hSd1hOWENnbklua0F1cWJGVDkybG1NUWRCa2xFM29HaWlORTg5QVc3bmIzNURMZThzRUJLTnduSzJIaW1BS05jU2xmbHZKdFFIWF9iT3I0WE90N3JLYUJIa1J5X0N3YTRkQnJ0US1MbDN4RFhYVmtmZjk3NGZINUpXcUZIaXV5UQ?oc=5",
+"source": "News On AIR",
+"official": true,
+"type": "Cabinet approval",
+"industries": [
+"Ship Building & Allied Services",
+"Shipping",
+"Port & Port services"
+],
+"neg": false
+},
+{
+"key": "unioncabinetapprovesrs5451crorerailprojecthowbengaljharkhandwillbenefit",
+"date": "2026-12-09",
+"title": "Union Cabinet approves Rs 5,451-crore rail project: How Bengal, Jharkhand will benefit",
+"url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxOR09RSlJpVjZMMEtkQzhPSUpNZUc5TUh3dUw0LXFoMlFQMnRDdXdXVzE4OWVIeGZ0UHRHWHhMR1Mtb2ptYUp5aFM3Z0hsUnJwUmJYSmNZeVRFVFBZX092SERCYXlsS2hkNkswVHJ4VnFqaGRVamRwa1p2NUh5UlpmdThpUVVyYXNBVDFJM2VQSjNvRjFNZEltMk0wNkRCdW16OXdnR25FMzF6elVvTUg2TmRYVnpaV2tKeEQyMTV6d2t3aWxXa0wzZEdlZEI4N0t6SllMaXlBaTFVcWPSAeIBQVVfeXFMUGZOVE9yalRkVFZaT3JqY1RsZ3RwS0pfTGU5SVJ3ZmxrOE5UWXFCOS10TFdZVDNTYUxFZUNtZnpoTTF4NFZfcVlJUTRjME1OYVE0ZnU1LUpMMUptMkZRVFZNWHFORWF2a0tkYmdxRjVpUVJOSTZtODhVX0pQSmdEUTN5bnRfMjFQcmV5MWM3bFN1S1JvZGNWQmpWSXhmeFk4bk91R2VxMmVfb1NXQXF0U1JnaHozTEhXdFh1dUhUUnFlNHBpU0RkX2l1ajFPaDhwNGl2WXFJdU9ac2txV2Q1dndZUQ?oc=5",
+"source": "The Financial Express",
+"official": false,
+"type": "Cabinet approval",
+"industries": [
+"Railway Wagons",
+"Civil Construction"
+],
+"neg": false
+},
+{
+"key": "piyushgoyalsays3districtsacrossbengaljharkhandwillgetmajorrailwayupgraders5451crorepro",
+"date": "2026-12-09",
+"title": "Piyush Goyal says 3 districts across Bengal & Jharkhand will get major railway upgrade: Rs 5,451 crore pro",
+"url": "https://news.google.com/rss/articles/CBMi2gJBVV95cUxQSURaR1Z6MG1HMWhXWjk2d1EwQnVUU2l0QkxYcGp4Y3BBeWFsbmN2eHhGcTZKdFppa19GVUF0bldyT0dOdlJQUWEtUjhSQ1hzQ040OWFvM2otVnpkT2VPamxTTzFUNlh3cUc3TGFNZ2p1M1ZUQ2JhRW1JLVNEdzY5QjB3RVhiT20yZGVBazQ3NHdjeWVMMFZkYkZZSkZGNGhudGU0bW9lem8zd1VrMS1uNkJXWjBkTENkZU9yRE9YRjl6LTJLLWlDQ05wMVdhbjd1MXMzeWNqX2QtTjQxeWo5WDJJSFhkT2NTb0xIYS1saG8xMHhhbUl3WXVKUXNVdnBxYURpQlNHSmhGNmxoVzlINDdfQW13VnRibkQzRlBuRnI3b0o0UnpBdDBSblJlc1A4YjdVVWlOZm1KeHlWd25zaFlUaHhXaDk1Z0pFMWhEeE1nQlhhR3VUOTNR0gHfAkFVX3lxTFBRTloxMkF2VHRlMmQ1U1FCQXB6eVFnY2t0Tl9SUm93MmM4XzJVU3BPd21IdWJseG0yY3NJdFpTeUdrOE80UVo5TXE4RW5UaFN0UVBjQ1FrbFNQa3IzWXV0SXBGazNSNTRGbDNwVTBUWjRjTVdqRG15T3c0Qmg4eDVTQ2I2eGl0SjhHNWJnTnVyTFpxNjJLaER5ZlYwZDhZLVNtVW81NHBFamVPSUVhVDJZbFVHLW9ZVEd2b04tQ1kwdzlGOEphU0Q0VHoxS1RqTGZDS1M3WkViMGI3MXN1WC1HWGJkaFV0Y0N5U2JwQ1BxVGEwM3pUd2VGN3VJbFFSTk9mU0N5M0thYjRMQ1Q3X1MweXQxNVo3M3NubEFpV0lUUVlSZzQ4dFRWMVQxT2NMa3B4WjVacWtwMVNyZ2xTUVFBcmpRM2hacThSN2pqVzZlZnBDbzNlYW43V2JDc2JqOA?oc=5",
+"source": "The Economic Times",
+"official": false,
+"type": "Cabinet approval",
+"industries": [
+"Railway Wagons",
+"Civil Construction"
+],
+"neg": false
+},
+{
+"key": "cabinetapprovesindiamyanmarcoastalshippingagreementtoboostmaritimeconnectivitytrade",
+"date": "2026-12-09",
+"title": "Cabinet approves India-Myanmar coastal shipping agreement to boost maritime connectivity, trade",
+"url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxQb2o4bWZJOTZ6aE1tTXVrNEtwaXNUcF85S3dfOTFSbXJPemY1Q1dxT3FlS3d4RnJGcTgwZk9hM1VORmxxYVpncEpYWDluZy1mbkpmWk5lbHJSbUMteWtLQWVwWm9CaW1ZWUo5Z29zS0dMY3FfbDRSWnJYTmlaRkU2NDJZU2hZd1JOYVVZUm94ZGM2cEpBOVpydG95a2k3dzFWMlFZaVRFVmZMVVRBdjBESmZZdHlJd3Rmb1VFZVAtd0JRVkVRZVFzNXNLdklLeUlh?oc=5",
+"source": "Zee Business",
+"official": false,
+"type": "Cabinet approval",
+"industries": [
+"Ship Building & Allied Services",
+"Shipping",
+"Port & Port services"
+],
+"neg": false
+},
+{
+"key": "centreapproves10600croreplischemetoboosttechnicaltextilessectorgirirajsingh",
+"date": "2026-12-09",
+"title": "Centre Approves \u20b910,600-Crore PLI Scheme to Boost Technical Textiles Sector: Giriraj Singh",
+"url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOU3k0ckF5U09MNktPb0ZqY0U4TFRKTU1DSFNLRE1Wc2JteHI1Q19kWjkwSDNoMXBvRWJMUXFPZ25pd3pDN2tBOVpubE5IeDZiVGdDTWxNemNkZFJhYVozTmhJY3BYRm80WWk3Q01tdENrRFNXeWMybkVqMUl0bFBtdUVBYWlPLWp6WFc4dW8xN080YVNUUzNqeFFpY1dyZE5JWS1qczVZb3RsOFFYQWl0c0J3NGdaTDFLSzlVYk5Rdw?oc=5",
+"source": "DD News",
+"official": true,
+"type": "PLI / incentive",
+"industries": [
+"Other Textile Products",
+"Garments & Apparels"
+],
+"neg": false
+},
+{
+"key": "cottonimportsmayrise30asoutputhits20yearlow",
+"date": "2026-12-09",
+"title": "Cotton imports may rise 30% as output hits 20-year low",
+"url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPYVVLWFpRSll3WUtqbmxJSmVDWGRWLWdPb1pkYUU0YlZNMnFoRlZVYlpsVzlFM1NneldteHlhcXdfTXVkWUFlRFl0TGZybVdHVzllYVBEWFNFRXgyYVFtWWZnMzgwRXR2NzJMNlVYdFY3dllneTQ0LU5Tb2pkRE9YaDlZdldGV1lUQ09nS0N2SEZQbmFwT0tmblkzRmNMbURXTE43WDVHczQzTEw0MjRYZ25mTTBhQ0V2R2xZazNIOFBzOEstYVQ2bjctWUbSAdIBQVVfeXFMTUY3aHpiYlNMLVdlY3l2MXZJRTBfWXI4M01pdzZoVmFQNXpMamFxcldJbTNjdHlhaklnUFpHQUp3c21wNWs0S3dteFgxY0VmWnhXLWNOWUFrOW5fSzNYUEluWjVJNF9KcnMydi1ic0EtbE9KOWJaT01KQWI0d2xiRFo5Q0FNTDRHckdpYlJ0RlhEdEpvdi03dm15UlVzQm9RTXduQzBFNVV4UDJPVnN6OTd5b0lRSWpJUWV1T3JYeVJseTBtRXpjZVM4cGRmbHoxOFBB?oc=5",
+"source": "The Economic Times",
+"official": false,
+"type": "Duty / trade",
+"industries": [
+"Other Textile Products",
+"Garments & Apparels"
+],
+"neg": false
+},
+{
+"key": "cabinetclears5451crorerailwayproject8873croresagarmala20scheme",
+"date": "2026-12-09",
+"title": "Cabinet clears \u20b95,451-crore railway project, \u20b98,873-crore Sagarmala 2.0 scheme",
+"url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxQM1RzR3B4SjdLN09vNXAxalp4TjRLUTFwek1BX2lodmxKQnd0UjRZTGRvNndjbkpVMlJ5SFp5UHEtN2tPa3VYUGF4bXRySDQzNDkxa2llTlZpeE1yaGdBM042ZVhsdDBheHF0dEtuc0VXY2U5QlIzZk41QjMtYklLZ203WjIxbExqLXlMMGJxVzd2VE5jdXJUendCUGRidmtiTmlCX1VoOWlCWjg0NHI2dG81QUxLU3FFd1l2VWJsMndEN3BiZHZZNNIByAFBVV95cUxQM1RzR3B4SjdLN09vNXAxalp4TjRLUTFwek1BX2lodmxKQnd0UjRZTGRvNndjbkpVMlJ5SFp5UHEtN2tPa3VYUGF4bXRySDQzNDkxa2llTlZpeE1yaGdBM042ZVhsdDBheHF0dEtuc0VXY2U5QlIzZk41QjMtYklLZ203WjIxbExqLXlMMGJxVzd2VE5jdXJUendCUGRidmtiTmlCX1VoOWlCWjg0NHI2dG81QUxLU3FFd1l2VWJsMndEN3BiZHZZNA?oc=5",
+"source": "Livemint",
+"official": false,
+"type": "Prices / support",
+"industries": [
+"Railway Wagons",
+"Civil Construction"
+],
+"neg": false
+},
+{
+"key": "coastguardsofindiaomandiscusswaystobolstermaritimecooperation",
+"date": "2026-12-09",
+"title": "Coast Guards of India, Oman discuss ways to bolster maritime cooperation",
+"url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxNOEdNN3N0SnZyRWV0VGtkcXY3Wnp5d3NFOGh0M3FoR0VJaTRyMGVCanJ2LW5VVTRJZS1tZlQ1T252ZVczYTh4SV9TRjB2QTdGOWQwXzdRV3kweXIwOWZ4cW9yeGlyR0lPUHRmRnlfaFB1NXNuMmxrZTZtREU1MVV1aVE5UXhLbmtWdXpnMm14aVNCUHNwV3o5RVV3dmtTc1lWaDdDSjJsdE84OGcyMTZqbTNDck44T0NXOGJja1VZMm1keEpYZkNhUmJPR0NCOG1JMzVWcnk0T01aQdIB2gFBVV95cUxNOEdNN3N0SnZyRWV0VGtkcXY3Wnp5d3NFOGh0M3FoR0VJaTRyMGVCanJ2LW5VVTRJZS1tZlQ1T252ZVczYTh4SV9TRjB2QTdGOWQwXzdRV3kweXIwOWZ4cW9yeGlyR0lPUHRmRnlfaFB1NXNuMmxrZTZtREU1MVV1aVE5UXhLbmtWdXpnMm14aVNCUHNwV3o5RVV3dmtTc1lWaDdDSjJsdE84OGcyMTZqbTNDck44T0NXOGJja1VZMm1keEpYZkNhUmJPR0NCOG1JMzVWcnk0T01aQQ?oc=5",
+"source": "The Economic Times",
+"official": false,
+"type": "Prices / support",
+"industries": [
+"Ship Building & Allied Services",
+"Shipping",
+"Port & Port services"
 ],
 "neg": false
 },
@@ -4285,73 +4442,13 @@
 }
 ],
 "by_industry": {
-"Life Insurance": [
-"indiaregulatormaydiluteproposedinsurancedistributionreformsindustrysourcessay",
-"irdaimaydiluteproposedinsurancedistributionreformsafterpushback",
-"irdaimaydiluteproposedinsurancedistributionreformsindustrysourcessay",
-"insurancesectorroundupbiggestmadealsof2026",
-"cabinetclears12980crorebharatmaritimeinsurancepooltoreduceexternaldependency",
-"insurancemustexpandat152xgdpgrowthrateirdaichairmanajayseth",
-"unioncabinetapprovesprudentialsfdiproposalinbhartilifeinsurance",
-"carbikeinsurancerulesmaychangegovtplanshigherpremiumsnofuelwithoutinsuranceaspartofmaj",
-"blackstonebringsinformerhdfcergoceoriteshkumarforindiainsuranceventure"
-],
-"General Insurance": [
-"indiaregulatormaydiluteproposedinsurancedistributionreformsindustrysourcessay",
-"irdaimaydiluteproposedinsurancedistributionreformsafterpushback",
-"irdaimaydiluteproposedinsurancedistributionreformsindustrysourcessay",
-"insurancesectorroundupbiggestmadealsof2026",
-"cabinetclears12980crorebharatmaritimeinsurancepooltoreduceexternaldependency",
-"insurancemustexpandat152xgdpgrowthrateirdaichairmanajayseth",
-"unioncabinetapprovesprudentialsfdiproposalinbhartilifeinsurance",
-"carbikeinsurancerulesmaychangegovtplanshigherpremiumsnofuelwithoutinsuranceaspartofmaj",
-"blackstonebringsinformerhdfcergoceoriteshkumarforindiainsuranceventure"
-],
-"Railway Wagons": [
-"cabinetapprovesrs5451crorerailwaymultitrackingprojectinwestbengaljharkhand",
-"cabinetapprovesrs5451crorerailprojectbetweenjharkhandandwestbengal",
-"cabinetapprovesrs5451crorerailprojectnewgangabridgebetweenjharkhandandbengal",
-"cabinetokays5451crorerailwaymultitrackingprojectacrosswestbengaljharkhand",
-"piyushgoyalsays3districtsacrossbengaljharkhandtogetmajorrailwayupgraders5451croreproje",
-"pmmodihailsmegainfrapushascabinetapprovesprojectsworthoverrs13000croreforrailwaymultitrack",
-"bengalurussatelliteringroadprojectfacesovertwoyearsofdelaysamidrailwaybharatmala",
-"cabinetapprovesfiverailwaymultitrackingprojectsworthrs10021croreacrossfourstates",
-"willensurestrongconnectivitypmmodihailscabinetdecisiononrailwayprojects",
-"cabinetapproves78daysproductivitylinkedbonusforrailwayemployees",
-"cabinetapprovesindianrailwaysfirstsemihighspeedprojectbetweenahmedabadanddholera",
-"cabinetapprovesfourrailwaymultitrackingprojectsworthrs9450crore",
-"cabinetapprovesrailwaymultitrackingprojectsworthrs18509croreacrossfourstates",
-"tendersfloatedfor4299crorebikkavoluduvvadaraillinestoeasecongestionaroundvisakhapatnam",
-"cabinetclearsrs18662croreunderwaterroadrailtunnelunderbrahmaputrainassam",
-"jupiterwagonsformsjvwithsouthkoreaswoojinformetropropulsionbiz",
-"pmmodiapplaudsmajorrailwayprojectsboostingconnectivityacrosssixindianstates"
-],
-"Civil Construction": [
-"cabinetapprovesrs5451crorerailwaymultitrackingprojectinwestbengaljharkhand",
-"cabinetapprovesrs5451crorerailprojectbetweenjharkhandandwestbengal",
-"cabinetapprovesrs5451crorerailprojectnewgangabridgebetweenjharkhandandbengal",
-"cabinetokays5451crorerailwaymultitrackingprojectacrosswestbengaljharkhand",
-"piyushgoyalsays3districtsacrossbengaljharkhandtogetmajorrailwayupgraders5451croreproje",
-"pmmodihailsmegainfrapushascabinetapprovesprojectsworthoverrs13000croreforrailwaymultitrack",
-"bengalurussatelliteringroadprojectfacesovertwoyearsofdelaysamidrailwaybharatmala",
-"cabinetapprovesfiverailwaymultitrackingprojectsworthrs10021croreacrossfourstates",
-"cabinetclearsrs6969crore4lanehighwayprojectinuttarpradesh",
-"willensurestrongconnectivitypmmodihailscabinetdecisiononrailwayprojects",
-"govtlookstoexpandinvitmodelbeyondhighwayspowertomobilisecapitalforinfrastructuredipamsect",
-"governmentplanstoexpandinvitmodelbeyondhighwaysandpowertoraisefundsforinfrastructure",
-"cabinetapproves78daysproductivitylinkedbonusforrailwayemployees",
-"cabinetapprovesindianrailwaysfirstsemihighspeedprojectbetweenahmedabadanddholera",
-"cabinetapprovesfourrailwaymultitrackingprojectsworthrs9450crore",
-"cabinetapprovesrailwaymultitrackingprojectsworthrs18509croreacrossfourstates",
-"cabinetapprovestwoflyoversondelhismbroad",
-"tendersfloatedfor4299crorebikkavoluduvvadaraillinestoeasecongestionaroundvisakhapatnam",
-"cabinetclearsrs18662croreunderwaterroadrailtunnelunderbrahmaputrainassam",
-"jupiterwagonsformsjvwithsouthkoreaswoojinformetropropulsionbiz",
-"pmmodiapplaudsmajorrailwayprojectsboostingconnectivityacrosssixindianstates"
-],
 "Ship Building & Allied Services": [
+"cabinetapprovesindiamyanmarcoastalshippingagreementtoboostmaritimeconnectivityandbilateral",
 "cabinetapprovessagarmala20forcoastalandmaritimedevelopment",
 "cabinetapproves8873croresagarmala20schemetoboostportinfrastructure",
+"unioncabinetapprovessagarmala20withoutlayofrs8872croretoboostportleddevelopment",
+"cabinetapprovesindiamyanmarcoastalshippingagreementtoboostmaritimeconnectivitytrade",
+"coastguardsofindiaomandiscusswaystobolstermaritimecooperation",
 "halsnewgenerationmaritimeutilityhelicopterclearsmaidenflighttest",
 "cabinetclears12980crorebharatmaritimeinsurancepooltoreduceexternaldependency",
 "defenceindexsurges5intwodayshaldynamatictechhit52weekhighs",
@@ -4384,8 +4481,12 @@
 "adanigroupsvizhinjamportstakesalekeralamassemblyrecordscontradictstatesclaimofbeingkeptint"
 ],
 "Shipping": [
+"cabinetapprovesindiamyanmarcoastalshippingagreementtoboostmaritimeconnectivityandbilateral",
 "cabinetapprovessagarmala20forcoastalandmaritimedevelopment",
 "cabinetapproves8873croresagarmala20schemetoboostportinfrastructure",
+"unioncabinetapprovessagarmala20withoutlayofrs8872croretoboostportleddevelopment",
+"cabinetapprovesindiamyanmarcoastalshippingagreementtoboostmaritimeconnectivitytrade",
+"coastguardsofindiaomandiscusswaystobolstermaritimecooperation",
 "halsnewgenerationmaritimeutilityhelicopterclearsmaidenflighttest",
 "cabinetclears12980crorebharatmaritimeinsurancepooltoreduceexternaldependency",
 "2014crorefornewassamgreenfieldairport4000croreboosttotamilnaduportunioncabinetsbigdecision",
@@ -4398,8 +4499,12 @@
 "adanigroupsvizhinjamportstakesalekeralamassemblyrecordscontradictstatesclaimofbeingkeptint"
 ],
 "Port & Port services": [
+"cabinetapprovesindiamyanmarcoastalshippingagreementtoboostmaritimeconnectivityandbilateral",
 "cabinetapprovessagarmala20forcoastalandmaritimedevelopment",
 "cabinetapproves8873croresagarmala20schemetoboostportinfrastructure",
+"unioncabinetapprovessagarmala20withoutlayofrs8872croretoboostportleddevelopment",
+"cabinetapprovesindiamyanmarcoastalshippingagreementtoboostmaritimeconnectivitytrade",
+"coastguardsofindiaomandiscusswaystobolstermaritimecooperation",
 "halsnewgenerationmaritimeutilityhelicopterclearsmaidenflighttest",
 "cabinetclears12980crorebharatmaritimeinsurancepooltoreduceexternaldependency",
 "2014crorefornewassamgreenfieldairport4000croreboosttotamilnaduportunioncabinetsbigdecision",
@@ -4410,6 +4515,83 @@
 "indiasfirstportbasedemethanolplanttocomeupingujaratskandlawithinvestmentofrs2300crore",
 "hyundaisamsungeyeindiasshipbuildingpushascentrelinesuprs69725crorepackage",
 "adanigroupsvizhinjamportstakesalekeralamassemblyrecordscontradictstatesclaimofbeingkeptint"
+],
+"Railway Wagons": [
+"cabinetapprovesgumanimaldatownraillineexpansionproject",
+"cabinetapprovesrs5451crorerailwaymultitrackingprojectinwestbengaljharkhand",
+"cabinetapprovesrs5451crorerailprojectbetweenjharkhandandwestbengal",
+"cabinetapprovesrs5451crorerailprojectnewgangabridgebetweenjharkhandandbengal",
+"cabinetokays5451crorerailwaymultitrackingprojectacrosswestbengaljharkhand",
+"piyushgoyalsays3districtsacrossbengaljharkhandtogetmajorrailwayupgraders5451croreproje",
+"unioncabinetapprovesrs5451crorerailprojecthowbengaljharkhandwillbenefit",
+"piyushgoyalsays3districtsacrossbengaljharkhandwillgetmajorrailwayupgraders5451crorepro",
+"cabinetclears5451crorerailwayproject8873croresagarmala20scheme",
+"pmmodihailsmegainfrapushascabinetapprovesprojectsworthoverrs13000croreforrailwaymultitrack",
+"bengalurussatelliteringroadprojectfacesovertwoyearsofdelaysamidrailwaybharatmala",
+"cabinetapprovesfiverailwaymultitrackingprojectsworthrs10021croreacrossfourstates",
+"willensurestrongconnectivitypmmodihailscabinetdecisiononrailwayprojects",
+"cabinetapproves78daysproductivitylinkedbonusforrailwayemployees",
+"cabinetapprovesindianrailwaysfirstsemihighspeedprojectbetweenahmedabadanddholera",
+"cabinetapprovesfourrailwaymultitrackingprojectsworthrs9450crore",
+"cabinetapprovesrailwaymultitrackingprojectsworthrs18509croreacrossfourstates",
+"tendersfloatedfor4299crorebikkavoluduvvadaraillinestoeasecongestionaroundvisakhapatnam",
+"cabinetclearsrs18662croreunderwaterroadrailtunnelunderbrahmaputrainassam",
+"jupiterwagonsformsjvwithsouthkoreaswoojinformetropropulsionbiz",
+"pmmodiapplaudsmajorrailwayprojectsboostingconnectivityacrosssixindianstates"
+],
+"Civil Construction": [
+"cabinetapprovesgumanimaldatownraillineexpansionproject",
+"cabinetapprovesrs5451crorerailwaymultitrackingprojectinwestbengaljharkhand",
+"cabinetapprovesrs5451crorerailprojectbetweenjharkhandandwestbengal",
+"cabinetapprovesrs5451crorerailprojectnewgangabridgebetweenjharkhandandbengal",
+"cabinetokays5451crorerailwaymultitrackingprojectacrosswestbengaljharkhand",
+"piyushgoyalsays3districtsacrossbengaljharkhandtogetmajorrailwayupgraders5451croreproje",
+"unioncabinetapprovesrs5451crorerailprojecthowbengaljharkhandwillbenefit",
+"piyushgoyalsays3districtsacrossbengaljharkhandwillgetmajorrailwayupgraders5451crorepro",
+"cabinetclears5451crorerailwayproject8873croresagarmala20scheme",
+"pmmodihailsmegainfrapushascabinetapprovesprojectsworthoverrs13000croreforrailwaymultitrack",
+"bengalurussatelliteringroadprojectfacesovertwoyearsofdelaysamidrailwaybharatmala",
+"cabinetapprovesfiverailwaymultitrackingprojectsworthrs10021croreacrossfourstates",
+"cabinetclearsrs6969crore4lanehighwayprojectinuttarpradesh",
+"willensurestrongconnectivitypmmodihailscabinetdecisiononrailwayprojects",
+"govtlookstoexpandinvitmodelbeyondhighwayspowertomobilisecapitalforinfrastructuredipamsect",
+"governmentplanstoexpandinvitmodelbeyondhighwaysandpowertoraisefundsforinfrastructure",
+"cabinetapproves78daysproductivitylinkedbonusforrailwayemployees",
+"cabinetapprovesindianrailwaysfirstsemihighspeedprojectbetweenahmedabadanddholera",
+"cabinetapprovesfourrailwaymultitrackingprojectsworthrs9450crore",
+"cabinetapprovesrailwaymultitrackingprojectsworthrs18509croreacrossfourstates",
+"cabinetapprovestwoflyoversondelhismbroad",
+"tendersfloatedfor4299crorebikkavoluduvvadaraillinestoeasecongestionaroundvisakhapatnam",
+"cabinetclearsrs18662croreunderwaterroadrailtunnelunderbrahmaputrainassam",
+"jupiterwagonsformsjvwithsouthkoreaswoojinformetropropulsionbiz",
+"pmmodiapplaudsmajorrailwayprojectsboostingconnectivityacrosssixindianstates"
+],
+"Coal": [
+"stockstowatchtodaydec10sailcoalindiahalmphasisgrowwmeeshoandmore",
+"renewcoalindiaseeklowerincentivesundercentres7280crorerareearthmagnetscheme",
+"govtclearscoalindiathreeothersforrareearthmagnetproduction"
+],
+"Life Insurance": [
+"indiaregulatormaydiluteproposedinsurancedistributionreformsindustrysourcessay",
+"irdaimaydiluteproposedinsurancedistributionreformsafterpushback",
+"irdaimaydiluteproposedinsurancedistributionreformsindustrysourcessay",
+"insurancesectorroundupbiggestmadealsof2026",
+"cabinetclears12980crorebharatmaritimeinsurancepooltoreduceexternaldependency",
+"insurancemustexpandat152xgdpgrowthrateirdaichairmanajayseth",
+"unioncabinetapprovesprudentialsfdiproposalinbhartilifeinsurance",
+"carbikeinsurancerulesmaychangegovtplanshigherpremiumsnofuelwithoutinsuranceaspartofmaj",
+"blackstonebringsinformerhdfcergoceoriteshkumarforindiainsuranceventure"
+],
+"General Insurance": [
+"indiaregulatormaydiluteproposedinsurancedistributionreformsindustrysourcessay",
+"irdaimaydiluteproposedinsurancedistributionreformsafterpushback",
+"irdaimaydiluteproposedinsurancedistributionreformsindustrysourcessay",
+"insurancesectorroundupbiggestmadealsof2026",
+"cabinetclears12980crorebharatmaritimeinsurancepooltoreduceexternaldependency",
+"insurancemustexpandat152xgdpgrowthrateirdaichairmanajayseth",
+"unioncabinetapprovesprudentialsfdiproposalinbhartilifeinsurance",
+"carbikeinsurancerulesmaychangegovtplanshigherpremiumsnofuelwithoutinsuranceaspartofmaj",
+"blackstonebringsinformerhdfcergoceoriteshkumarforindiainsuranceventure"
 ],
 "Computers Hardware & Equipments": [
 "stockpickstodaylgelectronicstataconsumertitanstarhealtheternalandmoreonbrokeragesradar",
@@ -4450,6 +4632,48 @@
 "cabinetapprovesrs25530croresarthakpdsschemetomodernisepublicdistributionsystem",
 "amonthafterliftingofbanwheatexportsrisefourfoldshowsdata",
 "noplantoreduceimportdutiesonpulsesofficial"
+],
+"Other Textile Products": [
+"centreapproves10600croreplischemetoboosttechnicaltextilessectorgirirajsingh",
+"cottonimportsmayrise30asoutputhits20yearlow",
+"arvindgokaldassrf7stocksinfocusasgovtpreparestoopenround4oftextilepli",
+"indiaustradetalksthechallengeforindiastextileexportersgoesbeyondtariffs",
+"citiurgesextensionofcottonimportdutywaiveramidfallingdomesticoutput",
+"cottonsectorgets5659croreboost32lakhfarmerstobenefit",
+"cottonoutputshortfallsimaseeksfiveyearimportdutywaiver",
+"indiastextileindustrypoisedtoachieve350billiontargetby2030girirajsingh",
+"governmentextendsimportdutyexemptionforcotton",
+"indiaextendscottonimportdutyexemptiontilldecember31toeasetextilecosts",
+"indiaextendscottonimportdutyexemptiontilldecember31",
+"indiaextendsdutyfreecottonimportsbytwomonthstoeasedomesticprices",
+"textileministrytoreopenapplicationportalforplischeme",
+"karnatakarankssecondinplischemefortextilesandjobcreation",
+"textilesministrytoreopenplischemeapplicationportalfromnovember1",
+"textilesplischemereopenswithlower100croreturnoverthreshold",
+"textilesplischemeround4applicationsopennovember1turnoverthresholdcut",
+"textileindustrywelcomeschangesinplischeme",
+"indiamayextenddutyfreecottonimportstilldecemberamidtightsupplies"
+],
+"Garments & Apparels": [
+"centreapproves10600croreplischemetoboosttechnicaltextilessectorgirirajsingh",
+"cottonimportsmayrise30asoutputhits20yearlow",
+"arvindgokaldassrf7stocksinfocusasgovtpreparestoopenround4oftextilepli",
+"indiaustradetalksthechallengeforindiastextileexportersgoesbeyondtariffs",
+"citiurgesextensionofcottonimportdutywaiveramidfallingdomesticoutput",
+"cottonsectorgets5659croreboost32lakhfarmerstobenefit",
+"cottonoutputshortfallsimaseeksfiveyearimportdutywaiver",
+"indiastextileindustrypoisedtoachieve350billiontargetby2030girirajsingh",
+"governmentextendsimportdutyexemptionforcotton",
+"indiaextendscottonimportdutyexemptiontilldecember31toeasetextilecosts",
+"indiaextendscottonimportdutyexemptiontilldecember31",
+"indiaextendsdutyfreecottonimportsbytwomonthstoeasedomesticprices",
+"textileministrytoreopenapplicationportalforplischeme",
+"karnatakarankssecondinplischemefortextilesandjobcreation",
+"textilesministrytoreopenplischemeapplicationportalfromnovember1",
+"textilesplischemereopenswithlower100croreturnoverthreshold",
+"textilesplischemeround4applicationsopennovember1turnoverthresholdcut",
+"textileindustrywelcomeschangesinplischeme",
+"indiamayextenddutyfreecottonimportstilldecemberamidtightsupplies"
 ],
 "Breweries & Distilleries": [
 "delhicabinetapprovesnewexcisepolicyfromapril2027retailliquorpricesmayrise",
@@ -4768,48 +4992,6 @@
 "samvat2083canautostocksbeatthegsthangoverafteran82rallyand35crash",
 "navratricarsalesfall22aslastyearsgstcuteffectfadesevsalesrise27",
 "indiasfestivecarbuyingjoyridemayhitpricehikebump"
-],
-"Coal": [
-"renewcoalindiaseeklowerincentivesundercentres7280crorerareearthmagnetscheme",
-"govtclearscoalindiathreeothersforrareearthmagnetproduction"
-],
-"Other Textile Products": [
-"arvindgokaldassrf7stocksinfocusasgovtpreparestoopenround4oftextilepli",
-"indiaustradetalksthechallengeforindiastextileexportersgoesbeyondtariffs",
-"citiurgesextensionofcottonimportdutywaiveramidfallingdomesticoutput",
-"cottonsectorgets5659croreboost32lakhfarmerstobenefit",
-"cottonoutputshortfallsimaseeksfiveyearimportdutywaiver",
-"indiastextileindustrypoisedtoachieve350billiontargetby2030girirajsingh",
-"governmentextendsimportdutyexemptionforcotton",
-"indiaextendscottonimportdutyexemptiontilldecember31toeasetextilecosts",
-"indiaextendscottonimportdutyexemptiontilldecember31",
-"indiaextendsdutyfreecottonimportsbytwomonthstoeasedomesticprices",
-"textileministrytoreopenapplicationportalforplischeme",
-"karnatakarankssecondinplischemefortextilesandjobcreation",
-"textilesministrytoreopenplischemeapplicationportalfromnovember1",
-"textilesplischemereopenswithlower100croreturnoverthreshold",
-"textilesplischemeround4applicationsopennovember1turnoverthresholdcut",
-"textileindustrywelcomeschangesinplischeme",
-"indiamayextenddutyfreecottonimportstilldecemberamidtightsupplies"
-],
-"Garments & Apparels": [
-"arvindgokaldassrf7stocksinfocusasgovtpreparestoopenround4oftextilepli",
-"indiaustradetalksthechallengeforindiastextileexportersgoesbeyondtariffs",
-"citiurgesextensionofcottonimportdutywaiveramidfallingdomesticoutput",
-"cottonsectorgets5659croreboost32lakhfarmerstobenefit",
-"cottonoutputshortfallsimaseeksfiveyearimportdutywaiver",
-"indiastextileindustrypoisedtoachieve350billiontargetby2030girirajsingh",
-"governmentextendsimportdutyexemptionforcotton",
-"indiaextendscottonimportdutyexemptiontilldecember31toeasetextilecosts",
-"indiaextendscottonimportdutyexemptiontilldecember31",
-"indiaextendsdutyfreecottonimportsbytwomonthstoeasedomesticprices",
-"textileministrytoreopenapplicationportalforplischeme",
-"karnatakarankssecondinplischemefortextilesandjobcreation",
-"textilesministrytoreopenplischemeapplicationportalfromnovember1",
-"textilesplischemereopenswithlower100croreturnoverthreshold",
-"textilesplischemeround4applicationsopennovember1turnoverthresholdcut",
-"textileindustrywelcomeschangesinplischeme",
-"indiamayextenddutyfreecottonimportstilldecemberamidtightsupplies"
 ],
 "Telecom - Cellular & Fixed line services": [
 "governmentnotifies62500croremobilephonemanufacturingschemetoboostdomesticvalueaddition",
