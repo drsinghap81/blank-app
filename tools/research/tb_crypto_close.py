@@ -1,6 +1,7 @@
 """10 Dec 2026 (Amritpal, after 5 straight Top Bottom BTC paper losses, 3 of them entry-day stops on wicks: "Is the high low wick a
 problem" -> "Yes" to testing close-based rules).
-Top Bottom, INDEX rules 1/2/2 (the crypto paper bot), both sides, buffer 0.05%, daily UTC candles (Yahoo BTC-USD 2014+, ETH-USD 2017+),
+Top Bottom, INDEX rules 1/2/2 (the crypto paper bot), both sides, buffer 0.05%, daily UTC candles built from Binance USDT-M 5m bars
+(2020+; the 5m bars give the exact order of the entry and the entry-day stop: version A0),
 CoinDCX cost 0.15% a round trip, 1x compounded. Versions:
   A  wick entry (buy/sell-stop) + entry-day stop live all day on wicks (= the paper bot)          [run_live day_sl_fill=intraday]
   B  wick entry + entry-day stop checked on the CLOSE, booked at the stop                           [run_live day_sl_fill=stop]
@@ -39,6 +40,18 @@ def engine(df, entry="wick", stop="wick", day="intraday"):
 
     def daystop(i, s, px):
         st = px * (1 - s * DAY / 100)
+        if day == "exact":     # 5-minute bars: the stop counts only if touched AFTER the entry fill that day
+            m = M5.get(idx[i].normalize())
+            if m is None:
+                return
+            mh, ml = m
+            k = np.argmax(mh >= px) if s > 0 else np.argmax(ml <= px)
+            if s > 0 and not (mh >= px).any() or s < 0 and not (ml <= px).any():
+                k = 0
+            after = ml[k + 1:] if s > 0 else mh[k + 1:]
+            if len(after) and ((s > 0 and after.min() <= st) or (s < 0 and after.max() >= st)):
+                close(i, st, "day SL")
+            return
         if day == "intraday":
             if (s > 0 and l[i] <= st) or (s < 0 and h[i] >= st):
                 close(i, st, "day SL")
@@ -116,14 +129,21 @@ def stats(T, a=None, b=None):
     return f"{len(x) / yrs:.0f}/yr win {(x.r > 0).mean() * 100:.0f}% PF {pf:.2f} {eq[-1] ** (1 / yrs) * 100 - 100:+.0f}%/yr dd {dd * 100:.0f}%"
 
 
-for coin in ("BTC-USD", "ETH-USD"):
-    df = yh(coin); end = df.index[-1]
+import runpy
+SQ = runpy.run_path(os.path.join(HERE, "crypto_sma_squeeze.py"), run_name="lib")
+for coin, bsym in (("BTC-USD", "BTCUSDT"), ("ETH-USD", "ETHUSDT")):
+    d5 = SQ["load"](bsym, (2020, 1))
+    M5 = {k: (g.h.values, g.l.values) for k, g in d5.groupby(d5.index.normalize())}
+    df = d5.resample("1D").agg(dict(o="first", h="max", l="min", c="last")).dropna().rename(columns=dict(o="Open", h="High", l="Low", c="Close"))
+    df = df[df.index < df.index[-1]]   # drop a partial last day
+    end = df.index[-1]
     print(f"R| == {coin} {df.index[0].date()} -> {end.date()}", flush=True)
     for fill in ("intraday", "close"):
         t = tbb.run_live(df, tbb.Params(buffer_pct=BUF, buffer_pts=0, event_exit=False, day_sl_pct=DAY, max_sl_pct=MAX, be_pct=BE, gap_pct=GAP, day_sl_fill=fill))
         t = t[~t.Open] if "Open" in t else t; m = engine(df, "wick", "wick", fill)
         print(f"R| {coin} engine check {fill}: run_live {len(t)} trades, sum {(t.Pct / 100 - COST).sum() * 100:+.0f}% | this engine {len(m)} trades, sum {m.r.sum() * 100:+.0f}%", flush=True)
-    V = {"A wick entry, day stop on wicks (paper bot)": ("wick", "wick", "intraday"),
+    V = {"A0 wick entry, day stop live all day, EXACT order from 5m bars (= the paper bot)": ("wick", "wick", "exact"),
+         "A wick entry, day stop on wicks, pessimistic (low assumed after entry)": ("wick", "wick", "intraday"),
          "B wick entry, day stop on close at stop": ("wick", "wick", "stop"),
          "C wick entry, day stop on close at close": ("wick", "wick", "close"),
          "D wick entry, ALL stops on the close": ("wick", "close", "close"),
@@ -134,6 +154,6 @@ for coin in ("BTC-USD", "ETH-USD"):
         rows = [("all", stats(T))] + [(f"last {y}y", stats(T, end - pd.DateOffset(years=y), end + pd.Timedelta(days=1))) for y in (1, 2, 3)] + \
                [("2018-23", stats(T, pd.Timestamp("2018-01-01"), pd.Timestamp("2024-01-01"))), ("2024-26", stats(T, pd.Timestamp("2024-01-01"), end + pd.Timedelta(days=1)))]
         print(f"R| {coin} {lab} | " + " | ".join(f"{k}: {v}" for k, v in rows), flush=True)
-        if lab.startswith("A") or lab.startswith("E") or lab.startswith("D"):
+        if lab[:1] in "ADE":
             ds = T[T.why == "day SL"]
             print(f"R| {coin} {lab[:1]} exits: " + ", ".join(f"{k} {v}" for k, v in T.why.value_counts().items()) + f" | day-SL trades avg {ds.r.mean() * 100 if len(ds) else 0:+.2f}%", flush=True)
