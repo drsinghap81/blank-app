@@ -1,13 +1,13 @@
 {
- "updated": "2026-12-09T11:15:02Z",
+ "updated": "2026-12-10T02:58:13Z",
  "start": "2026-11-27",
  "capital": 10000.0,
  "rules": "index 1/2/2, buffer 0.05%, cost 0.1%",
  "note": "Paper only - no orders. Daily UTC candles; trades from completed days.",
  "coins": {
   "BTC": {
-   "price": 48515.85,
-   "last_day": "2026-12-08",
+   "price": 48941.07,
+   "last_day": "2026-12-09",
    "both": {
     "equity": 9419.97,
     "ret_pct": -5.8,
@@ -55,11 +55,18 @@
       "pnl": -145.1
      }
     ],
-    "pos": null,
-    "buy_lvl": 47427.14,
-    "sell_lvl": 42996.83,
+    "pos": {
+     "side": "BUY",
+     "entry_date": "2026-12-09",
+     "entry": 47427.14,
+     "stop": 47427.14,
+     "open_pct": 3.19,
+     "open_pnl": 300.7
+    },
+    "buy_lvl": null,
+    "sell_lvl": null,
     "top": 47403.43,
-    "bot": 43018.34
+    "bot": 47297.52
    },
    "buy": {
     "equity": 9701.3,
@@ -88,16 +95,23 @@
       "pnl": -210.0
      }
     ],
-    "pos": null,
-    "buy_lvl": 47427.14,
+    "pos": {
+     "side": "BUY",
+     "entry_date": "2026-12-09",
+     "entry": 47427.14,
+     "stop": 47427.14,
+     "open_pct": 3.19,
+     "open_pnl": 309.68
+    },
+    "buy_lvl": null,
     "sell_lvl": null,
     "top": 47403.43,
-    "bot": 43018.34
+    "bot": 47297.52
    }
   },
   "ETH": {
-   "price": 1446.1,
-   "last_day": "2026-12-08",
+   "price": 1483.46,
+   "last_day": "2026-12-09",
    "both": {
     "equity": 9673.62,
     "ret_pct": -3.26,
@@ -135,11 +149,18 @@
       "pnl": -110.0
      }
     ],
-    "pos": null,
-    "buy_lvl": 1442.82,
-    "sell_lvl": 1327.22,
+    "pos": {
+     "side": "BUY",
+     "entry_date": "2026-12-09",
+     "entry": 1442.82,
+     "stop": 1442.82,
+     "open_pct": 2.82,
+     "open_pnl": 272.48
+    },
+    "buy_lvl": null,
+    "sell_lvl": null,
     "top": 1442.1,
-    "bot": 1327.89
+    "bot": 1428.83
    },
    "buy": {
     "equity": 9781.21,
@@ -168,11 +189,18 @@
       "pnl": -110.0
      }
     ],
-    "pos": null,
-    "buy_lvl": 1442.82,
+    "pos": {
+     "side": "BUY",
+     "entry_date": "2026-12-09",
+     "entry": 1442.82,
+     "stop": 1442.82,
+     "open_pct": 2.82,
+     "open_pnl": 275.51
+    },
+    "buy_lvl": null,
     "sell_lvl": null,
     "top": 1442.1,
-    "bot": 1327.89
+    "bot": 1428.83
    }
   }
  }
