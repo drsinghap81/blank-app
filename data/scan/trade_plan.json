@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-10 10:27 UTC",
+"generated": "2026-12-10 21:25 UTC",
 "market": "NSE",
 "watch_only": false,
 "asof": "2026-12-09",
@@ -741,11 +741,11 @@
 "morning_rule": false,
 "r3m": 14.9,
 "mom_parts": {
-"stock": null,
+"stock": 71.5,
 "size": 55.9,
 "sector": 76.4
 },
-"mom_score": 66.2
+"mom_score": 67.9
 },
 {
 "id": "WAIT-ZYDUSLIFE",
@@ -1621,58 +1621,6 @@
 "mom_score": 64.2
 },
 {
-"id": "PR-FILATEX-2026-12-04",
-"symbol": "FILATEX",
-"name": "",
-"system": "Pulse rotation",
-"bucket": "pr",
-"kind": "PR",
-"order": "LIMIT",
-"when": "next open (Monday after the Friday pick)",
-"side": "BUY",
-"price": 116.91,
-"ref": 115.75,
-"stop": 92.6,
-"exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry Other Textile Products (top-10% Pulse + Leading/Improving), 3-month 51.6%, rank 2 \u00b7 NEW this week; equal weight; safety stop 20% below",
-"score": 0,
-"value_cr": null,
-"rank": 8,
-"risk_pct": 20.0,
-"lane": null,
-"group": "Other Textile Products",
-"ind": "Other Textile Products",
-"ind_members": [
-"ICIL",
-"FILATEX",
-"FAZE3Q",
-"SPORTKING",
-"WELSPUNLIV",
-"INDORAMA",
-"MANOMAY",
-"GHCLTEXTIL",
-"HIMATSEIDE",
-"NITINSPIN",
-"KPRMILL",
-"BOMDYEING",
-"GARFIBRES",
-"VTL",
-"RAYMONDLSL",
-"GANECOS",
-"SWARAJ"
-],
-"morning_rule": true,
-"r3m": 51.1,
-"size_index": "NIFTY SMALLCAP 250",
-"sector_index": null,
-"mom_parts": {
-"stock": 70.7,
-"size": 55.9,
-"sector": null
-},
-"mom_score": 63.3
-},
-{
 "id": "PR-INDHOTEL-2026-12-04",
 "symbol": "INDHOTEL",
 "name": "",
@@ -1689,7 +1637,7 @@
 "note": "industry Hotels & Resorts (top-10% Pulse + Leading/Improving), 3-month 27.2%, rank 9 \u00b7 NEW this week; equal weight; safety stop 20% below",
 "score": 0,
 "value_cr": null,
-"rank": 9,
+"rank": 8,
 "risk_pct": 20.0,
 "lane": null,
 "group": "Hotels & Resorts",
@@ -1834,7 +1782,7 @@
 "note": "industry Castings & Forgings (top-10% Pulse + Leading/Improving), 3-month 65.7%, rank None; equal weight; safety stop 20% below",
 "score": 0,
 "value_cr": null,
-"rank": 10,
+"rank": 9,
 "risk_pct": 20.0,
 "lane": null,
 "group": "Castings & Forgings",
@@ -1933,6 +1881,58 @@
 "sector": 54.8
 },
 "mom_score": 57.4
+},
+{
+"id": "PR-FILATEX-2026-12-04",
+"symbol": "FILATEX",
+"name": "",
+"system": "Pulse rotation",
+"bucket": "pr",
+"kind": "PR",
+"order": "LIMIT",
+"when": "next open (Monday after the Friday pick)",
+"side": "BUY",
+"price": 116.91,
+"ref": 115.75,
+"stop": 92.6,
+"exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
+"note": "industry Other Textile Products (top-10% Pulse + Leading/Improving), 3-month 51.6%, rank 2 \u00b7 NEW this week; equal weight; safety stop 20% below",
+"score": 0,
+"value_cr": null,
+"rank": 10,
+"risk_pct": 20.0,
+"lane": null,
+"group": "Other Textile Products",
+"ind": "Other Textile Products",
+"ind_members": [
+"ICIL",
+"FILATEX",
+"FAZE3Q",
+"SPORTKING",
+"WELSPUNLIV",
+"INDORAMA",
+"MANOMAY",
+"GHCLTEXTIL",
+"HIMATSEIDE",
+"NITINSPIN",
+"KPRMILL",
+"BOMDYEING",
+"GARFIBRES",
+"VTL",
+"RAYMONDLSL",
+"GANECOS",
+"SWARAJ"
+],
+"morning_rule": true,
+"r3m": 52.0,
+"size_index": "NIFTY SMALLCAP 250",
+"sector_index": null,
+"mom_parts": {
+"stock": null,
+"size": 55.9,
+"sector": null
+},
+"mom_score": 55.9
 },
 {
 "id": "T921-MPHASIS-2026-12-09",
@@ -2949,11 +2949,11 @@
 "morning_rule": false,
 "r3m": 14.9,
 "mom_parts": {
-"stock": null,
+"stock": 71.5,
 "size": 55.9,
 "sector": 76.4
 },
-"mom_score": 66.2
+"mom_score": 67.9
 },
 {
 "id": "WATCH-PERSISTENT",
