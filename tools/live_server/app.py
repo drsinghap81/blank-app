@@ -8439,6 +8439,73 @@ def _tok_of(exch, tsym):
     return None
 
 
+_SC = {}          # symbol -> (day fetched, daily candles)
+
+
+def _sys_trades(J):
+    """10 Dec 2026 (Amritpal: "closing basis chart of my holdings negating manual buys and sells"): the stock trades the app's systems
+    made - open and closed - leaving out My picks, adopted holdings (bought by hand, later handed to a system) and still-waiting GTTs."""
+    out = []
+    keep = lambda e: e.get("system") and e.get("system") != "My pick" and e.get("kind") not in ("MY_GTT", "ADOPT")  # noqa: E731
+    for sym, e in J.items():
+        if sym.startswith("_") or not isinstance(e, dict) or not keep(e) or (e.get("state") or "open") in ("pending", "cancelled"):
+            continue
+        if e.get("entry") and e.get("qty"):
+            out.append(dict(sym=sym, sys=e["system"], d0=str(e.get("filled") or e.get("since"))[:10], entry=float(e["entry"]), qty=int(e["qty"]), d1=None, exit=None))
+    for k, e in (J.get("_done") or {}).items():
+        if not isinstance(e, dict) or not keep(e) or e.get("state") == "cancelled" or not e.get("exit") or not e.get("entry") or not e.get("qty"):
+            continue
+        out.append(dict(sym=k.split(":")[0], sys=e["system"], d0=str(e.get("filled") or e.get("since"))[:10], entry=float(e["entry"]), qty=int(e["qty"]),
+                        d1=str(e.get("ended"))[:10], exit=float(e["exit"])))
+    return out
+
+
+def sys_curve(J=None, candles=None):
+    """daily-close P&L of the system trades only: open trades marked at each day's close, closed trades at their exit price from the
+    exit day on. -> dict(days=[{d, pnl, inv, n}], trades=[...], missing=[symbols without candles])."""
+    T = _sys_trades(J if J is not None else journal())
+    if not T:
+        return dict(days=[], trades=[], missing=[])
+    d0 = min(t["d0"] for t in T); today = ist_now().date().isoformat(); C, missing = {}, []
+    for sym in sorted({t["sym"] for t in T}):
+        try:
+            if candles is not None:
+                rows = candles(sym)
+            else:
+                hit = _SC.get(sym)
+                if not hit or hit[0] != today:
+                    days = max(30, (ist_now().date() - date.fromisoformat(d0)).days + 10)
+                    _SC[sym] = (today, broker.daily_candles(sym, days=min(days, 800)))
+                rows = _SC[sym][1]
+            C[sym] = {r[0]: float(r[4]) for r in rows}
+        except Exception:  # noqa: BLE001
+            missing.append(sym)
+    dates = sorted({d for c in C.values() for d in c if d >= d0})
+    last = {}; out = []
+    for d in dates:
+        pnl = inv = 0.0; n = 0
+        for t in T:
+            if t["d0"] > d:
+                continue
+            if t["d1"] and t["d1"] <= d:
+                pnl += (t["exit"] - t["entry"]) * t["qty"]; continue
+            c = C.get(t["sym"], {}).get(d)
+            if c is not None:
+                last[t["sym"]] = c
+            px = last.get(t["sym"], t["entry"])
+            pnl += (px - t["entry"]) * t["qty"]; inv += t["entry"] * t["qty"]; n += 1
+        out.append(dict(d=d, pnl=round(pnl), inv=round(inv), n=n))
+    for t in T:
+        px = t["exit"] if t["exit"] is not None else last.get(t["sym"])
+        t["pnl"] = round((px - t["entry"]) * t["qty"]) if px is not None else None
+    return dict(days=out, trades=sorted(T, key=lambda t: t["d0"]), missing=missing)
+
+
+@app.get("/api/portfolio/system_curve")
+def portfolio_system_curve(_=Depends(auth)):
+    return sys_curve()
+
+
 @app.get("/api/auto/trades")
 def auto_trades(days: int = 30, _=Depends(auth)):
     """read-only: open and recent trades of every bot, with the stop / target / exit each one used and where its chart comes from."""

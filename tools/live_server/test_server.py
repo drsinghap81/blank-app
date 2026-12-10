@@ -1391,6 +1391,21 @@ def test_cash_half_switch(tmp_path):
     assert A.margin_check(force=True)["cash_block"] == ""
 
 
+def test_system_curve(tmp_path):
+    """10 Dec 2026: Portfolio's closing-price chart counts only the systems' trades (no My picks, adopted or waiting buys)."""
+    A, c = client(tmp_path)
+    J = {"AAA": dict(system="Monthly ATH", kind="ATH", entry=100.0, qty=10, filled="2026-12-01", state="open"),
+         "MINE": dict(system="My pick", kind="MY_GTT", entry=50.0, qty=10, filled="2026-12-01", state="open"),
+         "ADP": dict(system="Trend 9/21", kind="ADOPT", entry=50.0, qty=10, since="2026-12-01", state="open"),
+         "WAIT": dict(system="Weekly cup", kind="WK", entry=50.0, qty=10, since="2026-12-01", state="pending"),
+         "_done": {"BBB:2026-12-03": dict(system="Daily cup", entry=200.0, exit=180.0, qty=5, filled="2026-12-01", ended="2026-12-03", state="stopped")}}
+    K = {"AAA": [("2026-12-01", 0, 0, 0, 101.0), ("2026-12-02", 0, 0, 0, 105.0), ("2026-12-03", 0, 0, 0, 104.0)],
+         "BBB": [("2026-12-01", 0, 0, 0, 198.0), ("2026-12-02", 0, 0, 0, 190.0), ("2026-12-03", 0, 0, 0, 181.0)]}
+    r = A.sys_curve(J, candles=lambda s: K[s])
+    assert {t["sym"] for t in r["trades"]} == {"AAA", "BBB"}
+    assert [x["pnl"] for x in r["days"]] == [10 - 10, 50 - 50, 40 - 100] and r["days"][-1]["n"] == 1
+
+
 def test_moomoo_connect_form(tmp_path):
     """24 Nov 2026: Connect moomoo - only moomoo's https link, app password + MOOMOO; the login password goes only to a 600 file, never the log."""
     import json as _j

@@ -7666,7 +7666,30 @@ async function loadPortfolio() {
     const P = pfLoad(); const key = (L) => L.map((x) => `${x.s}:${x.q}`).sort().join('|'); const N = pfFromAngel(state._angelH, P);
     if (key(N) !== key(P.h)) { P.h = N; pfSave(P); toast(`Matched to Angel One: ${N.length} holdings`); }
   }
-  renderPortfolio(); p20Box();
+  renderPortfolio(); p20Box(); scBox();
+}
+
+/* 10 Dec 2026 (Amritpal: "closing basis chart of my holdings negating manual buys and sells"): P&L of the systems' own stock trades,
+   marked at each day's close (closed trades at their exit) - My picks, adopted holdings and hand trades left out. Server: /api/portfolio/system_curve */
+async function scBox() {
+  const host = $('#view-pf'); if (!host || !isOwner()) return;
+  let box = host.querySelector('#scurve'); if (!box) { box = document.createElement('section'); box.id = 'scurve'; box.className = 'p20'; host.prepend(box); }
+  box.innerHTML = '<div class="p20-h"><b>System trades · daily close</b></div><p class="muted">Loading closing prices from Angel…</p>';
+  let J; try { J = await lvApi('/api/portfolio/system_curve', { timeout: 90000 }); } catch (e) { box.innerHTML = `<div class="p20-h"><b>System trades · daily close</b></div><p class="muted">${esc(e.message)}</p>`; return; }
+  const E = J.days || []; if (!E.length) { box.innerHTML = '<div class="p20-h"><b>System trades · daily close</b></div><p class="muted">No system trades yet.</p>'; return; }
+  const L = (v) => (v < 0 ? '−₹' : '₹') + (Math.abs(v) >= 1e5 ? fmt(Math.abs(v) / 1e5, 2) + ' L' : Math.round(Math.abs(v)).toLocaleString('en-IN'));
+  const last = E[E.length - 1]; const vs = E.map((x) => x.pnl).concat([0]); const lo = Math.min(...vs), hi = Math.max(...vs);
+  const w = 320, h = 90, y = (v) => (h - (v - lo) / (hi - lo || 1) * (h - 8) - 4).toFixed(1), xx = (i) => (i / Math.max(1, E.length - 1) * w).toFixed(1);
+  let peak = -Infinity, dd = 0; E.forEach((x) => { peak = Math.max(peak, x.pnl); dd = Math.min(dd, x.pnl - peak); });
+  const T = J.trades || [], open = T.filter((t) => !t.d1), shut = T.filter((t) => t.d1);
+  box.innerHTML = `<div class="p20-h"><b>System trades · daily close</b><small class="muted">no My picks, adopted or hand trades</small></div>
+    <div class="p20-tiles"><div><small>P&amp;L at last close</small><b class="${last.pnl >= 0 ? 'up' : 'down'}">${last.pnl >= 0 ? '+' : ''}${L(last.pnl)}</b><span>${esc(day(last.d))}</span></div>
+      <div><small>Money in open trades</small><b>${L(last.inv)}</b><span>${last.n} open</span></div>
+      <div><small>Worst fall from a peak</small><b>${L(dd)}</b><span>since ${esc(day(E[0].d))}</span></div></div>
+    <svg class="p20-ch" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="System trades P&L at daily closes"><line x1="0" x2="${w}" y1="${y(0)}" y2="${y(0)}" stroke="var(--slate)" stroke-width="1" stroke-dasharray="3 3"/><polyline points="${E.map((x, i) => `${xx(i)},${y(x.pnl)}`).join(' ')}" fill="none" stroke="${last.pnl >= 0 ? 'var(--up, #16A34A)' : 'var(--down, #DC2626)'}" stroke-width="2"/></svg>
+    ${J.missing && J.missing.length ? `<p class="muted" style="font-size:11.5px">No closing prices for ${esc(J.missing.join(', '))} - counted at entry.</p>` : ''}
+    <details class="p20-d"><summary>Open (${open.length})</summary>${open.map((t) => `<div class="p20-r"><span><b>${esc(t.sym)}</b><small>${esc(t.sys)} · ${esc(day(t.d0))} · ${t.qty} @ ${fmt(t.entry, 2)}</small></span><span></span><em class="${(t.pnl || 0) >= 0 ? 'up' : 'down'}">${t.pnl == null ? '' : (t.pnl >= 0 ? '+' : '') + L(t.pnl)}</em></div>`).join('')}</details>
+    <details class="p20-d"><summary>Closed (${shut.length})</summary>${shut.slice().reverse().map((t) => `<div class="p20-r"><span><b>${esc(t.sym)}</b><small>${esc(t.sys)} · ${esc(day(t.d0))} → ${esc(day(t.d1))}</small></span><span></span><em class="${(t.pnl || 0) >= 0 ? 'up' : 'down'}">${(t.pnl >= 0 ? '+' : '') + L(t.pnl)}</em></div>`).join('')}</details>`;
 }
 
 /* 26 Nov 2026 (Amritpal: "paper trading with 20 lacs with all winning systems, with and without hedge, factor in pledging, from when we
