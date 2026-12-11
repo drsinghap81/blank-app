@@ -1,0 +1,45 @@
+name: public-scan
+# Public scanner data (12 Dec 2026): textbook scans for NSE, US, ASX and crypto -> orphan branch public-data (force-pushed, no history)
+on:
+  schedule:
+    - cron: "30 22 * * 1-5"   # after the US close; India / ASX are from the same day
+    - cron: "30 10 * * 6,0"   # weekends: crypto keeps trading
+  workflow_dispatch:
+    inputs:
+      pilot: {description: "150 names per market", default: "0"}
+      markets: {description: "markets", default: "NSE,US,ASX,CRYPTO"}
+permissions:
+  contents: write
+concurrency: {group: public-scan, cancel-in-progress: false}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Previous data
+        run: |
+          git fetch -q origin public-data:public-data 2>/dev/null && git --work-tree=/tmp/prev checkout public-data -- . 2>/dev/null || true
+          mkdir -p public; [ -d /tmp/prev/public ] && cp -r /tmp/prev/public/. public/ || true
+      - name: Scan
+        env:
+          PILOT: ${{ github.event.inputs.pilot == '1' && '1' || '' }}
+          MARKETS: ${{ github.event.inputs.markets || (github.event.schedule == '30 10 * * 6,0' && 'CRYPTO' || 'NSE,US,ASX,CRYPTO') }}
+        run: |
+          pip install -q yfinance pandas requests lxml
+          python tools/public_scan.py 2>&1 | grep -v -i "warn\|delisted\|failed download\|^\[" | tail -40
+      - name: Publish
+        run: |
+          python - <<'PY'
+          import json, os, glob
+          idx = {"markets": []}
+          for f in sorted(glob.glob("public/*.json")):
+              if f.endswith("index.json"): continue
+              d = json.load(open(f)); idx["markets"].append(dict(market=d["market"], label=d["label"], asof=d["asof"], n=len(d["rows"])))
+          idx["generated"] = __import__("datetime").datetime.utcnow().isoformat(timespec="seconds") + "Z"
+          json.dump(idx, open("public/index.json", "w"))
+          PY
+          mkdir -p pd && mv public pd/public && cd pd && git init -q -b public-data && git config user.name "github-actions[bot]" && git config user.email "41898499+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "public scan $(date -u +%F)" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" public-data
