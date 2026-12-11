@@ -1,39 +1,39 @@
 {
-"generated": "2026-12-08T07:40+00:00",
-"asof": "2026-12-08",
+"generated": "2026-12-11T07:46+00:00",
+"asof": "2026-12-11",
 "market": "ASX",
 "rules": "Uptrend (close > SMA50 > SMA200, SMA200 rising over 20 days). Level = old swing (zigzag 6% on closes, last 3 years) that price moved 8%+ above. 'Touched' = first return since: low within 3% of the level, close at or above it (last 5 sessions). 'Near' = close 0-5% above a level not yet revisited. Stop = level - 1 ATR(14). Square of 9: odd squares (1, 9, 25, 49, 81, 121 ...); 'on Sq9' = the level is within 1% of an odd square.",
 "backtest": "2008-26, 3R target vs a stop 1 ATR below the level: breakout retests +0.13R (3,359) vs +0.15R for a random uptrend stock; old swing lows +0.02R vs +0.10R. Worse than random - watch only.",
 "rows": [
 {
-"symbol": "CSL",
-"name": "CSL LIMITED",
+"symbol": "MND",
+"name": "MONADELPHOUS GROUP LIMITED",
 "status": "touched",
-"touch_date": "2026-12-03",
-"days_ago": 3,
-"level": 186.3,
+"touch_date": "2026-12-11",
+"days_ago": 0,
+"level": 32.61,
 "level_kind": "breakout retest",
-"level_date": "2025-11-28",
-"close": 199.69000244140625,
-"above_pct": 7.1873318144436205,
-"stop": 180.46,
-"risk_pct": 9.628138262051422,
-"resistance": 208.82,
-"room_r": 0.4748674145817941,
-"sq9": 169,
-"sq9_cross": "13\u00b2",
-"sq9_dist_pct": 10.236688196306387,
-"sq9_gap_pct": 33.136094674556205,
+"level_date": "2026-03-02",
+"close": 34.0,
+"above_pct": 4.262494215370238,
+"stop": 31.6,
+"risk_pct": 7.0535699860388545,
+"resistance": 34.99,
+"room_r": 0.4128079324813783,
+"sq9": 25,
+"sq9_cross": "5\u00b2",
+"sq9_dist_pct": 30.440002441406257,
+"sq9_gap_pct": 96.0,
 "sq9_below": [
 [
-121,
-"11\u00b2"
+9,
+"3\u00b2"
 ]
 ],
 "sq9_above": [
 [
-225,
-"15\u00b2"
+49,
+"7\u00b2"
 ]
 ],
 "sq9_match": false
@@ -41,18 +41,18 @@
 {
 "symbol": "WTC",
 "name": "WISETECH GLOBAL LIMITED",
-"status": "near",
-"touch_date": null,
-"days_ago": null,
+"status": "touched",
+"touch_date": "2026-12-10",
+"days_ago": 1,
 "level": 52.72,
 "level_kind": "breakout retest",
 "level_date": "2026-03-06",
-"close": 54.869998931884766,
-"above_pct": 4.078144274278461,
-"stop": 49.52,
-"risk_pct": 9.751617407736523,
+"close": 52.90999984741211,
+"above_pct": 0.36039192395611597,
+"stop": 49.63,
+"risk_pct": 6.19650384544701,
 "resistance": 61.44,
-"room_r": 1.2278738312997772,
+"room_r": 2.601743541710905,
 "sq9": 49,
 "sq9_cross": "7\u00b2",
 "sq9_dist_pct": 7.591839225924746,
@@ -72,34 +72,34 @@
 "sq9_match": false
 },
 {
-"symbol": "JHX",
-"name": "JAMES HARDIE INDUSTRIES PLC",
+"symbol": "REH",
+"name": "REECE LIMITED",
 "status": "near",
 "touch_date": null,
 "days_ago": null,
-"level": 39.31,
-"level_kind": "old swing low",
-"level_date": "2026-11-18",
-"close": 40.97999954223633,
-"above_pct": 4.248278073274214,
-"stop": 38.27,
-"risk_pct": 6.609490356785375,
-"resistance": 41.61,
-"room_r": 0.23259552947681034,
-"sq9": 49,
-"sq9_cross": "7\u00b2",
-"sq9_dist_pct": -19.775507401446912,
-"sq9_gap_pct": 65.3061224489796,
+"level": 17.42,
+"level_kind": "breakout retest",
+"level_date": "2026-10-23",
+"close": 18.200000762939453,
+"above_pct": 4.477615862395856,
+"stop": 16.92,
+"risk_pct": 7.040822229515598,
+"resistance": 19.83,
+"room_r": 1.2720160625405665,
+"sq9": 25,
+"sq9_cross": "5\u00b2",
+"sq9_dist_pct": -30.31999969482422,
+"sq9_gap_pct": 96.0,
 "sq9_below": [
 [
-25,
-"5\u00b2"
+9,
+"3\u00b2"
 ]
 ],
 "sq9_above": [
 [
-49,
-"7\u00b2"
+25,
+"5\u00b2"
 ]
 ],
 "sq9_match": false

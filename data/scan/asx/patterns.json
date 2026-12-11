@@ -1,52 +1,52 @@
 {
-"generated": "2026-12-08T07:40+00:00",
-"asof": "2026-12-08",
+"generated": "2026-12-11T07:46+00:00",
+"asof": "2026-12-11",
 "market": "ASX",
 "regime": null,
 "rules": "neighbouring swing lows (zigzag 3% on closes), neckline >= 6% above the low; after a 20%+ fall; DB +-3%, tilted W +3..12%, TB within 4%, IHS head 3% below shoulders; breakout = close above the neckline within 60 days of the last low",
 "backtest": "2008-26, 1,904 signals: 120-day return +2.5% vs +4.8% for a random liquid stock the same day; target before stop 60% vs 60%. Worse than random - watch only.",
 "rows": [
 {
-"symbol": "WBC",
-"name": "WESTPAC BANKING CORPORATION",
+"symbol": "NCK",
+"name": "NICK SCALI LIMITED",
 "kind": "stock",
-"typ": "TW",
+"typ": "DB",
 "status": "forming",
-"close": 37.150001525878906,
-"neck": 38.0099983215332,
-"to_neck_pct": 2.314930714216046,
-"stop": 33.36,
-"stop_pct": 10.193810538421644,
-"height_pct": 12.755856878801254,
-"fall_pct": 27.41026974018188,
+"close": 12.569999694824219,
+"neck": 12.800000190734863,
+"to_neck_pct": 1.829757370681162,
+"stop": 11.65,
+"stop_pct": 7.300710134591748,
+"height_pct": 7.023412624654446,
+"fall_pct": 111.16583472025869,
 "lows": [
 [
-"2026-10-08",
-33.709999084472656
+"2026-11-23",
+12.180000305175781
 ],
 [
-"2026-11-23",
-35.2599983215332
+"2026-12-08",
+11.960000038146973
 ]
 ],
 "peaks": [
 [
-"2026-11-12",
-38.0099983215332
+"2026-11-24",
+12.800000190734863
 ]
 ],
 "rsi_lows": [
-39.9,
-38.5
+33.7,
+35.2
 ],
 "rsi_div": 0.0,
-"rsi_now": 55.5,
+"rsi_now": 45.9,
 "signal_date": null,
 "days_since": null,
 "bo_high": null,
 "takeout": null,
-"target": 42.31,
-"sl": 36.49
+"target": 13.64,
+"sl": 12.29
 },
 {
 "symbol": "BEN",
@@ -54,11 +54,11 @@
 "kind": "stock",
 "typ": "DB",
 "status": "forming",
-"close": 10.640000343322754,
+"close": 10.3100004196167,
 "neck": 10.949999809265137,
-"to_neck_pct": 2.9135287212366245,
+"to_neck_pct": 6.207559297773835,
 "stop": 9.9,
-"stop_pct": 7.00141384005466,
+"stop_pct": 4.024738273760753,
 "height_pct": 8.523286855022217,
 "fall_pct": 28.146680967685466,
 "lows": [
@@ -82,7 +82,7 @@
 39.5
 ],
 "rsi_div": 0.0,
-"rsi_now": 53.3,
+"rsi_now": 41.9,
 "signal_date": null,
 "days_since": null,
 "bo_high": null,
@@ -96,11 +96,11 @@
 "kind": "stock",
 "typ": "TW",
 "status": "forming",
-"close": 124.9800033569336,
+"close": 121.98999786376953,
 "neck": 130.0,
-"to_neck_pct": 4.016639868963412,
+"to_neck_pct": 6.566113842526278,
 "stop": 103.81,
-"stop_pct": 16.93759176196338,
+"stop_pct": 14.90171126965848,
 "height_pct": 21.75705168802413,
 "fall_pct": 70.92816871588003,
 "lows": [
@@ -124,7 +124,7 @@
 39.7
 ],
 "rsi_div": 0.0,
-"rsi_now": 58.9,
+"rsi_now": 50.4,
 "signal_date": null,
 "days_since": null,
 "bo_high": null,
@@ -138,11 +138,11 @@
 "kind": "stock",
 "typ": "TW",
 "status": "forming",
-"close": 41.0,
+"close": 40.939998626708984,
 "neck": 43.650001525878906,
-"to_neck_pct": 6.46341835580222,
+"to_neck_pct": 6.619450390997161,
 "stop": 35.49,
-"stop_pct": 13.435369538097842,
+"stop_pct": 13.308501026120044,
 "height_pct": 20.914136761446578,
 "fall_pct": 42.714688740767315,
 "lows": [
@@ -166,13 +166,55 @@
 40.4
 ],
 "rsi_div": 0.0,
-"rsi_now": 48.2,
+"rsi_now": 47.6,
 "signal_date": null,
 "days_since": null,
 "bo_high": null,
 "takeout": null,
 "target": 51.2,
 "sl": 41.9
+},
+{
+"symbol": "WBC",
+"name": "WESTPAC BANKING CORPORATION",
+"kind": "stock",
+"typ": "TW",
+"status": "forming",
+"close": 35.59000015258789,
+"neck": 38.0099983215332,
+"to_neck_pct": 6.799657652626734,
+"stop": 33.36,
+"stop_pct": 6.257373946979028,
+"height_pct": 12.755856878801254,
+"fall_pct": 27.41026974018188,
+"lows": [
+[
+"2026-10-08",
+33.709999084472656
+],
+[
+"2026-11-23",
+35.2599983215332
+]
+],
+"peaks": [
+[
+"2026-11-12",
+38.0099983215332
+]
+],
+"rsi_lows": [
+39.9,
+38.5
+],
+"rsi_div": 0.0,
+"rsi_now": 41.7,
+"signal_date": null,
+"days_since": null,
+"bo_high": null,
+"takeout": null,
+"target": 42.31,
+"sl": 36.49
 }
 ]
 }
