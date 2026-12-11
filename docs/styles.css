@@ -2482,3 +2482,7 @@ body.classic #ideasbar .nav-5x{display:none}
 .au3-g > summary.au3-h:hover { background: color-mix(in srgb, var(--line) 50%, transparent); }
 @media (prefers-reduced-motion: reduce) { .au3-g > summary.au3-h::before { transition: none; } }
 .tdn-col .tdn-sub { position: static; margin: 12px -8px 4px; border-radius: 0; border-top: 1px solid var(--line); }
+
+/* 11 Dec 2026: Trade list drawn from the last copy while the fresh one loads - order buttons off until then */
+.tm-upd { margin: 8px 16px 0; padding: 8px 12px; border-radius: 10px; background: var(--chip, #EEF1F6); color: var(--muted, #5B6475); font-size: 13px; }
+.tm-stale [data-tk], .tm-stale [data-psell], .tm-stale [data-bkpush], .tm-stale [data-mlb], .tm-stale #tmkill, .tm-stale #tmrmold { pointer-events: none; opacity: .45; }

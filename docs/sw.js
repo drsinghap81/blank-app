@@ -1,10 +1,10 @@
 /* App shell opens from the phone's copy and updates in the background (11 Dec 2026); scan data always fetched fresh (falls back to the last copy in the page). */
-const SHELL = 'td-shell-v7';
+const SHELL = 'td-shell-v8';
 const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
   'https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(SHELL).then((c) => Promise.all(FILES.map((f) => c.add(f).catch(() => {}))))   // one file failing doesn't stop the install
   .then(() => self.skipWaiting())));
-self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== SHELL).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('td-shell') && k !== SHELL).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
   // 26 Nov 2026: calls to your server (POST, other hosts) go straight to the network - when one failed, the cache fallback returned

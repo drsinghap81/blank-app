@@ -3514,11 +3514,28 @@ const tmCls = (v) => v > 0 ? 'up' : v < 0 ? 'down' : '';
 const tmOut = (b) => b.outside && b.kind !== 'MY_GTT';   // your own picks are never "outside the split"
 const TM_ACT = { gtt: ['GTT', 'w'], limit: ['BUY NOW', 'g'], amo: ['AT OPEN', 'g'], wait_open: ['OPENS 09:15', 'm'], stale: ['OLD TRIGGER', 'x'], blocked: ['CAN\'T SEND', 'x'] };
 
+/* 11 Dec 2026 (Amritpal: "This screen is frustrating" - "Loading today's list…" while the server reads Angel): the list draws at once
+   from the last copy (this session's, else the one kept on this phone), marked "updating", with its order buttons dimmed until the
+   fresh list lands - no order is ever placed from an old copy. */
+const tmSnapGet = () => { try { return JSON.parse(localStorage.getItem('td.tmLast') || 'null'); } catch (e) { return null; } };
+function tmSnapPut(T) { const w = () => { try { const v = JSON.stringify({ at: Date.now(), T }); if (v.length < 800000) localStorage.setItem('td.tmLast', v); } catch (e) { /* full */ } };
+  if (window.requestIdleCallback) requestIdleCallback(w, { timeout: 3000 }); else setTimeout(w, 400); }
 async function termLoad(el, chips, wire, quiet) {
+  if (!quiet) {
+    const last = TM.T ? { at: TM.stale || TM.at, T: TM.T } : tmSnapGet();
+    if (last && last.T && last.T.buys) {
+      TM.T = last.T; TM.at = last.at || 1; TM.stale = TM.at; termRender(el, chips, wire);
+      const again = () => termLoad(el, chips, wire, true).catch((e) => { if (state.view !== 'trade') return;
+        toast('Couldn\'t refresh the list: ' + e.message + ' – trying again'); clearTimeout(TM.timer); TM.timer = setTimeout(again, 20000); });
+      again();
+      return;
+    }
+  }
   // 3 Dec 2026 ("Fetch is aborted" right after a server restart: the first plan read took 40 s): wait up to 100 s, try once more
   let T; try { T = await lvApi('/api/terminal', { timeout: 100000 }); }
   catch (e) { if (!/abort/i.test(e.message)) throw e; T = await lvApi('/api/terminal', { timeout: 100000 }).catch(() => { throw new Error('the server is slow to answer (it may be starting up after an update) - tap Try again in a minute'); }); }
-  TM.T = T; TM.at = Date.now(); termRender(el, chips, wire);
+  TM.T = T; TM.at = Date.now(); TM.stale = 0; tmSnapPut(T);
+  if (state.view === 'trade' && state.trMk === 'NSE' && !trClassic()) termRender(el, chips, wire);
   clearTimeout(TM.timer);
   const tick = () => { if (state.view !== 'trade' || state.trMk !== 'NSE' || trClassic()) return;
     if (document.hidden || TM.sel || $('#tmtk.open')) { TM.timer = setTimeout(tick, 15000); return; }    // a ticket is open: don't reset what you typed
@@ -3600,6 +3617,10 @@ function termRender(el, chips, wire) {
   <div class="tm-sheet" id="tmtk" aria-hidden="true"><div class="tm-sh-bg" data-x="1"></div><div class="tm-sh" role="dialog" aria-label="Order ticket"></div></div>`;
   wire();
   const all = (id) => T.exits.find((x) => x.id === id) && { ...T.exits.find((x) => x.id === id), _t: 'exit' } || T.buys.concat(T.near, T.blocked).find((x) => x.id === id);
+  el.classList.toggle('tm-stale', !!TM.stale);
+  if (TM.stale) { const at = new Date(TM.stale); const ch = el.querySelector('.tr-mk');
+    const ban = `<p class="tm-upd">Updating… showing the list from ${isNaN(at) ? 'earlier' : at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} – buttons turn on when the fresh list lands.</p>`;
+    if (ch) ch.insertAdjacentHTML('afterend', ban); else el.insertAdjacentHTML('afterbegin', ban); }
   el.querySelectorAll('[data-tk]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); const r = all(b.dataset.tk); if (r) termTicket(r, el, chips, wire); }));
   el.querySelectorAll('[data-psell]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); const p = T.positions.find((x) => x.symbol === b.dataset.psell); if (p) termTicket({ ...p, _t: 'pos', id: 'POS-' + p.symbol }, el, chips, wire); }));
   el.querySelectorAll('[data-pos]').forEach((b) => b.addEventListener('click', () => lvOpen({ symbol: b.dataset.pos, kind: 'HOLD' }, 'NSE')));
@@ -3636,6 +3657,7 @@ function termRender(el, chips, wire) {
 function termClose() { const s = $('#tmtk'); if (s) { s.classList.remove('open'); s.setAttribute('aria-hidden', 'true'); } TM.sel = null; document.querySelectorAll('.tm-r.sel').forEach((r) => r.classList.remove('sel')); }
 /* one order ticket for every row: the system's own qty / price / stop; one confirm; the button names what is really sent */
 function termTicket(r, el, chips, wire, keepScroll) {
+  if (TM.stale) { toast('Updating the list – try again in a moment'); return; }
   TM.sel = r.id; document.querySelectorAll('.tm-r').forEach((x) => x.classList.toggle('sel', x.dataset.tk === r.id || x.dataset.pos === r.symbol && r._t === 'pos'));
   const desk = !!el && window.matchMedia('(min-width: 1100px)').matches && !!$('#tmdock');
   if (!desk && !$('#tmtk')) {      // opened from a system list or a stock page: the same ticket as a sheet over the page
@@ -3713,7 +3735,7 @@ async function termData(maxAge = 45000) {
   const c = lvCfg(); if (!c.url || !c.token || state._termNA) return null;
   if (TM.T && Date.now() - (TM.at || 0) < maxAge) return TM.T;
   if (TM.busy) return TM.busy;
-  TM.busy = lvApi('/api/terminal', { timeout: 100000 }).then((T) => { TM.T = T; TM.at = Date.now(); return T; })
+  TM.busy = lvApi('/api/terminal', { timeout: 100000 }).then((T) => { TM.T = T; TM.at = Date.now(); TM.stale = 0; tmSnapPut(T); return T; })
     .catch((e) => { if (/not found|404/i.test(e.message)) state._termNA = true; return null; }).finally(() => { TM.busy = null; });
   return TM.busy;
 }
