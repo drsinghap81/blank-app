@@ -159,11 +159,11 @@ def run():
                 a = stats(T); y1 = stats(T, end - pd.DateOffset(years=1), end + pd.Timedelta(days=1))
                 print(f"R| {nm:9s} min turn {sw:.1f}% | {lab:18s} | all: {a} | last 1y: {y1}", flush=True)
                 if len(T):
-                    eq = np.prod(1 + T.r.values); rows.append((nm, sw, lab, eq))
+                    eq = np.prod(1 + T.r.values); rows.append((nm, sw, lab, float(eq)))
     print("R| ===== average total return per sleeve over the window, by stop style and min turn", flush=True)
-    R = pd.DataFrame(rows, columns=["nm", "sw", "lab", "eq"])
+    R = pd.DataFrame(rows, columns=["nm", "sw", "lab", "tot"])
     for (sw, lab), x in R.groupby(["sw", "lab"]):
-        print(f"R| min turn {sw:.1f}% | {lab:18s} | mean {((x.eq - 1) * 100).mean():+.1f}% | sleeves positive {(x.eq > 1).sum()}/{len(x)}", flush=True)
+        print(f"R| min turn {sw:.1f}% | {lab:18s} | mean {((x.tot - 1) * 100).mean():+.1f}% | sleeves positive {(x.tot > 1).sum()}/{len(x)}", flush=True)
 
 
 if __name__ == "__main__":
