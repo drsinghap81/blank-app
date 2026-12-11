@@ -10,6 +10,10 @@ weak industry lanes skipped, 0.3% costs). Exits compared:
   ST      Supertrend(10,3) turns red (the live 9/21 exit)
   921     EMA 9 < EMA 21 on the close (cup_swing_test's trail)
   DEPTH   sell at the target (120-session limit)
+  T9R     (Amritpal, 11 Dec: "when a close of second red candle happens below low of the first red candle below 9 ema that's the exit")
+          after the target: the first red candle (close < open) that closes below EMA 9 marks its low; exit (next open) when a later red
+          candle closes below that low. A close back above EMA 9 clears the mark.
+  E9R     the same red-candle rule from day one
 Newest windows first. PILOT env = 150 stocks."""
 import json
 import os
@@ -23,11 +27,11 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys
 import cup_swing_test as CS  # noqa: E402
 from trend_scan import supertrend  # noqa: E402
 
-EXITS = ("T9", "T9BE", "E9", "ST", "921", "DEPTH")
+EXITS = tuple(os.environ.get("EXITS", "T9,T9BE,E9,ST,921,DEPTH,T9R,E9R").split(","))
 
 
 def walk(o, h, l, c, e9, e21, sdir, j0, stop, tgt, xr):
-    n = len(c); hit = False; below = 0
+    n = len(c); hit = False; below = 0; ref = None
     for j in range(j0, n):
         if j > j0 and o[j] <= stop:
             return j, o[j], "stop"
@@ -43,6 +47,13 @@ def walk(o, h, l, c, e9, e21, sdir, j0, stop, tgt, xr):
         if tgt and h[j] >= tgt:
             hit = True
         below = below + 1 if c[j] < e9[j] else 0
+        red = c[j] < o[j]
+        if c[j] >= e9[j]:
+            ref = None
+        elif red and ref is not None and c[j] < ref and j + 1 < n and (xr == "E9R" or (xr == "T9R" and hit)):
+            return j + 1, o[j + 1], "red close below the first red low"
+        elif red and ref is None and (xr == "E9R" or (xr == "T9R" and hit)):
+            ref = l[j]
         if j + 1 >= n:
             break
         if xr in ("T9", "T9BE") and hit and below >= 2:
