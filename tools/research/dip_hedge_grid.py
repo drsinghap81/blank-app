@@ -91,11 +91,17 @@ for b in ("LONG", "SHORT"):
     def dd0(m):
         a = d if b == "LONG" else -d; e = np.cumsum(a[m]); return (e - np.maximum.accumulate(np.maximum(e, 0))).min()
     X = R[R.base == b]
+    a0 = d if b == "LONG" else -d
+    print(f"R| {b} reference: half a lot held all along = 2015-22 {yr(a0, TR) / 2:+.0f} (fall {dd0(TR) / 2:+.0f}), 2023+ {yr(a0, TE) / 2:+.0f} (fall {dd0(TE) / 2:+.0f}) | "
+          f"base return per point of worst fall: 2015-22 {yr(a0, TR) / -dd0(TR):.2f}, 2023+ {yr(a0, TE) / -dd0(TE):.2f}", flush=True)
+    X = X.assign(rf_tr=X.tot_tr / -X.dd_tr, rf_te=X.tot_te / -X.dd_te)
+    print(f"R| {b}: variants whose combined return per point of worst fall beats the base in 2015-22: {(X.rf_tr > yr(a0, TR) / -dd0(TR)).sum()}, in 2023+: {(X.rf_te > yr(a0, TE) / -dd0(TE)).sum()}, both: "
+          f"{((X.rf_tr > yr(a0, TR) / -dd0(TR)) & (X.rf_te > yr(a0, TE) / -dd0(TE))).sum()}", flush=True)
     print(f"R| ===== {b} base alone: 2015-22 {base_tr:+.0f} pts/yr (worst fall {dd0(TR):+.0f}) | 2023+ {base_te:+.0f} pts/yr (worst fall {dd0(TE):+.0f})", flush=True)
     print(f"R| {b}: {len(X)} variants | overlay positive 2015-22: {(X.ov_tr > 0).sum()} | positive 2023+: {(X.ov_te > 0).sum()} | positive in BOTH: {((X.ov_tr > 0) & (X.ov_te > 0)).sum()} | "
           f"median overlay 2015-22 {X.ov_tr.median():+.0f}, 2023+ {X.ov_te.median():+.0f} pts/yr", flush=True)
     for _, r in X.sort_values("ov_tr", ascending=False).head(12).iterrows():
-        print(f"R| {b} top by 2015-22 | on {r.on:7s} book {r.book:6s} stop {r.stop:.2f} size {r.size:.1f} | overlay 2015-22 {r.ov_tr:+5.0f} (Rs {r.ov_tr * LOT:+,.0f}/yr) -> 2023+ {r.ov_te:+5.0f} "
+        print(f"R| {b} top by 2015-22 | on {r.on:7s} book {r.book:6s} stop {r.stop:.2f} size {r['size']:.1f} | overlay 2015-22 {r.ov_tr:+5.0f} (Rs {r.ov_tr * LOT:+,.0f}/yr) -> 2023+ {r.ov_te:+5.0f} "
               f"(Rs {r.ov_te * LOT:+,.0f}/yr), last 1y {r.ov_1y:+5.0f} | combined 2015-22 {r.tot_tr:+.0f} (fall {r.dd_tr:+.0f}), 2023+ {r.tot_te:+.0f} (fall {r.dd_te:+.0f})", flush=True)
     G = X.groupby("book").ov_te.median().sort_values(ascending=False)
     print(f"R| {b} median overlay 2023+ by BOOKING rule: " + ", ".join(f"{k} {v:+.0f}" for k, v in G.items()), flush=True)
