@@ -86,8 +86,13 @@ def load_cfg():
     cfg = dict(tl.DEFAULT_CFG)
     cfg.update(CLOUD_DEFAULTS)
     p = os.environ.get("TB_CONFIG") or os.path.join(HERE, "config.json")
-    if os.path.exists(p):
-        cfg.update(json.load(open(p)))
+    user = json.load(open(p)) if os.path.exists(p) else {}
+    cfg.update(user)
+    # 11 Dec 2026 (Amritpal: "Make crude change only", after claude/top-bottom-live-sleeves-hourly-stop-test): crude's 1% entry-day stop
+    # is checked near the close (exit at the close) instead of live all day - hourly-order test +30%/yr vs +7%. An explicit
+    # "entry_day_sl" in the bot's own config.json still wins.
+    if cfg.get("symbol") == "CRUDEOILM" and "entry_day_sl" not in user:
+        cfg["entry_day_sl"] = "close"
     m = os.path.join(STATE_DIR, "mode.json")          # Dry run / Live switch set from the Trend Desk app
     if os.path.exists(m):
         try:

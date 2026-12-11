@@ -313,3 +313,25 @@ def test_proxy_rolls_in_own_family(tmp_path):
     d.enter(1, 57000.0, "Buy"); br.expiry = lambda con: date.today()
     d.roll()
     assert st.contract == "SBIN27JANFUT" and st.qty == 750
+
+
+def test_close_mode_entry_day():
+    """11 Dec 2026: crude's entry-day stop in 'close' mode - the exchange stop rests at the max stop on the entry day, an intraday dip
+    through 1% does not exit, the check near the close does."""
+    br = LiveFake(); d, st, q = day(br)
+    d.cfg["entry_day_sl"] = "close"
+    st.entry_date = str(date.today()); d.entered_today = True; st.entry = 63000.0
+    assert abs(d.day_backstop() - 63000.0 * 0.98) < 1e-6
+    d.cfg["entry_day_sl"] = "intraday"; assert abs(d.day_backstop() - 63000.0 * 0.99) < 1e-6
+    d.cfg["entry_day_sl"] = "close"
+    d.close_checked = False; d.before_close(dict(ltp=62200.0, open=63000.0, high=63100.0, low=62100.0))
+    assert st.pos == 0 and any(x[0] == "exec" and "close" in x[4] for x in br.log_)
+
+
+def test_crude_defaults_to_close_mode(tmp_path, monkeypatch):
+    import json
+    import run_bot
+    p = tmp_path / "c.json"; p.write_text(json.dumps({"symbol": "CRUDEOILM", "exchange": "MCX", "session_close": "23:30"}))
+    monkeypatch.setenv("TB_CONFIG", str(p)); assert run_bot.load_cfg()["entry_day_sl"] == "close"
+    p.write_text(json.dumps({"symbol": "GOLDPETAL", "exchange": "MCX", "session_close": "23:30"})); assert run_bot.load_cfg()["entry_day_sl"] == "intraday"
+    p.write_text(json.dumps({"symbol": "CRUDEOILM", "entry_day_sl": "intraday"})); assert run_bot.load_cfg()["entry_day_sl"] == "intraday"

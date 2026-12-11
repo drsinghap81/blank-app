@@ -360,7 +360,7 @@ class TradingDay:
                 st.used_B = p["bot"]
                 self.say(f"Started late: SELL level {p['sell_lvl']:,.2f} already traded today — skipped (level used).")
         if st.pos != 0:
-            self.place_backstop(None if not self.entered_today else st.entry * (1 - st.pos * self.cfg["day_sl_pct"] / 100))
+            self.place_backstop(self.day_backstop())
         self.save()
         self.tick(q)
 
@@ -539,9 +539,10 @@ class TradingDay:
         st.trades.append(dict(EntryDate=str(self.today), Side="BUY" if side > 0 else "SELL", Entry=round(sys_px, 2),
                               Fill=fill, Contract=con, Qty=qty, Signal=why))
         stop = sys_px * (1 - side * self.cfg["day_sl_pct"] / 100)
+        closemode = self.cfg.get("entry_day_sl", "intraday") == "close"
         self.say(f"✅ {'BOUGHT' if side > 0 else 'SOLD'} " + (f"{qty} {con}" if self.cash else f"{st.lots} lots {con}") + f" @ {fill:,.2f} (level {sys_px:,.2f}) — {why}. "
-                 f"Entry-day SL {stop:,.2f}")
-        self.place_backstop(stop)
+                 f"Entry-day SL {stop:,.2f}" + (" - checked near the close only" if closemode else ""))
+        self.place_backstop(sys_px * (1 - side * self.cfg["max_sl_pct"] / 100) if closemode else stop)
 
     def exit_position(self, why, sys_px):
         """27 Nov 2026 (Amritpal: real money - be very accurate): SELL FIRST, cancel the resting backstop only after the exit has
@@ -619,6 +620,15 @@ class TradingDay:
             self.say(f"🚨 The exchange stop ALSO filled ({o['filled']} @ {o['avg']:,.2f}) as the bot exited - "
                      + (f"{back} {o['filled']} placed back @ {px:,.2f}. Check Angel shows no {con} position." if px is not None
                         else f"{back} {o['filled']} to undo it FAILED - close the extra {con} position in Angel NOW!"))
+
+    def day_backstop(self):
+        """11 Dec 2026: the exchange stop on the entry day. 'intraday' mode = the 1% entry-day stop itself; 'close' mode (crude, after the
+        hourly-order test) = only the max stop rests at the exchange, the 1% stop is checked by the bot near the close."""
+        st, c = self.st, self.cfg
+        if not self.entered_today:
+            return None
+        pct = c["day_sl_pct"] if c.get("entry_day_sl", "intraday") == "intraday" else c["max_sl_pct"]
+        return st.entry * (1 - st.pos * pct / 100)
 
     def place_backstop(self, stop=None):
         """resting exchange stop just beyond the bot stop (protection if the bot dies). 27 Nov 2026: an existing stop is MODIFIED
@@ -714,7 +724,7 @@ class TradingDay:
             st.trades[-1].setdefault("Rolls", []).append(dict(date=str(self.today), out=out, inn=inn, to=new))
         st.contract, st.qty = new, (1 if side == "BUY" else -1) * qty
         self.say(f"🔁 Rolled {side} {st.lots} lots into {new} (out {out:,.2f}, in {inn:,.2f})")
-        self.place_backstop(None if not self.entered_today else st.entry * (1 - st.pos * self.cfg['day_sl_pct'] / 100))
+        self.place_backstop(self.day_backstop())
         self.save()
 
     # ---- after the close
