@@ -61,17 +61,17 @@ def outcomes(sym, x, sig, typ):
     atr = np.r_[np.nan, pd.Series(tr).ewm(alpha=1 / 14, adjust=False).mean().to_numpy()]
     rows = []; last = -999
     for t in np.where(sig)[0]:
-        if t - last < GAP or t < 210 or t + H + 1 >= n or c[t] < 30 or not np.isfinite(atr[t]) or D[t] < pd.Timestamp("2016-06-01"):
+        if t - last < GAP or t < 210 or t + H + 1 >= n or c[t] < 30 or not np.isfinite(atr[t]) or atr[t] < 0.005 * c[t] or D[t] < pd.Timestamp("2016-06-01"):
             continue
         last = t; e = o[t + 1]; a = atr[t]; st_, tg = e - SL * a, e + TG * a; r = None
         for q in range(t + 1, t + 1 + H):
             if l[q] <= st_:
-                r = -1.0; break
+                r = (min(o[q], st_) - e) / (SL * a); break
             if h[q] >= tg:
                 r = TG / SL; break
         if r is None:
             r = (c[t + H] - e) / (SL * a)
-        r -= COST * e / (SL * a)
+        r = max(-3.0, r - COST * e / (SL * a))
         rows.append((sym, typ, t, D[t], r, r >= 1.9))
     return rows
 
