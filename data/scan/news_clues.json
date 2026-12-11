@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-10 16:54 UTC",
+"generated": "2026-12-11 06:51 UTC",
 "method": "News clues: government / regulator actions that can move a whole industry (22 Nov 2026, Amritpal, after the PSU-bank look-back\nfound the 21 Oct \"FDI cap in PSU banks to 49%\" report a week before the rally: \"add all authentic news clues, especially similar\ntypes as for PSU\").\n\nSources (checked from GitHub Actions 22 Nov 2026):\n  official  RBI press releases + notifications (rbi.org.in RSS); government outlets in Google News (PIB, DD News, News On AIR)\n  reports   Google News RSS, India edition, ONLY from named financial / national outlets (OUTLETS) - shown as \"Report\"\nEvent types searched (TYPES): FDI / foreign-ownership caps, Cabinet approvals and outlays, PLI, anti-dumping / safeguard / customs\nduty, export bans / curbs, minimum import price, bank mergers, privatisation / stake sales, GST rate changes, MSP / FRP,\nDefence Acquisition Council approvals, ethanol blending, RBI rule changes, plus \"government plans / considering\" reports.\nEach item is matched to NSE basic industries by keywords (IND_KEYS). Direction is only marked where the words say it\n(denies / no plan / rollback / ban = negative). Nothing here is a tested signal - it tells you a story exists.\nWrites data/scan/news_clues.json (last 60 days, de-duplicated).",
 "items": [
 {
@@ -530,6 +530,19 @@
 "type": "Cabinet approval",
 "industries": [
 "Breweries & Distilleries"
+],
+"neg": false
+},
+{
+"key": "gheebutterandpaneershortagerisingdemandlowermilkoutputhitsupplies",
+"date": "2026-12-08",
+"title": "Ghee, butter and paneer shortage: Rising demand, lower milk output hit supplies",
+"url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNZ0lNWWZzcDNiMHFCNk8xMjNMU3FJeTdmV2YzTGx6Qk1OZTlUbDJpeGdEaEdBSWVhVG1UblhldWxUZFptWXhsVFZtaDYtNTNwY19xQ3paTEFBR09CWUdlcTNMMm54eTR5eUZHdG1McUlpMjNsRmlmUVh6ZG9vMi1tNFhRNW01NFFNTDFvaUNZNzcyM3FTYW1CTFlMbmpva1lnMDk3bFhyMzlnOF9KNUhlb3ptdGVmVWQxZzBn0gHAAUFVX3lxTE8zT3VzdDVhSUcwTm9CSWpEaWRuZVROVG1VR21ZS09KaVBGTGc5VUNfV21TYkFlY2F6dFZLNFp0VXRYUmt5YWN2aVZqRWlEWEk4cnVGSW5JanlqOUxXV1JfSGlJVGxzckp3Wk1Pcl9hdVYzcWp3NHpmdFc1alZWQWhVVXZKekgwSHR6NHJMNkdNMkZZOXRaMmpfMkQ3RjFIcWhMNG1PQVZFek5wVjJoSnYxdlRIcG1uMFE5eWVENDNvVg?oc=5",
+"source": "CNBC TV18",
+"official": false,
+"type": "Tax / GST",
+"industries": [
+"Dairy Products"
 ],
 "neg": false
 },
@@ -4534,21 +4547,6 @@
 "Breweries & Distilleries"
 ],
 "neg": false
-},
-{
-"key": "indiasfestivecarbuyingjoyridemayhitpricehikebump",
-"date": "2026-10-11",
-"title": "India's festive car-buying joyride may hit price hike bump",
-"url": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxObkhtbmpIaW1mZjRBSXRfMUo1Y2RhQ3NfMjQzY3RXZGN0Ujh0aWJZV3RxbHNwSFNuMU5vSG81WURyZFpiR0FQWkZWNEhfZTBMWGJHN2l1aFh3M3lvcThhNDZtWXlQXzJyYXJFXzdOS1ppSDNsMklTaUZqbTNrUkVwUGQzWC1GWkJDS2U5UW9FdmEzMGVHMW15azFLajFPdmp3OU1YWThtTlgwR1RPRW41Ul9qaGxqSExlQUZpN0xuWVBmQ2c0ZVQ3RnNBajhXaXV1NllfaWN1bHNVQjBVa0tKWXRqWEPSAeoBQVVfeXFMT01TSElhbktBRjdtS3Jfb0FVNG1SUkk1TmszemFHT2ZSQkdobE90d1hNYTFUaXoxNDJUVGp5R1Fzd3pWaE9DUTdrUjhOb0JqSHQ2bWxuSnFrOTlTY1VfenhrQ0hyZUNIdktqRnJqdGZVM1RRZDl5azJZclJtdVFOTHlfN1RGc083Y1BiYmlrSHBkVi1aWEFGYUNLTThEbHc0SWRNYUQ5UkllNkdaTENiS2YzN2E4Nm9YNUVQSG9HUllEa0JtdU9uektfRjdvSjFfdkRESUJUd0Nldzk0aTkxVFpBQ3RhMUlPX0RB?oc=5",
-"source": "The Economic Times",
-"official": false,
-"type": "Tax / GST",
-"industries": [
-"Passenger Cars & Utility Vehicles",
-"2/3 Wheelers",
-"Auto Components & Equipments"
-],
-"neg": false
 }
 ],
 "by_industry": {
@@ -5056,6 +5054,7 @@
 "govtraisesexportdutyondieselaviationfuelscrapspetrollevy"
 ],
 "Dairy Products": [
+"gheebutterandpaneershortagerisingdemandlowermilkoutputhitsupplies",
 "225croredhagwarplanttoboosthimachaldairysectorhindustantimes"
 ],
 "Power Generation": [
@@ -5124,8 +5123,7 @@
 "whyindiasblackmassexportbanmattersforitsevbatteryambitions",
 "indiaslithiumionbatteryblackmassexportbanwhatitmeansforrecyclersandevmakers",
 "samvat2083canautostocksbeatthegsthangoverafteran82rallyand35crash",
-"navratricarsalesfall22aslastyearsgstcuteffectfadesevsalesrise27",
-"indiasfestivecarbuyingjoyridemayhitpricehikebump"
+"navratricarsalesfall22aslastyearsgstcuteffectfadesevsalesrise27"
 ],
 "2/3 Wheelers": [
 "switchingtofastlaneinafirstmarutislocalsalescrosstwomillionmarksmallcarssetforgrowt",
@@ -5146,8 +5144,7 @@
 "whyindiasblackmassexportbanmattersforitsevbatteryambitions",
 "indiaslithiumionbatteryblackmassexportbanwhatitmeansforrecyclersandevmakers",
 "samvat2083canautostocksbeatthegsthangoverafteran82rallyand35crash",
-"navratricarsalesfall22aslastyearsgstcuteffectfadesevsalesrise27",
-"indiasfestivecarbuyingjoyridemayhitpricehikebump"
+"navratricarsalesfall22aslastyearsgstcuteffectfadesevsalesrise27"
 ],
 "Auto Components & Equipments": [
 "switchingtofastlaneinafirstmarutislocalsalescrosstwomillionmarksmallcarssetforgrowt",
@@ -5168,8 +5165,7 @@
 "whyindiasblackmassexportbanmattersforitsevbatteryambitions",
 "indiaslithiumionbatteryblackmassexportbanwhatitmeansforrecyclersandevmakers",
 "samvat2083canautostocksbeatthegsthangoverafteran82rallyand35crash",
-"navratricarsalesfall22aslastyearsgstcuteffectfadesevsalesrise27",
-"indiasfestivecarbuyingjoyridemayhitpricehikebump"
+"navratricarsalesfall22aslastyearsgstcuteffectfadesevsalesrise27"
 ],
 "Telecom - Cellular & Fixed line services": [
 "governmentnotifies62500croremobilephonemanufacturingschemetoboostdomesticvalueaddition",
