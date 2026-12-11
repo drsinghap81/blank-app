@@ -1,0 +1,2 @@
+{"name": "Scanner", "short_name": "Scanner", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#0F1E2E", "theme_color": "#0F1E2E",
+ "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]}
