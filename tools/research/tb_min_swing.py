@@ -70,6 +70,9 @@ def main():
         S.append(("US " + tk, lambda tk=tk: yh(tk), "buy", IDX, 0, 0.001, False))
     for tk in ("TECH", "HACK", "OZR", "ASIA"):
         S.append(("ASX " + tk, lambda tk=tk: yh(tk + ".AX"), "buy", IDX, 0, 0.001, False))
+    only = [x.strip() for x in os.environ.get("SLEEVES", "").split(",") if x.strip()]     # 11 Dec 2026: run a subset
+    if only:
+        S = [x for x in S if x[0] in only]
     summ = {sw: {"2021": {}, "2012": {}} for sw in SWINGS}
     for nm, load, side, rules, buf, cost, tr in S:
         try:
