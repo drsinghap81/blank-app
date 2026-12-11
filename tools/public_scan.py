@@ -4,7 +4,7 @@ textbook scans only (his own systems stay private), India NSE + US + ASX + crypt
 Nightly, per market: daily bars from Yahoo (NSE sessions checked against NSE's bhavcopy), liquid names only, then well-known
 textbook scans - nothing from the private systems:
   new 52-week high, near 52-week high, new all-time high (data from 2015), Minervini trend template (8 rules), cup-with-handle
-  style breakout (O'Neil: base 7-65 weeks, 12-35% deep, first close above the left rim), tight range (10-day range <= 6% above a
+  style breakout (O'Neil: base 7-65 weeks, 12-35% deep, first close above the left rim's high), tight range (10-day range <= 6% above a
   rising 50-day), pullback to a rising 50-day, golden cross / death cross (last 5 sessions), volume surge (>= 3x the 50-day
   average volume, up >= 3%), gap up >= 4%, RSI(14) under 30 above the 200-day (dip in an uptrend), RSI(14) over 70, RS leaders
   (IBD-style RS rating >= 90), top gainers / losers (day and week).
@@ -95,7 +95,7 @@ def feats(sym, x):
         lo_, hi_ = max(0, i - 325), i - 35
         if hi_ > lo_:
             a = lo_ + int(np.argmax(h[lo_:hi_])); rim = h[a]
-            if h[a + 1:i].max() <= rim and c[i] > rim and c[i - 1] <= rim:
+            if c[a + 1:i].max() <= rim and c[i] > rim and c[i - 1] <= rim:      # no CLOSE above the rim since (intraday pokes allowed)
                 dep = 1 - l[a:i].min() / rim
                 if 0.12 <= dep <= 0.35:
                     tags.append("cup"); f["cup"] = dict(rim=round(float(rim), 4), depth=round(dep * 100, 1), weeks=round((i - a) / 5))
