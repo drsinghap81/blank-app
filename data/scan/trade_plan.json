@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-11 07:37 UTC",
+"generated": "2026-12-11 07:47 UTC",
 "market": "NSE",
 "watch_only": false,
 "asof": "2026-12-10",
@@ -275,7 +275,7 @@
 "ORCHPHARMA"
 ],
 "morning_rule": false,
-"r3m": 21.9,
+"r3m": 21.4,
 "mom_parts": {
 "stock": 67.6,
 "size": 64.2,
@@ -355,7 +355,7 @@
 "CENTUM"
 ],
 "morning_rule": false,
-"r3m": 9.2,
+"r3m": 9.3,
 "mom_parts": {
 "stock": 67.7,
 "size": 64.2,
@@ -420,7 +420,7 @@
 "BEML"
 ],
 "morning_rule": false,
-"r3m": 13.1,
+"r3m": 13.0,
 "mom_parts": {
 "stock": 68.1,
 "size": 55.9,
@@ -491,7 +491,7 @@
 "IIFLCAPS"
 ],
 "morning_rule": false,
-"r3m": 15.4,
+"r3m": 14.4,
 "mom_parts": {
 "stock": 61.6,
 "size": 54.1,
@@ -555,7 +555,7 @@
 "PTCIL"
 ],
 "morning_rule": false,
-"r3m": 63.8,
+"r3m": 64.0,
 "mom_parts": {
 "stock": 61.3,
 "size": 55.9,
@@ -639,7 +639,7 @@
 "ORCHPHARMA"
 ],
 "morning_rule": false,
-"r3m": 10.0,
+"r3m": 9.7,
 "mom_parts": {
 "stock": 56.8,
 "size": 64.2,
@@ -699,7 +699,7 @@
 "VIJAYA"
 ],
 "morning_rule": false,
-"r3m": 4.6,
+"r3m": 4.7,
 "mom_parts": {
 "stock": 62.8,
 "size": 55.9,
@@ -827,7 +827,7 @@
 "UTTAMSUGAR"
 ],
 "morning_rule": false,
-"r3m": 20.0,
+"r3m": 20.6,
 "mom_parts": {
 "stock": 62.1,
 "size": 55.9,
@@ -968,7 +968,7 @@
 "ITDC"
 ],
 "morning_rule": false,
-"r3m": 26.8,
+"r3m": 26.7,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1036,7 +1036,7 @@
 "KIRLPNU"
 ],
 "morning_rule": false,
-"r3m": 72.9,
+"r3m": 73.2,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY INFRASTRUCTURE",
 "mom_parts": {
@@ -1122,7 +1122,7 @@
 "RACLGEAR"
 ],
 "morning_rule": false,
-"r3m": 28.7,
+"r3m": 28.8,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY AUTO",
 "mom_parts": {
@@ -1192,7 +1192,7 @@
 "INDRAMEDCO"
 ],
 "morning_rule": false,
-"r3m": 5.4,
+"r3m": 5.5,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1244,7 +1244,7 @@
 "SWARAJ"
 ],
 "morning_rule": true,
-"r3m": 54.3,
+"r3m": 54.2,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1296,7 +1296,7 @@
 "SWARAJ"
 ],
 "morning_rule": true,
-"r3m": 37.4,
+"r3m": 37.7,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1360,7 +1360,7 @@
 "RAYMOND"
 ],
 "morning_rule": false,
-"r3m": 50.9,
+"r3m": 50.6,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1421,7 +1421,7 @@
 "SANGHVIMOV"
 ],
 "morning_rule": false,
-"r3m": 49.1,
+"r3m": 49.3,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY SERVICES SECTOR",
 "mom_parts": {
@@ -1466,7 +1466,7 @@
 "ITDC"
 ],
 "morning_rule": true,
-"r3m": 29.3,
+"r3m": 29.1,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1508,7 +1508,7 @@
 "FIRSTCRY"
 ],
 "morning_rule": true,
-"r3m": 26.2,
+"r3m": 26.1,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1546,7 +1546,7 @@
 "MCX"
 ],
 "morning_rule": true,
-"r3m": 21.2,
+"r3m": 21.0,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1650,7 +1650,7 @@
 "SWARAJ"
 ],
 "morning_rule": true,
-"r3m": 51.6,
+"r3m": 51.1,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1695,7 +1695,7 @@
 "ITDC"
 ],
 "morning_rule": true,
-"r3m": 26.8,
+"r3m": 26.7,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1704,51 +1704,6 @@
 "sector": 60.9
 },
 "mom_score": 63.2
-},
-{
-"id": "PR-THELEELA-2026-12-11",
-"symbol": "THELEELA",
-"name": "",
-"system": "Pulse rotation",
-"bucket": "pr",
-"kind": "PR",
-"order": "LIMIT",
-"when": "next open (Monday after the Friday pick)",
-"side": "BUY",
-"price": 749.92,
-"ref": 742.5,
-"stop": 594.0,
-"exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry Hotels & Resorts (top-10% Pulse + Leading/Improving), 3-month 36.9%, rank 5 \u00b7 NEW this week; equal weight; safety stop 20% below",
-"score": 0,
-"value_cr": null,
-"rank": 9,
-"risk_pct": 20.0,
-"lane": null,
-"group": "Hotels & Resorts",
-"ind": "Hotels & Resorts",
-"ind_members": [
-"ORIENTHOT",
-"INDHOTEL",
-"CHALET",
-"SAMHI",
-"THELEELA",
-"EIHOTEL",
-"ITCHOTELS",
-"MHRIL",
-"LEMONTREE",
-"ITDC"
-],
-"morning_rule": true,
-"r3m": 36.9,
-"size_index": "NIFTY SMALLCAP 250",
-"sector_index": "NIFTY INDIA CONSUMPTION",
-"mom_parts": {
-"stock": 72.2,
-"size": 55.9,
-"sector": 60.9
-},
-"mom_score": 63.0
 },
 {
 "id": "PR-UTTAMSUGAR-2026-12-11",
@@ -1767,7 +1722,7 @@
 "note": "industry Sugar (top-10% Pulse + Leading/Improving), 3-month 39.5%, rank 3 \u00b7 NEW this week; equal weight; safety stop 20% below",
 "score": 0,
 "value_cr": null,
-"rank": 10,
+"rank": 9,
 "risk_pct": 20.0,
 "lane": null,
 "group": "Sugar",
@@ -1782,7 +1737,7 @@
 "UTTAMSUGAR"
 ],
 "morning_rule": true,
-"r3m": 39.6,
+"r3m": 39.8,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1830,7 +1785,7 @@
 "PFOCUS"
 ],
 "morning_rule": false,
-"r3m": 16.0,
+"r3m": 16.1,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY MEDIA",
 "mom_parts": {
@@ -1882,7 +1837,7 @@
 "UTTAMSUGAR"
 ],
 "morning_rule": false,
-"r3m": 4.9,
+"r3m": 5.0,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1937,7 +1892,7 @@
 "VIKRAMSOLR"
 ],
 "morning_rule": false,
-"r3m": 21.2,
+"r3m": 21.5,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY INFRASTRUCTURE",
 "mom_parts": {
@@ -1968,7 +1923,7 @@
 "signal_date": "2026-12-10",
 "rank": 2,
 "risk_pct": 13.6,
-"r3m": 8.6,
+"r3m": 8.4,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1977,6 +1932,51 @@
 "sector": null
 },
 "mom_score": 58.6
+},
+{
+"id": "PR-THELEELA-2026-12-11",
+"symbol": "THELEELA",
+"name": "",
+"system": "Pulse rotation",
+"bucket": "pr",
+"kind": "PR",
+"order": "LIMIT",
+"when": "next open (Monday after the Friday pick)",
+"side": "BUY",
+"price": 749.92,
+"ref": 742.5,
+"stop": 594.0,
+"exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
+"note": "industry Hotels & Resorts (top-10% Pulse + Leading/Improving), 3-month 36.9%, rank 5 \u00b7 NEW this week; equal weight; safety stop 20% below",
+"score": 0,
+"value_cr": null,
+"rank": 10,
+"risk_pct": 20.0,
+"lane": null,
+"group": "Hotels & Resorts",
+"ind": "Hotels & Resorts",
+"ind_members": [
+"ORIENTHOT",
+"INDHOTEL",
+"CHALET",
+"SAMHI",
+"THELEELA",
+"EIHOTEL",
+"ITCHOTELS",
+"MHRIL",
+"LEMONTREE",
+"ITDC"
+],
+"morning_rule": true,
+"r3m": 27.8,
+"size_index": "NIFTY SMALLCAP 250",
+"sector_index": "NIFTY INDIA CONSUMPTION",
+"mom_parts": {
+"stock": null,
+"size": 55.9,
+"sector": 60.9
+},
+"mom_score": 58.4
 },
 {
 "id": "T921-BANCOINDIA-2026-12-09",
@@ -2044,7 +2044,7 @@
 "RACLGEAR"
 ],
 "morning_rule": true,
-"r3m": 27.5,
+"r3m": 27.1,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY AUTO",
 "mom_parts": {
@@ -2116,7 +2116,7 @@
 "PERSISTENT"
 ],
 "morning_rule": true,
-"r3m": 2.7,
+"r3m": 2.5,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY IT",
 "mom_parts": {
@@ -2423,7 +2423,7 @@
 "UTTAMSUGAR"
 ],
 "morning_rule": false,
-"r3m": 20.0,
+"r3m": 20.6,
 "mom_parts": {
 "stock": 62.1,
 "size": 55.9,
@@ -2591,7 +2591,7 @@
 "BEML"
 ],
 "morning_rule": false,
-"r3m": 13.1,
+"r3m": 13.0,
 "mom_parts": {
 "stock": 68.1,
 "size": 55.9,
@@ -2651,7 +2651,7 @@
 "VIJAYA"
 ],
 "morning_rule": false,
-"r3m": 4.6,
+"r3m": 4.7,
 "mom_parts": {
 "stock": 62.8,
 "size": 55.9,
@@ -2768,7 +2768,7 @@
 "ORCHPHARMA"
 ],
 "morning_rule": false,
-"r3m": 10.0,
+"r3m": 9.7,
 "mom_parts": {
 "stock": 56.8,
 "size": 64.2,
@@ -2839,7 +2839,7 @@
 "IIFLCAPS"
 ],
 "morning_rule": false,
-"r3m": 15.4,
+"r3m": 14.4,
 "mom_parts": {
 "stock": 61.6,
 "size": 54.1,
@@ -2974,7 +2974,7 @@
 "PTCIL"
 ],
 "morning_rule": false,
-"r3m": 63.8,
+"r3m": 64.0,
 "mom_parts": {
 "stock": 61.3,
 "size": 55.9,
