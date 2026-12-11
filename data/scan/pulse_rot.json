@@ -1,36 +1,26 @@
 {
- "generated": "2026-12-10 05:40 UTC",
- "asof": "2026-12-10",
- "decided": "2026-12-04",
+ "generated": "2026-12-11 07:36 UTC",
+ "asof": "2026-12-11",
+ "decided": "2026-12-11",
  "picks": [
   "MEESHO",
-  "NELCAST",
-  "PNB",
   "ICIL",
   "FILATEX",
   "WELSPUNLIV",
   "ORIENTHOT",
   "MANOMAY",
   "BSE",
-  "INDHOTEL"
+  "INDHOTEL",
+  "UTTAMSUGAR",
+  "THELEELA"
  ],
  "buys": [
-  "ICIL",
-  "FILATEX",
-  "WELSPUNLIV",
-  "ORIENTHOT",
-  "MANOMAY",
-  "BSE",
-  "INDHOTEL"
+  "UTTAMSUGAR",
+  "THELEELA"
  ],
  "sells": [
-  "KOTAKBANK",
-  "SOUTHBANK",
-  "DCBBANK",
-  "AXISBANK",
-  "ICICIBANK",
-  "KARURVYSYA",
-  "ETERNAL"
+  "NELCAST",
+  "PNB"
  ],
  "light": "GREEN",
  "red_skip": false,
@@ -38,102 +28,102 @@
   {
    "symbol": "MEESHO",
    "industry": "E-Retail/ E-Commerce",
-   "close": 267.15,
-   "r3m": 27.0,
-   "rank": 10,
+   "close": 266.3,
+   "r3m": 26.2,
+   "rank": 11,
    "entry": 259.92,
    "entry_d": "2026-11-20",
-   "since": 2.78
-  },
-  {
-   "symbol": "NELCAST",
-   "industry": "Castings & Forgings",
-   "close": 190.2,
-   "r3m": 65.7,
-   "rank": null,
-   "entry": 147.85,
-   "entry_d": "2026-11-27",
-   "since": 28.64
-  },
-  {
-   "symbol": "PNB",
-   "industry": "Public Sector Bank",
-   "close": 154.08,
-   "r3m": 33.3,
-   "rank": null,
-   "entry": 146.5,
-   "entry_d": "2026-11-27",
-   "since": 5.17
+   "since": 2.45
   },
   {
    "symbol": "ICIL",
    "industry": "Other Textile Products",
-   "close": 694.4,
-   "r3m": 53.1,
+   "close": 694.45,
+   "r3m": 54.0,
    "rank": 1,
    "entry": 681.5,
    "entry_d": "2026-12-04",
-   "since": 1.89
+   "since": 1.9
   },
   {
    "symbol": "FILATEX",
    "industry": "Other Textile Products",
-   "close": 115.75,
-   "r3m": 51.6,
+   "close": 115.41,
+   "r3m": 51.5,
    "rank": 2,
    "entry": 112.2,
    "entry_d": "2026-12-04",
-   "since": 3.16
+   "since": 2.86
   },
   {
    "symbol": "WELSPUNLIV",
    "industry": "Other Textile Products",
-   "close": 288.95,
-   "r3m": 36.3,
+   "close": 285.45,
+   "r3m": 37.3,
    "rank": 4,
    "entry": 283.9,
    "entry_d": "2026-12-04",
-   "since": 1.78
+   "since": 0.55
   },
   {
    "symbol": "ORIENTHOT",
    "industry": "Hotels & Resorts",
-   "close": 181.52,
-   "r3m": 30.5,
+   "close": 181.46,
+   "r3m": 29.1,
    "rank": 7,
    "entry": 179.69,
    "entry_d": "2026-12-04",
-   "since": 1.02
+   "since": 0.99
   },
   {
    "symbol": "MANOMAY",
    "industry": "Other Textile Products",
-   "close": 279.6,
-   "r3m": 19.2,
-   "rank": 16,
+   "close": 276.35,
+   "r3m": 18.7,
+   "rank": 20,
    "entry": 287.05,
    "entry_d": "2026-12-04",
-   "since": -2.6
+   "since": -3.73
   },
   {
    "symbol": "BSE",
    "industry": "Exchange and Data Platform",
-   "close": 4014.6,
-   "r3m": 16.5,
-   "rank": null,
+   "close": 4109.0,
+   "r3m": 21.1,
+   "rank": 17,
    "entry": 4121.4,
    "entry_d": "2026-12-04",
-   "since": -2.59
+   "since": -0.3
   },
   {
    "symbol": "INDHOTEL",
    "industry": "Hotels & Resorts",
-   "close": 910.9,
-   "r3m": 27.2,
+   "close": 913.0,
+   "r3m": 26.8,
    "rank": 9,
    "entry": 905.85,
    "entry_d": "2026-12-04",
-   "since": 0.56
+   "since": 0.79
+  },
+  {
+   "symbol": "UTTAMSUGAR",
+   "industry": "Sugar",
+   "close": 397.65,
+   "r3m": 39.5,
+   "rank": 3,
+   "entry": 397.65,
+   "entry_d": "2026-12-11",
+   "since": -0.0
+  },
+  {
+   "symbol": "THELEELA",
+   "industry": "Hotels & Resorts",
+   "close": 742.5,
+   "r3m": 36.9,
+   "rank": 5,
+   "entry": 742.5,
+   "entry_d": "2026-12-11",
+   "since": 0.0
   }
  ],
  "ranked": [
@@ -146,60 +136,60 @@
   "ORIENTHOT",
   "ATHERENERG",
   "INDHOTEL",
-  "MEESHO",
   "ETERNAL",
+  "MEESHO",
+  "FAZE3Q",
   "DBOL",
-  "EIHOTEL",
   "SWARAJ",
+  "MCX",
+  "GHCLTEXTIL",
+  "BSE",
+  "EIHOTEL",
   "DALMIASUG",
-  "MANOMAY",
-  "ACE",
-  "NITINSPIN",
-  "BEML",
-  "LEMONTREE"
+  "MANOMAY"
  ],
  "industries": [
   {
-   "name": "2/3 Wheelers",
-   "pulse": 55.2,
-   "momentum": 100.02,
-   "ratio": 100.02
-  },
-  {
-   "name": "Sugar",
-   "pulse": 59.2,
-   "momentum": 103.88,
-   "ratio": 103.81
-  },
-  {
    "name": "E-Retail/ E-Commerce",
    "pulse": 57.1,
-   "momentum": 102.41,
-   "ratio": 100.4
+   "momentum": 102.82,
+   "ratio": 101.62
   },
   {
-   "name": "Port & Port services",
-   "pulse": 79.4,
-   "momentum": 100.03,
-   "ratio": 95.78
+   "name": "Exchange and Data Platform",
+   "pulse": 50.8,
+   "momentum": 101.97,
+   "ratio": 103.8
+  },
+  {
+   "name": "Hotels & Resorts",
+   "pulse": 61.0,
+   "momentum": 100.59,
+   "ratio": 100.84
+  },
+  {
+   "name": "Other Textile Products",
+   "pulse": 56.6,
+   "momentum": 102.29,
+   "ratio": 103.69
   },
   {
    "name": "Construction Vehicles",
    "pulse": 68.3,
-   "momentum": 103.45,
-   "ratio": 105.01
+   "momentum": 103.35,
+   "ratio": 104.69
   },
   {
-   "name": "Hotels & Resorts",
-   "pulse": 60.5,
-   "momentum": 100.74,
-   "ratio": 101.29
+   "name": "2/3 Wheelers",
+   "pulse": 55.2,
+   "momentum": 100.03,
+   "ratio": 100.05
   },
   {
-   "name": "Other Textile Products",
-   "pulse": 55.7,
-   "momentum": 102.15,
-   "ratio": 103.27
+   "name": "Sugar",
+   "pulse": 62.6,
+   "momentum": 103.7,
+   "ratio": 103.61
   }
  ],
  "ledger": [
@@ -256,6 +246,24 @@
    "week_ret": 0.87,
    "equity": 0.9878,
    "nifty_eq": 1.0049
+  },
+  {
+   "date": "2026-12-11",
+   "holdings": [
+    "MEESHO",
+    "ICIL",
+    "FILATEX",
+    "WELSPUNLIV",
+    "ORIENTHOT",
+    "MANOMAY",
+    "BSE",
+    "INDHOTEL",
+    "UTTAMSUGAR",
+    "THELEELA"
+   ],
+   "week_ret": 1.86,
+   "equity": 1.0061,
+   "nifty_eq": 1.012
   }
  ],
  "started": "2026-11-20",
@@ -263,14 +271,6 @@
   "MEESHO": {
    "d": "2026-11-20",
    "e": 259.92
-  },
-  "NELCAST": {
-   "d": "2026-11-27",
-   "e": 147.85
-  },
-  "PNB": {
-   "d": "2026-11-27",
-   "e": 146.5
   },
   "ICIL": {
    "d": "2026-12-04",
@@ -299,6 +299,14 @@
   "INDHOTEL": {
    "d": "2026-12-04",
    "e": 905.85
+  },
+  "UTTAMSUGAR": {
+   "d": "2026-12-11",
+   "e": 397.65
+  },
+  "THELEELA": {
+   "d": "2026-12-11",
+   "e": 742.5
   }
  },
  "closed": [
@@ -373,17 +381,33 @@
    "xd": "2026-12-04",
    "x": 371.45,
    "r": 2.05
+  },
+  {
+   "s": "NELCAST",
+   "d": "2026-11-27",
+   "e": 147.85,
+   "xd": "2026-12-11",
+   "x": 186.89,
+   "r": 26.41
+  },
+  {
+   "s": "PNB",
+   "d": "2026-11-27",
+   "e": 146.5,
+   "xd": "2026-12-11",
+   "x": 149.31,
+   "r": 1.92
   }
  ],
  "mark": {
-  "date": "2026-12-10",
+  "date": "2026-12-11",
   "since": "2026-11-20",
-  "ret": 1.18,
-  "nifty": 1.14,
-  "week": 2.43,
+  "ret": 0.61,
+  "nifty": 1.2,
+  "week": 0.0,
   "open": 10,
-  "closed": 9,
-  "closed_ret": -2.88
+  "closed": 11,
+  "closed_ret": 0.22
  },
  "rule": "Each Friday close: NSE industries in the top 10% by 1-month Pulse AND rotation Leading/Improving; hold the 10 strongest trending stocks of those industries by 3-month return (a holding stays while it ranks in the top 20 and its industry stays selected); equal weight; buy / sell at Monday's open. If the traffic light is RED at the Friday close: no basket that week (all cash).",
  "test": "NSE 2016-26 (survivors), Monday-open fills, 0.2% a side: 34.5%/yr, worst fall -35.9%; last 1/2/3 years +20.0/+16.0/+40.0%. Same top-10 pick from any industry 18.9%; strong Pulse without rotation 27.8%. ~54x turnover a year. With the RED-light skip (cash that week): 37.4%/yr, worst fall -23.0%, last 1/3/5 years +19.7/+40.6/+45.9%."
