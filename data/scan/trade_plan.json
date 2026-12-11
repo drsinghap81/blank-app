@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-11 07:35 UTC",
+"generated": "2026-12-11 07:37 UTC",
 "market": "NSE",
 "watch_only": false,
 "asof": "2026-12-10",
@@ -275,7 +275,7 @@
 "ORCHPHARMA"
 ],
 "morning_rule": false,
-"r3m": 22.0,
+"r3m": 21.9,
 "mom_parts": {
 "stock": 67.6,
 "size": 64.2,
@@ -420,13 +420,13 @@
 "BEML"
 ],
 "morning_rule": false,
-"r3m": null,
+"r3m": 13.1,
 "mom_parts": {
-"stock": null,
+"stock": 68.1,
 "size": 55.9,
 "sector": 55.2
 },
-"mom_score": 55.5
+"mom_score": 59.7
 },
 {
 "id": "WAIT-360ONE",
@@ -555,7 +555,7 @@
 "PTCIL"
 ],
 "morning_rule": false,
-"r3m": 63.6,
+"r3m": 63.8,
 "mom_parts": {
 "stock": 61.3,
 "size": 55.9,
@@ -639,7 +639,7 @@
 "ORCHPHARMA"
 ],
 "morning_rule": false,
-"r3m": 10.1,
+"r3m": 10.0,
 "mom_parts": {
 "stock": 56.8,
 "size": 64.2,
@@ -699,7 +699,7 @@
 "VIJAYA"
 ],
 "morning_rule": false,
-"r3m": 4.7,
+"r3m": 4.6,
 "mom_parts": {
 "stock": 62.8,
 "size": 55.9,
@@ -766,7 +766,7 @@
 "COLPAL"
 ],
 "morning_rule": false,
-"r3m": 11.0,
+"r3m": 11.1,
 "mom_parts": {
 "stock": 70.3,
 "size": 55.9,
@@ -827,7 +827,7 @@
 "UTTAMSUGAR"
 ],
 "morning_rule": false,
-"r3m": 20.1,
+"r3m": 20.0,
 "mom_parts": {
 "stock": 62.1,
 "size": 55.9,
@@ -902,7 +902,7 @@
 "TMB"
 ],
 "morning_rule": false,
-"r3m": 19.4,
+"r3m": 19.5,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1036,7 +1036,7 @@
 "KIRLPNU"
 ],
 "morning_rule": false,
-"r3m": 72.7,
+"r3m": 72.9,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY INFRASTRUCTURE",
 "mom_parts": {
@@ -1192,7 +1192,7 @@
 "INDRAMEDCO"
 ],
 "morning_rule": false,
-"r3m": 5.6,
+"r3m": 5.4,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1203,7 +1203,7 @@
 "mom_score": 58.3
 },
 {
-"id": "PR-ICIL-2026-12-04",
+"id": "PR-ICIL-2026-12-11",
 "symbol": "ICIL",
 "name": "",
 "system": "Pulse rotation",
@@ -1212,11 +1212,11 @@
 "order": "LIMIT",
 "when": "next open (Monday after the Friday pick)",
 "side": "BUY",
-"price": 701.34,
-"ref": 694.4,
-"stop": 555.52,
+"price": 701.39,
+"ref": 694.45,
+"stop": 555.56,
 "exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry Other Textile Products (top-10% Pulse + Leading/Improving), 3-month 53.1%, rank 1 \u00b7 NEW this week; equal weight; safety stop 20% below",
+"note": "industry Other Textile Products (top-10% Pulse + Leading/Improving), 3-month 54.0%, rank 1; equal weight; safety stop 20% below",
 "score": 0,
 "value_cr": null,
 "rank": 1,
@@ -1244,7 +1244,7 @@
 "SWARAJ"
 ],
 "morning_rule": true,
-"r3m": 54.1,
+"r3m": 54.3,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1255,7 +1255,7 @@
 "mom_score": 68.0
 },
 {
-"id": "PR-WELSPUNLIV-2026-12-04",
+"id": "PR-WELSPUNLIV-2026-12-11",
 "symbol": "WELSPUNLIV",
 "name": "",
 "system": "Pulse rotation",
@@ -1264,11 +1264,11 @@
 "order": "LIMIT",
 "when": "next open (Monday after the Friday pick)",
 "side": "BUY",
-"price": 291.84,
-"ref": 288.95,
-"stop": 231.16,
+"price": 288.3,
+"ref": 285.45,
+"stop": 228.36,
 "exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry Other Textile Products (top-10% Pulse + Leading/Improving), 3-month 36.3%, rank 4 \u00b7 NEW this week; equal weight; safety stop 20% below",
+"note": "industry Other Textile Products (top-10% Pulse + Leading/Improving), 3-month 37.3%, rank 4; equal weight; safety stop 20% below",
 "score": 0,
 "value_cr": null,
 "rank": 2,
@@ -1296,7 +1296,7 @@
 "SWARAJ"
 ],
 "morning_rule": true,
-"r3m": 37.3,
+"r3m": 37.4,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1305,49 +1305,6 @@
 "sector": null
 },
 "mom_score": 67.8
-},
-{
-"id": "PR-PNB-2026-12-04",
-"symbol": "PNB",
-"name": "",
-"system": "Pulse rotation",
-"bucket": "pr",
-"kind": "PR",
-"order": "LIMIT",
-"when": "next open (Monday after the Friday pick)",
-"side": "BUY",
-"price": 155.62,
-"ref": 154.08,
-"stop": 123.26,
-"exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry Public Sector Bank (top-10% Pulse + Leading/Improving), 3-month 33.3%, rank None; equal weight; safety stop 20% below",
-"score": 0,
-"value_cr": null,
-"rank": 3,
-"risk_pct": 20.0,
-"lane": null,
-"group": "Public Sector Bank",
-"ind": "Public Sector Bank",
-"ind_members": [
-"MAHABANK",
-"BANKINDIA",
-"CANBK",
-"PNB",
-"SBIN",
-"BANKBARODA",
-"INDIANB",
-"UNIONBANK"
-],
-"morning_rule": true,
-"r3m": 28.7,
-"size_index": "NIFTY 50",
-"sector_index": "NIFTY FINANCIAL SERVICES",
-"mom_parts": {
-"stock": 72.1,
-"size": 64.2,
-"sector": 64.9
-},
-"mom_score": 67.1
 },
 {
 "id": "L2-RAYMOND-2026-12-10",
@@ -1403,7 +1360,7 @@
 "RAYMOND"
 ],
 "morning_rule": false,
-"r3m": 50.8,
+"r3m": 50.9,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1464,7 +1421,7 @@
 "SANGHVIMOV"
 ],
 "morning_rule": false,
-"r3m": 49.3,
+"r3m": 49.1,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY SERVICES SECTOR",
 "mom_parts": {
@@ -1475,7 +1432,7 @@
 "mom_score": 66.3
 },
 {
-"id": "PR-ORIENTHOT-2026-12-04",
+"id": "PR-ORIENTHOT-2026-12-11",
 "symbol": "ORIENTHOT",
 "name": "",
 "system": "Pulse rotation",
@@ -1484,14 +1441,14 @@
 "order": "LIMIT",
 "when": "next open (Monday after the Friday pick)",
 "side": "BUY",
-"price": 183.34,
-"ref": 181.52,
-"stop": 145.22,
+"price": 183.27,
+"ref": 181.46,
+"stop": 145.17,
 "exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry Hotels & Resorts (top-10% Pulse + Leading/Improving), 3-month 30.5%, rank 7 \u00b7 NEW this week; equal weight; safety stop 20% below",
+"note": "industry Hotels & Resorts (top-10% Pulse + Leading/Improving), 3-month 29.1%, rank 7; equal weight; safety stop 20% below",
 "score": 0,
 "value_cr": null,
-"rank": 4,
+"rank": 3,
 "risk_pct": 20.0,
 "lane": null,
 "group": "Hotels & Resorts",
@@ -1509,7 +1466,7 @@
 "ITDC"
 ],
 "morning_rule": true,
-"r3m": 29.1,
+"r3m": 29.3,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1520,7 +1477,7 @@
 "mom_score": 65.1
 },
 {
-"id": "PR-MEESHO-2026-12-04",
+"id": "PR-MEESHO-2026-12-11",
 "symbol": "MEESHO",
 "name": "",
 "system": "Pulse rotation",
@@ -1529,14 +1486,14 @@
 "order": "LIMIT",
 "when": "next open (Monday after the Friday pick)",
 "side": "BUY",
-"price": 269.82,
-"ref": 267.15,
-"stop": 213.72,
+"price": 268.96,
+"ref": 266.3,
+"stop": 213.04,
 "exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry E-Retail/ E-Commerce (top-10% Pulse + Leading/Improving), 3-month 27.0%, rank 10; equal weight; safety stop 20% below",
+"note": "industry E-Retail/ E-Commerce (top-10% Pulse + Leading/Improving), 3-month 26.2%, rank 11; equal weight; safety stop 20% below",
 "score": 0,
 "value_cr": null,
-"rank": 5,
+"rank": 4,
 "risk_pct": 20.0,
 "lane": null,
 "group": "E-Retail/ E-Commerce",
@@ -1562,7 +1519,7 @@
 "mom_score": 64.7
 },
 {
-"id": "PR-BSE-2026-12-04",
+"id": "PR-BSE-2026-12-11",
 "symbol": "BSE",
 "name": "",
 "system": "Pulse rotation",
@@ -1571,14 +1528,14 @@
 "order": "LIMIT",
 "when": "next open (Monday after the Friday pick)",
 "side": "BUY",
-"price": 4054.75,
-"ref": 4014.6,
-"stop": 3211.68,
+"price": 4150.09,
+"ref": 4109.0,
+"stop": 3287.2,
 "exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry Exchange and Data Platform (top-10% Pulse + Leading/Improving), 3-month 16.5%, rank None \u00b7 NEW this week; equal weight; safety stop 20% below",
+"note": "industry Exchange and Data Platform (top-10% Pulse + Leading/Improving), 3-month 21.1%, rank 17; equal weight; safety stop 20% below",
 "score": 0,
 "value_cr": null,
-"rank": 6,
+"rank": 5,
 "risk_pct": 20.0,
 "lane": null,
 "group": "Exchange and Data Platform",
@@ -1589,7 +1546,7 @@
 "MCX"
 ],
 "morning_rule": true,
-"r3m": 21.0,
+"r3m": 21.2,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1600,7 +1557,7 @@
 "mom_score": 64.6
 },
 {
-"id": "PR-MANOMAY-2026-12-04",
+"id": "PR-MANOMAY-2026-12-11",
 "symbol": "MANOMAY",
 "name": "",
 "system": "Pulse rotation",
@@ -1609,14 +1566,14 @@
 "order": "LIMIT",
 "when": "next open (Monday after the Friday pick)",
 "side": "BUY",
-"price": 282.4,
-"ref": 279.6,
-"stop": 223.68,
+"price": 279.11,
+"ref": 276.35,
+"stop": 221.08,
 "exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry Other Textile Products (top-10% Pulse + Leading/Improving), 3-month 19.2%, rank 16 \u00b7 NEW this week; equal weight; safety stop 20% below",
+"note": "industry Other Textile Products (top-10% Pulse + Leading/Improving), 3-month 18.7%, rank 20; equal weight; safety stop 20% below",
 "score": 0,
 "value_cr": null,
-"rank": 7,
+"rank": 6,
 "risk_pct": 20.0,
 "lane": null,
 "group": "Other Textile Products",
@@ -1652,7 +1609,7 @@
 "mom_score": 64.2
 },
 {
-"id": "PR-FILATEX-2026-12-04",
+"id": "PR-FILATEX-2026-12-11",
 "symbol": "FILATEX",
 "name": "",
 "system": "Pulse rotation",
@@ -1661,14 +1618,14 @@
 "order": "LIMIT",
 "when": "next open (Monday after the Friday pick)",
 "side": "BUY",
-"price": 116.91,
-"ref": 115.75,
-"stop": 92.6,
+"price": 116.56,
+"ref": 115.41,
+"stop": 92.33,
 "exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry Other Textile Products (top-10% Pulse + Leading/Improving), 3-month 51.6%, rank 2 \u00b7 NEW this week; equal weight; safety stop 20% below",
+"note": "industry Other Textile Products (top-10% Pulse + Leading/Improving), 3-month 51.5%, rank 2; equal weight; safety stop 20% below",
 "score": 0,
 "value_cr": null,
-"rank": 8,
+"rank": 7,
 "risk_pct": 20.0,
 "lane": null,
 "group": "Other Textile Products",
@@ -1693,7 +1650,7 @@
 "SWARAJ"
 ],
 "morning_rule": true,
-"r3m": 51.4,
+"r3m": 51.6,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1704,7 +1661,7 @@
 "mom_score": 63.3
 },
 {
-"id": "PR-INDHOTEL-2026-12-04",
+"id": "PR-INDHOTEL-2026-12-11",
 "symbol": "INDHOTEL",
 "name": "",
 "system": "Pulse rotation",
@@ -1713,14 +1670,14 @@
 "order": "LIMIT",
 "when": "next open (Monday after the Friday pick)",
 "side": "BUY",
-"price": 920.01,
-"ref": 910.9,
-"stop": 728.72,
+"price": 922.13,
+"ref": 913.0,
+"stop": 730.4,
 "exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry Hotels & Resorts (top-10% Pulse + Leading/Improving), 3-month 27.2%, rank 9 \u00b7 NEW this week; equal weight; safety stop 20% below",
+"note": "industry Hotels & Resorts (top-10% Pulse + Leading/Improving), 3-month 26.8%, rank 9; equal weight; safety stop 20% below",
 "score": 0,
 "value_cr": null,
-"rank": 9,
+"rank": 8,
 "risk_pct": 20.0,
 "lane": null,
 "group": "Hotels & Resorts",
@@ -1747,6 +1704,93 @@
 "sector": 60.9
 },
 "mom_score": 63.2
+},
+{
+"id": "PR-THELEELA-2026-12-11",
+"symbol": "THELEELA",
+"name": "",
+"system": "Pulse rotation",
+"bucket": "pr",
+"kind": "PR",
+"order": "LIMIT",
+"when": "next open (Monday after the Friday pick)",
+"side": "BUY",
+"price": 749.92,
+"ref": 742.5,
+"stop": 594.0,
+"exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
+"note": "industry Hotels & Resorts (top-10% Pulse + Leading/Improving), 3-month 36.9%, rank 5 \u00b7 NEW this week; equal weight; safety stop 20% below",
+"score": 0,
+"value_cr": null,
+"rank": 9,
+"risk_pct": 20.0,
+"lane": null,
+"group": "Hotels & Resorts",
+"ind": "Hotels & Resorts",
+"ind_members": [
+"ORIENTHOT",
+"INDHOTEL",
+"CHALET",
+"SAMHI",
+"THELEELA",
+"EIHOTEL",
+"ITCHOTELS",
+"MHRIL",
+"LEMONTREE",
+"ITDC"
+],
+"morning_rule": true,
+"r3m": 36.9,
+"size_index": "NIFTY SMALLCAP 250",
+"sector_index": "NIFTY INDIA CONSUMPTION",
+"mom_parts": {
+"stock": 72.2,
+"size": 55.9,
+"sector": 60.9
+},
+"mom_score": 63.0
+},
+{
+"id": "PR-UTTAMSUGAR-2026-12-11",
+"symbol": "UTTAMSUGAR",
+"name": "",
+"system": "Pulse rotation",
+"bucket": "pr",
+"kind": "PR",
+"order": "LIMIT",
+"when": "next open (Monday after the Friday pick)",
+"side": "BUY",
+"price": 401.63,
+"ref": 397.65,
+"stop": 318.12,
+"exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
+"note": "industry Sugar (top-10% Pulse + Leading/Improving), 3-month 39.5%, rank 3 \u00b7 NEW this week; equal weight; safety stop 20% below",
+"score": 0,
+"value_cr": null,
+"rank": 10,
+"risk_pct": 20.0,
+"lane": null,
+"group": "Sugar",
+"ind": "Sugar",
+"ind_members": [
+"BALRAMCHIN",
+"DALMIASUG",
+"DBOL",
+"AVADHSUGAR",
+"DHAMPURSUG",
+"TRIVENI",
+"UTTAMSUGAR"
+],
+"morning_rule": true,
+"r3m": 39.6,
+"size_index": "NIFTY SMALLCAP 250",
+"sector_index": null,
+"mom_parts": {
+"stock": 68.3,
+"size": 55.9,
+"sector": null
+},
+"mom_score": 62.1
 },
 {
 "id": "RET-SAREGAMA-2026-12-10",
@@ -1786,7 +1830,7 @@
 "PFOCUS"
 ],
 "morning_rule": false,
-"r3m": 15.9,
+"r3m": 16.0,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY MEDIA",
 "mom_parts": {
@@ -1893,7 +1937,7 @@
 "VIKRAMSOLR"
 ],
 "morning_rule": false,
-"r3m": 21.0,
+"r3m": 21.2,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY INFRASTRUCTURE",
 "mom_parts": {
@@ -1924,48 +1968,7 @@
 "signal_date": "2026-12-10",
 "rank": 2,
 "risk_pct": 13.6,
-"r3m": 8.7,
-"size_index": "NIFTY SMALLCAP 250",
-"sector_index": null,
-"mom_parts": {
-"stock": 61.3,
-"size": 55.9,
-"sector": null
-},
-"mom_score": 58.6
-},
-{
-"id": "PR-NELCAST-2026-12-04",
-"symbol": "NELCAST",
-"name": "",
-"system": "Pulse rotation",
-"bucket": "pr",
-"kind": "PR",
-"order": "LIMIT",
-"when": "next open (Monday after the Friday pick)",
-"side": "BUY",
-"price": 192.1,
-"ref": 190.2,
-"stop": 152.16,
-"exit_rule": "sold at the Monday open when it leaves the weekly top 20 or its industry drops out",
-"note": "industry Castings & Forgings (top-10% Pulse + Leading/Improving), 3-month 65.7%, rank None; equal weight; safety stop 20% below",
-"score": 0,
-"value_cr": null,
-"rank": 10,
-"risk_pct": 20.0,
-"lane": null,
-"group": "Castings & Forgings",
-"ind": "Castings & Forgings",
-"ind_members": [
-"NELCAST",
-"BALUFORGE",
-"AIAENG",
-"STEELCAS",
-"HAPPYFORGE",
-"PTCIL"
-],
-"morning_rule": true,
-"r3m": 63.6,
+"r3m": 8.6,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2041,7 +2044,7 @@
 "RACLGEAR"
 ],
 "morning_rule": true,
-"r3m": 27.4,
+"r3m": 27.5,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY AUTO",
 "mom_parts": {
@@ -2113,7 +2116,7 @@
 "PERSISTENT"
 ],
 "morning_rule": true,
-"r3m": 2.8,
+"r3m": 2.7,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY IT",
 "mom_parts": {
@@ -2420,7 +2423,7 @@
 "UTTAMSUGAR"
 ],
 "morning_rule": false,
-"r3m": 20.1,
+"r3m": 20.0,
 "mom_parts": {
 "stock": 62.1,
 "size": 55.9,
@@ -2588,13 +2591,13 @@
 "BEML"
 ],
 "morning_rule": false,
-"r3m": null,
+"r3m": 13.1,
 "mom_parts": {
-"stock": null,
+"stock": 68.1,
 "size": 55.9,
 "sector": 55.2
 },
-"mom_score": 55.5
+"mom_score": 59.7
 },
 {
 "id": "WAIT-LALPATHLAB",
@@ -2648,7 +2651,7 @@
 "VIJAYA"
 ],
 "morning_rule": false,
-"r3m": 4.7,
+"r3m": 4.6,
 "mom_parts": {
 "stock": 62.8,
 "size": 55.9,
@@ -2765,7 +2768,7 @@
 "ORCHPHARMA"
 ],
 "morning_rule": false,
-"r3m": 10.1,
+"r3m": 10.0,
 "mom_parts": {
 "stock": 56.8,
 "size": 64.2,
@@ -2971,7 +2974,7 @@
 "PTCIL"
 ],
 "morning_rule": false,
-"r3m": 63.6,
+"r3m": 63.8,
 "mom_parts": {
 "stock": 61.3,
 "size": 55.9,
@@ -3075,7 +3078,7 @@
 "COLPAL"
 ],
 "morning_rule": false,
-"r3m": 11.0,
+"r3m": 11.1,
 "mom_parts": {
 "stock": 70.3,
 "size": 55.9,
@@ -3162,74 +3165,24 @@
 "why": "sell next open after 10 sessions (protective stop under the 1st landing's low)"
 },
 {
-"id": "EXIT-PR-KOTAKBANK-2026-12-04",
-"symbol": "KOTAKBANK",
+"id": "EXIT-PR-NELCAST-2026-12-11",
+"symbol": "NELCAST",
 "system": "Pulse rotation",
 "side": "SELL",
 "order": "LIMIT",
 "when": "next open (Monday)",
 "ref": null,
-"why": "left the Pulse rotation top 20 / its industry dropped out (2026-12-04)"
+"why": "left the Pulse rotation top 20 / its industry dropped out (2026-12-11)"
 },
 {
-"id": "EXIT-PR-SOUTHBANK-2026-12-04",
-"symbol": "SOUTHBANK",
+"id": "EXIT-PR-PNB-2026-12-11",
+"symbol": "PNB",
 "system": "Pulse rotation",
 "side": "SELL",
 "order": "LIMIT",
 "when": "next open (Monday)",
 "ref": null,
-"why": "left the Pulse rotation top 20 / its industry dropped out (2026-12-04)"
-},
-{
-"id": "EXIT-PR-DCBBANK-2026-12-04",
-"symbol": "DCBBANK",
-"system": "Pulse rotation",
-"side": "SELL",
-"order": "LIMIT",
-"when": "next open (Monday)",
-"ref": null,
-"why": "left the Pulse rotation top 20 / its industry dropped out (2026-12-04)"
-},
-{
-"id": "EXIT-PR-AXISBANK-2026-12-04",
-"symbol": "AXISBANK",
-"system": "Pulse rotation",
-"side": "SELL",
-"order": "LIMIT",
-"when": "next open (Monday)",
-"ref": null,
-"why": "left the Pulse rotation top 20 / its industry dropped out (2026-12-04)"
-},
-{
-"id": "EXIT-PR-ICICIBANK-2026-12-04",
-"symbol": "ICICIBANK",
-"system": "Pulse rotation",
-"side": "SELL",
-"order": "LIMIT",
-"when": "next open (Monday)",
-"ref": null,
-"why": "left the Pulse rotation top 20 / its industry dropped out (2026-12-04)"
-},
-{
-"id": "EXIT-PR-KARURVYSYA-2026-12-04",
-"symbol": "KARURVYSYA",
-"system": "Pulse rotation",
-"side": "SELL",
-"order": "LIMIT",
-"when": "next open (Monday)",
-"ref": null,
-"why": "left the Pulse rotation top 20 / its industry dropped out (2026-12-04)"
-},
-{
-"id": "EXIT-PR-ETERNAL-2026-12-04",
-"symbol": "ETERNAL",
-"system": "Pulse rotation",
-"side": "SELL",
-"order": "LIMIT",
-"when": "next open (Monday)",
-"ref": null,
-"why": "left the Pulse rotation top 20 / its industry dropped out (2026-12-04)"
+"why": "left the Pulse rotation top 20 / its industry dropped out (2026-12-11)"
 }
 ],
 "missed": [
