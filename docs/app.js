@@ -123,7 +123,7 @@ function warmUp() {
   next(); next();                                                  // two at a time, so your own taps still come first
 }
 function getJSON(url, key) {
-  const c = _JC[url]; if (!warmUp.on) noteSeen(url, key); warmUp.on = 0;
+  const c = _JC[url]; if (!warmUp.on) { noteSeen(url, key); (state._vu || (state._vu = new Set())).add(url); } warmUp.on = 0;
   if (c && Date.now() - c.t < (_isNightly(url) ? 1800000 : 300000)) return c.p;
   const p = _getJSON(url, key); _JC[url] = { t: Date.now(), p };
   p.then((j) => { if (j == null) delete _JC[url]; });
@@ -142,13 +142,51 @@ function slowPut(url, key, txt) {
   if (!SLOW_DAYS(key) || !('caches' in window)) return;
   caches.open('td-slow').then((c) => c.put(url, new Response(txt, { headers: { 'content-type': 'application/json', 'x-saved': String(Date.now()) } }))).catch(() => {});
 }
+/* 11 Dec 2026 (Amritpal: "I need flash speed"): nightly scan files open from the copy kept on this phone at once (any size, Cache
+   API - off the main thread); the phone then asks GitHub "changed?" in the background, and if a newer file came the page on screen
+   redraws (or, if you have scrolled down, a small "New data" button appears). ↻ still fetches everything fresh first. */
+async function nightGet(url) {
+  if (_bust || !_isNightly(url) || !('caches' in window)) return null;
+  try { const c = await caches.open('td-night'); const m = await c.match(url); if (!m) return null;
+    return { j: await m.json(), h: m.headers.get('x-h') || '' }; } catch (e) { return null; }
+}
+const txtHash = (t) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return t.length + ':' + (h >>> 0); };
+function nightPut(url, txt) {
+  if (!_isNightly(url) || !('caches' in window)) return;
+  caches.open('td-night').then((c) => c.put(url, new Response(txt, { headers: { 'content-type': 'application/json', 'x-h': txtHash(txt) } }))).catch(() => {});
+}
+function viewRefresh(url) {
+  if (!state._vu || !state._vu.has(url)) return;
+  clearTimeout(viewRefresh.t); const v0 = state.view;
+  viewRefresh.t = setTimeout(() => {
+    if (state.view !== v0) return;
+    const busy = (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) || !$('#sheet').hidden || document.querySelector('dialog[open]');
+    if (!busy && window.scrollY < 150) { show(v0); return; }
+    if (!document.getElementById('tdnew')) {
+      document.body.insertAdjacentHTML('beforeend', '<button id="tdnew" class="td-upd">New data · tap to show</button>');
+      document.getElementById('tdnew').addEventListener('click', (e) => { e.target.remove(); show(state.view); });
+    }
+  }, 500);
+}
 async function _getJSON(url, key) {
   const sl = await slowGet(url, key); if (sl) return sl;
+  const nc = await nightGet(url);
+  if (nc) {
+    (async () => {
+      try {
+        const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) return;
+        const txt = await r.text(); if (txtHash(txt) === nc.h) return;
+        const j = JSON.parse(txt); nightPut(url, txt); _JC[url] = { t: Date.now(), p: Promise.resolve(j) };
+        state.loadedAt = state.loadedAt || {}; state.loadedAt[key] = new Date(); viewRefresh(url);
+      } catch (e) { /* offline: keep the copy */ }
+    })();
+    return nc.j;
+  }
   try {
     const r = await fetch(fresh(url), { cache: 'no-cache' });
     state.loadedAt = state.loadedAt || {}; state.loadedAt[key] = new Date();
     if (!r.ok) throw new Error(r.status);
-    const txt = await r.text(); const j = JSON.parse(txt); slowPut(url, key, txt);
+    const txt = await r.text(); const j = JSON.parse(txt); slowPut(url, key, txt); nightPut(url, txt);
     if (txt.length < 300000) { const w = () => { try { localStorage.setItem(key, txt); } catch (e) { /* storage full */ } }; if (window.requestIdleCallback) requestIdleCallback(w, { timeout: 5000 }); else setTimeout(w, 1500); }
     return j;
   } catch (e) {
@@ -352,7 +390,7 @@ const invStrip = (cur, cnt = {}) => `<div class="seg invstrip" role="tablist" st
 function invStripWire(el) { el.querySelectorAll('.invstrip button').forEach((b) => b.addEventListener('click', () => { state.athTabG.inv = b.dataset.t; state.ath && (state.ath.all = false); loadInvest(); })); }
 function show(view) {
   if (view === 'ideas') { let v = null; try { v = localStorage.getItem('td.ideas'); } catch (e) { /* */ } view = isClassic() ? (['inv', 'ath', 'trends'].includes(v) ? v : 'ath') : (['strat', 'score', 'inv', 'ath', 'trends'].includes(v) ? v : 'strat'); }
-  state.view = view;
+  state.view = view; state._vu = new Set(); { const b = document.getElementById('tdnew'); if (b) b.remove(); }
   { const ib = document.getElementById('ideasbar'); if (ib) { const on = ((nav5() && NAV5[view]) || NAV_OF[view]) === 'ideas'; ib.hidden = !on;
       if (on) { const k = IDEA_OF[view] || view; try { localStorage.setItem('td.ideas', k); } catch (e) { /* */ } ib.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.go === k)); } }
     const lb = document.getElementById('livebar'); if (lb) { const on = !isClassic() && (view === 'live' || view === 'tb' || view === 'auto' || view === 'topdown' || view === 'trade' || view === 'basket' || view === 'journal'); lb.hidden = !on; if (on) lb.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.go === view)); } }
@@ -807,7 +845,7 @@ function lvPlan(fresh) {
 }
 async function lvApi(path, opt = {}) {
   const c = lvCfg(); if (!c.url) throw new Error('not connected');
-  if (opt.method && opt.method !== 'GET') state._planC = null;     // any change on the server: next /api/plan is fresh
+  if (opt.method && opt.method !== 'GET') { state._planC = null; state._auDirty = true; }    // any change on the server: next /api/plan and Auto read fresh
   const ac = opt.timeout ? new AbortController() : null; if (ac) setTimeout(() => ac.abort(), opt.timeout);
   const go = () => fetch(c.url.replace(/\/$/, '') + path, { ...opt, ...(ac ? { signal: ac.signal } : {}), headers: { 'Content-Type': 'application/json', ...(c.token ? { Authorization: 'Bearer ' + c.token } : {}), ...(opt.headers || {}) } });
   /* 27 Nov 2026 (Amritpal: raising lots said "Load failed"): a dropped connection (phone network, server restarting) is retried once
@@ -1246,7 +1284,7 @@ async function loadLive() {
   if (c.url && c.token) {
     const fresh = !!state._lvFresh; state._lvFresh = false; const pr = lvPlan(fresh);
     let last = state._planLast; if (!last) { try { last = JSON.parse(localStorage.getItem('td.planLast') || 'null'); } catch (e) { last = null; } }
-    const w = last && !fresh ? await Promise.race([pr.then((x) => ({ x }), (e) => ({ e })), new Promise((r) => setTimeout(() => r(null), 2500))]) : null;
+    const w = last && !fresh ? await Promise.race([pr.then((x) => ({ x }), (e) => ({ e })), new Promise((r) => setTimeout(() => r(null), 700))]) : null;
     if (w) { S = w.x || null; if (w.e) err = w.e.message; }
     else if (last && !fresh) { S = last.S; stale = last.t; const v0 = state.view; pr.then(() => { if (state.view === v0 && $('#view-live') && $('#view-live').dataset.stale === String(stale)) loadLive(); }).catch(() => {}); }
     else { try { S = await pr; } catch (e) { err = e.message; } }
@@ -2827,26 +2865,51 @@ function auPledgeWire(root) {
   });
 }
 
-async function loadAuto() {
+/* 11 Dec 2026 (Amritpal: "App moved slow it shows loading... I need flash speed"): Auto asked the server one thing after another
+   (condor, then capital, then the 30-s preview...). Now every read starts at once; the page draws at once from the last copy on this
+   phone (marked "updating"), and redraws when the fresh reads land. The slow next-session preview never holds the page: it fills in
+   when it arrives. */
+function auFetch() {
+  const t = Date.now(); const g = (p, o) => lvApi(p, o).catch(() => null);
+  const core = Promise.all([lvApi('/api/auto'), g('/api/mmtb'), g('/api/opt/trader'), g('/api/crypto_tb'), g('/api/crypto_ut'), g('/api/crypto_kb'), g('/api/crypto_kb4'), g('/api/straddle'), g('/api/straddle?name=SENSEX'), g('/api/crypto_sq')]);
+  const rest = Promise.all([g('/api/condor', { timeout: 8000 }), g('/api/capital', { timeout: 15000 }), g('/api/basket5', { timeout: 8000 }), termData().catch(() => null),
+    getJSON(MAIN + 'data/scan/swing_systems.json', 'swing_sys').catch(() => null), alLoad().catch(() => null)]);
+  const pv = g('/api/auto/preview', { timeout: 30000 });
+  return { pv, all: Promise.all([core, rest]).then(([c, r]) => ({ t, core: c, rest: r.slice(0, 5) })) };
+}
+const auSnapGet = () => { if (state._auDirty) return null; if (state._auSnap) return state._auSnap; try { return JSON.parse(localStorage.getItem('td.auSnap') || 'null'); } catch (e) { return null; } };
+function auSnapPut(d) { state._auSnap = d; state._auDirty = false; const w = () => { try { const v = JSON.stringify(d); if (v.length < 600000) localStorage.setItem('td.auSnap', v); } catch (e) { /* full */ } };
+  if (window.requestIdleCallback) requestIdleCallback(w, { timeout: 3000 }); else setTimeout(w, 500); }
+async function loadAuto(snap) {
   const el = $('#view-auto'); if (!el) return;
   $('#title').textContent = 'Auto trade'; $('#asof').textContent = '';
   if (!isOwner() || !(lvCfg().url && lvCfg().token)) { el.innerHTML = '<p class="empty">Connect your server in Live › Settings first.</p>'; return; }
-  el.innerHTML = '<p class="empty">Loading…</p>';
-  // 3 Dec 2026 (mock-up 1, "Auto · every market in one list"): baskets row, waiting counts and a Safety card from the terminal read
-  const B5p = lvApi('/api/basket5', { timeout: 8000 }).catch(() => null); const TDp = termData().catch(() => null);
-  let A, MT, OT, CT, UT, KB, KB4, SD, SX, SQ; try { [A, MT, OT, CT, UT, KB, KB4, SD, SX, SQ] = await Promise.all([lvApi('/api/auto'), lvApi('/api/mmtb').catch(() => null), lvApi('/api/opt/trader').catch(() => null), lvApi('/api/crypto_tb').catch(() => null), lvApi('/api/crypto_ut').catch(() => null), lvApi('/api/crypto_kb').catch(() => null), lvApi('/api/crypto_kb4').catch(() => null), lvApi('/api/straddle').catch(() => null), lvApi('/api/straddle?name=SENSEX').catch(() => null), lvApi('/api/crypto_sq').catch(() => null)]); } catch (e) { el.innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
-  const CD = await lvApi('/api/condor', { timeout: 8000 }).catch(() => null);   // 4 Dec 2026: monthly iron condors
-  const CAP = await lvApi('/api/capital', { timeout: 15000 }).catch(() => null); // 5 Dec 2026: cash / pledge / margin / clean-up
-  const PV = await lvApi('/api/auto/preview', { timeout: 30000 }).catch(() => null); // 6 Dec 2026: each system's next-session trades in its own row
-  await alLoad().catch(() => null); state._pvLast = PV || state._pvLast;
+  if (!snap) {
+    const F = auFetch(); const last = auSnapGet(); const v0 = state._auGen = (state._auGen || 0) + 1;
+    F.pv.then((x) => { if (!x) return; const same = JSON.stringify(x) === JSON.stringify(state._pvLast || null); state._pvLast = x;
+      try { localStorage.setItem('td.pvLast', JSON.stringify(x)); } catch (e) { /* */ }
+      if (!same && state._auDrawn === v0 && state.view === 'auto' && state._auGen === v0 && state._auSnap) loadAuto({ ...state._auSnap, fresh: true }); });
+    if (last && last.core) {
+      F.all.then((d) => { auSnapPut(d); if (state.view === 'auto' && state._auGen === v0) loadAuto({ ...d, fresh: true }); })
+        .catch((e) => { if (state.view === 'auto' && state._auGen === v0) toast('Server: ' + e.message + ' – showing the last copy'); });
+      snap = { ...last, stale: true };
+    } else {
+      el.innerHTML = '<p class="empty">Loading…</p>';
+      try { snap = await F.all; } catch (e) { el.innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
+      auSnapPut(snap); if (state.view !== 'auto' || state._auGen !== v0) return; snap = { ...snap, fresh: true };
+    }
+  }
+  if (!state._pvLast) { try { state._pvLast = JSON.parse(localStorage.getItem('td.pvLast') || 'null'); } catch (e) { /* */ } }
+  const [A, MT, OT, CT, UT, KB, KB4, SD, SX, SQ] = snap.core; const [CD, CAP, B5, TD, SWS] = snap.rest;
+  const PV = state._pvLast || null; if (snap.fresh) state._auDrawn = state._auGen;
+  if (snap.stale) $('#asof').textContent = 'updating…';
   const SYSK = { 'Monthly ATH': 'mom', 'Trend 9/21': 'tf', 'Weekly cup': 'wk', 'Daily cup': 'dc', '2nd landing': 'l2', 'ETF ATH': 'etf', 'Weekly trendline': 'tl' };
   const pvB = (k) => (PV ? (PV.buys || []).filter((x) => SYSK[x.system] === k) : []), pvH = (k) => (PV ? (PV.held_back || []).filter((x) => SYSK[x.system] === k) : []);
   const pvTxt = (k) => { if (!PV) return ''; const b = pvB(k); return b.length ? ` · <b>next: buy ${b.map((x) => esc(x.symbol)).join(', ')}</b>` : ` · next: no buy${pvH(k).length ? ` (${pvH(k).length} held back)` : ''}`; };
-  const SWS = await getJSON(MAIN + 'data/scan/swing_systems.json', 'swing_sys').catch(() => null);   // 5 Dec 2026: new systems' paper record
   const swRec = (k) => { const x = SWS && SWS.systems && SWS.systems[k]; const p = x && x.paper_12m; const n = SWS ? (SWS.signals || []).filter((r) => r.sys === k).length : 0;
     return (n ? ` · ${n} signal${n > 1 ? 's' : ''} now` : '') + (p && p.closed ? ` · paper 12 m: ${p.closed} trades, ${p.won}% won, avg ${p.avg >= 0 ? '+' : ''}${fmt(p.avg, 1)}%` : ''); };
   const tb = A.tb || {}; const paper = (MT || {}).env === 'SIMULATE'; const cap = (m) => +((((MT || {}).cfg || {})[m] || {}).capital || 0);
-  const [B5, TD] = await Promise.all([B5p, TDp]); const b5 = ((B5 || {}).NSE || {}).A || {};
+  const b5 = ((B5 || {}).NSE || {}).A || {};
   const nBuy = TD ? TD.buys.filter((b) => b.kind !== 'MY_GTT' && !tmOut(b) && ['limit', 'amo', 'wait_open', 'gtt'].includes(b.action)).length : null;
   const nEx = TD ? TD.exits.length : null;
   const ROWS = [
@@ -11351,6 +11414,8 @@ setTimeout(tdVerCheck, 4000);
     b.classList.add('spin'); b.disabled = true;
     try { sessionStorage.setItem('td.reopen', state.view || 'today'); sessionStorage.setItem('td.tabg', JSON.stringify(state.athTabG)); sessionStorage.setItem('td.bust', String(Date.now())); } catch (e) { /* */ }
     try { const r = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null; if (r) await Promise.race([r.update(), new Promise((ok) => setTimeout(ok, 3000))]); } catch (e) { /* offline: reload anyway */ }
+    // 11 Dec 2026: the app opens from the copy on the phone - drop the saved page so this reload fetches the newest version
+    try { for (const k of await caches.keys()) { if (k.startsWith('td-shell')) { const c = await caches.open(k); await c.delete(new URL('./', location.href).href); await c.delete('index.html'); } } } catch (e) { /* */ }
     location.reload();
   });
 }

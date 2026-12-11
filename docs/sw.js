@@ -1,8 +1,9 @@
-/* App shell cached for offline start (network first); scan data always fetched fresh (falls back to the last copy in the page). */
-const SHELL = 'td-shell-v6';
+/* App shell opens from the phone's copy and updates in the background (11 Dec 2026); scan data always fetched fresh (falls back to the last copy in the page). */
+const SHELL = 'td-shell-v7';
 const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
   'https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js'];
-self.addEventListener('install', (e) => e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
+self.addEventListener('install', (e) => e.waitUntil(caches.open(SHELL).then((c) => Promise.all(FILES.map((f) => c.add(f).catch(() => {}))))   // one file failing doesn't stop the install
+  .then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== SHELL).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
@@ -15,14 +16,23 @@ self.addEventListener('fetch', (e) => {
       .catch(() => caches.match(e.request)));
     return;
   }
-  // app files: network first so updates show at once, cache when offline
-  // 12 Nov 2026: a navigation Request can't be cloned with new options (it threw, so the phone fell back to the 10-min HTTP
-  // cache and showed old versions). Fetch the page by URL with no-store instead; other app files revalidate.
-  const req = e.request.mode === 'navigate' ? new Request(u.href, { cache: 'no-store', credentials: 'same-origin' })
-    : u.origin === location.origin ? new Request(u.href, { cache: 'no-cache' }) : e.request;
-  e.respondWith(fetch(req).then((r) => { if (r.ok && u.origin === location.origin) { const cp = r.clone(); caches.open(SHELL).then((c) => c.put(e.request, cp)); } return r; })
-    .catch(() => caches.match(e.request)));
+  // app files. 11 Dec 2026 (Amritpal: "I need flash speed" for the store apps): the app opens from the copy on the phone at once and
+  // checks for a newer version in the background (the app's own version check then shows "New version ready"). The version check
+  // itself (index.html?ts=, no-store) and the ↻ button (it clears this cache first) always go to the network.
+  if (u.search.includes('ts=') || e.request.cache === 'no-store') return;
+  const nav = e.request.mode === 'navigate';
+  const key = nav ? new Request(new URL('./', location.href).href) : e.request;
+  const net = () => fetch(nav ? new Request(u.href, { cache: 'no-store', credentials: 'same-origin' }) : u.origin === location.origin ? new Request(u.href, { cache: 'no-cache' }) : e.request)
+    .then((r) => { if (r.ok) { const cp = r.clone(); caches.open(SHELL).then((c) => c.put(key, cp)); if (nav) warm(r.clone()); } return r; });
+  e.respondWith(caches.open(SHELL).then((c) => c.match(key)).then((hit) => {
+    if (hit) { e.waitUntil(net().catch(() => {})); return hit; }
+    return net().catch(() => caches.match(e.request));
+  }));
 });
+// a newer index.html names a newer app.js / styles.css: fetch them now so the next open is instant too
+function warm(r) {
+  r.text().then((t) => { (t.match(/(app\.js|styles\.css)\?v=\d+/g) || []).forEach((f) => caches.open(SHELL).then((c) => c.match(f).then((m) => m || fetch(f).then((x) => { if (x.ok) c.put(f, x); })))); }).catch(() => {});
+}
 /* phone alerts (11 Nov 2026): the server pushes stop hits, fills, sells, sell signals and stop raises */
 self.addEventListener('push', (e) => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : '' }; }
