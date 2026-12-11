@@ -1,5 +1,5 @@
 /* App shell opens from the phone's copy and updates in the background (11 Dec 2026); scan data always fetched fresh (falls back to the last copy in the page). */
-const SHELL = 'td-shell-v8';
+const SHELL = 'td-shell-v9';
 const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
   'https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(SHELL).then((c) => Promise.all(FILES.map((f) => c.add(f).catch(() => {}))))   // one file failing doesn't stop the install
@@ -21,6 +21,9 @@ self.addEventListener('fetch', (e) => {
   // itself (index.html?ts=, no-store) and the ↻ button (it clears this cache first) always go to the network.
   if (u.search.includes('ts=') || e.request.cache === 'no-store') return;
   const nav = e.request.mode === 'navigate';
+  // 12 Dec 2026: only the Trend Desk page itself opens from the saved copy - other pages under this site (e.g. /scanner/) load normally
+  const root = new URL('./', location.href).pathname;
+  if (nav && u.pathname !== root && u.pathname !== root + 'index.html') return;
   const key = nav ? new Request(new URL('./', location.href).href) : e.request;
   const net = () => fetch(nav ? new Request(u.href, { cache: 'no-store', credentials: 'same-origin' }) : u.origin === location.origin ? new Request(u.href, { cache: 'no-cache' }) : e.request)
     .then((r) => { if (r.ok) { const cp = r.clone(); caches.open(SHELL).then((c) => c.put(key, cp)); if (nav) warm(r.clone()); } return r; });
