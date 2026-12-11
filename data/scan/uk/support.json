@@ -1,43 +1,10 @@
 {
-"generated": "2026-12-10T06:51+00:00",
-"asof": "2026-12-09",
+"generated": "2026-12-11T08:33+00:00",
+"asof": "2026-12-10",
 "market": "UK",
 "rules": "Uptrend (close > SMA50 > SMA200, SMA200 rising over 20 days). Level = old swing (zigzag 6% on closes, last 3 years) that price moved 8%+ above. 'Touched' = first return since: low within 3% of the level, close at or above it (last 5 sessions). 'Near' = close 0-5% above a level not yet revisited. Stop = level - 1 ATR(14). Square of 9: odd squares (1, 9, 25, 49, 81, 121 ...); 'on Sq9' = the level is within 1% of an odd square.",
 "backtest": "UK: not backtested yet - watch only.",
 "rows": [
-{
-"symbol": "PAGE",
-"name": "Michael Page",
-"status": "touched",
-"touch_date": "2026-12-02",
-"days_ago": 4,
-"level": 219.8,
-"level_kind": "breakout retest",
-"level_date": "2026-09-21",
-"close": 234.39999389648438,
-"above_pct": 6.642397926304211,
-"stop": 209.63,
-"risk_pct": 10.568011785499143,
-"resistance": 239.6,
-"room_r": 0.20991983588787616,
-"sq9": 225,
-"sq9_cross": "15\u00b2",
-"sq9_dist_pct": -2.31110975477431,
-"sq9_gap_pct": 28.44444444444445,
-"sq9_below": [
-[
-169,
-"13\u00b2"
-]
-],
-"sq9_above": [
-[
-289,
-"17\u00b2"
-]
-],
-"sq9_match": false
-},
 {
 "symbol": "MKS",
 "name": "Marks & Spencer",
@@ -47,12 +14,12 @@
 "level": 411.3,
 "level_kind": "breakout retest",
 "level_date": "2025-04-17",
-"close": 429.0,
-"above_pct": 4.303431250268042,
-"stop": 400.41,
-"risk_pct": 6.663505053702801,
+"close": 428.3999938964844,
+"above_pct": 4.157550841485325,
+"stop": 400.73,
+"risk_pct": 6.459418270921502,
 "resistance": 470.8,
-"room_r": 1.4622314862226389,
+"room_r": 1.5322263633358066,
 "sq9": 441,
 "sq9_cross": "21\u00b2",
 "sq9_dist_pct": -6.734696645585315,
