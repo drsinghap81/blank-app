@@ -1,15 +1,15 @@
 {
-"asof": "2026-12-09",
-"generated": "2026-12-10 05:30 UTC",
+"asof": "2026-12-10",
+"generated": "2026-12-11 07:34 UTC",
 "forward_from": "2026-12-07",
 "systems": {
 "wk": {
 "name": "Weekly cup",
 "paper_12m": {
-"signals": 103,
-"filled": 70,
+"signals": 102,
+"filled": 69,
 "closed": 42,
-"open": 28,
+"open": 27,
 "won": 21,
 "avg": -9.68,
 "total": -406.6
@@ -27,7 +27,7 @@
 "dc": {
 "name": "Daily cup",
 "paper_12m": {
-"signals": 97,
+"signals": 98,
 "filled": 85,
 "closed": 68,
 "open": 17,
@@ -36,7 +36,7 @@
 "total": 98.4
 },
 "forward": {
-"signals": 1,
+"signals": 2,
 "filled": 1,
 "closed": 0,
 "open": 1,
@@ -48,16 +48,16 @@
 "l2": {
 "name": "2nd landing",
 "paper_12m": {
-"signals": 64,
-"filled": 64,
+"signals": 65,
+"filled": 63,
 "closed": 57,
-"open": 7,
+"open": 6,
 "won": 42,
-"avg": -0.41,
-"total": -23.4
+"avg": -0.36,
+"total": -20.4
 },
 "forward": {
-"signals": 1,
+"signals": 3,
 "filled": 1,
 "closed": 0,
 "open": 1,
@@ -88,23 +88,62 @@
 }
 }
 },
-"signals": [],
+"signals": [
+{
+"sys": "dc",
+"signal": "2026-12-10",
+"trigger": 411.12,
+"stop": 376.03,
+"status": "wait",
+"valid_until": "2026-12-17",
+"symbol": "DIACABS",
+"system": "Daily cup",
+"name": "Diamond Power Infrastructure Limited",
+"value_cr": 84.85
+},
+{
+"sys": "l2",
+"signal": "2026-12-10",
+"trigger": 311.6,
+"stop": 276.95,
+"first_landing": "2026-11-20",
+"watch": "after a daily cup close",
+"status": "buy next open",
+"symbol": "JLHL",
+"system": "2nd landing",
+"name": "",
+"value_cr": 80.41
+},
+{
+"sys": "l2",
+"signal": "2026-12-10",
+"trigger": 1314.6,
+"stop": 1126.62,
+"first_landing": "2026-11-20",
+"watch": "after a daily cup close",
+"status": "buy next open",
+"symbol": "RAYMOND",
+"system": "2nd landing",
+"name": "Raymond Limited",
+"value_cr": 86.23
+}
+],
 "exits": [
 {
 "sys": "l2",
-"signal": "2026-11-25",
-"trigger": 1433.2,
-"stop": 1367.49,
-"first_landing": "2026-11-18",
+"signal": "2026-11-26",
+"trigger": 620.95,
+"stop": 498.56,
+"first_landing": "2026-10-28",
 "watch": "Momentum near trigger",
-"entry_date": "2026-11-26",
-"entry": 1438.2,
+"entry_date": "2026-11-27",
+"entry": 620.0,
 "status": "exit next open",
-"ret": 3.39,
-"symbol": "CIPLA",
+"ret": -8.23,
+"symbol": "SAREGAMA",
 "system": "2nd landing",
-"name": "",
-"value_cr": 273.7
+"name": "Saregama India Limited",
+"value_cr": 35.21
 }
 ],
 "open": [
@@ -116,11 +155,11 @@
 "entry_date": "2026-12-08",
 "entry": 1443.96,
 "status": "open",
-"ret": 0.0,
+"ret": -1.87,
 "symbol": "DRREDDY",
 "system": "Daily cup",
 "name": "Dr. Reddy's Laboratories Limited",
-"value_cr": 261.01
+"value_cr": 269.63
 },
 {
 "sys": "l2",
@@ -132,11 +171,11 @@
 "entry_date": "2026-12-08",
 "entry": 1419.9,
 "status": "open",
-"ret": 0.69,
+"ret": -0.56,
 "symbol": "UNOMINDA",
 "system": "2nd landing",
 "name": "UNO Minda Limited",
-"value_cr": 137.28
+"value_cr": 135.95
 },
 {
 "sys": "tl",
@@ -148,11 +187,11 @@
 "entry_date": "2026-12-07",
 "entry": 911.0,
 "status": "open",
-"ret": 22.66,
+"ret": 23.61,
 "symbol": "BBOX",
 "system": "Weekly trendline",
 "name": "Black Box Limited",
-"value_cr": 213.65
+"value_cr": 221.49
 },
 {
 "sys": "dc",
@@ -162,11 +201,11 @@
 "entry_date": "2026-12-07",
 "entry": 128.0,
 "status": "open",
-"ret": 8.11,
+"ret": 18.87,
 "symbol": "KAPSTON",
 "system": "Daily cup",
 "name": "",
-"value_cr": 10.59
+"value_cr": 11.86
 },
 {
 "sys": "l2",
@@ -178,11 +217,11 @@
 "entry_date": "2026-12-07",
 "entry": 363.0,
 "status": "open",
-"ret": 1.12,
+"ret": 3.36,
 "symbol": "PARAGMILK",
 "system": "2nd landing",
 "name": "Parag Milk Foods Limited",
-"value_cr": 87.7
+"value_cr": 90.26
 },
 {
 "sys": "dc",
@@ -192,11 +231,11 @@
 "entry_date": "2026-12-07",
 "entry": 1752.73,
 "status": "open",
-"ret": -0.87,
+"ret": -5.1,
 "symbol": "QPOWER",
 "system": "Daily cup",
 "name": "",
-"value_cr": 52.36
+"value_cr": 53.6
 },
 {
 "sys": "l2",
@@ -208,11 +247,11 @@
 "entry_date": "2026-12-03",
 "entry": 8100.0,
 "status": "open",
-"ret": 1.59,
+"ret": 1.88,
 "symbol": "EICHERMOT",
 "system": "2nd landing",
 "name": "",
-"value_cr": 528.78
+"value_cr": 517.54
 },
 {
 "sys": "l2",
@@ -224,11 +263,11 @@
 "entry_date": "2026-12-03",
 "entry": 374.15,
 "status": "open",
-"ret": 7.54,
+"ret": 8.69,
 "symbol": "ETERNAL",
 "system": "2nd landing",
 "name": "",
-"value_cr": 844.78
+"value_cr": 875.34
 },
 {
 "sys": "dc",
@@ -238,11 +277,11 @@
 "entry_date": "2026-12-02",
 "entry": 1858.68,
 "status": "open",
-"ret": 5.52,
+"ret": 3.36,
 "symbol": "AETHER",
 "system": "Daily cup",
 "name": "",
-"value_cr": 62.74
+"value_cr": 64.15
 },
 {
 "sys": "l2",
@@ -254,11 +293,11 @@
 "entry_date": "2026-12-02",
 "entry": 1465.0,
 "status": "open",
-"ret": -1.02,
+"ret": -1.71,
 "symbol": "UNITDSPR",
 "system": "2nd landing",
 "name": "",
-"value_cr": 88.96
+"value_cr": 101.03
 },
 {
 "sys": "dc",
@@ -268,11 +307,11 @@
 "entry_date": "2026-12-07",
 "entry": 2468.7,
 "status": "open",
-"ret": -1.95,
+"ret": -3.74,
 "symbol": "WOCKPHARMA",
 "system": "Daily cup",
 "name": "",
-"value_cr": 276.54
+"value_cr": 283.38
 },
 {
 "sys": "wk",
@@ -282,11 +321,11 @@
 "entry_date": "2026-11-30",
 "entry": 337.15,
 "status": "open",
-"ret": 4.28,
+"ret": 2.58,
 "symbol": "GREAVESCOT",
 "system": "Weekly cup",
 "name": "Greaves Cotton Limited",
-"value_cr": 318.74
+"value_cr": 323.9
 },
 {
 "sys": "dc",
@@ -296,11 +335,11 @@
 "entry_date": "2026-11-30",
 "entry": 405.0,
 "status": "open",
-"ret": 6.01,
+"ret": 7.23,
 "symbol": "SWARAJ",
 "system": "Daily cup",
 "name": "Swaraj Suiting Limited",
-"value_cr": 4.37
+"value_cr": 4.54
 },
 {
 "sys": "l2",
@@ -311,28 +350,12 @@
 "watch": "Momentum near trigger",
 "entry_date": "2026-11-27",
 "entry": 620.0,
-"status": "open",
-"ret": -6.25,
+"status": "exit next open",
+"ret": -8.23,
 "symbol": "SAREGAMA",
 "system": "2nd landing",
 "name": "Saregama India Limited",
-"value_cr": 36.85
-},
-{
-"sys": "l2",
-"signal": "2026-11-25",
-"trigger": 1433.2,
-"stop": 1367.49,
-"first_landing": "2026-11-18",
-"watch": "Momentum near trigger",
-"entry_date": "2026-11-26",
-"entry": 1438.2,
-"status": "exit next open",
-"ret": 3.39,
-"symbol": "CIPLA",
-"system": "2nd landing",
-"name": "",
-"value_cr": 273.7
+"value_cr": 35.21
 },
 {
 "sys": "dc",
@@ -342,11 +365,11 @@
 "entry_date": "2026-11-23",
 "entry": 9296.42,
 "status": "open",
-"ret": 0.68,
+"ret": -0.23,
 "symbol": "APOLLOHOSP",
 "system": "Daily cup",
 "name": "",
-"value_cr": 414.98
+"value_cr": 413.76
 },
 {
 "sys": "dc",
@@ -356,11 +379,11 @@
 "entry_date": "2026-11-23",
 "entry": 1458.9,
 "status": "open",
-"ret": -2.78,
+"ret": -2.39,
 "symbol": "AXISBANK",
 "system": "Daily cup",
 "name": "Axis Bank Limited",
-"value_cr": 1080.44
+"value_cr": 1067.81
 },
 {
 "sys": "dc",
@@ -370,11 +393,11 @@
 "entry_date": "2026-11-23",
 "entry": 615.0,
 "status": "open",
-"ret": 14.36,
+"ret": 17.5,
 "symbol": "MODINSU.BO",
 "system": "Daily cup",
 "name": "",
-"value_cr": 6.62
+"value_cr": 6.96
 },
 {
 "sys": "dc",
@@ -384,11 +407,11 @@
 "entry_date": "2026-11-20",
 "entry": 5007.5,
 "status": "open",
-"ret": 11.42,
+"ret": 10.57,
 "symbol": "FLUOROCHEM",
 "system": "Daily cup",
 "name": "Gujarat Fluorochemicals Limited",
-"value_cr": 84.81
+"value_cr": 84.87
 },
 {
 "sys": "wk",
@@ -398,11 +421,11 @@
 "entry_date": "2026-11-16",
 "entry": 1116.47,
 "status": "open",
-"ret": 9.38,
+"ret": 8.23,
 "symbol": "ASAHIINDIA",
 "system": "Weekly cup",
 "name": "Asahi India Glass Limited",
-"value_cr": 18.73
+"value_cr": 18.5
 },
 {
 "sys": "dc",
@@ -412,11 +435,11 @@
 "entry_date": "2026-11-17",
 "entry": 1990.88,
 "status": "open",
-"ret": 5.61,
+"ret": 5.84,
 "symbol": "RPEL",
 "system": "Daily cup",
 "name": "",
-"value_cr": 22.08
+"value_cr": 22.19
 },
 {
 "sys": "tl",
@@ -428,11 +451,11 @@
 "entry_date": "2026-11-16",
 "entry": 299.95,
 "status": "open",
-"ret": -8.5,
+"ret": -11.19,
 "symbol": "SIMPLEXINF",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 8.05
+"value_cr": 6.67
 },
 {
 "sys": "wk",
@@ -442,11 +465,11 @@
 "entry_date": "2026-11-19",
 "entry": 1408.61,
 "status": "open",
-"ret": 1.5,
+"ret": 0.24,
 "symbol": "UNOMINDA",
 "system": "Weekly cup",
 "name": "UNO Minda Limited",
-"value_cr": 137.28
+"value_cr": 135.95
 },
 {
 "sys": "dc",
@@ -456,11 +479,11 @@
 "entry_date": "2026-11-12",
 "entry": 1100.8,
 "status": "open",
-"ret": 10.94,
+"ret": 9.77,
 "symbol": "ASAHIINDIA",
 "system": "Daily cup",
 "name": "Asahi India Glass Limited",
-"value_cr": 18.73
+"value_cr": 18.5
 },
 {
 "sys": "dc",
@@ -470,11 +493,11 @@
 "entry_date": "2026-11-12",
 "entry": 2206.3,
 "status": "open",
-"ret": 2.33,
+"ret": 2.43,
 "symbol": "PHOENIXLTD",
 "system": "Daily cup",
 "name": "",
-"value_cr": 163.13
+"value_cr": 160.47
 },
 {
 "sys": "wk",
@@ -484,11 +507,11 @@
 "entry_date": "2026-11-09",
 "entry": 1144.05,
 "status": "open",
-"ret": 11.84,
+"ret": 12.15,
 "symbol": "MOTILALOFS",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 190.71
+"value_cr": 169.27
 },
 {
 "sys": "dc",
@@ -498,11 +521,11 @@
 "entry_date": "2026-11-06",
 "entry": 2288.43,
 "status": "open",
-"ret": 1.19,
+"ret": 2.04,
 "symbol": "LUMAXTECH",
 "system": "Daily cup",
 "name": "",
-"value_cr": 27.93
+"value_cr": 28.19
 },
 {
 "sys": "dc",
@@ -512,11 +535,11 @@
 "entry_date": "2026-11-05",
 "entry": 1947.2,
 "status": "open",
-"ret": -1.96,
+"ret": -3.31,
 "symbol": "ADANIPORTS",
 "system": "Daily cup",
 "name": "Adani Ports and Special Economic Zone Limited",
-"value_cr": 508.14
+"value_cr": 509.73
 },
 {
 "sys": "dc",
@@ -526,11 +549,11 @@
 "entry_date": "2026-11-05",
 "entry": 2179.0,
 "status": "open",
-"ret": 0.92,
+"ret": 1.34,
 "symbol": "EMCURE",
 "system": "Daily cup",
 "name": "",
-"value_cr": 149.2
+"value_cr": 139.89
 },
 {
 "sys": "dc",
@@ -540,11 +563,11 @@
 "entry_date": "2026-11-02",
 "entry": 1787.18,
 "status": "open",
-"ret": 12.24,
+"ret": 13.87,
 "symbol": "ATHERENERG",
 "system": "Daily cup",
 "name": "",
-"value_cr": 354.31
+"value_cr": 346.42
 },
 {
 "sys": "wk",
@@ -554,11 +577,11 @@
 "entry_date": "2026-11-02",
 "entry": 463.59,
 "status": "open",
-"ret": 11.89,
+"ret": 10.01,
 "symbol": "KOTAKBANK",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 823.82
+"value_cr": 806.04
 },
 {
 "sys": "tl",
@@ -570,11 +593,11 @@
 "entry_date": "2026-10-12",
 "entry": 442.2,
 "status": "open",
-"ret": 17.3,
+"ret": 15.33,
 "symbol": "KOTAKBANK",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 823.82
+"value_cr": 806.04
 },
 {
 "sys": "tl",
@@ -586,11 +609,11 @@
 "entry_date": "2026-10-05",
 "entry": 240.0,
 "status": "open",
-"ret": 16.42,
+"ret": 15.73,
 "symbol": "MANOMAY",
 "system": "Weekly trendline",
 "name": "Manomay Tex India Limited",
-"value_cr": 7.09
+"value_cr": 7.28
 },
 {
 "sys": "wk",
@@ -600,11 +623,11 @@
 "entry_date": "2026-09-28",
 "entry": 154.8,
 "status": "open",
-"ret": 41.04,
+"ret": 38.74,
 "symbol": "CUBEXTUB",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 0.94
+"value_cr": 0.98
 },
 {
 "sys": "wk",
@@ -614,11 +637,11 @@
 "entry_date": "2026-09-15",
 "entry": 1026.04,
 "status": "open",
-"ret": 31.76,
+"ret": 28.12,
 "symbol": "RAYMOND",
 "system": "Weekly cup",
 "name": "Raymond Limited",
-"value_cr": 82.07
+"value_cr": 86.23
 },
 {
 "sys": "wk",
@@ -628,11 +651,11 @@
 "entry_date": "2026-09-07",
 "entry": 273.4,
 "status": "open",
-"ret": -0.49,
+"ret": 1.94,
 "symbol": "INDIAGLYCO",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 36.2
+"value_cr": 36.27
 },
 {
 "sys": "wk",
@@ -642,11 +665,11 @@
 "entry_date": "2026-09-07",
 "entry": 528.9,
 "status": "open",
-"ret": 1.9,
+"ret": 2.45,
 "symbol": "TBZ",
 "system": "Weekly cup",
 "name": "Tribhovandas Bhimji Zaveri Limited",
-"value_cr": 5.11
+"value_cr": 5.09
 },
 {
 "sys": "wk",
@@ -656,11 +679,11 @@
 "entry_date": "2026-08-31",
 "entry": 1840.76,
 "status": "open",
-"ret": -4.96,
+"ret": -4.94,
 "symbol": "ENTERO",
 "system": "Weekly cup",
 "name": "Entero Healthcare Solutions Limited",
-"value_cr": 25.08
+"value_cr": 24.72
 },
 {
 "sys": "wk",
@@ -670,11 +693,11 @@
 "entry_date": "2026-09-01",
 "entry": 701.05,
 "status": "open",
-"ret": -2.57,
+"ret": -2.64,
 "symbol": "WELENT",
 "system": "Weekly cup",
 "name": "Welspun Enterprises Limited",
-"value_cr": 13.14
+"value_cr": 12.81
 },
 {
 "sys": "wk",
@@ -684,11 +707,11 @@
 "entry_date": "2026-08-17",
 "entry": 264.41,
 "status": "open",
-"ret": -11.52,
+"ret": -13.45,
 "symbol": "KANPRPLA",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 0.34
+"value_cr": 0.33
 },
 {
 "sys": "wk",
@@ -698,11 +721,11 @@
 "entry_date": "2026-08-11",
 "entry": 662.74,
 "status": "open",
-"ret": -6.1,
+"ret": -5.84,
 "symbol": "DEEPINDS",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 9.15
+"value_cr": 9.12
 },
 {
 "sys": "wk",
@@ -712,11 +735,11 @@
 "entry_date": "2026-08-10",
 "entry": 345.47,
 "status": "open",
-"ret": 33.27,
+"ret": 33.69,
 "symbol": "MARINE",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 45.13
+"value_cr": 42.77
 },
 {
 "sys": "wk",
@@ -726,11 +749,11 @@
 "entry_date": "2026-08-10",
 "entry": 837.55,
 "status": "open",
-"ret": -0.72,
+"ret": -2.18,
 "symbol": "VARROC",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 18.03
+"value_cr": 19.58
 },
 {
 "sys": "wk",
@@ -740,11 +763,11 @@
 "entry_date": "2026-07-13",
 "entry": 1185.78,
 "status": "open",
-"ret": 0.75,
+"ret": -0.39,
 "symbol": "INDNIPPON",
 "system": "Weekly cup",
 "name": "India Nippon Electricals Limited",
-"value_cr": 43.59
+"value_cr": 42.97
 },
 {
 "sys": "wk",
@@ -754,11 +777,11 @@
 "entry_date": "2026-07-06",
 "entry": 244.0,
 "status": "open",
-"ret": -3.2,
+"ret": -1.64,
 "symbol": "MADHUSUDAN",
 "system": "Weekly cup",
 "name": "Madhusudan Masala Limited",
-"value_cr": 0.28
+"value_cr": 0.27
 },
 {
 "sys": "wk",
@@ -768,11 +791,11 @@
 "entry_date": "2026-06-29",
 "entry": 1781.67,
 "status": "open",
-"ret": -2.89,
+"ret": -2.91,
 "symbol": "NUVAMA",
 "system": "Weekly cup",
 "name": "Nuvama Wealth Management Limited",
-"value_cr": 50.37
+"value_cr": 45.76
 },
 {
 "sys": "wk",
@@ -782,11 +805,11 @@
 "entry_date": "2026-06-10",
 "entry": 2598.39,
 "status": "open",
-"ret": 36.75,
+"ret": 38.52,
 "symbol": "YASHO",
 "system": "Weekly cup",
 "name": "Yasho Industries Limited",
-"value_cr": 5.98
+"value_cr": 5.97
 },
 {
 "sys": "wk",
@@ -796,11 +819,11 @@
 "entry_date": "2026-05-25",
 "entry": 378.27,
 "status": "open",
-"ret": 19.55,
+"ret": 17.13,
 "symbol": "APOLLO",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 452.38
+"value_cr": 429.96
 },
 {
 "sys": "wk",
@@ -810,25 +833,11 @@
 "entry_date": "2026-05-25",
 "entry": 2373.56,
 "status": "open",
-"ret": 47.03,
+"ret": 41.91,
 "symbol": "GLAND",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 78.46
-},
-{
-"sys": "wk",
-"signal": "2026-05-15",
-"trigger": 423.48,
-"stop": 284.75,
-"entry_date": "2026-05-20",
-"entry": 423.48,
-"status": "open",
-"ret": 15.22,
-"symbol": "HSIL.BO",
-"system": "Weekly cup",
-"name": "",
-"value_cr": 1.5
+"value_cr": 80.6
 },
 {
 "sys": "wk",
@@ -838,11 +847,11 @@
 "entry_date": "2026-05-11",
 "entry": 1301.85,
 "status": "open",
-"ret": 22.79,
+"ret": 21.49,
 "symbol": "VIJAYA",
 "system": "Weekly cup",
 "name": "Vijaya Diagnostic Centre Limited",
-"value_cr": 36.17
+"value_cr": 37.34
 },
 {
 "sys": "wk",
@@ -852,11 +861,11 @@
 "entry_date": "2026-05-11",
 "entry": 868.25,
 "status": "open",
-"ret": 25.65,
+"ret": 24.53,
 "symbol": "YATHARTH",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 23.1
+"value_cr": 23.05
 },
 {
 "sys": "wk",
@@ -866,11 +875,11 @@
 "entry_date": "2026-04-27",
 "entry": 5077.61,
 "status": "open",
-"ret": 19.18,
+"ret": 21.57,
 "symbol": "KINGFA",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 2.78
+"value_cr": 2.79
 },
 {
 "sys": "wk",
@@ -880,11 +889,11 @@
 "entry_date": "2026-04-22",
 "entry": 550.83,
 "status": "open",
-"ret": 27.39,
+"ret": 24.24,
 "symbol": "MANINDS",
 "system": "Weekly cup",
 "name": "Man Industries (India) Limited",
-"value_cr": 48.02
+"value_cr": 36.15
 },
 {
 "sys": "wk",
@@ -894,11 +903,11 @@
 "entry_date": "2026-04-21",
 "entry": 1098.65,
 "status": "open",
-"ret": 116.11,
+"ret": 109.43,
 "symbol": "WELCORP",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 165.56
+"value_cr": 162.51
 },
 {
 "sys": "wk",
@@ -908,14 +917,52 @@
 "entry_date": "2026-04-13",
 "entry": 296.44,
 "status": "open",
-"ret": 62.04,
+"ret": 62.59,
 "symbol": "AEROFLEX",
 "system": "Weekly cup",
 "name": "Aeroflex Industries Limited",
-"value_cr": 59.08
+"value_cr": 57.92
 }
 ],
 "record": [
+{
+"sys": "dc",
+"signal": "2026-12-10",
+"trigger": 411.12,
+"stop": 376.03,
+"status": "wait",
+"valid_until": "2026-12-17",
+"symbol": "DIACABS",
+"system": "Daily cup",
+"name": "Diamond Power Infrastructure Limited",
+"value_cr": 84.85
+},
+{
+"sys": "l2",
+"signal": "2026-12-10",
+"trigger": 311.6,
+"stop": 276.95,
+"first_landing": "2026-11-20",
+"watch": "after a daily cup close",
+"status": "buy next open",
+"symbol": "JLHL",
+"system": "2nd landing",
+"name": "",
+"value_cr": 80.41
+},
+{
+"sys": "l2",
+"signal": "2026-12-10",
+"trigger": 1314.6,
+"stop": 1126.62,
+"first_landing": "2026-11-20",
+"watch": "after a daily cup close",
+"status": "buy next open",
+"symbol": "RAYMOND",
+"system": "2nd landing",
+"name": "Raymond Limited",
+"value_cr": 86.23
+},
 {
 "sys": "dc",
 "signal": "2026-12-07",
@@ -924,11 +971,11 @@
 "entry_date": "2026-12-08",
 "entry": 1443.96,
 "status": "open",
-"ret": 0.0,
+"ret": -1.87,
 "symbol": "DRREDDY",
 "system": "Daily cup",
 "name": "Dr. Reddy's Laboratories Limited",
-"value_cr": 261.01
+"value_cr": 269.63
 },
 {
 "sys": "l2",
@@ -940,11 +987,11 @@
 "entry_date": "2026-12-08",
 "entry": 1419.9,
 "status": "open",
-"ret": 0.69,
+"ret": -0.56,
 "symbol": "UNOMINDA",
 "system": "2nd landing",
 "name": "UNO Minda Limited",
-"value_cr": 137.28
+"value_cr": 135.95
 },
 {
 "sys": "tl",
@@ -956,11 +1003,11 @@
 "entry_date": "2026-12-07",
 "entry": 911.0,
 "status": "open",
-"ret": 22.66,
+"ret": 23.61,
 "symbol": "BBOX",
 "system": "Weekly trendline",
 "name": "Black Box Limited",
-"value_cr": 213.65
+"value_cr": 221.49
 },
 {
 "sys": "dc",
@@ -970,11 +1017,11 @@
 "entry_date": "2026-12-07",
 "entry": 128.0,
 "status": "open",
-"ret": 8.11,
+"ret": 18.87,
 "symbol": "KAPSTON",
 "system": "Daily cup",
 "name": "",
-"value_cr": 10.59
+"value_cr": 11.86
 },
 {
 "sys": "l2",
@@ -986,11 +1033,11 @@
 "entry_date": "2026-12-07",
 "entry": 363.0,
 "status": "open",
-"ret": 1.12,
+"ret": 3.36,
 "symbol": "PARAGMILK",
 "system": "2nd landing",
 "name": "Parag Milk Foods Limited",
-"value_cr": 87.7
+"value_cr": 90.26
 },
 {
 "sys": "dc",
@@ -1000,11 +1047,11 @@
 "entry_date": "2026-12-07",
 "entry": 1752.73,
 "status": "open",
-"ret": -0.87,
+"ret": -5.1,
 "symbol": "QPOWER",
 "system": "Daily cup",
 "name": "",
-"value_cr": 52.36
+"value_cr": 53.6
 },
 {
 "sys": "l2",
@@ -1016,11 +1063,11 @@
 "entry_date": "2026-12-03",
 "entry": 8100.0,
 "status": "open",
-"ret": 1.59,
+"ret": 1.88,
 "symbol": "EICHERMOT",
 "system": "2nd landing",
 "name": "",
-"value_cr": 528.78
+"value_cr": 517.54
 },
 {
 "sys": "l2",
@@ -1032,11 +1079,11 @@
 "entry_date": "2026-12-03",
 "entry": 374.15,
 "status": "open",
-"ret": 7.54,
+"ret": 8.69,
 "symbol": "ETERNAL",
 "system": "2nd landing",
 "name": "",
-"value_cr": 844.78
+"value_cr": 875.34
 },
 {
 "sys": "dc",
@@ -1046,11 +1093,11 @@
 "entry_date": "2026-12-02",
 "entry": 1858.68,
 "status": "open",
-"ret": 5.52,
+"ret": 3.36,
 "symbol": "AETHER",
 "system": "Daily cup",
 "name": "",
-"value_cr": 62.74
+"value_cr": 64.15
 },
 {
 "sys": "l2",
@@ -1062,11 +1109,11 @@
 "entry_date": "2026-12-02",
 "entry": 1465.0,
 "status": "open",
-"ret": -1.02,
+"ret": -1.71,
 "symbol": "UNITDSPR",
 "system": "2nd landing",
 "name": "",
-"value_cr": 88.96
+"value_cr": 101.03
 },
 {
 "sys": "dc",
@@ -1076,11 +1123,11 @@
 "entry_date": "2026-12-07",
 "entry": 2468.7,
 "status": "open",
-"ret": -1.95,
+"ret": -3.74,
 "symbol": "WOCKPHARMA",
 "system": "Daily cup",
 "name": "",
-"value_cr": 276.54
+"value_cr": 283.38
 },
 {
 "sys": "dc",
@@ -1092,7 +1139,7 @@
 "symbol": "DYNAMATECH",
 "system": "Daily cup",
 "name": "",
-"value_cr": 17.83
+"value_cr": 17.99
 },
 {
 "sys": "wk",
@@ -1102,11 +1149,11 @@
 "entry_date": "2026-11-30",
 "entry": 337.15,
 "status": "open",
-"ret": 4.28,
+"ret": 2.58,
 "symbol": "GREAVESCOT",
 "system": "Weekly cup",
 "name": "Greaves Cotton Limited",
-"value_cr": 318.74
+"value_cr": 323.9
 },
 {
 "sys": "dc",
@@ -1116,11 +1163,11 @@
 "entry_date": "2026-11-30",
 "entry": 405.0,
 "status": "open",
-"ret": 6.01,
+"ret": 7.23,
 "symbol": "SWARAJ",
 "system": "Daily cup",
 "name": "Swaraj Suiting Limited",
-"value_cr": 4.37
+"value_cr": 4.54
 },
 {
 "sys": "l2",
@@ -1131,12 +1178,12 @@
 "watch": "Momentum near trigger",
 "entry_date": "2026-11-27",
 "entry": 620.0,
-"status": "open",
-"ret": -6.25,
+"status": "exit next open",
+"ret": -8.23,
 "symbol": "SAREGAMA",
 "system": "2nd landing",
 "name": "Saregama India Limited",
-"value_cr": 36.85
+"value_cr": 35.21
 },
 {
 "sys": "l2",
@@ -1147,12 +1194,15 @@
 "watch": "Momentum near trigger",
 "entry_date": "2026-11-26",
 "entry": 1438.2,
-"status": "exit next open",
-"ret": 3.39,
+"status": "closed",
+"exit_date": "2026-12-10",
+"exit": 1482.0,
+"why": "10 sessions held",
+"ret": 3.05,
 "symbol": "CIPLA",
 "system": "2nd landing",
 "name": "",
-"value_cr": 273.7
+"value_cr": 273.31
 },
 {
 "sys": "dc",
@@ -1162,11 +1212,11 @@
 "entry_date": "2026-11-23",
 "entry": 9296.42,
 "status": "open",
-"ret": 0.68,
+"ret": -0.23,
 "symbol": "APOLLOHOSP",
 "system": "Daily cup",
 "name": "",
-"value_cr": 414.98
+"value_cr": 413.76
 },
 {
 "sys": "dc",
@@ -1176,11 +1226,11 @@
 "entry_date": "2026-11-23",
 "entry": 1458.9,
 "status": "open",
-"ret": -2.78,
+"ret": -2.39,
 "symbol": "AXISBANK",
 "system": "Daily cup",
 "name": "Axis Bank Limited",
-"value_cr": 1080.44
+"value_cr": 1067.81
 },
 {
 "sys": "dc",
@@ -1190,11 +1240,11 @@
 "entry_date": "2026-11-23",
 "entry": 615.0,
 "status": "open",
-"ret": 14.36,
+"ret": 17.5,
 "symbol": "MODINSU.BO",
 "system": "Daily cup",
 "name": "",
-"value_cr": 6.62
+"value_cr": 6.96
 },
 {
 "sys": "dc",
@@ -1204,11 +1254,11 @@
 "entry_date": "2026-11-20",
 "entry": 5007.5,
 "status": "open",
-"ret": 11.42,
+"ret": 10.57,
 "symbol": "FLUOROCHEM",
 "system": "Daily cup",
 "name": "Gujarat Fluorochemicals Limited",
-"value_cr": 84.81
+"value_cr": 84.87
 },
 {
 "sys": "wk",
@@ -1218,11 +1268,11 @@
 "entry_date": "2026-11-16",
 "entry": 1116.47,
 "status": "open",
-"ret": 9.38,
+"ret": 8.23,
 "symbol": "ASAHIINDIA",
 "system": "Weekly cup",
 "name": "Asahi India Glass Limited",
-"value_cr": 18.73
+"value_cr": 18.5
 },
 {
 "sys": "dc",
@@ -1232,11 +1282,11 @@
 "entry_date": "2026-11-17",
 "entry": 1990.88,
 "status": "open",
-"ret": 5.61,
+"ret": 5.84,
 "symbol": "RPEL",
 "system": "Daily cup",
 "name": "",
-"value_cr": 22.08
+"value_cr": 22.19
 },
 {
 "sys": "tl",
@@ -1248,11 +1298,11 @@
 "entry_date": "2026-11-16",
 "entry": 299.95,
 "status": "open",
-"ret": -8.5,
+"ret": -11.19,
 "symbol": "SIMPLEXINF",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 8.05
+"value_cr": 6.67
 },
 {
 "sys": "wk",
@@ -1262,11 +1312,11 @@
 "entry_date": "2026-11-19",
 "entry": 1408.61,
 "status": "open",
-"ret": 1.5,
+"ret": 0.24,
 "symbol": "UNOMINDA",
 "system": "Weekly cup",
 "name": "UNO Minda Limited",
-"value_cr": 137.28
+"value_cr": 135.95
 },
 {
 "sys": "dc",
@@ -1276,11 +1326,11 @@
 "entry_date": "2026-11-12",
 "entry": 1100.8,
 "status": "open",
-"ret": 10.94,
+"ret": 9.77,
 "symbol": "ASAHIINDIA",
 "system": "Daily cup",
 "name": "Asahi India Glass Limited",
-"value_cr": 18.73
+"value_cr": 18.5
 },
 {
 "sys": "dc",
@@ -1297,7 +1347,7 @@
 "symbol": "KDDL",
 "system": "Daily cup",
 "name": "KDDL Limited",
-"value_cr": 71.39
+"value_cr": 71.87
 },
 {
 "sys": "dc",
@@ -1307,11 +1357,11 @@
 "entry_date": "2026-11-12",
 "entry": 2206.3,
 "status": "open",
-"ret": 2.33,
+"ret": 2.43,
 "symbol": "PHOENIXLTD",
 "system": "Daily cup",
 "name": "",
-"value_cr": 163.13
+"value_cr": 160.47
 },
 {
 "sys": "dc",
@@ -1328,7 +1378,7 @@
 "symbol": "UNIMECH",
 "system": "Daily cup",
 "name": "",
-"value_cr": 30.23
+"value_cr": 26.68
 },
 {
 "sys": "wk",
@@ -1338,11 +1388,11 @@
 "entry_date": "2026-11-09",
 "entry": 1144.05,
 "status": "open",
-"ret": 11.84,
+"ret": 12.15,
 "symbol": "MOTILALOFS",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 190.71
+"value_cr": 169.27
 },
 {
 "sys": "dc",
@@ -1352,11 +1402,11 @@
 "entry_date": "2026-11-06",
 "entry": 2288.43,
 "status": "open",
-"ret": 1.19,
+"ret": 2.04,
 "symbol": "LUMAXTECH",
 "system": "Daily cup",
 "name": "",
-"value_cr": 27.93
+"value_cr": 28.19
 },
 {
 "sys": "dc",
@@ -1373,7 +1423,7 @@
 "symbol": "MACPOWER",
 "system": "Daily cup",
 "name": "Macpower CNC Machines Limited",
-"value_cr": 14.83
+"value_cr": 14.85
 },
 {
 "sys": "dc",
@@ -1383,11 +1433,11 @@
 "entry_date": "2026-11-05",
 "entry": 1947.2,
 "status": "open",
-"ret": -1.96,
+"ret": -3.31,
 "symbol": "ADANIPORTS",
 "system": "Daily cup",
 "name": "Adani Ports and Special Economic Zone Limited",
-"value_cr": 508.14
+"value_cr": 509.73
 },
 {
 "sys": "dc",
@@ -1397,11 +1447,11 @@
 "entry_date": "2026-11-05",
 "entry": 2179.0,
 "status": "open",
-"ret": 0.92,
+"ret": 1.34,
 "symbol": "EMCURE",
 "system": "Daily cup",
 "name": "",
-"value_cr": 149.2
+"value_cr": 139.89
 },
 {
 "sys": "dc",
@@ -1411,11 +1461,11 @@
 "entry_date": "2026-11-02",
 "entry": 1787.18,
 "status": "open",
-"ret": 12.24,
+"ret": 13.87,
 "symbol": "ATHERENERG",
 "system": "Daily cup",
 "name": "",
-"value_cr": 354.31
+"value_cr": 346.42
 },
 {
 "sys": "wk",
@@ -1425,11 +1475,11 @@
 "entry_date": "2026-11-02",
 "entry": 463.59,
 "status": "open",
-"ret": 11.89,
+"ret": 10.01,
 "symbol": "KOTAKBANK",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 823.82
+"value_cr": 806.04
 },
 {
 "sys": "l2",
@@ -1448,7 +1498,7 @@
 "symbol": "JASH",
 "system": "2nd landing",
 "name": "",
-"value_cr": 5.37
+"value_cr": 6.99
 },
 {
 "sys": "l2",
@@ -1467,7 +1517,7 @@
 "symbol": "ABDL",
 "system": "2nd landing",
 "name": "",
-"value_cr": 65.3
+"value_cr": 63.76
 },
 {
 "sys": "wk",
@@ -1484,7 +1534,7 @@
 "symbol": "DPABHUSHAN",
 "system": "Weekly cup",
 "name": "D. P. Abhushan Limited",
-"value_cr": 2.58
+"value_cr": 2.67
 },
 {
 "sys": "tl",
@@ -1496,11 +1546,11 @@
 "entry_date": "2026-10-12",
 "entry": 442.2,
 "status": "open",
-"ret": 17.3,
+"ret": 15.33,
 "symbol": "KOTAKBANK",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 823.82
+"value_cr": 806.04
 },
 {
 "sys": "dc",
@@ -1517,7 +1567,7 @@
 "symbol": "E2E",
 "system": "Daily cup",
 "name": "",
-"value_cr": 74.17
+"value_cr": 72.18
 },
 {
 "sys": "dc",
@@ -1534,7 +1584,7 @@
 "symbol": "HFCL",
 "system": "Daily cup",
 "name": "HFCL Limited",
-"value_cr": 179.61
+"value_cr": 184.54
 },
 {
 "sys": "tl",
@@ -1546,11 +1596,11 @@
 "entry_date": "2026-10-05",
 "entry": 240.0,
 "status": "open",
-"ret": 16.42,
+"ret": 15.73,
 "symbol": "MANOMAY",
 "system": "Weekly trendline",
 "name": "Manomay Tex India Limited",
-"value_cr": 7.09
+"value_cr": 7.28
 },
 {
 "sys": "dc",
@@ -1567,7 +1617,7 @@
 "symbol": "SWARAJ",
 "system": "Daily cup",
 "name": "Swaraj Suiting Limited",
-"value_cr": 4.37
+"value_cr": 4.54
 },
 {
 "sys": "l2",
@@ -1586,7 +1636,7 @@
 "symbol": "WELENT",
 "system": "2nd landing",
 "name": "Welspun Enterprises Limited",
-"value_cr": 13.14
+"value_cr": 12.81
 },
 {
 "sys": "wk",
@@ -1596,11 +1646,11 @@
 "entry_date": "2026-09-28",
 "entry": 154.8,
 "status": "open",
-"ret": 41.04,
+"ret": 38.74,
 "symbol": "CUBEXTUB",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 0.94
+"value_cr": 0.98
 },
 {
 "sys": "wk",
@@ -1612,7 +1662,7 @@
 "symbol": "INNOVACAP",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 8.94
+"value_cr": 8.4
 },
 {
 "sys": "l2",
@@ -1631,7 +1681,7 @@
 "symbol": "ANGELONE",
 "system": "2nd landing",
 "name": "Angel One Limited",
-"value_cr": 503.32
+"value_cr": 509.94
 },
 {
 "sys": "dc",
@@ -1643,7 +1693,7 @@
 "symbol": "STAR",
 "system": "Daily cup",
 "name": "",
-"value_cr": 24.0
+"value_cr": 23.04
 },
 {
 "sys": "wk",
@@ -1655,7 +1705,7 @@
 "symbol": "BIL",
 "system": "Weekly cup",
 "name": "Bhartiya International Limited",
-"value_cr": 1.7
+"value_cr": 1.83
 },
 {
 "sys": "wk",
@@ -1665,11 +1715,11 @@
 "entry_date": "2026-09-15",
 "entry": 1026.04,
 "status": "open",
-"ret": 31.76,
+"ret": 28.12,
 "symbol": "RAYMOND",
 "system": "Weekly cup",
 "name": "Raymond Limited",
-"value_cr": 82.07
+"value_cr": 86.23
 },
 {
 "sys": "wk",
@@ -1681,7 +1731,7 @@
 "symbol": "SHANTIGEAR",
 "system": "Weekly cup",
 "name": "Shanthi Gears Limited",
-"value_cr": 2.4
+"value_cr": 2.76
 },
 {
 "sys": "dc",
@@ -1693,7 +1743,7 @@
 "symbol": "WABAG",
 "system": "Daily cup",
 "name": "VA Tech Wabag Limited",
-"value_cr": 75.86
+"value_cr": 75.81
 },
 {
 "sys": "wk",
@@ -1703,11 +1753,11 @@
 "entry_date": "2026-09-07",
 "entry": 273.4,
 "status": "open",
-"ret": -0.49,
+"ret": 1.94,
 "symbol": "INDIAGLYCO",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 36.2
+"value_cr": 36.27
 },
 {
 "sys": "wk",
@@ -1719,7 +1769,7 @@
 "symbol": "KALYANIFRG",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 0.11
+"value_cr": 0.19
 },
 {
 "sys": "wk",
@@ -1731,7 +1781,7 @@
 "symbol": "MANGLMCEM",
 "system": "Weekly cup",
 "name": "Mangalam Cement Limited",
-"value_cr": 9.07
+"value_cr": 8.54
 },
 {
 "sys": "tl",
@@ -1750,7 +1800,7 @@
 "symbol": "SPLPETRO",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 4.54
+"value_cr": 4.48
 },
 {
 "sys": "wk",
@@ -1760,11 +1810,11 @@
 "entry_date": "2026-09-07",
 "entry": 528.9,
 "status": "open",
-"ret": 1.9,
+"ret": 2.45,
 "symbol": "TBZ",
 "system": "Weekly cup",
 "name": "Tribhovandas Bhimji Zaveri Limited",
-"value_cr": 5.11
+"value_cr": 5.09
 },
 {
 "sys": "dc",
@@ -1781,7 +1831,7 @@
 "symbol": "INDIAGLYCO",
 "system": "Daily cup",
 "name": "",
-"value_cr": 36.2
+"value_cr": 36.27
 },
 {
 "sys": "l2",
@@ -1800,7 +1850,7 @@
 "symbol": "ANTHEM",
 "system": "2nd landing",
 "name": "",
-"value_cr": 104.6
+"value_cr": 106.19
 },
 {
 "sys": "l2",
@@ -1819,7 +1869,7 @@
 "symbol": "TBOTEK",
 "system": "2nd landing",
 "name": "",
-"value_cr": 11.67
+"value_cr": 11.63
 },
 {
 "sys": "l2",
@@ -1838,7 +1888,7 @@
 "symbol": "MARKSANS",
 "system": "2nd landing",
 "name": "",
-"value_cr": 28.2
+"value_cr": 26.91
 },
 {
 "sys": "l2",
@@ -1857,7 +1907,7 @@
 "symbol": "PARAS",
 "system": "2nd landing",
 "name": "Paras Defence and Space Technologies Limited",
-"value_cr": 324.07
+"value_cr": 332.32
 },
 {
 "sys": "wk",
@@ -1869,7 +1919,7 @@
 "symbol": "ARIES",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 0.66
+"value_cr": 0.65
 },
 {
 "sys": "wk",
@@ -1886,7 +1936,7 @@
 "symbol": "COFORGE",
 "system": "Weekly cup",
 "name": "Coforge Limited",
-"value_cr": 1022.35
+"value_cr": 1028.35
 },
 {
 "sys": "dc",
@@ -1903,7 +1953,7 @@
 "symbol": "COFORGE",
 "system": "Daily cup",
 "name": "Coforge Limited",
-"value_cr": 1022.35
+"value_cr": 1028.35
 },
 {
 "sys": "tl",
@@ -1922,7 +1972,7 @@
 "symbol": "EIDPARRY",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 15.85
+"value_cr": 15.37
 },
 {
 "sys": "wk",
@@ -1932,11 +1982,11 @@
 "entry_date": "2026-08-31",
 "entry": 1840.76,
 "status": "open",
-"ret": -4.96,
+"ret": -4.94,
 "symbol": "ENTERO",
 "system": "Weekly cup",
 "name": "Entero Healthcare Solutions Limited",
-"value_cr": 25.08
+"value_cr": 24.72
 },
 {
 "sys": "l2",
@@ -1955,7 +2005,7 @@
 "symbol": "IIFL",
 "system": "2nd landing",
 "name": "",
-"value_cr": 400.27
+"value_cr": 398.47
 },
 {
 "sys": "tl",
@@ -1974,7 +2024,7 @@
 "symbol": "NPST",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 5.07
+"value_cr": 5.01
 },
 {
 "sys": "l2",
@@ -1993,7 +2043,7 @@
 "symbol": "SAMBHV",
 "system": "2nd landing",
 "name": "",
-"value_cr": 42.64
+"value_cr": 42.51
 },
 {
 "sys": "wk",
@@ -2003,11 +2053,11 @@
 "entry_date": "2026-09-01",
 "entry": 701.05,
 "status": "open",
-"ret": -2.57,
+"ret": -2.64,
 "symbol": "WELENT",
 "system": "Weekly cup",
 "name": "Welspun Enterprises Limited",
-"value_cr": 13.14
+"value_cr": 12.81
 },
 {
 "sys": "l2",
@@ -2026,7 +2076,7 @@
 "symbol": "JGCHEM",
 "system": "2nd landing",
 "name": "J.G.Chemicals Limited",
-"value_cr": 7.11
+"value_cr": 6.86
 },
 {
 "sys": "dc",
@@ -2043,7 +2093,7 @@
 "symbol": "RAMRAT",
 "system": "Daily cup",
 "name": "",
-"value_cr": 2.98
+"value_cr": 3.01
 },
 {
 "sys": "dc",
@@ -2055,7 +2105,7 @@
 "symbol": "BLUSPRING",
 "system": "Daily cup",
 "name": "",
-"value_cr": 5.11
+"value_cr": 4.65
 },
 {
 "sys": "wk",
@@ -2072,7 +2122,7 @@
 "symbol": "ASIANENE",
 "system": "Weekly cup",
 "name": "Asian Energy Services Limited",
-"value_cr": 5.04
+"value_cr": 5.08
 },
 {
 "sys": "wk",
@@ -2084,7 +2134,7 @@
 "symbol": "BALRAMCHIN",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 84.11
+"value_cr": 84.59
 },
 {
 "sys": "wk",
@@ -2096,7 +2146,7 @@
 "symbol": "LMW",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 10.2
+"value_cr": 9.98
 },
 {
 "sys": "tl",
@@ -2115,7 +2165,7 @@
 "symbol": "MOTILALOFS",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 190.71
+"value_cr": 169.27
 },
 {
 "sys": "dc",
@@ -2132,7 +2182,7 @@
 "symbol": "STYLEBAAZA",
 "system": "Daily cup",
 "name": "",
-"value_cr": 135.65
+"value_cr": 138.42
 },
 {
 "sys": "dc",
@@ -2149,7 +2199,7 @@
 "symbol": "BLISSGVS",
 "system": "Daily cup",
 "name": "Bliss GVS Pharma Limited",
-"value_cr": 9.89
+"value_cr": 10.38
 },
 {
 "sys": "dc",
@@ -2166,7 +2216,7 @@
 "symbol": "MODISONLTD",
 "system": "Daily cup",
 "name": "MODISON LIMITED",
-"value_cr": 1.96
+"value_cr": 1.88
 },
 {
 "sys": "tl",
@@ -2185,7 +2235,7 @@
 "symbol": "DYCL",
 "system": "Weekly trendline",
 "name": "Dynamic Cables Limited",
-"value_cr": 8.96
+"value_cr": 8.95
 },
 {
 "sys": "wk",
@@ -2195,11 +2245,11 @@
 "entry_date": "2026-08-17",
 "entry": 264.41,
 "status": "open",
-"ret": -11.52,
+"ret": -13.45,
 "symbol": "KANPRPLA",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 0.34
+"value_cr": 0.33
 },
 {
 "sys": "dc",
@@ -2216,7 +2266,7 @@
 "symbol": "KRN",
 "system": "Daily cup",
 "name": "",
-"value_cr": 29.49
+"value_cr": 26.92
 },
 {
 "sys": "wk",
@@ -2233,7 +2283,7 @@
 "symbol": "TI",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 45.91
+"value_cr": 44.26
 },
 {
 "sys": "l2",
@@ -2252,7 +2302,7 @@
 "symbol": "RAYMOND",
 "system": "2nd landing",
 "name": "Raymond Limited",
-"value_cr": 82.07
+"value_cr": 86.23
 },
 {
 "sys": "dc",
@@ -2269,7 +2319,7 @@
 "symbol": "TI",
 "system": "Daily cup",
 "name": "",
-"value_cr": 45.91
+"value_cr": 44.26
 },
 {
 "sys": "dc",
@@ -2286,7 +2336,7 @@
 "symbol": "KEI",
 "system": "Daily cup",
 "name": "",
-"value_cr": 199.56
+"value_cr": 194.1
 },
 {
 "sys": "l2",
@@ -2305,7 +2355,7 @@
 "symbol": "360ONE",
 "system": "2nd landing",
 "name": "360 ONE WAM LIMITED",
-"value_cr": 99.88
+"value_cr": 99.2
 },
 {
 "sys": "dc",
@@ -2322,7 +2372,7 @@
 "symbol": "ANTHEM",
 "system": "Daily cup",
 "name": "",
-"value_cr": 104.6
+"value_cr": 106.19
 },
 {
 "sys": "l2",
@@ -2341,7 +2391,7 @@
 "symbol": "BAJFINANCE",
 "system": "2nd landing",
 "name": "",
-"value_cr": 902.74
+"value_cr": 864.34
 },
 {
 "sys": "dc",
@@ -2353,7 +2403,7 @@
 "symbol": "M&MFIN",
 "system": "Daily cup",
 "name": "Mahindra & Mahindra Financial Services Limited",
-"value_cr": 73.09
+"value_cr": 68.46
 },
 {
 "sys": "wk",
@@ -2365,7 +2415,7 @@
 "symbol": "ASKAUTOLTD",
 "system": "Weekly cup",
 "name": "ASK Automotive Limited",
-"value_cr": 7.99
+"value_cr": 8.23
 },
 {
 "sys": "wk",
@@ -2375,11 +2425,11 @@
 "entry_date": "2026-08-11",
 "entry": 662.74,
 "status": "open",
-"ret": -6.1,
+"ret": -5.84,
 "symbol": "DEEPINDS",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 9.15
+"value_cr": 9.12
 },
 {
 "sys": "dc",
@@ -2396,7 +2446,7 @@
 "symbol": "FIEMIND",
 "system": "Daily cup",
 "name": "",
-"value_cr": 25.76
+"value_cr": 27.04
 },
 {
 "sys": "tl",
@@ -2415,7 +2465,7 @@
 "symbol": "GREENLAM",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 8.97
+"value_cr": 8.94
 },
 {
 "sys": "wk",
@@ -2427,7 +2477,7 @@
 "symbol": "INDOTECH",
 "system": "Weekly cup",
 "name": "Indo Tech Transformers Limited",
-"value_cr": 3.78
+"value_cr": 3.55
 },
 {
 "sys": "tl",
@@ -2446,7 +2496,7 @@
 "symbol": "JAMNAAUTO",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 32.98
+"value_cr": 30.88
 },
 {
 "sys": "wk",
@@ -2458,7 +2508,7 @@
 "symbol": "KDDL",
 "system": "Weekly cup",
 "name": "KDDL Limited",
-"value_cr": 71.39
+"value_cr": 71.87
 },
 {
 "sys": "tl",
@@ -2477,7 +2527,7 @@
 "symbol": "KOLTEPATIL",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 14.17
+"value_cr": 17.69
 },
 {
 "sys": "wk",
@@ -2487,11 +2537,11 @@
 "entry_date": "2026-08-10",
 "entry": 345.47,
 "status": "open",
-"ret": 33.27,
+"ret": 33.69,
 "symbol": "MARINE",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 45.13
+"value_cr": 42.77
 },
 {
 "sys": "wk",
@@ -2501,11 +2551,11 @@
 "entry_date": "2026-08-10",
 "entry": 837.55,
 "status": "open",
-"ret": -0.72,
+"ret": -2.18,
 "symbol": "VARROC",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 18.03
+"value_cr": 19.58
 },
 {
 "sys": "dc",
@@ -2522,7 +2572,7 @@
 "symbol": "SHAILY",
 "system": "Daily cup",
 "name": "",
-"value_cr": 70.69
+"value_cr": 72.63
 },
 {
 "sys": "dc",
@@ -2539,7 +2589,7 @@
 "symbol": "KERNEX",
 "system": "Daily cup",
 "name": "Kernex Microsystems (India) Limited",
-"value_cr": 16.49
+"value_cr": 16.18
 },
 {
 "sys": "dc",
@@ -2556,7 +2606,7 @@
 "symbol": "SHRIRAMFIN",
 "system": "Daily cup",
 "name": "Shriram Finance Limited",
-"value_cr": 682.34
+"value_cr": 681.86
 },
 {
 "sys": "l2",
@@ -2575,7 +2625,7 @@
 "symbol": "BALRAMCHIN",
 "system": "2nd landing",
 "name": "",
-"value_cr": 84.11
+"value_cr": 84.59
 },
 {
 "sys": "dc",
@@ -2592,7 +2642,7 @@
 "symbol": "SIGMAADV",
 "system": "Daily cup",
 "name": "",
-"value_cr": 25.21
+"value_cr": 24.72
 },
 {
 "sys": "dc",
@@ -2609,7 +2659,7 @@
 "symbol": "UNIVCABLES",
 "system": "Daily cup",
 "name": "",
-"value_cr": 9.37
+"value_cr": 9.19
 },
 {
 "sys": "tl",
@@ -2628,7 +2678,7 @@
 "symbol": "AFFLE",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 19.68
+"value_cr": 20.18
 },
 {
 "sys": "wk",
@@ -2645,7 +2695,7 @@
 "symbol": "BAJFINANCE",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 902.74
+"value_cr": 864.34
 },
 {
 "sys": "dc",
@@ -2662,7 +2712,7 @@
 "symbol": "BAJFINANCE",
 "system": "Daily cup",
 "name": "",
-"value_cr": 902.74
+"value_cr": 864.34
 },
 {
 "sys": "tl",
@@ -2681,7 +2731,7 @@
 "symbol": "KFINTECH",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 100.33
+"value_cr": 100.04
 },
 {
 "sys": "wk",
@@ -2698,7 +2748,7 @@
 "symbol": "PRICOLLTD",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 64.7
+"value_cr": 62.53
 },
 {
 "sys": "tl",
@@ -2736,7 +2786,7 @@
 "symbol": "RKFORGE",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 62.45
+"value_cr": 57.65
 },
 {
 "sys": "l2",
@@ -2755,7 +2805,7 @@
 "symbol": "IPCALAB",
 "system": "2nd landing",
 "name": "",
-"value_cr": 59.99
+"value_cr": 59.59
 },
 {
 "sys": "l2",
@@ -2774,7 +2824,7 @@
 "symbol": "BHARATSE",
 "system": "2nd landing",
 "name": "",
-"value_cr": 2.44
+"value_cr": 2.43
 },
 {
 "sys": "l2",
@@ -2793,7 +2843,7 @@
 "symbol": "JSWINFRA",
 "system": "2nd landing",
 "name": "",
-"value_cr": 73.0
+"value_cr": 82.9
 },
 {
 "sys": "tl",
@@ -2812,7 +2862,7 @@
 "symbol": "LXCHEM",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 10.93
+"value_cr": 11.07
 },
 {
 "sys": "tl",
@@ -2831,7 +2881,7 @@
 "symbol": "TECHM",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 465.3
+"value_cr": 477.63
 },
 {
 "sys": "wk",
@@ -2843,7 +2893,7 @@
 "symbol": "WANBURY",
 "system": "Weekly cup",
 "name": "Wanbury Limited",
-"value_cr": 4.8
+"value_cr": 4.53
 },
 {
 "sys": "dc",
@@ -2860,7 +2910,7 @@
 "symbol": "DIVISLAB",
 "system": "Daily cup",
 "name": "Divi's Laboratories Limited",
-"value_cr": 770.97
+"value_cr": 759.69
 },
 {
 "sys": "l2",
@@ -2879,7 +2929,7 @@
 "symbol": "RELTD",
 "system": "2nd landing",
 "name": "",
-"value_cr": 0.73
+"value_cr": 0.77
 },
 {
 "sys": "dc",
@@ -2896,7 +2946,7 @@
 "symbol": "PAYTM",
 "system": "Daily cup",
 "name": "",
-"value_cr": 872.32
+"value_cr": 820.73
 },
 {
 "sys": "wk",
@@ -2913,7 +2963,7 @@
 "symbol": "BETA",
 "system": "Weekly cup",
 "name": "Beta Drugs Limited",
-"value_cr": 5.79
+"value_cr": 5.76
 },
 {
 "sys": "l2",
@@ -2932,7 +2982,7 @@
 "symbol": "DIVISLAB",
 "system": "2nd landing",
 "name": "Divi's Laboratories Limited",
-"value_cr": 770.97
+"value_cr": 759.69
 },
 {
 "sys": "wk",
@@ -2944,7 +2994,7 @@
 "symbol": "GODREJIND",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 88.41
+"value_cr": 64.47
 },
 {
 "sys": "wk",
@@ -2954,11 +3004,11 @@
 "entry_date": "2026-07-13",
 "entry": 1185.78,
 "status": "open",
-"ret": 0.75,
+"ret": -0.39,
 "symbol": "INDNIPPON",
 "system": "Weekly cup",
 "name": "India Nippon Electricals Limited",
-"value_cr": 43.59
+"value_cr": 42.97
 },
 {
 "sys": "wk",
@@ -2987,7 +3037,7 @@
 "symbol": "PHOENIXLTD",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 163.13
+"value_cr": 160.47
 },
 {
 "sys": "wk",
@@ -2999,7 +3049,7 @@
 "symbol": "SPARC",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 11.71
+"value_cr": 10.74
 },
 {
 "sys": "l2",
@@ -3018,7 +3068,7 @@
 "symbol": "AIAENG",
 "system": "2nd landing",
 "name": "",
-"value_cr": 32.49
+"value_cr": 38.02
 },
 {
 "sys": "dc",
@@ -3035,7 +3085,7 @@
 "symbol": "CHOLAFIN",
 "system": "Daily cup",
 "name": "",
-"value_cr": 290.68
+"value_cr": 280.63
 },
 {
 "sys": "dc",
@@ -3052,7 +3102,7 @@
 "symbol": "LTF",
 "system": "Daily cup",
 "name": "L&T Finance Limited",
-"value_cr": 111.14
+"value_cr": 106.77
 },
 {
 "sys": "dc",
@@ -3069,7 +3119,7 @@
 "symbol": "AADHARHFC",
 "system": "Daily cup",
 "name": "",
-"value_cr": 13.63
+"value_cr": 13.14
 },
 {
 "sys": "wk",
@@ -3081,7 +3131,7 @@
 "symbol": "AUROPHARMA",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 230.17
+"value_cr": 221.5
 },
 {
 "sys": "wk",
@@ -3098,7 +3148,7 @@
 "symbol": "IPCALAB",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 59.99
+"value_cr": 59.59
 },
 {
 "sys": "wk",
@@ -3115,7 +3165,7 @@
 "symbol": "SUVEN",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 13.91
+"value_cr": 21.04
 },
 {
 "sys": "l2",
@@ -3134,7 +3184,7 @@
 "symbol": "ZYDUSLIFE",
 "system": "2nd landing",
 "name": "Zydus Lifesciences Limited",
-"value_cr": 149.98
+"value_cr": 149.48
 },
 {
 "sys": "wk",
@@ -3144,11 +3194,11 @@
 "entry_date": "2026-07-06",
 "entry": 244.0,
 "status": "open",
-"ret": -3.2,
+"ret": -1.64,
 "symbol": "MADHUSUDAN",
 "system": "Weekly cup",
 "name": "Madhusudan Masala Limited",
-"value_cr": 0.28
+"value_cr": 0.27
 },
 {
 "sys": "dc",
@@ -3165,7 +3215,7 @@
 "symbol": "BHARATSE",
 "system": "Daily cup",
 "name": "",
-"value_cr": 2.44
+"value_cr": 2.43
 },
 {
 "sys": "l2",
@@ -3184,7 +3234,7 @@
 "symbol": "KOTAKBANK",
 "system": "2nd landing",
 "name": "",
-"value_cr": 823.82
+"value_cr": 806.04
 },
 {
 "sys": "dc",
@@ -3201,7 +3251,7 @@
 "symbol": "PSPPROJECT",
 "system": "Daily cup",
 "name": "PSP Projects Limited",
-"value_cr": 3.31
+"value_cr": 3.27
 },
 {
 "sys": "l2",
@@ -3220,7 +3270,7 @@
 "symbol": "CEIGALL",
 "system": "2nd landing",
 "name": "",
-"value_cr": 5.82
+"value_cr": 5.68
 },
 {
 "sys": "dc",
@@ -3237,7 +3287,7 @@
 "symbol": "WHEELS",
 "system": "Daily cup",
 "name": "",
-"value_cr": 13.46
+"value_cr": 11.39
 },
 {
 "sys": "wk",
@@ -3254,7 +3304,7 @@
 "symbol": "AEGISLOG",
 "system": "Weekly cup",
 "name": "Aegis Logistics Limited",
-"value_cr": 103.84
+"value_cr": 100.04
 },
 {
 "sys": "l2",
@@ -3273,7 +3323,7 @@
 "symbol": "GVPIL",
 "system": "2nd landing",
 "name": "",
-"value_cr": 8.47
+"value_cr": 8.41
 },
 {
 "sys": "tl",
@@ -3292,7 +3342,7 @@
 "symbol": "M&MFIN",
 "system": "Weekly trendline",
 "name": "Mahindra & Mahindra Financial Services Limited",
-"value_cr": 73.09
+"value_cr": 68.46
 },
 {
 "sys": "wk",
@@ -3304,7 +3354,7 @@
 "symbol": "PGIL",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 33.0
+"value_cr": 33.31
 },
 {
 "sys": "wk",
@@ -3321,7 +3371,7 @@
 "symbol": "TALBROAUTO",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 9.39
+"value_cr": 6.21
 },
 {
 "sys": "l2",
@@ -3340,7 +3390,7 @@
 "symbol": "ACMESOLAR",
 "system": "2nd landing",
 "name": "",
-"value_cr": 35.09
+"value_cr": 35.99
 },
 {
 "sys": "tl",
@@ -3359,7 +3409,7 @@
 "symbol": "FINEORG",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 17.84
+"value_cr": 19.03
 },
 {
 "sys": "wk",
@@ -3376,7 +3426,7 @@
 "symbol": "KIRLPNU",
 "system": "Weekly cup",
 "name": "Kirloskar Pneumatic Company Limited",
-"value_cr": 12.77
+"value_cr": 14.56
 },
 {
 "sys": "wk",
@@ -3386,11 +3436,11 @@
 "entry_date": "2026-06-29",
 "entry": 1781.67,
 "status": "open",
-"ret": -2.89,
+"ret": -2.91,
 "symbol": "NUVAMA",
 "system": "Weekly cup",
 "name": "Nuvama Wealth Management Limited",
-"value_cr": 50.37
+"value_cr": 45.76
 },
 {
 "sys": "wk",
@@ -3407,7 +3457,7 @@
 "symbol": "PANAMAPET",
 "system": "Weekly cup",
 "name": "Panama Petrochem Limited",
-"value_cr": 6.84
+"value_cr": 7.24
 },
 {
 "sys": "tl",
@@ -3426,7 +3476,7 @@
 "symbol": "PGEL",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 83.58
+"value_cr": 82.89
 },
 {
 "sys": "l2",
@@ -3445,7 +3495,7 @@
 "symbol": "SCHAEFFLER",
 "system": "2nd landing",
 "name": "",
-"value_cr": 57.67
+"value_cr": 57.08
 },
 {
 "sys": "wk",
@@ -3462,7 +3512,7 @@
 "symbol": "WABAG",
 "system": "Weekly cup",
 "name": "VA Tech Wabag Limited",
-"value_cr": 75.86
+"value_cr": 75.81
 },
 {
 "sys": "dc",
@@ -3479,7 +3529,7 @@
 "symbol": "AVL",
 "system": "Daily cup",
 "name": "",
-"value_cr": 4.11
+"value_cr": 4.61
 },
 {
 "sys": "dc",
@@ -3496,7 +3546,7 @@
 "symbol": "NUVAMA",
 "system": "Daily cup",
 "name": "Nuvama Wealth Management Limited",
-"value_cr": 50.37
+"value_cr": 45.76
 },
 {
 "sys": "dc",
@@ -3513,7 +3563,7 @@
 "symbol": "UNIHEALTH",
 "system": "Daily cup",
 "name": "",
-"value_cr": 0.93
+"value_cr": 0.89
 },
 {
 "sys": "l2",
@@ -3532,7 +3582,7 @@
 "symbol": "SASKEN",
 "system": "2nd landing",
 "name": "Sasken Technologies Limited",
-"value_cr": 7.35
+"value_cr": 7.88
 },
 {
 "sys": "tl",
@@ -3551,7 +3601,7 @@
 "symbol": "BOSCHLTD",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 238.57
+"value_cr": 246.08
 },
 {
 "sys": "tl",
@@ -3570,7 +3620,7 @@
 "symbol": "PPAP",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 0.21
+"value_cr": 0.19
 },
 {
 "sys": "tl",
@@ -3589,7 +3639,7 @@
 "symbol": "WINDMACHIN",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 9.17
+"value_cr": 9.19
 },
 {
 "sys": "wk",
@@ -3601,7 +3651,7 @@
 "symbol": "VINYAS",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 2.0
+"value_cr": 1.85
 },
 {
 "sys": "l2",
@@ -3620,7 +3670,7 @@
 "symbol": "MAYURUNIQ",
 "system": "2nd landing",
 "name": "",
-"value_cr": 4.76
+"value_cr": 4.69
 },
 {
 "sys": "l2",
@@ -3639,7 +3689,7 @@
 "symbol": "SOLARINDS",
 "system": "2nd landing",
 "name": "",
-"value_cr": 223.3
+"value_cr": 224.03
 },
 {
 "sys": "dc",
@@ -3651,7 +3701,7 @@
 "symbol": "KIMS",
 "system": "Daily cup",
 "name": "",
-"value_cr": 28.82
+"value_cr": 27.65
 },
 {
 "sys": "l2",
@@ -3670,7 +3720,7 @@
 "symbol": "SBCL",
 "system": "2nd landing",
 "name": "",
-"value_cr": 24.53
+"value_cr": 25.06
 },
 {
 "sys": "tl",
@@ -3689,7 +3739,7 @@
 "symbol": "CARTRADE",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 65.51
+"value_cr": 68.91
 },
 {
 "sys": "tl",
@@ -3708,7 +3758,7 @@
 "symbol": "DEEPINDS",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 9.15
+"value_cr": 9.12
 },
 {
 "sys": "wk",
@@ -3720,7 +3770,7 @@
 "symbol": "SHYAMMETL",
 "system": "Weekly cup",
 "name": "Shyam Metalics and Energy Limited",
-"value_cr": 34.79
+"value_cr": 34.0
 },
 {
 "sys": "wk",
@@ -3730,11 +3780,11 @@
 "entry_date": "2026-06-10",
 "entry": 2598.39,
 "status": "open",
-"ret": 36.75,
+"ret": 38.52,
 "symbol": "YASHO",
 "system": "Weekly cup",
 "name": "Yasho Industries Limited",
-"value_cr": 5.98
+"value_cr": 5.97
 },
 {
 "sys": "dc",
@@ -3746,7 +3796,7 @@
 "symbol": "SHYAMMETL",
 "system": "Daily cup",
 "name": "Shyam Metalics and Energy Limited",
-"value_cr": 34.79
+"value_cr": 34.0
 },
 {
 "sys": "l2",
@@ -3765,7 +3815,7 @@
 "symbol": "RRKABEL",
 "system": "2nd landing",
 "name": "R R Kabel Limited",
-"value_cr": 91.69
+"value_cr": 89.2
 },
 {
 "sys": "dc",
@@ -3782,7 +3832,7 @@
 "symbol": "SILVERTUC",
 "system": "Daily cup",
 "name": "",
-"value_cr": 4.34
+"value_cr": 4.29
 },
 {
 "sys": "wk",
@@ -3799,7 +3849,7 @@
 "symbol": "HFCL",
 "system": "Weekly cup",
 "name": "HFCL Limited",
-"value_cr": 179.61
+"value_cr": 184.54
 },
 {
 "sys": "wk",
@@ -3811,7 +3861,7 @@
 "symbol": "HIRECT",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 4.18
+"value_cr": 3.99
 },
 {
 "sys": "wk",
@@ -3828,7 +3878,7 @@
 "symbol": "MODISONLTD",
 "system": "Weekly cup",
 "name": "MODISON LIMITED",
-"value_cr": 1.96
+"value_cr": 1.88
 },
 {
 "sys": "wk",
@@ -3840,7 +3890,7 @@
 "symbol": "MOTHERSON",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 281.19
+"value_cr": 297.48
 },
 {
 "sys": "wk",
@@ -3857,7 +3907,7 @@
 "symbol": "SUPRIYA",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 29.96
+"value_cr": 30.34
 },
 {
 "sys": "wk",
@@ -3874,7 +3924,7 @@
 "symbol": "WOCKPHARMA",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 276.54
+"value_cr": 283.38
 },
 {
 "sys": "dc",
@@ -3891,7 +3941,7 @@
 "symbol": "USHAMART",
 "system": "Daily cup",
 "name": "",
-"value_cr": 12.91
+"value_cr": 14.38
 },
 {
 "sys": "dc",
@@ -3908,7 +3958,7 @@
 "symbol": "VENUSREM",
 "system": "Daily cup",
 "name": "",
-"value_cr": 3.59
+"value_cr": 3.8
 },
 {
 "sys": "wk",
@@ -3918,11 +3968,11 @@
 "entry_date": "2026-05-25",
 "entry": 378.27,
 "status": "open",
-"ret": 19.55,
+"ret": 17.13,
 "symbol": "APOLLO",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 452.38
+"value_cr": 429.96
 },
 {
 "sys": "wk",
@@ -3932,11 +3982,11 @@
 "entry_date": "2026-05-25",
 "entry": 2373.56,
 "status": "open",
-"ret": 47.03,
+"ret": 41.91,
 "symbol": "GLAND",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 78.46
+"value_cr": 80.6
 },
 {
 "sys": "wk",
@@ -3953,7 +4003,7 @@
 "symbol": "INDOBORAX",
 "system": "Weekly cup",
 "name": "Indo Borax & Chemicals Limited",
-"value_cr": 22.21
+"value_cr": 22.28
 },
 {
 "sys": "wk",
@@ -3970,7 +4020,7 @@
 "symbol": "MAYURUNIQ",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 4.76
+"value_cr": 4.69
 },
 {
 "sys": "l2",
@@ -3989,7 +4039,7 @@
 "symbol": "POCL",
 "system": "2nd landing",
 "name": "",
-"value_cr": 18.55
+"value_cr": 19.34
 },
 {
 "sys": "wk",
@@ -4006,7 +4056,7 @@
 "symbol": "SOLARINDS",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 223.3
+"value_cr": 224.03
 },
 {
 "sys": "tl",
@@ -4025,7 +4075,7 @@
 "symbol": "VIVIANA",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 2.24
+"value_cr": 2.37
 },
 {
 "sys": "l2",
@@ -4044,7 +4094,7 @@
 "symbol": "DEEDEV",
 "system": "2nd landing",
 "name": "",
-"value_cr": 18.41
+"value_cr": 18.68
 },
 {
 "sys": "l2",
@@ -4063,7 +4113,7 @@
 "symbol": "TATACONSUM",
 "system": "2nd landing",
 "name": "TATA CONSUMER PRODUCTS LIMITED",
-"value_cr": 157.14
+"value_cr": 160.41
 },
 {
 "sys": "dc",
@@ -4075,7 +4125,7 @@
 "symbol": "RADICO",
 "system": "Daily cup",
 "name": "",
-"value_cr": 173.3
+"value_cr": 165.97
 },
 {
 "sys": "l2",
@@ -4094,7 +4144,7 @@
 "symbol": "SJS",
 "system": "2nd landing",
 "name": "",
-"value_cr": 25.35
+"value_cr": 25.07
 },
 {
 "sys": "l2",
@@ -4113,7 +4163,7 @@
 "symbol": "YATHARTH",
 "system": "2nd landing",
 "name": "",
-"value_cr": 23.1
+"value_cr": 23.05
 },
 {
 "sys": "dc",
@@ -4130,7 +4180,7 @@
 "symbol": "SOLARINDS",
 "system": "Daily cup",
 "name": "",
-"value_cr": 223.3
+"value_cr": 224.03
 },
 {
 "sys": "tl",
@@ -4149,7 +4199,7 @@
 "symbol": "DRREDDY",
 "system": "Weekly trendline",
 "name": "Dr. Reddy's Laboratories Limited",
-"value_cr": 261.01
+"value_cr": 269.63
 },
 {
 "sys": "tl",
@@ -4168,21 +4218,7 @@
 "symbol": "KIMS",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 28.82
-},
-{
-"sys": "wk",
-"signal": "2026-05-15",
-"trigger": 423.48,
-"stop": 284.75,
-"entry_date": "2026-05-20",
-"entry": 423.48,
-"status": "open",
-"ret": 15.22,
-"symbol": "HSIL.BO",
-"system": "Weekly cup",
-"name": "",
-"value_cr": 1.5
+"value_cr": 27.65
 },
 {
 "sys": "l2",
@@ -4201,7 +4237,7 @@
 "symbol": "CESC",
 "system": "2nd landing",
 "name": "",
-"value_cr": 26.91
+"value_cr": 27.93
 },
 {
 "sys": "l2",
@@ -4220,7 +4256,7 @@
 "symbol": "HSCL",
 "system": "2nd landing",
 "name": "",
-"value_cr": 177.31
+"value_cr": 178.13
 },
 {
 "sys": "l2",
@@ -4239,7 +4275,7 @@
 "symbol": "NLCINDIA",
 "system": "2nd landing",
 "name": "",
-"value_cr": 37.47
+"value_cr": 37.84
 },
 {
 "sys": "dc",
@@ -4256,7 +4292,7 @@
 "symbol": "TATACONSUM",
 "system": "Daily cup",
 "name": "TATA CONSUMER PRODUCTS LIMITED",
-"value_cr": 157.14
+"value_cr": 160.41
 },
 {
 "sys": "wk",
@@ -4268,7 +4304,7 @@
 "symbol": "AMBER",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 304.78
+"value_cr": 298.85
 },
 {
 "sys": "wk",
@@ -4280,7 +4316,7 @@
 "symbol": "ASTERDM",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 82.26
+"value_cr": 84.61
 },
 {
 "sys": "wk",
@@ -4292,7 +4328,7 @@
 "symbol": "AVALON",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 80.87
+"value_cr": 78.41
 },
 {
 "sys": "wk",
@@ -4309,7 +4345,7 @@
 "symbol": "BBOX",
 "system": "Weekly cup",
 "name": "Black Box Limited",
-"value_cr": 213.65
+"value_cr": 221.49
 },
 {
 "sys": "wk",
@@ -4321,7 +4357,7 @@
 "symbol": "CEMPRO",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 37.13
+"value_cr": 37.26
 },
 {
 "sys": "wk",
@@ -4333,7 +4369,7 @@
 "symbol": "GOODLUCK",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 12.01
+"value_cr": 12.14
 },
 {
 "sys": "tl",
@@ -4352,7 +4388,7 @@
 "symbol": "HNDFDS",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 2.54
+"value_cr": 2.71
 },
 {
 "sys": "dc",
@@ -4364,7 +4400,7 @@
 "symbol": "KENNAMET",
 "system": "Daily cup",
 "name": "",
-"value_cr": 26.22
+"value_cr": 26.14
 },
 {
 "sys": "wk",
@@ -4376,7 +4412,7 @@
 "symbol": "KERNEX",
 "system": "Weekly cup",
 "name": "Kernex Microsystems (India) Limited",
-"value_cr": 16.49
+"value_cr": 16.18
 },
 {
 "sys": "wk",
@@ -4393,7 +4429,7 @@
 "symbol": "OMAXAUTO",
 "system": "Weekly cup",
 "name": "Omax Autos Limited",
-"value_cr": 3.03
+"value_cr": 3.05
 },
 {
 "sys": "wk",
@@ -4410,7 +4446,7 @@
 "symbol": "RRKABEL",
 "system": "Weekly cup",
 "name": "R R Kabel Limited",
-"value_cr": 91.69
+"value_cr": 89.2
 },
 {
 "sys": "wk",
@@ -4422,7 +4458,7 @@
 "symbol": "SKYGOLD",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 112.41
+"value_cr": 104.72
 },
 {
 "sys": "wk",
@@ -4434,7 +4470,7 @@
 "symbol": "SUNFLAG",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 6.18
+"value_cr": 6.3
 },
 {
 "sys": "tl",
@@ -4453,7 +4489,7 @@
 "symbol": "TASTYBITE",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 6.47
+"value_cr": 4.82
 },
 {
 "sys": "wk",
@@ -4463,11 +4499,11 @@
 "entry_date": "2026-05-11",
 "entry": 1301.85,
 "status": "open",
-"ret": 22.79,
+"ret": 21.49,
 "symbol": "VIJAYA",
 "system": "Weekly cup",
 "name": "Vijaya Diagnostic Centre Limited",
-"value_cr": 36.17
+"value_cr": 37.34
 },
 {
 "sys": "wk",
@@ -4477,11 +4513,11 @@
 "entry_date": "2026-05-11",
 "entry": 868.25,
 "status": "open",
-"ret": 25.65,
+"ret": 24.53,
 "symbol": "YATHARTH",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 23.1
+"value_cr": 23.05
 },
 {
 "sys": "dc",
@@ -4498,7 +4534,7 @@
 "symbol": "POLYCAB",
 "system": "Daily cup",
 "name": "",
-"value_cr": 357.06
+"value_cr": 349.93
 },
 {
 "sys": "dc",
@@ -4515,7 +4551,7 @@
 "symbol": "AMBER",
 "system": "Daily cup",
 "name": "",
-"value_cr": 304.78
+"value_cr": 298.85
 },
 {
 "sys": "dc",
@@ -4532,7 +4568,7 @@
 "symbol": "SJS",
 "system": "Daily cup",
 "name": "",
-"value_cr": 25.35
+"value_cr": 25.07
 },
 {
 "sys": "dc",
@@ -4549,7 +4585,7 @@
 "symbol": "GOODLUCK",
 "system": "Daily cup",
 "name": "",
-"value_cr": 12.01
+"value_cr": 12.14
 },
 {
 "sys": "dc",
@@ -4561,7 +4597,7 @@
 "symbol": "ASTERDM",
 "system": "Daily cup",
 "name": "",
-"value_cr": 82.26
+"value_cr": 84.61
 },
 {
 "sys": "wk",
@@ -4578,7 +4614,7 @@
 "symbol": "ADANIPORTS",
 "system": "Weekly cup",
 "name": "Adani Ports and Special Economic Zone Limited",
-"value_cr": 508.14
+"value_cr": 509.73
 },
 {
 "sys": "wk",
@@ -4595,7 +4631,7 @@
 "symbol": "GESHIP",
 "system": "Weekly cup",
 "name": "The Great Eastern Shipping Company Limited",
-"value_cr": 98.3
+"value_cr": 100.59
 },
 {
 "sys": "l2",
@@ -4614,7 +4650,7 @@
 "symbol": "AEROFLEX",
 "system": "2nd landing",
 "name": "Aeroflex Industries Limited",
-"value_cr": 59.08
+"value_cr": 57.92
 },
 {
 "sys": "wk",
@@ -4631,7 +4667,7 @@
 "symbol": "ADANIENSOL",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 329.36
+"value_cr": 336.07
 },
 {
 "sys": "wk",
@@ -4648,7 +4684,7 @@
 "symbol": "AZAD",
 "system": "Weekly cup",
 "name": "Azad Engineering Limited",
-"value_cr": 204.41
+"value_cr": 205.11
 },
 {
 "sys": "wk",
@@ -4665,7 +4701,7 @@
 "symbol": "DATAPATTNS",
 "system": "Weekly cup",
 "name": "Data Patterns (India) Limited",
-"value_cr": 421.56
+"value_cr": 420.19
 },
 {
 "sys": "wk",
@@ -4675,11 +4711,11 @@
 "entry_date": "2026-04-27",
 "entry": 5077.61,
 "status": "open",
-"ret": 19.18,
+"ret": 21.57,
 "symbol": "KINGFA",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 2.78
+"value_cr": 2.79
 },
 {
 "sys": "wk",
@@ -4696,7 +4732,7 @@
 "symbol": "NESTLEIND",
 "system": "Weekly cup",
 "name": "Nestle India Limited",
-"value_cr": 160.26
+"value_cr": 157.62
 },
 {
 "sys": "wk",
@@ -4713,7 +4749,7 @@
 "symbol": "SCHNEIDER",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 20.43
+"value_cr": 20.04
 },
 {
 "sys": "dc",
@@ -4730,7 +4766,7 @@
 "symbol": "SIGMAADV",
 "system": "Daily cup",
 "name": "",
-"value_cr": 25.21
+"value_cr": 24.72
 },
 {
 "sys": "dc",
@@ -4747,7 +4783,7 @@
 "symbol": "STAR",
 "system": "Daily cup",
 "name": "",
-"value_cr": 24.0
+"value_cr": 23.04
 },
 {
 "sys": "dc",
@@ -4764,7 +4800,7 @@
 "symbol": "CUPID",
 "system": "Daily cup",
 "name": "Cupid Limited",
-"value_cr": 663.26
+"value_cr": 588.96
 },
 {
 "sys": "dc",
@@ -4781,7 +4817,7 @@
 "symbol": "SCHNEIDER",
 "system": "Daily cup",
 "name": "",
-"value_cr": 20.43
+"value_cr": 20.04
 },
 {
 "sys": "wk",
@@ -4798,7 +4834,7 @@
 "symbol": "ADANIPOWER",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 556.82
+"value_cr": 588.75
 },
 {
 "sys": "wk",
@@ -4815,7 +4851,7 @@
 "symbol": "AXISCADES",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 34.81
+"value_cr": 34.16
 },
 {
 "sys": "wk",
@@ -4827,7 +4863,7 @@
 "symbol": "GALLANTT",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 29.96
+"value_cr": 29.16
 },
 {
 "sys": "wk",
@@ -4839,7 +4875,7 @@
 "symbol": "GMDCLTD",
 "system": "Weekly cup",
 "name": "Gujarat Mineral Development Corporation Limited",
-"value_cr": 27.52
+"value_cr": 26.36
 },
 {
 "sys": "wk",
@@ -4851,7 +4887,7 @@
 "symbol": "KRISHANA",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 21.94
+"value_cr": 23.53
 },
 {
 "sys": "wk",
@@ -4868,7 +4904,7 @@
 "symbol": "LLOYDSME",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 77.97
+"value_cr": 81.79
 },
 {
 "sys": "dc",
@@ -4885,7 +4921,7 @@
 "symbol": "LLOYDSME",
 "system": "Daily cup",
 "name": "",
-"value_cr": 77.97
+"value_cr": 81.79
 },
 {
 "sys": "wk",
@@ -4895,11 +4931,11 @@
 "entry_date": "2026-04-22",
 "entry": 550.83,
 "status": "open",
-"ret": 27.39,
+"ret": 24.24,
 "symbol": "MANINDS",
 "system": "Weekly cup",
 "name": "Man Industries (India) Limited",
-"value_cr": 48.02
+"value_cr": 36.15
 },
 {
 "sys": "dc",
@@ -4916,7 +4952,7 @@
 "symbol": "NAM-INDIA",
 "system": "Daily cup",
 "name": "",
-"value_cr": 121.51
+"value_cr": 122.06
 },
 {
 "sys": "wk",
@@ -4926,11 +4962,11 @@
 "entry_date": "2026-04-21",
 "entry": 1098.65,
 "status": "open",
-"ret": 116.11,
+"ret": 109.43,
 "symbol": "WELCORP",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 165.56
+"value_cr": 162.51
 },
 {
 "sys": "dc",
@@ -4947,7 +4983,7 @@
 "symbol": "AXISCADES",
 "system": "Daily cup",
 "name": "",
-"value_cr": 34.81
+"value_cr": 34.16
 },
 {
 "sys": "dc",
@@ -4964,7 +5000,7 @@
 "symbol": "NATIONALUM",
 "system": "Daily cup",
 "name": "National Aluminium Company Limited",
-"value_cr": 206.98
+"value_cr": 201.27
 },
 {
 "sys": "dc",
@@ -4981,7 +5017,7 @@
 "symbol": "SENORES",
 "system": "Daily cup",
 "name": "",
-"value_cr": 23.61
+"value_cr": 23.12
 },
 {
 "sys": "dc",
@@ -4998,7 +5034,7 @@
 "symbol": "VEDL",
 "system": "Daily cup",
 "name": "",
-"value_cr": 235.04
+"value_cr": 237.45
 },
 {
 "sys": "dc",
@@ -5015,7 +5051,7 @@
 "symbol": "ABSLAMC",
 "system": "Daily cup",
 "name": "",
-"value_cr": 15.55
+"value_cr": 15.19
 },
 {
 "sys": "dc",
@@ -5032,7 +5068,7 @@
 "symbol": "KIRLOSENG",
 "system": "Daily cup",
 "name": "",
-"value_cr": 58.28
+"value_cr": 57.59
 },
 {
 "sys": "l2",
@@ -5051,7 +5087,7 @@
 "symbol": "POWERGRID",
 "system": "2nd landing",
 "name": "",
-"value_cr": 291.54
+"value_cr": 303.13
 },
 {
 "sys": "dc",
@@ -5063,7 +5099,7 @@
 "symbol": "SMSPHARMA",
 "system": "Daily cup",
 "name": "",
-"value_cr": 11.46
+"value_cr": 10.98
 },
 {
 "sys": "wk",
@@ -5073,11 +5109,11 @@
 "entry_date": "2026-04-13",
 "entry": 296.44,
 "status": "open",
-"ret": 62.04,
+"ret": 62.59,
 "symbol": "AEROFLEX",
 "system": "Weekly cup",
 "name": "Aeroflex Industries Limited",
-"value_cr": 59.08
+"value_cr": 57.92
 },
 {
 "sys": "dc",
@@ -5094,7 +5130,7 @@
 "symbol": "BSE",
 "system": "Daily cup",
 "name": "",
-"value_cr": 1360.63
+"value_cr": 1387.06
 },
 {
 "sys": "l2",
@@ -5113,7 +5149,7 @@
 "symbol": "AETHER",
 "system": "2nd landing",
 "name": "",
-"value_cr": 62.74
+"value_cr": 64.15
 },
 {
 "sys": "l2",
@@ -5132,7 +5168,7 @@
 "symbol": "ZYDUSWELL",
 "system": "2nd landing",
 "name": "Zydus Wellness Limited",
-"value_cr": 5.73
+"value_cr": 5.86
 },
 {
 "sys": "tl",
@@ -5151,7 +5187,7 @@
 "symbol": "SHILPAMED",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 65.12
+"value_cr": 64.91
 },
 {
 "sys": "tl",
@@ -5170,7 +5206,7 @@
 "symbol": "ADANIPOWER",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 556.82
+"value_cr": 588.75
 },
 {
 "sys": "dc",
@@ -5187,7 +5223,7 @@
 "symbol": "CCL",
 "system": "Daily cup",
 "name": "",
-"value_cr": 24.03
+"value_cr": 22.69
 },
 {
 "sys": "dc",
@@ -5204,7 +5240,7 @@
 "symbol": "SUNITATOOL.BO",
 "system": "Daily cup",
 "name": "Sunita Tools Limited",
-"value_cr": 2.53
+"value_cr": 2.6
 },
 {
 "sys": "l2",
@@ -5223,7 +5259,7 @@
 "symbol": "CPPLUS",
 "system": "2nd landing",
 "name": "",
-"value_cr": 73.12
+"value_cr": 73.83
 },
 {
 "sys": "l2",
@@ -5242,7 +5278,7 @@
 "symbol": "VTL",
 "system": "2nd landing",
 "name": "",
-"value_cr": 12.38
+"value_cr": 12.62
 },
 {
 "sys": "tl",
@@ -5261,7 +5297,7 @@
 "symbol": "RAMRAT",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 2.98
+"value_cr": 3.01
 },
 {
 "sys": "wk",
@@ -5278,7 +5314,7 @@
 "symbol": "BHARATFORG",
 "system": "Weekly cup",
 "name": "Bharat Forge Limited",
-"value_cr": 340.1
+"value_cr": 339.3
 },
 {
 "sys": "wk",
@@ -5295,7 +5331,7 @@
 "symbol": "KEI",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 199.56
+"value_cr": 194.1
 },
 {
 "sys": "dc",
@@ -5312,7 +5348,7 @@
 "symbol": "SAILIFE",
 "system": "Daily cup",
 "name": "",
-"value_cr": 148.95
+"value_cr": 158.02
 },
 {
 "sys": "l2",
@@ -5331,7 +5367,7 @@
 "symbol": "ADANIPORTS",
 "system": "2nd landing",
 "name": "Adani Ports and Special Economic Zone Limited",
-"value_cr": 508.14
+"value_cr": 509.73
 },
 {
 "sys": "l2",
@@ -5350,7 +5386,7 @@
 "symbol": "BLUESTARCO",
 "system": "2nd landing",
 "name": "",
-"value_cr": 101.35
+"value_cr": 98.94
 },
 {
 "sys": "dc",
@@ -5367,7 +5403,7 @@
 "symbol": "POLYCAB",
 "system": "Daily cup",
 "name": "",
-"value_cr": 357.06
+"value_cr": 349.93
 },
 {
 "sys": "wk",
@@ -5384,7 +5420,7 @@
 "symbol": "ABSLAMC",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 15.55
+"value_cr": 15.19
 },
 {
 "sys": "dc",
@@ -5401,7 +5437,7 @@
 "symbol": "PRECWIRE",
 "system": "Daily cup",
 "name": "",
-"value_cr": 15.6
+"value_cr": 15.59
 },
 {
 "sys": "l2",
@@ -5420,7 +5456,7 @@
 "symbol": "RAMCOCEM",
 "system": "2nd landing",
 "name": "The Ramco Cements Limited",
-"value_cr": 11.74
+"value_cr": 12.34
 },
 {
 "sys": "dc",
@@ -5437,7 +5473,7 @@
 "symbol": "BSE",
 "system": "Daily cup",
 "name": "",
-"value_cr": 1360.63
+"value_cr": 1387.06
 },
 {
 "sys": "dc",
@@ -5454,7 +5490,7 @@
 "symbol": "FIEMIND",
 "system": "Daily cup",
 "name": "",
-"value_cr": 25.76
+"value_cr": 27.04
 },
 {
 "sys": "wk",
@@ -5471,7 +5507,7 @@
 "symbol": "AVANTIFEED",
 "system": "Weekly cup",
 "name": "Avanti Feeds Limited",
-"value_cr": 82.6
+"value_cr": 22.84
 },
 {
 "sys": "wk",
@@ -5488,7 +5524,7 @@
 "symbol": "SHARDACROP",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 7.94
+"value_cr": 7.19
 },
 {
 "sys": "l2",
@@ -5507,7 +5543,7 @@
 "symbol": "AXISBANK",
 "system": "2nd landing",
 "name": "Axis Bank Limited",
-"value_cr": 1080.44
+"value_cr": 1067.81
 },
 {
 "sys": "dc",
@@ -5524,7 +5560,7 @@
 "symbol": "GVT&D",
 "system": "Daily cup",
 "name": "",
-"value_cr": 309.2
+"value_cr": 318.65
 },
 {
 "sys": "wk",
@@ -5541,7 +5577,7 @@
 "symbol": "AXISBANK",
 "system": "Weekly cup",
 "name": "Axis Bank Limited",
-"value_cr": 1080.44
+"value_cr": 1067.81
 },
 {
 "sys": "dc",
@@ -5558,7 +5594,7 @@
 "symbol": "ACUTAAS",
 "system": "Daily cup",
 "name": "",
-"value_cr": 180.09
+"value_cr": 170.26
 },
 {
 "sys": "dc",
@@ -5575,7 +5611,7 @@
 "symbol": "BEL",
 "system": "Daily cup",
 "name": "",
-"value_cr": 461.46
+"value_cr": 470.8
 },
 {
 "sys": "l2",
@@ -5594,7 +5630,7 @@
 "symbol": "DALBHARAT",
 "system": "2nd landing",
 "name": "Dalmia Bharat Limited",
-"value_cr": 32.59
+"value_cr": 34.08
 },
 {
 "sys": "l2",
@@ -5613,7 +5649,7 @@
 "symbol": "SHRINGARMS",
 "system": "2nd landing",
 "name": "",
-"value_cr": 28.54
+"value_cr": 29.38
 },
 {
 "sys": "dc",
@@ -5625,7 +5661,7 @@
 "symbol": "AIIL",
 "system": "Daily cup",
 "name": "",
-"value_cr": 3.81
+"value_cr": 3.8
 },
 {
 "sys": "l2",
@@ -5644,7 +5680,7 @@
 "symbol": "BANKBARODA",
 "system": "2nd landing",
 "name": "",
-"value_cr": 369.52
+"value_cr": 365.99
 },
 {
 "sys": "tl",
@@ -5663,7 +5699,7 @@
 "symbol": "BLISSGVS",
 "system": "Weekly trendline",
 "name": "Bliss GVS Pharma Limited",
-"value_cr": 9.89
+"value_cr": 10.38
 },
 {
 "sys": "tl",
@@ -5682,7 +5718,7 @@
 "symbol": "TMB",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 15.46
+"value_cr": 15.45
 },
 {
 "sys": "tl",
@@ -5701,7 +5737,7 @@
 "symbol": "AETHER",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 62.74
+"value_cr": 64.15
 },
 {
 "sys": "wk",
@@ -5713,7 +5749,7 @@
 "symbol": "HEGAM",
 "system": "Weekly cup",
 "name": "HEG Advanced Materials Limited",
-"value_cr": 372.08
+"value_cr": 371.41
 },
 {
 "sys": "wk",
@@ -5730,7 +5766,7 @@
 "symbol": "JSL",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 25.25
+"value_cr": 25.52
 },
 {
 "sys": "tl",
@@ -5749,7 +5785,7 @@
 "symbol": "KIRIINDUS",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 11.65
+"value_cr": 12.14
 },
 {
 "sys": "dc",
@@ -5766,7 +5802,7 @@
 "symbol": "APLAPOLLO",
 "system": "Daily cup",
 "name": "",
-"value_cr": 1308.75
+"value_cr": 1313.35
 },
 {
 "sys": "dc",
@@ -5783,7 +5819,7 @@
 "symbol": "POCL",
 "system": "Daily cup",
 "name": "",
-"value_cr": 18.55
+"value_cr": 19.34
 },
 {
 "sys": "l2",
@@ -5802,7 +5838,7 @@
 "symbol": "JSL",
 "system": "2nd landing",
 "name": "",
-"value_cr": 25.25
+"value_cr": 25.52
 },
 {
 "sys": "l2",
@@ -5821,7 +5857,7 @@
 "symbol": "JKTYRE",
 "system": "2nd landing",
 "name": "JK Tyre & Industries Limited",
-"value_cr": 18.67
+"value_cr": 18.85
 },
 {
 "sys": "l2",
@@ -5840,7 +5876,7 @@
 "symbol": "SUNDARMFIN",
 "system": "2nd landing",
 "name": "",
-"value_cr": 26.72
+"value_cr": 28.95
 },
 {
 "sys": "tl",
@@ -5859,26 +5895,7 @@
 "symbol": "TRIVENI",
 "system": "Weekly trendline",
 "name": "",
-"value_cr": 29.03
-},
-{
-"sys": "l2",
-"signal": "2025-12-09",
-"trigger": 892.3,
-"stop": 681.17,
-"first_landing": "2025-11-11",
-"watch": "after a weekly cup close",
-"entry_date": "2025-12-10",
-"entry": 891.0,
-"status": "closed",
-"exit_date": "2025-12-24",
-"exit": 891.45,
-"why": "10 sessions held",
-"ret": 0.05,
-"symbol": "UNIVCABLES",
-"system": "2nd landing",
-"name": "",
-"value_cr": 9.37
+"value_cr": 29.49
 }
 ]
 }
