@@ -1,6 +1,6 @@
 {
-"generated": "2026-12-10 11:32 UTC",
-"asof": "2026-12-09",
+"generated": "2026-12-11 12:18 UTC",
+"asof": "2026-12-10",
 "broker": "Trading 212 (Australia)",
 "note": "Rebalance on the first trading day after the month-end decision. FX fee 0.15% each way on Trading 212 AU. Pies have no stop-loss: the month-end check is the exit.",
 "pies": [
@@ -24,12 +24,7 @@
 "pct": 100.0
 }
 ],
-"provisional": [
-{
-"ticker": "MDY",
-"pct": 100.0
-}
-],
+"provisional": null,
 "record": [
 [
 "2026-11-30",
@@ -171,6 +166,11 @@
 "2026-12-09",
 0.96502,
 0.6577
+],
+[
+"2026-12-10",
+0.96511,
+0.66008
 ]
 ]
 },
@@ -345,6 +345,11 @@
 "2026-12-09",
 0.98582,
 0.6577
+],
+[
+"2026-12-10",
+0.97761,
+0.66008
 ]
 ]
 }
@@ -376,14 +381,7 @@
 "name": "Vanguard S&P 500 UCITS (Acc)"
 }
 ],
-"provisional": [
-{
-"ticker": "SPY4",
-"pct": 100.0,
-"us": "MDY",
-"name": "SPDR S&P 400 US Mid Cap UCITS"
-}
-],
+"provisional": null,
 "record": [
 [
 "2026-11-30",
@@ -525,6 +523,11 @@
 "2026-12-09",
 0.96502,
 0.6577
+],
+[
+"2026-12-10",
+0.96511,
+0.66008
 ]
 ]
 },
@@ -705,6 +708,11 @@
 "2026-12-09",
 0.98582,
 0.6577
+],
+[
+"2026-12-10",
+0.97761,
+0.66008
 ]
 ]
 }
