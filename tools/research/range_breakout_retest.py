@@ -2,10 +2,11 @@
 "See this for now a new retest strategy").
 
 The setup as drawn, made measurable (daily bars, NSE, same loader / basket / costs as cup_swing_test.py):
-  POLE      the close at the start of the range is >= +20% above the close 40 sessions earlier (a strong run into the range)
-  RANGE     the last N sessions (N = 20..60, the longest that fits) span <= 15% (top = highest high, bottom = lowest low)
-  SQUEEZE   the range's last 10 sessions span <= 50% of the range height and sit in its upper half ("volatility contracts near resistance")
-  BREAKOUT  first close above the top, on volume >= 1.5x the 50-day average ("breakout volume expands")
+  POLE      the close at the start of the range is >= +15% above the lowest low of the 60 sessions before (a strong run into the range)
+  RANGE     the last N sessions (N = 15..60, the longest that fits) span <= 20% (top = highest high, bottom = lowest low)
+  SQUEEZE   the range's last 10 sessions span <= 60% of the range height and stay above its lower 40% ("volatility contracts near resistance")
+  BREAKOUT  first close above the top, on volume >= 1.3x the 50-day average ("breakout volume expands")
+  (pilot with the tighter first draft - pole 20% in 40 days, range <= 15%, squeeze 50%, volume 1.5x - found only 4 breakouts in 108 stocks)
   RETEST    within 15 sessions a day whose low comes back to within 1.5% above the top (or dips up to 2% under it) and closes back
             above the top (former resistance holds as support); no close more than 2% under the top before that
   ENTRY     buy-stop 0.15% above the retest day's high, valid 5 sessions; cancelled if the retest low breaks first
@@ -37,10 +38,10 @@ def setups(o, h, l, c, v):
         if b - last < 20:
             continue
         best = None
-        for N in range(60, 19, -5):
+        for N in range(60, 14, -5):
             a = b - N
             top, bot = h[a:b].max(), l[a:b].min()
-            if top / bot - 1 > 0.15:
+            if top / bot - 1 > 0.20:
                 continue
             best = (a, top, bot); break
         if not best:
@@ -48,12 +49,12 @@ def setups(o, h, l, c, v):
         a, top, bot = best
         if not (c[b] > top and c[b - 1] <= top):
             continue
-        if not (np.isfinite(v50[b - 1]) and v[b] >= 1.5 * v50[b - 1]):
+        if not (np.isfinite(v50[b - 1]) and v[b] >= 1.3 * v50[b - 1]):
             continue
-        if a < 40 or c[a] < 1.2 * c[a - 40]:
+        if a < 60 or c[a] < 1.15 * l[a - 60:a + 1].min():
             continue
         hh = top - bot; w = slice(b - 10, b)
-        if h[w].max() - l[w].min() > 0.5 * hh or l[w].min() < bot + 0.5 * hh:
+        if h[w].max() - l[w].min() > 0.6 * hh or l[w].min() < bot + 0.4 * hh:
             continue
         last = b
         yield b, a, top, bot, hh
