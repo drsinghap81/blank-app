@@ -100,6 +100,9 @@ for b in ("LONG", "SHORT"):
     print(f"R| ===== {b} base alone: 2015-22 {base_tr:+.0f} pts/yr (worst fall {dd0(TR):+.0f}) | 2023+ {base_te:+.0f} pts/yr (worst fall {dd0(TE):+.0f})", flush=True)
     print(f"R| {b}: {len(X)} variants | overlay positive 2015-22: {(X.ov_tr > 0).sum()} | positive 2023+: {(X.ov_te > 0).sum()} | positive in BOTH: {((X.ov_tr > 0) & (X.ov_te > 0)).sum()} | "
           f"median overlay 2015-22 {X.ov_tr.median():+.0f}, 2023+ {X.ov_te.median():+.0f} pts/yr", flush=True)
+    for _, r in X.sort_values("rf_tr", ascending=False).head(8).iterrows():
+        print(f"R| {b} best return-per-fall 2015-22 | on {r.on:7s} book {r.book:6s} stop {r.stop:.2f} size {r['size']:.1f} | 2015-22 {r.tot_tr:+.0f}/yr fall {r.dd_tr:+.0f} ratio {r.rf_tr:.2f} -> "
+              f"2023+ {r.tot_te:+.0f}/yr fall {r.dd_te:+.0f} ratio {r.rf_te:.2f} | overlay last 1y {r.ov_1y:+.0f}", flush=True)
     for _, r in X.sort_values("ov_tr", ascending=False).head(12).iterrows():
         print(f"R| {b} top by 2015-22 | on {r.on:7s} book {r.book:6s} stop {r.stop:.2f} size {r['size']:.1f} | overlay 2015-22 {r.ov_tr:+5.0f} (Rs {r.ov_tr * LOT:+,.0f}/yr) -> 2023+ {r.ov_te:+5.0f} "
               f"(Rs {r.ov_te * LOT:+,.0f}/yr), last 1y {r.ov_1y:+5.0f} | combined 2015-22 {r.tot_tr:+.0f} (fall {r.dd_tr:+.0f}), 2023+ {r.tot_te:+.0f} (fall {r.dd_te:+.0f})", flush=True)
