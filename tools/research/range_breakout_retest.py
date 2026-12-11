@@ -16,6 +16,7 @@ The setup as drawn, made measurable (daily bars, NSE, same loader / basket / cos
             EMA no target, exit on a close below the 20-day EMA
             ST  no target, Supertrend(10,3) red (the live 9/21 exit)
   Baselines: NORET = buy the breakout day's close-confirmed next open (no retest), stop = range bottom; same exits.
+Other markets / weekly bars via UNIV / TF env (wrappers rbr_us, rbr_asx, rbr_crypto, rbr_weekly).
 Basket: Rs 5 L, 1% risk, max 20% a stock, 10 open, 0.3% costs. Stop first when a bar touches both. Newest windows first.
 PILOT env = 150 stocks."""
 import os
@@ -29,6 +30,11 @@ import cup_swing_test as CS  # noqa: E402
 from trend_scan import supertrend  # noqa: E402
 
 EXITS = ("T1", "T1R", "EMA", "ST")
+# 12 Dec 2026 ("Where it works then"): same rules on other markets / timeframes. UNIV = NSE | US | ASX | CRYPTO, TF = D | W
+MK = (os.environ.get("UNIV") or "NSE").upper(); TF = (os.environ.get("TF") or "D").upper()
+LIQ = {"NSE": (1e7, 50), "US": (5e6, 5), "ASX": (1e6, 0.5), "CRYPTO": (5e6, 0)}[MK]
+if TF == "W":
+    LIQ = (LIQ[0] * 5, LIQ[1])
 
 
 def setups(o, h, l, c, v):
@@ -88,7 +94,7 @@ def trades_for(sym, x):
     e20 = x.C.ewm(span=20, adjust=False).mean().to_numpy(float)
     sdir, _ = supertrend(h, l, c); sdir = np.asarray(sdir, float); out = []
     for b, a, top, bot, hh in setups(o, h, l, c, v):
-        if not np.isfinite(val[b]) or val[b] < 1e7 or c[b] < 50:
+        if not np.isfinite(val[b]) or val[b] < LIQ[0] or c[b] < LIQ[1]:
             continue
         tgt = top + hh
         base = dict(sym=sym, age=int(b - a), d0=D[b])
@@ -134,8 +140,36 @@ def bk(S, C, s0):
         return dict(cagr=None, dd=None, trades=0)
 
 
+def load():
+    if MK == "CRYPTO":
+        import yfinance as yf
+        sys.path.insert(0, os.path.join(HERE, ".."))
+        from public_scan import CRYPTO
+        tk = [c_ + "-USD" for c_ in CRYPTO]; d = yf.download(tk, start="2016-01-01", auto_adjust=True, progress=False, group_by="column")
+        P = {}
+        for t in tk:
+            try:
+                x = pd.DataFrame({"O": d["Open"][t], "H": d["High"][t], "L": d["Low"][t], "C": d["Close"][t], "V": d["Volume"][t]}).dropna()
+            except Exception:  # noqa: BLE001
+                continue
+            x = x[(x.C > 0) & (x.O > 0)]
+            if len(x) > 400:
+                x.index = pd.to_datetime(x.index).tz_localize(None); P[t.replace("-USD", "")] = x
+        return P
+    return CS.AC.load()
+
+
+def weekly(x):
+    w = x.resample("W-FRI").agg({"O": "first", "H": "max", "L": "min", "C": "last", "V": "sum"}).dropna()
+    return w[w.V > 0]
+
+
 def main():
-    P = CS.AC.load()
+    P = load()
+    if TF == "W":
+        P = {s_: weekly(x) for s_, x in P.items()}
+        P = {s_: x for s_, x in P.items() if len(x) > 150}
+    print(f"R| market {MK}, timeframe {'weekly' if TF == 'W' else 'daily'}", flush=True)
     print("R| stocks", len(P), flush=True)
     C = pd.DataFrame({s: x.C for s, x in P.items()}).sort_index(); C = C[C.notna().mean(axis=1) > 0.3]
     T = []
