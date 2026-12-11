@@ -1,20 +1,19 @@
 {
- "generated": "2026-12-10T10:00+00:00",
- "asof": "2026-12-09",
+ "generated": "2026-12-11T11:11+00:00",
+ "asof": "2026-12-10",
  "market": "US",
  "ema": 9,
  "rows": [
   {
    "symbol": "Materials (XLB)",
    "index": true,
-   "status": "riding",
+   "status": "left below",
    "signal": "2026-11-27",
    "signal_close": 52.15,
-   "gain": -0.7,
-   "days": 8,
-   "ema": 51.62,
-   "close": 51.78,
-   "low": 50.87
+   "gain": -4.6,
+   "days": 9,
+   "ema": 51.25,
+   "close": 49.75
   },
   {
    "symbol": "Health Care (XLV)",
@@ -22,33 +21,11 @@
    "status": "riding",
    "signal": "2026-12-04",
    "signal_close": 185.38,
-   "gain": -0.8,
-   "days": 3,
-   "ema": 183.97,
-   "close": 183.81,
-   "low": 182.59
-  },
-  {
-   "symbol": "GOOGL",
-   "index": false,
-   "status": "left below",
-   "signal": "2026-12-01",
-   "signal_close": 299.75,
-   "gain": -5.7,
-   "days": 6,
-   "ema": 285.8,
-   "close": 282.54
-  },
-  {
-   "symbol": "GOOG",
-   "index": false,
-   "status": "left below",
-   "signal": "2026-12-01",
-   "signal_close": 296.37,
-   "gain": -6.0,
-   "days": 6,
-   "ema": 282.19,
-   "close": 278.59
+   "gain": -3.1,
+   "days": 4,
+   "ema": 183.1,
+   "close": 179.64,
+   "low": 179.43
   },
   {
    "symbol": "PANW",
@@ -56,11 +33,11 @@
    "status": "riding",
    "signal": "2026-11-19",
    "signal_close": 361.73,
-   "gain": 26.0,
-   "days": 13,
-   "ema": 433.39,
-   "close": 455.87,
-   "low": 451.24
+   "gain": 21.4,
+   "days": 14,
+   "ema": 434.53,
+   "close": 439.12,
+   "low": 437.3
   },
   {
    "symbol": "CSCO",
@@ -68,11 +45,11 @@
    "status": "riding",
    "signal": "2026-11-30",
    "signal_close": 98.13,
-   "gain": 22.9,
-   "days": 7,
-   "ema": 109.29,
-   "close": 120.57,
-   "low": 116.68
+   "gain": 18.3,
+   "days": 8,
+   "ema": 110.65,
+   "close": 116.08,
+   "low": 115.89
   },
   {
    "symbol": "PLTR",
@@ -80,11 +57,11 @@
    "status": "riding",
    "signal": "2026-11-27",
    "signal_close": 172.17,
-   "gain": 9.4,
-   "days": 8,
-   "ema": 178.88,
-   "close": 188.41,
-   "low": 181.69
+   "gain": 5.1,
+   "days": 9,
+   "ema": 179.28,
+   "close": 180.87,
+   "low": 180.36
   },
   {
    "symbol": "META",
@@ -92,11 +69,11 @@
    "status": "riding",
    "signal": "2026-11-27",
    "signal_close": 628.96,
-   "gain": 3.5,
-   "days": 8,
-   "ema": 639.77,
-   "close": 651.17,
-   "low": 639.75
+   "gain": 3.2,
+   "days": 9,
+   "ema": 641.69,
+   "close": 649.34,
+   "low": 642.8
   },
   {
    "symbol": "MRNA",
@@ -104,23 +81,11 @@
    "status": "riding",
    "signal": "2026-11-30",
    "signal_close": 243.8,
-   "gain": 2.7,
-   "days": 7,
-   "ema": 246.36,
-   "close": 250.36,
-   "low": 248.1
-  },
-  {
-   "symbol": "UNH",
-   "index": false,
-   "status": "riding",
-   "signal": "2026-12-03",
-   "signal_close": 360.64,
-   "gain": -0.3,
-   "days": 4,
-   "ema": 357.89,
-   "close": 359.68,
-   "low": 356.0
+   "gain": -2.1,
+   "days": 8,
+   "ema": 244.83,
+   "close": 238.7,
+   "low": 235.5
   },
   {
    "symbol": "LLY",
@@ -128,11 +93,23 @@
    "status": "riding",
    "signal": "2026-12-07",
    "signal_close": 1428.54,
-   "gain": -1.5,
-   "days": 2,
-   "ema": 1408.16,
-   "close": 1407.69,
-   "low": 1405.71
+   "gain": -4.1,
+   "days": 3,
+   "ema": 1400.52,
+   "close": 1369.98,
+   "low": 1363.87
+  },
+  {
+   "symbol": "UNH",
+   "index": false,
+   "status": "riding",
+   "signal": "2026-12-03",
+   "signal_close": 360.64,
+   "gain": -4.1,
+   "days": 5,
+   "ema": 355.52,
+   "close": 346.02,
+   "low": 345.48
   }
  ],
  "test": "Tested 2007\u201326: indices +0.45% a trade vs +0.67% holding any 16 days; top-50 stocks +1.48% vs +1.61%. No edge in the US: shown for reference only.",
