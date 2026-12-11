@@ -47,7 +47,7 @@
  "lot": 65,
  "margin": "Rs 8-10 lakh per set (estimate; check your broker)",
  "late": false,
- "updated": "2026-12-10 07:09 IST",
+ "updated": "2026-12-11 10:06 IST",
  "position": {
   "expiry": "2026-12-15",
   "entry": "2026-12-09",
@@ -111,9 +111,9 @@
   }
  },
  "paper_mtm": {
-  "date": "2026-12-09",
-  "pts": -14.9,
-  "rs": -971,
-  "future": 26068.0
+  "date": "2026-12-10",
+  "pts": -83.2,
+  "rs": -5408,
+  "future": 25840.8
  }
 }
