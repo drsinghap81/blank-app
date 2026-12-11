@@ -4,32 +4,36 @@
 "land": "2026-12-03",
 "buy": 628.25,
 "state": "open",
-"now": 574.1,
-"day": 4
+"now": 575.85,
+"day": 6
 },
 {
 "symbol": "DCBBANK",
 "land": "2026-12-01",
 "buy": 223.73,
 "state": "open",
-"now": 215.43,
-"day": 6
+"now": 216.29,
+"day": 8
 },
 {
 "symbol": "PARAS",
 "land": "2026-11-27",
 "buy": 1302.6,
-"state": "open",
-"now": 1520.5,
-"day": 9
+"state": "closed",
+"now": 1530.0,
+"day": 10,
+"sell": 1530.0,
+"ret_pct": 17.06
 },
 {
 "symbol": "SAREGAMA",
 "land": "2026-11-26",
 "buy": 620.95,
-"state": "open",
+"state": "closed",
 "now": 574.1,
-"day": 9
+"day": 9,
+"sell": 574.1,
+"ret_pct": -7.94
 },
 {
 "symbol": "SSWL",
@@ -56,7 +60,7 @@
 "land": "2026-12-09",
 "buy": 4476.8,
 "state": "open",
-"now": 4471.2,
-"day": 1
+"now": 4426.8,
+"day": 2
 }
 ]

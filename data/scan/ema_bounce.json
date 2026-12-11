@@ -1,42 +1,30 @@
 {
-"generated": "2026-12-10 06:03 UTC",
-"asof": "2026-12-10",
+"generated": "2026-12-11 07:53 UTC",
+"asof": "2026-12-11",
 "rows": [
 {
 "symbol": "MANOMAY",
-"touch": "2026-12-08",
-"touch_low": 274.2,
+"touch": "2026-12-11",
+"touch_low": 274.05,
 "swing_high": 291.75,
-"ema20": 274.72,
-"close": 279.55,
-"date": "2026-12-10",
+"ema20": 274.69,
+"close": 276.05,
+"date": "2026-12-11",
 "status": "watch",
 "needs": "close above 291.75 on >= 1.5x volume",
-"vol20": 268086.0
+"vol20": 263412.0
 },
 {
 "symbol": "SHREEJISPG",
 "touch": "2026-12-10",
-"touch_low": 912.0,
+"touch_low": 911.9,
 "swing_high": 938.5,
-"ema20": 910.14,
-"close": 920.2,
-"date": "2026-12-10",
+"ema20": 911.7,
+"close": 928.2,
+"date": "2026-12-11",
 "status": "watch",
 "needs": "close above 938.50 on >= 1.5x volume",
-"vol20": 645420.0
-},
-{
-"symbol": "TFCILTD",
-"touch": "2026-12-10",
-"touch_low": 171.05,
-"swing_high": 175.88,
-"ema20": 171.5,
-"close": 172.15,
-"date": "2026-12-10",
-"status": "watch",
-"needs": "close above 175.88 on >= 1.5x volume",
-"vol20": 6875944.0
+"vol20": 670805.0
 }
 ],
 "record": {
