@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-10T06:15+00:00",
- "asof": "2026-12-09",
+ "generated": "2026-12-11T06:48+00:00",
+ "asof": "2026-12-10",
  "ema": 9,
  "rows": [
   {
@@ -9,11 +9,11 @@
    "status": "riding",
    "signal": "2026-11-03",
    "signal_close": 55564.6,
-   "gain": 16.2,
-   "days": 24,
-   "ema": 64110.77,
-   "close": 64539.4,
-   "low": 64278.0
+   "gain": 15.6,
+   "days": 25,
+   "ema": 64139.1,
+   "close": 64252.4,
+   "low": 64200.0
   },
   {
    "symbol": "NIFTY",
@@ -21,34 +21,22 @@
    "status": "riding",
    "signal": "2026-10-16",
    "signal_close": 23119.2,
-   "gain": 12.8,
-   "days": 35,
-   "ema": 25913.92,
-   "close": 26068.0,
-   "low": 26000.0
+   "gain": 11.8,
+   "days": 36,
+   "ema": 25899.3,
+   "close": 25840.8,
+   "low": 25810.0
   },
   {
-   "symbol": "TITAN",
-   "index": false,
-   "status": "lift-off today",
-   "signal": "2026-12-09",
-   "signal_close": 4809.2,
-   "gain": 0.0,
-   "days": 0,
-   "ema": 4726.07,
-   "close": 4809.2,
-   "low": 4792.2
-  },
-  {
-   "symbol": "SBILIFE",
+   "symbol": "NTPC",
    "index": false,
    "status": "left below",
-   "signal": "2026-11-04",
-   "signal_close": 1707.1,
-   "gain": 6.0,
-   "days": 23,
-   "ema": 1830.49,
-   "close": 1809.7
+   "signal": "2026-11-02",
+   "signal_close": 320.8,
+   "gain": -1.4,
+   "days": 26,
+   "ema": 322.8,
+   "close": 316.25
   },
   {
    "symbol": "MAXHEALTH",
@@ -56,11 +44,11 @@
    "status": "riding",
    "signal": "2026-10-29",
    "signal_close": 857.95,
-   "gain": 25.8,
-   "days": 27,
-   "ema": 1074.25,
-   "close": 1079.6,
-   "low": 1057.7
+   "gain": 24.1,
+   "days": 28,
+   "ema": 1072.42,
+   "close": 1065.1,
+   "low": 1061.2
   },
   {
    "symbol": "ICICIBANK",
@@ -68,23 +56,11 @@
    "status": "riding",
    "signal": "2026-10-08",
    "signal_close": 1352.6,
-   "gain": 23.5,
-   "days": 41,
-   "ema": 1655.58,
-   "close": 1670.0,
-   "low": 1664.5
-  },
-  {
-   "symbol": "KOTAKBANK",
-   "index": false,
-   "status": "riding",
-   "signal": "2026-10-01",
-   "signal_close": 421.65,
    "gain": 23.3,
-   "days": 45,
-   "ema": 518.79,
-   "close": 519.7,
-   "low": 516.1
+   "days": 42,
+   "ema": 1658.06,
+   "close": 1668.0,
+   "low": 1665.1
   },
   {
    "symbol": "ETERNAL",
@@ -92,11 +68,23 @@
    "status": "riding",
    "signal": "2026-10-27",
    "signal_close": 330.7,
-   "gain": 22.4,
-   "days": 29,
-   "ema": 380.86,
-   "close": 404.9,
-   "low": 382.85
+   "gain": 23.1,
+   "days": 30,
+   "ema": 386.14,
+   "close": 407.25,
+   "low": 403.4
+  },
+  {
+   "symbol": "KOTAKBANK",
+   "index": false,
+   "status": "riding",
+   "signal": "2026-10-01",
+   "signal_close": 421.65,
+   "gain": 21.7,
+   "days": 46,
+   "ema": 517.66,
+   "close": 513.15,
+   "low": 512.3
   },
   {
    "symbol": "HDFCBANK",
@@ -104,23 +92,11 @@
    "status": "riding",
    "signal": "2026-11-03",
    "signal_close": 726.0,
-   "gain": 19.7,
-   "days": 24,
-   "ema": 864.27,
-   "close": 869.2,
-   "low": 862.65
-  },
-  {
-   "symbol": "HINDUNILVR",
-   "index": false,
-   "status": "riding",
-   "signal": "2026-11-02",
-   "signal_close": 1879.3,
-   "gain": 18.8,
+   "gain": 18.6,
    "days": 25,
-   "ema": 2191.81,
-   "close": 2233.0,
-   "low": 2212.4
+   "ema": 863.56,
+   "close": 860.7,
+   "low": 858.25
   },
   {
    "symbol": "MARUTI",
@@ -128,11 +104,23 @@
    "status": "riding",
    "signal": "2026-10-29",
    "signal_close": 11503.0,
-   "gain": 18.4,
-   "days": 27,
-   "ema": 13655.22,
-   "close": 13616.0,
-   "low": 13522.0
+   "gain": 18.6,
+   "days": 28,
+   "ema": 13653.38,
+   "close": 13646.0,
+   "low": 13600.0
+  },
+  {
+   "symbol": "HINDUNILVR",
+   "index": false,
+   "status": "riding",
+   "signal": "2026-11-02",
+   "signal_close": 1879.3,
+   "gain": 18.3,
+   "days": 26,
+   "ema": 2198.17,
+   "close": 2223.6,
+   "low": 2213.1
   },
   {
    "symbol": "SBIN",
@@ -140,11 +128,11 @@
    "status": "riding",
    "signal": "2026-10-19",
    "signal_close": 976.0,
-   "gain": 16.3,
-   "days": 34,
-   "ema": 1133.54,
-   "close": 1135.0,
-   "low": 1132.4
+   "gain": 16.0,
+   "days": 35,
+   "ema": 1133.23,
+   "close": 1132.0,
+   "low": 1127.0
   },
   {
    "symbol": "APOLLOHOSP",
@@ -152,23 +140,11 @@
    "status": "riding",
    "signal": "2026-10-29",
    "signal_close": 8214.0,
-   "gain": 14.4,
-   "days": 27,
-   "ema": 9286.46,
-   "close": 9399.5,
-   "low": 9342.5
-  },
-  {
-   "symbol": "BAJFINANCE",
-   "index": false,
-   "status": "riding",
-   "signal": "2026-11-02",
-   "signal_close": 960.2,
-   "gain": 13.8,
-   "days": 25,
-   "ema": 1089.89,
-   "close": 1093.0,
-   "low": 1085.5
+   "gain": 13.7,
+   "days": 28,
+   "ema": 9296.77,
+   "close": 9338.0,
+   "low": 9317.0
   },
   {
    "symbol": "ITC",
@@ -176,11 +152,23 @@
    "status": "riding",
    "signal": "2026-10-30",
    "signal_close": 268.1,
-   "gain": 12.9,
+   "gain": 12.6,
+   "days": 27,
+   "ema": 303.47,
+   "close": 301.95,
+   "low": 301.05
+  },
+  {
+   "symbol": "BAJFINANCE",
+   "index": false,
+   "status": "riding",
+   "signal": "2026-11-02",
+   "signal_close": 960.2,
+   "gain": 12.5,
    "days": 26,
-   "ema": 303.85,
-   "close": 302.8,
-   "low": 301.5
+   "ema": 1087.99,
+   "close": 1080.4,
+   "low": 1078.0
   },
   {
    "symbol": "AXISBANK",
@@ -189,10 +177,10 @@
    "signal": "2026-11-05",
    "signal_close": 1287.3,
    "gain": 11.1,
-   "days": 22,
-   "ema": 1425.34,
-   "close": 1430.6,
-   "low": 1423.1
+   "days": 23,
+   "ema": 1426.42,
+   "close": 1430.7,
+   "low": 1422.3
   },
   {
    "symbol": "CIPLA",
@@ -201,22 +189,10 @@
    "signal": "2026-10-26",
    "signal_close": 1347.9,
    "gain": 10.8,
-   "days": 30,
-   "ema": 1475.93,
-   "close": 1493.5,
-   "low": 1481.0
-  },
-  {
-   "symbol": "JSWSTEEL",
-   "index": false,
-   "status": "riding",
-   "signal": "2026-10-19",
-   "signal_close": 1242.5,
-   "gain": 9.4,
-   "days": 34,
-   "ema": 1338.96,
-   "close": 1359.5,
-   "low": 1348.5
+   "days": 31,
+   "ema": 1479.54,
+   "close": 1494.0,
+   "low": 1492.0
   },
   {
    "symbol": "BEL",
@@ -224,11 +200,11 @@
    "status": "riding",
    "signal": "2026-11-03",
    "signal_close": 381.05,
-   "gain": 8.7,
-   "days": 24,
-   "ema": 415.13,
-   "close": 414.35,
-   "low": 409.9
+   "gain": 10.4,
+   "days": 25,
+   "ema": 416.27,
+   "close": 420.85,
+   "low": 412.65
   },
   {
    "symbol": "LT",
@@ -236,11 +212,11 @@
    "status": "riding",
    "signal": "2026-10-28",
    "signal_close": 3830.5,
-   "gain": 8.5,
-   "days": 28,
-   "ema": 4159.24,
-   "close": 4155.0,
-   "low": 4150.0
+   "gain": 8.0,
+   "days": 29,
+   "ema": 4154.61,
+   "close": 4136.1,
+   "low": 4132.8
   },
   {
    "symbol": "SUNPHARMA",
@@ -248,11 +224,11 @@
    "status": "riding",
    "signal": "2026-10-30",
    "signal_close": 1791.2,
-   "gain": 8.2,
-   "days": 26,
-   "ema": 1918.0,
-   "close": 1938.8,
-   "low": 1921.1
+   "gain": 7.6,
+   "days": 27,
+   "ema": 1919.7,
+   "close": 1926.5,
+   "low": 1914.1
   },
   {
    "symbol": "TCS",
@@ -260,11 +236,35 @@
    "status": "riding",
    "signal": "2026-11-25",
    "signal_close": 2529.2,
-   "gain": 7.0,
-   "days": 10,
-   "ema": 2616.16,
-   "close": 2706.6,
-   "low": 2682.7
+   "gain": 6.3,
+   "days": 11,
+   "ema": 2630.41,
+   "close": 2687.4,
+   "low": 2636.2
+  },
+  {
+   "symbol": "JSWSTEEL",
+   "index": false,
+   "status": "riding",
+   "signal": "2026-10-19",
+   "signal_close": 1242.5,
+   "gain": 6.2,
+   "days": 35,
+   "ema": 1334.99,
+   "close": 1319.1,
+   "low": 1315.0
+  },
+  {
+   "symbol": "TITAN",
+   "index": false,
+   "status": "riding",
+   "signal": "2026-12-09",
+   "signal_close": 4809.2,
+   "gain": 0.3,
+   "days": 1,
+   "ema": 4745.96,
+   "close": 4825.5,
+   "low": 4798.6
   },
   {
    "symbol": "HINDALCO",
@@ -272,23 +272,11 @@
    "status": "riding",
    "signal": "2026-12-08",
    "signal_close": 933.0,
-   "gain": 0.3,
-   "days": 1,
-   "ema": 926.11,
-   "close": 936.25,
-   "low": 928.15
-  },
-  {
-   "symbol": "NTPC",
-   "index": false,
-   "status": "riding",
-   "signal": "2026-11-02",
-   "signal_close": 320.8,
-   "gain": 0.0,
-   "days": 25,
-   "ema": 324.44,
-   "close": 320.8,
-   "low": 320.1
+   "gain": -1.7,
+   "days": 2,
+   "ema": 924.33,
+   "close": 917.2,
+   "low": 914.0
   }
  ],
  "rule": "EMA 9 lift-off alert (19 Nov 2026, Amritpal: \"can an alert be generated if a candle leaves a rising EMA\").\nINFORMATION ONLY. Tested in tools/research/ema_liftoff.py (project doc ema-liftoff-candle-test), daily futures 2007-26:\n  lift-off = first candle whose LOW is above a RISING EMA 9 (EMA above its value 3 sessions ago), none in the previous 10 sessions\n  ride until the first candle whose HIGH is below EMA 9 (\"left below\") -> out next open\n  Bank Nifty: 5 trades/yr, 42% win, avg +1.95% (median -0.6%), profit factor 2.1; 2017-26 avg +0.94%. Nifty avg +0.96%, PF 2.0.\n  53 F&O stocks: avg +1.46%, PF 1.6. The candle alone does not predict direction (10-day return = any day); the gain comes from\n  riding the few big trends. Short side (candle fully below a falling EMA) LOST money - not alerted as a short."
