@@ -31,7 +31,8 @@ from trend_scan import supertrend  # noqa: E402
 
 EXITS = ("T1", "T1R", "EMA", "ST")
 # 12 Dec 2026 ("Where it works then"): same rules on other markets / timeframes. UNIV = NSE | US | ASX | CRYPTO, TF = D | W
-MK = (os.environ.get("UNIV") or "NSE").upper(); TF = (os.environ.get("TF") or "D").upper()
+MK = (os.environ.get("RBR_MK") or os.environ.get("UNIV") or "NSE").upper(); TF = (os.environ.get("TF") or "D").upper()
+SPAN = 0.30 if TF == "W" else 0.20   # weekly bars: a 15-60 week range is naturally wider
 LIQ = {"NSE": (1e7, 50), "US": (5e6, 5), "ASX": (1e6, 0.5), "CRYPTO": (5e6, 0)}[MK]
 if TF == "W":
     LIQ = (LIQ[0] * 5, LIQ[1])
@@ -47,7 +48,7 @@ def setups(o, h, l, c, v):
         for N in range(60, 14, -5):
             a = b - N
             top, bot = h[a:b].max(), l[a:b].min()
-            if top / bot - 1 > 0.20:
+            if top / bot - 1 > SPAN:
                 continue
             best = (a, top, bot); break
         if not best:
