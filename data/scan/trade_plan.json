@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-11 00:43 UTC",
+"generated": "2026-12-11 07:16 UTC",
 "market": "NSE",
 "watch_only": false,
 "asof": "2026-12-09",
@@ -275,7 +275,7 @@
 "ORCHPHARMA"
 ],
 "morning_rule": false,
-"r3m": 23.8,
+"r3m": 22.2,
 "mom_parts": {
 "stock": 67.6,
 "size": 64.2,
@@ -341,7 +341,7 @@
 "PTCIL"
 ],
 "morning_rule": false,
-"r3m": 67.9,
+"r3m": 63.4,
 "mom_parts": {
 "stock": 61.3,
 "size": 55.9,
@@ -403,7 +403,7 @@
 "VIJAYA"
 ],
 "morning_rule": false,
-"r3m": 6.1,
+"r3m": 5.1,
 "mom_parts": {
 "stock": 62.8,
 "size": 55.9,
@@ -483,7 +483,7 @@
 "CENTUM"
 ],
 "morning_rule": false,
-"r3m": 12.8,
+"r3m": 9.2,
 "mom_parts": {
 "stock": 67.7,
 "size": 64.2,
@@ -548,7 +548,7 @@
 "BEML"
 ],
 "morning_rule": false,
-"r3m": 15.6,
+"r3m": 13.2,
 "mom_parts": {
 "stock": 68.1,
 "size": 55.9,
@@ -619,7 +619,7 @@
 "IIFLCAPS"
 ],
 "morning_rule": false,
-"r3m": 12.0,
+"r3m": 14.7,
 "mom_parts": {
 "stock": 61.6,
 "size": 54.1,
@@ -682,7 +682,7 @@
 "HATSUN"
 ],
 "morning_rule": false,
-"r3m": 50.5,
+"r3m": 44.8,
 "mom_parts": {
 "stock": 67.0,
 "size": 55.9,
@@ -739,7 +739,7 @@
 "SYNGENE"
 ],
 "morning_rule": false,
-"r3m": 14.9,
+"r3m": 16.8,
 "mom_parts": {
 "stock": 71.5,
 "size": 55.9,
@@ -823,7 +823,7 @@
 "ORCHPHARMA"
 ],
 "morning_rule": false,
-"r3m": 8.0,
+"r3m": 9.9,
 "mom_parts": {
 "stock": 56.8,
 "size": 64.2,
@@ -956,7 +956,7 @@
 "COLPAL"
 ],
 "morning_rule": false,
-"r3m": 16.3,
+"r3m": 11.2,
 "mom_parts": {
 "stock": 70.3,
 "size": 55.9,
@@ -1017,7 +1017,7 @@
 "UTTAMSUGAR"
 ],
 "morning_rule": false,
-"r3m": 21.2,
+"r3m": 20.0,
 "mom_parts": {
 "stock": 62.1,
 "size": 55.9,
@@ -1091,7 +1091,7 @@
 "TMB"
 ],
 "morning_rule": false,
-"r3m": 16.3,
+"r3m": 19.1,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1157,7 +1157,7 @@
 "ITDC"
 ],
 "morning_rule": false,
-"r3m": 26.2,
+"r3m": 26.9,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1225,7 +1225,7 @@
 "KIRLPNU"
 ],
 "morning_rule": false,
-"r3m": 77.9,
+"r3m": 72.8,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY INFRASTRUCTURE",
 "mom_parts": {
@@ -1277,7 +1277,7 @@
 "SWARAJ"
 ],
 "morning_rule": true,
-"r3m": 49.8,
+"r3m": 54.3,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1329,7 +1329,7 @@
 "SWARAJ"
 ],
 "morning_rule": true,
-"r3m": 37.3,
+"r3m": 37.5,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1372,7 +1372,7 @@
 "UNIONBANK"
 ],
 "morning_rule": true,
-"r3m": 30.8,
+"r3m": 28.6,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1433,7 +1433,7 @@
 "SANGHVIMOV"
 ],
 "morning_rule": false,
-"r3m": 45.5,
+"r3m": 49.0,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY SERVICES SECTOR",
 "mom_parts": {
@@ -1520,7 +1520,7 @@
 "FIRSTCRY"
 ],
 "morning_rule": true,
-"r3m": 25.9,
+"r3m": 25.8,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1558,7 +1558,7 @@
 "MCX"
 ],
 "morning_rule": true,
-"r3m": 17.2,
+"r3m": 21.1,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1610,7 +1610,7 @@
 "SWARAJ"
 ],
 "morning_rule": true,
-"r3m": 18.5,
+"r3m": 18.7,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1662,7 +1662,7 @@
 "SWARAJ"
 ],
 "morning_rule": true,
-"r3m": 51.1,
+"r3m": 52.1,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1707,7 +1707,7 @@
 "ITDC"
 ],
 "morning_rule": true,
-"r3m": 26.2,
+"r3m": 26.9,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1755,7 +1755,7 @@
 "PFOCUS"
 ],
 "morning_rule": false,
-"r3m": 15.1,
+"r3m": 16.1,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY MEDIA",
 "mom_parts": {
@@ -1807,7 +1807,7 @@
 "UTTAMSUGAR"
 ],
 "morning_rule": false,
-"r3m": 1.7,
+"r3m": 4.8,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1848,7 +1848,7 @@
 "PTCIL"
 ],
 "morning_rule": true,
-"r3m": 67.9,
+"r3m": 63.4,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1924,7 +1924,7 @@
 "RACLGEAR"
 ],
 "morning_rule": true,
-"r3m": 12.4,
+"r3m": 27.3,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY AUTO",
 "mom_parts": {
@@ -1996,7 +1996,7 @@
 "PERSISTENT"
 ],
 "morning_rule": true,
-"r3m": 3.8,
+"r3m": 2.9,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY IT",
 "mom_parts": {
@@ -2303,7 +2303,7 @@
 "UTTAMSUGAR"
 ],
 "morning_rule": false,
-"r3m": 21.2,
+"r3m": 20.0,
 "mom_parts": {
 "stock": 62.1,
 "size": 55.9,
@@ -2438,7 +2438,7 @@
 "BEML"
 ],
 "morning_rule": false,
-"r3m": 15.6,
+"r3m": 13.2,
 "mom_parts": {
 "stock": 68.1,
 "size": 55.9,
@@ -2555,7 +2555,7 @@
 "ORCHPHARMA"
 ],
 "morning_rule": false,
-"r3m": 8.0,
+"r3m": 9.9,
 "mom_parts": {
 "stock": 56.8,
 "size": 64.2,
@@ -2659,7 +2659,7 @@
 "IIFLCAPS"
 ],
 "morning_rule": false,
-"r3m": 12.0,
+"r3m": 14.7,
 "mom_parts": {
 "stock": 61.6,
 "size": 54.1,
@@ -2786,7 +2786,7 @@
 "HATSUN"
 ],
 "morning_rule": false,
-"r3m": 50.5,
+"r3m": 44.8,
 "mom_parts": {
 "stock": 67.0,
 "size": 55.9,
@@ -2890,7 +2890,7 @@
 "COLPAL"
 ],
 "morning_rule": false,
-"r3m": 16.3,
+"r3m": 11.2,
 "mom_parts": {
 "stock": 70.3,
 "size": 55.9,
@@ -2947,7 +2947,7 @@
 "SYNGENE"
 ],
 "morning_rule": false,
-"r3m": 14.9,
+"r3m": 16.8,
 "mom_parts": {
 "stock": 71.5,
 "size": 55.9,
