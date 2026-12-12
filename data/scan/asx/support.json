@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-11T07:46+00:00",
+"generated": "2026-12-12T07:49+00:00",
 "asof": "2026-12-11",
 "market": "ASX",
 "rules": "Uptrend (close > SMA50 > SMA200, SMA200 rising over 20 days). Level = old swing (zigzag 6% on closes, last 3 years) that price moved 8%+ above. 'Touched' = first return since: low within 3% of the level, close at or above it (last 5 sessions). 'Near' = close 0-5% above a level not yet revisited. Stop = level - 1 ATR(14). Square of 9: odd squares (1, 9, 25, 49, 81, 121 ...); 'on Sq9' = the level is within 1% of an odd square.",
@@ -17,9 +17,9 @@
 "close": 34.0,
 "above_pct": 4.262494215370238,
 "stop": 31.6,
-"risk_pct": 7.0535699860388545,
+"risk_pct": 7.045167233763616,
 "resistance": 34.99,
-"room_r": 0.4128079324813783,
+"room_r": 0.4133002874076416,
 "sq9": 25,
 "sq9_cross": "5\u00b2",
 "sq9_dist_pct": 30.440002441406257,
