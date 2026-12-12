@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-12 04:25 UTC",
+ "generated": "2026-12-12 11:30 UTC",
  "rule": "Index moved 3.5%+ over 10 trading days, then the last 3 days' high-low range is under 2%. Sell an iron condor: short call and put about 2% from the price, 2% wings, entered 2-4 trading days before a weekly expiry, held to expiry.",
  "test": "Nifty weekly options, Feb 2019 - Oct 2026, real NSE prices and costs, 2.5% shorts / 1.5% wings: 55 trades (~7 a year), 96% win, avg +Rs 897 per lot, worst trade and worst drawdown -Rs 760, about Rs 6.4k a year per lot at past Nifty levels (every year 2019-26 positive). 2% shorts earned a little more but with a -Rs 8.6k drawdown. Tight (1%) condors and iron flies lost money with the same signal. All 9 indices 2010-26 (options priced from each index's volatility, checked against Nifty's real prices): works on Nifty, Sensex and Euro Stoxx 50; weak on the US indices, DAX and Nikkei; fails on Hang Seng. Alerts only for the ones that work.",
  "rows": [
