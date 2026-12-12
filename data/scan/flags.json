@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-12T00:53+00:00",
+"generated": "2026-12-12T11:54+00:00",
 "asof": "2026-12-12",
 "market": "NSE",
 "rules": "Uptrend: the pole top is a higher high (above the previous swing high, zigzag 6%) and the flag low a higher low (above the previous swing low); 21-day average rising, 200-day average rising. Pole: >= 15% rise in <= 15 sessions from the swing low to the highest high. Pause (3-25 sessions): Flag = highs and lows drifting down, Pennant = highs falling and lows rising, Rectangle = flat box;  falling or flat highs, pullback <= half the pole and <= 12%, no close above the pole top, close above the 200-day average. Room: the nearest earlier swing high above the entry must be >= 0.8 x the pole away (or none). Tight: flag range <= 8%; volume dries up in the flag (< 0.75 x the pole, < the 50-day average); breakout candle >= 1.5 x the 50-day average volume and the flag's biggest. Early = the pole started within 4% of the 200-day average (fresh uptrend); established = 50 > 200-day average, both rising. Trigger = the flag's top line; stop = flag low (incl. the breakout day); exit = first daily close below the 21-day EMA (pole target shown for reference).",
@@ -56,6 +56,57 @@
 "resistance": null,
 "room_x": null,
 "kind": "stock"
+},
+{
+"symbol": "NIFTY PSU BANK",
+"name": "NIFTY PSU BANK",
+"lane": "early",
+"shape": "Rectangle",
+"close": 9848.75,
+"pole_pct": 20.0,
+"flag_vol_pct": null,
+"range_pct": 3.4,
+"pole_start": "2026-10-30",
+"pole_top": "2026-11-20",
+"top": 9881.05,
+"flag_days": 11,
+"depth_pct": 4.7,
+"stop": 9413.8,
+"s200": 8615.03,
+"base": 8234.85,
+"geo": {
+"pole": [
+"2026-10-30",
+8234.85,
+"2026-11-20",
+9881.05
+],
+"up": [
+"2026-11-23",
+9747.8,
+"2026-12-09",
+9747.8
+],
+"lo": [
+"2026-11-23",
+9413.8,
+"2026-12-09",
+9413.8
+]
+},
+"status": "breakout",
+"bo_date": "2026-12-09",
+"entry": 9798.65,
+"days_since": 2,
+"bo_high": 9798.65,
+"takeout": 9813.35,
+"target": 11444.85,
+"risk_pct": 3.9,
+"ret_pct": 0.5,
+"ema21": 9484.85,
+"resistance": null,
+"room_x": null,
+"kind": "index"
 },
 {
 "symbol": "ASAHIINDIA",
@@ -205,54 +256,6 @@
 "resistance": null,
 "room_x": null,
 "kind": "stock"
-},
-{
-"symbol": "NIFTY PSU BANK",
-"name": "NIFTY PSU BANK",
-"lane": "early",
-"shape": "Rectangle",
-"close": 9790.1,
-"pole_pct": 20.0,
-"flag_vol_pct": null,
-"range_pct": 3.9,
-"pole_start": "2026-10-30",
-"pole_top": "2026-11-20",
-"top": 9881.05,
-"flag_days": 12,
-"depth_pct": 4.7,
-"stop": 9413.8,
-"s200": 8613.29,
-"base": 8234.85,
-"geo": {
-"pole": [
-"2026-10-30",
-8234.85,
-"2026-11-20",
-9881.05
-],
-"up": [
-"2026-11-23",
-9798.65,
-"2026-12-10",
-9798.65
-],
-"lo": [
-"2026-11-23",
-9413.8,
-"2026-12-10",
-9413.8
-]
-},
-"status": "forming",
-"trigger": 9798.65,
-"need_vol": null,
-"to_trigger_pct": 0.1,
-"target": 11444.85,
-"risk_pct": 3.9,
-"ema21": 9448.46,
-"resistance": null,
-"room_x": null,
-"kind": "index"
 },
 {
 "symbol": "WELSPUNLIV",
