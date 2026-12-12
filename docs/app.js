@@ -2949,7 +2949,7 @@ async function loadAuto(snap) {
   const pvB = (k) => (PV ? (PV.buys || []).filter((x) => SYSK[x.system] === k) : []), pvH = (k) => (PV ? (PV.held_back || []).filter((x) => SYSK[x.system] === k) : []);
   const pvTxt = (k) => { if (!PV) return ''; const b = pvB(k); return b.length ? ` · <b>next: buy ${b.map((x) => esc(x.symbol)).join(', ')}</b>` : ` · next: no buy${pvH(k).length ? ` (${pvH(k).length} held back)` : ''}`; };
   const swRec = (k) => { const x = SWS && SWS.systems && SWS.systems[k]; const p = x && x.paper_12m; const n = SWS ? (SWS.signals || []).filter((r) => r.sys === k).length : 0;
-    return (n ? ` · ${n} signal${n > 1 ? 's' : ''} now` : '') + (p && p.closed ? ` · paper 12 m: ${p.closed} trades, ${p.won}% won, avg ${p.avg >= 0 ? '+' : ''}${fmt(p.avg, 1)}%` : ''); };
+    return (n ? ` · ${n} signal${n > 1 ? 's' : ''} now` : '') + (p && p.closed ? (p.avg_all != null ? ` · paper 12 m: ${p.filled} trades (${p.open} still open, at today's price), ${p.won_all}% up, avg ${p.avg_all >= 0 ? '+' : ''}${fmt(p.avg_all, 1)}% · closed only ${p.avg >= 0 ? '+' : ''}${fmt(p.avg, 1)}%` : ` · paper 12 m: ${p.closed} closed trades, ${p.won}% won, avg ${p.avg >= 0 ? '+' : ''}${fmt(p.avg, 1)}% (open trades not counted)`) : ''); };
   const tb = A.tb || {}; const paper = (MT || {}).env === 'SIMULATE'; const cap = (m) => +((((MT || {}).cfg || {})[m] || {}).capital || 0);
   const b5 = ((B5 || {}).NSE || {}).A || {};
   const nBuy = TD ? TD.buys.filter((b) => b.kind !== 'MY_GTT' && !tmOut(b) && ['limit', 'amo', 'wait_open', 'gtt'].includes(b.action)).length : null;

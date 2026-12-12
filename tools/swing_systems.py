@@ -313,4 +313,9 @@ def summary(recs):
     return dict(signals=len(recs), filled=len(cl) + len(live), closed=len(cl), open=len(live),
                 won=round(100 * sum(1 for r in cl if r["ret"] > 0) / len(cl)) if cl else None,
                 avg=round(float(np.mean([r["ret"] for r in cl])), 2) if cl else None,
-                total=round(float(np.sum([r["ret"] for r in cl])), 1) if cl else None)
+                total=round(float(np.sum([r["ret"] for r in cl])), 1) if cl else None,
+                # 13 Dec 2026: closed-only averages count the quick stop-outs but not the winners still running (Weekly cup 12 m:
+                # closed -9.7% a trade, open +16.2%, all +0.5%), so the app shows the record with open trades at today's close
+                won_all=round(100 * sum(1 for r in cl + live if r["ret"] > 0) / len(cl + live)) if cl + live else None,
+                avg_all=round(float(np.mean([r["ret"] for r in cl + live])), 2) if cl + live else None,
+                open_avg=round(float(np.mean([r["ret"] for r in live])), 2) if live else None)
