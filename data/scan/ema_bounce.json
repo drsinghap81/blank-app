@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-11 07:53 UTC",
+"generated": "2026-12-12 07:58 UTC",
 "asof": "2026-12-11",
 "rows": [
 {
@@ -7,8 +7,8 @@
 "touch": "2026-12-11",
 "touch_low": 274.05,
 "swing_high": 291.75,
-"ema20": 274.69,
-"close": 276.05,
+"ema20": 275.32,
+"close": 282.7,
 "date": "2026-12-11",
 "status": "watch",
 "needs": "close above 291.75 on >= 1.5x volume",
@@ -19,8 +19,8 @@
 "touch": "2026-12-10",
 "touch_low": 911.9,
 "swing_high": 938.5,
-"ema20": 911.7,
-"close": 928.2,
+"ema20": 911.25,
+"close": 923.45,
 "date": "2026-12-11",
 "status": "watch",
 "needs": "close above 938.50 on >= 1.5x volume",

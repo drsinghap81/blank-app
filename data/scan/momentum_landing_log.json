@@ -4,16 +4,16 @@
 "land": "2026-12-03",
 "buy": 628.25,
 "state": "open",
-"now": 575.85,
-"day": 6
+"now": 568.95,
+"day": 5
 },
 {
 "symbol": "DCBBANK",
 "land": "2026-12-01",
 "buy": 223.73,
 "state": "open",
-"now": 216.29,
-"day": 8
+"now": 213.94,
+"day": 7
 },
 {
 "symbol": "PARAS",
@@ -60,7 +60,7 @@
 "land": "2026-12-09",
 "buy": 4476.8,
 "state": "open",
-"now": 4426.8,
-"day": 2
+"now": 4405.7,
+"day": 1
 }
 ]
