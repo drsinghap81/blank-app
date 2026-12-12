@@ -2942,7 +2942,7 @@ async function loadAuto(snap) {
     }
   }
   if (!state._pvLast) { try { state._pvLast = JSON.parse(localStorage.getItem('td.pvLast') || 'null'); } catch (e) { /* */ } }
-  const [A, MT, OT, CT, UT, KB, KB4, SD, SX, SQ] = snap.core; const [CD, CAP, B5, TD, SWS] = snap.rest;
+  const [A, MT, OT, CT, UT, KB, KB4, SD, SX, SQ] = snap.core; const [CD, CAP, B5, TD, SWS] = snap.rest; state._sws = SWS;
   const PV = state._pvLast || null; if (snap.fresh) state._auDrawn = state._auGen;
   if (snap.stale) $('#asof').textContent = 'updating…';
   const SYSK = { 'Monthly ATH': 'mom', 'Trend 9/21': 'tf', 'Weekly cup': 'wk', 'Daily cup': 'dc', '2nd landing': 'l2', 'ETF ATH': 'etf', 'Weekly trendline': 'tl' };
@@ -3158,8 +3158,31 @@ function staleTag(asof, mk = 'NSE') {
   return k > need + 1 ? ` <b class="down">· STALE: ${k} sessions old – check the evening scan</b>` : '';
 }
 const SYSK_ALL = { 'Monthly ATH': 'mom', 'Trend 9/21': 'tf', 'Weekly cup': 'wk', 'Daily cup': 'dc', '2nd landing': 'l2', 'ETF ATH': 'etf', 'Weekly trendline': 'tl' };
+/* 13 Dec 2026 (Amritpal: "Why can't I click and see charts in some of auto bots like 2nd landing, weekly cup"): the system rows showed
+   only the next-session plan, so with no buy there was nothing to tap. Now every Weekly cup / Daily cup / 2nd landing / Weekly trendline
+   row also lists the nightly scan's signals, open paper trades and exits (data/scan/swing_systems.json), each with its chart. */
+const SW_KIND = { wk: 'WK_STOP', dc: 'DC_STOP', l2: 'L2', tl: 'TL' };
+function swRows(k) { const J = state._sws; if (!J || !SW_KIND[k]) return null; const f = (L) => (L || []).filter((x) => x.sys === k);
+  return { sig: f(J.signals), open: f(J.open), ex: f(J.exits), asof: J.asof }; }
+function swSec(k) {
+  const R = swRows(k); if (!R) return '';
+  const px = (v) => (v == null ? '–' : fmt(v, v >= 1000 ? 1 : 2, 'en-IN')), d = (x) => (x ? new Date(x + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '');
+  const btn = (x, i, g) => `<button class="lv-btn ghost" data-swc="${g}:${i}">📈 Chart</button>`;
+  const ret = (x) => (x.ret == null ? '' : `<b class="${x.ret >= 0 ? 'up' : 'down'}">${x.ret >= 0 ? '+' : ''}${fmt(x.ret, 1)}%</b>`);
+  const tb = (L, g, c2) => `<table class="au6-t"><tbody>${L.map((x, i) => `<tr><td><b>${esc(x.symbol)}</b><br><small>signal ${d(x.signal)}</small></td><td>${c2(x)}</td><td>${btn(x, i, g)}</td></tr>`).join('')}</tbody></table>`;
+  const n = R.sig.length + R.open.length + R.ex.length;
+  if (!n) return `<p class="au3-foot">Nightly scan ${esc(R.asof || '')}: no signal, open paper trade or exit for this system.</p>`;
+  return `<h4 class="au6-h">Nightly scan · ${esc(R.asof || '')} · tap 📈 for the chart</h4>`
+    + (R.sig.length ? `<p class="lv-sub"><b>Signals (${R.sig.length})</b></p>` + tb(R.sig, 'sig', (x) => `${esc(x.status || '')}<br><small>${x.trigger ? 'trigger ' + px(x.trigger) + ' · ' : ''}stop ${px(x.stop)}</small>`) : '')
+    + (R.ex.length ? `<p class="lv-sub"><b>Exits due (${R.ex.length})</b></p>` + tb(R.ex, 'ex', (x) => `${esc(x.status || '')} ${ret(x)}<br><small>bought ${d(x.entry_date)} at ${px(x.entry)}</small>`) : '')
+    + (R.open.length ? `<details class="au6-back"><summary>Open paper trades (${R.open.length})</summary>` + tb(R.open, 'open', (x) => `${ret(x)}<br><small>bought ${d(x.entry_date)} at ${px(x.entry)} · stop ${px(x.stop)}</small>`) + '</details>' : '');
+}
+function swWire(box, k) {
+  box.querySelectorAll('[data-swc]').forEach((b) => b.addEventListener('click', () => { const R = swRows(k); if (!R) return;
+    const [g, i] = b.dataset.swc.split(':'); const x = R[g] && R[g][+i]; if (!x) return;
+    tdChart({ ...x, bucket: k, kind: g === 'sig' ? SW_KIND[k] : undefined, price: x.entry || x.trigger, trigger: x.entry ? null : x.trigger }, 'NSE'); })); }
 function pvRowHtml(r, PV, pvB, pvH) {
-  if (!PV) return '<p class="lv-sub">The next-session plan is not available (server not reachable or not updated yet).</p>';
+  if (!PV) return '<p class="lv-sub">The next-session plan is not available (server not reachable or not updated yet).</p>' + (r.sys ? swSec(r.sys) : '');
   const px = (v) => (v == null ? '–' : fmt(v, v >= 1000 ? 1 : 2, 'en-IN')), inr = (v) => (v == null ? '–' : '₹' + fmt(v, 0, 'en-IN'));
   const tbl = (rows, cols, none) => (rows.length ? `<table class="au6-t"><tbody>${rows.map((x) => `<tr>${cols.map((c) => `<td>${c(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : `<p class="muted">${none}</p>`);
   const tv = (sym) => `<a class="lv-btn ghost" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym(sym, 'NSE'))}" target="_blank" rel="noopener">TV ↗</a>`;
@@ -3184,7 +3207,7 @@ function pvRowHtml(r, PV, pvB, pvH) {
     return head + (on ? '' : '<p class="au6-off">OFF: these are shown for your call – nothing is bought by itself. Open the stock in Trade to see its chart and buy it.</p>')
       + `<h4 class="au6-h">${on ? 'App buys at 09:20 IST' : 'Signals'}</h4>${tbl(B, buyCols, YOU(H).length ? 'None the app can fund – see Your action below.' : 'No buy for the next session.')}` + mtf(YOU(H))
       + (notYou(H).length ? `<details class="au6-back"><summary>Not a buy (${notYou(H).length}) – already held, watch only, skipped…</summary>${tbl(notYou(H), backCols, '')}</details>` : '')
-      + (PV.buy_block && on ? `<p class="au6-off">No buys while: ${esc(PV.buy_block)}</p>` : '');
+      + (PV.buy_block && on ? `<p class="au6-off">No buys while: ${esc(PV.buy_block)}</p>` : '') + swSec(r.sys);
   }
   if (r.id === 'stock_buy') {
     const B = PV.buys || [], H = PV.held_back || [];   /* main list = app buys + your-action buys; the rest folded */
@@ -3222,6 +3245,7 @@ async function auMineBuy(b) {
 function pvRowWire(box, r, PV, pvB, pvH) {
   box.innerHTML = pvRowHtml(r, PV, pvB, pvH);
   alWire(box);
+  if (r.sys) swWire(box, r.sys);
   box.querySelectorAll('[data-mine]').forEach((b) => b.addEventListener('click', () => auMineBuy(b)));
   box.querySelectorAll('[data-pvchart]').forEach((b) => b.addEventListener('click', () => { const sym = b.dataset.pvchart;
     const x = [...(PV.clean || []), ...(PV.clean_kept || []), ...(PV.sells || [])].find((y) => y.symbol === sym) || {};
