@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-12 23:48 UTC",
+"generated": "2026-12-12 23:59 UTC",
 "market": "NSE",
 "watch_only": false,
 "asof": "2026-12-11",
@@ -1578,6 +1578,54 @@
 "mom_score": 63.0
 },
 {
+"id": "WKRT-MOTILALOFS-2026-11-06",
+"symbol": "MOTILALOFS",
+"name": "",
+"system": "Weekly cup",
+"bucket": "wk",
+"kind": "WK_RT",
+"order": "LIMIT",
+"side": "BUY",
+"when": "limit buy on the retest, re-placed daily until 2027-01-19",
+"price": 1119.04,
+"ref": 1119.04,
+"stop": 1014.93,
+"exit_rule": "weekly close below the 30-week SMA",
+"lane": null,
+"note": "week of 2026-11-06 closed above its cup rim 1097.1, but the breakout candle was too big (stop more than 12% under 1106.66); buy only if it comes back to the rim + 2% = 1,119.04",
+"score": 0,
+"value_cr": 173.66,
+"signal_date": "2026-11-06",
+"rank": 1,
+"risk_pct": 10.3,
+"ind": "Stockbroking & Allied",
+"ind_members": [
+"NUVAMA",
+"SMCGLOBAL",
+"MOTILALOFS",
+"GROWW",
+"IIFLCAPS",
+"ALGOQUANT",
+"ANGELONE",
+"360ONE",
+"ARIHANTCAP",
+"MONARCH",
+"DAMCAPITAL",
+"ARSSBL",
+"SHAREINDIA"
+],
+"morning_rule": false,
+"r3m": 23.2,
+"size_index": "NIFTY MIDCAP 150",
+"sector_index": "NIFTY FINANCIAL SERVICES",
+"mom_parts": {
+"stock": 69.3,
+"size": 54.1,
+"sector": 64.9
+},
+"mom_score": 62.8
+},
+{
 "id": "PR-UTTAMSUGAR-2026-12-11",
 "symbol": "UTTAMSUGAR",
 "name": "",
@@ -2287,7 +2335,7 @@
 "value_cr": 72.42,
 "signal_date": "2026-12-11",
 "trigger": 1440.16,
-"rank": 1,
+"rank": 2,
 "risk_pct": 7.0,
 "ind": "Specialty Chemicals",
 "ind_members": [
@@ -3492,28 +3540,8 @@
 "why": "weekly close below the 10-week SMA"
 },
 {
-"id": "EXIT-WK-KANPRPLA",
-"symbol": "KANPRPLA",
-"system": "Weekly cup",
-"side": "SELL",
-"order": "LIMIT",
-"when": "next open",
-"ref": null,
-"why": "weekly close below the 30-week SMA"
-},
-{
 "id": "EXIT-WK-DEEPINDS",
 "symbol": "DEEPINDS",
-"system": "Weekly cup",
-"side": "SELL",
-"order": "LIMIT",
-"when": "next open",
-"ref": null,
-"why": "weekly close below the 30-week SMA"
-},
-{
-"id": "EXIT-WK-MANINDS",
-"symbol": "MANINDS",
 "system": "Weekly cup",
 "side": "SELL",
 "order": "LIMIT",
