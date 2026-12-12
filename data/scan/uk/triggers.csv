@@ -1,3 +1,3 @@
 symbol,trigger_date,trigger_close,trigger_rsi,ema21_then,stop,risk_pct,days_ago,move_since,name,list,score,r2,above21_60d,value_cr,close,rsi
-KIE,2026-12-09,331.8,65.8,314.93,307.0,8.1,0,0.0,Kier Group,watch,143.0,0.87,83,4.45,331.8,65.8
-BPT,2026-12-04,427.0,62.2,406.16,405.0,5.4,3,-1.9,Bridgepoint Group,watch,132.0,0.73,88,7.4,419.0,57.3
+KIE,2026-12-09,331.8,65.8,314.93,307.0,8.1,1,-1.9,Kier Group,watch,143.6,0.87,83,4.42,325.4,59.2
+BPT,2026-12-04,427.0,62.2,406.16,405.0,5.4,4,-4.8,Bridgepoint Group,watch,131.4,0.73,88,7.12,406.6,50.3

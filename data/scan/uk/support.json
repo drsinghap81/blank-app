@@ -1,33 +1,99 @@
 {
-"generated": "2026-12-11T08:33+00:00",
-"asof": "2026-12-10",
+"generated": "2026-12-12T08:45+00:00",
+"asof": "2026-12-11",
 "market": "UK",
 "rules": "Uptrend (close > SMA50 > SMA200, SMA200 rising over 20 days). Level = old swing (zigzag 6% on closes, last 3 years) that price moved 8%+ above. 'Touched' = first return since: low within 3% of the level, close at or above it (last 5 sessions). 'Near' = close 0-5% above a level not yet revisited. Stop = level - 1 ATR(14). Square of 9: odd squares (1, 9, 25, 49, 81, 121 ...); 'on Sq9' = the level is within 1% of an odd square.",
 "backtest": "UK: not backtested yet - watch only.",
 "rows": [
 {
-"symbol": "MKS",
-"name": "Marks & Spencer",
-"status": "near",
-"touch_date": null,
-"days_ago": null,
-"level": 411.3,
-"level_kind": "breakout retest",
-"level_date": "2025-04-17",
-"close": 428.3999938964844,
-"above_pct": 4.157550841485325,
-"stop": 400.73,
-"risk_pct": 6.459418270921502,
-"resistance": 470.8,
-"room_r": 1.5322263633358066,
-"sq9": 441,
-"sq9_cross": "21\u00b2",
-"sq9_dist_pct": -6.734696645585315,
-"sq9_gap_pct": 19.95464852607709,
+"symbol": "BPT",
+"name": "Bridgepoint Group",
+"status": "touched",
+"touch_date": "2026-12-11",
+"days_ago": 0,
+"level": 383.8,
+"level_kind": "old swing low",
+"level_date": "2026-11-20",
+"close": 401.20001220703125,
+"above_pct": 4.533617761199227,
+"stop": 370.97,
+"risk_pct": 7.535185786346044,
+"resistance": 412.0,
+"room_r": 0.3572468123693455,
+"sq9": 361,
+"sq9_cross": "19\u00b2",
+"sq9_dist_pct": 6.3157860922351095,
+"sq9_gap_pct": 22.160664819944607,
 "sq9_below": [
 [
-361,
-"19\u00b2"
+289,
+"17\u00b2"
+]
+],
+"sq9_above": [
+[
+441,
+"21\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "EXPN",
+"name": "Experian",
+"status": "touched",
+"touch_date": "2026-12-11",
+"days_ago": 0,
+"level": 3045.0,
+"level_kind": "breakout retest",
+"level_date": "2026-08-27",
+"close": 3173.0,
+"above_pct": 4.203612479474539,
+"stop": 2959.99,
+"risk_pct": 6.713243398365398,
+"resistance": 3365.0,
+"room_r": 0.9013610000560784,
+"sq9": 3025,
+"sq9_cross": "55\u00b2",
+"sq9_dist_pct": 0.6611570247933907,
+"sq9_gap_pct": 7.404958677685958,
+"sq9_below": [
+[
+2809,
+"53\u00b2"
+]
+],
+"sq9_above": [
+[
+3249,
+"57\u00b2"
+]
+],
+"sq9_match": true
+},
+{
+"symbol": "WPP",
+"name": "WPP",
+"status": "touched",
+"touch_date": "2026-12-11",
+"days_ago": 0,
+"level": 394.6,
+"level_kind": "old swing low",
+"level_date": "2026-11-20",
+"close": 404.70001220703125,
+"above_pct": 2.559555485882603,
+"stop": 382.15,
+"risk_pct": 5.572859813374076,
+"resistance": 411.4,
+"room_r": 0.2970723829474613,
+"sq9": 361,
+"sq9_cross": "19\u00b2",
+"sq9_dist_pct": 9.307480915101273,
+"sq9_gap_pct": 22.160664819944607,
+"sq9_below": [
+[
+289,
+"17\u00b2"
 ]
 ],
 "sq9_above": [

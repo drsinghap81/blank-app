@@ -1,59 +1,56 @@
 symbol,setup,signal_date,signal_close,stop,rsi_signal,value_cr,supertrend,st_up,close,entry,risk_pct,days,status,gain_pct,R,name,board
-HIK,EMA 9/21 cross,2026-12-09,1688.0,1644.0,55.7,7.7,1613.22,True,1688.0,,2.7,0,NEW - buy next open,,,Hikma Pharmaceuticals,FTSE 250
-GSK,EMA 9/21 cross,2026-11-24,1900.5,1820.5,55.0,141.19,1887.54,True,1997.0,1914.0,5.1,11,open,4.3,0.89,GSK plc,FTSE 100
-IMB,EMA 9/21 cross,2026-11-25,3030.0,2742.0,63.6,130.09,3304.76,True,3519.0,2933.0,7.0,10,open,20.0,3.07,Imperial Brands,FTSE 100
-IMB,52w-high base breakout,2026-11-26,3432.0,3020.16,77.8,130.09,3304.76,True,3519.0,3395.0,12.4,9,open,3.7,0.33,Imperial Brands,FTSE 100
-TSCO,EMA 9/21 cross,2026-12-04,551.0,532.4,56.3,66.69,529.71,True,543.6,556.4,4.5,3,open,-2.3,-0.53,Tesco,FTSE 100
-SSE,52w-high base breakout,2026-12-04,2771.0,2622.0,66.9,52.76,2626.54,True,2722.0,2774.0,5.8,3,open,-1.9,-0.34,SSE plc,FTSE 100
-SGE,EMA 9/21 cross,2026-12-04,1162.5,1109.0,55.5,35.18,1104.45,True,1184.0,1160.0,4.6,3,open,2.1,0.47,Sage Group,FTSE 100
-SVT,EMA 9/21 cross,2026-11-24,3294.0,3172.0,55.1,24.18,3208.78,True,3298.0,3296.0,3.9,11,open,0.1,0.02,Severn Trent,FTSE 100
-KGF,52w-high base breakout,2026-11-04,377.3,347.7,72.1,23.88,356.16,True,364.2,382.9,10.1,25,open,-4.9,-0.53,Kingfisher plc,FTSE 100
-WPP,EMA 9/21 cross,2026-12-04,418.3,393.9,57.9,23.01,398.39,True,433.6,419.4,6.5,3,open,3.4,0.56,WPP,FTSE 100
-RMV,EMA 9/21 cross,2026-12-07,558.6,513.69,57.6,18.59,520.9,True,575.0,556.6,8.4,2,open,3.3,0.43,Rightmove,FTSE 250
-DCC,EMA 9/21 cross,2026-09-17,6390.0,6325.0,62.6,16.3,6444.18,True,6470.0,6365.0,0.6,59,open,1.6,2.62,DCC Energy,FTSE 100
-AUTO,EMA 9/21 cross,2026-12-07,572.8,524.8,62.1,15.17,535.41,True,578.0,565.2,7.7,2,open,2.3,0.32,Autotrader Group,FTSE 100
-LMP,EMA 9/21 cross,2026-11-26,186.8,179.5,56.6,13.14,181.39,True,186.6,187.0,4.2,9,open,-0.2,-0.05,LondonMetric Property,FTSE 100
-DRX,EMA 9/21 cross,2026-10-26,807.0,772.0,55.3,7.42,844.29,True,880.0,788.0,2.1,32,open,11.7,5.75,Drax Group,FTSE 250
-BPT,EMA 9/21 cross,2026-09-29,321.6,296.0,59.0,7.4,380.8,True,419.0,322.0,8.8,51,open,30.1,3.73,Bridgepoint Group,FTSE 250
-JDW,EMA 9/21 cross,2026-12-04,1034.0,975.0,58.3,5.85,957.82,True,1022.0,1039.0,6.6,3,open,-1.6,-0.27,Wetherspoons,FTSE 250
-GNC,52w-high base breakout,2026-12-02,306.8,287.0,67.0,5.74,285.9,True,306.2,310.0,8.0,5,open,-1.2,-0.17,Greencore,FTSE 250
-CVSG,52w-high base breakout,2026-12-02,1417.0,1360.0,65.4,4.86,1326.48,True,1391.0,1417.0,4.2,5,open,-1.8,-0.46,CVS Group,FTSE 250
-PIN,52w-high base breakout,2026-11-27,410.0,391.0,74.2,4.8,394.65,True,410.0,408.0,4.3,8,open,0.5,0.12,Pantheon International,FTSE 250
-KIE,EMA 9/21 cross,2026-12-04,319.0,300.8,57.2,4.45,293.92,True,331.8,307.0,2.1,3,open,8.1,4.0,Kier Group,FTSE 250
-3IN,EMA 9/21 cross,2026-10-13,394.5,378.0,59.4,4.12,391.86,True,394.5,392.0,3.7,41,open,0.6,0.18,3i Infrastructure,FTSE 250
-QLT,EMA 9/21 cross,2026-11-27,191.2,179.7,58.3,3.96,182.27,True,197.6,186.6,3.8,8,open,5.9,1.59,Quilter,FTSE 250
-FRAS,EMA 9/21 cross,2026-09-28,807.0,779.5,55.1,3.41,882.73,True,927.0,808.0,3.7,52,open,14.7,4.18,Frasers Group,FTSE 250
-APN,EMA 9/21 cross,2026-12-07,321.0,285.5,64.5,2.44,284.02,True,328.0,310.0,8.6,2,open,5.8,0.73,Applied Nutrition,FTSE 250
-TRST,EMA 9/21 cross,2026-12-03,273.0,249.6,59.6,2.26,243.89,True,277.2,278.2,11.5,4,open,-0.4,-0.03,Trustpilot,FTSE 250
-THRL,EMA 9/21 cross,2026-11-26,118.4,113.0,56.9,1.86,112.47,True,115.6,119.0,5.3,9,open,-2.9,-0.57,Target Healthcare REIT,FTSE 250
-ALFA,EMA 9/21 cross,2026-11-13,169.0,155.44,55.6,1.46,156.73,True,171.0,169.0,8.7,18,open,1.2,0.15,Alfa Financial Software,FTSE 250
-BP,52w-high base breakout,2026-10-13,610.0,558.6,72.3,215.46,586.24,False,575.0,610.0,9.2,41,exited 2026-11-05 (Supertrend red),-8.2,-0.97,BP,FTSE 100
-BT-A,52w-high base breakout,2026-11-05,231.8,221.1,73.6,47.54,215.8,False,213.6,229.4,3.8,24,stopped 2026-11-06,-3.6,-1.0,BT Group,FTSE 100
-AV,EMA 9/21 cross,2026-09-17,726.0,702.4,58.3,41.58,728.46,True,760.4,723.8,3.0,59,stopped 2026-09-23,-3.0,-1.0,Aviva,FTSE 100
-IMI,EMA 9/21 cross,2026-09-18,3094.0,2948.0,55.6,25.13,2789.53,True,2988.0,3078.0,4.4,58,stopped 2026-10-15,-4.2,-1.0,IMI,FTSE 100
-SMIN,52w-high base breakout,2026-09-22,2783.0,2526.0,70.7,24.97,2645.63,True,2825.0,2702.0,7.0,56,exited 2026-10-16 (Supertrend red),-0.9,-0.14,Smiths Group,FTSE 100
-SVT,52w-high base breakout,2026-10-30,3306.0,3184.0,69.9,24.18,3208.78,True,3298.0,3290.0,3.3,28,stopped 2026-11-19,-3.2,-1.0,Severn Trent,FTSE 100
-BWY,EMA 9/21 cross,2026-09-28,2282.0,2026.0,67.2,10.18,2080.17,True,2094.0,2274.0,12.2,52,skipped (stop too far / gap below stop),,,Bellway,FTSE 250
-ATT,EMA 9/21 cross,2026-09-17,721.0,678.0,58.2,7.07,662.17,False,611.0,721.0,6.3,59,exited 2026-10-16 (Supertrend red),0.3,0.05,Allianz Technology Trust,FTSE 250
-HILS,EMA 9/21 cross,2026-09-21,3100.0,2795.0,66.0,6.4,2890.68,True,3195.0,3100.0,10.9,57,exited 2026-10-21 (Supertrend red),-4.5,-0.46,Hill & Smith,FTSE 250
-KLR,EMA 9/21 cross,2026-11-02,3244.0,3026.0,55.6,6.29,3089.6,False,2934.0,3386.0,11.9,27,stopped 2026-11-05,-10.6,-1.0,Keller Group,FTSE 250
-FCIT,EMA 9/21 cross,2026-09-22,345.8,338.4,57.5,4.89,340.0,False,333.2,348.6,3.0,56,stopped 2026-10-20,-2.9,-1.0,F & C Investment Trust,FTSE 100
-CVSG,EMA 9/21 cross,2026-09-17,1318.0,1253.0,57.7,4.86,1326.48,True,1391.0,1318.0,5.2,59,stopped 2026-09-24,-4.9,-1.0,CVS Group,FTSE 250
-PETS,EMA 9/21 cross,2026-09-22,215.6,204.0,56.3,4.29,261.07,True,288.8,217.0,6.4,56,stopped 2026-10-06,-6.0,-1.0,Pets at Home,FTSE 250
-SVS,EMA 9/21 cross,2026-09-22,1032.0,996.0,55.1,3.81,1129.48,False,1106.0,1036.0,4.0,56,stopped 2026-10-01,-3.9,-1.0,Savills,FTSE 250
-ITH,EMA 9/21 cross,2026-10-09,285.4,269.8,55.9,3.21,256.05,False,245.2,283.0,4.9,43,stopped 2026-11-04,-4.7,-1.0,Ithaca Energy,FTSE 100
-LRE,52w-high base breakout,2026-10-13,680.0,626.0,71.4,3.01,705.96,False,673.5,687.0,9.7,41,exited 2026-11-13 (Supertrend red),-4.9,-0.56,Lancashire Holdings,FTSE 250
-CKN,EMA 9/21 cross,2026-09-17,5140.0,4840.0,61.0,2.69,4454.81,True,4948.0,5125.0,5.9,59,exited 2026-11-05 (Supertrend red),-5.4,-0.96,Clarkson,FTSE 250
-DSCV,EMA 9/21 cross,2026-09-21,809.0,747.0,59.4,2.38,844.08,False,765.0,800.0,7.1,57,exited 2026-11-06 (Supertrend red),-1.0,-0.15,discoverIE,FTSE 250
-AVON,EMA 9/21 cross,2026-09-30,1844.0,1716.0,58.4,2.26,2570.33,False,2420.0,1884.0,9.8,50,exited 2026-11-26 (Supertrend red),16.8,1.88,Avon Technologies,FTSE 250
-PAGE,EMA 9/21 cross,2026-11-18,247.8,201.2,70.1,2.11,207.06,True,239.4,244.6,21.6,15,skipped (stop too far / gap below stop),,,Michael Page,FTSE 250
-NCC,EMA 9/21 cross,2026-12-04,171.8,148.8,67.4,1.73,155.27,True,179.8,170.4,14.5,3,skipped (stop too far / gap below stop),,,NCC Group,FTSE 250
-WKP,EMA 9/21 cross,2026-09-29,368.6,346.0,55.3,1.62,313.73,False,276.0,369.6,6.8,51,stopped 2026-10-13,-6.4,-1.0,Workspace Group,FTSE 250
-ATR,EMA 9/21 cross,2026-09-21,728.0,680.0,62.0,1.61,644.68,False,616.0,730.0,7.4,57,stopped 2026-10-15,-9.3,-1.36,Schroder Asian Total Return Investment Company,FTSE 250
-FOUR,EMA 9/21 cross,2026-10-13,4520.0,4210.12,57.8,1.53,4439.02,False,4018.0,4418.0,4.9,41,stopped 2026-11-10,-4.7,-1.0,4imprint,FTSE 250
-SOI,EMA 9/21 cross,2026-09-21,463.0,439.0,59.7,1.51,439.31,False,415.0,462.0,5.2,57,stopped 2026-10-14,-5.0,-1.0,Schroder Oriental Income Fund,FTSE 250
-FEML,EMA 9/21 cross,2026-09-21,1498.0,1430.0,55.9,1.28,1082.25,True,1178.0,1492.0,4.3,57,stopped 2026-10-15,-4.2,-1.0,Fidelity Emerging Markets,FTSE 250
-PHI,EMA 9/21 cross,2026-09-21,1144.0,1066.0,59.3,1.15,884.18,True,940.0,1146.0,7.5,57,stopped 2026-10-13,-7.0,-1.0,Pacific Horizon Investment Trust,FTSE 250
-SDP,EMA 9/21 cross,2026-09-21,854.0,810.0,58.8,1.13,676.67,True,736.0,848.0,4.7,57,stopped 2026-10-14,-4.5,-1.0,Schroder AsiaPacific Fund,FTSE 250
-EWG,EMA 9/21 cross,2026-11-10,107.0,99.4,57.9,0.65,95.06,True,107.0,111.0,11.7,21,stopped 2026-11-18,-10.5,-1.0,Eurowag,FTSE 250
-HSL,EMA 9/21 cross,2026-10-26,973.0,945.0,57.2,0.39,977.09,False,963.0,966.0,2.2,32,stopped 2026-11-20,-2.2,-1.0,Henderson Smaller Companies Investment Trust,FTSE 250
+AJB,52w-high base breakout,2026-12-10,622.0,582.0,69.3,4.76,545.7,True,622.0,,6.9,0,NEW - buy next open,,,AJ Bell,FTSE 250
+GPE,52w-high base breakout,2026-12-10,375.0,352.2,74.2,4.28,345.41,True,375.0,,6.5,0,NEW - buy next open,,,Great Portland Estates,FTSE 250
+3IN,EMA 9/21 cross,2026-10-13,394.5,378.0,59.4,4.13,410.69,False,391.0,392.0,3.7,42,EXIT next open (Supertrend turned red),-0.3,-0.07,3i Infrastructure,FTSE 250
+GSK,EMA 9/21 cross,2026-11-24,1900.5,1820.5,55.0,142.7,1887.54,True,1966.0,1914.0,5.1,12,open,2.7,0.56,GSK plc,FTSE 100
+IMB,EMA 9/21 cross,2026-11-25,3030.0,2742.0,63.6,131.8,3304.76,True,3552.0,2933.0,7.0,11,open,21.1,3.24,Imperial Brands,FTSE 100
+IMB,52w-high base breakout,2026-11-26,3432.0,3020.16,77.8,131.8,3304.76,True,3552.0,3395.0,12.4,10,open,4.6,0.42,Imperial Brands,FTSE 100
+TSCO,EMA 9/21 cross,2026-12-04,551.0,532.4,56.3,66.57,529.71,True,540.0,556.4,4.5,4,open,-2.9,-0.68,Tesco,FTSE 100
+SSE,52w-high base breakout,2026-12-04,2771.0,2622.0,66.9,52.43,2626.54,True,2723.0,2774.0,5.8,4,open,-1.8,-0.34,SSE plc,FTSE 100
+SGE,EMA 9/21 cross,2026-12-04,1162.5,1109.0,55.5,35.4,1104.45,True,1151.5,1160.0,4.6,4,open,-0.7,-0.17,Sage Group,FTSE 100
+KGF,52w-high base breakout,2026-11-04,377.3,347.7,72.1,25.48,356.16,True,366.2,382.9,10.1,26,open,-4.4,-0.47,Kingfisher plc,FTSE 100
+SVT,EMA 9/21 cross,2026-11-24,3294.0,3172.0,55.1,24.22,3208.78,True,3272.0,3296.0,3.9,12,open,-0.7,-0.19,Severn Trent,FTSE 100
+WPP,EMA 9/21 cross,2026-12-04,418.3,393.9,57.9,22.21,398.39,True,411.5,419.4,6.5,4,open,-1.9,-0.31,WPP,FTSE 100
+RMV,EMA 9/21 cross,2026-12-07,558.6,513.69,57.6,18.64,520.9,True,565.0,556.6,8.4,3,open,1.5,0.2,Rightmove,FTSE 250
+AUTO,EMA 9/21 cross,2026-12-07,572.8,524.8,62.1,14.93,535.41,True,571.8,565.2,7.7,3,open,1.2,0.16,Autotrader Group,FTSE 100
+LMP,EMA 9/21 cross,2026-11-26,186.8,179.5,56.6,13.42,181.39,True,185.7,187.0,4.2,10,open,-0.7,-0.17,LondonMetric Property,FTSE 100
+DRX,EMA 9/21 cross,2026-10-26,807.0,772.0,55.3,7.42,844.29,True,893.0,788.0,2.1,33,open,13.3,6.56,Drax Group,FTSE 250
+BPT,EMA 9/21 cross,2026-09-29,321.6,296.0,59.0,7.12,380.8,True,406.6,322.0,8.8,52,open,26.3,3.25,Bridgepoint Group,FTSE 250
+PIN,52w-high base breakout,2026-11-27,410.0,391.0,74.2,6.6,394.65,True,409.0,408.0,4.3,9,open,0.2,0.06,Pantheon International,FTSE 250
+JDW,EMA 9/21 cross,2026-12-04,1034.0,975.0,58.3,5.98,957.82,True,1028.0,1039.0,6.6,4,open,-1.1,-0.17,Wetherspoons,FTSE 250
+GNC,52w-high base breakout,2026-12-02,306.8,287.0,67.0,5.81,285.9,True,306.6,310.0,8.0,6,open,-1.1,-0.15,Greencore,FTSE 250
+CVSG,52w-high base breakout,2026-12-02,1417.0,1360.0,65.4,4.8,1326.48,True,1380.0,1417.0,4.2,6,open,-2.6,-0.65,CVS Group,FTSE 250
+KIE,EMA 9/21 cross,2026-12-04,319.0,300.8,57.2,4.42,298.62,True,325.4,307.0,2.1,4,open,6.0,2.97,Kier Group,FTSE 250
+QLT,EMA 9/21 cross,2026-11-27,191.2,179.7,58.3,3.98,182.5,True,195.2,186.6,3.8,9,open,4.6,1.25,Quilter,FTSE 250
+FRAS,EMA 9/21 cross,2026-09-28,807.0,779.5,55.1,3.68,882.73,True,975.0,808.0,3.7,53,open,20.7,5.86,Frasers Group,FTSE 250
+APN,EMA 9/21 cross,2026-12-07,321.0,285.5,64.5,2.4,284.02,True,313.0,310.0,8.6,3,open,1.0,0.12,Applied Nutrition,FTSE 250
+TRST,EMA 9/21 cross,2026-12-03,273.0,249.6,59.6,2.22,243.89,True,264.6,278.2,11.5,5,open,-4.9,-0.48,Trustpilot,FTSE 250
+THRL,EMA 9/21 cross,2026-11-26,118.4,113.0,56.9,1.85,112.47,True,116.0,119.0,5.3,10,open,-2.5,-0.5,Target Healthcare REIT,FTSE 250
+ALFA,EMA 9/21 cross,2026-11-13,169.0,155.44,55.6,0.97,156.73,True,168.0,169.0,8.7,19,open,-0.6,-0.07,Alfa Financial Software,FTSE 250
+BP,52w-high base breakout,2026-10-13,610.0,558.6,72.3,207.55,586.24,False,570.1,610.0,9.2,42,exited 2026-11-05 (Supertrend red),-8.2,-0.97,BP,FTSE 100
+BT-A,52w-high base breakout,2026-11-05,231.8,221.1,73.6,45.65,203.11,True,216.0,229.4,3.8,25,stopped 2026-11-06,-3.6,-1.0,BT Group,FTSE 100
+SMIN,52w-high base breakout,2026-09-22,2783.0,2526.0,70.7,25.19,2645.63,True,2783.0,2702.0,7.0,57,exited 2026-10-16 (Supertrend red),-0.9,-0.14,Smiths Group,FTSE 100
+SVT,52w-high base breakout,2026-10-30,3306.0,3184.0,69.9,24.22,3208.78,True,3272.0,3290.0,3.3,29,stopped 2026-11-19,-3.2,-1.0,Severn Trent,FTSE 100
+IMI,EMA 9/21 cross,2026-09-18,3094.0,2948.0,55.6,21.6,2797.78,True,2944.0,3078.0,4.4,59,stopped 2026-10-15,-4.2,-1.0,IMI,FTSE 100
+BWY,EMA 9/21 cross,2026-09-28,2282.0,2026.0,67.2,10.25,2291.64,False,2030.0,2274.0,12.2,53,skipped (stop too far / gap below stop),,,Bellway,FTSE 250
+HIK,EMA 9/21 cross,2026-12-09,1688.0,1644.0,55.7,7.8,1613.22,True,1656.0,1660.0,1.0,1,stopped 2026-12-10,-1.0,-1.0,Hikma Pharmaceuticals,FTSE 250
+HILS,EMA 9/21 cross,2026-09-21,3100.0,2795.0,66.0,6.22,2915.11,True,3170.0,3100.0,10.9,58,exited 2026-10-21 (Supertrend red),-4.5,-0.46,Hill & Smith,FTSE 250
+KLR,EMA 9/21 cross,2026-11-02,3244.0,3026.0,55.6,6.07,3089.6,False,2916.0,3386.0,11.9,28,stopped 2026-11-05,-10.6,-1.0,Keller Group,FTSE 250
+FCIT,EMA 9/21 cross,2026-09-22,345.8,338.4,57.5,4.9,340.0,False,330.0,348.6,3.0,57,stopped 2026-10-20,-2.9,-1.0,F & C Investment Trust,FTSE 100
+PETS,EMA 9/21 cross,2026-09-22,215.6,204.0,56.3,4.27,267.38,True,290.0,217.0,6.4,57,stopped 2026-10-06,-6.0,-1.0,Pets at Home,FTSE 250
+SVS,EMA 9/21 cross,2026-09-22,1032.0,996.0,55.1,4.21,1129.48,False,1092.0,1036.0,4.0,57,stopped 2026-10-01,-3.9,-1.0,Savills,FTSE 250
+ITH,EMA 9/21 cross,2026-10-09,285.4,269.8,55.9,3.15,256.05,False,242.4,283.0,4.9,44,stopped 2026-11-04,-4.7,-1.0,Ithaca Energy,FTSE 100
+LRE,52w-high base breakout,2026-10-13,680.0,626.0,71.4,2.9,705.96,False,662.0,687.0,9.7,42,exited 2026-11-13 (Supertrend red),-4.9,-0.56,Lancashire Holdings,FTSE 250
+DSCV,EMA 9/21 cross,2026-09-21,809.0,747.0,59.4,2.46,844.08,False,759.0,800.0,7.1,58,exited 2026-11-06 (Supertrend red),-1.0,-0.15,discoverIE,FTSE 250
+AVON,EMA 9/21 cross,2026-09-30,1844.0,1716.0,58.4,2.3,2570.33,False,2490.0,1884.0,9.8,51,exited 2026-11-26 (Supertrend red),16.8,1.88,Avon Technologies,FTSE 250
+PAGE,EMA 9/21 cross,2026-11-18,247.8,201.2,70.1,2.06,208.14,True,241.2,244.6,21.6,16,skipped (stop too far / gap below stop),,,Michael Page,FTSE 250
+NCC,EMA 9/21 cross,2026-12-04,171.8,148.8,67.4,2.01,187.41,False,134.8,170.4,14.5,4,skipped (stop too far / gap below stop),,,NCC Group,FTSE 250
+WKP,EMA 9/21 cross,2026-09-29,368.6,346.0,55.3,1.71,306.58,False,262.0,369.6,6.8,52,stopped 2026-10-13,-6.4,-1.0,Workspace Group,FTSE 250
+ATR,EMA 9/21 cross,2026-09-21,728.0,680.0,62.0,1.6,644.68,False,615.0,730.0,7.4,58,stopped 2026-10-15,-9.3,-1.36,Schroder Asian Total Return Investment Company,FTSE 250
+FOUR,EMA 9/21 cross,2026-10-13,4520.0,4210.12,57.8,1.53,4439.02,False,3892.0,4418.0,4.9,42,stopped 2026-11-10,-4.7,-1.0,4imprint,FTSE 250
+SOI,EMA 9/21 cross,2026-09-21,463.0,439.0,59.7,1.39,439.31,False,408.0,462.0,5.2,58,stopped 2026-10-14,-5.0,-1.0,Schroder Oriental Income Fund,FTSE 250
+PHI,EMA 9/21 cross,2026-09-21,1144.0,1066.0,59.3,1.25,884.18,True,942.0,1146.0,7.5,58,stopped 2026-10-13,-7.0,-1.0,Pacific Horizon Investment Trust,FTSE 250
+FEML,EMA 9/21 cross,2026-09-21,1498.0,1430.0,55.9,1.23,1082.25,True,1172.0,1492.0,4.3,58,stopped 2026-10-15,-4.2,-1.0,Fidelity Emerging Markets,FTSE 250
+SDP,EMA 9/21 cross,2026-09-21,854.0,810.0,58.8,1.13,676.67,True,730.0,848.0,4.7,58,stopped 2026-10-14,-4.5,-1.0,Schroder AsiaPacific Fund,FTSE 250
+EWG,EMA 9/21 cross,2026-11-10,107.0,99.4,57.9,0.85,95.06,True,105.4,111.0,11.7,22,stopped 2026-11-18,-10.5,-1.0,Eurowag,FTSE 250
+HSL,EMA 9/21 cross,2026-10-26,973.0,945.0,57.2,0.39,977.09,False,957.0,966.0,2.2,33,stopped 2026-11-20,-2.2,-1.0,Henderson Smaller Companies Investment Trust,FTSE 250
