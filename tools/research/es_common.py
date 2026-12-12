@@ -102,6 +102,8 @@ def portfolio(C, trades, cost, risk=0.01, slots=10, cap=0.20, equal=False, start
     for d in range(d0, len(idx)):
         keep = []
         for p in pos:                                       # exits first (at today's prices)
+            if not np.isfinite(p["xp"]):
+                p["xp"] = Cv[d, p["j"]] if np.isfinite(Cv[d, p["j"]]) else p["px"]
             if p["x"] == d:
                 cash += p["q"] * p["xp"] * (1 - cost / 2)
                 r = p["xp"] / p["px"] - 1 - cost
@@ -123,6 +125,8 @@ def portfolio(C, trades, cost, risk=0.01, slots=10, cap=0.20, equal=False, start
                 continue
             cash -= q * px * (1 + cost / 2)
             p = dict(t); p["q"] = q
+            if not np.isfinite(t["xp"]):
+                t["xp"] = p["xp"] = Cv[d, t["j"]] if np.isfinite(Cv[d, t["j"]]) else px
             if t["x"] == d:                                  # in and out the same day
                 cash += q * t["xp"] * (1 - cost / 2)
                 r = t["xp"] / px - 1 - cost
