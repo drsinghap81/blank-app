@@ -41,7 +41,7 @@ def run(market):
         pret = C.iloc[i - 21] / C.iloc[i - 252] - 1
         ok = ok & pret.notna()
         u = pret[ok]
-        if len(u) < 100:
+        if len(u) < 60:
             continue
         top = u[u >= u.quantile(0.8)]
         w = r1.iloc[i - 251:i - 20][top.index]
@@ -54,6 +54,7 @@ def run(market):
             rng = np.random.default_rng(hash((s, d.toordinal())) % 2**32)
             picks[f"rand{s}"][d] = list(rng.choice(u.index, 25, replace=False))
     dates = sorted(picks["smooth"])
+    print(f"R| {market} months {len(dates)} from {dates[0].date()}", flush=True)
 
     def equity(pk, gate=False):
         eq = [1.0]; prev = set(); out_idx = [dates[0]]; tr = []

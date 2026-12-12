@@ -140,7 +140,7 @@ def portfolio(C, trades, cost, risk=0.01, slots=10, cap=0.20, equal=False, start
 def stats(eq, tr, a, b):
     e = eq[(eq.index >= a) & (eq.index <= b)]
     t = tr[(tr.d >= a) & (tr.d <= b)] if len(tr) else tr
-    if len(e) < 20:
+    if len(e) < 3:
         return "n/a"
     yrs = (e.index[-1] - e.index[0]).days / 365.25
     cagr = (e.iloc[-1] / e.iloc[0]) ** (1 / max(yrs, 0.05)) - 1; dd = (e / e.cummax() - 1).min()
