@@ -10,7 +10,8 @@ Rules (identical to the backtest engine):
   BB walk  Bollinger(20, 2): the setup close is at / beyond the outer band in the trade's direction, the band width (4 x sd / SMA20) was
            in its lowest 20% of the last 480 bars at some bar in the last 10, and the width is rising on the setup bar
   entry    stop order at the setup bar's high x 1.00001 (long) / low x 0.99999 (short), valid the next 3 bars; cancelled if the stop side
-           (the setup bar's low / high) trades first. Skipped when the stop is under 0.1% or over 4% of the entry.
+           (the setup bar's low / high) trades first. Skipped when the stop is under 0.1% or over 4% of the entry (5-minute books:
+           over 0.35%, from 12 Dec 2026).
   stop     the setup bar's other end, fixed (an exchange stop-market when live)
   exit     the whole position at the close of the first bar AFTER the fill bar where |SMA20 / SMA200 - 1| >= W (2% book; 6% book)
   one trade at a time per book; while in a trade new setups are ignored; a fill cancels the book's other pending entries
@@ -42,6 +43,10 @@ F1, F2, G = 0.001, 0.002, 0.002
 # stays <= F2. Test 2020-26: 2% book +26R/yr (live rule +29), 6% book +114R/yr (+116), a few more trades. 15-minute book unchanged.
 F2W = 0.003
 MINR, MAXR = 0.001, 0.04
+# 12 Dec 2026 (Amritpal: "Yes", after claude/eth-squeeze-stop-cap-test.md): on the 5-minute books (2% and 6%) a setup whose stop is
+# more than 0.35% from the entry is skipped. Stops of 0.3-0.5% lost about -1R a trade; cap chosen on 2020-22, then 2023 -> :
+# 2% book +52 -> +69R a year, 6% book +164 -> +184R a year, worst runs a little shallower, ~20-30% fewer trades. 15m Q unchanged.
+MAXR_5M = 0.0035
 BBN, BWQ, SQLB, QTL = 20, 480, 10, 0.2
 BOOKS = {"2%": 0.02, "6%": 0.06, "15m Q": 0.02}
 # 5 Dec 2026 (Amritpal: "Let's try 1 and 2"): a third PAPER book - the same squeeze on 15-minute bars, setups only in the quiet
@@ -107,7 +112,7 @@ def setup_at(o, h, l, c, i, bb=True):
     if not sq:
         return None
     ent = h[i] * 1.00001 if side > 0 else l[i] * 0.99999; stp = l[i] if side > 0 else h[i]
-    if not (MINR <= abs(ent - stp) / ent <= MAXR):
+    if not (MINR <= abs(ent - stp) / ent <= MAXR_5M):
         return None
     return dict(side=side, entry=float(ent), stop=float(stp), gap=round(float(abs(s20 / s200 - 1)) * 100, 3))
 
