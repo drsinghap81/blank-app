@@ -18,7 +18,7 @@ CFG = dict(NSE=dict(cost=0.004, minval=5e7, minpx=20, bench="^NSEI"), US=dict(co
 
 def run(market):
     cfg = CFG[market]
-    P = load_panel(market, start="2013-01-01", limit=300 if PILOT else None, cols="OCV")
+    P = load_panel(market, start="2013-01-01", limit=300 if PILOT else None, cols="OHLCV")
     C = P["C"].ffill(limit=5); O = P["O"]; V = P["V"]
     print(f"R| {market} stocks {C.shape[1]} to {C.index[-1].date()}", flush=True)
     pc = P["C"].shift(1)
