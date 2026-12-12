@@ -2486,3 +2486,6 @@ body.classic #ideasbar .nav-5x{display:none}
 /* 11 Dec 2026: Trade list drawn from the last copy while the fresh one loads - order buttons off until then */
 .tm-upd { margin: 8px 16px 0; padding: 8px 12px; border-radius: 10px; background: var(--chip, #EEF1F6); color: var(--muted, #5B6475); font-size: 13px; }
 .tm-stale [data-tk], .tm-stale [data-psell], .tm-stale [data-bkpush], .tm-stale [data-mlb], .tm-stale #tmkill, .tm-stale #tmrmold { pointer-events: none; opacity: .45; }
+
+/* 12 Dec 2026: page drawn from the phone's copy while the server answers */
+.td-upd-tag { position: fixed; right: 12px; top: calc(env(safe-area-inset-top) + 64px); z-index: 60; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--chip, #EEF1F6); color: var(--muted, #5B6475); box-shadow: 0 1px 3px rgba(0,0,0,.12); pointer-events: none; }

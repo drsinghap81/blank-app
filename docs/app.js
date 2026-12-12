@@ -168,6 +168,15 @@ function viewRefresh(url) {
     }
   }, 500);
 }
+function viewRefresh2() {
+  clearTimeout(viewRefresh2.t); const v0 = state.view;
+  viewRefresh2.t = setTimeout(() => {
+    if (state.view !== v0) return;
+    const busy = (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) || !$('#sheet').hidden || document.querySelector('dialog[open]');
+    if (busy) { viewRefresh2.t = setTimeout(() => viewRefresh2(), 1500); return; }
+    const y = window.scrollY; state._vuKeep = true; show(v0); setTimeout(() => window.scrollTo(0, y), 60); setTimeout(() => window.scrollTo(0, y), 600);
+  }, 300);
+}
 async function _getJSON(url, key) {
   const sl = await slowGet(url, key); if (sl) return sl;
   const nc = await nightGet(url);
@@ -390,7 +399,7 @@ const invStrip = (cur, cnt = {}) => `<div class="seg invstrip" role="tablist" st
 function invStripWire(el) { el.querySelectorAll('.invstrip button').forEach((b) => b.addEventListener('click', () => { state.athTabG.inv = b.dataset.t; state.ath && (state.ath.all = false); loadInvest(); })); }
 function show(view) {
   if (view === 'ideas') { let v = null; try { v = localStorage.getItem('td.ideas'); } catch (e) { /* */ } view = isClassic() ? (['inv', 'ath', 'trends'].includes(v) ? v : 'ath') : (['strat', 'score', 'inv', 'ath', 'trends'].includes(v) ? v : 'strat'); }
-  state.view = view; state._vu = new Set(); { const b = document.getElementById('tdnew'); if (b) b.remove(); }
+  state.view = view; state._vu = new Set(); state._vuApi = new Set(); { const b = document.getElementById('tdnew'); if (b) b.remove(); }
   { const ib = document.getElementById('ideasbar'); if (ib) { const on = ((nav5() && NAV5[view]) || NAV_OF[view]) === 'ideas'; ib.hidden = !on;
       if (on) { const k = IDEA_OF[view] || view; try { localStorage.setItem('td.ideas', k); } catch (e) { /* */ } ib.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.go === k)); } }
     const lb = document.getElementById('livebar'); if (lb) { const on = !isClassic() && (view === 'live' || view === 'tb' || view === 'auto' || view === 'topdown' || view === 'trade' || view === 'basket' || view === 'journal'); lb.hidden = !on; if (on) lb.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.go === view)); } }
@@ -843,11 +852,44 @@ function lvPlan(fresh) {
   p.then((F) => { if (F && F.holdings) try { localStorage.setItem('td.heldSyms', JSON.stringify(F.holdings.filter((h) => h.qty > 0).map((h) => h.symbol))); } catch (e) { /* */ } }).catch(() => {});
   return p;
 }
+/* 12 Dec 2026 (Amritpal: "Yes do it" - every page as fast as the Trade list): the first read of each server page after you open it
+   comes from the last copy on this phone (Cache API), at once; the server is asked in the background and, if anything changed, the
+   page redraws by itself. While such a refresh is pending a small "Updating…" tag shows, and any order or setting change waits
+   ("Updating the page – check it and try again") so nothing is ever sent from an old copy. Live prices, orders being placed, the
+   plan, the Trade list, logins and health checks always go to the server. */
+const LV_NOSWR = /\/api\/((terminal|plan|auto\/preview|login|health|version|update|ping)(\?|$)|(ltp|quote|price|status|alerts\/stream)(\?|$|\/))/;
+async function lvCacheGet(key) { try { const c = await caches.open('td-api'); const m = await c.match(key); return m ? { t: +m.headers.get('x-t') || 0, j: await m.json() } : null; } catch (e) { return null; } }
+function lvCachePut(key, j) { try { const txt = JSON.stringify(j); if (txt.length > 3e6) return; caches.open('td-api').then((c) => c.put(key, new Response(txt, { headers: { 'content-type': 'application/json', 'x-t': String(Date.now()) } }))).catch(() => {}); } catch (e) { /* */ } }
+function lvUpdTag(on) {
+  let t = document.getElementById('tdupd');
+  if (on && !t) { document.body.insertAdjacentHTML('beforeend', '<span id="tdupd" class="td-upd-tag">Updating…</span>'); }
+  else if (!on && t) t.remove();
+}
 async function lvApi(path, opt = {}) {
   const c = lvCfg(); if (!c.url) throw new Error('not connected');
-  if (opt.method && opt.method !== 'GET') { state._planC = null; state._auDirty = true; }    // any change on the server: next /api/plan and Auto read fresh
+  const isGet = !opt.method || opt.method === 'GET';
+  if (!isGet && state._lvPend > 0) throw new Error('Updating the page – check it and try again');
+  if (isGet && !opt.fresh && !LV_NOSWR.test(path) && 'caches' in window) {
+    const key = 'https://td-api.local/' + encodeURIComponent(c.url) + path; const seen = state._vuApi || (state._vuApi = new Set());
+    if (!seen.has(path)) {
+      seen.add(path); const cp = await lvCacheGet(key);
+      if (cp && Date.now() - cp.t < 3 * 864e5 && cp.t > (state._lvWriteT || 0)) {
+        if (Date.now() - cp.t > 15000) {
+          const v0 = state.view; state._lvPend = (state._lvPend || 0) + 1; lvUpdTag(true);
+          lvApi(path, { ...opt, fresh: true, timeout: opt.timeout || 20000 }).then((j) => {
+            lvCachePut(key, j);
+            if (JSON.stringify(j) !== JSON.stringify(cp.j) && state.view === v0) viewRefresh2();
+          }).catch(() => {}).finally(() => { state._lvPend = Math.max(0, state._lvPend - 1); if (!state._lvPend) lvUpdTag(false); });
+        }
+        return cp.j;
+      }
+    }
+    const j = await lvApi(path, { ...opt, fresh: true }); lvCachePut(key, j); return j;
+  }
+  if (opt.method && opt.method !== 'GET') { state._planC = null; state._auDirty = true; state._lvWriteT = Date.now(); }    // any change on the server: next reads fresh
   const ac = opt.timeout ? new AbortController() : null; if (ac) setTimeout(() => ac.abort(), opt.timeout);
-  const go = () => fetch(c.url.replace(/\/$/, '') + path, { ...opt, ...(ac ? { signal: ac.signal } : {}), headers: { 'Content-Type': 'application/json', ...(c.token ? { Authorization: 'Bearer ' + c.token } : {}), ...(opt.headers || {}) } });
+  const { fresh: _f, ...fopt } = opt;
+  const go = () => fetch(c.url.replace(/\/$/, '') + path, { ...fopt, ...(ac ? { signal: ac.signal } : {}), headers: { 'Content-Type': 'application/json', ...(c.token ? { Authorization: 'Bearer ' + c.token } : {}), ...(opt.headers || {}) } });
   /* 27 Nov 2026 (Amritpal: raising lots said "Load failed"): a dropped connection (phone network, server restarting) is retried once
      after 2 s - only for reads and settings that are safe to send twice, never for orders */
   const safe = !opt.method || opt.method === 'GET' || /\/(cfg|mode|auto|lots|login|picks)(\?|$)/.test(path);
