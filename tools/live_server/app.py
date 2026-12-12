@@ -650,12 +650,19 @@ def record_exit(sym, sell_px):
         json.dump(g, open(p, "w"))
 
 
+# Kinds whose Angel stop sits AT the plan stop (the system sells there in its backtest). The others (Monthly ATH, Trend 9/21 buy-stops)
+# exit on a closing signal, so their GTT is a safety net ATH_NET_PCT below. 13 Dec 2026 (Amritpal: "Yes"): Weekly cup (WK_STOP),
+# Daily cup (DC_STOP) and 2nd landing (L2) added - they were left on the 15% net by omission when built on 5 Dec.
+EXACT_STOP = ("T921", "RETEST", "PATTERN", "PAT_STOP", "VCP", "VCP_STOP", "MY_GTT", "PR", "FLAG", "BASKET", "TL", "WK_RT",
+              "WK_STOP", "DC_STOP", "L2")
+
+
 def protect_level(kind, stop):
     if not stop:
         return None
     if kind == "GOLD":
         return None                                      # 26 Nov 2026: the gold hedge has no stop (as tested)
-    return stop if kind in ("T921", "RETEST", "PATTERN", "PAT_STOP", "VCP", "VCP_STOP", "MY_GTT", "PR", "FLAG", "BASKET", "TL", "WK_RT") else stop * (1 - ATH_NET_PCT)   # TL (6 Dec): the 4-week low is the system's own stop; WK_RT (13 Dec): Weekly cup retest, stop rim - 1 weekly ATR as tested
+    return stop if kind in EXACT_STOP else stop * (1 - ATH_NET_PCT)   # TL (6 Dec): the 4-week low is the system's own stop; WK_RT (13 Dec): Weekly cup retest, stop rim - 1 weekly ATR as tested
 
 
 def _slog(e, px, why):
@@ -2731,7 +2738,7 @@ def order(body: Order, _=Depends(auth)):
         lv = protect_level(row["kind"], row.get("stop"))
         if lv:
             prot = dict(trigger=round(lv, 2), limit=round(lv * (1 - GTT_LIMIT_GAP), 2),
-                        note="at the plan stop (as backtested)" if row["kind"] in ("T921", "RETEST") else f"safety net {ATH_NET_PCT * 100:.0f}% below the plan stop; the system exit is a weekly close below the 30-week SMA")
+                        note="at the plan stop (as backtested)" if row["kind"] in EXACT_STOP else f"safety net {ATH_NET_PCT * 100:.0f}% below the plan stop; the system exit is a weekly close below the 30-week SMA")
     if not is_live():
         log("dry", **rec)
         return dict(ok=True, mode="DRY RUN", sent=False, order=p, protect=prot,
