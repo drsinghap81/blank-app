@@ -2,7 +2,7 @@
 make a decision. I also should be able to buy live if I find chart clean"). Three NSE systems, evaluated each evening inside ath_scan.py
 on the same daily bars, PAPER by default (0% in Systems & allocation = manual buy only; a live tick = automatic buys):
 
-Weekly cup ("Weekly cup", bucket wk)   claude/weekly-daily-cup-closes.md, chosen stop version: 15.6%/yr, worst fall -28% (NSE 2017-26)
+Weekly cup ("Weekly cup", bucket wk)   claude/weekly-daily-cup-closes.md; 13 Dec 2026 retest rule for wide breakouts: 7.6%/yr, worst fall -35% (NSE point-in-time 2016-26; the old 15.6% was not reproduced)
   signal : a completed week closes above the cup rim (cupclose: rim = highest weekly high of 104 weeks, >= 26 weeks old, cup >= 20% deep,
            room to the next older peak >= the cup depth or none above)
   entry  : buy-stop at that week's high + 0.15%, valid the next 5 sessions
@@ -32,6 +32,8 @@ from cupclose import cupclose
 SYS = {"wk": "Weekly cup", "dc": "Daily cup", "l2": "2nd landing", "tl": "Weekly trendline"}
 BUF = 0.0015
 HOLD_L2 = 10
+WK_WIDE = 0.12          # 13 Dec 2026: Weekly cup stop more than 12% under the buy -> wait for a retest of the rim instead
+WK_RT_DAYS = 50         # retest window: 10 weeks of sessions
 
 
 def _atr(h, l, c, n=14):
@@ -113,22 +115,50 @@ def eval_stock(x, today_i=None, months=12):
         if not r_:
             continue
         trig = Wh[w] * (1 + BUF); stop = Wl[w] - 0.5 * watr[w]
+
+        def wk_exit(j, stp):
+            for q in range(j, n):
+                if l[q] <= stp:
+                    return q, (min(o[q], stp) if q > j else stp), "stop"
+                wq = int(np.searchsorted(wend, q))
+                if wq < complete and wend[wq] == q and q > j and np.isfinite(sma30[wq]) and Wc[wq] < sma30[wq]:
+                    if q + 1 <= last:
+                        return q + 1, o[q + 1], "weekly close below the 30-week SMA"
+                    return None, None, "exit next open"
+            return None, None, None
+
+        # 13 Dec 2026 (Amritpal: "If break out candle is that big I would rather wait for retest or ignore" -> "Yes"): when the stop is more
+        # than 12% under the buy-stop, don't buy the breakout; wait up to 10 weeks for a retest of the rim (limit buy at rim x 1.02, stop
+        # rim - 1 weekly ATR), cancelled by a weekly close under the 30-week SMA. NSE point-in-time 2016-26, 10 positions, 1% risk:
+        # 7.6%/yr vs 3.9% for buying every breakout (claude/weekly-cup-wide-stop-retest-test.md).
+        if 1 - stop / trig > WK_WIDE:
+            rim = float(r_[1]); lim = rim * 1.02; s2 = rim - watr[w]
+            if s2 >= lim or 1 - s2 / lim > WK_WIDE:
+                continue
+            j = ent = None; cancelled = False
+            for q in range(de + 1, min(n, de + 1 + WK_RT_DAYS)):
+                if l[q] <= lim:
+                    j, ent = q, min(o[q], lim); break
+                wq = int(np.searchsorted(wend, q))
+                if wq < complete and wend[wq] == q and np.isfinite(sma30[wq]) and Wc[wq] < sma30[wq]:
+                    cancelled = True; break
+            if j is None:
+                rec = _rec("wk", x.index[de], lim, s2, x, None, None, None, None, None,
+                           wait_until=vd(de + WK_RT_DAYS) if (not cancelled and de + WK_RT_DAYS > last) else None)
+                rec.update(retest=True, rim=round(rim, 2), breakout_trigger=round(float(trig), 2))
+                out["wk"].append(rec); continue
+            k_exit, px, why = wk_exit(j, s2)
+            rec = _rec("wk", x.index[de], lim, s2, x, j, ent, k_exit, px, why)
+            rec.update(retest=True, rim=round(rim, 2), breakout_trigger=round(float(trig), 2))
+            out["wk"].append(rec)
+            busy = k_exit if k_exit is not None else n
+            continue
         j, ent = _fill(o, h, de, n, trig, 5)
         if j is None:
             out["wk"].append(_rec("wk", x.index[de], trig, stop, x, None, None, None, None, None,
                                   wait_until=vd(de + 5) if de + 5 > last else None))
             continue
-        k_exit = px = why = None
-        for q in range(j, n):
-            if l[q] <= stop:
-                k_exit, px, why = q, (min(o[q], stop) if q > j else stop), "stop"; break
-            wq = int(np.searchsorted(wend, q))
-            if wq < complete and wend[wq] == q and q > j and np.isfinite(sma30[wq]) and Wc[wq] < sma30[wq]:
-                if q + 1 <= last:
-                    k_exit, px, why = q + 1, o[q + 1], "weekly close below the 30-week SMA"
-                else:
-                    why = "exit next open"
-                break
+        k_exit, px, why = wk_exit(j, stop)
         out["wk"].append(_rec("wk", x.index[de], trig, stop, x, j, ent, k_exit, px, why))
         busy = k_exit if k_exit is not None else n
 

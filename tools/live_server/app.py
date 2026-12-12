@@ -655,7 +655,7 @@ def protect_level(kind, stop):
         return None
     if kind == "GOLD":
         return None                                      # 26 Nov 2026: the gold hedge has no stop (as tested)
-    return stop if kind in ("T921", "RETEST", "PATTERN", "PAT_STOP", "VCP", "VCP_STOP", "MY_GTT", "PR", "FLAG", "BASKET", "TL") else stop * (1 - ATH_NET_PCT)   # TL (6 Dec): the 4-week low is the system's own stop
+    return stop if kind in ("T921", "RETEST", "PATTERN", "PAT_STOP", "VCP", "VCP_STOP", "MY_GTT", "PR", "FLAG", "BASKET", "TL", "WK_RT") else stop * (1 - ATH_NET_PCT)   # TL (6 Dec): the 4-week low is the system's own stop; WK_RT (13 Dec): Weekly cup retest, stop rim - 1 weekly ATR as tested
 
 
 def _slog(e, px, why):

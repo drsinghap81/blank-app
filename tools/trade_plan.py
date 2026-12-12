@@ -591,7 +591,15 @@ def main(mk="NSE"):
                 k = r["sys"]; trig = num(r.get("trigger")); st = num(r.get("stop"))
                 if not trig or not st or st >= trig:
                     continue
-                stopk = k in ("wk", "dc")
+                stopk = k in ("wk", "dc") and not r.get("retest")
+                if r.get("retest"):     # 13 Dec 2026: wide Weekly cup breakout -> limit buy on the retest of the rim
+                    swing.append(dict(id=f"WKRT-{r['symbol']}-{r['signal']}", symbol=r["symbol"], name=r.get("name", ""), system=r["system"], bucket=k,
+                                      kind="WK_RT", order="LIMIT", side="BUY", when=f"limit buy on the retest, re-placed daily until {r.get('valid_until')}",
+                                      price=round(trig, 2), ref=trig, stop=round(st, 2), exit_rule=EXR[k], lane=None,
+                                      note=(f"week of {r['signal']} closed above its cup rim {r.get('rim')}, but the breakout candle was too big "
+                                            f"(stop more than 12% under {r.get('breakout_trigger')}); buy only if it comes back to the rim + 2% = {trig:,.2f}"),
+                                      score=0, value_cr=num(r.get("value_cr")), signal_date=r["signal"]))
+                    continue
                 row = dict(id=f"{k.upper()}-{r['symbol']}-{r['signal']}", symbol=r["symbol"], name=r.get("name", ""), system=r["system"], bucket=k,
                            kind=KN[k], order="STOPLOSS_LIMIT" if stopk else "LIMIT", side="BUY",
                            when=f"next session only (buy-stop valid until {r.get('valid_until')})" if stopk else "next open",
