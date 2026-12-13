@@ -3145,3 +3145,7 @@ def test_live_pnl(tmp_path):
     g = [g for g in j["summary"] if g["bot"] == "Monthly ATH"][0]; assert g["open"] == 1 and g["unreal"] == 1000
     assert any(o["symbol"] == "OWNONE" for o in j["other"]) and not any(o["symbol"] == "PFC" for o in j["other"])
     assert j["total"]["angel_n"] == len(j["holdings"]) >= 2 and any(o["symbol"] == "PFC" and o["bot"] for o in j["holdings"])
+    A.broker.hold["MINE"] = 5; A._acc["d"] = None; J = A.journal(); J["MINE"] = dict(system="Trend 9/21", qty=5, entry=95.0, state="open"); A.save_journal(J)
+    j = c.get("/api/live/pnl", headers=h).json()
+    g = [g for g in j["summary"] if g["bot"] == "Trend 9/21"][0]; assert g["open"] == 1 and g["unreal"] == 0    # mock avg 100 = ltp 100
+    assert not any(o["symbol"] == "MINE" for o in j["other"])

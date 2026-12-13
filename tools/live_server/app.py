@@ -8702,6 +8702,20 @@ def live_pnl(_=Depends(auth)):
             elif t.get("pnl") is not None:
                 r["real"] = round(float(t["pnl"]))
         rows.append(r)
+    # 13 Dec 2026 (Amritpal: "If angel holdings are within system then they should show as bot system"): an Angel holding the journal
+    # puts under a system (bought by you from a signal, or adopted) counts as an open position of that system, at Angel's price
+    import bot_trades as _BTm
+    used |= {r.get("name") for r in rows if r["state"] == "open"}
+    for sym, h in H.items():
+        sysn = (J.get(sym) or {}).get("system")
+        if sym in used or not sysn:
+            continue
+        ltp = h.get("ltp") or h.get("close"); avg = h.get("avg"); e = J.get(sym) or {}
+        rows.append(dict(id=f"hold:{sym}", bot=sysn, name=sym, mk="NSE", side="BUY", state="open", live=True, entry=avg, qty=h["qty"],
+                         entry_t=_BTm.ts_of(e.get("filled") or e.get("since")), ltp=ltp, stop=e.get("stop"),
+                         unreal=round((float(ltp) - float(avg)) * float(h["qty"])) if ltp and avg else None, match="broker",
+                         evidence=f"Angel holds {h['qty']} at avg {float(avg or 0):,.2f} · {'adopted' if e.get('kind') == 'ADOPT' else 'bought by you'} under {sysn}"))
+        used.add(sym)
     S = {}
     for r in rows:
         g = S.setdefault(r["bot"], dict(bot=r["bot"], mk=r.get("mk"), closed=0, won=0, open=0, real=0.0, unreal=0.0, has_real=False, has_unreal=False,
@@ -8728,7 +8742,6 @@ def live_pnl(_=Depends(auth)):
     summ.sort(key=lambda g: (g["ccy"] != "₹", -((g["real"] or 0) + (g["unreal"] or 0))))
     # 13 Dec 2026 (Amritpal: "It's not showing portfolio of angel unrealized gain"): every Angel holding, at Angel's own average and
     # price (what the Angel app shows), whether a bot bought it, you bought it under a system, or no system holds it
-    used |= {r.get("name") for r in rows if r["state"] == "open"}
     other = []; hold = []
     for sym, h in H.items():
         ltp = h.get("ltp") or h.get("close"); avg = h.get("avg")
