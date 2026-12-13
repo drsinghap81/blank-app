@@ -689,7 +689,11 @@ class MoomooTrade(MoomooRO):
 
     def _t(self, mk="US"):
         m = _mm()
-        t = m.OpenSecTradeContext(filter_trdmarket=getattr(m.TrdMarket, mk), host=self.host, port=self.port, security_firm=getattr(m.SecurityFirm, self.firm))
+        # 14 Dec 2026 (Amritpal's ASX holdings: "the type of environment param is wrong"): the futu library itself refuses every
+        # REAL call on a context filtered to TrdMarket.AU ((AU, REAL) is missing from its MKT_ENV_ENABLE_MAP, up to 10.12), so ASX
+        # goes through an unfiltered context: orders route by the "AU." code, positions / orders are asked for with market AU.
+        filt = m.TrdMarket.NONE if mk == "AU" else getattr(m.TrdMarket, mk)
+        t = m.OpenSecTradeContext(filter_trdmarket=filt, host=self.host, port=self.port, security_firm=getattr(m.SecurityFirm, self.firm))
         # 28 Nov 2026: OpenD keeps trading unlocked once unlocked, but this unlocked on EVERY call - sending 5 orders (each with its
         # status checks) hit moomoo's "Maximum 10 times per 30 seconds" and ACGL was refused. Now: unlock at most every 10 minutes,
         # and on a rate-limit answer wait and retry instead of failing the order.
@@ -817,9 +821,9 @@ class MoomooTrade(MoomooRO):
     def order(self, oid, mk="US"):
         m, t, env = self._t(mk); acc = self._aid(t, m, env, mk)
         try:
-            ret, d = t.order_list_query(order_id=oid, trd_env=env, acc_id=acc, refresh_cache=True)
+            ret, d = t.order_list_query(order_id=oid, trd_env=env, acc_id=acc, refresh_cache=True, **self._mkw(m, mk, "order_market"))
             if ret == m.RET_OK and d.empty:
-                ret, d = t.history_order_list_query(trd_env=env, acc_id=acc); d = d[d.order_id == oid] if ret == m.RET_OK else d
+                ret, d = t.history_order_list_query(trd_env=env, acc_id=acc, **self._mkw(m, mk, "order_market")); d = d[d.order_id == oid] if ret == m.RET_OK else d
             if ret != m.RET_OK or d.empty:
                 return dict(status="UNKNOWN", dealt=0.0, avg=0.0)
             r = d.iloc[0]
@@ -851,25 +855,39 @@ class MoomooTrade(MoomooRO):
         """24 Nov 2026: today's orders in this market (manual order ticket): list of dict(id, sym, side, qty, price, aux, type, status, dealt, avg, time)."""
         m, t, env = self._t(mk)
         try:
-            ret, d = t.order_list_query(trd_env=env, acc_id=self._aid(t, m, env, mk), refresh_cache=True)
+            ret, d = t.order_list_query(trd_env=env, acc_id=self._aid(t, m, env, mk), refresh_cache=True, **self._mkw(m, mk, "order_market"))
             if ret != m.RET_OK:
                 raise RuntimeError(str(d))
             return [dict(id=str(r.order_id), sym=str(r.code).split(".", 1)[-1], side="SELL" if "SELL" in str(r.trd_side) else "BUY",
                          qty=float(r.qty), price=float(r.price or 0), aux=float(getattr(r, "aux_price", 0) or 0), type=str(r.order_type),
                          status=str(r.order_status), dealt=float(r.dealt_qty or 0), avg=float(r.dealt_avg_price or 0), time=str(r.create_time)[:19],
                          remark=str(getattr(r, "remark", "") or ""))
-                    for r in d.itertuples()]
+                    for r in d.itertuples() if str(r.code).startswith(mk + ".")]
         finally:
             t.close()
+
+    @staticmethod
+    def _mkw(m, mk, name):
+        """14 Dec 2026: ASX runs on an unfiltered context, so ask for AU positions / orders explicitly."""
+        if mk != "AU" or not hasattr(m.TrdMarket, "AU"):
+            return {}
+        import inspect                                               # older futu-api has no position_market / order_market
+        fn = {"position_market": "position_list_query"}.get(name, "order_list_query")
+        try:
+            ok = name in inspect.signature(getattr(m.OpenSecTradeContext, fn)).parameters
+        except (TypeError, ValueError, AttributeError):
+            ok = False
+        return {name: m.TrdMarket.AU} if ok else {}
 
     def positions(self, mk="US"):
         m, t, env = self._t(mk)
         try:
-            ret, d = t.position_list_query(trd_env=env, acc_id=self._aid(t, m, env, mk), refresh_cache=True)
+            ret, d = t.position_list_query(trd_env=env, acc_id=self._aid(t, m, env, mk), refresh_cache=True, **self._mkw(m, mk, "position_market"))
             if ret != m.RET_OK:
                 raise RuntimeError(str(d))
             return [dict(sym=str(r.code).split(".", 1)[-1], qty=float(r.qty), cost=float(getattr(r, "cost_price", 0) or 0),
-                         price=float(getattr(r, "nominal_price", 0) or 0), pnl=float(getattr(r, "pl_val", 0) or 0)) for r in d.itertuples() if float(r.qty) != 0]
+                         price=float(getattr(r, "nominal_price", 0) or 0), pnl=float(getattr(r, "pl_val", 0) or 0)) for r in d.itertuples()
+                    if float(r.qty) != 0 and str(r.code).startswith(mk + ".")]
         finally:
             t.close()
 
