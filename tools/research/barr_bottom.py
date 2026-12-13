@@ -43,7 +43,7 @@ def run(market):
                 continue
             vr = v[t] / v50[t] if v50[t] > 0 else np.nan
             if t - last_ctl >= 20:
-                ctl.append((t, j, l[t - 60:t].min(), vr)); last_ctl = t
+                ctl.append((t, j, np.nanmin(l[t - 60:t]), vr)); last_ctl = t
             seg = c[t - 150:t - 60]
             if not np.isfinite(seg).all() or t - last_ev < 20:
                 continue
@@ -86,11 +86,11 @@ def run(market):
                 px0 = O[e, j]
                 if not np.isfinite(px0) or not len(ok):
                     continue
-                jr = int(rg.choice(ok)); stop_pct = max(blow, px0 * 0.85) / px0
+                jr = int(rg.choice(ok)); stop_pct = np.fmax(blow, px0 * 0.85) / px0
                 j = jr; px = O[e, j]; stop = px * stop_pct
             else:
-                px = O[e, j]; stop = max(blow, px * 0.85)
-            if not np.isfinite(px) or stop >= px:
+                px = O[e, j]; stop = np.fmax(blow, px * 0.85)
+            if not np.isfinite(px) or not np.isfinite(stop) or stop >= px:
                 continue
             a50, a21 = lines(j)
             x, xp = run_exit(O[:, j], H[:, j], L[:, j], C[:, j], e, px, stop, mode, e21=a21, s50=a50)
