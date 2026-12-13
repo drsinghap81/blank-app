@@ -2801,6 +2801,39 @@ def test_crypto_sq_combined_live():
         S.time, CL.time = ot, olt
 
 
+def test_crypto_sq_legs_share_wallet():
+    """13 Dec 2026 (Amritpal: option 2): with tight stops two books' full sizes don't fit one wallet (12 Dec: 2 x Rs 78.5k on Rs 50k
+    at 3x, CoinDCX refused the 6% leg). The second leg now takes the room left (capital x leverage x 97% minus the open legs)."""
+    import tempfile
+    import crypto_sq as S
+
+    class FT:
+        now = 1_800_000_000
+        def time(self): return self.now
+        def sleep(self, s): pass
+    import crypto_live as CL
+    T = FT(); ot, olt = S.time, CL.time; S.time = T; CL.time = T
+    try:
+        class F:
+            def __init__(s): s.net = 0.0; s.orders = []; s.stops = []
+            def has_keys(s): return True
+            def usdtinr(s): return 100.0
+            def market(s, pair, side, q, lev): s.orders.append((side, q)); s.net = round(s.net + (q if side == "buy" else -q), 3)
+            def position(s, pair): return dict(id="P1", active_pos=s.net, avg_price=1500) if abs(s.net) > 0 else None
+            def set_stop(s, pid, st): s.stops.append(st)
+            def exit(s, pid): s.orders.append(("exit",)); s.net = 0.0
+        dx = F(); bot = S.CryptoSQ(tempfile.mkdtemp(), dcx=dx); bot.price = 1500
+        bot.set_live("ETH", True, inr=50000, lev=3, risk=0.25, books=["2%", "6%"])
+        assert bot._leg_open("2%", 1, 1500, 1497.75, T.now)                   # 0.15% stop -> about Rs 83k
+        q1 = dx.orders[-1][1]; assert abs(q1 * 1500 * 100 - 83333) < 1500
+        assert bot._leg_open("6%", 1, 1500, 1497.75, T.now)                   # full size would be Rs 83k more: takes the room left
+        q2 = dx.orders[-1][1]; tot = (q1 + q2) * 1500 * 100
+        assert q2 < q1 and tot <= 50000 * 3 * 0.97 + 150, (q1, q2, tot)
+        bot._leg_close("2%", "exit"); bot._leg_close("6%", "exit")
+    finally:
+        S.time, CL.time = ot, olt
+
+
 def test_risk_cap_once(tmp_path):
     """5 Dec 2026: one-time cap of Momentum / Trend 9/21 risk at 0.75% (never raises a lower one); the app can set Momentum risk."""
     A, c = client(tmp_path)

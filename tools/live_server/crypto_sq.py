@@ -313,12 +313,21 @@ class CryptoSQ(LiveMirror):
             return dict(c)
 
     def _size(self, px, stop):
-        """-> (qty, leverage, notional Rs, why)"""
+        """-> (qty, leverage, notional Rs, why). 13 Dec 2026 (Amritpal: option 2 - "fill what's left"): every live leg shares ONE
+        CoinDCX wallet, so the legs together stay within capital x leverage. A book whose full size no longer fits takes what is left
+        (less 3% for fees) instead of being refused by CoinDCX (the 12 Dec 6% leg: 2 x Rs 78.5k on Rs 50k at 3x)."""
         c = self._lcfg(COIN)
         fx = self.dcx.usdtinr() or 90.0
         rp = abs(px - stop) / px
-        notional = min(c["inr"] * c["risk"] / 100 / rp, c["inr"] * c["lev"])
+        full = min(c["inr"] * c["risk"] / 100 / rp, c["inr"] * c["lev"])
+        used = sum(abs(float(L.get("qty") or 0)) * float(L.get("entry") or px) for L in self._legs().values()) * fx
+        room = max(0.0, c["inr"] * c["lev"] * 0.97 - used)
+        notional = min(full, room)
         q, why = ct.size_qty(notional, fx, px, COIN)
+        if notional < full and q >= 0.001:
+            why = f"cut to the wallet room left by the other book(s): Rs {notional:,.0f} of Rs {full:,.0f}"
+        elif q < 0.001 and room < full:
+            why = f"no wallet room left (other books use Rs {used:,.0f} of Rs {c['inr'] * c['lev']:,.0f})"
         return q, c["lev"], notional, why
 
     def _leg_open(self, k, side, px, stop, ts):
@@ -345,7 +354,8 @@ class CryptoSQ(LiveMirror):
             if abs(act - self._net()) >= 0.001:
                 self.note(f"LIVE ({k}): CoinDCX shows {act:+.3f} ETH but the legs add up to {self._net():+.3f} - check the CoinDCX app", push=True)
             self._sync(p)
-            self.note(f"LIVE ({k}): {'bought' if side > 0 else 'sold'} {q} ETH on CoinDCX (about Rs {notional:,.0f}, {lev}x); "
+            self.note(f"LIVE ({k}): {'bought' if side > 0 else 'sold'} {q} ETH on CoinDCX (about Rs {notional:,.0f}, {lev}x"
+                      f"{'; ' + why if why and why.startswith('cut') else ''}); "
                       f"position now {act:+.3f} ETH, CoinDCX stop ${(self._lpos().get(COIN) or {}).get('stop', 0):,.2f}", push=True)
             return True
         except Exception as ex:  # noqa: BLE001
