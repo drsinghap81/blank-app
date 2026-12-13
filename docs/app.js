@@ -2584,23 +2584,47 @@ async function livePnlBox(host) {
   const rows = S.map((g) => `<tr data-lps="${esc(g.bot)}" style="cursor:pointer"><td><b>${esc(g.bot)}</b><div class="muted" style="font-size:12px">${g.closed} closed${g.open ? ` · ${g.open} open` : ''}${g.closed ? ` · won ${fmt(g.won / g.closed * 100, 0)}%` : ''}${g.first ? ' · since ' + tm(g.first) : ''}${g.unmatched ? ` · <span class="down">${g.unmatched} not matched</span>` : ''}</div></td>
     <td class="${cl(g.real)}">${rs(g.real, g.ccy)}</td><td class="${cl(g.unreal)}">${g.open ? rs(g.unreal, g.ccy) : '–'}</td>
     <td>${g.open ? `${g.risk ? '−' + g.ccy + fmt(g.risk, 0, 'en-IN') : g.no_stop === g.open ? 'no stop' : g.ccy + '0'}${g.open > g.no_stop ? `<div class="muted" style="font-size:11px">at stops ${rs(g.at_stop, g.ccy)}</div>` : ''}` : '–'}</td></tr>`).join('');
-  const sel = LPN.sel && (J.trades || []).filter((t) => t.bot === LPN.sel);
+  const sel = LPN.sel && !/^__/.test(LPN.sel) && (J.trades || []).filter((t) => t.bot === LPN.sel);
+  /* 13 Dec 2026 (Amritpal: "By clicking take me to respective positions"): each total opens the positions behind it, biggest first;
+     a stock position opens its chart; holdings in no system go to the Manage / Sell screen on Auto. */
+  const O = J.other || [];
+  const OP = (J.trades || []).filter((t) => t.state === 'open');
+  const ccy = (t) => (t.mk === 'US' ? 'US$' : t.mk === 'ASX' ? 'A$' : '₹');
+  const pxs = (v) => (v == null ? '–' : fmt(v, v >= 1000 ? 1 : 2, 'en-IN'));
+  const VIEW = { __open: ['Open bot positions · biggest profit first', OP.slice().sort((a, b) => (b.unreal || 0) - (a.unreal || 0))],
+    __risk: ['Open risk · most at risk first (no stop at the top)', OP.slice().sort((a, b) => (a.risk_now == null ? -1 : 0) - (b.risk_now == null ? -1 : 0) || (b.risk_now || 0) - (a.risk_now || 0))],
+    __stop: ['If every stop fills · biggest loss first', OP.filter((t) => t.at_stop != null).sort((a, b) => a.at_stop - b.at_stop)] };
+  const prow = (t, i) => `<button class="lp-pos" data-lpc="${i}"><span><b>${esc(t.name)}</b>${t.mk === 'NSE' && !/\d/.test(t.name) ? ' 📈' : ''}<small>${esc(t.bot)} · in ${pxs(t.entry)} · now ${pxs(t.ltp)}</small></span>
+      <span class="lp-r"><b class="${cl(t.unreal)}">${t.unreal == null ? '–' : rs(t.unreal, ccy(t))}</b>${t.stop_used == null ? '<small class="down"><b>no stop</b></small>' : `<small>stop ${pxs(t.stop_used)} · risk ${t.risk_now ? '−' + ccy(t) + fmt(t.risk_now, 0, 'en-IN') : '0'}</small><small>at stop ${rs(t.at_stop, ccy(t))}</small>`}</span></button>`;
+  let pos = '', plist = [];
+  if (VIEW[LPN.sel]) { plist = VIEW[LPN.sel][1];
+    pos = `<div class="lp-hd" id="lppos"><b>${VIEW[LPN.sel][0]}</b><button class="more" data-lpx="1">Close</button></div><p class="au3-foot">Tap a stock for its chart with entry and stop.</p>
+      <div class="lp-list">${plist.map(prow).join('') || '<p class="au3-foot">None.</p>'}</div>`; }
+  if (LPN.sel === '__none') pos = `<div class="lp-hd" id="lppos"><b>Holdings in no system</b><button class="more" data-lpx="1">Close</button></div>
+      ${O.length ? `<div style="overflow-x:auto"><table class="mini"><thead><tr><th>Stock</th><th>Qty × avg</th><th>P&amp;L</th></tr></thead><tbody>${O.map((o) => `<tr><td><b>${esc(o.symbol)}</b></td><td>${fmt(o.qty, 0)} × ${pxs(o.avg)}</td><td class="${cl(o.unreal)}">${rs(o.unreal)}</td></tr>`).join('')}</tbody></table></div>
+      <button class="au2-big" data-lpgo="1" style="width:100%;margin-top:8px">Manage or sell them ›</button>` : '<p class="au3-foot">Every Angel holding is in a system.</p>'}`;
   const trows = sel ? sel.map((t) => { const m = MT[t.match] || ['?', '']; return `<tr><td><b>${esc(t.name)}</b> <span class="chip ${t.side === 'SELL' ? 'sell' : 'buy'}">${esc(t.side || '')}</span><div class="muted" style="font-size:12px">${tm(t.entry_t)}${t.exit_t ? ' → ' + tm(t.exit_t) : ' · open'}${t.why ? ' · ' + esc(t.why) : ''}${t.state === 'open' && t.stop_used != null ? ` · stop ${fmt(t.stop_used, 2, 'en-IN')}${t.ltp ? ` (now ${fmt(t.ltp, 2, 'en-IN')})` : ''} · risk −₹${fmt(t.risk_now || 0, 0, 'en-IN')} · at stop ${rs(t.at_stop)}` : t.state === 'open' ? ' · no stop recorded' : ''}</div></td>
       <td class="${cl(t.state === 'open' ? t.unreal : t.real)}">${t.state === 'open' ? rs(t.unreal) : rs(t.real ?? t.pnl_ccy)}</td><td><span class="${m[1]}">${m[0]}</span><div class="muted" style="font-size:11px">${esc(t.evidence || '')}</div></td></tr>`; }).join('') : '';
-  const O = J.other || [];
   box.innerHTML = `<h2 style="margin:0 0 4px">Live results · real money</h2>
     <p class="lv-sub">Only trades that went to a broker, since each system started. Realised = closed trades at the broker fills the bot recorded (before charges); open = marked at the broker's price now.</p>
     ${T.angel_n != null ? `<div class="status ${cl(T.angel_unreal)}" style="margin:6px 0"><b>Angel holdings now: ${rs(T.angel_unreal)}</b> unrealised on ₹${fmt(T.angel_cost || 0, 0, 'en-IN')} invested · value ₹${fmt(T.angel_value || 0, 0, 'en-IN')} · ${T.angel_n} holdings (Angel's average price, as in the Angel app)</div>` : ''}
     <section class="summary"><div class="stat"><b class="${cl(T.real)}">${rs(T.real)}</b><span>realised by the bots, India + crypto (${T.trades || 0} trades)</span></div>
-      <div class="stat"><b class="${cl(T.unreal)}">${rs(T.unreal)}</b><span>open bot positions (${T.open || 0})</span></div>
-      <div class="stat"><b class="${cl(T.other_unreal)}">${rs(T.other_unreal)}</b><span>holdings in no system (${O.length})</span></div>
-      ${T.risk != null ? `<div class="stat"><b class="down">−₹${fmt(T.risk || 0, 0, 'en-IN')}</b><span>open risk: given back if every stop is hit from today's price${T.no_stop ? ` (${T.no_stop} open without a stop)` : ''}</span></div>
-      <div class="stat"><b class="${cl(T.at_stop)}">${rs(T.at_stop)}</b><span>P&amp;L if every stop fills (vs entry; + = profit locked)</span></div>` : ''}</section>
+      <button class="stat lp-go${LPN.sel === '__open' ? ' on' : ''}" data-lpv="__open"><b class="${cl(T.unreal)}">${rs(T.unreal)}</b><span>open bot positions (${T.open || 0}) ›</span></button>
+      <button class="stat lp-go${LPN.sel === '__none' ? ' on' : ''}" data-lpv="__none"><b class="${cl(T.other_unreal)}">${rs(T.other_unreal)}</b><span>holdings in no system (${O.length}) ›</span></button>
+      ${T.risk != null ? `<button class="stat lp-go${LPN.sel === '__risk' ? ' on' : ''}" data-lpv="__risk"><b class="down">−₹${fmt(T.risk || 0, 0, 'en-IN')}</b><span>open risk: given back if every stop is hit from today's price${T.no_stop ? ` (${T.no_stop} open without a stop)` : ''} ›</span></button>
+      <button class="stat lp-go${LPN.sel === '__stop' ? ' on' : ''}" data-lpv="__stop"><b class="${cl(T.at_stop)}">${rs(T.at_stop)}</b><span>P&amp;L if every stop fills (vs entry; + = profit locked) ›</span></button>` : ''}</section>
+    ${pos}
     ${S.length ? `<div style="overflow-x:auto"><table class="mini"><thead><tr><th>System (tap for trades)</th><th>Realised</th><th>Open</th><th>Risk to stops</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="au3-foot">No live trades yet.</p>'}
     ${sel ? `<h3 class="au3-h">${esc(LPN.sel)} · live trades <button class="more" data-lpx="1" style="float:right">Close</button></h3><div style="overflow-x:auto"><table class="mini"><thead><tr><th>Trade</th><th>P&amp;L</th><th>Broker match</th></tr></thead><tbody>${trows}</tbody></table></div>` : ''}
     ${(J.holdings || []).length ? `<details class="info"${LPN.h ? ' open' : ''} data-lph="1"><summary>All Angel holdings (${J.holdings.length}) · ${rs(T.angel_unreal)}</summary><div style="overflow-x:auto"><table class="mini"><thead><tr><th>Stock</th><th>Qty × avg</th><th>Now</th><th>P&amp;L</th></tr></thead><tbody>${J.holdings.map((o) => `<tr><td><b>${esc(o.symbol)}</b><div class="muted" style="font-size:11px">${o.system ? esc(o.system) : o.bot ? 'bot position' : 'no system'}</div></td><td>${fmt(o.qty, 0, 'en-IN')} × ${fmt(o.avg || 0, 2, 'en-IN')}</td><td>${o.ltp ? fmt(o.ltp, 2, 'en-IN') : '–'}</td><td class="${cl(o.unreal)}">${rs(o.unreal)}${o.avg && o.ltp ? `<div class="muted" style="font-size:11px">${fmt((o.ltp / o.avg - 1) * 100, 1)}%</div>` : ''}</td></tr>`).join('')}</tbody></table></div></details>` : ''}
     <p class="au3-foot">Broker match: <b class="up">✓ broker</b> = the broker shows it (Angel holding, moomoo deal) or the bot stored the broker's fill; <b>order id</b> = an order the server sent is on record; <b class="down">bot only</b> = check it in the broker app. US / ASX rows are in their own currency and not in the ₹ totals. Updated ${esc(J.at || '')}.${(J.errors || []).length ? ' Not read: ' + esc(J.errors.join(' · ')) : ''}</p>`;
   box.querySelectorAll('[data-lps]').forEach((r) => r.addEventListener('click', () => { LPN.sel = LPN.sel === r.dataset.lps ? null : r.dataset.lps; livePnlBox(host); }));
+  box.querySelectorAll('[data-lpv]').forEach((b) => b.addEventListener('click', async () => { LPN.sel = LPN.sel === b.dataset.lpv ? null : b.dataset.lpv; await livePnlBox(host); const h = box.querySelector('#lppos'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+  box.querySelectorAll('[data-lpc]').forEach((r) => r.addEventListener('click', () => { const t = plist[+r.dataset.lpc]; if (!t) return;
+    if (t.mk === 'NSE' && !/\d/.test(t.name)) tdChart({ symbol: t.name, system: t.bot, price: t.entry, trigger: t.entry, stop: t.stop_used ?? t.stop ?? 0 }, 'NSE');
+    else alertMsg(`${t.name}: ${t.bot} · in ${pxs(t.entry)} · now ${pxs(t.ltp)}${t.stop_used != null ? ' · stop ' + pxs(t.stop_used) : ' · no stop'}. Its chart is in ${t.mk === 'CRYPTO' ? 'Bots' : 'Bots / Futures'}.`, true); }));
+  const lg = box.querySelector('[data-lpgo]'); if (lg) lg.addEventListener('click', () => { try { const v = JSON.parse(localStorage.getItem('td.auG') || '{}'); v.India = true; localStorage.setItem('td.auG', JSON.stringify(v)); } catch (e) { /* */ }
+    show('auto'); let k = 0; const go = () => { const b = document.querySelector('[data-mmhold="NSE"]'); if (b) { b.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } if (++k < 40) setTimeout(go, 250); }; go(); });
   const x = box.querySelector('[data-lpx]'); if (x) x.addEventListener('click', () => { LPN.sel = null; livePnlBox(host); });
   const dh = box.querySelector('[data-lph]'); if (dh) dh.addEventListener('toggle', () => { LPN.h = dh.open; });
 }

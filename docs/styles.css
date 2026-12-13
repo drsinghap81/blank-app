@@ -2503,3 +2503,14 @@ body.classic #ideasbar .nav-5x{display:none}
 .mh-go { width: 100%; margin-top: 4px; }
 .mh-sheet { border: 1px solid #c0392b; border-radius: 12px; padding: 10px 12px; font-size: 13px; }
 .mh-sheet ul { margin: 6px 0; padding-left: 18px; display: grid; gap: 4px; }
+/* 13 Dec 2026: Live results totals open the positions behind them */
+button.stat.lp-go { border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; width: 100%; }
+button.stat.lp-go:hover, button.stat.lp-go.on { background: color-mix(in srgb, var(--card) 88%, var(--accent, #2563eb)); }
+button.stat.lp-go:focus-visible { outline: 2px solid var(--accent, #2563eb); outline-offset: -2px; }
+.lp-hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 14px 0 4px; }
+.lp-hd .more { width: auto; flex: none; }
+.lp-list { display: grid; }
+.lp-pos { display: flex; justify-content: space-between; gap: 10px; padding: 9px 2px; border: 0; border-top: 1px solid var(--line); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; width: 100%; }
+.lp-pos small { display: block; font-size: 12px; color: var(--slate); }
+.lp-pos .lp-r { text-align: right; flex: none; }
+.lp-pos:focus-visible { outline: 2px solid var(--accent, #2563eb); }
