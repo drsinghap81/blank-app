@@ -703,6 +703,30 @@ class MoomooTrade(MoomooRO):
                 time.sleep(wait)
         return m, t, getattr(m.TrdEnv, self.env_name)
 
+    def _aid(self, t, m, env, mk="US"):
+        """14 Dec 2026 (Amritpal's ASX holdings: "ERROR. the type of environment param is wrong"): acc_id 0 lets moomoo pick the first
+        account it lists for the market, which can be the PAPER account while trd_env is REAL. Pick the account that matches both the
+        environment (REAL / SIMULATE) and the market (US / AU) - MOOMOO_US_ACC_ID first if it fits - and remember it."""
+        key = (str(env), mk); c = getattr(self, "_aids", None)
+        if c is None:
+            c = self._aids = {}
+        if key in c:
+            return c[key]
+        pick = self.acc if mk == "US" else 0
+        try:
+            ret, d = t.get_acc_list()
+            if ret == m.RET_OK and not d.empty:
+                ok = [r for r in d.itertuples() if str(getattr(r, "trd_env", "")) == str(env)
+                      and (not hasattr(r, "trdmarket_auth") or mk in [str(x) for x in (r.trdmarket_auth or [])])
+                      and str(getattr(r, "acc_status", "ACTIVE")).upper() != "DISABLED"]
+                if ok:
+                    ids = [int(r.acc_id) for r in ok]
+                    pick = self.acc if self.acc in ids else ids[0]
+                    c[key] = pick
+        except Exception:  # noqa: BLE001
+            pass
+        return pick
+
     @staticmethod
     def code(sym, mk="US"):
         return f"{mk}." + sym.replace("-", ".")
@@ -724,7 +748,7 @@ class MoomooTrade(MoomooRO):
     def us_positions(self):
         m, t, env = self._t()
         try:
-            ret, d = t.position_list_query(trd_env=env, acc_id=self.acc, refresh_cache=True)
+            ret, d = t.position_list_query(trd_env=env, acc_id=self._aid(t, m, env, "US"), refresh_cache=True)
             if ret != m.RET_OK:
                 raise RuntimeError(f"moomoo positions: {d}")
             return {r.code[3:].replace(".", "-"): float(r.qty) for r in d.itertuples() if r.code.startswith("US.") and float(r.qty) > 0}
@@ -759,7 +783,7 @@ class MoomooTrade(MoomooRO):
     def us_cash(self):
         m, t, env = self._t()
         try:
-            ret, d = t.accinfo_query(trd_env=env, acc_id=self.acc, refresh_cache=True, currency=m.Currency.USD)
+            ret, d = t.accinfo_query(trd_env=env, acc_id=self._aid(t, m, env, "US"), refresh_cache=True, currency=m.Currency.USD)
             if ret != m.RET_OK:
                 raise RuntimeError(f"moomoo account: {d}")
             r = d.iloc[0]
@@ -778,7 +802,7 @@ class MoomooTrade(MoomooRO):
         m, t, env = self._t(mk)
         try:
             ret, d = t.place_order(price=float(price), qty=float(qty), code=self.code(sym, mk), trd_side=getattr(m.TrdSide, side),
-                                   order_type=getattr(m.OrderType, otype), trd_env=env, acc_id=self.acc if mk == "US" else 0,
+                                   order_type=getattr(m.OrderType, otype), trd_env=env, acc_id=self._aid(t, m, env, mk),
                                    time_in_force=getattr(m.TimeInForce, tif), aux_price=aux, remark=remark)
             if ret != m.RET_OK:
                 if _again and "unlock" in str(d).lower():        # OpenD lost the unlock (e.g. restarted): unlock again, once
@@ -791,7 +815,7 @@ class MoomooTrade(MoomooRO):
                 t.close()
 
     def order(self, oid, mk="US"):
-        m, t, env = self._t(mk); acc = self.acc if mk == "US" else 0
+        m, t, env = self._t(mk); acc = self._aid(t, m, env, mk)
         try:
             ret, d = t.order_list_query(order_id=oid, trd_env=env, acc_id=acc, refresh_cache=True)
             if ret == m.RET_OK and d.empty:
@@ -806,7 +830,7 @@ class MoomooTrade(MoomooRO):
     def cancel(self, oid, mk="US"):
         m, t, env = self._t(mk)
         try:
-            ret, _ = t.modify_order(m.ModifyOrderOp.CANCEL, oid, 0, 0, trd_env=env, acc_id=self.acc if mk == "US" else 0)
+            ret, _ = t.modify_order(m.ModifyOrderOp.CANCEL, oid, 0, 0, trd_env=env, acc_id=self._aid(t, m, env, mk))
             return ret == m.RET_OK
         finally:
             t.close()
@@ -816,7 +840,7 @@ class MoomooTrade(MoomooRO):
         m, t, env = self._t(mk)
         try:
             ret, d = t.modify_order(m.ModifyOrderOp.NORMAL, oid, float(qty), float(price), trd_env=env,
-                                    acc_id=self.acc if mk == "US" else 0, aux_price=aux)
+                                    acc_id=self._aid(t, m, env, mk), aux_price=aux)
             if ret != m.RET_OK:
                 raise RuntimeError(str(d))
             return True
@@ -827,7 +851,7 @@ class MoomooTrade(MoomooRO):
         """24 Nov 2026: today's orders in this market (manual order ticket): list of dict(id, sym, side, qty, price, aux, type, status, dealt, avg, time)."""
         m, t, env = self._t(mk)
         try:
-            ret, d = t.order_list_query(trd_env=env, acc_id=self.acc if mk == "US" else 0, refresh_cache=True)
+            ret, d = t.order_list_query(trd_env=env, acc_id=self._aid(t, m, env, mk), refresh_cache=True)
             if ret != m.RET_OK:
                 raise RuntimeError(str(d))
             return [dict(id=str(r.order_id), sym=str(r.code).split(".", 1)[-1], side="SELL" if "SELL" in str(r.trd_side) else "BUY",
@@ -841,7 +865,7 @@ class MoomooTrade(MoomooRO):
     def positions(self, mk="US"):
         m, t, env = self._t(mk)
         try:
-            ret, d = t.position_list_query(trd_env=env, acc_id=self.acc if mk == "US" else 0, refresh_cache=True)
+            ret, d = t.position_list_query(trd_env=env, acc_id=self._aid(t, m, env, mk), refresh_cache=True)
             if ret != m.RET_OK:
                 raise RuntimeError(str(d))
             return [dict(sym=str(r.code).split(".", 1)[-1], qty=float(r.qty), cost=float(getattr(r, "cost_price", 0) or 0),
@@ -853,7 +877,7 @@ class MoomooTrade(MoomooRO):
         """24 Nov 2026: cash in the market's currency (USD for US, AUD for AU) - for the moomoo Top Bottom sizing check."""
         m, t, env = self._t(mk)
         try:
-            ret, d = t.accinfo_query(trd_env=env, acc_id=self.acc if mk == "US" else 0, refresh_cache=True,
+            ret, d = t.accinfo_query(trd_env=env, acc_id=self._aid(t, m, env, mk), refresh_cache=True,
                                      currency=getattr(m.Currency, "USD" if mk == "US" else "AUD"))
             if ret != m.RET_OK:
                 raise RuntimeError(f"moomoo account: {d}")
