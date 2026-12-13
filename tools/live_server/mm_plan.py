@@ -225,6 +225,46 @@ class PlanOrders:
         self.log("mm_plan_sell", mk=mk, symbol=sym, qty=qty, price=px, order_id=oid); self.note(mk, f"{sym}: SELL {qty} limit {px} ({oid})")
         return dict(ok=True, sent=True, mode="LIVE", order_id=oid, msg=f"Sell {qty} {sym} limit {px} sent to moomoo" + ("" if open_now else " (queued for the open)") + ".")
 
+    # ------------------------------------------------------------------ 13 Dec 2026: sell a holding that is in no system
+    def sell_holding(self, mk, sym):
+        """Amritpal: "sell whatever is not in system" + "make all this process very user friendly". Sells the WHOLE moomoo holding of a
+        stock the app does not manage: a DAY limit 1% under the live price (3% under the last price when the market is shut, so it fills
+        at the open unless it gaps down more than that). Book positions are refused - their system sells them."""
+        with self.lock:
+            try:
+                if mk not in MMK:
+                    raise Refused("market must be US or ASX")
+                sym = sym.upper().replace(".AX", ""); m = MMK[mk]; B = self.st[mk]; n = self.now(mk)
+                if sym in B and B[sym].get("state") in ("open", "pending", "exiting"):
+                    raise Refused(f"{sym} is managed by {B[sym].get('system') or 'a system'} - its exit sells it")
+                pos = next((p for p in self.mm.positions(m) if p["sym"] == sym and p["qty"] > 0), None)
+                if not pos:
+                    raise Refused(f"{sym} is not held in the moomoo account the server uses")
+                _t, open_now, _a = self.session(mk, n)
+                ltp = self._ltp(sym, mk) if open_now else None
+                ref = float(pos.get("price") or 0) or (self._ltp(sym, mk) or 0)
+                px = mm_tb.down(ltp * 0.99 if ltp else ref * 0.97, m)
+                if not px:
+                    raise Refused(f"no price for {sym}")
+                qty = float(pos["qty"])
+                if not self.live_on():
+                    return dict(ok=True, sent=False, mode="DRY RUN", msg=f"Dry run: would SELL {qty:g} {sym} limit {px}. Nothing sent.")
+                try:
+                    oid = self.mm.place(sym, "SELL", qty, "NORMAL", px, tif="DAY", mk=m, remark="trenddesk-tidy")
+                except Exception as ex:  # noqa: BLE001
+                    if qty == int(qty) or int(qty) < 1:
+                        raise Refused(f"moomoo rejected the sell: {str(ex)[:160]}")
+                    qty = float(int(qty))                               # fractional shares refused: sell the whole ones
+                    oid = self.mm.place(sym, "SELL", qty, "NORMAL", px, tif="DAY", mk=m, remark="trenddesk-tidy")
+                left = float(pos["qty"]) - qty
+                self.log("mm_tidy_sell", mk=mk, symbol=sym, qty=qty, price=px, order_id=oid)
+                self.note(mk, f"{sym}: SELL {qty:g} limit {px} ({oid}) - holding in no system")
+                return dict(ok=True, sent=True, mode="LIVE", order_id=oid,
+                            msg=f"{sym}: sell {qty:g} limit {px} sent" + ("" if open_now else " (waits for the open)")
+                                + (f"; {left:g} fractional share left - sell it in the moomoo app" if left > 1e-9 else ""))
+            finally:
+                self._save()
+
     # ------------------------------------------------------------------ 7 Dec 2026: adopt a holding into a system
     def adopt(self, mk, sym, system, stop, kind, confirm):
         """Amritpal: "Option to adopt to system for syi and aqlt". A moomoo holding the app didn't buy joins the book as an open trade of

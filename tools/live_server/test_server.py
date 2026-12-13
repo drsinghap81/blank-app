@@ -3176,3 +3176,22 @@ def test_world_holdings(tmp_path):
     J.st["US"]["FMG"] = dict(state="open", system="Trend 9/21", stop=9.0)
     rows = {x["symbol"]: x for x in c.get("/api/world/holdings", headers=h).json()["markets"]["US"]["rows"]}
     assert rows["FMG"]["managed"] == "Trend 9/21"
+
+
+def test_world_tidy(tmp_path):
+    """13 Dec 2026 (Amritpal: "make all this process very user friendly"): one DO <n> adopts and sells; managed ones refused."""
+    A, c = client(tmp_path)
+    h = {"Authorization": "Bearer " + c.post("/api/login", json={"password": "pw"}).json()["token"]}
+    P = dict(asof="2026-12-11", top=[dict(id="ATH-GMAB", symbol="GMAB", kind="ATH_BRK", order="LIMIT", price=58.0, stop=34.0, system="Monthly ATH")], swing=[], exits=[])
+    A.mkt_plan = lambda mk: P if mk == "US" else {}
+    A.is_live = lambda: True
+    A.moomoo.pos.clear(); A.moomoo.pos.update(GMAB=5, FMG=10, NVDA=1.28); A.moomoo.px.update(GMAB=57.0, FMG=13.7, NVDA=127.5)
+    J = A.mmplan_job(); J.live_on = lambda: True; J.st.setdefault("US", {})
+    items = [dict(market="US", symbol="GMAB", act="adopt"), dict(market="US", symbol="FMG", act="sell"), dict(market="US", symbol="NVDA", act="sell")]
+    assert c.post("/api/world/tidy", headers=h, json=dict(items=items, confirm="DO 2")).status_code == 400
+    r = c.post("/api/world/tidy", headers=h, json=dict(items=items, confirm="do 3")).json()
+    assert r["ok"], r
+    assert J.st["US"]["GMAB"]["system"] == "Monthly ATH"
+    assert A.moomoo.pos["FMG"] == 0 and abs(A.moomoo.pos["NVDA"]) < 1e-9 and A.moomoo.pos["GMAB"] == 5
+    r = c.post("/api/world/tidy", headers=h, json=dict(items=[dict(market="US", symbol="GMAB", act="sell")], confirm="DO 1")).json()
+    assert not r["ok"] and "managed" in r["results"][0]["msg"]

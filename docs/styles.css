@@ -2489,3 +2489,17 @@ body.classic #ideasbar .nav-5x{display:none}
 
 /* 12 Dec 2026: page drawn from the phone's copy while the server answers */
 .td-upd-tag { position: fixed; right: 12px; top: calc(env(safe-area-inset-top) + 64px); z-index: 60; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--chip, #EEF1F6); color: var(--muted, #5B6475); box-shadow: 0 1px 3px rgba(0,0,0,.12); pointer-events: none; }
+/* 13 Dec 2026: moomoo holdings - Manage / Sell / Keep per holding, one Do it */
+.mh { padding: 12px 14px; display: grid; gap: 8px; }
+.mh-h { font-size: 15px; }
+.mh-row { border-top: 1px solid var(--line); padding-top: 8px; display: grid; gap: 4px; }
+.mh-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.mh-top span { font-size: 13px; color: var(--slate); }
+.mh-seg { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+.mh-seg button { flex: 1 1 auto; min-height: 36px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: inherit; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.mh-seg button.on { background: var(--accent, #2563eb); border-color: transparent; color: #fff; }
+.mh-seg button[data-v="sell"].on { background: #c0392b; }
+.mh-seg button[data-v="keep"].on { background: var(--slate); }
+.mh-go { width: 100%; margin-top: 4px; }
+.mh-sheet { border: 1px solid #c0392b; border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+.mh-sheet ul { margin: 6px 0; padding-left: 18px; display: grid; gap: 4px; }

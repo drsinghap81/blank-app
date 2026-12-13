@@ -4961,6 +4961,51 @@ def world_holdings(_=Depends(auth)):
     return dict(env=getattr(moomoo, "env_name", None), markets=out)
 
 
+class TidyItem(BaseModel):
+    market: str
+    symbol: str
+    act: str
+
+
+class Tidy(BaseModel):
+    items: list[TidyItem]
+    confirm: str = ""
+
+
+@app.post("/api/world/tidy")
+def world_tidy(body: Tidy, _=Depends(auth)):
+    """13 Dec 2026 (Amritpal: "make all this process very user friendly" -> app sells on my tap, one confirm for everything): the moomoo
+    holdings screen sends every choice at once - adopt (into the system the scan gives) or sell (whole holding, limit near the price).
+    One confirmation "DO <n>" for the lot; each item reports its own result."""
+    _mm_ready()
+    import mm_plan
+    items = [i for i in body.items if i.act in ("adopt", "sell")]
+    if not items:
+        raise HTTPException(400, "nothing chosen")
+    if body.confirm.strip().upper() != f"DO {len(items)}":
+        raise HTTPException(400, f'type DO {len(items)} to confirm')
+    j = mmplan_job(); out = []
+    for i in items:
+        mk = i.market.upper(); sym = i.symbol.upper().replace(".AX", "")
+        try:
+            if mk not in ("US", "ASX"):
+                raise mm_plan.Refused("market must be US or ASX")
+            if i.act == "adopt":
+                h = _world_hit(mk, sym)
+                if not h:
+                    raise mm_plan.Refused("no system to adopt it into today")
+                r = j.adopt(mk, sym, h[0], h[1], h[2], f"ADOPT {sym}")
+            else:
+                r = j.sell_holding(mk, sym)
+            out.append(dict(symbol=sym, market=mk, act=i.act, ok=True, msg=r.get("msg")))
+        except mm_plan.Refused as ex:
+            out.append(dict(symbol=sym, market=mk, act=i.act, ok=False, msg=str(ex)))
+        except Exception as ex:  # noqa: BLE001
+            out.append(dict(symbol=sym, market=mk, act=i.act, ok=False, msg=str(ex)[:160]))
+    log("world_tidy", done=[f"{x['act']} {x['symbol']} {'ok' if x['ok'] else 'refused'}" for x in out])
+    return dict(ok=all(x["ok"] for x in out), results=out)
+
+
 class WorldCfg(BaseModel):
     market: str
     capital: float | None = None

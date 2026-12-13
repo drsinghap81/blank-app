@@ -3403,27 +3403,47 @@ async function mktRowLoad(box, r) {
   } catch (e) { box.innerHTML = `<p class="lv-sub">Not available: ${esc(e.message || String(e))}</p>`; }
 }
 
-/* 13 Dec 2026 (Amritpal: "How to adopt, sell whatever is not in system" -> "Not on this"): the moomoo holdings in each US / ASX group -
-   managed by a system, adoptable (one tap + ADOPT <SYM>), or in no system (the app never sells those: sell them yourself in moomoo). */
+/* 13 Dec 2026 (Amritpal: "How to adopt, sell whatever is not in system" -> "Not on this" -> "make all this process very user friendly":
+   app sells on my tap, one confirm for everything). Each moomoo holding in the US / ASX group gets a choice - Let the system manage
+   (adopt) / Sell / Keep - and one "Do it" sends them all after you type DO <n>. Managed holdings just show their system and stop. */
 async function mmHoldFill(el) {
   const boxes = [...el.querySelectorAll('[data-mmhold]')]; if (!boxes.length) return;
   let J; try { J = await lvApi('/api/world/holdings', { timeout: 30000 }); } catch (e) { boxes.forEach((b) => { b.innerHTML = /404|Not Found/i.test(e.message) ? '<small class="muted">Your moomoo holdings show here after the next server update.</small>' : `<small class="muted">moomoo holdings: ${esc(e.message)}</small>`; }); return; }
-  boxes.forEach((box) => { const mk = box.dataset.mmhold, X = (J.markets || {})[mk] || {}, R = X.rows || [];
-    const P2 = (v) => (v == null || !v ? '–' : fmt(v, 2, MKT[mk].loc));
-    if (X.error) { box.innerHTML = `<small class="muted">moomoo holdings: ${esc(X.error)}</small>`; return; }
-    if (!R.length) { box.innerHTML = '<small class="muted">No moomoo holdings in this market.</small>'; return; }
-    const none = R.filter((r) => !r.managed && !r.adopt);
-    const st = (r) => (r.managed ? `<span class="au5-pill on">${esc(r.managed)}</span><br><small>stop ${P2(r.stop)}</small>`
-      : r.adopt ? `<button class="lv-btn" data-mmad="${esc(r.symbol)}" data-mk="${mk}">Adopt</button><br><small>${esc(r.adopt === 'Monthly ATH' ? 'Momentum' : r.adopt)} · exit line ${P2(r.stop)}</small>`
-      : '<span class="au5-pill">no system</span>');
-    box.innerHTML = `<details class="au6-back" open><summary><b>Your moomoo holdings (${R.length})</b> · ${R.filter((r) => r.managed).length} managed · ${R.filter((r) => r.adopt).length} can be adopted · ${none.length} in no system</summary>
-      <table class="au6-t"><tbody>${R.map((r) => `<tr><td><b>${esc(r.symbol)}</b><br><small>${fmt(r.qty, r.qty % 1 ? 2 : 0)} @ ${P2(r.cost)}</small></td><td>${P2(r.price)}<br><small class="${(r.pnl || 0) >= 0 ? 'up' : 'down'}">${r.pnl == null ? '' : money(r.pnl, mk)}</small></td><td>${st(r)}</td></tr>`).join('')}</tbody></table>
-      <p class="au3-foot">Managed = the app's stop and exit apply. Adopt = hand it to that system (protective GTC stop in moomoo, raised daily, sold on the system's exit); adopting buys nothing.${none.length ? ` <b>No system (${none.map((r) => esc(r.symbol)).join(', ')}):</b> the app never sells these and won't buy more of them; sell or keep them yourself in moomoo.` : ''}</p></details>`;
-    box.querySelectorAll('[data-mmad]').forEach((b) => b.addEventListener('click', async () => {
-      const sy = b.dataset.mmad; const t = window.prompt(`Adopt ${sy}: the server places a GTC protective stop on your whole ${sy} holding in moomoo and sells it on the system's exit. Type ADOPT ${sy} to confirm:`);
-      if (t == null) return; b.disabled = true;
-      try { const j = await lvApi('/api/world/adopt', { method: 'POST', body: JSON.stringify({ market: b.dataset.mk, symbol: sy, confirm: t }) }); alertMsg(j.msg, true); mmHoldFill(el); }
-      catch (e) { alertMsg(`${sy}: ${e.message}`); b.disabled = false; } })); });
+  boxes.forEach((box) => mmHoldBox(box, (J.markets || {})[box.dataset.mmhold] || {}, box.dataset.mmhold, el));
+}
+function mmHoldBox(box, X, mk, el) {
+  const R = X.rows || [], P2 = (v) => (v == null || !v ? '–' : fmt(v, 2, MKT[mk].loc));
+  if (X.error) { box.innerHTML = `<small class="muted">moomoo holdings: ${esc(X.error)}</small>`; return; }
+  if (!R.length) { box.innerHTML = '<small class="muted">No moomoo holdings in this market.</small>'; return; }
+  const free = R.filter((r) => !r.managed), sys = (r) => (r.adopt === 'Monthly ATH' ? 'Momentum' : r.adopt);
+  const ch = {}; free.forEach((r) => { ch[r.symbol] = r.adopt ? 'adopt' : 'sell'; });
+  const seg = (r) => `<div class="mh-seg" data-mhs="${esc(r.symbol)}">${r.adopt ? `<button data-v="adopt">Manage</button>` : ''}<button data-v="sell">Sell</button><button data-v="keep">Keep</button></div>`;
+  const line = (r) => `<div class="mh-row"><div class="mh-top"><b>${esc(r.symbol)}</b><span>${fmt(r.qty, r.qty % 1 ? 2 : 0)} × ${P2(r.price)}${r.pnl ? ` · <span class="${r.pnl >= 0 ? 'up' : 'down'}">${money(r.pnl, mk)}</span>` : ''}</span></div>
+      ${r.managed ? `<small class="up">✓ Managed by ${esc(r.managed === 'Monthly ATH' ? 'Momentum' : r.managed)} · stop ${P2(r.stop)}</small>` : `<small class="muted">${r.adopt ? `Fits ${esc(sys(r))}: the app would put a stop in moomoo and sell on a close below ${P2(r.stop)}.` : 'In no system: the app won’t manage it.'}</small>${seg(r)}`}</div>`;
+  box.innerHTML = `<div class="mh"><b class="mh-h">Your moomoo holdings</b><small class="muted"> · pick what happens to each, then Do it</small>
+    ${R.map(line).join('')}
+    ${free.length ? '<button class="au2-big mh-go" data-mhgo="1"></button><div class="mh-sheet" hidden></div>' : ''}</div>`;
+  const paint = () => { box.querySelectorAll('[data-mhs]').forEach((g) => g.querySelectorAll('button').forEach((b) => b.classList.toggle('on', ch[g.dataset.mhs] === b.dataset.v)));
+    const a = Object.values(ch).filter((v) => v === 'adopt').length, s2 = Object.values(ch).filter((v) => v === 'sell').length, go = box.querySelector('[data-mhgo]');
+    if (go) { go.disabled = !(a + s2); go.textContent = a + s2 ? `Do it: ${[a ? `manage ${a}` : '', s2 ? `sell ${s2}` : ''].filter(Boolean).join(' · ')}` : 'Nothing to do (all kept)'; } };
+  box.querySelectorAll('[data-mhs] button').forEach((b) => b.addEventListener('click', () => { ch[b.parentElement.dataset.mhs] = b.dataset.v; box.querySelector('.mh-sheet').hidden = true; paint(); }));
+  paint();
+  const go = box.querySelector('[data-mhgo]'); if (!go) return;
+  go.addEventListener('click', () => {
+    const items = Object.entries(ch).filter(([, v]) => v !== 'keep').map(([symbol, act]) => ({ market: mk, symbol, act })), n = items.length;
+    const sh = box.querySelector('.mh-sheet'); sh.hidden = false;
+    sh.innerHTML = `<p><b>Check before you send (real money):</b></p>${items.some((x) => x.act === 'sell') ? `<p class="muted">Sells go as limit orders a little under the price, so they fill at the market price ${mk === 'ASX' ? 'when ASX opens (10:00)' : 'when the US market opens (09:30 New York)'} unless it falls more than 3% first.</p>` : ''}<ul>${items.map((x) => { const r = R.find((y) => y.symbol === x.symbol);
+        return `<li>${x.act === 'adopt' ? `<b>${esc(x.symbol)}</b>: ${esc(sys(r))} manages it: stop in moomoo, sold on its exit. Buys nothing.` : `<b>Sell ${fmt(r.qty, r.qty % 1 ? 2 : 0)} ${esc(x.symbol)}</b> · about ${money(r.qty * (r.price || 0), mk)}`}</li>`; }).join('')}</ul>
+      <div class="au2-tkrow"><input class="mh-cf" placeholder="Type DO ${n}" autocapitalize="characters"><button class="au2-big stop mh-send">Send</button><button class="au2-big ghost mh-x">Cancel</button></div><div class="mh-res"></div>`;
+    sh.querySelector('.mh-x').addEventListener('click', () => { sh.hidden = true; });
+    sh.querySelector('.mh-send').addEventListener('click', async (ev) => { const b = ev.currentTarget, cf = sh.querySelector('.mh-cf').value;
+      if (cf.trim().toUpperCase() !== `DO ${n}`) { alertMsg(`Type DO ${n} to send.`); return; }
+      b.disabled = true; b.textContent = 'Sending…';
+      try { const r = await lvApi('/api/world/tidy', { method: 'POST', body: JSON.stringify({ items, confirm: cf }), timeout: 120000 });
+        sh.querySelector('.mh-res').innerHTML = `<ul>${(r.results || []).map((x) => `<li class="${x.ok ? 'up' : 'down'}">${x.ok ? '✓' : '✗'} ${esc(x.msg || x.symbol)}</li>`).join('')}</ul><button class="au2-big ghost mh-done">Refresh</button>`;
+        sh.querySelector('.mh-done').addEventListener('click', () => mmHoldFill(el)); b.remove();
+        alertMsg(r.ok ? 'Done - see each line below.' : 'Some were refused - see each line below.', r.ok); }
+      catch (e) { alertMsg(e.message); b.disabled = false; b.textContent = 'Send'; } }); });
 }
 /* 7 Dec 2026 (Amritpal: ETFs on moomoo auto -> "Yes"): ETF ATH on moomoo. The tick turns the pre-open pass on for ETFs (same engine as
    the stock systems: limit at the open capped 3% over the plan close, GTC stop after the fill 15% under the 30-week average, raised daily,
