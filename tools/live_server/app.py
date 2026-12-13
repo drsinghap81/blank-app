@@ -8726,19 +8726,27 @@ def live_pnl(_=Depends(auth)):
         g["real"] = round(g["real"]) if g.pop("has_real") else None; g["unreal"] = round(g["unreal"]) if g.pop("has_unreal") else None
         summ.append(g)
     summ.sort(key=lambda g: (g["ccy"] != "₹", -((g["real"] or 0) + (g["unreal"] or 0))))
-    other = []
+    # 13 Dec 2026 (Amritpal: "It's not showing portfolio of angel unrealized gain"): every Angel holding, at Angel's own average and
+    # price (what the Angel app shows), whether a bot bought it, you bought it under a system, or no system holds it
+    used |= {r.get("name") for r in rows if r["state"] == "open"}
+    other = []; hold = []
     for sym, h in H.items():
-        if sym in used or (J.get(sym) or {}).get("system"):
-            continue
         ltp = h.get("ltp") or h.get("close"); avg = h.get("avg")
-        other.append(dict(symbol=sym, qty=h["qty"], avg=avg, ltp=ltp, unreal=round((float(ltp) - float(avg)) * float(h["qty"])) if ltp and avg else None))
-    other.sort(key=lambda o: -(o["unreal"] or 0))
+        u = round((float(ltp) - float(avg)) * float(h["qty"])) if ltp and avg else None
+        x = dict(symbol=sym, qty=h["qty"], avg=avg, ltp=ltp, unreal=u, value=round(float(ltp) * float(h["qty"])) if ltp else None,
+                 system=(J.get(sym) or {}).get("system"), bot=sym in used)
+        hold.append(x)
+        if sym not in used:
+            other.append(x)
+    other.sort(key=lambda o: -(o["unreal"] or 0)); hold.sort(key=lambda o: -(o["value"] or 0))
     inr = [g for g in summ if g["ccy"] == "₹"]
     tot = dict(real=round(sum(g["real"] or 0 for g in inr)), unreal=round(sum(g["unreal"] or 0 for g in inr)),
                other_unreal=round(sum(o["unreal"] or 0 for o in other)), trades=sum(g["closed"] for g in summ), open=sum(g["open"] for g in summ),
+               angel_unreal=round(sum(o["unreal"] or 0 for o in hold)), angel_value=round(sum(o["value"] or 0 for o in hold)), angel_n=len(hold),
+               angel_cost=round(sum(float(o["avg"] or 0) * float(o["qty"]) for o in hold)),
                unmatched=sum(g["unmatched"] for g in summ))
     return dict(at=ist_now().isoformat(timespec="minutes"), summary=summ, trades=sorted(rows, key=lambda r: -(r.get("exit_t") or r.get("entry_t") or 0)),
-                other=other, total=tot, errors=errs)
+                other=other, holdings=hold, total=tot, errors=errs)
 
 
 class BTChart(BaseModel):

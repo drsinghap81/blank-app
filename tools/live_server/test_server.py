@@ -3144,3 +3144,4 @@ def test_live_pnl(tmp_path):
     assert pfc["match"] == "broker" and "OID1" in pfc["evidence"] and pfc["unreal"] == 1000      # mock ltp 100 vs entry 90
     g = [g for g in j["summary"] if g["bot"] == "Monthly ATH"][0]; assert g["open"] == 1 and g["unreal"] == 1000
     assert any(o["symbol"] == "OWNONE" for o in j["other"]) and not any(o["symbol"] == "PFC" for o in j["other"])
+    assert j["total"]["angel_n"] == len(j["holdings"]) >= 2 and any(o["symbol"] == "PFC" and o["bot"] for o in j["holdings"])
