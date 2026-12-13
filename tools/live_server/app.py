@@ -8624,6 +8624,123 @@ def auto_trades(days: int = 30, _=Depends(auth)):
     return dict(trades=out, summary=summ, total=tot, days=days, errors=errs, at=ist_now().isoformat(timespec="minutes"))
 
 
+def _order_log():
+    """symbol -> [{order_id, side, qty, date}] of every real order the server sent (orders.jsonl 'order' lines), oldest first."""
+    out = {}
+    try:
+        for line in open(os.path.join(DATA, "orders.jsonl")):
+            if '"order"' not in line:
+                continue
+            try:
+                x = json.loads(line)
+            except Exception:  # noqa: BLE001
+                continue
+            if x.get("kind") != "order" or not x.get("symbol"):
+                continue
+            out.setdefault(str(x["symbol"]), []).append(dict(order_id=x.get("order_id"), side=x.get("side"), qty=x.get("qty"),
+                                                             date=x.get("ist_date") or str(x.get("t", ""))[:10]))
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
+@app.get("/api/live/pnl")
+def live_pnl(_=Depends(auth)):
+    """13 Dec 2026 (Amritpal: "All this should be at one place, in fact should display in app, by matching with respective orders placed
+    in each broker"): every LIVE trade since each bot started, per system - realised P&L (the broker fills the bot recorded), open
+    positions marked to the broker's price, the order / fill evidence for each, and the holdings no system owns. Read-only.
+    Match levels: 'broker' = the broker shows it now (Angel holding qty, CoinDCX position, moomoo deal) or the bot stored the broker's
+    fill price; 'order' = an order id is in the server's order log; 'bot' = only the bot's own record (check it in the broker app)."""
+    A = auto_trades(days=36500)
+    T = [t for t in A.get("trades") or [] if t.get("live")]
+    OL = _order_log(); errs = list(A.get("errors") or [])
+    try:
+        acc = account_cached(30); H = {h["symbol"]: h for h in acc.get("holdings") or [] if (h.get("qty") or 0) > 0}
+    except Exception as ex:  # noqa: BLE001
+        acc, H = None, {}; errs.append(f"Angel holdings: {str(ex)[:80]}")
+    J = journal(); used = set()
+    deals = {}
+    try:
+        if getattr(moomoo, "enabled", False):
+            for d in moomoo.us_deals(40) or []:
+                deals.setdefault(str(d.get("sym") or d.get("code") or "").split(".")[-1], []).append(d)
+    except Exception:  # noqa: BLE001
+        pass
+    rows = []
+    for t in T:
+        sym = t.get("name"); mk = t.get("mk"); r = dict(t); r.pop("chart", None)
+        ev = []; lvl = "bot"
+        if mk == "NSE":
+            orders = OL.get(sym) or []
+            if orders:
+                lvl = "order"; ev.append("order id " + ", ".join(str(o["order_id"]) for o in orders[-3:] if o.get("order_id")))
+            if t["state"] == "open":
+                h = H.get(sym); used.add(sym)
+                if h:
+                    lvl = "broker"; ev.append(f"Angel holds {h['qty']}")
+                    ltp = h.get("ltp") or h.get("close")
+                    if ltp and t.get("entry") and t.get("qty"):
+                        r["ltp"] = ltp; r["unreal"] = round((float(ltp) - float(t["entry"])) * float(t["qty"]))
+                else:
+                    ev.append("not in your Angel holdings now")
+        elif mk in ("NFO", "BFO", "MCX"):
+            if t.get("live_entry") is not None or t.get("entry") is not None:
+                lvl = "broker" if t.get("live_entry") is not None or str(t.get("bot", "")).startswith("Top Bottom") else lvl
+                ev.append("fill recorded by the bot")
+        elif mk in ("US", "ASX"):
+            if deals.get(sym):
+                lvl = "broker"; ev.append(f"{len(deals[sym])} moomoo deal(s) in the last 40 days")
+            else:
+                ev.append("moomoo deal older than 40 days or not found")
+        elif mk == "CRYPTO":
+            lvl = "order"; ev.append("CoinDCX order sent by the bot (leg recorded)")
+        r["match"] = lvl; r["evidence"] = " · ".join(ev)
+        if t["state"] == "closed":
+            if t.get("live_entry") is not None and t.get("live_exit") is not None and t.get("qty"):
+                sg = -1 if t.get("side") == "SELL" else 1
+                r["real"] = round((float(t["live_exit"]) - float(t["live_entry"])) * float(t["qty"]) * sg)
+            elif t.get("pnl") is not None:
+                r["real"] = round(float(t["pnl"]))
+        rows.append(r)
+    S = {}
+    for r in rows:
+        g = S.setdefault(r["bot"], dict(bot=r["bot"], mk=r.get("mk"), closed=0, won=0, open=0, real=0.0, unreal=0.0, has_real=False, has_unreal=False,
+                                        ccy="US$" if r.get("mk") == "US" else "A$" if r.get("mk") == "ASX" else "₹", unmatched=0, first=None))
+        g["first"] = min(x for x in (g["first"], r.get("entry_t")) if x) if (g["first"] or r.get("entry_t")) else None
+        if r["state"] == "open":
+            g["open"] += 1
+            if r.get("unreal") is not None:
+                g["unreal"] += r["unreal"]; g["has_unreal"] = True
+        else:
+            g["closed"] += 1
+            v = r.get("real")
+            if v is None and r.get("pnl_ccy") is not None:
+                v = r["pnl_ccy"]
+            if v is not None:
+                g["real"] += float(v); g["has_real"] = True; g["won"] += v > 0
+            elif r.get("pnl_pct") is not None:
+                g["won"] += float(r["pnl_pct"]) > 0
+        g["unmatched"] += r["match"] == "bot"
+    summ = []
+    for g in S.values():
+        g["real"] = round(g["real"]) if g.pop("has_real") else None; g["unreal"] = round(g["unreal"]) if g.pop("has_unreal") else None
+        summ.append(g)
+    summ.sort(key=lambda g: (g["ccy"] != "₹", -((g["real"] or 0) + (g["unreal"] or 0))))
+    other = []
+    for sym, h in H.items():
+        if sym in used or (J.get(sym) or {}).get("system"):
+            continue
+        ltp = h.get("ltp") or h.get("close"); avg = h.get("avg")
+        other.append(dict(symbol=sym, qty=h["qty"], avg=avg, ltp=ltp, unreal=round((float(ltp) - float(avg)) * float(h["qty"])) if ltp and avg else None))
+    other.sort(key=lambda o: -(o["unreal"] or 0))
+    inr = [g for g in summ if g["ccy"] == "₹"]
+    tot = dict(real=round(sum(g["real"] or 0 for g in inr)), unreal=round(sum(g["unreal"] or 0 for g in inr)),
+               other_unreal=round(sum(o["unreal"] or 0 for o in other)), trades=sum(g["closed"] for g in summ), open=sum(g["open"] for g in summ),
+               unmatched=sum(g["unmatched"] for g in summ))
+    return dict(at=ist_now().isoformat(timespec="minutes"), summary=summ, trades=sorted(rows, key=lambda r: -(r.get("exit_t") or r.get("entry_t") or 0)),
+                other=other, total=tot, errors=errs)
+
+
 class BTChart(BaseModel):
     src: str
     exch: str = ""

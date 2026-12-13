@@ -2567,6 +2567,38 @@ async function fwdJournal() {
       why: r.open ? null : (r.st === 'stop' && r.trail ? 'trailed stop hit' : WHY[r.st] || r.st), pnl: Math.round(r.pnl), pnl_pct: r.ret, qty: r.q,
       chart: { src: 'angel', exch: 'NSE', token: '', und: r.sym, iv: 'ONE_DAY' } }; });
 }
+/* 13 Dec 2026 (Amritpal: "What have all live trades made till now in each system including holdings" -> "All this should be at one
+   place, in fact should display in app, by matching with respective orders placed in each broker"): server /api/live/pnl - LIVE trades
+   only, per system: realised P&L (broker fills the bot recorded), open positions at the broker's price, how each is matched to the broker
+   (Angel holding / order id / moomoo deal / CoinDCX leg), and your holdings that no system owns. Read-only. */
+const LPN = { open: false, sel: null };
+async function livePnlBox(host) {
+  let box = host.querySelector('#lpnl'); if (!box) { box = document.createElement('div'); box.id = 'lpnl'; box.className = 'lv-card'; host.prepend(box); }
+  box.innerHTML = '<p class="muted">Loading live results…</p>';
+  let J; try { J = await lvApi('/api/live/pnl', { timeout: 60000 }); } catch (e) { box.innerHTML = /404/.test(e.message) ? '<p class="au3-foot">Live results appear after your server updates.</p>' : `<p class="au3-foot">Live results: ${esc(e.message)}</p>`; return; }
+  const rs = (v, c = '₹') => (v == null ? '–' : `${v >= 0 ? '+' : '−'}${c}${fmt(Math.abs(v), 0, 'en-IN')}`);
+  const cl = (v) => ((v || 0) >= 0 ? 'up' : 'down');
+  const T = J.total || {}; const S = J.summary || [];
+  const MT = { broker: ['✓ broker', 'up'], order: ['order id', ''], bot: ['bot only', 'down'] };
+  const tm = (s) => (s ? new Date(s * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: '2-digit' }) : '–');
+  const rows = S.map((g) => `<tr data-lps="${esc(g.bot)}" style="cursor:pointer"><td><b>${esc(g.bot)}</b><div class="muted" style="font-size:12px">${g.closed} closed${g.open ? ` · ${g.open} open` : ''}${g.closed ? ` · won ${fmt(g.won / g.closed * 100, 0)}%` : ''}${g.first ? ' · since ' + tm(g.first) : ''}${g.unmatched ? ` · <span class="down">${g.unmatched} not matched</span>` : ''}</div></td>
+    <td class="${cl(g.real)}">${rs(g.real, g.ccy)}</td><td class="${cl(g.unreal)}">${g.open ? rs(g.unreal, g.ccy) : '–'}</td></tr>`).join('');
+  const sel = LPN.sel && (J.trades || []).filter((t) => t.bot === LPN.sel);
+  const trows = sel ? sel.map((t) => { const m = MT[t.match] || ['?', '']; return `<tr><td><b>${esc(t.name)}</b> <span class="chip ${t.side === 'SELL' ? 'sell' : 'buy'}">${esc(t.side || '')}</span><div class="muted" style="font-size:12px">${tm(t.entry_t)}${t.exit_t ? ' → ' + tm(t.exit_t) : ' · open'}${t.why ? ' · ' + esc(t.why) : ''}</div></td>
+      <td class="${cl(t.state === 'open' ? t.unreal : t.real)}">${t.state === 'open' ? rs(t.unreal) : rs(t.real ?? t.pnl_ccy)}</td><td><span class="${m[1]}">${m[0]}</span><div class="muted" style="font-size:11px">${esc(t.evidence || '')}</div></td></tr>`; }).join('') : '';
+  const O = J.other || [];
+  box.innerHTML = `<h2 style="margin:0 0 4px">Live results · real money</h2>
+    <p class="lv-sub">Only trades that went to a broker, since each system started. Realised = closed trades at the broker fills the bot recorded (before charges); open = marked at the broker's price now.</p>
+    <section class="summary"><div class="stat"><b class="${cl(T.real)}">${rs(T.real)}</b><span>realised, India + crypto (${T.trades || 0} trades)</span></div>
+      <div class="stat"><b class="${cl(T.unreal)}">${rs(T.unreal)}</b><span>open system positions (${T.open || 0})</span></div>
+      <div class="stat"><b class="${cl(T.other_unreal)}">${rs(T.other_unreal)}</b><span>your other holdings (${O.length})</span></div></section>
+    ${S.length ? `<div style="overflow-x:auto"><table class="mini"><thead><tr><th>System (tap for trades)</th><th>Realised</th><th>Open</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="au3-foot">No live trades yet.</p>'}
+    ${sel ? `<h3 class="au3-h">${esc(LPN.sel)} · live trades <button class="more" data-lpx="1" style="float:right">Close</button></h3><div style="overflow-x:auto"><table class="mini"><thead><tr><th>Trade</th><th>P&amp;L</th><th>Broker match</th></tr></thead><tbody>${trows}</tbody></table></div>` : ''}
+    ${O.length ? `<details class="info"><summary>Your other holdings (no system) · ${rs(T.other_unreal)}</summary><table class="mini"><thead><tr><th>Stock</th><th>Qty × avg</th><th>Now</th><th>P&amp;L</th></tr></thead><tbody>${O.map((o) => `<tr><td>${esc(o.symbol)}</td><td>${fmt(o.qty, 0, 'en-IN')} × ${fmt(o.avg || 0, 2, 'en-IN')}</td><td>${o.ltp ? fmt(o.ltp, 2, 'en-IN') : '–'}</td><td class="${cl(o.unreal)}">${rs(o.unreal)}</td></tr>`).join('')}</tbody></table></details>` : ''}
+    <p class="au3-foot">Broker match: <b class="up">✓ broker</b> = the broker shows it (Angel holding, moomoo deal) or the bot stored the broker's fill; <b>order id</b> = an order the server sent is on record; <b class="down">bot only</b> = check it in the broker app. US / ASX rows are in their own currency and not in the ₹ totals. Updated ${esc(J.at || '')}.${(J.errors || []).length ? ' Not read: ' + esc(J.errors.join(' · ')) : ''}</p>`;
+  box.querySelectorAll('[data-lps]').forEach((r) => r.addEventListener('click', () => { LPN.sel = LPN.sel === r.dataset.lps ? null : r.dataset.lps; livePnlBox(host); }));
+  const x = box.querySelector('[data-lpx]'); if (x) x.addEventListener('click', () => { LPN.sel = null; livePnlBox(host); });
+}
 async function loadJournal() {
   const el = $('#view-journal'); if (!el) return;
   if (!isOwner()) { el.innerHTML = '<p class="empty">The journal needs your server login.</p>'; return; }
@@ -2633,6 +2665,7 @@ async function loadJournal() {
       ${(J.errors || []).length ? `<p class="au3-foot">Not read: ${esc(J.errors.join(' · '))}</p>` : ''}
       <p class="au3-foot">Paper books show their own P&amp;L after the bot's cost; live trades show the broker's fills where the bot records them (before charges). Crypto books other than the ETH squeeze show % moves only.</p></div>`;
     el.querySelectorAll('[data-js]').forEach((b) => b.addEventListener('click', () => { JR.sel = b.dataset.js; JR.f = 'all'; loadJournal(); window.scrollTo(0, 0); }));
+    livePnlBox(el);
     const cb = el.querySelector('[data-jcsv]'); if (cb) cb.addEventListener('click', () => csv(T, 'bot_trade_journal.csv'));
   }
   el.querySelectorAll('[data-jd]').forEach((b) => b.addEventListener('click', () => { JR.d = +b.dataset.jd; loadJournal(); }));

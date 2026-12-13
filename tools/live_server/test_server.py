@@ -3130,3 +3130,17 @@ def test_factor_rotation(tmp_path):
     assert any(e["symbol"] == "ALPHA" and e.get("system") == "Factor rotation" for e in P.get("exits") or [])
     assert A._switch_one("alloc:fr", False, {}) == "Factor rotation" and A.alloc()["fr"] == 0
     os.environ["PLAN_FILE"] = os.path.join(HERE, "..", "..", "data", "scan", "trade_plan.json")
+
+
+def test_live_pnl(tmp_path):
+    """13 Dec 2026: /api/live/pnl - live trades per system with realised / open P&L and the broker evidence, plus holdings no system owns."""
+    A, c = client(tmp_path)
+    h = {"Authorization": "Bearer " + c.post("/api/login", json={"password": "pw"}).json()["token"]}
+    A.broker.hold.update({"PFC": 100, "OWNONE": 10})
+    J = A.journal(); J["PFC"] = dict(system="Monthly ATH", auto=True, qty=100, entry=90.0, state="open", filled="2026-12-01"); A.save_journal(J)
+    A.log("order", order_id="OID1", symbol="PFC", side="BUY", qty=100, ist_date="2026-12-01")
+    j = c.get("/api/live/pnl", headers=h).json()
+    pfc = [r for r in j["trades"] if r.get("name") == "PFC"][0]
+    assert pfc["match"] == "broker" and "OID1" in pfc["evidence"] and pfc["unreal"] == 1000      # mock ltp 100 vs entry 90
+    g = [g for g in j["summary"] if g["bot"] == "Monthly ATH"][0]; assert g["open"] == 1 and g["unreal"] == 1000
+    assert any(o["symbol"] == "OWNONE" for o in j["other"]) and not any(o["symbol"] == "PFC" for o in j["other"])
