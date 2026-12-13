@@ -3069,3 +3069,31 @@ def test_condor_adopt(tmp_path):
     bot._manage(p, condor_bot.now_ist().date() + timedelta(days=10), "11:00")   # 20 days left -> the 21-day exit
     assert p.get("closing") and {o[1] for o in b.orders} == {"BUY"} and len(b.orders) == 2
     assert {o[3] for o in b.orders} == {"CARRYFORWARD"}            # 10 Dec 2026: condor legs are carry-forward, never INTRADAY
+
+
+def test_factor_rotation(tmp_path):
+    """13 Dec 2026: Factor rotation - one index ETF at your % of capital (0% = not bought by itself), Go live = 10%, and its sell only
+    ever applies to units the app bought for Factor rotation (never an index ETF you hold yourself)."""
+    import json as _j
+    P0 = _j.load(open(os.path.join(HERE, "..", "..", "data", "scan", "trade_plan.json")))
+    P0["swing"] = [r for r in P0.get("swing") or [] if r.get("bucket") != "fr"] + [dict(
+        id="FR-JUNIORBEES-2026-11-30", symbol="JUNIORBEES", name="Nifty Next 50", system="Factor rotation", bucket="fr", kind="FR",
+        order="LIMIT", when="next open", side="BUY", price=800.0, ref=792.0, stop=554.4, exit_rule="x", note="x", score=0, rank=1, risk_pct=30.0)]
+    P0["exits"] = list(P0.get("exits") or []) + [dict(id="EXIT-FR-ALPHA-2026-11-30", symbol="ALPHA", system="Factor rotation", side="SELL",
+                                                      order="LIMIT", when="next open", ref=None, why="pick changed")]
+    pf = tmp_path / "plan.json"; pf.write_text(_j.dumps(P0))
+    A, c = client(tmp_path); os.environ["PLAN_FILE"] = str(pf); A = importlib.reload(A); A.PW_HASH = A.make_hash("pw")
+    from fastapi.testclient import TestClient
+    c = TestClient(A.app); h = {"Authorization": "Bearer " + c.post("/api/login", json={"password": "pw"}).json()["token"]}
+    A.broker.hold["ALPHA"] = 100                                          # an ALPHA holding the app did not buy for Factor rotation
+    P = c.get("/api/plan", headers=h).json()
+    fr = [r for r in P["rows"] if r["bucket"] == "fr"]; assert fr and (fr[0]["skip"] or fr[0]["qty"] == 0 or fr[0].get("outside"))
+    assert not any(e["symbol"] == "ALPHA" and e.get("system") == "Factor rotation" for e in P.get("exits") or [])
+    assert A._switch_one("alloc:fr", True, {}) == "Factor rotation" and A.alloc()["fr"] == A.FR_ON_PCT
+    P = c.get("/api/plan", headers=h).json(); r = [r for r in P["rows"] if r["bucket"] == "fr"][0]
+    assert not r["skip"] and r["qty"] == int(0.10 * P["capital"] // 800.0), r
+    J = A.journal(); J["ALPHA"] = dict(system="Factor rotation", qty=100, entry=50.0, state="open"); A.save_journal(J)
+    P = c.get("/api/plan", headers=h).json()
+    assert any(e["symbol"] == "ALPHA" and e.get("system") == "Factor rotation" for e in P.get("exits") or [])
+    assert A._switch_one("alloc:fr", False, {}) == "Factor rotation" and A.alloc()["fr"] == 0
+    os.environ["PLAN_FILE"] = os.path.join(HERE, "..", "..", "data", "scan", "trade_plan.json")

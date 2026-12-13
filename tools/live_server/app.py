@@ -100,10 +100,11 @@ def swing_risk() -> float:
 # swing buckets keep SWING_RESERVE in cash). NSE 2017-26 one-account test: Momentum <= 60% + Trend 9/21 <= 40% 23.1%/yr,
 # worst fall -21.4%, vs Momentum alone 17.3%, -16.8%. Top Bottom runs on pledge margin (its own bot), not this cash.
 BUCKETS = {"mom": 100, "tf": 100, "t9": 0, "rt": 0, "pt": 0, "vcp": 0, "my": 0, "s1": 0, "wc": 0, "tb": 100, "pr": 0, "fl": 0, "gd": 0,
-           "wk": 0, "dc": 0, "l2": 0, "etf": 0, "tl": 0}   # 6 Dec 2026: etf = India ETFs on the monthly ATH rules (Auto tick, off = your call)   # 5 Dec 2026: Weekly cup / Daily cup / 2nd landing - paper (0% = your call only) until ticked live   # optimised 9 Nov (trade_plan.buckets); pr = Pulse rotation trial (22 Nov, starts at 0%); fl / gd = Flags / Gold (26 Nov, start at 0%)
+           "wk": 0, "dc": 0, "l2": 0, "etf": 0, "tl": 0, "fr": 0}   # 6 Dec 2026: etf = India ETFs on the monthly ATH rules (Auto tick, off = your call)   # 5 Dec 2026: Weekly cup / Daily cup / 2nd landing - paper (0% = your call only) until ticked live   # optimised 9 Nov (trade_plan.buckets); pr = Pulse rotation trial (22 Nov, starts at 0%); fl / gd = Flags / Gold (26 Nov, start at 0%)
 PR_N = 10          # Pulse rotation: equal weight, your % / 10 a stock
+FR_ON_PCT = 10.0   # 13 Dec 2026: Factor rotation (one index ETF) - Go live sets 10% of capital; change it in Systems & allocation
 ALLOC_V = 3         # 24 Nov 2026 (Amritpal: "Remove capital split"): no caps on Momentum / Trend 9/21; older saved splits are dropped
-SYS_BUCKET = {"Weekly trendline": "tl", "ETF ATH": "etf", "Weekly cup": "wk", "Daily cup": "dc", "2nd landing": "l2", "Monthly ATH": "mom", "Trend 9/21": "tf", "9/21 trend": "t9", "Breakout retest": "rt", "Bottom pattern": "pt", "VCP": "vcp", "My pick": "my", "Pulse rotation": "pr", "Flag breakout": "fl", "Gold": "gd"}
+SYS_BUCKET = {"Factor rotation": "fr", "Weekly trendline": "tl", "ETF ATH": "etf", "Weekly cup": "wk", "Daily cup": "dc", "2nd landing": "l2", "Monthly ATH": "mom", "Trend 9/21": "tf", "9/21 trend": "t9", "Breakout retest": "rt", "Bottom pattern": "pt", "VCP": "vcp", "My pick": "my", "Pulse rotation": "pr", "Flag breakout": "fl", "Gold": "gd"}
 GOLD_SYM = ENV.get("GOLD_SYM", "GOLDBEES")
 GOLD_BAND = 0.85     # 26 Nov 2026: the Gold sleeve is topped up when it is under 85% of its target (your % of capital)
 STOP_KINDS = ("ATH_STOP", "TF_STOP", "VCP_STOP", "PAT_STOP", "ADD_STOP", "WK_STOP", "DC_STOP")   # buy-stop rows (stop-limit day orders); PAT_STOP 25 Nov 2026; ADD_STOP 2 Dec 2026
@@ -653,7 +654,7 @@ def record_exit(sym, sell_px):
 # Kinds whose Angel stop sits AT the plan stop (the system sells there in its backtest). The others (Monthly ATH, Trend 9/21 buy-stops)
 # exit on a closing signal, so their GTT is a safety net ATH_NET_PCT below. 13 Dec 2026 (Amritpal: "Yes"): Weekly cup (WK_STOP),
 # Daily cup (DC_STOP) and 2nd landing (L2) added - they were left on the 15% net by omission when built on 5 Dec.
-EXACT_STOP = ("T921", "RETEST", "PATTERN", "PAT_STOP", "VCP", "VCP_STOP", "MY_GTT", "PR", "FLAG", "BASKET", "TL", "WK_RT",
+EXACT_STOP = ("FR", "T921", "RETEST", "PATTERN", "PAT_STOP", "VCP", "VCP_STOP", "MY_GTT", "PR", "FLAG", "BASKET", "TL", "WK_RT",
               "WK_STOP", "DC_STOP", "L2")
 
 
@@ -2038,7 +2039,8 @@ def sized(acc=None):
     room = {k: AL[k] / 100 * cap - expo.get(k, 0.0) for k in AL}
     pr_open = [s for s in sys_open if J[s].get("system") == "Pulse rotation"]          # Pulse rotation: its own 10 slots
     etf_open = [s for s in sys_open if J[s].get("system") == "ETF ATH"]                 # 6 Dec 2026: ETFs have their own 5 places
-    ath_open = [s for s in sys_open if s not in sw_open and s not in pr_open and s not in etf_open]
+    fr_open = [s for s in sys_open if J[s].get("system") == "Factor rotation"]          # 13 Dec 2026: one index ETF, own place
+    ath_open = [s for s in sys_open if s not in sw_open and s not in pr_open and s not in etf_open and s not in fr_open]
     slots = max(0, N - len(ath_open)); sw_slots = max(0, SWING_MAX - len(sw_open))
     cash = min(acc["cash"], float(acc.get("own_cash", acc["cash"])))     # 5 Dec 2026: option premium you owe back is not spendable cash
     rows = []; SV = surv_load()
@@ -2049,7 +2051,7 @@ def sized(acc=None):
     for r in plan_rows(P):
         E = r.get("trigger") or r["price"]; stop = r["stop"]
         q = 0; why = ""
-        if r.get("kind") == "WATCH" or not (r.get("order") or r.get("kind") in ("MY_GTT", "PR", "GOLD")):
+        if r.get("kind") == "WATCH" or not (r.get("order") or r.get("kind") in ("MY_GTT", "PR", "GOLD", "FR")):
             # 26 Nov 2026: watch-only plan rows (industry-lane skip, low breakout volume, waiting for a close) are never bought
             why = "watch only: " + (r.get("note") or "not a buy signal")[:140]
         elif r["symbol"] in held:
@@ -2060,6 +2062,10 @@ def sized(acc=None):
             why = f"RSI gate: {r.get('rsi_why') or 'weekly RSI under 60'}"
         elif r["symbol"] in J and J[r["symbol"]].get("state") == "pending":
             why = "order sent - waiting for the fill"
+        elif r.get("bucket") == "fr" and E > 0:          # 13 Dec 2026: Factor rotation = your % of capital in one index ETF (no 10% stock cap)
+            q = math.floor(min(AL.get("fr", 0) / 100 * cap, MAX_ORDER_VALUE) / E)
+            if q <= 0:
+                why = "Factor rotation is at 0% - tick it live in Auto or set a % in Systems & allocation" if AL.get("fr", 0) <= 0 else "too small for one unit"
         elif r.get("bucket") == "pr" and E > 0:          # 22 Nov 2026: equal weight = your Pulse rotation % / 10 a stock
             q = math.floor(min(AL.get("pr", 0) / 100 * cap / PR_N, MAX_POS_PCT * cap, MAX_ORDER_VALUE) / E)
             if q <= 0:
@@ -2112,6 +2118,22 @@ def sized(acc=None):
                 r["qty"], r["value"] = q, round(q * E0, 0); r["note"] = r.get("note", "") + " · cut to your cash"
             r["pct_cap"] = round(r["qty"] * E0 / cap * 100, 1) if cap else None
             left -= r["value"]; continue
+        if bk == "fr":                                     # 13 Dec 2026: one ETF at a time, its own room, cash only
+            if fr_open:
+                r["skip"] = "Factor rotation already holds %s - it is sold first when the pick changes" % fr_open[0]; continue
+            if r["value"] > room.get("fr", 0) + 1:
+                q = math.floor(max(0.0, room.get("fr", 0)) / E0)
+                if q <= 0:
+                    r["skip"] = "bucket full (Factor rotation max %g%% of capital)" % AL.get("fr", 0); continue
+                r["qty"], r["value"] = q, round(q * E0, 0)
+            if r["value"] > left:
+                q = math.floor(max(0.0, left) / E0)
+                if q <= 0 or q < 0.25 * r["qty"]:
+                    r["skip"] = "not enough cash"; continue
+                r["qty"], r["value"] = q, round(q * E0, 0); r["note"] = r.get("note", "") + " · cut to your cash"
+            r["risk_amt"] = round(r["qty"] * (E0 - r["stop"]), 0) if r.get("stop") else None
+            r["pct_cap"] = round(r["qty"] * E0 / cap * 100, 1) if cap else None
+            left -= r["value"]; room["fr"] = room.get("fr", 0) - r["value"]; continue
         if bk == "pr":                                     # own slots (10) and room; no swing reserve / ATH slot rules
             if len(pr_open) + pr_used >= PR_N:
                 r["skip"] = "Pulse rotation already holds %d stocks" % PR_N; continue
@@ -2173,7 +2195,9 @@ def sized(acc=None):
         left -= r["value"]; used += 1; room[bk] = room.get(bk, 0) - r["value"]
     # an exit applies to the system the app bought the stock under (holdings bought elsewhere get every exit listed)
     ex = [dict(e, qty=held.get(e["symbol"], 0)) for e in P.get("exits") or [] if held.get(e["symbol"], 0) > 0
-          and (e["symbol"] not in J or not J[e["symbol"]].get("system") or J[e["symbol"]]["system"] == e.get("system"))]
+          and (e["symbol"] not in J or not J[e["symbol"]].get("system") or J[e["symbol"]]["system"] == e.get("system"))
+          # 13 Dec 2026: a Factor rotation sell only ever sells the ETF units the app bought for it - never an index ETF you hold yourself
+          and (e.get("system") != "Factor rotation" or (J.get(e["symbol"]) or {}).get("system") == "Factor rotation")]
     have = {x["symbol"] for x in ex}
     ex += [dict(x, qty=held.get(x["symbol"], 0)) for x in adopted_exits(J, held) if x["symbol"] not in have]
     have = {x["symbol"] for x in ex}
@@ -3644,7 +3668,7 @@ def auto_status() -> dict:
     except Exception:  # noqa: BLE001
         cdl = None
     try:
-        AL_ = alloc(); swl = {k: float(AL_.get(k, 0) or 0) > 0 for k in ("wk", "dc", "l2", "mom", "tf", "etf", "tl")}
+        AL_ = alloc(); swl = {k: float(AL_.get(k, 0) or 0) > 0 for k in ("wk", "dc", "l2", "mom", "tf", "etf", "tl", "fr")}
     except Exception:  # noqa: BLE001
         swl = {}
     return dict(**{k: bool(c.get(k)) for k in AUTO_PARTS}, tb=tb, opt_trader_live=otr, turtle=tml, orders_live=is_live(), condor_live=cdl, swing_live=swl,
@@ -4357,11 +4381,11 @@ def _switch_one(rid, on, c):
         _tb_set_auto(inst, on); return f"Top Bottom {TB_NAME.get(inst, inst)}"
     if rid.startswith("alloc:"):           # 5 Dec 2026: Weekly cup / Daily cup / 2nd landing - live = automatic buys (100%), off = paper
         bk = rid[6:]
-        if bk not in ("wk", "dc", "l2", "mom", "tf", "etf", "tl"):         # 6 Dec 2026: Momentum and Trend 9/21 get their own Auto rows too
+        if bk not in ("wk", "dc", "l2", "mom", "tf", "etf", "tl", "fr"):         # 6 Dec 2026: Momentum and Trend 9/21 get their own Auto rows too
             raise ValueError("unknown system")
         cfg = _picks_cfg(); al = dict(cfg.get("alloc") or {}) if cfg.get("alloc_v") == ALLOC_V else {}
-        al[bk] = 100.0 if on else 0.0; cfg.update(alloc=al, alloc_v=ALLOC_V, at=time.time())
-        json.dump(cfg, open(os.path.join(DATA, "picks.json"), "w")); return {"wk": "Weekly cup", "dc": "Daily cup", "l2": "2nd landing", "mom": "Momentum", "tf": "Trend 9/21", "etf": "ETFs", "tl": "Weekly trendline"}[bk]
+        al[bk] = (FR_ON_PCT if bk == "fr" else 100.0) if on else 0.0; cfg.update(alloc=al, alloc_v=ALLOC_V, at=time.time())
+        json.dump(cfg, open(os.path.join(DATA, "picks.json"), "w")); return {"wk": "Weekly cup", "dc": "Daily cup", "l2": "2nd landing", "mom": "Momentum", "tf": "Trend 9/21", "etf": "ETFs", "tl": "Weekly trendline", "fr": "Factor rotation"}[bk]
     if rid == "opt_trader":
         otr_job().set_live(bool(on)); return "option trader"
     if rid == "turtle":
@@ -7304,6 +7328,8 @@ def exit_alerts():
         sym = e.get("symbol")
         if sym in J and J[sym].get("system") and e.get("system") and J[sym]["system"] != e.get("system"):
             continue                                   # an exit for a different system than the one holding it
+        if e.get("system") == "Factor rotation" and (J.get(sym) or {}).get("system") != "Factor rotation":
+            continue                                   # 13 Dec 2026: only the ETF units the app bought for Factor rotation
         if held.get(sym, 0) > 0:
             alert("exit", sym, f"Sell signal ({e.get('system') or 'system'}): {e.get('why') or 'exit rule met'}. Sell {held[sym]} at the next open.",
                   key=f"exit:{sym}:{P.get('asof')}")

@@ -23,7 +23,18 @@ NAMES = {"NIFTY 50": "Nifty 50", "NIFTY NEXT 50": "Nifty Next 50", "NIFTY MIDCAP
          "NIFTY500 VALUE 50": "Nifty500 Value 50", "NIFTY100 QUALITY 30": "Nifty100 Quality 30", "NIFTY100 LOW VOLATILITY 30": "Nifty100 Low Volatility 30",
          "NIFTY ALPHA 50": "Nifty Alpha 50", "NIFTY DIVIDEND OPPORTUNITIES 50": "Nifty Dividend Opportunities 50", "NIFTY100 EQUAL WEIGHT": "Nifty100 Equal Weight",
          "NIFTY ALPHA QUALITY VALUE LOW-VOLATILITY 30": "Nifty Alpha Quality Value Low-Volatility 30", "NIFTY200 MOMENTUM 30": "Nifty200 Momentum 30"}
-BENCH = "NIFTY 500"; KEEP = list(NAMES) + [BENCH]
+BENCH = "NIFTY 500"
+# 13 Dec 2026 (Amritpal: "Create provision for live"): the live book can only hold an index with a listed ETF, so it ranks these 6
+# (symbols as used in tools/fund_scan.py). Backtest Jan 2019 - Nov 2026: monthly 19.3%/yr, worst fall -25.5%; yearly 16.6%, -35%
+# (Nifty 500 14.9%, -29%); from Dec 2021 monthly 16.2% (Nifty 500 12.1%). The 12-index paper books stay as tested.
+ETF = {"NIFTY NEXT 50": "JUNIORBEES", "NIFTY ALPHA 50": "ALPHA", "NIFTY100 LOW VOLATILITY 30": "LOWVOLIETF", "NIFTY50 VALUE 20": "NV20BEES",
+       "NIFTY200 MOMENTUM 30": "MOMOMENTUM", "NIFTY MIDCAP 100": "MOM100"}
+# sector indices kept too, for the cheap / fair / expensive tags (tools/valuation.py)
+SECT = ["NIFTY AUTO", "NIFTY BANK", "NIFTY PRIVATE BANK", "NIFTY PSU BANK", "NIFTY FINANCIAL SERVICES", "NIFTY CAPITAL MARKETS", "NIFTY IT", "NIFTY FMCG",
+        "NIFTY PHARMA", "NIFTY HEALTHCARE INDEX", "NIFTY METAL", "NIFTY ENERGY", "NIFTY OIL & GAS", "NIFTY REALTY", "NIFTY MEDIA", "NIFTY CONSUMER DURABLES",
+        "NIFTY INDIA CONSUMPTION", "NIFTY INFRASTRUCTURE", "NIFTY COMMODITIES", "NIFTY CPSE", "NIFTY PSE", "NIFTY MNC", "NIFTY SERVICES SECTOR",
+        "NIFTY INDIA MANUFACTURING", "NIFTY INDIA DEFENCE", "NIFTY CHEMICALS", "NIFTY MIDCAP 150", "NIFTY SMALLCAP 250"]
+KEEP = list(NAMES) + [BENCH] + SECT
 
 
 def nse_day(d):
@@ -79,11 +90,11 @@ def frames(H):
     return C, P, Y, R, RP
 
 
-def rank_at(i, R, RP, C):
+def rank_at(i, R, RP, C, only=None):
     """the backtest's 'cheapest' rule at row i: percentile of today's relative P/E within this index's own history before today"""
     out = []
     for v in NAMES:
-        if v == "NIFTY 50" or v not in R.columns:
+        if v == "NIFTY 50" or v not in R.columns or (only and v not in only):
             continue
         if i < 12 or R[v].iloc[i - 12:i + 1].isna().any():
             continue
@@ -94,12 +105,12 @@ def rank_at(i, R, RP, C):
     return sorted(out, key=lambda r: r["pct"])
 
 
-def book(R, RP, C, start, yearly):
+def book(R, RP, C, start, yearly, only=None):
     idx = R.index; ts = idx[idx >= start]; hold = None; rows = []
     for a, b in zip(ts[:-1], ts[1:]):
         i = idx.get_loc(a)
         if hold is None or not yearly or a.month == 12:
-            rk = rank_at(i, R, RP, C)
+            rk = rank_at(i, R, RP, C, only)
             if rk:
                 hold = rk[0]["ix"]
         r = R[hold].loc[b] if hold else np.nan
@@ -144,6 +155,8 @@ def main():
     bench = R[BENCH]
     bt_m, bt_y = book(R, RP, C, BT_START, False), book(R, RP, C, BT_START, True)
     fw_m, fw_y = book(R, RP, C, START, False), book(R, RP, C, START, True)
+    bt_l, fw_l = book(R, RP, C, BT_START, False, ETF), book(R, RP, C, START, False, ETF)
+    rkl = rank_at(i, R, RP, C, ETF); pick_l = rkl[0]["ix"] if rkl else None
     pick_m = rk[0]["ix"] if rk else None
     pick_y = fw_y[-1]["hold"] if fw_y else pick_m          # the yearly book keeps its December pick
     if last.month == 12 or not fw_y:
@@ -158,6 +171,10 @@ def main():
                             forward=fw_m, fwd=summ(fw_m, bench), backtest=summ(bt_m, bench)),
                yearly=dict(pick=pick_y, name=NAMES.get(pick_y), next_check=f"{last.year if last.month < 12 else last.year + 1}-12-31",
                            forward=fw_y, fwd=summ(fw_y, bench), backtest=summ(bt_y, bench)),
+               live=dict(pick=pick_l, name=NAMES.get(pick_l), etf=ETF.get(pick_l), close=None if pick_l is None else round(float(C[pick_l].iloc[-1]), 2),
+                         decided=last.strftime("%Y-%m-%d"), prev=fw_l[-1]["hold"] if fw_l else None, prev_etf=ETF.get(fw_l[-1]["hold"]) if fw_l else None,
+                         next_check=(last + pd.offsets.MonthEnd(1)).strftime("%Y-%m-%d"), forward=fw_l, fwd=summ(fw_l, bench), backtest=summ(bt_l, bench),
+                         etfs=ETF),
                live_pick=live_pick, live_name=NAMES.get(live_pick), table=table, start=START)
     json.dump(out, open(OUT, "w"), indent=1)
     print("factor rotation:", out["asof"], "monthly pick", out["monthly"]["name"], "| yearly", out["yearly"]["name"], "| live", out["live_name"],

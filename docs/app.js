@@ -292,6 +292,7 @@ async function loadFactor() {
   <div class="card pad"><h3 style="margin:0 0 6px">Factor rotation · paper</h3>
     <p class="muted" style="margin:0">${esc(J.rule)} Buy it through an ETF or index fund on that index. Tested on 8 years only (2018–26, 12 indices, 6 rules tried); no costs or tax in the test. Paper until a forward record builds up.</p>
     ${J.live_name && J.live_name !== J.monthly.name ? `<div class="status open" style="margin-top:6px">On the latest day the cheapest is <b>${esc(J.live_name)}</b>; the switch happens only on a month-end check.</div>` : ''}</div>
+  ${J.live ? card('l', `Live book · ETFs only${J.live.etf ? ' · <b>' + esc(J.live.etf) + '</b>' : ''}`, J.live, `Ranks only the 6 indices with a listed ETF (${Object.entries(J.live.etfs || {}).map(([k, v]) => esc(v)).join(', ')}). This is what <b>Auto › Factor rotation</b> buys when you tick it live (10% of capital; change the % in Systems & allocation): the ETF at the next open after a month end, the old one sold when the pick changes. Safety stop 30% below (not in the test).`) : ''}
   ${card('m', 'Monthly switch', J.monthly, 'Checked at every month end.')}
   ${card('y', 'Yearly switch (long-term tax)', J.yearly, 'Checked only at the December month end, so gains are usually held over a year.')}
   <div class="card pad"><h3 style="margin:0 0 6px">Ranking at ${esc(J.asof)}</h3>
@@ -2990,7 +2991,7 @@ async function loadAuto(snap) {
     ['India', [
       { id: 'stock_sell', n: 'Stock sells', s: `09:16 IST · sells system exits${nEx != null ? ` · ${nEx ? nEx + ' due now' : 'none due'}` : ''}`, on: !!A.stock_sell, kind: 'part' },
       { id: 'stock_buy', n: 'Stock buys', s: `09:20 IST · buys the plan's picks${PV ? ` · <b>next: ${(PV.buys || []).length ? (PV.buys || []).length + ' buy' + ((PV.buys || []).length > 1 ? 's' : '') : 'none'}</b>` : nBuy != null ? ` · ${nBuy} waiting` : ''}`, on: !!A.stock_buy, kind: 'part' },
-      ...[['mom', 'Momentum · monthly ATH', 'month closes at an all-time high after a 2-year base → buy at the open · 30-week SMA exit'], ['tf', 'Trend 9/21', 'cup near the high, 9 EMA over 21 → limit buy · 21 EMA / 5-day low exit'], ['wk', 'Weekly cup', 'week closes above its cup rim → buy-stop 5 sessions · 30-week SMA exit'], ['dc', 'Daily cup', 'day closes above its cup rim → buy-stop 5 sessions · Supertrend exit'], ['l2', '2nd landing', '2nd 20 SMA band landing on watched stocks → buy next open · out after 10 sessions'], ['tl', 'Weekly trendline', 'week closes above the cup\'s down-trendline (early entry) with volume → buy next open · 4-week-low stop · 10-week SMA exit'], ['etf', 'ETFs · India · monthly ATH', 'one ETF per index, monthly close above its ATH → buy at the open · 30-week average exit · max 5 · not separately tested on ETFs']]
+      ...[['mom', 'Momentum · monthly ATH', 'month closes at an all-time high after a 2-year base → buy at the open · 30-week SMA exit'], ['tf', 'Trend 9/21', 'cup near the high, 9 EMA over 21 → limit buy · 21 EMA / 5-day low exit'], ['wk', 'Weekly cup', 'week closes above its cup rim → buy-stop 5 sessions · 30-week SMA exit'], ['dc', 'Daily cup', 'day closes above its cup rim → buy-stop 5 sessions · Supertrend exit'], ['l2', '2nd landing', '2nd 20 SMA band landing on watched stocks → buy next open · out after 10 sessions'], ['tl', 'Weekly trendline', 'week closes above the cup\'s down-trendline (early entry) with volume → buy next open · 4-week-low stop · 10-week SMA exit'], ['fr', 'Factor rotation', 'month end: the cheapest of 6 factor-index ETFs vs its own P/E history → buy at the open · sold when the pick changes · Go live = 10% of capital'], ['etf', 'ETFs · India · monthly ATH', 'one ETF per index, monthly close above its ATH → buy at the open · 30-week average exit · max 5 · not separately tested on ETFs']]
         .map(([k, n, d]) => { const lv = (A.swing_live || {})[k] ?? ['mom', 'tf'].includes(k);   /* an older server has no mom / tf key: they are on (100%) */
           return { id: 'alloc:' + k, n: `${n}${lv ? '' : ' · paper'}`, s: `${d}${swRec(k)}${lv ? ' · buys by itself' : ' · OFF = your call: open a signal\'s chart in Trade and buy it yourself'}`, on: !!lv, kind: 'alloc', sys: k }; }).map((r) => ({ ...r, s: r.s + pvTxt(r.sys) })),
       { id: 'stock_clean', n: 'Clean-up sells', s: `09:17 IST · sells holdings no live system manages (My pick, switched-off systems, no system)${CAP && CAP.clean ? ` · ${CAP.clean.length ? CAP.clean.length + ' now, ₹' + fmt(CAP.clean_value, 0, 'en-IN') : 'none now'}` : ''}`, on: !!A.stock_clean, kind: 'part' },
@@ -7857,6 +7858,7 @@ async function loadPortfolio() {
   $('#title').textContent = 'My portfolio';
   const el = $('#view-pf');
   if (!state.pf) { el.innerHTML = '<p class="muted pad">Loading prices…</p>'; state.pf = await pfPrices(); }
+  if (!state.valu) state.valu = await getJSON(MAIN + 'data/scan/valuation.json', 'valuation').catch(() => null);   // 13 Dec 2026: cheap / fair / expensive tags
   // connected to your server: the list always follows Angel (11 Nov 2026 — an older saved list had stocks twice)
   if (state._angelH && state._angelH.length) {
     const P = pfLoad(); const key = (L) => L.map((x) => `${x.s}:${x.q}`).sort().join('|'); const N = pfFromAngel(state._angelH, P);
@@ -7947,6 +7949,11 @@ function renderPortfolio() {
     if (r.ltp != null && r.ltp < 100) return line('muted', 'Not in a system · below your ₹100 floor');
     return line('muted', 'Not in a system · no breakout signal');
   };
+  /* 13 Dec 2026 (Amritpal: "mark current holdings as cheap fair overvalued"): tools/valuation.py - the stock's sector index P/E against
+     its own history since Apr 2021, nudged by the stock's P/E vs its sector; ETFs by their index. A label, not a sell signal. */
+  const valTag = (sym) => { const V = state.valu && state.valu.s && state.valu.s[sym]; if (!V) return '';
+    const c = { cheap: 'up', expensive: 'down' }[V.tag] || 'muted'; const t = { cheap: 'Cheap', fair: 'Fair value', expensive: 'Expensive', 'no earnings': 'No earnings' }[V.tag] || V.tag;
+    return `<div class="sysl ${c}" title="${esc(V.why || '')}">Valuation: ${t}${V.why ? ` · <span class="muted">${esc(V.why)}</span>` : ''}</div>`; };
   el.innerHTML = `<div style="margin:10px 16px 0"><button class="more" id="toresults">📊 Backtest results & paper book →</button></div>
     <div class="card">
       <div class="facts">
@@ -7965,7 +7972,7 @@ function renderPortfolio() {
       <div id="pf-form"></div>
       ${rows.length ? `<ul class="pf-list">${rows.map((r) => `
         <li class="pf-row" data-i="${r.i}">
-          <div><b>${esc(r.s)}</b>${r.t ? ` <span class="pill">${esc(r.t)}</span>` : ''}<div class="co">${fmt(r.q, 0, 'en-IN')} × ${fmt(r.a, 2, 'en-IN')}</div>${sys(r)}</div>
+          <div><b>${esc(r.s)}</b>${r.t ? ` <span class="pill">${esc(r.t)}</span>` : ''}<div class="co">${fmt(r.q, 0, 'en-IN')} × ${fmt(r.a, 2, 'en-IN')}</div>${sys(r)}${valTag(r.s)}</div>
           <div class="r"><b class="${sgn(r.pl)}">${inr(r.pl)} <small>${pct(r.plp)}</small></b>
             <div class="co">LTP ${r.ltp != null ? fmt(r.ltp, 2, 'en-IN') : '–'} <span class="${sgn(r.dch)}">${r.dch != null ? pct(r.dch) : ''}</span></div></div>
         </li>`).join('')}</ul>` : '<p class="empty">No holdings yet. Tap <b>Import</b> to load them from Angel One (when Live is connected), paste or load your broker\'s holdings CSV, or <b>+ Add</b> one at a time.</p>'}

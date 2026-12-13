@@ -119,8 +119,9 @@ def buckets(mk):
                    rules="A week closes above the cup rim (rim = highest weekly high of 2 years, at least 26 weeks old, cup 20%+ deep, room to the next "
                          "older peak at least the cup depth). Buy-stop at that week's high + 0.15% for 5 sessions; stop = week low - 0.5 weekly ATR; "
                          "sell next open after a weekly close below the 30-week SMA.",
-                   test="NSE 2017-26 (point-in-time panel, 1% risk + add): 15.6%/yr, worst fall -28% (2017-21 11.2%, 2022-26 19.4%). "
-                        "Paper by default: tick it live in Auto, or buy a signal yourself after checking its chart."),
+                   test="13 Dec 2026 re-test, NSE point-in-time 2016-26, 10 places, 1% risk: 3.9%/yr buying every breakout, 7.6%/yr (worst fall "
+                        "-35%) with the retest rule for wide breakouts (stop > 12% away: limit buy on the retest of the rim) - below Nifty. "
+                        "The older 15.6% could not be reproduced. Paper by default: tick it live in Auto, or buy a signal yourself."),
               dict(key="dc", name="Daily cup", system="Daily cup", status="paper", pct=0,
                    rules="A day closes above the cup rim (highest high of 250 days, at least 20 days old, cup 15%+ deep, room rule). Buy-stop at that "
                          "day's high + 0.15% for 5 sessions; stop = day low - 1 ATR(14) (skipped if more than 12% away); sell next open after "
@@ -138,7 +139,14 @@ def buckets(mk):
                          "through the latest lower high, still under the old high, above a rising 10-week SMA, volume 1.5x the 50-week average. "
                          "Buy next open; stop the 4-week low (max 20%); sell next open after a weekly close below the 10-week SMA.",
                    test="NSE 2016-26 liquid stocks (tools/research/cup_trendline_break.py): 28 a year, 2R +0.50R (train +0.52 / test +0.46), "
-                        "10-week SMA trail +7.0% a trade, 66% reached the old high within 60 weeks. Paper by default.")]
+                        "10-week SMA trail +7.0% a trade, 66% reached the old high within 60 weeks. Paper by default."),
+              dict(key="fr", name="Factor rotation", system="Factor rotation", status="paper", pct=0,
+                   rules="Each month end: of 6 NSE factor / size indices with a listed ETF (Next 50, Alpha 50, 100 Low Vol 30, 50 Value 20, "
+                         "200 Momentum 30, Midcap 100), hold the one whose P/E relative to Nifty 50 is lowest against its own history. Sell the old "
+                         "ETF and buy the new one at the next open when the pick changes. Your % of capital in one ETF; safety stop 30% below "
+                         "(not in the test).",
+                   test="NSE Jan 2019 - Nov 2026 (approx. total return, no costs or tax): 19.3%/yr, worst fall -25.5%, vs Nifty 500 14.9% / -29%; "
+                        "from Dec 2021 16.2% vs 12.1%. Only 8 years. Go live in Auto sets 10% of capital.")]
     B = [b for b in B if b]
     if india:
         B.append(dict(key="tb", name="Top Bottom", system="Top Bottom", status="active", pct=100, margin=True,
@@ -622,6 +630,30 @@ def main(mk="NSE"):
             pass
         except Exception as ex:  # noqa: BLE001
             print("swing systems rows failed", ex)
+    def ETF_CLOSE():
+        try:
+            return {r["key"]: r.get("close") for r in json.load(open("data/scan/funds.json")).get("rows") or [] if ":" not in str(r.get("key"))}
+        except Exception:  # noqa: BLE001
+            return {}
+    # 13 Dec 2026 (Amritpal: "Create provision for live"): Factor rotation - the month-end ETF pick as one buy row; the previous pick's
+    # ETF as a sell when the pick changed (the server only sells units it bought for this system)
+    if india:
+        try:
+            FR = json.load(open("data/scan/factor_rotation.json")).get("live") or {}
+            etf = FR.get("etf"); cl = num((ETF_CLOSE() or {}).get(etf)) if etf else None
+            if etf and cl:
+                swing.append(dict(id=f"FR-{etf}-{FR.get('decided')}", symbol=etf, name=FR.get("name") or "", system="Factor rotation", bucket="fr",
+                                  kind="FR", order="LIMIT", when="next open", side="BUY", price=round(cl * 1.01, 2), ref=cl, stop=round(cl * 0.70, 2),
+                                  exit_rule="sold at the next open after a month end that picks another index",
+                                  note=f"{FR.get('name')} is the cheapest of the 6 ETF indices vs its own relative-P/E history ({FR.get('decided')}); "
+                                       f"safety stop 30% below (not in the test)", score=0, value_cr=None, rank=1, risk_pct=30.0, lane=None))
+            if FR.get("prev_etf") and FR.get("prev_etf") != etf:
+                exits.append(dict(id=f"EXIT-FR-{FR['prev_etf']}-{FR.get('decided')}", symbol=FR["prev_etf"], system="Factor rotation", side="SELL",
+                                  order="LIMIT", when="next open", ref=None, why=f"month-end pick changed to {FR.get('name')} ({FR.get('decided')})"))
+        except FileNotFoundError:
+            pass
+        except Exception as ex:  # noqa: BLE001
+            print("factor rotation rows failed", ex)
     # 22 Nov 2026 (Amritpal: "try live too with a small allocation"): Pulse rotation - the week's 10 holdings as buy rows (the
     # server skips what you already hold and sizes each at your % / 10) and the stocks dropped on Friday as sells
     if india:
