@@ -236,7 +236,7 @@ const IDEA_OF = { bot: 'trends', trd: 'trends' };
 /* 3 Dec 2026: the owner's five tabs (Trade · Ideas · Search · Auto · Portfolio): Today and Markets light up Ideas, Auto has its own tab */
 const NAV5 = { today: 'ideas', mk: 'ideas', mklive: 'ideas', auto: 'auto', topdown: 'auto', tb: 'trade', live: 'trade', basket: 'trade', journal: 'auto' };
 const nav5 = () => !isClassic() && !document.body.classList.contains('pub');
-const ATH_GRP = { mom: ['brk', 'near', 'mclose', 'gm', 'tracked'], inv: ['imc', 'fund', 'themes', 'top', 'pie', 'super'], trd: ['wclose', 'dclose', 'ipo', 'short', 'opt'] };
+const ATH_GRP = { mom: ['brk', 'near', 'mclose', 'gm', 'tracked'], inv: ['imc', 'fund', 'themes', 'fac', 'top', 'pie', 'super'], trd: ['wclose', 'dclose', 'ipo', 'short', 'opt'] };
 const athGrp = () => (state.view === 'inv' ? 'inv' : state.view === 'trd' ? 'trd' : 'mom');
 const grpOfTab = (t) => (ATH_GRP.inv.includes(t) ? 'inv' : ATH_GRP.trd.includes(t) ? 'trd' : 'mom');
 state.athTabG = { mom: 'brk', inv: 'imc', trd: 'wclose' };
@@ -257,6 +257,7 @@ function loadInvest() {
   const t = state.athTabG.inv;
   if (t === 'top') return loadFunds();
   if (t === 'super') return loadSuper();
+  if (t === 'fac') return loadFactor();
   if (t === 'pie') {
     $('#title').textContent = 'Investment'; $('#asof').textContent = '';
     const el = $('#view-inv');
@@ -267,6 +268,37 @@ function loadInvest() {
     return;
   }
   return loadATH();
+}
+/* 13 Dec 2026 (Amritpal: "We can go with 8 year basis"): factor index rotation, PAPER. tools/factor_rotation.py ->
+   data/scan/factor_rotation.json: hold the NSE factor / size index whose P/E relative to Nifty 50 is lowest against its own history.
+   Two paper books (monthly switch, yearly switch), forward record from the 30 Nov 2026 pick. Research: claude/factor-index-rotation-test.md. */
+async function loadFactor() {
+  $('#title').textContent = 'Investment'; const el = $('#view-inv');
+  el.innerHTML = invStrip('fac') + '<p class="muted pad">Loading…</p>'; invStripWire(el);
+  const J = await getJSON(MAIN + 'data/scan/factor_rotation.json', 'factor_rot').catch(() => null);
+  if (!J) { el.innerHTML = invStrip('fac') + '<p class="empty">Factor rotation appears after tonight\'s scan.</p>'; invStripWire(el); return; }
+  $('#asof').textContent = `NSE month end ${esc(J.asof)}${J.live_asof ? ' · live ' + esc(J.live_asof) : ''}`;
+  const pc = (v) => (v == null ? '–' : (v > 0 ? '+' : '') + fmt(v, 1) + '%');
+  const sm = (s, b) => (s ? `${pc(s.cagr)}/yr, worst fall ${fmt(s.worst, 0)}% (Nifty 500 ${pc(s.bench_cagr)}, ${fmt(s.bench_worst, 0)}%)` : '–');
+  const fw = (B) => (B.forward && B.forward.length ? `<table class="mini"><thead><tr><th>Month to</th><th>Held</th><th>Return</th></tr></thead><tbody>${B.forward.slice().reverse().map((r) => `<tr><td>${esc(r.d)}</td><td>${esc(((J.table || []).find((t) => t.ix === r.hold) || {}).name || r.hold || '–')}</td><td>${pc(r.ret)}</td></tr>`).join('')}</tbody></table>
+      ${B.fwd ? `<p class="muted" style="margin:4px 0">Paper so far: ${pc(B.fwd.total)} vs Nifty 500 ${pc(B.fwd.bench_total)} (${B.fwd.months} month${B.fwd.months > 1 ? 's' : ''}).</p>` : ''}`
+    : `<p class="muted" style="margin:4px 0">Paper record starts with the ${esc(J.start)} pick; the first month's result shows after the next month end.</p>`);
+  const card = (k, t, B, note) => `<div class="card pad"><h3 style="margin:0 0 6px">${t}</h3>
+    <div class="status new">Hold now: <b>${esc(B.name || '–')}</b> · next check ${esc(B.next_check)}</div>
+    <p class="muted" style="margin:6px 0">${note} Backtest Jan 2019 – Nov 2026: ${sm(B.backtest)}.</p>${fw(B)}</div>`;
+  const rows = (J.table || []).map((t) => `<tr${t.ix === J.monthly.pick ? ' style="font-weight:600"' : ''}><td>${esc(t.name)}</td><td>${t.pe == null ? '–' : fmt(t.pe, 1)}</td>
+    <td>${t.ix === 'NIFTY 50' ? 'base' : t.pct == null ? 'too new' : t.pct + '%'}${t.pct_live != null && t.pct_live !== t.pct ? ` <span class="muted">(live ${t.pct_live}%)</span>` : ''}</td><td>${pc(t.r12)}</td><td>${t.dy == null ? '–' : fmt(t.dy, 2) + '%'}</td></tr>`).join('');
+  el.innerHTML = `${invStrip('fac')}
+  <div class="card pad"><h3 style="margin:0 0 6px">Factor rotation · paper</h3>
+    <p class="muted" style="margin:0">${esc(J.rule)} Buy it through an ETF or index fund on that index. Tested on 8 years only (2018–26, 12 indices, 6 rules tried); no costs or tax in the test. Paper until a forward record builds up.</p>
+    ${J.live_name && J.live_name !== J.monthly.name ? `<div class="status open" style="margin-top:6px">On the latest day the cheapest is <b>${esc(J.live_name)}</b>; the switch happens only on a month-end check.</div>` : ''}</div>
+  ${card('m', 'Monthly switch', J.monthly, 'Checked at every month end.')}
+  ${card('y', 'Yearly switch (long-term tax)', J.yearly, 'Checked only at the December month end, so gains are usually held over a year.')}
+  <div class="card pad"><h3 style="margin:0 0 6px">Ranking at ${esc(J.asof)}</h3>
+    <p class="muted" style="margin:0 0 6px">"Cheapness" = where the index's P/E relative to Nifty 50 sits in its own history (0% = cheapest ever, 100% = dearest).</p>
+    <div style="overflow-x:auto"><table class="mini"><thead><tr><th>Index</th><th>P/E</th><th>Cheapness</th><th>12 mo</th><th>Div yield</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="muted" style="font-size:12px">General information from past data, not advice.</p></div>`;
+  invStripWire(el);
 }
 /* 30 Nov 2026: Super (AustralianSuper Member Direct). Basket = the tested quarterly basket (tools/research/super_compare.py);
    holdings stay on this device (localStorage td.super). Shortlist = every Member Direct share / ETF / LIC against the app's rules
@@ -394,7 +426,7 @@ async function supChart(r) {
   $('#suptf').querySelectorAll('button').forEach((bt) => bt.addEventListener('click', () => { $('#suptf').querySelectorAll('button').forEach((y) => y.setAttribute('aria-selected', y === bt)); draw(bt.dataset.tf); }));
   draw('w');
 }
-const INV_N = { imc: 'Month close', fund: 'ETF & fund signals', themes: 'Indices', top: 'Top-up zone', pie: 'Wealth pies', super: 'Super' };
+const INV_N = { imc: 'Month close', fund: 'ETF & fund signals', themes: 'Indices', fac: 'Factor rotation', top: 'Top-up zone', pie: 'Wealth pies', super: 'Super' };
 const invStrip = (cur, cnt = {}) => `<div class="seg invstrip" role="tablist" style="flex-wrap:wrap">${ATH_GRP.inv.map((k) => `<button data-t="${k}" aria-selected="${cur === k}">${INV_N[k]}${cnt[k] != null ? ' ' + cnt[k] : ''}</button>`).join('')}</div>`;
 function invStripWire(el) { el.querySelectorAll('.invstrip button').forEach((b) => b.addEventListener('click', () => { state.athTabG.inv = b.dataset.t; state.ath && (state.ath.all = false); loadInvest(); })); }
 function show(view) {
@@ -6185,7 +6217,7 @@ async function loadATH() {
   const nearMain = (d.near || []).filter((r) => r.main).length;
   const tabs = ({ mom: [['brk', 'Breakouts', (d.breakouts || []).length], ['near', 'Near trigger', (d.near || []).length], ...(d.month_close ? [['mclose', 'Month close', d.month_close.length]] : []), ...(mk === 'NSE' ? [['gm', 'Growth + momentum', 25]] : []), ['tracked', 'Tracked signals', T.length]],
     trd: [['wclose', 'Week cup close', (d.week_close || []).length], ['dclose', 'Day cup close', (d.day_close || []).length], ['ipo', 'IPO cups', ipoRows(true).length], ['short', 'Short watch', (d.week_short || []).length + (d.day_short || []).length]],
-    inv: [['imc', INV_N.imc, invMcRows().length], ['fund', INV_N.fund, fundAthRows(true).length], ['themes', INV_N.themes, themeRows(true).length], ['top', INV_N.top, null], ['pie', INV_N.pie, null], ['super', INV_N.super, null]] })[grp];
+    inv: [['imc', INV_N.imc, invMcRows().length], ['fund', INV_N.fund, fundAthRows(true).length], ['themes', INV_N.themes, themeRows(true).length], ['fac', INV_N.fac, null], ['top', INV_N.top, null], ['pie', INV_N.pie, null], ['super', INV_N.super, null]] })[grp];
   el.innerHTML = `${mkSeg}${mk === 'NSE' || grp === 'inv' ? '' : `<div class="status exit watch"><b>Watch only.</b> ${WATCH[mk]}</div>`}
     ${grp !== 'mom' ? '' : `<section class="summary">
       <div class="stat new"><b>${brkMain}</b><span>breakouts with a 2-year base</span></div>
