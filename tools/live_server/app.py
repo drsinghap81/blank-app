@@ -4906,6 +4906,17 @@ def world_adopt(body: WorldAdopt, _=Depends(auth)):
     mk = body.market.upper(); sym = body.symbol.upper().replace(".AX", "")
     if mk not in ("US", "ASX"):
         raise HTTPException(400, "market must be US or ASX")
+    hit = _world_hit(mk, sym)
+    if not hit:
+        raise HTTPException(400, f"{sym} is not in an open ETF ATH trade or in today's US/ASX plan - nothing to adopt it into")
+    try:
+        return mmplan_job().adopt(mk, sym, hit[0], hit[1], hit[2], body.confirm)
+    except mm_plan.Refused as ex:
+        raise HTTPException(400, str(ex))
+
+
+def _world_hit(mk, sym):
+    """(system, stop, kind) a moomoo holding can be adopted into, or None."""
     mkt = "US" if mk == "US" else "AU"; hit = None
     for x in _etf_json().get("rows") or []:
         if x.get("kind") == "etf" and (x.get("market") or "IN") == mkt and str(x.get("symbol") or "").upper().replace(".AX", "") == sym:
@@ -4918,12 +4929,36 @@ def world_adopt(body: WorldAdopt, _=Depends(auth)):
         for r in [*(P.get("top") or []), *(P.get("swing") or []), *(P.get("more") or [])]:
             if str(r.get("symbol", "")).upper().replace(".AX", "") == sym and r.get("stop") and r.get("system") in ("Monthly ATH", "Trend 9/21"):
                 hit = (r["system"], float(r["stop"]), r.get("kind") or "ATH_BRK"); break
-    if not hit:
-        raise HTTPException(400, f"{sym} is not in an open ETF ATH trade or in today's US/ASX plan - nothing to adopt it into")
-    try:
-        return mmplan_job().adopt(mk, sym, hit[0], hit[1], hit[2], body.confirm)
-    except mm_plan.Refused as ex:
-        raise HTTPException(400, str(ex))
+    return hit
+
+
+@app.get("/api/world/holdings")
+def world_holdings(_=Depends(auth)):
+    """13 Dec 2026 (Amritpal: "How to adopt, sell whatever is not in system" -> "Not on this" on the Auto ASX group): every moomoo
+    holding per market with what the app does with it - managed (in the book), adoptable (system + stop) or no system (yours to sell)."""
+    _mm_ready()
+    import mm_plan
+    j = mmplan_job(); out = {}
+    for mk in ("US", "ASX"):
+        try:
+            pos = j.mm.positions(mm_plan.MMK[mk])
+        except Exception as ex:
+            out[mk] = dict(error=str(ex)[:160]); continue
+        B = j.st.get(mk) or {}; rows = []
+        for p in pos:
+            if p["qty"] <= 0:
+                continue
+            sym = p["sym"]; b = B.get(sym) if isinstance(B.get(sym), dict) else None
+            r = dict(symbol=sym, qty=p["qty"], cost=p.get("cost"), price=p.get("price"), pnl=p.get("pnl"))
+            if b and b.get("state") in ("open", "pending", "exiting"):
+                r.update(managed=b.get("system"), stop=b.get("stop_px") or b.get("stop"))
+            else:
+                h = _world_hit(mk, sym)
+                if h:
+                    r.update(adopt=h[0], stop=h[1])
+            rows.append(r)
+        out[mk] = dict(rows=rows)
+    return dict(env=getattr(moomoo, "env_name", None), markets=out)
 
 
 class WorldCfg(BaseModel):

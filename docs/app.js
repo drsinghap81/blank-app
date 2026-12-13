@@ -3094,7 +3094,7 @@ async function loadAuto(snap) {
   const gSt = (() => { try { return JSON.parse(localStorage.getItem('td.auG') || '{}'); } catch (e) { return {}; } })();
   const group = (rs, pre = '') => GR.map(([g, list]) => { const x = list.filter((r) => rs.includes(r)); if (!x.length) return ''; const k = pre + g, on = x.filter(isOn).length;
     const op = k in gSt ? gSt[k] : g === 'India';
-    return `<details class="au3-g" data-g="${k}"${op ? ' open' : ''}><summary class="au3-h">${GN[g] || g}${mmAcct(g)}<small>${on ? `${on} on` : 'all off'} · ${x.length} row${x.length > 1 ? 's' : ''}</small></summary><div class="au3-list">${pre ? '' : mmSwitch(g)}${x.map(row).join('')}</div></details>`; }).join('');
+    return `<details class="au3-g" data-g="${k}"${op ? ' open' : ''}><summary class="au3-h">${GN[g] || g}${mmAcct(g)}<small>${on ? `${on} on` : 'all off'} · ${x.length} row${x.length > 1 ? 's' : ''}</small></summary><div class="au3-list">${pre ? '' : mmSwitch(g)}${!pre && (g === 'US' || g === 'ASX') && MT && MT.env ? `<div class="au3-row mmh" data-mmhold="${g}"><small class="muted">Reading your moomoo holdings…</small></div>` : ''}${x.map(row).join('')}</div></details>`; }).join('');
   const au7sc = ['.au7-l', '.au7-c'].map((q) => { const x = el.querySelector(q); return x ? x.scrollTop : 0; });   /* keep each panel's place on a re-draw */
   el.innerHTML = `<div class="au3">
     <div class="au7-l"><div class="au7-ph"><b>Plan</b><small>top-down · money · next session's trades</small></div>
@@ -3119,6 +3119,7 @@ async function loadAuto(snap) {
     el.querySelectorAll('[data-mmenvgo]').forEach((b) => b.addEventListener('click', () => { const g = b.dataset.mmenvgo;
       envGo2({ env: 'REAL', password: el.querySelector(`[data-mmenvpw="${g}"]`).value, confirm: el.querySelector(`[data-mmenvcf="${g}"]`).value }); }));
     el.querySelectorAll('[data-mmenvback]').forEach((b) => b.addEventListener('click', () => envGo2({ env: 'SIMULATE' }))); }
+  mmHoldFill(el);
   el.querySelectorAll('details.au3-g').forEach((d) => d.addEventListener('toggle', () => { try { const v = JSON.parse(localStorage.getItem('td.auG') || '{}'); v[d.dataset.g] = d.open; localStorage.setItem('td.auG', JSON.stringify(v)); } catch (e) { /* */ } }));
   { const ck = () => [...el.querySelectorAll('[data-ck]:checked')].map((x) => x.dataset.ck);
     const upd = () => { const n = ck().length; el.querySelector('#au5on').disabled = !n; el.querySelector('#au5off').disabled = !n;
@@ -3402,6 +3403,28 @@ async function mktRowLoad(box, r) {
   } catch (e) { box.innerHTML = `<p class="lv-sub">Not available: ${esc(e.message || String(e))}</p>`; }
 }
 
+/* 13 Dec 2026 (Amritpal: "How to adopt, sell whatever is not in system" -> "Not on this"): the moomoo holdings in each US / ASX group -
+   managed by a system, adoptable (one tap + ADOPT <SYM>), or in no system (the app never sells those: sell them yourself in moomoo). */
+async function mmHoldFill(el) {
+  const boxes = [...el.querySelectorAll('[data-mmhold]')]; if (!boxes.length) return;
+  let J; try { J = await lvApi('/api/world/holdings', { timeout: 30000 }); } catch (e) { boxes.forEach((b) => { b.innerHTML = /404|Not Found/i.test(e.message) ? '<small class="muted">Your moomoo holdings show here after the next server update.</small>' : `<small class="muted">moomoo holdings: ${esc(e.message)}</small>`; }); return; }
+  boxes.forEach((box) => { const mk = box.dataset.mmhold, X = (J.markets || {})[mk] || {}, R = X.rows || [];
+    const P2 = (v) => (v == null || !v ? '–' : fmt(v, 2, MKT[mk].loc));
+    if (X.error) { box.innerHTML = `<small class="muted">moomoo holdings: ${esc(X.error)}</small>`; return; }
+    if (!R.length) { box.innerHTML = '<small class="muted">No moomoo holdings in this market.</small>'; return; }
+    const none = R.filter((r) => !r.managed && !r.adopt);
+    const st = (r) => (r.managed ? `<span class="au5-pill on">${esc(r.managed)}</span><br><small>stop ${P2(r.stop)}</small>`
+      : r.adopt ? `<button class="lv-btn" data-mmad="${esc(r.symbol)}" data-mk="${mk}">Adopt</button><br><small>${esc(r.adopt === 'Monthly ATH' ? 'Momentum' : r.adopt)} · exit line ${P2(r.stop)}</small>`
+      : '<span class="au5-pill">no system</span>');
+    box.innerHTML = `<details class="au6-back" open><summary><b>Your moomoo holdings (${R.length})</b> · ${R.filter((r) => r.managed).length} managed · ${R.filter((r) => r.adopt).length} can be adopted · ${none.length} in no system</summary>
+      <table class="au6-t"><tbody>${R.map((r) => `<tr><td><b>${esc(r.symbol)}</b><br><small>${fmt(r.qty, r.qty % 1 ? 2 : 0)} @ ${P2(r.cost)}</small></td><td>${P2(r.price)}<br><small class="${(r.pnl || 0) >= 0 ? 'up' : 'down'}">${r.pnl == null ? '' : money(r.pnl, mk)}</small></td><td>${st(r)}</td></tr>`).join('')}</tbody></table>
+      <p class="au3-foot">Managed = the app's stop and exit apply. Adopt = hand it to that system (protective GTC stop in moomoo, raised daily, sold on the system's exit); adopting buys nothing.${none.length ? ` <b>No system (${none.map((r) => esc(r.symbol)).join(', ')}):</b> the app never sells these and won't buy more of them; sell or keep them yourself in moomoo.` : ''}</p></details>`;
+    box.querySelectorAll('[data-mmad]').forEach((b) => b.addEventListener('click', async () => {
+      const sy = b.dataset.mmad; const t = window.prompt(`Adopt ${sy}: the server places a GTC protective stop on your whole ${sy} holding in moomoo and sells it on the system's exit. Type ADOPT ${sy} to confirm:`);
+      if (t == null) return; b.disabled = true;
+      try { const j = await lvApi('/api/world/adopt', { method: 'POST', body: JSON.stringify({ market: b.dataset.mk, symbol: sy, confirm: t }) }); alertMsg(j.msg, true); mmHoldFill(el); }
+      catch (e) { alertMsg(`${sy}: ${e.message}`); b.disabled = false; } })); });
+}
 /* 7 Dec 2026 (Amritpal: ETFs on moomoo auto -> "Yes"): ETF ATH on moomoo. The tick turns the pre-open pass on for ETFs (same engine as
    the stock systems: limit at the open capped 3% over the plan close, GTC stop after the fill 15% under the 30-week average, raised daily,
    sold on a weekly close below the 30-week average). Capital / risk = the market's Stock systems row; up to 5 ETFs, apart from the stock places. */

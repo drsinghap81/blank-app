@@ -3159,3 +3159,20 @@ def test_live_pnl(tmp_path):
                                                      contract=dict(tsym="NATGASMINI26DECFUT", token="1"))}
     j = c.get("/api/live/pnl", headers=h).json(); tt = [r for r in j["trades"] if r["bot"] == "Turtle MCX"][0]
     assert tt["match"] == "broker" and tt["unreal"] == 2500 and tt["risk_now"] == 5000 and tt["at_stop"] == -2500, tt
+
+
+def test_world_holdings(tmp_path):
+    """13 Dec 2026 (Amritpal: "How to adopt, sell whatever is not in system"): moomoo holdings tagged managed / adoptable / no system."""
+    A, c = client(tmp_path)
+    h = {"Authorization": "Bearer " + c.post("/api/login", json={"password": "pw"}).json()["token"]}
+    P = dict(asof="2026-12-11", top=[dict(id="ATH-GMAB", symbol="GMAB", kind="ATH_BRK", order="LIMIT", price=58.0, stop=34.0, system="Monthly ATH")], swing=[], exits=[])
+    A.mkt_plan = lambda mk: P if mk == "US" else {}
+    A.moomoo.pos.clear(); A.moomoo.pos.update(GMAB=5, FMG=10)
+    J = A.mmplan_job(); J.st.setdefault("US", {})
+    r = c.get("/api/world/holdings", headers=h).json()
+    rows = {x["symbol"]: x for x in r["markets"]["US"]["rows"]}
+    assert rows["GMAB"]["adopt"] == "Monthly ATH" and rows["GMAB"]["stop"] == 34.0
+    assert "adopt" not in rows["FMG"] and "managed" not in rows["FMG"]
+    J.st["US"]["FMG"] = dict(state="open", system="Trend 9/21", stop=9.0)
+    rows = {x["symbol"]: x for x in c.get("/api/world/holdings", headers=h).json()["markets"]["US"]["rows"]}
+    assert rows["FMG"]["managed"] == "Trend 9/21"
