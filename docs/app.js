@@ -3072,6 +3072,14 @@ async function loadAuto(snap) {
   const SEL = (r) => ['part', 'tb', 'b5', 'alloc'].includes(r.kind) || /^(condor|straddle|straddle_sx)$/.test(r.id) || /^crypto_(dcx|ut|kb|kb4|sq|sq15)$/.test(r.id);   /* 10 Dec 2026: expiry straddles switchable here */
   const isOn = (r) => (['part', 'tb', 'b5', 'alloc'].includes(r.kind) ? !!r.on : !!r.live);
   const sel = rowsAll.filter(SEL), other = rowsAll.filter((r) => !SEL(r)), nLive = sel.filter(isOn).length;
+  /* 13 Dec 2026 (Amritpal: "Make paper to real switchable in app only" + screenshot of the US / ASX groups): the moomoo paper / real
+     account shows on the US and ASX group headers, and the switch sits at the top of both groups (it was only inside the US Top Bottom
+     row's settings). Same server call /api/mm/env: REAL needs the app password + REAL typed; refused while moomoo trades are open. */
+  const mmReal = (MT || {}).env === 'REAL';
+  const mmAcct = (g) => ((g === 'US' || g === 'ASX') && MT && MT.env ? ` <span class="au5-pill ${mmReal ? 'on' : 'paper'}" title="moomoo account">${mmReal ? 'REAL money' : 'PAPER'}</span>` : '');
+  const mmSwitch = (g) => ((g === 'US' || g === 'ASX') && MT && MT.env ? `<div class="au2-env${mmReal ? ' real' : ''}" style="margin:4px 0 8px">${mmReal
+    ? `<b>moomoo: REAL money account</b><span>US and ASX orders use your real money.</span><button class="t3-link" data-mmenvback="1">Back to paper</button>`
+    : `<b>moomoo: paper account</b><span>US and ASX orders go to moomoo's paper account.</span><details><summary>Switch to real money</summary><div class="au2-tkrow"><input data-mmenvpw="${g}" type="password" placeholder="App password" autocomplete="current-password"><input data-mmenvcf="${g}" placeholder="Type REAL" autocapitalize="characters"><button class="au2-big stop" data-mmenvgo="${g}">Use real money</button></div><small class="muted">One switch for US and ASX. Refused while moomoo trades are open; checks the real account unlocks first (your moomoo trading password must be in the server's settings, typed there once).</small></details>`}</div>` : '');
   const GN = { India: 'India · Shares, ETFs & baskets · Angel', IndiaFO: 'India · F&O: futures & options · Angel', MCX: 'MCX · Angel', US: 'US · moomoo', Crypto: 'Crypto · CoinDCX', ASX: 'ASX · moomoo', UK: 'UK · listed (no broker)' };
   const VIS = (r) => SEL(r) || r.kind === 'mkt';      /* 6 Dec 2026: plan rows of every market show (no switch yet) */
   const row = (r) => `<div class="au3-row au5-row${isOn(r) ? ' on' : ''}" data-row="${r.id}">
@@ -3086,7 +3094,7 @@ async function loadAuto(snap) {
   const gSt = (() => { try { return JSON.parse(localStorage.getItem('td.auG') || '{}'); } catch (e) { return {}; } })();
   const group = (rs, pre = '') => GR.map(([g, list]) => { const x = list.filter((r) => rs.includes(r)); if (!x.length) return ''; const k = pre + g, on = x.filter(isOn).length;
     const op = k in gSt ? gSt[k] : g === 'India';
-    return `<details class="au3-g" data-g="${k}"${op ? ' open' : ''}><summary class="au3-h">${GN[g] || g}<small>${on ? `${on} on` : 'all off'} · ${x.length} row${x.length > 1 ? 's' : ''}</small></summary><div class="au3-list">${x.map(row).join('')}</div></details>`; }).join('');
+    return `<details class="au3-g" data-g="${k}"${op ? ' open' : ''}><summary class="au3-h">${GN[g] || g}${mmAcct(g)}<small>${on ? `${on} on` : 'all off'} · ${x.length} row${x.length > 1 ? 's' : ''}</small></summary><div class="au3-list">${pre ? '' : mmSwitch(g)}${x.map(row).join('')}</div></details>`; }).join('');
   const au7sc = ['.au7-l', '.au7-c'].map((q) => { const x = el.querySelector(q); return x ? x.scrollTop : 0; });   /* keep each panel's place on a re-draw */
   el.innerHTML = `<div class="au3">
     <div class="au7-l"><div class="au7-ph"><b>Plan</b><small>top-down · money · next session's trades</small></div>
@@ -3107,6 +3115,10 @@ async function loadAuto(snap) {
     <div class="au3-kill"><button class="au2-big stop" id="aukbots">Square off bot positions</button><button class="au2-big stop" id="aukstk">Exit all stocks · keep F&amp;O</button><button class="au2-big stop kill" id="aukall">⛔ Kill switch</button></div>
     <p class="au3-foot">Square off: closes only what the bots hold (Top Bottom, Turtle, option trader), cancels their orders, turns them off. Kill switch: pauses everything, cancels EVERY order and GTT on Angel and closes every futures, options, MCX and intraday position; your delivery holdings are kept unless you choose to sell them too. Exit all stocks: sells every delivery holding and today's stock buys, cancels stock orders and GTTs, turns stock automation off - every F&amp;O, options and MCX trade and bot keeps running. All three show the list first and need your password.</p>
     <details class="au4-off" id="au5hist"><summary>Bot trades &amp; history</summary><div id="aubt"></div></details></div></div>`;
+  { const envGo2 = async (body) => { try { const r = await lvApi('/api/mm/env', { method: 'POST', body: JSON.stringify(body) }); alertMsg(r.msg, true); loadAuto(); } catch (e) { alertMsg(e.message); } };
+    el.querySelectorAll('[data-mmenvgo]').forEach((b) => b.addEventListener('click', () => { const g = b.dataset.mmenvgo;
+      envGo2({ env: 'REAL', password: el.querySelector(`[data-mmenvpw="${g}"]`).value, confirm: el.querySelector(`[data-mmenvcf="${g}"]`).value }); }));
+    el.querySelectorAll('[data-mmenvback]').forEach((b) => b.addEventListener('click', () => envGo2({ env: 'SIMULATE' }))); }
   el.querySelectorAll('details.au3-g').forEach((d) => d.addEventListener('toggle', () => { try { const v = JSON.parse(localStorage.getItem('td.auG') || '{}'); v[d.dataset.g] = d.open; localStorage.setItem('td.auG', JSON.stringify(v)); } catch (e) { /* */ } }));
   { const ck = () => [...el.querySelectorAll('[data-ck]:checked')].map((x) => x.dataset.ck);
     const upd = () => { const n = ck().length; el.querySelector('#au5on').disabled = !n; el.querySelector('#au5off').disabled = !n;
