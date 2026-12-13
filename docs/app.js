@@ -3411,7 +3411,18 @@ const _holdC = {};
 async function mmHoldFill(el, force) {
   const get = async (u, t) => { const c = _holdC[u]; if (!force && c && Date.now() - c.t < 60000) return c.d; const d = await lvApi(u, { timeout: t }); _holdC[u] = { t: Date.now(), d }; return d; };
   const boxes = [...el.querySelectorAll('[data-mmhold]')];
-  const miss = (b, e, what) => { b.innerHTML = /404|Not Found/i.test(e.message) ? `<small class="muted">Your ${what} holdings show here after the next server update.</small>` : `<small class="muted">${what} holdings: ${esc(e.message)}</small>`; };
+  /* 13 Dec 2026 (Amritpal: "I can't see. Make me see"): the server installs new code by itself only after 3:35 pm IST, so until then
+     the card says so plainly and offers the update right here (app password + UPDATE, the same as Settings > Server > Update now). */
+  const miss = (b, e, what) => {
+    if (!/404|Not Found/i.test(e.message)) { b.innerHTML = `<div class="mh"><b class="mh-h">Your ${what} holdings</b><small class="down">Couldn't read them: ${esc(e.message)}</small></div>`; return; }
+    b.innerHTML = `<div class="mh"><b class="mh-h">Your ${what} holdings: one step first</b>
+      <small>Your server is still on the older code, so it can't list your holdings yet. It updates by itself after 3:35 pm IST, or update it now (about 10 seconds offline; your stops stay with the broker).</small>
+      <div class="au2-tkrow"><input class="mh-upw" type="password" placeholder="App password" autocomplete="current-password"><input class="mh-ucf" placeholder="Type UPDATE" autocapitalize="characters"><button class="au2-big mh-ugo">Update server now</button></div><small class="muted mh-ust"></small></div>`;
+    b.querySelector('.mh-ugo').addEventListener('click', async (ev) => { const bt = ev.currentTarget, st = b.querySelector('.mh-ust');
+      bt.disabled = true; bt.textContent = 'Asking the server…';
+      try { await lvApi('/api/admin', { method: 'POST', body: JSON.stringify({ action: 'update', password: b.querySelector('.mh-upw').value, confirm: b.querySelector('.mh-ucf').value }), timeout: 30000 });
+        let k = 120; bt.textContent = 'Updating…'; const tick = setInterval(() => { k -= 1; st.textContent = `Updating: your holdings appear here in about ${k} s.`; if (k <= 0) { clearInterval(tick); mmHoldFill(el, true); } }, 1000); }
+      catch (e2) { alertMsg(e2.message); bt.disabled = false; bt.textContent = 'Update server now'; } }); };
   const W = boxes.filter((b) => b.dataset.mmhold !== 'NSE'), N = boxes.filter((b) => b.dataset.mmhold === 'NSE');
   if (W.length) { try { const J = await get('/api/world/holdings', 30000); W.forEach((b) => holdBox(b, (J.markets || {})[b.dataset.mmhold] || {}, b.dataset.mmhold, el)); } catch (e) { W.forEach((b) => miss(b, e, 'moomoo')); } }
   if (N.length) { try { const J = await get('/api/in/holdings', 90000); N.forEach((b) => holdBox(b, J, 'NSE', el)); } catch (e) { N.forEach((b) => miss(b, e, 'Angel')); } }
