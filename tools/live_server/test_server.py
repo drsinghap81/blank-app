@@ -3149,3 +3149,13 @@ def test_live_pnl(tmp_path):
     j = c.get("/api/live/pnl", headers=h).json()
     g = [g for g in j["summary"] if g["bot"] == "Trend 9/21"][0]; assert g["open"] == 1 and g["unreal"] == 0    # mock avg 100 = ltp 100
     assert not any(o["symbol"] == "MINE" for o in j["other"])
+    # open risk after moved stops: PFC entry 90, stop raised to 95, price 100 -> risk 5 x 100 = 500, at stop +500 locked
+    A._acc["d"] = None; J = A.journal(); J["PFC"]["stop"] = 95.0; A.save_journal(J)
+    j = c.get("/api/live/pnl", headers=h).json(); pfc = [r for r in j["trades"] if r.get("name") == "PFC"][0]
+    assert pfc["risk_now"] == 500 and pfc["at_stop"] == 500 and j["total"]["risk"] >= 500
+    # Turtle MCX: the open position is matched to Angel's own MCX position (qty, price, unrealised) and its risk uses Rs per point
+    A.broker.fo = [dict(exchange="MCX", tsym="NATGASMINI26DECFUT", netqty=1, avg=300.0, ltp=310.0, pnl=2500.0, lotsize=1)]
+    A.tmcx_job().st["pos"] = {"MCX:NATGASMINI": dict(entry=300.0, stop=290.0, fixed=280.0, lots=1, mult=250, at="2026-12-10T10:00",
+                                                     contract=dict(tsym="NATGASMINI26DECFUT", token="1"))}
+    j = c.get("/api/live/pnl", headers=h).json(); tt = [r for r in j["trades"] if r["bot"] == "Turtle MCX"][0]
+    assert tt["match"] == "broker" and tt["unreal"] == 2500 and tt["risk_now"] == 5000 and tt["at_stop"] == -2500, tt

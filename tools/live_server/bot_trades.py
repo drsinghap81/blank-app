@@ -154,7 +154,8 @@ def turtle(st, token_of):
         c = p.get("contract") or {}
         out.append(dict(id=f"tmcx:{nm}:{p.get('at')}", bot="Turtle MCX", name=f"{nm.replace('MCX:', '')} · {c.get('tsym')}", mk="MCX", side="BUY", state="open",
                         live=True, entry_t=ts_of(p.get("at")), entry=_num(p.get("entry")), exit_t=None, exit=None, stop=_num(p.get("fixed")),
-                        stop_now=_num(p.get("stop")), target=None, why=None, ind="turtle", chart=dict(src="angel", exch="MCX", token=str(c.get("token") or token_of("MCX", c.get("tsym")) or ""), iv="ONE_DAY")))
+                        stop_now=_num(p.get("stop")), target=None, why=None, ind="turtle", tsym=c.get("tsym"), lots=p.get("lots"), mult=p.get("mult"),
+                        chart=dict(src="angel", exch="MCX", token=str(c.get("token") or token_of("MCX", c.get("tsym")) or ""), iv="ONE_DAY")))
     for h in (st.get("hist") or []):
         tok = h.get("token") or token_of("MCX", h.get("tsym"))
         out.append(dict(id=f"tmcxh:{h.get('name')}:{h.get('at')}", bot="Turtle MCX", name=f"{str(h.get('name')).replace('MCX:', '')} · {h.get('tsym')}", mk="MCX", side="BUY",

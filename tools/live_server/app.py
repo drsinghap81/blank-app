@@ -8659,6 +8659,14 @@ def live_pnl(_=Depends(auth)):
     except Exception as ex:  # noqa: BLE001
         acc, H = None, {}; errs.append(f"Angel holdings: {str(ex)[:80]}")
     J = journal(); used = set()
+    FO = {}
+    try:
+        FO = {p["tsym"]: p for p in broker.fo_positions() or [] if p.get("tsym")}
+    except Exception as ex:  # noqa: BLE001
+        errs.append(f"Angel F&O positions: {str(ex)[:80]}")
+    def _tsym(t):
+        n = str(t.get("tsym") or t.get("name") or "")
+        return t.get("tsym") or (n.split("· ")[-1].replace(" (sold)", "").strip())
     deals = {}
     try:
         if getattr(moomoo, "enabled", False):
@@ -8683,6 +8691,11 @@ def live_pnl(_=Depends(auth)):
                         r["ltp"] = ltp; r["unreal"] = round((float(ltp) - float(t["entry"])) * float(t["qty"]))
                 else:
                     ev.append("not in your Angel holdings now")
+        elif mk in ("NFO", "BFO", "MCX") and t["state"] == "open" and FO.get(_tsym(t)):
+            p_ = FO[_tsym(t)]; lvl = "broker"
+            ev.append(f"Angel position {p_['netqty']:+d} at avg {p_.get('avg') or 0:,.2f}")
+            r.update(ltp=p_.get("ltp"), unreal=round(p_.get("pnl") or 0), qty_broker=p_["netqty"],
+                     ppt=abs((p_.get("pnl") or 0) / ((p_["ltp"] - p_["avg"]) or 1)) if p_.get("avg") and p_.get("ltp") and abs(p_["ltp"] - p_["avg"]) > 1e-9 else None)
         elif mk in ("NFO", "BFO", "MCX"):
             if t.get("live_entry") is not None or t.get("entry") is not None:
                 lvl = "broker" if t.get("live_entry") is not None or str(t.get("bot", "")).startswith("Top Bottom") else lvl
@@ -8716,13 +8729,38 @@ def live_pnl(_=Depends(auth)):
                          unreal=round((float(ltp) - float(avg)) * float(h["qty"])) if ltp and avg else None, match="broker",
                          evidence=f"Angel holds {h['qty']} at avg {float(avg or 0):,.2f} · {'adopted' if e.get('kind') == 'ADOPT' else 'bought by you'} under {sysn}"))
         used.add(sym)
+    # 13 Dec 2026 (Amritpal: "Show open risk after moving stop losses as on today"): for each open position with a stop -
+    # risk_now = what it gives back from today's price to its current stop; at_stop = its P&L if that stop fills (+ = profit locked)
+    for r in rows:
+        if r["state"] != "open":
+            continue
+        stp = r.get("stop_now") if r.get("stop_now") is not None else r.get("stop")
+        px = r.get("ltp"); e = r.get("entry"); sg = -1 if r.get("side") == "SELL" else 1
+        if r.get("mk") == "NSE" and px is None and r.get("name") in H:
+            px = H[r["name"]].get("ltp") or H[r["name"]].get("close")
+        ppt = r.get("ppt")                                   # Rs per 1 point of price (F&O / MCX, from Angel's own P&L)
+        if ppt is None and r.get("mult") and r.get("lots"):
+            ppt = float(r["mult"]) * float(r["lots"])
+        if ppt is None and r.get("mk") == "NSE":
+            ppt = float(r.get("qty") or 0) or None
+        if stp is None or px is None or not ppt:
+            r["risk_now"] = None; continue
+        r["stop_used"] = stp
+        r["risk_now"] = round(max(0.0, (float(px) - float(stp)) * sg) * ppt)
+        if e is not None:
+            r["at_stop"] = round((float(stp) - float(e)) * sg * ppt)
     S = {}
     for r in rows:
         g = S.setdefault(r["bot"], dict(bot=r["bot"], mk=r.get("mk"), closed=0, won=0, open=0, real=0.0, unreal=0.0, has_real=False, has_unreal=False,
+                                        risk=0.0, at_stop=0.0, no_stop=0,
                                         ccy="US$" if r.get("mk") == "US" else "A$" if r.get("mk") == "ASX" else "₹", unmatched=0, first=None))
         g["first"] = min(x for x in (g["first"], r.get("entry_t")) if x) if (g["first"] or r.get("entry_t")) else None
         if r["state"] == "open":
             g["open"] += 1
+            if r.get("risk_now") is not None:
+                g["risk"] += r["risk_now"]; g["at_stop"] += r.get("at_stop") or 0
+            else:
+                g["no_stop"] += 1
             if r.get("unreal") is not None:
                 g["unreal"] += r["unreal"]; g["has_unreal"] = True
         else:
@@ -8738,6 +8776,7 @@ def live_pnl(_=Depends(auth)):
     summ = []
     for g in S.values():
         g["real"] = round(g["real"]) if g.pop("has_real") else None; g["unreal"] = round(g["unreal"]) if g.pop("has_unreal") else None
+        g["risk"] = round(g["risk"]); g["at_stop"] = round(g["at_stop"])
         summ.append(g)
     summ.sort(key=lambda g: (g["ccy"] != "₹", -((g["real"] or 0) + (g["unreal"] or 0))))
     # 13 Dec 2026 (Amritpal: "It's not showing portfolio of angel unrealized gain"): every Angel holding, at Angel's own average and
@@ -8757,6 +8796,7 @@ def live_pnl(_=Depends(auth)):
                other_unreal=round(sum(o["unreal"] or 0 for o in other)), trades=sum(g["closed"] for g in summ), open=sum(g["open"] for g in summ),
                angel_unreal=round(sum(o["unreal"] or 0 for o in hold)), angel_value=round(sum(o["value"] or 0 for o in hold)), angel_n=len(hold),
                angel_cost=round(sum(float(o["avg"] or 0) * float(o["qty"]) for o in hold)),
+               risk=round(sum(g["risk"] for g in inr)), at_stop=round(sum(g["at_stop"] for g in inr)), no_stop=sum(g["no_stop"] for g in inr),
                unmatched=sum(g["unmatched"] for g in summ))
     return dict(at=ist_now().isoformat(timespec="minutes"), summary=summ, trades=sorted(rows, key=lambda r: -(r.get("exit_t") or r.get("entry_t") or 0)),
                 other=other, holdings=hold, total=tot, errors=errs)
