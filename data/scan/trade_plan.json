@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-13 07:01 UTC",
+"generated": "2026-12-13 07:04 UTC",
 "market": "NSE",
 "watch_only": false,
 "asof": "2026-12-11",
@@ -151,7 +151,7 @@
 "status": "paper",
 "pct": 0,
 "rules": "A week closes above the cup rim (rim = highest weekly high of 2 years, at least 26 weeks old, cup 20%+ deep, room to the next older peak at least the cup depth). Buy-stop at that week's high + 0.15% for 5 sessions; stop = week low - 0.5 weekly ATR; sell next open after a weekly close below the 30-week SMA.",
-"test": "NSE 2017-26 (point-in-time panel, 1% risk + add): 15.6%/yr, worst fall -28% (2017-21 11.2%, 2022-26 19.4%). Paper by default: tick it live in Auto, or buy a signal yourself after checking its chart."
+"test": "13 Dec 2026 re-test, NSE point-in-time 2016-26, 10 places, 1% risk: 3.9%/yr buying every breakout, 7.6%/yr (worst fall -35%) with the retest rule for wide breakouts (stop > 12% away: limit buy on the retest of the rim) - below Nifty. The older 15.6% could not be reproduced. Paper by default: tick it live in Auto, or buy a signal yourself."
 },
 {
 "key": "dc",
@@ -179,6 +179,15 @@
 "pct": 0,
 "rules": "Inside a weekly cup (highest weekly high of 3 years, 20+ weeks old, 20%+ deep): a week closes above the line from that high through the latest lower high, still under the old high, above a rising 10-week SMA, volume 1.5x the 50-week average. Buy next open; stop the 4-week low (max 20%); sell next open after a weekly close below the 10-week SMA.",
 "test": "NSE 2016-26 liquid stocks (tools/research/cup_trendline_break.py): 28 a year, 2R +0.50R (train +0.52 / test +0.46), 10-week SMA trail +7.0% a trade, 66% reached the old high within 60 weeks. Paper by default."
+},
+{
+"key": "fr",
+"name": "Factor rotation",
+"system": "Factor rotation",
+"status": "paper",
+"pct": 0,
+"rules": "Each month end: of 6 NSE factor / size indices with a listed ETF (Next 50, Alpha 50, 100 Low Vol 30, 50 Value 20, 200 Momentum 30, Midcap 100), hold the one whose P/E relative to Nifty 50 is lowest against its own history. Sell the old ETF and buy the new one at the next open when the pick changes. Your % of capital in one ETF; safety stop 30% below (not in the test).",
+"test": "NSE Jan 2019 - Nov 2026 (approx. total return, no costs or tax): 19.3%/yr, worst fall -25.5%, vs Nifty 500 14.9% / -29%; from Dec 2021 16.2% vs 12.1%. Only 8 years. Go live in Auto sets 10% of capital."
 },
 {
 "key": "tb",
@@ -1729,6 +1738,54 @@
 "mom_score": 61.1
 },
 {
+"id": "RET-SAREGAMA-2026-12-11",
+"symbol": "SAREGAMA",
+"name": "Saregama India Limited",
+"system": "Breakout retest",
+"bucket": "rt",
+"kind": "RETEST",
+"order": "LIMIT",
+"when": "next open",
+"side": "BUY",
+"price": 582.62,
+"ref": 576.8499755859375,
+"stop": 527.55,
+"target": 747.83,
+"exit_rule": "3R target 747.83 or the stop, max 120 days (as tested)",
+"note": "retest of the old breakout level 550.05 on 2026-12-11, next resistance 614.50",
+"score": 2,
+"value_cr": null,
+"sector": null,
+"sector_rs": null,
+"theme": null,
+"theme_rs": null,
+"stock_rs": null,
+"aligned": false,
+"td_score": null,
+"group": "Entertainment",
+"lane": "hold",
+"group_pulse": 70.2,
+"group_rank": 2,
+"rank": 2,
+"risk_pct": 10.4,
+"ind": "Media & Entertainment",
+"ind_members": [
+"PFOCUS",
+"SAREGAMA",
+"TIPSMUSIC"
+],
+"morning_rule": false,
+"r3m": 16.0,
+"size_index": "NIFTY SMALLCAP 250",
+"sector_index": "NIFTY MEDIA",
+"mom_parts": {
+"stock": 66.2,
+"size": 55.9,
+"sector": 59.7
+},
+"mom_score": 60.6
+},
+{
 "id": "RET-PRESTIGE-2026-12-11",
 "symbol": "PRESTIGE",
 "name": "Prestige Estates Projects Limited",
@@ -1757,7 +1814,7 @@
 "lane": "hold",
 "group_pulse": 66.7,
 "group_rank": 3,
-"rank": 2,
+"rank": 3,
 "risk_pct": 11.1,
 "ind": "Residential Commercial Projects",
 "ind_members": [
@@ -1902,7 +1959,7 @@
 "lane": "build",
 "group_pulse": 36.1,
 "group_rank": 26,
-"rank": 3,
+"rank": 4,
 "risk_pct": 14.6,
 "ind": "Aerospace & Defense",
 "ind_members": [
@@ -2010,7 +2067,7 @@
 "lane": "mid",
 "group_pulse": 12.6,
 "group_rank": 57,
-"rank": 4,
+"rank": 5,
 "risk_pct": 8.3,
 "ind": "Iron & Steel Products",
 "ind_members": [
@@ -2083,7 +2140,7 @@
 "lane": null,
 "group_pulse": null,
 "group_rank": null,
-"rank": 5,
+"rank": 6,
 "risk_pct": 15.1,
 "ind": "Pharmaceuticals",
 "ind_members": [
@@ -2158,7 +2215,7 @@
 "lane": "mid",
 "group_pulse": 23.6,
 "group_rank": 42,
-"rank": 6,
+"rank": 7,
 "risk_pct": 10.9,
 "ind": "IT Enabled Services",
 "ind_members": [
@@ -2194,54 +2251,6 @@
 "sector": 59.4
 },
 "mom_score": 58.1
-},
-{
-"id": "RET-SAREGAMA-2026-12-11",
-"symbol": "SAREGAMA",
-"name": "Saregama India Limited",
-"system": "Breakout retest",
-"bucket": "rt",
-"kind": "RETEST",
-"order": "LIMIT",
-"when": "next open",
-"side": "BUY",
-"price": 582.62,
-"ref": 576.8499755859375,
-"stop": 527.55,
-"target": 747.83,
-"exit_rule": "3R target 747.83 or the stop, max 120 days (as tested)",
-"note": "retest of the old breakout level 550.05 on 2026-12-11, next resistance 614.50",
-"score": 2,
-"value_cr": null,
-"sector": null,
-"sector_rs": null,
-"theme": null,
-"theme_rs": null,
-"stock_rs": null,
-"aligned": false,
-"td_score": null,
-"group": "Entertainment",
-"lane": "hold",
-"group_pulse": 70.2,
-"group_rank": 2,
-"rank": 7,
-"risk_pct": 10.4,
-"ind": "Media & Entertainment",
-"ind_members": [
-"PFOCUS",
-"SAREGAMA",
-"TIPSMUSIC"
-],
-"morning_rule": false,
-"r3m": null,
-"size_index": "NIFTY SMALLCAP 250",
-"sector_index": "NIFTY MEDIA",
-"mom_parts": {
-"stock": null,
-"size": 55.9,
-"sector": 59.7
-},
-"mom_score": 57.8
 },
 {
 "id": "RET-AJMERA-2026-12-11",
@@ -2314,6 +2323,36 @@
 "sector": null
 },
 "mom_score": 57.5
+},
+{
+"id": "FR-JUNIORBEES-2026-11-30",
+"symbol": "JUNIORBEES",
+"name": "Nifty Next 50",
+"system": "Factor rotation",
+"bucket": "fr",
+"kind": "FR",
+"order": "LIMIT",
+"when": "next open",
+"side": "BUY",
+"price": 804.9,
+"ref": 796.93,
+"stop": 557.85,
+"exit_rule": "sold at the next open after a month end that picks another index",
+"note": "Nifty Next 50 is the cheapest of the 6 ETF indices vs its own relative-P/E history (2026-11-30); safety stop 30% below (not in the test)",
+"score": 0,
+"value_cr": null,
+"rank": 1,
+"risk_pct": 30.0,
+"lane": null,
+"r3m": 1.2,
+"size_index": "NIFTY SMALLCAP 250",
+"sector_index": null,
+"mom_parts": {
+"stock": 57.4,
+"size": 55.9,
+"sector": null
+},
+"mom_score": 56.6
 },
 {
 "id": "WK-ANURAS-2026-12-11",
