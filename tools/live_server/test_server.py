@@ -3195,3 +3195,25 @@ def test_world_tidy(tmp_path):
     assert A.moomoo.pos["FMG"] == 0 and abs(A.moomoo.pos["NVDA"]) < 1e-9 and A.moomoo.pos["GMAB"] == 5
     r = c.post("/api/world/tidy", headers=h, json=dict(items=[dict(market="US", symbol="GMAB", act="sell")], confirm="DO 1")).json()
     assert not r["ok"] and "managed" in r["results"][0]["msg"]
+
+
+def test_in_tidy(tmp_path):
+    """13 Dec 2026 (Amritpal: "Replicate same system for everything"): Angel holdings - managed / adoptable / no system; one DO <n>
+    adopts and sells (sells need the app password); system-owned stocks are never sold."""
+    A, c = client(tmp_path)
+    h = {"Authorization": "Bearer " + c.post("/api/login", json={"password": "pw"}).json()["token"]}
+    A.broker.hold.update(PFC=265, RECLTD=297, KOTAKBANK=129, NIFTYBEES=10)
+    J = A.journal(); J["KOTAKBANK"] = dict(system="Trend 9/21", state="open", qty=129); A.save_journal(J)
+    A.market_open = lambda t=None: True; A._acc["d"] = None
+    A.adopt_suggest = lambda s: dict(suggest="Monthly ATH", stop=100.0, why="up") if s == "PFC" else dict(suggest=None, why="down")
+    A.chart_read = lambda s: dict(close=120.0, sma30=100.0, ema9=110.0, ema21=105.0)
+    rows = {r["symbol"]: r for r in c.get("/api/in/holdings", headers=h).json()["rows"]}
+    assert rows["KOTAKBANK"]["managed"] == "Trend 9/21" and rows["NIFTYBEES"]["managed"] == "Wealth Creation Pie"
+    assert rows["PFC"]["adopt"] == "Monthly ATH" and "adopt" not in rows["RECLTD"] and "managed" not in rows["RECLTD"]
+    items = [dict(symbol="PFC", act="adopt"), dict(symbol="RECLTD", act="sell"), dict(symbol="KOTAKBANK", act="sell")]
+    assert c.post("/api/in/tidy", headers=h, json=dict(items=items, confirm="DO 2", password="pw")).status_code == 400
+    r = c.post("/api/in/tidy", headers=h, json=dict(items=items, confirm="DO 3", password="pw")).json()
+    R = {x["symbol"]: x for x in r["results"]}
+    assert R["PFC"]["ok"] and R["RECLTD"]["ok"] and not R["KOTAKBANK"]["ok"]
+    r = c.post("/api/in/tidy", headers=h, json=dict(items=[dict(symbol="RECLTD", act="sell")], confirm="DO 1", password="bad")).json()
+    assert not r["results"][0]["ok"] and "password" in r["results"][0]["msg"]

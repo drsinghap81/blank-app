@@ -3094,7 +3094,7 @@ async function loadAuto(snap) {
   const gSt = (() => { try { return JSON.parse(localStorage.getItem('td.auG') || '{}'); } catch (e) { return {}; } })();
   const group = (rs, pre = '') => GR.map(([g, list]) => { const x = list.filter((r) => rs.includes(r)); if (!x.length) return ''; const k = pre + g, on = x.filter(isOn).length;
     const op = k in gSt ? gSt[k] : g === 'India';
-    return `<details class="au3-g" data-g="${k}"${op ? ' open' : ''}><summary class="au3-h">${GN[g] || g}${mmAcct(g)}<small>${on ? `${on} on` : 'all off'} · ${x.length} row${x.length > 1 ? 's' : ''}</small></summary><div class="au3-list">${pre ? '' : mmSwitch(g)}${!pre && (g === 'US' || g === 'ASX') && MT && MT.env ? `<div class="au3-row mmh" data-mmhold="${g}"><small class="muted">Reading your moomoo holdings…</small></div>` : ''}${x.map(row).join('')}</div></details>`; }).join('');
+    return `<details class="au3-g" data-g="${k}"${op ? ' open' : ''}><summary class="au3-h">${GN[g] || g}${mmAcct(g)}<small>${on ? `${on} on` : 'all off'} · ${x.length} row${x.length > 1 ? 's' : ''}</small></summary><div class="au3-list">${pre ? '' : mmSwitch(g)}${!pre && (g === 'US' || g === 'ASX') && MT && MT.env ? `<div class="au3-row mmh" data-mmhold="${g}"><small class="muted">Reading your moomoo holdings…</small></div>` : ''}${!pre && g === 'India' ? '<div class="au3-row mmh" data-mmhold="NSE"><small class="muted">Reading your Angel holdings…</small></div>' : ''}${x.map(row).join('')}</div></details>`; }).join('');
   const au7sc = ['.au7-l', '.au7-c'].map((q) => { const x = el.querySelector(q); return x ? x.scrollTop : 0; });   /* keep each panel's place on a re-draw */
   el.innerHTML = `<div class="au3">
     <div class="au7-l"><div class="au7-ph"><b>Plan</b><small>top-down · money · next session's trades</small></div>
@@ -3404,25 +3404,33 @@ async function mktRowLoad(box, r) {
 }
 
 /* 13 Dec 2026 (Amritpal: "How to adopt, sell whatever is not in system" -> "Not on this" -> "make all this process very user friendly":
-   app sells on my tap, one confirm for everything). Each moomoo holding in the US / ASX group gets a choice - Let the system manage
-   (adopt) / Sell / Keep - and one "Do it" sends them all after you type DO <n>. Managed holdings just show their system and stop. */
-async function mmHoldFill(el) {
-  const boxes = [...el.querySelectorAll('[data-mmhold]')]; if (!boxes.length) return;
-  let J; try { J = await lvApi('/api/world/holdings', { timeout: 30000 }); } catch (e) { boxes.forEach((b) => { b.innerHTML = /404|Not Found/i.test(e.message) ? '<small class="muted">Your moomoo holdings show here after the next server update.</small>' : `<small class="muted">moomoo holdings: ${esc(e.message)}</small>`; }); return; }
-  boxes.forEach((box) => mmHoldBox(box, (J.markets || {})[box.dataset.mmhold] || {}, box.dataset.mmhold, el));
+   app sells on my tap, one confirm for everything -> "Replicate same system for everything"). One holdings screen per broker group:
+   moomoo (US / ASX) and Angel (India). Each holding: Manage (adopt into the system its chart fits) / Sell / Keep, then one "Do it"
+   sends them all after DO <n>. Managed holdings show their system and stop. Angel sells also take the app password (as Clean up did). */
+const _holdC = {};
+async function mmHoldFill(el, force) {
+  const get = async (u, t) => { const c = _holdC[u]; if (!force && c && Date.now() - c.t < 60000) return c.d; const d = await lvApi(u, { timeout: t }); _holdC[u] = { t: Date.now(), d }; return d; };
+  const boxes = [...el.querySelectorAll('[data-mmhold]')];
+  const miss = (b, e, what) => { b.innerHTML = /404|Not Found/i.test(e.message) ? `<small class="muted">Your ${what} holdings show here after the next server update.</small>` : `<small class="muted">${what} holdings: ${esc(e.message)}</small>`; };
+  const W = boxes.filter((b) => b.dataset.mmhold !== 'NSE'), N = boxes.filter((b) => b.dataset.mmhold === 'NSE');
+  if (W.length) { try { const J = await get('/api/world/holdings', 30000); W.forEach((b) => holdBox(b, (J.markets || {})[b.dataset.mmhold] || {}, b.dataset.mmhold, el)); } catch (e) { W.forEach((b) => miss(b, e, 'moomoo')); } }
+  if (N.length) { try { const J = await get('/api/in/holdings', 90000); N.forEach((b) => holdBox(b, J, 'NSE', el)); } catch (e) { N.forEach((b) => miss(b, e, 'Angel')); } }
 }
-function mmHoldBox(box, X, mk, el) {
-  const R = X.rows || [], P2 = (v) => (v == null || !v ? '–' : fmt(v, 2, MKT[mk].loc));
-  if (X.error) { box.innerHTML = `<small class="muted">moomoo holdings: ${esc(X.error)}</small>`; return; }
-  if (!R.length) { box.innerHTML = '<small class="muted">No moomoo holdings in this market.</small>'; return; }
-  const free = R.filter((r) => !r.managed), sys = (r) => (r.adopt === 'Monthly ATH' ? 'Momentum' : r.adopt);
+function holdBox(box, X, mk, el) {
+  const R = X.rows || [], IN = mk === 'NSE', P2 = (v) => (v == null || !v ? '–' : fmt(v, 2, MKT[mk].loc));
+  const brk = IN ? 'Angel' : 'moomoo';
+  if (X.error) { box.innerHTML = `<small class="muted">${brk} holdings: ${esc(X.error)}</small>`; return; }
+  if (!R.length) { box.innerHTML = `<small class="muted">No ${brk} holdings${IN ? '' : ' in this market'}.</small>`; return; }
+  const free = R.filter((r) => !r.managed), nm = (x) => (x === 'Monthly ATH' ? 'Momentum' : x), sys = (r) => nm(r.adopt);
   const ch = {}; free.forEach((r) => { ch[r.symbol] = r.adopt ? 'adopt' : 'sell'; });
-  const seg = (r) => `<div class="mh-seg" data-mhs="${esc(r.symbol)}">${r.adopt ? `<button data-v="adopt">Manage</button>` : ''}<button data-v="sell">Sell</button><button data-v="keep">Keep</button></div>`;
+  const seg = (r) => `<div class="mh-seg" data-mhs="${esc(r.symbol)}">${r.adopt ? '<button data-v="adopt">Manage</button>' : ''}<button data-v="sell">Sell</button><button data-v="keep">Keep</button></div>`;
   const line = (r) => `<div class="mh-row"><div class="mh-top"><b>${esc(r.symbol)}</b><span>${fmt(r.qty, r.qty % 1 ? 2 : 0)} × ${P2(r.price)}${r.pnl ? ` · <span class="${r.pnl >= 0 ? 'up' : 'down'}">${money(r.pnl, mk)}</span>` : ''}</span></div>
-      ${r.managed ? `<small class="up">✓ Managed by ${esc(r.managed === 'Monthly ATH' ? 'Momentum' : r.managed)} · stop ${P2(r.stop)}</small>` : `<small class="muted">${r.adopt ? `Fits ${esc(sys(r))}: the app would put a stop in moomoo and sell on a close below ${P2(r.stop)}.` : 'In no system: the app won’t manage it.'}</small>${seg(r)}`}</div>`;
-  box.innerHTML = `<div class="mh"><b class="mh-h">Your moomoo holdings</b><small class="muted"> · pick what happens to each, then Do it</small>
-    ${R.map(line).join('')}
-    ${free.length ? '<button class="au2-big mh-go" data-mhgo="1"></button><div class="mh-sheet" hidden></div>' : ''}</div>`;
+      ${r.managed ? `<small class="up">✓ Managed by ${esc(nm(r.managed))}${r.stop ? ` · stop ${P2(r.stop)}` : ''}</small>` : `<small class="muted">${r.adopt ? `Fits ${esc(sys(r))}: the app would put a stop on ${brk} and sell on a close below ${P2(r.stop)}.` : `In no system${r.why && IN ? `: ${esc(r.why)}` : ': the app won’t manage it'}.`}</small>${seg(r)}`}</div>`;
+  const nMan = R.length - free.length, mg = R.filter((r) => r.managed);
+  box.innerHTML = `<div class="mh"><b class="mh-h">Your ${brk} holdings</b><small class="muted"> · pick what happens to each, then Do it</small>
+    ${free.map(line).join('')}
+    ${free.length ? '<button class="au2-big mh-go" data-mhgo="1"></button><div class="mh-sheet" hidden></div>' : `<small class="up">Every ${brk} holding is managed.</small>`}
+    ${nMan ? `<details class="au6-back"><summary>Already managed (${nMan})</summary>${mg.map(line).join('')}</details>` : ''}</div>`;
   const paint = () => { box.querySelectorAll('[data-mhs]').forEach((g) => g.querySelectorAll('button').forEach((b) => b.classList.toggle('on', ch[g.dataset.mhs] === b.dataset.v)));
     const a = Object.values(ch).filter((v) => v === 'adopt').length, s2 = Object.values(ch).filter((v) => v === 'sell').length, go = box.querySelector('[data-mhgo]');
     if (go) { go.disabled = !(a + s2); go.textContent = a + s2 ? `Do it: ${[a ? `manage ${a}` : '', s2 ? `sell ${s2}` : ''].filter(Boolean).join(' · ')}` : 'Nothing to do (all kept)'; } };
@@ -3431,17 +3439,20 @@ function mmHoldBox(box, X, mk, el) {
   const go = box.querySelector('[data-mhgo]'); if (!go) return;
   go.addEventListener('click', () => {
     const items = Object.entries(ch).filter(([, v]) => v !== 'keep').map(([symbol, act]) => ({ market: mk, symbol, act })), n = items.length;
+    const anySell = items.some((x) => x.act === 'sell'), pw = IN && anySell;
+    const when = IN ? 'in market hours (9:15–15:30 IST) a limit 0.5% under the price; after 15:45 IST an after-market order 2% under the last price that fills at the next open' : `a limit a little under the price, filled at the market price ${mk === 'ASX' ? 'when ASX opens (10:00)' : 'when the US market opens (09:30 New York)'} unless it falls more than 3% first`;
     const sh = box.querySelector('.mh-sheet'); sh.hidden = false;
-    sh.innerHTML = `<p><b>Check before you send (real money):</b></p>${items.some((x) => x.act === 'sell') ? `<p class="muted">Sells go as limit orders a little under the price, so they fill at the market price ${mk === 'ASX' ? 'when ASX opens (10:00)' : 'when the US market opens (09:30 New York)'} unless it falls more than 3% first.</p>` : ''}<ul>${items.map((x) => { const r = R.find((y) => y.symbol === x.symbol);
-        return `<li>${x.act === 'adopt' ? `<b>${esc(x.symbol)}</b>: ${esc(sys(r))} manages it: stop in moomoo, sold on its exit. Buys nothing.` : `<b>Sell ${fmt(r.qty, r.qty % 1 ? 2 : 0)} ${esc(x.symbol)}</b> · about ${money(r.qty * (r.price || 0), mk)}`}</li>`; }).join('')}</ul>
-      <div class="au2-tkrow"><input class="mh-cf" placeholder="Type DO ${n}" autocapitalize="characters"><button class="au2-big stop mh-send">Send</button><button class="au2-big ghost mh-x">Cancel</button></div><div class="mh-res"></div>`;
+    sh.innerHTML = `<p><b>Check before you send (real money):</b></p>${anySell ? `<p class="muted">Sells: ${when}.</p>` : ''}<ul>${items.map((x) => { const r = R.find((y) => y.symbol === x.symbol);
+        return `<li>${x.act === 'adopt' ? `<b>${esc(x.symbol)}</b>: ${esc(sys(r))} manages it: stop on ${brk}, sold on its exit. Buys nothing.` : `<b>Sell ${fmt(r.qty, r.qty % 1 ? 2 : 0)} ${esc(x.symbol)}</b> · about ${money(r.qty * (r.price || 0), mk)}`}</li>`; }).join('')}</ul>
+      <div class="au2-tkrow">${pw ? '<input class="mh-pw" type="password" placeholder="App password" autocomplete="current-password">' : ''}<input class="mh-cf" placeholder="Type DO ${n}" autocapitalize="characters"><button class="au2-big stop mh-send">Send</button><button class="au2-big ghost mh-x">Cancel</button></div><div class="mh-res"></div>`;
     sh.querySelector('.mh-x').addEventListener('click', () => { sh.hidden = true; });
     sh.querySelector('.mh-send').addEventListener('click', async (ev) => { const b = ev.currentTarget, cf = sh.querySelector('.mh-cf').value;
       if (cf.trim().toUpperCase() !== `DO ${n}`) { alertMsg(`Type DO ${n} to send.`); return; }
       b.disabled = true; b.textContent = 'Sending…';
-      try { const r = await lvApi('/api/world/tidy', { method: 'POST', body: JSON.stringify({ items, confirm: cf }), timeout: 120000 });
-        sh.querySelector('.mh-res').innerHTML = `<ul>${(r.results || []).map((x) => `<li class="${x.ok ? 'up' : 'down'}">${x.ok ? '✓' : '✗'} ${esc(x.msg || x.symbol)}</li>`).join('')}</ul><button class="au2-big ghost mh-done">Refresh</button>`;
-        sh.querySelector('.mh-done').addEventListener('click', () => mmHoldFill(el)); b.remove();
+      try { const body = IN ? { items: items.map(({ symbol, act }) => ({ symbol, act })), confirm: cf, password: pw ? sh.querySelector('.mh-pw').value : '' } : { items, confirm: cf };
+        const r = await lvApi(IN ? '/api/in/tidy' : '/api/world/tidy', { method: 'POST', body: JSON.stringify(body), timeout: 180000 });
+        sh.querySelector('.mh-res').innerHTML = `${r.mode === 'DRY RUN' ? '<p class="muted">Live orders is off: dry run, nothing sent.</p>' : ''}<ul>${(r.results || []).map((x) => `<li class="${x.ok ? 'up' : 'down'}">${x.ok ? '✓' : '✗'} ${esc(x.msg || x.symbol)}</li>`).join('')}</ul><button class="au2-big ghost mh-done">Refresh</button>`;
+        sh.querySelector('.mh-done').addEventListener('click', () => mmHoldFill(el, true)); b.remove();
         alertMsg(r.ok ? 'Done - see each line below.' : 'Some were refused - see each line below.', r.ok); }
       catch (e) { alertMsg(e.message); b.disabled = false; b.textContent = 'Send'; } }); });
 }

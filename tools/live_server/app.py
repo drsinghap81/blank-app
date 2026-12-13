@@ -2605,6 +2605,99 @@ def cleanup_sell(body: Cleanup, request: Request, _=Depends(auth)):
     return dict(mode="LIVE" if is_live() else "DRY RUN", results=res)
 
 
+class InTidyItem(BaseModel):
+    symbol: str
+    act: str
+
+
+class InTidy(BaseModel):
+    items: list[InTidyItem]
+    confirm: str = ""
+    password: str = ""
+
+
+@app.get("/api/in/holdings")
+def in_holdings(_=Depends(auth)):
+    """13 Dec 2026 (Amritpal: "Replicate same system for everything"): the Angel version of the moomoo holdings screen - every holding
+    with what the app does with it: managed (a system's journal entry, a bot's open trade, or a Wealth Creation Pie ETF), adoptable
+    (the system its chart fits + the line it exits on) or in no system (yours to sell or keep)."""
+    try:
+        acc = account_cached(30)
+    except Exception as ex:  # noqa: BLE001
+        raise HTTPException(502, f"couldn't read your Angel account: {angel_msg(ex)}")
+    J = journal(); bot = set()
+    try:
+        bot = {t.get("name") for t in (auto_trades(days=120).get("trades") or []) if t.get("live") and t.get("state") == "open"}
+    except Exception:  # noqa: BLE001
+        pass
+    rows = []
+    for h in acc["holdings"]:
+        if (h.get("qty") or 0) <= 0:
+            continue
+        sym = h["symbol"]; ltp = h.get("ltp") or h.get("close"); avg = h.get("avg")
+        r = dict(symbol=sym, qty=h["qty"], cost=avg, price=ltp,
+                 pnl=round((float(ltp) - float(avg)) * float(h["qty"])) if ltp and avg else None)
+        e = J.get(sym) or {}
+        if e.get("state") in ("open", "pending", "exiting"):
+            r.update(managed=e.get("system") or "a system", stop=e.get("gtt_trigger") or e.get("stop"))
+        elif sym in bot:
+            r.update(managed="a bot")
+        elif is_etf(sym):
+            r.update(managed="Wealth Creation Pie")
+        else:
+            try:
+                a = adopt_suggest(sym)
+                if a.get("suggest"):
+                    r.update(adopt=a["suggest"], stop=a.get("stop"), why=a.get("why"))
+                else:
+                    r.update(why=a.get("why"))
+            except Exception as ex:  # noqa: BLE001
+                r.update(why=f"couldn't read the chart: {angel_msg(ex)}")
+        rows.append(r)
+    rows.sort(key=lambda r: (bool(r.get("managed")), not r.get("adopt"), r["symbol"]))
+    return dict(mode="LIVE" if is_live() else "DRY RUN", rows=rows)
+
+
+@app.post("/api/in/tidy")
+def in_tidy(body: InTidy, request: Request, _=Depends(auth)):
+    """13 Dec 2026 (Amritpal: "Replicate same system for everything"): Angel holdings - Manage (adopt into the suggested system) / Sell
+    (the whole holding, same rules as Clean up: limit 0.5% under in market hours, AMO 2% under outside) in one go after DO <n>.
+    Sells still need the app password, as Clean up always has."""
+    items = [i for i in body.items if i.act in ("adopt", "sell")]
+    if not items:
+        raise HTTPException(400, "nothing chosen")
+    if body.confirm.strip().upper() != f"DO {len(items)}":
+        raise HTTPException(400, f"type DO {len(items)} to confirm")
+    out = []
+    sells = [i.symbol.upper().strip() for i in items if i.act == "sell"]
+    for i in items:
+        if i.act != "adopt":
+            continue
+        sym = i.symbol.upper().strip()
+        try:
+            a = adopt_suggest(sym)
+            if not a.get("suggest"):
+                raise HTTPException(400, a.get("why") or "no system fits it today")
+            r = adopt(Adopt(symbol=sym, system=a["suggest"], confirm=f"ADOPT {sym}"))
+            nm = "Momentum" if a["suggest"] == "Monthly ATH" else a["suggest"]
+            out.append(dict(symbol=sym, act="adopt", ok=True, msg=r.get("msg") or f"{sym}: {nm} manages it, stop {r.get('protect') or '-'} on Angel"
+                            + (f" (stop not placed: {r['gtt_error']})" if r.get("gtt_error") else "")))
+        except HTTPException as ex:
+            out.append(dict(symbol=sym, act="adopt", ok=False, msg=f"{sym}: {ex.detail}"))
+        except Exception as ex:  # noqa: BLE001
+            out.append(dict(symbol=sym, act="adopt", ok=False, msg=f"{sym}: {angel_msg(ex)}"))
+    if sells:
+        try:
+            r = cleanup_sell(Cleanup(symbols=sells, password=body.password, confirm=f"SELL {len(sells)}"), request)
+            for x in r["results"]:
+                out.append(dict(symbol=x["symbol"], act="sell", ok=x["ok"],
+                                msg=f"{x['symbol']}: " + (f"sell {x.get('qty')} limit {x.get('price')} {x.get('msg')}" if x["ok"] else x["msg"])))
+        except HTTPException as ex:
+            out += [dict(symbol=s_, act="sell", ok=False, msg=f"{s_}: {ex.detail}") for s_ in sells]
+    log("in_tidy", done=[f"{x['act']} {x['symbol']} {'ok' if x['ok'] else 'refused'}" for x in out])
+    return dict(ok=all(x["ok"] for x in out), results=out, mode="LIVE" if is_live() else "DRY RUN")
+
+
 class TermSell(BaseModel):
     symbol: str
     qty: int
