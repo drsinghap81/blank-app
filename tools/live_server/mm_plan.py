@@ -311,6 +311,12 @@ class PlanOrders:
                 sells.append(dict(id=e.get("id") or "X-" + sym, symbol=sym, qty=b.get("qty"), why=e.get("why")))
         cap = float(c["capital"] or 0); n_open = sum(1 for v in B.values() if v.get("state") in ("open", "pending") and not isetf(v))
         seen = set()
+        # 13 Dec 2026 (Amritpal: "how existing holdings will be treated"): a stock you already hold on moomoo that the systems don't
+        # manage is never bought again by them (it would double the position without a plan) - adopt it to bring it in
+        try:
+            hold_out = {k: v for k, v in self._held(mk).items() if k not in B}
+        except Exception:  # noqa: BLE001
+            hold_out = {}
         for pid, r in buys.items():
             sym = r["symbol"].replace(".AX", "")
             if r.get("bucket") not in live or r.get("kind") == "WATCH" or not r.get("order") or r.get("vol_skip") or sym in seen:
@@ -320,6 +326,8 @@ class PlanOrders:
             why = "" if cap > 0 else "no capital set for this market"
             if not why and sym in B:
                 why = f"already in the book ({B[sym]['state']})"
+            if not why and hold_out.get(sym):
+                why = f"you already hold {hold_out[sym]:g} on moomoo outside the systems - adopt it if a system should manage it"
             if not why and skipped and skipped(mk, sym, asof):
                 why = "skipped by you for this session"
             if not why and not (E > stop > 0):
