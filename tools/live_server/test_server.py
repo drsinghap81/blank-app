@@ -3235,3 +3235,14 @@ def test_live_health(tmp_path):
     assert S["crypto_sq"]["status"] == "ok" and r["counts"]["problem"] == 1
     A.health_push()
     assert any("Daily check" in x["text"] and "margin" in x["text"] for x in A.alerts_load()["items"])
+
+
+def test_near_stop_alerts(tmp_path):
+    """14 Dec 2026: an India system position within 3% of its stop raises one alert a day."""
+    A, c = client(tmp_path)
+    A.broker.hold.update(TCS=10, INFY=5)
+    J = A.journal(); J["TCS"] = dict(system="Trend 9/21", state="open", qty=10, gtt_trigger=98.0); J["INFY"] = dict(system="Monthly ATH", state="open", qty=5, stop=80.0)   # mock price 100
+    A.save_journal(J); A._acc["d"] = None
+    assert A.near_stop_alerts() == 1
+    assert A.near_stop_alerts() == 0
+    assert any("TCS" in x["text"] and "above its stop" in x["text"] for x in A.alerts_load()["items"])

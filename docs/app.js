@@ -2695,9 +2695,9 @@ async function livePnlBox(host) {
   const ccy = (t) => (t.mk === 'US' ? 'US$' : t.mk === 'ASX' ? 'A$' : '₹');
   const pxs = (v) => (v == null ? '–' : fmt(v, v >= 1000 ? 1 : 2, 'en-IN'));
   const VIEW = { __open: ['Open bot positions · biggest profit first', OP.slice().sort((a, b) => (b.unreal || 0) - (a.unreal || 0))],
-    __risk: ['Open risk · most at risk first (no stop at the top)', OP.slice().sort((a, b) => (a.risk_now == null ? -1 : 0) - (b.risk_now == null ? -1 : 0) || (b.risk_now || 0) - (a.risk_now || 0))],
+    __risk: ['Open risk · closest to its stop first (no stop at the top)', OP.slice().sort((a, b) => { const d = (t) => (t.stop_used == null ? -1e9 : t.ltp ? (t.side === 'SELL' ? t.stop_used / t.ltp - 1 : t.ltp / t.stop_used - 1) : 1e9); return d(a) - d(b); })],
     __stop: ['If every stop fills · biggest loss first', OP.filter((t) => t.at_stop != null).sort((a, b) => a.at_stop - b.at_stop)] };
-  const prow = (t, i) => `<button class="lp-pos" data-lpc="${i}"><span><b>${esc(t.name)}</b>${t.mk === 'NSE' && !/\d/.test(t.name) ? ' 📈' : ''}<small>${esc(t.bot)} · in ${pxs(t.entry)} · now ${pxs(t.ltp)}</small></span>
+  const prow = (t, i) => `<button class="lp-pos" data-lpc="${i}"><span><b>${esc(t.name)}</b>${t.mk === 'NSE' && !/\d/.test(t.name) ? ' 📈' : ''}<small>${esc(t.bot)} · in ${pxs(t.entry)} · now ${pxs(t.ltp)}${t.stop_used != null && t.ltp ? (() => { const d = (t.side === 'SELL' ? t.stop_used / t.ltp - 1 : t.ltp / t.stop_used - 1) * 100; return ` · <b class="${d <= 3 ? 'down' : d <= 6 ? 'hc-m' : ''}">${fmt(d, 1)}% from stop</b>`; })() : ''}</small></span>
       <span class="lp-r"><b class="${cl(t.unreal)}">${t.unreal == null ? '–' : rs(t.unreal, ccy(t))}</b>${t.stop_used == null ? '<small class="down"><b>no stop</b></small>' : `<small>stop ${pxs(t.stop_used)} · risk ${t.risk_now ? '−' + ccy(t) + fmt(t.risk_now, 0, 'en-IN') : '0'}</small><small>at stop ${rs(t.at_stop, ccy(t))}</small>`}</span></button>`;
   let pos = '', plist = [];
   if (VIEW[LPN.sel]) { plist = VIEW[LPN.sel][1];
@@ -3942,7 +3942,11 @@ function termRender(el, chips, wire) {
     : r._t === 'near' ? `<span class="tm-v">${tmIN(r.gap, 1)}%</span><button class="tm-b o" data-tk="${esc(r.id)}">View</button>`
     : `<span class="tm-v">${r.ltp ? tmIN(r.ltp, 2) : ''}${r.gap != null && r.action === 'gtt' ? `<small>${tmIN(r.gap, 1)}% away</small>` : r.chg != null ? `<small class="${tmCls(r.chg)}">${tmSg(r.chg, 1)}%</small>` : ''}</span><button class="tm-b ${r.action === 'gtt' ? 'o' : r.action === 'stale' || r.action === 'blocked' ? 'o' : ''}" data-tk="${esc(r.id)}">${r.action === 'gtt' ? 'GTT' : r.action === 'stale' ? 'Fix' : 'Buy'}</button>`;
   const rowH = (r) => `<div class="tm-r${TM.sel === r.id ? ' sel' : ''}" data-tk="${esc(r.id)}"><div class="tm-n">${sym(r)}<small>${line(r)}</small></div>${right(r)}</div>`;
-  const posH = T.positions.map((p) => `<div class="tm-r" data-pos="${esc(p.symbol)}"><div class="tm-n"><b>${esc(p.symbol)}</b><small>${esc(p.system || '')} · ${tmIN(p.qty)} sh · stop ${p.stop ? tmIN(p.stop, 2) : '–'} ${p.gtt ? '<span class="up">✓</span>' : '<span class="down">no GTT</span>'}</small></div>
+  /* 14 Dec 2026 (Amritpal: "How would I know that any of my buying or selling asset is that much far from a SL"): each position shows how
+     far the price is above its stop, closest first; red within 3%, amber within 6% */
+  const dS = (p) => (p.stop && p.ltp ? (p.ltp / p.stop - 1) * 100 : null);
+  const dTag = (p) => { const d = dS(p); return d == null ? '<span class="down">no stop</span>' : `<b class="${d <= 3 ? 'down' : d <= 6 ? 'hc-m' : 'muted'}">${tmIN(d, 1)}% above stop</b>`; };
+  const posH = T.positions.slice().sort((a, b) => (dS(a) ?? -1e9) - (dS(b) ?? -1e9)).map((p) => `<div class="tm-r" data-pos="${esc(p.symbol)}"><div class="tm-n"><b>${esc(p.symbol)}</b><small>${dTag(p)} · ${esc(p.system || '')} · ${tmIN(p.qty)} sh · stop ${p.stop ? tmIN(p.stop, 2) : '–'} ${p.gtt ? '<span class="up">✓</span>' : '<span class="down">no GTT</span>'}</small></div>
       <span class="tm-v ${tmCls(p.pnl)}">${tmRs(p.pnl)}<small class="${tmCls(p.day)}">today ${tmRs(p.day)}</small></span><button class="tm-b o" data-psell="${esc(p.symbol)}">Sell</button></div>`).join('')
     + (T.other.length ? `<p class="tm-sub">Not in a system · ${T.other.length}: ${T.other.map((o) => esc(o.symbol)).join(', ')} <button class="lv-link" id="tmclassic2">manage ›</button></p>` : '');
   const ordH = (T.orders || []).filter((o) => !o.error).map((o) => `<div class="tm-r"><div class="tm-n"><b>${esc(o.symbol)}</b><small>${esc(o.side)} ${tmIN(o.qty)} · ${esc(o.variety || '')} ${o.price ? '@ ' + tmIN(+o.price, 2) : ''}${o.text ? ' · ' + esc(String(o.text).slice(0, 90)) : ''}</small></div><span class="tm-tag ${/reject|cancel/i.test(o.status) ? 'x' : /complete/i.test(o.status) ? 'g' : 'm'}">${esc(String(o.status || '').toUpperCase())}</span></div>`).join('')

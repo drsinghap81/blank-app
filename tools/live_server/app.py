@@ -7363,6 +7363,8 @@ def _loop():
                 morning_check(force=(t.hour, t.minute) > MORNING_UNTIL)
             if t.weekday() < 5 and market_open(t):
                 dcup_alerts()
+                if t.minute % 10 < 2:
+                    near_stop_alerts(t)
             if t.minute % 10 < 2:
                 pie_alerts()
                 condor_alerts()
@@ -7524,6 +7526,29 @@ def _bo_high(sym, day):
     except Exception as ex:  # noqa: BLE001
         log("takeout_candle", symbol=sym, error=str(ex)[:120])
     return None
+
+
+def near_stop_alerts(t=None):
+    """14 Dec 2026 (Amritpal: "How would I know that any of my buying or selling asset is that much far from a SL"): India market
+    hours, every 10 minutes - an alert once a day when a held position of a system trades within 3% of its stop (the GTT level), the
+    same rule the US / ASX watch already uses. Read from the journal and Angel's holdings; alerts only, nothing is sold."""
+    t = t or ist_now(); day = t.date().isoformat()
+    try:
+        H = {h["symbol"]: h for h in account_cached(120)["holdings"] if (h.get("qty") or 0) > 0}
+    except Exception as ex:  # noqa: BLE001
+        log("near_stop_error", error=str(ex)[:120]); return 0
+    n = 0
+    for sym, e in journal().items():
+        if sym.startswith("_") or e.get("state") != "open":
+            continue
+        h = H.get(sym); lv = e.get("gtt_trigger") or e.get("stop")
+        if not h or not lv or not h.get("ltp"):
+            continue
+        px = float(h["ltp"]); lv = float(lv); d = (px / lv - 1) * 100
+        if 0 < d <= 3:
+            n += alert("exit", sym, f"{sym}: {px:.2f}, {d:.1f}% above its stop {lv:.2f} ({e.get('system') or 'system'}). The GTT on Angel sells there if it is hit.",
+                       key=f"near:{sym}:{day}", mk="NSE") or 0
+    return n
 
 
 def dcup_alerts(force=False, check=True):
