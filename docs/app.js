@@ -9518,6 +9518,33 @@ async function pagePdf() {
   closed.forEach((d) => { d.open = false; }); btn.disabled = false; btn.classList.remove('spin');
 }
 $('#btn-download').addEventListener('click', pagePdf);
+/* 15 Dec 2026: header camera button = screen grab. Saves a PNG of exactly what is on screen (header, sticky bars and
+   charts included). On a phone it opens the share sheet (Save image / WhatsApp); elsewhere it downloads. */
+async function screenGrab() {
+  const btn = $('#btn-grab'); btn.disabled = true;
+  try { await loadScript('https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js'); }
+  catch (e) { btn.disabled = false; alertMsg('Could not load the screen-grab tool (are you offline?).'); return; }
+  try {
+    const solid = (c) => c && !/rgba\(.*,\s*0\)$/.test(c) && c !== 'transparent';
+    const bg = [document.querySelector('main'), document.body, document.documentElement].map((e) => e && getComputedStyle(e).backgroundColor).find(solid) || '#ffffff';
+    const W = document.documentElement.clientWidth, H = window.innerHeight;
+    const cv = await window.html2canvas(document.body, { x: window.scrollX, y: window.scrollY, width: W, height: H, windowWidth: W, windowHeight: H,
+      scale: Math.min(2, window.devicePixelRatio || 1), backgroundColor: bg, useCORS: true, logging: false,
+      ignoreElements: (e) => e.tagName === 'DIALOG' && !e.open,
+      onclone: (d) => {   // the grab tool draws folded sections open and drops some badge colours: fix both in its copy
+        d.querySelectorAll('details:not([open]) > :not(summary)').forEach((e) => { e.style.display = 'none'; });
+        d.querySelectorAll('summary').forEach((e) => { e.style.listStyle = 'none'; });
+        const live = document.querySelectorAll('.t3-g'); d.querySelectorAll('.t3-g').forEach((e, i) => { if (live[i]) e.style.backgroundColor = getComputedStyle(live[i]).backgroundColor; });
+      } });
+    const name = `trend-desk_${state.view || 'page'}${state.view === 'live' && state.lvTab ? '-' + state.lvTab : ''}_${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.png`;
+    const blob = await new Promise((ok) => cv.toBlob(ok, 'image/png')); const file = new File([blob], name, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: name }); } catch (e) { /* cancelled */ }
+    } else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
+  } catch (e) { alertMsg('Screen grab failed: ' + e.message); }
+  btn.disabled = false;
+}
+$('#btn-grab').addEventListener('click', screenGrab);
 $('#btn-info').addEventListener('click', () => $('#info').showModal());
 $('#btn-theme').addEventListener('click', themeSheet);
 window.addEventListener('popstate', () => { if (state._themeOpen) { state._themeOpen = false; show(state.view); } });
