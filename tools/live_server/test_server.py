@@ -3217,3 +3217,21 @@ def test_in_tidy(tmp_path):
     assert R["PFC"]["ok"] and R["RECLTD"]["ok"] and not R["KOTAKBANK"]["ok"]
     r = c.post("/api/in/tidy", headers=h, json=dict(items=[dict(symbol="RECLTD", act="sell")], confirm="DO 1", password="bad")).json()
     assert not r["results"][0]["ok"] and "password" in r["results"][0]["msg"]
+
+
+def test_live_health(tmp_path):
+    """14 Dec 2026 (Amritpal: "Each day I need to know how many system working normally or how many not")."""
+    A, c = client(tmp_path)
+    h = {"Authorization": "Bearer " + c.post("/api/login", json={"password": "pw"}).json()["token"]}
+    A.log("opt_trader", note="VOLTASIPE signal 09:35: buy above 45.05 - live skipped: thin book (paper record only)")
+    A.log("opt_trader", note="KOTAKBANKIPE signal 10:20: buy above 9.75 (LIVE order sent)")
+    A.log("order_error", symbol="TCS", error="RMS: Margin Exceeds, insufficient funds")
+    A.log("mm_plan_rejected", mk="ASX", symbol="MVW", error="Securities account does not support trading AU.MVW via API yet")
+    A.log("crypto_sq", note="2% book: closed at $1,462.61")
+    A.log("research_error", error="boom")
+    r = c.get("/api/live/health", headers=h).json(); S = {x["key"]: x for x in r["systems"]}
+    assert S["opt_trader"]["status"] == "ok" and S["opt_trader"]["skips"] == 1 and S["opt_trader"]["orders"] == 1
+    assert S["stocks_in"]["status"] == "margin" and S["mm_au"]["status"] == "problem" and S["mm_us"]["events"] == 0
+    assert S["crypto_sq"]["status"] == "ok" and r["counts"]["problem"] == 1
+    A.health_push()
+    assert any("Daily check" in x["text"] and "margin" in x["text"] for x in A.alerts_load()["items"])

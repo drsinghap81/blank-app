@@ -7399,6 +7399,8 @@ def _loop():
                 _HB["fo_mcx"] = t.date(); fo_check()
             if t.weekday() < 5 and (15, 40) <= (t.hour, t.minute) <= (16, 30) and _HB.get("fo_nfo") != t.date():
                 _HB["fo_nfo"] = t.date(); fo_check()
+            if t.weekday() < 5 and (15, 50) <= (t.hour, t.minute) <= (16, 40) and _HB.get("health") != t.date():
+                _HB["health"] = t.date(); health_push()
             if t.weekday() < 5 and (15, 40) <= (t.hour, t.minute) <= (16, 30) and _HB.get("perf_in") != t.date():
                 _HB["perf_in"] = t.date(); perf_record("IN")
             if _et.weekday() < 5 and (16, 10) <= (_et.hour, _et.minute) <= (16, 40) and _HB.get("perf_us") != _et.date():
@@ -8815,6 +8817,123 @@ def _order_log():
     except Exception:  # noqa: BLE001
         pass
     return out
+
+
+# 14 Dec 2026 (Amritpal: "Are all live system working or there is limitation of margin. Each day I need to know how many system
+# working normally or how many not"): one health reading per system from the server's own event log (orders.jsonl: every order,
+# rejection, bot note, alert) over the last 24 hours. A system is
+#   problem  any error / rejection / refusal (not margin)            -> red
+#   margin   anything blocked or cut by margin / cash / wallet room   -> amber
+#   ok       ran with no trouble (orders sent, or nothing to do)      -> green
+# Safety skips (thin book, wide spread, stale plan) are counted but are normal. Pushed once a day after the India close.
+HEALTH_CATS = [  # (key, label, kind prefixes, alert kinds)
+    ("stocks_in", "India stocks (buys, sells, stops)", ("order", "dry", "gtt_", "auto_", "filled", "topup", "in_fill", "journal_fix", "sync_error"),
+     ("auto", "exit", "stop", "nostop", "filled", "raised", "sold", "stop_missing", "margin", "morning", "guard")),
+    ("basket", "Baskets", ("basket", "terminal_baskets"), ("basket",)),
+    ("tb", "Top Bottom (India / MCX)", ("tb_", "tbmin", "tbmcx"), ("tb",)),
+    ("turtle", "Turtle", ("turtle",), ("turtle_mcx",)),
+    ("opt_trader", "Option trader", ("opt_trader",), ("opt_trader",)),
+    ("straddle", "Expiry straddles", ("straddle",), ("straddle",)),
+    ("condor", "Condors", ("condor",), ("condor",)),
+    ("mm_us", "moomoo US", ("us_", "mm_tb", "mm_plan", "mm_tidy", "world_"), ("mm_tb", "mm_plan")),
+    ("mm_au", "moomoo ASX", (), ()),
+    ("crypto_tb", "Crypto Top Bottom", ("crypto_tb", "crypto_live"), ("crypto_tb",)),
+    ("crypto_ut", "Crypto UT bot", ("crypto_ut",), ("crypto_ut",)),
+    ("crypto_kb", "Crypto Kalman", ("crypto_kb",), ("crypto_kb",)),
+    ("crypto_sq", "ETH squeeze", ("crypto_sq",), ("crypto_sq",)),
+]
+_H_MARGIN = re.compile(r"margin|insufficient|fund|shortfall|short of|cash short|waiting for cash|wait for cash|no wallet room|wallet room|"
+                       r"not enough (cash|money|balance)|balance", re.I)
+_H_BAD = re.compile(r"reject|refused|refuse|fail|does not support|not support|error|exception|denied|invalid|CANCEL FAILED|not placed|"
+                    r"could not|couldn't|unable", re.I)
+_H_SKIP = re.compile(r"skipped|thin book|spread|stale|paper record only|held back", re.I)
+
+
+def _h_cat(r):
+    k = str(r.get("kind") or ""); ak = str(r.get("akind") or "")
+    txt = " ".join(str(r.get(f) or "") for f in ("note", "text", "msg", "error", "err", "why", "reason", "detail", "status", "done"))
+    mk = str(r.get("mk") or r.get("market") or "").upper()
+    if k in ("alert",):
+        for key, _l, _p, aks in HEALTH_CATS:
+            if ak in aks:
+                if key == "mm_us" and (mk in ("ASX", "AU") or "ASX" in txt or "AU." in txt):
+                    return "mm_au", txt
+                return key, txt
+        return None, txt
+    if k.endswith(("research_error", "optbt_error", "push_error", "warm_error", "nse_industry_error", "arb_bt_error", "tl_scan_error",
+                   "tl_error", "loop_error")) or k.startswith(("optbt", "research", "nse_industry", "arb_", "tl_", "us_snap", "perf")):
+        return None, txt
+    for key, _l, pre, _a in HEALTH_CATS:
+        if pre and k.startswith(pre):
+            if key == "mm_us" and (mk in ("ASX", "AU") or " AU." in f" {txt}" or "ASX" in txt):
+                return "mm_au", txt
+            return key, txt
+    return None, txt
+
+
+def live_health(hours=24):
+    cut = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat(timespec="seconds")
+    H = {k: dict(key=k, label=l, events=0, orders=0, skips=0, margin=[], problems=[], last=None) for k, l, _p, _a in HEALTH_CATS}
+    p = os.path.join(DATA, "orders.jsonl")
+    if os.path.exists(p):
+        try:
+            sz = os.path.getsize(p)
+            with open(p, "rb") as f:
+                f.seek(max(0, sz - 6_000_000)); raw = f.read().decode("utf-8", "ignore").splitlines()
+        except Exception:  # noqa: BLE001
+            raw = []
+        for ln in raw:
+            try:
+                r = json.loads(ln)
+            except Exception:  # noqa: BLE001
+                continue
+            if str(r.get("t") or "") < cut:
+                continue
+            key, txt = _h_cat(r)
+            if not key:
+                continue
+            h = H[key]; k = str(r.get("kind") or ""); h["events"] += 1; h["last"] = r.get("t")
+            line = (txt.strip() or k)[:180]
+            when = str(r.get("t") or "")
+            if k in ("order", "us_order", "mm_plan_order", "gtt_buy") or "order sent" in txt or "LIVE order" in txt:
+                h["orders"] += 1
+            if _H_MARGIN.search(txt) and (k.endswith("error") or _H_BAD.search(txt) or re.search(r"wait|short|cut|no wallet", txt, re.I)):
+                h["margin"].append(dict(t=when, text=line))
+            elif k.endswith("_error") or k in ("order_error", "gtt_error", "mm_plan_rejected", "gtt_cancel_error") or (_H_BAD.search(txt) and not _H_SKIP.search(txt)):
+                h["problems"].append(dict(t=when, text=line))
+            elif _H_SKIP.search(txt):
+                h["skips"] += 1
+    out = []
+    for h in H.values():
+        h["status"] = "problem" if h["problems"] else "margin" if h["margin"] else "ok"
+        h["problems"] = h["problems"][-5:]; h["margin"] = h["margin"][-5:]
+        out.append(h)
+    n = {s: sum(1 for h in out if h["status"] == s) for s in ("ok", "margin", "problem")}
+    return dict(at=ist_now().isoformat(timespec="minutes"), hours=hours, counts=n, systems=out)
+
+
+@app.get("/api/live/health")
+def live_health_api(hours: int = 24, _=Depends(auth)):
+    return live_health(max(1, min(hours, 168)))
+
+
+def health_push():
+    """once a day after the India close: how many systems ran normally, which were limited by margin, which had problems."""
+    try:
+        H = live_health(24)
+    except Exception as ex:  # noqa: BLE001
+        log("health_error", error=str(ex)[:160]); return
+    act = [h for h in H["systems"] if h["events"]]
+    bad = [h for h in act if h["status"] == "problem"]; mg = [h for h in act if h["status"] == "margin"]
+    ok = len(act) - len(bad) - len(mg)
+    txt = f"Daily check: {ok} system{'s' if ok != 1 else ''} ran normally"
+    if mg:
+        txt += f" · {len(mg)} limited by margin: " + "; ".join(f"{h['label']} ({h['margin'][-1]['text'][:70]})" for h in mg)
+    if bad:
+        txt += f" · {len(bad)} with problems: " + "; ".join(f"{h['label']} ({h['problems'][-1]['text'][:70]})" for h in bad)
+    if not mg and not bad:
+        txt += " · nothing blocked"
+    alert("info", "", txt + ". Details: Auto › Today's check.", key="health:" + ist_now().date().isoformat())
 
 
 @app.get("/api/live/pnl")

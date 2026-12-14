@@ -3131,6 +3131,7 @@ async function loadAuto(snap) {
     <div class="au5-bar" id="au5bar"><label class="au5-all"><input type="checkbox" id="au5all"> <span>Select all</span></label><span class="au5-n" id="au5n">${nLive} of ${sel.length} live${A.orders_live ? '' : ' · Live orders OFF'}</span>
       <button class="au2-big" id="au5on" disabled>▶ Go live</button><button class="au2-big ghost" id="au5off" disabled>Turn off</button>${nLive ? '<button class="au2-big stop" id="aupause" title="Stop every automatic entry">⏸ Pause all</button>' : (A.snapshot ? '<button class="au2-big" id="auresume">▶ Resume</button>' : '')}</div>
     <div id="ausheet" class="au2-arm" hidden><b id="ausheett"></b><input id="aupw" type="password" placeholder="App password"><input id="aucf" autocapitalize="characters"><button class="au2-big" id="augo">Turn on</button><button class="au2-x" id="aucancel" aria-label="Cancel">✕</button></div>
+    <div id="auhealth"></div>
     ${group(rowsAll.filter(VIS))}
     <p class="au3-foot">Tick systems, then Go live (app password + LIVE, also turns Live orders on) or Turn off (one tap). Turning off never closes a position: open trades keep their stops and exits. Tap a name for its settings.</p>
     ${other.filter((r) => !VIS(r)).length ? `<details class="au4-off"><summary>Paper only · tracked, not switchable here (${other.filter((r) => !VIS(r)).length})</summary>${group(other.filter((r) => !VIS(r)), 'p:')}</details>` : ''}
@@ -3143,7 +3144,7 @@ async function loadAuto(snap) {
     el.querySelectorAll('[data-mmenvgo]').forEach((b) => b.addEventListener('click', () => { const g = b.dataset.mmenvgo;
       envGo2({ env: 'REAL', password: el.querySelector(`[data-mmenvpw="${g}"]`).value, confirm: el.querySelector(`[data-mmenvcf="${g}"]`).value }); }));
     el.querySelectorAll('[data-mmenvback]').forEach((b) => b.addEventListener('click', () => envGo2({ env: 'SIMULATE' }))); }
-  mmHoldFill(el);
+  mmHoldFill(el); auHealthFill(el, sel.filter(isOn));
   el.querySelectorAll('details.au3-g').forEach((d) => d.addEventListener('toggle', () => { try { const v = JSON.parse(localStorage.getItem('td.auG') || '{}'); v[d.dataset.g] = d.open; localStorage.setItem('td.auG', JSON.stringify(v)); } catch (e) { /* */ } }));
   { const ck = () => [...el.querySelectorAll('[data-ck]:checked')].map((x) => x.dataset.ck);
     const upd = () => { const n = ck().length; el.querySelector('#au5on').disabled = !n; el.querySelector('#au5off').disabled = !n;
@@ -3427,6 +3428,29 @@ async function mktRowLoad(box, r) {
   } catch (e) { box.innerHTML = `<p class="lv-sub">Not available: ${esc(e.message || String(e))}</p>`; }
 }
 
+/* 14 Dec 2026 (Amritpal: "Are all live system working or there is limitation of margin. Each day I need to know how many system
+   working normally or how many not"): the server reads its own event log (orders, rejections, bot notes, alerts) for the last 24 hours
+   and rates each system; this card maps every live row to its system: green = ran normally, amber = held back by margin / cash,
+   red = a rejection or error. The same summary is pushed once a day after the India close. */
+const HCAT = (id) => (/^(stock_|alloc:)/.test(id) ? 'stocks_in' : id === 'b5' ? 'basket' : /^tb:/.test(id) ? 'tb' : id === 'opt_trader' ? 'opt_trader'
+  : /^straddle/.test(id) ? 'straddle' : /^condor/.test(id) ? 'condor' : id === 'turtle' ? 'turtle' : /^(us_|mm_us|mmtb_us|mm:US)/.test(id) ? 'mm_us'
+  : /^(au_|mm_au|mmtb_au|mm:ASX)/.test(id) ? 'mm_au' : id === 'crypto_dcx' ? 'crypto_tb' : id === 'crypto_ut' ? 'crypto_ut' : /^crypto_kb/.test(id) ? 'crypto_kb'
+  : /^crypto_sq/.test(id) ? 'crypto_sq' : null);
+async function auHealthFill(el, liveRows) {
+  const box = el.querySelector('#auhealth'); if (!box) return;
+  let H; try { H = await lvApi('/api/live/health', { timeout: 20000 }); } catch (e) { if (!/404|Not Found/i.test(e.message)) box.innerHTML = `<p class="au3-foot">Today's check: ${esc(e.message)}</p>`; return; }
+  const S = {}; (H.systems || []).forEach((x) => { S[x.key] = x; });
+  const G = {}; liveRows.forEach((r) => { const k = HCAT(r.id); if (k && S[k]) (G[k] = G[k] || { h: S[k], names: [] }).names.push(String(r.n).replace(/<[^>]+>/g, '').replace(/ · paper$/, '')); });
+  const rows = Object.values(G).map((g) => ({ h: g.h, r: { n: g.names.length > 1 ? `${g.h.label}: ${g.names.join(', ')}` : g.names[0] } }));
+  const st = (x) => x.h.status, n = { ok: rows.filter((x) => st(x) === 'ok').length, margin: rows.filter((x) => st(x) === 'margin').length, problem: rows.filter((x) => st(x) === 'problem').length };
+  const nm = (r) => String(r.n).replace(/<[^>]+>/g, '');
+  const tm = (t) => { try { return new Date(t).toLocaleString('en-AU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+  const bad = rows.filter((x) => st(x) !== 'ok');
+  box.innerHTML = `<details class="hc"${bad.length ? ' open' : ''}><summary><b>Today's check</b> · last 24 h · <span class="up">${n.ok} working normally</span>${n.margin ? ` · <span class="hc-m">${n.margin} limited by margin</span>` : ''}${n.problem ? ` · <span class="down">${n.problem} with problems</span>` : ''}</summary>
+    ${bad.map((x) => { const L = (st(x) === 'margin' ? x.h.margin : x.h.problems).filter((m, i, A) => A.findIndex((y) => y.text === m.text) === i); return `<div class="hc-row ${st(x)}"><b>${st(x) === 'margin' ? '◐' : '✗'} ${esc(nm(x.r))}</b>${L.slice(-2).map((m) => `<small>${esc(tm(m.t))} · ${esc(m.text)}</small>`).join('')}</div>`; }).join('')}
+    <div class="hc-ok">${rows.filter((x) => st(x) === 'ok').map((x) => `<span>✓ ${esc(nm(x.r))}<small>${x.h.orders ? ` · ${x.h.orders} order${x.h.orders > 1 ? 's' : ''}` : x.h.events ? '' : ' · nothing to do'}${x.h.skips ? ` · ${x.h.skips} safety skip${x.h.skips > 1 ? 's' : ''}` : ''}</small></span>`).join('')}</div>
+    <p class="au3-foot">From the server's own log of orders, rejections and bot notes. Green = ran normally (or had nothing to do); ◐ = held back by margin or cash; ✗ = a rejection or error to look at. A summary comes as an alert every day after 3:50 pm IST.</p></details>`;
+}
 /* 13 Dec 2026 (Amritpal: "How to adopt, sell whatever is not in system" -> "Not on this" -> "make all this process very user friendly":
    app sells on my tap, one confirm for everything -> "Replicate same system for everything"). One holdings screen per broker group:
    moomoo (US / ASX) and Angel (India). Each holding: Manage (adopt into the system its chart fits) / Sell / Keep, then one "Do it"
