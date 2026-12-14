@@ -2523,3 +2523,7 @@ button.stat.lp-go:focus-visible { outline: 2px solid var(--accent, #2563eb); out
 .hc-row small { color: var(--slate); font-size: 12px; }
 .hc-ok { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 13px; }
 .hc-ok small { color: var(--slate); }
+/* 14 Dec 2026 (Amritpal: "When I scroll it covers upper gray bar"): bars that stay on screen while scrolling sit just under the
+   header (its real height, measured by app.js into --bar-h; the title can wrap to two lines on a phone) instead of over it */
+.lv-tabs { top: calc(var(--bar-h, 0px) + 4px); }
+.au5-bar { top: calc(var(--bar-h, 62px) + 4px); }

@@ -168,6 +168,12 @@ function viewRefresh(url) {
     }
   }, 500);
 }
+/* 14 Dec 2026 (Amritpal: "When I scroll it covers upper gray bar"): the header's real height, for the bars that stick under it */
+(function barH() {
+  const set = () => { const h = document.querySelector('header.bar'); if (h) document.documentElement.style.setProperty('--bar-h', h.offsetHeight + 'px'); };
+  const go = () => { set(); const h = document.querySelector('header.bar'); if (h && window.ResizeObserver) new ResizeObserver(set).observe(h); window.addEventListener('resize', set); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
 /* 14 Dec 2026: a background redraw keeps the old page on screen (no flash to "Loading…" and back) */
 function loadingIf(el, html) { if (!el) return; if (Date.now() - (state._redrawT || 0) < 4000 && el.children.length) return; el.innerHTML = html; }
 function viewRefresh2() {
