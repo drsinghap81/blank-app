@@ -901,7 +901,13 @@ function lvUpdTag(on) {
 async function lvApi(path, opt = {}) {
   const c = lvCfg(); if (!c.url) throw new Error('not connected');
   const isGet = !opt.method || opt.method === 'GET';
-  if (!isGet && state._lvPend > 0) throw new Error('Updating the page – check it and try again');
+  /* 14 Dec 2026 (Amritpal: "When I update server on the phone it says wait"): a background page refresh that is slow (or stuck) blocked
+     every button. Now a button waits up to 8 s for the refresh to land; server actions and settings (update, restart, switches) then go
+     ahead anyway - only orders still refuse to go from a page that hasn't refreshed. */
+  if (!isGet && state._lvPend > 0) {
+    for (let i = 0; i < 40 && state._lvPend > 0; i++) await new Promise((ok) => setTimeout(ok, 200));
+    if (state._lvPend > 0 && /\/api\/(order|us\/order|world\/order|term\/sell|basket|tidy|world\/tidy|in\/tidy|cleanup\/sell)(\?|$|\/)/.test(path)) throw new Error('Updating the page – check it and try again');
+  }
   if (isGet && !opt.fresh && !LV_NOSWR.test(path) && 'caches' in window) {
     const key = 'https://td-api.local/' + encodeURIComponent(c.url) + path; const seen = state._vuApi || (state._vuApi = new Set());
     if (!seen.has(path)) {
@@ -1088,7 +1094,7 @@ function slTrack(o) {
     <div class="slt-lab"><span class="s" style="left:${P(stop)}%">${f(stop)}<small>Stop</small></span>${target ? `<span class="t" style="left:${P(target)}%">${f(target)}<small>${ref ? '2R mark' : 'Target' + (rr ? ' · ' + fmt(rr, 1) + 'R' : '')}</small></span>` : ''}</div>
     ${now ? `<div class="slt-foot"><span>Now ${f(now)} · <b class="${nowUp ? 'up' : 'down'}">${nowUp ? '+' : ''}${fmt((now / entry - 1) * 100, 1)}%</b></span>${!ref ? `<span>Target ${left > 0 ? `<b class="up">▲ ${fmt(left, 1)}%</b> away` : '<b class="up">reached</b>'}</span>` : `<span>Stop ${fmt((1 - stop / now) * 100, 1)}% below</span>`}</div>` : ''}${ref ? `<div class="slt-foot"><span>No fixed target · exit as tested: ${esc(o.exitTxt || 'trailing stop')}</span></div>` : ''}</div>`;
 }
-const BK_NAME = { tl: 'Weekly trendline', etf: 'ETFs (monthly ATH)', wk: 'Weekly cup', dc: 'Daily cup', l2: '2nd landing', mom: 'Momentum Investing', tf: 'Trend Following 9/21', t9: '9/21 Trend (any stock)', rt: 'Breakout retest', pt: 'Bottom pattern', vcp: 'VCP', my: 'My picks', s1: 'System 1', wc: 'Wealth Creation', tb: 'Top Bottom', pr: 'Pulse rotation', fl: 'Flags', gd: 'Gold' };
+const BK_NAME = { fr: 'Factor rotation', tl: 'Weekly trendline', etf: 'ETFs (monthly ATH)', wk: 'Weekly cup', dc: 'Daily cup', l2: '2nd landing', mom: 'Momentum Investing', tf: 'Trend Following 9/21', t9: '9/21 Trend (any stock)', rt: 'Breakout retest', pt: 'Bottom pattern', vcp: 'VCP', my: 'My picks', s1: 'System 1', wc: 'Wealth Creation', tb: 'Top Bottom', pr: 'Pulse rotation', fl: 'Flags', gd: 'Gold' };
 const bkOf = (r) => r.bucket || (r.system === 'Flag breakout' ? 'fl' : r.system === 'Gold' ? 'gd' : null) || (r.system === 'Monthly ATH' ? 'mom' : r.kind === 'RETEST' ? 'rt' : (r.kind === 'PATTERN' || r.kind === 'PAT_STOP') ? 'pt' : r.kind === 'T921' ? 't9' : 'tf');
 function lvAlloc(mk, P, S) {
   if (S && S.buckets) return { ...BK_DEF, ...Object.fromEntries(S.buckets.map((b) => [b.key, b.pct])) };
