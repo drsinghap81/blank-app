@@ -2271,8 +2271,18 @@ async function btChart(t, back) {
       ${t.exit != null ? `<div class="${(t.side === 'SELL' ? t.entry - t.exit : t.exit - t.entry) >= 0 ? 'up' : 'risk'}"><span>${esc(outLab)} ${tm(t.exit_t)}</span><b>${px(t.exit)}</b></div>` : `<div><span>Stop now</span><b>${px(t.stop_now != null ? t.stop_now : t.stop)}</b></div>`}</div>`}
     ${t.live_entry != null ? `<p class="tdc-why">Real fills on Angel: in ${px(t.live_entry)}${t.live_exit != null ? `, out ${px(t.live_exit)}` : ''}.</p>` : ''}`;
   $('#sheet').hidden = false; document.body.style.overflow = 'hidden'; if (!back) history.pushState({ sheet: 1 }, '');
-  const box = $('#btcv');
-  if (!t.chart || !window.LightweightCharts) { box.innerHTML = '<p class="muted pad">No chart for this contract (it has expired out of Angel\'s list).</p>'; return; }
+  await btDraw($('#btcv'), t, document.querySelector('#sheet-body .tdc-key'));
+}
+/* 14 Dec 2026 (Amritpal: "Journal can also be an output file that can be exported but it should carry all trades with markings on the
+   chart along with entry stop loss target and indicators"): the trade chart is drawn by btDraw so the PDF export draws the very same
+   chart (candles, the bot's indicators, signal / entry / exit markers, entry / stop / target / exit lines) off screen. keyEl = the
+   legend line (null off screen); returns { ch, pane, legend: [names], note } or null when there is no chart. */
+async function btDraw(box, t, keyEl, size) {
+  const px = (v) => (v == null ? '–' : fmt(v, v >= 1000 ? 1 : 2, 'en-IN'));
+  const why = String(t.why || ''); const isStop = /stop|sl\b/i.test(why); const isTgt = /target|1r|book/i.test(why);
+  const outLab = t.exit == null ? '' : /breakeven/i.test(why) ? 'Breakeven stop hit' : isStop ? 'Stop hit' : isTgt ? 'Target hit' : `Exit${why ? ' · ' + why : ''}`;
+  const out = { ch: null, pane: null, legend: [], note: '' };
+  if (!t.chart || !window.LightweightCharts) { box.innerHTML = '<p class="muted pad">No chart for this contract (it has expired out of Angel\'s list).</p>'; return null; }
   let bars = [], daily = false, IST = 19800, IND = null, imap = null;
   try {
     if (t.chart.src === 'stock') {
@@ -2290,17 +2300,17 @@ async function btChart(t, back) {
       const j = await lvApi('/api/auto/chart', { method: 'POST', body: JSON.stringify({ ...c, t0: Math.floor(t0), t1: Math.floor(t1), ind: t.ind || '' }), timeout: 40000 });
       const day = (s) => new Date((s + IST) * 1000).toISOString().slice(0, 10);
       IND = j.ind; imap = j.bars.map((b) => (daily ? day(b[0]) : b[0] + IST));
-      if (j.note) { const k = document.querySelector('#sheet-body .tdc-key'); if (k) k.insertAdjacentHTML('afterend', `<p class="tdc-why">${esc(j.note)}</p>`); }   /* 5 Dec: option without candles -> its underlying */
+      if (j.note) { out.note = j.note; if (keyEl) keyEl.insertAdjacentHTML('afterend', `<p class="tdc-why">${esc(j.note)}</p>`); }   /* 5 Dec: option without candles -> its underlying */
       bars = j.bars.filter((b) => b[0] >= t0 - (m5 ? 0 : 86400) && b[0] <= t1 + (m5 ? 0 : 86400)).map((b) => ({ time: daily ? day(b[0]) : b[0] + IST, open: b[1], high: b[2], low: b[3], close: b[4] }));
       if (!daily && t.chart.src === 'angel') {                     // intraday options: the trade's own day(s) only
         const d0 = day(t.entry_t || t.signal_t || bars[bars.length - 1].time - IST), d1 = day(t.exit_t || Date.now() / 1000);
         bars = bars.filter((b) => { const d = day(b.time - IST); return d >= d0 && d <= d1; });
       }
     }
-  } catch (e) { box.innerHTML = `<p class="muted pad">Chart not available: ${esc(e.message)}</p>`; return; }
-  if (!bars.length) { box.innerHTML = '<p class="muted pad">No candles for this period.</p>'; return; }
+  } catch (e) { box.innerHTML = `<p class="muted pad">Chart not available: ${esc(e.message)}</p>`; out.err = e.message; return out; }
+  if (!bars.length) { box.innerHTML = '<p class="muted pad">No candles for this period.</p>'; out.err = 'no candles'; return out; }
   box.innerHTML = '';
-  const ch = window.LightweightCharts.createChart(box, { ...chartBase(), height: box.clientHeight || 320, width: box.clientWidth,
+  const ch = window.LightweightCharts.createChart(box, { ...chartBase(), height: (size && size.h) || box.clientHeight || 320, width: (size && size.w) || box.clientWidth,
     timeScale: { borderColor: C.line, timeVisible: !daily, secondsVisible: false }, grid: { vertLines: { visible: false }, horzLines: { color: C.grid } } });
   const cs = ch.addCandlestickSeries({ upColor: C.rise, downColor: C.fall, borderVisible: false, wickUpColor: C.rise, wickDownColor: C.fall, priceLineVisible: false });
   cs.setData(bars);
@@ -2308,15 +2318,15 @@ async function btChart(t, back) {
   const keep = new Set(bars.map((b) => b.time)); const leg = [];
   const ser = (v) => (imap || []).map((tm, i) => (keep.has(tm) ? (v[i] == null ? { time: tm } : { time: tm, value: v[i] }) : null)).filter(Boolean);
   if (IND && IND.lines) IND.lines.forEach((L) => { const ls = ch.addLineSeries({ color: L.color, lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
-    ls.setData(ser(L.v)); leg.push(`<span style="color:${L.color}">— ${esc(L.name)}</span>`); });
+    ls.setData(ser(L.v)); leg.push(`<span style="color:${L.color}">— ${esc(L.name)}</span>`); out.legend.push(L.name); });
   if (IND && IND.pane) { const pb = document.createElement('div'); pb.className = 'bt-pane'; box.after(pb);
-    const pc2 = window.LightweightCharts.createChart(pb, { ...chartBase(), height: 110, width: pb.clientWidth, timeScale: { visible: false }, rightPriceScale: { scaleMargins: { top: 0.08, bottom: 0.08 } } });
+    const pc2 = window.LightweightCharts.createChart(pb, { ...chartBase(), height: 110, width: (size && size.w) || pb.clientWidth, timeScale: { visible: false }, rightPriceScale: { scaleMargins: { top: 0.08, bottom: 0.08 } } });
     const ps = pc2.addLineSeries({ color: '#8B5CF6', lineWidth: 2, priceLineVisible: false }); ps.setData(ser(IND.pane.v));
     (IND.pane.levels || []).forEach((lv) => ps.createPriceLine({ price: lv, color: C.slate, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '' }));
-    leg.push(`<span style="color:#8B5CF6">— ${esc(IND.pane.name)} (lower panel${(IND.pane.levels || []).length ? ', line at ' + IND.pane.levels.join(' / ') : ''})</span>`);
+    out.pane = pc2; out.legend.push(IND.pane.name + ' (lower panel)'); leg.push(`<span style="color:#8B5CF6">— ${esc(IND.pane.name)} (lower panel${(IND.pane.levels || []).length ? ', line at ' + IND.pane.levels.join(' / ') : ''})</span>`);
     ch.timeScale().subscribeVisibleLogicalRangeChange((r) => { if (r) pc2.timeScale().setVisibleLogicalRange(r); });
     new ResizeObserver(() => pc2.applyOptions({ width: pb.clientWidth })).observe(pb); }
-  if (leg.length) { const k = document.querySelector('#sheet-body .tdc-key'); if (k) k.insertAdjacentHTML('beforeend', '<br>' + leg.join(' · ')); }
+  if (leg.length && keyEl) keyEl.insertAdjacentHTML('beforeend', '<br>' + leg.join(' · '));
   const key = (s) => (s == null ? null : daily ? new Date((s + IST) * 1000).toISOString().slice(0, 10) : s + IST);
   const snap = (s) => { const k = key(s); if (k == null) return null; let best = null; for (const b of bars) { if (b.time <= k) best = b.time; else break; } return best; };
   const mk = []; const buy = t.side !== 'SELL';
@@ -2325,19 +2335,89 @@ async function btChart(t, back) {
   const xT = snap(t.exit_t); if (xT != null && t.exit != null) { const win = (buy ? t.exit - t.entry : t.entry - t.exit) >= 0;
     mk.push({ time: xT, position: buy ? 'aboveBar' : 'belowBar', color: win ? C.rise : C.fall, shape: buy ? 'arrowDown' : 'arrowUp', text: `${outLab} ${px(t.exit)}` }); }
   if (mk.length) cs.setMarkers(mk.sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0)));
+  { const ix = (tt) => (tt == null ? null : bars.findIndex((b) => b.time === tt)); out.eIdx = ix(eT); out.xIdx = ix(xT); out.nBars = bars.length; }
   const line = (p, color, title, style = 2) => { if (p != null) cs.createPriceLine({ price: p, color, lineWidth: 2, lineStyle: style, axisLabelVisible: true, title }); };
   line(t.trigger && t.trigger !== t.entry ? t.trigger : null, C.slate, 'Trigger', 1);
   line(t.entry, '#2563EB', t.state === 'held' ? 'Your buy' : t.state === 'plan' ? (t.side === 'SELL' ? 'Sell' : 'Buy at') : 'Entry');
   if ((t.state === 'held' || t.state === 'plan') && bars.length > 50) {      /* 6 Dec 2026: holdings on the clean-up list - 50 / 200-day averages for the keep-or-sell call */
     const cl = bars.map((b) => b.close); const sm = (n) => bars.map((b, i) => (i >= n - 1 ? { time: b.time, value: cl.slice(i - n + 1, i + 1).reduce((a, v) => a + v, 0) / n } : { time: b.time }));
     [[50, '#E8A33D'], [200, '#7C8CFF']].forEach(([n, col]) => { if (bars.length >= n) ch.addLineSeries({ color: col, lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }).setData(sm(n)); });
-    const k = document.querySelector('#sheet-body .tdc-key'); if (k) k.innerHTML = `<span style="color:#2563EB">— ${t.state === 'held' ? 'your buy price' : t.side === 'SELL' ? 'sell' : 'buy level'}</span>${t.stop ? ` · <span style="color:${C.fall}">— stop</span>` : ''} · <span style="color:#E8A33D">— 50-day average</span> · <span style="color:#7C8CFF">— 200-day average</span>`; }
+    const k = keyEl; if (k) k.innerHTML = `<span style="color:#2563EB">— ${t.state === 'held' ? 'your buy price' : t.side === 'SELL' ? 'sell' : 'buy level'}</span>${t.stop ? ` · <span style="color:${C.fall}">— stop</span>` : ''} · <span style="color:#E8A33D">— 50-day average</span> · <span style="color:#7C8CFF">— 200-day average</span>`; }
   line(t.stop, C.fall, 'Stop');
   if (t.stop_now != null && t.stop_now !== t.stop) line(t.stop_now, '#E8A33D', t.exit != null ? 'Stop at exit' : 'Stop now');
   line(t.target, C.rise, t.target_name || 'Target');
   if (t.exit != null) line(t.exit, C.slate, 'Exit', 0);
   (t.levels || []).forEach((L) => line(L.p, L.color || C.slate, L.name, 2));   /* 5 Dec 2026: condor strikes */
-  ch.timeScale().fitContent(); new ResizeObserver(() => ch.applyOptions({ width: box.clientWidth })).observe(box);
+  { const lv = [t.stop, t.stop_now, t.target, t.entry, t.exit].filter((v) => v != null && isFinite(v) && v > 0);   /* keep entry / stop / target lines on screen when zoomed */
+    if (lv.length) cs.applyOptions({ autoscaleInfoProvider: (orig) => { const r = orig(); if (!r || !r.priceRange) return r; r.priceRange.minValue = Math.min(r.priceRange.minValue, ...lv); r.priceRange.maxValue = Math.max(r.priceRange.maxValue, ...lv); return r; } }); }
+  ch.timeScale().fitContent(); if (!size) new ResizeObserver(() => ch.applyOptions({ width: box.clientWidth })).observe(box);
+  out.ch = ch; return out;
+}
+
+/* 14 Dec 2026 (Amritpal: "Journal can also be an output file that can be exported but it should carry all trades with markings on the
+   chart along with entry stop loss target and indicators marked on chart"): a PDF of the trades on screen (every strategy, or the one
+   you opened): page 1 = the list with entry, stop, target, exit and result; then one page per trade with the same chart as the app
+   (candles, the bot's indicators, signal / entry / exit markers, entry / stop / stop-now / target / exit lines), drawn off screen. */
+async function journalPdf(list, title, btn) {
+  const L = list.slice().sort((a, b) => (a.entry_t || 0) - (b.entry_t || 0)); if (!L.length) { alertMsg('No trades to export.'); return; }
+  if (L.length > 60 && !confirm(`Export ${L.length} trades, each with its chart? It draws one chart at a time and takes about ${Math.ceil(L.length * 1.5 / 60)} min. Keep the app open.`)) return;
+  const lab = btn ? btn.textContent : ''; const prog = (m) => { if (btn) btn.textContent = m; };
+  try {
+    if (!window.jspdf) { prog('Loading the PDF maker…'); await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; sc.onload = ok; sc.onerror = () => no(new Error('could not load the PDF maker')); document.head.appendChild(sc); }); }
+    const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' }); const W = 210, M = 12;
+    const tx = (x) => String(x ?? '-').replace(/₹/g, 'Rs ').replace(/→/g, '>').replace(/[−–]/g, '-').replace(/·/g, '|').replace(/[^\x00-\xFF]/g, '');
+    const f2 = (v) => (v == null || !isFinite(v) ? '-' : Number(v).toLocaleString('en-IN', { maximumFractionDigits: v >= 1000 ? 1 : 2 }));
+    const when = (s) => (s ? new Date(s * 1000).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) : '-');
+    const mv = (t) => (t.pnl_pct != null ? +t.pnl_pct : t.entry && t.exit != null ? ((t.side === 'SELL' ? t.entry - t.exit : t.exit - t.entry) / t.entry * 100) : null);
+    const res = (t) => (t.state !== 'closed' ? 'open' : [t.R != null ? `${t.R >= 0 ? '+' : ''}${(+t.R).toFixed(2)}R` : '', t.pnl != null ? `${t.pnl >= 0 ? '+' : '-'}Rs ${Math.abs(Math.round(t.pnl)).toLocaleString('en-IN')}` : mv(t) != null ? `${mv(t) >= 0 ? '+' : ''}${mv(t).toFixed(2)}%` : ''].filter(Boolean).join(' '));
+    const INK = [17, 24, 39], MUTE = [107, 114, 128], LINE = [229, 231, 235], ACC = [37, 99, 235], GRN = [22, 163, 74], RED = [220, 38, 38];
+    const col = (c) => doc.setTextColor(...c); const fill = (c) => doc.setFillColor(...c);
+    const band = (a, b) => { fill(ACC); doc.rect(0, 0, W, 22, 'F'); col([255, 255, 255]); doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.text(tx(a), M, 11); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.text(tx(b), M, 17.5); col(INK); };
+    // page 1: the list
+    const C = L.filter((t) => t.state === 'closed'); const won = C.filter((t) => (mv(t) ?? t.pnl ?? 0) > 0).length; const Rs = C.filter((t) => t.R != null).reduce((a, t) => a + +t.R, 0);
+    band(`Trade journal · ${title}`, `Exported ${new Date().toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short' })} · ${L.length} trades · ${C.length} closed, ${won} won${C.length ? ` (${Math.round(won / C.length * 100)}%)` : ''} · ${Rs >= 0 ? '+' : ''}${Rs.toFixed(1)}R`);
+    let y = 30; const head = ['In (IST)', 'Strategy', 'Instrument', 'Side', 'Entry', 'Stop', 'Target', 'Exit', 'Result', 'Mode'], wd = [24, 34, 30, 10, 15, 15, 15, 15, 20, 10];
+    const hdr = () => { fill([243, 244, 246]); doc.rect(M, y - 4, W - 2 * M, 6, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(7); col(MUTE); let x = M; head.forEach((h, i) => { doc.text(h, x + 1, y); x += wd[i]; }); doc.setFont('helvetica', 'normal'); y += 5.5; };
+    hdr();
+    L.forEach((t, k) => { if (y > 282) { doc.addPage(); y = 16; hdr(); } if (k % 2) { fill([250, 250, 252]); doc.rect(M, y - 3.8, W - 2 * M, 5.2, 'F'); }
+      const r = [when(t.entry_t), t.bot, t.name, t.side || '', f2(t.entry), f2(t.stop), f2(t.target), t.exit != null ? f2(t.exit) : '-', res(t), t.live ? 'LIVE' : 'paper'];
+      let x = M; doc.setFontSize(7); r.forEach((v, i) => { const sv = tx(v); col(i === 8 ? (sv.startsWith('-') ? RED : sv.startsWith('+') ? GRN : INK) : INK); doc.text(doc.splitTextToSize(sv, wd[i] - 1.5)[0] || '', x + 1, y); x += wd[i]; }); y += 5.2; });
+    col(MUTE); doc.setFontSize(7); doc.text('Paper books after the bot\'s cost; live trades at the broker\'s fills (before charges). One page per trade follows, with its chart.', M, Math.min(y + 4, 290)); col(INK);
+    // one page per trade, with the chart
+    const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-12000px;top:0;width:1000px'; document.body.appendChild(host);
+    for (let k = 0; k < L.length; k++) {
+      const t = L[k]; prog(`Drawing chart ${k + 1} of ${L.length}…`);
+      doc.addPage(); band(`${t.name}  ·  ${t.bot}`, `${t.side || ''} · ${t.live ? 'LIVE' : 'paper'} · ${t.state}${t.signal_t && t.signal_t !== t.entry_t ? ` · signal ${when(t.signal_t)}` : ''} · in ${when(t.entry_t)}${t.exit_t ? ` · out ${when(t.exit_t)}` : ''}`);
+      const kp = [['Entry', f2(t.entry), t.live_entry != null ? `real fill ${f2(t.live_entry)}` : '', [37, 99, 235]], ['Stop loss', f2(t.stop), t.entry && t.stop ? `${(Math.abs(t.entry - t.stop) / t.entry * 100).toFixed(2)}% risk` : '', RED],
+        ['Target', f2(t.target), t.target_name || '', GRN], [t.exit != null ? 'Exit' : 'Stop now', t.exit != null ? f2(t.exit) : f2(t.stop_now ?? t.stop), t.exit != null ? String(t.why || '').slice(0, 30) : 'still open', [100, 116, 139]],
+        ['Result', res(t), t.qty ? `qty ${t.qty}` : '', (t.pnl ?? mv(t) ?? 0) < 0 ? RED : GRN]];
+      const bw = (W - 2 * M - 4 * 3) / 5; kp.forEach(([a, b, c, cc], i) => { const x = M + i * (bw + 3); fill([248, 250, 252]); doc.setDrawColor(...LINE); doc.roundedRect(x, 27, bw, 17, 2, 2, 'FD');
+        doc.setFontSize(6.8); col(MUTE); doc.text(tx(a.toUpperCase()), x + 2.5, 31.5); doc.setFont('helvetica', 'bold'); doc.setFontSize(11); col(cc); doc.text(tx(b), x + 2.5, 38); doc.setFont('helvetica', 'normal'); doc.setFontSize(6.5); col(MUTE); doc.text(tx(c).slice(0, 34), x + 2.5, 42); });
+      col(INK); y = 49;
+      host.innerHTML = '<div style="width:1000px;height:540px"></div>'; const box = host.firstChild; let D = null;
+      try { D = await btDraw(box, t, null, { w: 1000, h: 540 }); } catch (e) { D = { err: e.message }; }
+      const iw = W - 2 * M, ih = iw * 0.54;
+      if (D && D.ch) {
+        const lightOpts = { layout: { background: { color: '#ffffff' }, textColor: '#374151' }, grid: { vertLines: { visible: false }, horzLines: { color: '#eef0f3' } } };
+        D.ch.applyOptions(lightOpts); if (D.pane) D.pane.applyOptions(lightOpts);
+        if (D.eIdx != null && D.eIdx >= 0) { const to = Math.min(D.nBars + 2, (D.xIdx != null && D.xIdx >= 0 ? D.xIdx : D.nBars - 1) + 15), from = Math.max(-2, D.eIdx - Math.max(40, Math.round((to - D.eIdx) * 0.8)));
+          D.ch.timeScale().setVisibleLogicalRange({ from, to }); if (D.pane) D.pane.timeScale().setVisibleLogicalRange({ from, to }); }   /* zoom on the trade */
+        await new Promise((r) => setTimeout(r, 150));
+        doc.setDrawColor(...LINE); doc.rect(M, y, iw, ih); doc.addImage(D.ch.takeScreenshot().toDataURL('image/jpeg', 0.85), 'JPEG', M, y, iw, ih); y += ih + 1;
+        if (D.pane) { const ph = iw * 0.11; doc.addImage(D.pane.takeScreenshot().toDataURL('image/jpeg', 0.85), 'JPEG', M, y, iw, ph); y += ph + 1; try { D.pane.remove(); } catch (e) { /* */ } }
+        try { D.ch.remove(); } catch (e) { /* */ }
+        y += 4; doc.setFontSize(7.5); col(MUTE);
+        const cap = `Markers: grey dot = signal, blue arrow = entry, green / red arrow = exit. Lines: blue = entry, red = stop at entry, orange = stop now / at exit, green = target, grey = exit.${D.legend.length ? ' Indicators: ' + D.legend.join(', ') + '.' : ''}${D.note ? ' ' + D.note : ''}`;
+        const lines = doc.splitTextToSize(tx(cap), iw); doc.text(lines, M, y); y += lines.length * 3.4; col(INK);
+      } else { doc.setFontSize(9); col(MUTE); doc.text(tx(`Chart not available${D && D.err ? ': ' + D.err : ''}.`), M, y + 6); col(INK); y += 12; }
+      if (t.why) { doc.setFontSize(8.5); const w2 = doc.splitTextToSize(tx(`Exit reason: ${t.why}`), iw); doc.text(w2, M, y + 4); }
+      host.innerHTML = '';
+    }
+    host.remove();
+    const n = doc.getNumberOfPages(); for (let pg = 1; pg <= n; pg++) { doc.setPage(pg); doc.setFontSize(7); col(MUTE); doc.text('Trend Desk · trade journal · for your records, not investment advice', M, 292); doc.text(`${pg} / ${n}`, W - M, 292, { align: 'right' }); }
+    doc.save(`trade_journal_${title.replace(/[^\w]+/g, '_').toLowerCase()}_${new Date().toISOString().slice(0, 10)}.pdf`);
+    prog('Saved ✓'); setTimeout(() => prog(lab), 2500);
+  } catch (e) { prog(lab); alertMsg('PDF failed: ' + e.message); }
 }
 
 /* 24 Nov 2026: Top Bottom buy-only stock-future sleeves (server TB_STOCKS); each gets the same card as Nifty */
@@ -2697,10 +2777,11 @@ async function loadJournal() {
       ${S.curve.length > 1 ? `<p class="lv-sub">Running total ${S.rsCurve ? '(₹)' : '(% moves)'}</p>${spark(S.curve, S.curve[S.curve.length - 1] >= 0).replace('width="120" height="30"', 'width="100%" height="70" preserveAspectRatio="none"')}` : ''}
       <div class="lv-seg" role="group" aria-label="Filter">${[['all', 'All'], ['open', 'Open'], ['won', 'Winners'], ['lost', 'Losers']].map(([k, l]) => `<button data-jf="${k}" class="${JR.f === k ? 'on' : ''}">${l}</button>`).join('')}</div>
       <div class="au3-list">${F.map(row).join('') || '<p class="au3-foot">Nothing here.</p>'}</div>
-      <button class="more" data-jcsv="1">Download this strategy (CSV)</button></div>`;
+      <button class="more" data-jcsv="1">Download this strategy (CSV)</button><button class="more" data-jpdf="1">Export PDF with charts (${F.length} trades)</button></div>`;
     el.querySelector('[data-jback]').addEventListener('click', () => { JR.sel = null; JR.f = 'all'; loadJournal(); });
     el.querySelectorAll('[data-jf]').forEach((b) => b.addEventListener('click', () => { JR.f = b.dataset.jf; loadJournal(); }));
     el.querySelector('[data-jcsv]').addEventListener('click', () => csv(L, JR.sel.replace(/[^\w]+/g, '_') + '_journal.csv'));
+    el.querySelector('[data-jpdf]').addEventListener('click', (ev) => journalPdf(F, JR.sel, ev.currentTarget));
   } else {
     const G = Object.entries(by).map(([k, L]) => [k, stat(L)]).sort((a, b) => (b[1].n + b[1].open) - (a[1].n + a[1].open));
     const groups = {}; G.forEach((g) => { (groups[g[1].mk] = groups[g[1].mk] || []).push(g); });
@@ -2713,12 +2794,13 @@ async function loadJournal() {
       <section class="summary"><div class="stat"><b>${nC}</b><span>closed trades · ${G.length} strategies</span></div><div class="stat"><b>${nO}</b><span>open now</span></div>
         <div class="stat"><b class="${(TT.pnl || 0) >= 0 ? 'up' : 'down'}">${rs(TT.pnl)}</b><span>India bots P&amp;L (before charges)</span></div></section>
       ${Object.entries(groups).map(([m, L]) => `<h3 class="au3-h">${esc(m)}</h3><div class="au3-list">${L.map(card).join('')}</div>`).join('') || '<p class="au3-foot">No bot trades yet.</p>'}
-      ${T.length ? '<button class="more" data-jcsv="1">Download every trade (CSV)</button>' : ''}
+      ${T.length ? `<button class="more" data-jcsv="1">Download every trade (CSV)</button><button class="more" data-jpdf="1">Export PDF with charts · every trade (${T.length})</button>` : ''}
       ${(J.errors || []).length ? `<p class="au3-foot">Not read: ${esc(J.errors.join(' · '))}</p>` : ''}
       <p class="au3-foot">Paper books show their own P&amp;L after the bot's cost; live trades show the broker's fills where the bot records them (before charges). Crypto books other than the ETH squeeze show % moves only.</p></div>`;
     el.querySelectorAll('[data-js]').forEach((b) => b.addEventListener('click', () => { JR.sel = b.dataset.js; JR.f = 'all'; loadJournal(); window.scrollTo(0, 0); }));
     livePnlBox(el);
     const cb = el.querySelector('[data-jcsv]'); if (cb) cb.addEventListener('click', () => csv(T, 'bot_trade_journal.csv'));
+    const pb2 = el.querySelector('[data-jpdf]'); if (pb2) pb2.addEventListener('click', (ev) => journalPdf(T, 'all strategies', ev.currentTarget));
   }
   el.querySelectorAll('[data-jd]').forEach((b) => b.addEventListener('click', () => { JR.d = +b.dataset.jd; loadJournal(); }));
   el.querySelectorAll('[data-jt]').forEach((b) => b.addEventListener('click', () => { const t = T.find((x) => x.id === b.dataset.jt); if (t) btChart(t); }));
