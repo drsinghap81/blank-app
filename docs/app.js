@@ -3458,7 +3458,7 @@ function holdBox(box, X, mk, el) {
   if (!R.length) { box.innerHTML = `<small class="muted">No ${brk} holdings${IN ? '' : ' in this market'}.</small>`; return; }
   const free = R.filter((r) => !r.managed), nm = (x) => (x === 'Monthly ATH' ? 'Momentum' : x), sys = (r) => nm(r.adopt);
   const ch = {}; free.forEach((r) => { ch[r.symbol] = r.adopt ? 'adopt' : 'sell'; });
-  const seg = (r) => `<div class="mh-seg" data-mhs="${esc(r.symbol)}">${r.adopt ? '<button data-v="adopt">Manage</button>' : ''}<button data-v="sell">Sell</button><button data-v="keep">Keep</button></div>`;
+  const seg = (r) => `<div class="mh-seg" data-mhs="${esc(r.symbol)}">${r.adopt ? `<button data-v="adopt">${mk === 'ASX' ? 'Track' : 'Manage'}</button>` : ''}<button data-v="sell">${mk === 'ASX' ? 'Sell in moomoo' : 'Sell'}</button><button data-v="keep">Keep</button></div>`;
   const line = (r) => `<div class="mh-row"><div class="mh-top"><b>${esc(r.symbol)}</b><span>${fmt(r.qty, r.qty % 1 ? 2 : 0)} × ${P2(r.price)}${r.pnl ? ` · <span class="${r.pnl >= 0 ? 'up' : 'down'}">${money(r.pnl, mk)}</span>` : ''}</span></div>
       ${r.managed ? `<small class="up">✓ Managed by ${esc(nm(r.managed))}${r.stop ? ` · stop ${P2(r.stop)}` : ''}</small>` : `<small class="muted">${r.adopt ? `Fits ${esc(sys(r))}: the app would put a stop on ${brk} and sell on a close below ${P2(r.stop)}.` : `In no system${r.why && IN ? `: ${esc(r.why)}` : ': the app won’t manage it'}.`}</small>${seg(r)}`}</div>`;
   const nMan = R.length - free.length, mg = R.filter((r) => r.managed);
@@ -3468,16 +3468,27 @@ function holdBox(box, X, mk, el) {
     ${nMan ? `<details class="au6-back"><summary>Already managed (${nMan})</summary>${mg.map(line).join('')}</details>` : ''}</div>`;
   const paint = () => { box.querySelectorAll('[data-mhs]').forEach((g) => g.querySelectorAll('button').forEach((b) => b.classList.toggle('on', ch[g.dataset.mhs] === b.dataset.v)));
     const a = Object.values(ch).filter((v) => v === 'adopt').length, s2 = Object.values(ch).filter((v) => v === 'sell').length, go = box.querySelector('[data-mhgo]');
-    if (go) { go.disabled = !(a + s2); go.textContent = a + s2 ? `Do it: ${[a ? `manage ${a}` : '', s2 ? `sell ${s2}` : ''].filter(Boolean).join(' · ')}` : 'Nothing to do (all kept)'; } };
+    if (go) { go.disabled = !(a + s2); go.textContent = !(a + s2) ? 'Nothing to do (all kept)' : mk === 'ASX' ? `Next: ${[a ? `track ${a}` : '', s2 ? `sell ${s2} in moomoo` : ''].filter(Boolean).join(' · ')}` : `Do it: ${[a ? `manage ${a}` : '', s2 ? `sell ${s2}` : ''].filter(Boolean).join(' · ')}`; } };
   box.querySelectorAll('[data-mhs] button').forEach((b) => b.addEventListener('click', () => { ch[b.parentElement.dataset.mhs] = b.dataset.v; box.querySelector('.mh-sheet').hidden = true; paint(); }));
   paint();
   const go = box.querySelector('[data-mhgo]'); if (!go) return;
   go.addEventListener('click', () => {
-    const items = Object.entries(ch).filter(([, v]) => v !== 'keep').map(([symbol, act]) => ({ market: mk, symbol, act })), n = items.length;
+    let items = Object.entries(ch).filter(([, v]) => v !== 'keep').map(([symbol, act]) => ({ market: mk, symbol, act }));
+    /* 14 Dec 2026 (moomoo answered every ASX sell with "Securities account ... does not support trading AU.WOW via API yet"): moomoo
+       lets no app trade ASX shares, so ASX sells are a checklist for the moomoo app, and Manage only tracks (exit alert + the stop to set). */
+    if (mk === 'ASX') { const man = items.filter((x) => x.act === 'sell'); items = items.filter((x) => x.act !== 'sell');
+      const sh0 = box.querySelector('.mh-sheet'); const P = (v) => fmt(Math.floor(v * 100) / 100, 2, MKT.ASX.loc);
+      if (man.length || items.length) { sh0.hidden = false; sh0.innerHTML = `<p><b>moomoo doesn't let any app trade ASX shares</b> (it answered "does not support trading via API yet"), so these are yours to place in the moomoo app:</p><ul>${man.map((x) => { const r = R.find((y) => y.symbol === x.symbol);
+          return `<li><b>Sell ${fmt(r.qty, 0)} ${esc(x.symbol)}</b> · limit ${P((r.price || 0) * 0.99)} (1% under ${P(r.price || 0)}) · about ${money(r.qty * (r.price || 0), mk)}</li>`; }).join('')}${items.map((x) => { const r = R.find((y) => y.symbol === x.symbol);
+          return `<li><b>${esc(x.symbol)}</b>: the app tracks it under ${esc(sys(r))} and alerts you on its exit (a weekly close under ${P(r.stop)}). In moomoo set a <b>GTC stop-loss sell of ${fmt(r.qty, 0)} at ${P(r.stop * 0.85)}</b> as the safety net.</li>`; }).join('')}</ul>
+          ${items.length ? `<div class="au2-tkrow"><input class="mh-cf" placeholder="Type DO ${items.length}" autocapitalize="characters"><button class="au2-big mh-send">Track ${items.length}</button><button class="au2-big ghost mh-x">Close</button></div>` : '<div class="au2-tkrow"><button class="au2-big ghost mh-x">Close</button></div>'}<div class="mh-res"></div>`; }
+      sh0.querySelector('.mh-x').addEventListener('click', () => { sh0.hidden = true; });
+      if (!items.length) return; }
+    const n = items.length;
     const anySell = items.some((x) => x.act === 'sell'), pw = IN && anySell;
     const when = IN ? 'in market hours (9:15–15:30 IST) a limit 0.5% under the price; after 15:45 IST an after-market order 2% under the last price that fills at the next open' : `a limit a little under the price, filled at the market price ${mk === 'ASX' ? 'when ASX opens (10:00)' : 'when the US market opens (09:30 New York)'} unless it falls more than 3% first`;
     const sh = box.querySelector('.mh-sheet'); sh.hidden = false;
-    sh.innerHTML = `<p><b>Check before you send (real money):</b></p>${anySell ? `<p class="muted">Sells: ${when}.</p>` : ''}<ul>${items.map((x) => { const r = R.find((y) => y.symbol === x.symbol);
+    if (mk !== 'ASX') sh.innerHTML = `<p><b>Check before you send (real money):</b></p>${anySell ? `<p class="muted">Sells: ${when}.</p>` : ''}<ul>${items.map((x) => { const r = R.find((y) => y.symbol === x.symbol);
         return `<li>${x.act === 'adopt' ? `<b>${esc(x.symbol)}</b>: ${esc(sys(r))} manages it: stop on ${brk}, sold on its exit. Buys nothing.` : `<b>Sell ${fmt(r.qty, r.qty % 1 ? 2 : 0)} ${esc(x.symbol)}</b> · about ${money(r.qty * (r.price || 0), mk)}`}</li>`; }).join('')}</ul>
       <div class="au2-tkrow">${pw ? '<input class="mh-pw" type="password" placeholder="App password" autocomplete="current-password">' : ''}<input class="mh-cf" placeholder="Type DO ${n}" autocapitalize="characters"><button class="au2-big stop mh-send">Send</button><button class="au2-big ghost mh-x">Cancel</button></div><div class="mh-res"></div>`;
     sh.querySelector('.mh-x').addEventListener('click', () => { sh.hidden = true; });
