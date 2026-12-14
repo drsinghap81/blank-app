@@ -66,12 +66,21 @@ def snapshots():
     E = b[b.INST == "FUT"].EXPIRY.min()
     snaps = []
     while E < stop:
-        b = bhav(E)
+        b = None
+        for cand in (E, E - pd.offsets.BDay(1), E - pd.offsets.BDay(2), E - pd.offsets.BDay(3), E + pd.offsets.BDay(1)):
+            b = bhav(cand)
+            if b is not None:
+                break
         if b is None:
-            print(f"R| missing bhavcopy {E.date()}", flush=True); break
+            print(f"R| missing bhavcopy {E.date()} (and neighbours)", flush=True); break
         fut = b[b.INST == "FUT"]
         ex = sorted(fut.EXPIRY.unique())
         ex = [pd.Timestamp(x) for x in ex]
+        if cand != E and ex[0] != E:
+            print(f"R| expiry {E.date()} file from {cand.date()}, near expiry {ex[0].date()}", flush=True)
+            E = ex[0] if ex[0] <= cand + pd.Timedelta(days=1) else E
+            if ex[0] != E:
+                E = [x for x in ex if x > cand][0] if any(x > cand for x in ex) else E + pd.Timedelta(days=30); continue
         if ex[0] != E or len(ex) < 2:
             print(f"R| odd expiry list at {E.date()}: {[x.date() for x in ex[:3]]}", flush=True)
             E = [x for x in ex if x > E][0] if any(x > E for x in ex) else E + pd.Timedelta(days=30); continue
@@ -108,8 +117,9 @@ def main():
     A = A.sort_values(["SYMBOL", "E"]).reset_index(drop=True)
     print(f"R| snapshots {A.E.nunique()} expiries {A.E.min().date()}..{A.E.max().date()}; rows {len(A):,}; symbols {A.SYMBOL.nunique()}", flush=True)
     # next-series outcome: spot at the next expiry for the same symbol
-    nxt = A[["SYMBOL", "E", "spot"]].rename(columns={"E": "E2", "spot": "spot_next"})
-    A = A.merge(nxt, on=["SYMBOL", "E2"], how="left")
+    A["k"] = A.E.rank(method="dense").astype(int)
+    nxt = A[["SYMBOL", "k", "spot"]].rename(columns={"spot": "spot_next"}).assign(k=lambda x: x.k - 1)
+    A = A.merge(nxt, on=["SYMBOL", "k"], how="left")
     A["r_fut"] = A.spot_next / A.nclose - 1
     A["r_cash"] = A.spot_next / A.spot - 1
     bad = (A.r_cash < -0.45) | (A.r_cash > 0.9) | (A.r_fut < -0.45) | (A.r_fut > 0.9)
