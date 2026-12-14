@@ -2527,3 +2527,8 @@ button.stat.lp-go:focus-visible { outline: 2px solid var(--accent, #2563eb); out
    header (its real height, measured by app.js into --bar-h; the title can wrap to two lines on a phone) instead of over it */
 .lv-tabs { top: calc(var(--bar-h, 0px) + 4px); }
 .au5-bar { top: calc(var(--bar-h, 62px) + 4px); }
+/* 14 Dec 2026 (clean-up A3): Portfolio's folded "Is it working?" section */
+.pf-more { margin: 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.pf-more > summary { cursor: pointer; display: grid; gap: 2px; }
+.pf-more > summary .muted { font-size: 12.5px; }
+.pf-more[open] > summary { margin-bottom: 10px; }
