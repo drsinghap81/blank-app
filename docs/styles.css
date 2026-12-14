@@ -2532,3 +2532,6 @@ button.stat.lp-go:focus-visible { outline: 2px solid var(--accent, #2563eb); out
 .pf-more > summary { cursor: pointer; display: grid; gap: 2px; }
 .pf-more > summary .muted { font-size: 12.5px; }
 .pf-more[open] > summary { margin-bottom: 10px; }
+/* 14 Dec 2026: a page painted from its last copy while the fresh one loads - visible at once, buttons resting */
+.vs-snap button, .vs-snap a, .vs-snap input, .vs-snap select, .vs-snap summary { pointer-events: none; }
+.vs-snap { opacity: .82; transition: opacity .2s; }

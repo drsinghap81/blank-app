@@ -175,7 +175,28 @@ function viewRefresh(url) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
 /* 14 Dec 2026: a background redraw keeps the old page on screen (no flash to "Loading…" and back) */
-function loadingIf(el, html) { if (!el) return; if (Date.now() - (state._redrawT || 0) < 4000 && el.children.length) return; el.innerHTML = html; }
+function loadingIf(el, html) { if (!el) return; if ((el.dataset.snap === '1' || Date.now() - (state._redrawT || 0) < 4000) && el.children.length) return; el.innerHTML = html; }
+/* 14 Dec 2026 (Amritpal sent a screen recording: "See speed of app" - Trade, Baskets, Journal and Bots each showed "Loading…" for 1-3 s,
+   and Baskets flashed back to "Loading" after drawing): every main page keeps its last drawn copy (this session, and on this phone for
+   3 days). Opening the page paints that copy at once, dimmed with "Updating…", buttons resting until the fresh page replaces it - so
+   nothing is ever sent from an old copy. A redraw of the page you are on keeps it on screen instead of flashing "Loading". */
+const VS_VIEWS = new Set(['trade', 'basket', 'journal', 'tb', 'pf', 'today', 'strat', 'score', 'mk', 'topdown']);
+const _vsMem = {};
+function vsSave(v) {
+  if (!VS_VIEWS.has(v)) return; const sec = document.getElementById('view-' + v); if (!sec || sec.dataset.snap === '1' || !sec.children.length) return;
+  const h = sec.innerHTML; if (h.length < 400 || /Loading[^<]{0,30}…<\/p>\s*$/.test(h) || h.length > 900000) return;
+  _vsMem[v] = h; const w = () => { try { localStorage.setItem('td.vs.' + v, JSON.stringify({ t: Date.now(), h })); } catch (e) { /* full */ } };
+  if (window.requestIdleCallback) requestIdleCallback(w, { timeout: 2000 }); else setTimeout(w, 300);
+}
+function vsPaint(v) {
+  if (!VS_VIEWS.has(v) || !isOwner()) return null; const sec = document.getElementById('view-' + v); if (!sec) return null;
+  let h = _vsMem[v];
+  if (!h) { try { const j = JSON.parse(localStorage.getItem('td.vs.' + v) || 'null'); if (j && Date.now() - j.t < 3 * 864e5) h = j.h; } catch (e) { /* */ } }
+  if (!h) return null;
+  sec.innerHTML = h; sec.dataset.snap = '1'; sec.classList.add('vs-snap'); lvUpdTag(true); return sec;
+}
+function vsDone(sec) { if (!sec) return; delete sec.dataset.snap; sec.classList.remove('vs-snap'); if (!state._lvPend) lvUpdTag(false); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) try { vsSave(state.view); } catch (e) { /* */ } });
 function viewRefresh2() {
   clearTimeout(viewRefresh2.t); const v0 = state.view;
   viewRefresh2.t = setTimeout(() => {
@@ -449,6 +470,7 @@ const invStrip = (cur, cnt = {}) => `<div class="seg invstrip" role="tablist" st
 function invStripWire(el) { el.querySelectorAll('.invstrip button').forEach((b) => b.addEventListener('click', () => { state.athTabG.inv = b.dataset.t; state.ath && (state.ath.all = false); loadInvest(); })); }
 function show(view) {
   if (view === 'ideas') { let v = null; try { v = localStorage.getItem('td.ideas'); } catch (e) { /* */ } view = isClassic() ? (['inv', 'ath', 'trends'].includes(v) ? v : 'ath') : (['strat', 'score', 'inv', 'ath', 'trends'].includes(v) ? v : 'strat'); }
+  try { vsSave(state.view); } catch (e) { /* */ }
   state.view = view; state._vu = new Set(); state._vuApi = new Set(); { const b = document.getElementById('tdnew'); if (b) b.remove(); }
   { const ib = document.getElementById('ideasbar'); if (ib) { const on = ((nav5() && NAV5[view]) || NAV_OF[view]) === 'ideas'; ib.hidden = !on;
       if (on) { const k = IDEA_OF[view] || view; try { localStorage.setItem('td.ideas', k); } catch (e) { /* */ } ib.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.go === k)); } }
@@ -462,7 +484,9 @@ function show(view) {
   if (view !== 'bg') document.body.classList.remove('bg-first');
   if (view !== 'bg') bgNav(document.body.classList.contains('mode-bg') ? 'explore' : '');
   setTimeout(liveTag, 1500); setTimeout(liveTag, 4000); if (view === 'trends' || view === 'ath' || view === 'trd') setTimeout(livePoll, 800);
-  ({ today: loadToday, strat: loadStrat, mk: loadMarkets, mklive: loadMkLive, live: loadLive, trade: loadTrade, score: loadScore, basket: loadBasket, auto: loadAuto, topdown: loadTopDown, journal: loadJournal, trends: loadTrends, ath: loadATH, inv: loadInvest, trd: loadATH, tb: loadTB, oi: loadOI, ratio: loadRatio, results: loadResults, pf: loadPortfolio, bot: loadBottoms, bg: loadBeginner })[view]();
+  const _sec = vsPaint(view);
+  const _pr = ({ today: loadToday, strat: loadStrat, mk: loadMarkets, mklive: loadMkLive, live: loadLive, trade: loadTrade, score: loadScore, basket: loadBasket, auto: loadAuto, topdown: loadTopDown, journal: loadJournal, trends: loadTrends, ath: loadATH, inv: loadInvest, trd: loadATH, tb: loadTB, oi: loadOI, ratio: loadRatio, results: loadResults, pf: loadPortfolio, bot: loadBottoms, bg: loadBeginner })[view]();
+  if (_sec) Promise.resolve(_pr).catch(() => {}).finally(() => vsDone(_sec));
 }
 
 /* ------------------------------------------------------------------ Live hero + pie (9 Nov 2026)
@@ -2734,7 +2758,7 @@ async function livePnlBox(host) {
 async function loadJournal() {
   const el = $('#view-journal'); if (!el) return;
   if (!isOwner()) { el.innerHTML = '<p class="empty">The journal needs your server login.</p>'; return; }
-  el.innerHTML = '<p class="muted pad">Loading every bot trade…</p>';
+  loadingIf(el, '<p class="muted pad">Loading every bot trade…</p>');
   let J; try { J = await lvApi('/api/auto/trades?days=' + JR.d, { timeout: 45000 }); } catch (e) { el.innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
   const T = (J.trades || []).concat(await fwdJournal().catch(() => []));
   const tm = (s) => (s ? new Date(s * 1000).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) : '–');
@@ -4200,7 +4224,7 @@ async function loadTrade() {
   const wire = () => el.querySelectorAll('.tr-mk button').forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.k === 'FUT') { show('tb'); return; }
     state.trMk = b.dataset.k; state.trPick = {}; try { localStorage.setItem('td.trMk', b.dataset.k); } catch (e) { /* */ } loadTrade(); }));
-  el.innerHTML = chips + '<p class="muted pad">Loading today\'s list…</p>'; wire();
+  if (el.dataset.snap !== '1') { el.innerHTML = chips + '<p class="muted pad">Loading today\'s list…</p>'; wire(); }
   if (!lvCfg().url) { el.innerHTML = chips + `<div class="tr-empty"><b>Connect your server first</b><p>Trade Live sends orders through your server. Connect it once in Full view → Settings.</p><button class="tr-go" data-go2="live">Open Full view</button></div>`; wire();
     el.querySelector('[data-go2]').addEventListener('click', () => show('live')); return; }
   let D; try { if (mk === 'NSE' && !trClassic() && !state._termNA) {
@@ -4900,7 +4924,7 @@ async function loadBasket() {
   $('#title').textContent = 'Baskets'; $('#asof').textContent = 'Best return per worst fall first';
   const el = $('#view-basket'); if (!el) return;
   if (!lvCfg().url) { el.innerHTML = '<div class="tr-empty"><b>Connect your server first</b><p>Full view → Settings.</p></div>'; return; }
-  el.innerHTML = '<p class="muted pad">Loading baskets…</p>';
+  loadingIf(el, '<p class="muted pad">Loading baskets…</p>');
   let S, A, MT, E;
   try { [S, A, MT, E] = await Promise.all([lvPlan(), lvApi('/api/auto'), lvApi('/api/mmtb').catch(() => null), getJSON(MAIN + 'data/scan/etf_rotation.json', 'etfrot').catch(() => null)]); }
   catch (e) { if (/log in again|401/i.test(e.message)) { state.trMk = 'NSE'; show('trade'); return; } el.innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
@@ -8140,7 +8164,7 @@ async function pfUS(box) {
 async function loadPortfolio() {
   $('#title').textContent = 'My portfolio';
   const el = $('#view-pf');
-  if (!state.pf) { el.innerHTML = '<p class="muted pad">Loading prices…</p>'; state.pf = await pfPrices(); }
+  if (!state.pf) { loadingIf(el, '<p class="muted pad">Loading prices…</p>'); state.pf = await pfPrices(); }
   if (!state.valu) state.valu = await getJSON(MAIN + 'data/scan/valuation.json', 'valuation').catch(() => null);   // 13 Dec 2026: cheap / fair / expensive tags
   // connected to your server: the list always follows Angel (11 Nov 2026 — an older saved list had stocks twice)
   if (state._angelH && state._angelH.length) {
