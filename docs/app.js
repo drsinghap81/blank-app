@@ -8190,13 +8190,43 @@ function pfMoreIn(host) {
   let d = host.querySelector('#pfmore');
   if (!d) {
     d = document.createElement('details'); d.id = 'pfmore'; d.className = 'pf-more';
-    d.innerHTML = '<summary><b>Is it working?</b><span class="muted">paper ₹20 L, system trades by close, forward test of every signal, Today\'s calls</span></summary><div class="pf-more-in"></div>';
+    d.innerHTML = '<summary><b>Is it working?</b><span class="muted">paper ₹20 L, Edge Scout paper, system trades by close, forward test of every signal, Today\'s calls</span></summary><div class="pf-more-in"></div>';
     host.append(d);
-    d.addEventListener('toggle', () => { if (d.open && !d.dataset.loaded) { d.dataset.loaded = '1'; p20Box(); scBox(); perfSection(host); } });
+    d.addEventListener('toggle', () => { if (d.open && !d.dataset.loaded) { d.dataset.loaded = '1'; p20Box(); edgeBox(); scBox(); perfSection(host); } });
   } else if (d.parentElement !== host || d !== host.lastElementChild) host.append(d);
   return d.querySelector('.pf-more-in');
 }
 function pfMore() { pfMoreIn(); }
+
+/* 15 Dec 2026: Edge Scout paper books (built by his private research repo, kept on the server: /api/edge/paper). Paper only. */
+async function edgeBox() {
+  const host = $('#view-pf'); if (!host || !isOwner() || !lvCfg().url) return;
+  let box = host.querySelector('#edgep'); if (!box) { box = document.createElement('section'); box.id = 'edgep'; box.className = 'p20'; const p = host.querySelector('#p20'); p ? p.after(box) : pfMoreIn(host).prepend(box); }
+  const H = '<div class="p20-h"><b>Edge Scout paper</b><small class="muted">paper only, no orders</small></div>';
+  box.innerHTML = H + '<p class="muted">Loading…</p>';
+  let J; try { J = await lvApi('/api/edge/paper', { timeout: 20000 }); } catch (e) { box.innerHTML = H + `<p class="muted">${esc(e.message)}</p>`; return; }
+  if (!J.books || !J.books.length) { box.innerHTML = H + '<p class="muted">The first run is tonight, about 19:30 IST, after the results refresh.</p>'; return; }
+  const sg = (v, d = 1) => (v == null ? '–' : `${v >= 0 ? '+' : ''}${fmt(v, d)}%`);
+  const k = state.edgeK && J.books.some((b) => b.key === state.edgeK) ? state.edgeK : J.books[0].key; const B = J.books.find((b) => b.key === k);
+  const N = new Map((J.nifty || []).map(([d, v]) => [d, v])); const E = B.curve || [];
+  const w = 320, h = 80, vs = E.flatMap(([d, v]) => [v, N.get(d) ?? v]); const lo = Math.min(...vs, 1), hi = Math.max(...vs, 1);
+  const pts = (f) => E.map((x, i) => `${(i / Math.max(1, E.length - 1) * w).toFixed(1)},${(h - (f(x) - lo) / (hi - lo || 1) * (h - 6) - 3).toFixed(1)}`).join(' ');
+  const row = (sym, sub, val, cls) => `<button class="p20-r" data-edsym="${esc(sym)}"><span><b>${esc(sym)}</b><small>${sub}</small></span><span></span><em class="${cls || ''}">${val}</em></button>`;
+  const O = B.open || [], C = B.closed || [], W = B.watch || [];
+  box.innerHTML = `<div class="p20-h"><b>Edge Scout paper</b><div class="t3-seg">${J.books.map((b) => `<button data-edk="${b.key}" aria-pressed="${b.key === k}">${esc(b.short || b.name || b.key)}</button>`).join('')}</div></div>
+    <p class="muted" style="font-size:12px;margin:2px 0 6px">${esc(B.rule)} <i>${esc(B.test)}</i></p>
+    <div class="p20-tiles"><div><small>Paper return</small><b class="${B.ret_pct >= 0 ? 'up' : 'down'}">${sg(B.ret_pct, 2)}</b><span>since ${esc(day(J.start))}</span></div>
+      <div><small>Nifty</small><b class="${J.nifty_pct >= 0 ? 'up' : 'down'}">${sg(J.nifty_pct, 2)}</b><span>same days</span></div>
+      <div><small>Worst fall</small><b>${sg(B.dd_pct)}</b><span>to ${esc(day(J.asof))}</span></div></div>
+    ${E.length > 1 ? `<svg class="p20-ch" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="Paper book vs Nifty"><polyline points="${pts(([d, v]) => N.get(d) ?? v)}" fill="none" stroke="var(--slate)" stroke-width="1.5" stroke-dasharray="3 3"/><polyline points="${pts(([, v]) => v)}" fill="none" stroke="#14B8A6" stroke-width="2.2"/></svg>` : ''}
+    ${B.kind === 'monthly' ? `<p class="muted" style="font-size:12px;margin:4px 0">${B.cash_now ? esc(B.cash_note || 'In cash this month.') : `Holding ${O.length} stocks`} · next re-pick ${esc(day(B.next_rebalance))}</p>` : ''}
+    ${W.length ? `<details class="p20-d" open><summary>Buy at the next open (${W.length})</summary>${W.map((x) => row(x.sym, `results ${esc(day(x.results))} · beat Nifty ${sg(x.reaction)} · volume ${x.volx}× · profit ${sg(x.profit_yoy, 0)} · stop close under ${fmt(x.stop, 2)}`, '')).join('')}</details>` : ''}
+    <details class="p20-d"${O.length && B.kind !== 'monthly' ? ' open' : ''}><summary>${B.kind === 'monthly' ? 'This month\'s stocks' : 'Open'} (${O.length})</summary>${O.map((x) => row(x.sym, B.kind === 'monthly' ? `from ${fmt(x.entry, 2)} · now ${fmt(x.last, 2)}` : `bought ${esc(day(x.entry_date))} @ ${fmt(x.entry, 2)} · ${esc(x.exit_note)} · stop close under ${fmt(x.stop, 2)}`, sg(x.pnl_pct), x.pnl_pct >= 0 ? 'up' : 'down')).join('') || '<p class="muted pad">None yet.</p>'}</details>
+    ${B.kind !== 'monthly' ? `<details class="p20-d"><summary>Closed (${C.length})</summary>${C.slice().reverse().map((x) => row(x.sym, `${esc(day(x.entry_date))} → ${esc(day(x.exit_date))} · ${esc(x.why)}`, sg(x.ret_pct), x.ret_pct >= 0 ? 'up' : 'down')).join('') || '<p class="muted pad">None yet.</p>'}</details>`
+      : `<details class="p20-d"><summary>Months (${(B.months || []).length})</summary>${(B.months || []).slice().reverse().map((m) => `<div class="p20-log"><small>${esc(day(m.from_))} → ${esc(day(m.to))}</small>${m.cash ? 'cash' : `${m.n} stocks · ${sg(m.ret_pct)}`}</div>`).join('')}</details>`}`;
+  box.querySelectorAll('[data-edk]').forEach((b) => b.addEventListener('click', () => { state.edgeK = b.dataset.edk; edgeBox(); }));
+  box.querySelectorAll('[data-edsym]').forEach((b) => b.addEventListener('click', () => stockPage({ mk: 'NSE', sym: b.dataset.edsym, name: b.dataset.edsym, kind: 'stock' })));
+}
 
 /* 10 Dec 2026 (Amritpal: "closing basis chart of my holdings negating manual buys and sells"): P&L of the systems' own stock trades,
    marked at each day's close (closed trades at their exit) - My picks, adopted holdings and hand trades left out. Server: /api/portfolio/system_curve */

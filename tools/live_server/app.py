@@ -259,6 +259,7 @@ def _pub_key():
 
 GH_ISS = "https://token.actions.githubusercontent.com"
 GH_REPO = "drsinghap81/blank-app"
+GH_REPOS = {GH_REPO, "drsinghap81/edge-scout"}      # 15 Dec 2026: his private research repo may post paper books too
 _JWKS = []
 
 
@@ -270,7 +271,7 @@ def _gh_job_ok(tok):
             _JWKS.append(jwt.PyJWKClient(GH_ISS + "/.well-known/jwks"))
         key = _JWKS[0].get_signing_key_from_jwt(tok).key
         c = jwt.decode(tok, key, algorithms=["RS256"], audience="trenddesk", issuer=GH_ISS)
-        return c.get("repository") == GH_REPO
+        return c.get("repository") in GH_REPOS
     except Exception:  # noqa: BLE001
         return False
 
@@ -8222,6 +8223,33 @@ def otr_paper_public(_p=Depends(pub_auth)):
     except Exception:  # noqa: BLE001
         days = [dict(day=x["day"], n=x["n"], pnl=x["pnl"], wins=x["wins"]) for x in D.get("by_day") or []]; lots = None
     return dict(days=days, lots=lots)
+
+
+EDGE_FILE = os.path.join(DATA, "edge_paper.json")
+
+
+@app.post("/api/public/edge_paper")
+async def edge_paper_in(request: Request, _p=Depends(pub_auth)):
+    """15 Dec 2026: Edge Scout paper books, posted by the job in his private research repo and kept on this server only.
+    Paper only - nothing here places orders."""
+    raw = await request.body()
+    if len(raw) > 3_000_000:
+        raise HTTPException(413, "too big")
+    try:
+        d = json.loads(raw); assert isinstance(d, dict) and isinstance(d.get("books"), list)
+    except Exception:  # noqa: BLE001
+        raise HTTPException(400, "bad paper book")
+    tmp = EDGE_FILE + ".tmp"; json.dump(d, open(tmp, "w")); os.replace(tmp, EDGE_FILE)
+    log("edge_paper", asof=d.get("asof"), books=[(b.get("key"), b.get("ret_pct")) for b in d["books"]])
+    return dict(ok=True)
+
+
+@app.get("/api/edge/paper")
+def edge_paper_out(_=Depends(auth)):
+    try:
+        return json.load(open(EDGE_FILE))
+    except Exception:  # noqa: BLE001
+        return dict(books=[], waiting=True)
 
 
 @app.get("/api/public/opt_spread")

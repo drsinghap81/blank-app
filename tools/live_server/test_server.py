@@ -3246,3 +3246,16 @@ def test_near_stop_alerts(tmp_path):
     assert A.near_stop_alerts() == 1
     assert A.near_stop_alerts() == 0
     assert any("TCS" in x["text"] and "above its stop" in x["text"] for x in A.alerts_load()["items"])
+
+
+def test_edge_paper(tmp_path):
+    """15 Dec 2026: the Edge Scout paper books are posted by the GitHub job (public link, job token) and read by the app (login)."""
+    A, c = client(tmp_path); A._pub_key = lambda: "t"
+    h = {"Authorization": "Bearer " + c.post("/api/login", json={"password": "pw"}).json()["token"]}
+    assert c.get("/api/edge/paper").status_code == 401
+    assert c.get("/api/edge/paper", headers=h).json()["waiting"] is True
+    d = dict(asof="2026-12-16", start="2026-12-15", books=[dict(key="a", ret_pct=0.5, curve=[["2026-12-15", 1.0]])])
+    assert c.post("/api/public/edge_paper", json=d, headers={"X-Pub-Key": "wrong"}).status_code == 403
+    assert c.post("/api/public/edge_paper", json=dict(x=1), headers={"X-Pub-Key": "t"}).status_code == 400
+    assert c.post("/api/public/edge_paper", json=d, headers={"X-Pub-Key": "t"}).json()["ok"]
+    assert c.get("/api/edge/paper", headers=h).json()["books"][0]["key"] == "a"
