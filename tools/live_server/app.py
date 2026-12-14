@@ -259,7 +259,7 @@ def _pub_key():
 
 GH_ISS = "https://token.actions.githubusercontent.com"
 GH_REPO = "drsinghap81/blank-app"
-GH_REPOS = {GH_REPO, "drsinghap81/edge-scout"}      # 15 Dec 2026: his private research repo may post paper books too
+GH_REPOS = {GH_REPO.lower(), "drsinghap81/edge-scout"}      # 15 Dec 2026: his private research repo may post paper books too
 _JWKS = []
 
 
@@ -271,7 +271,7 @@ def _gh_job_ok(tok):
             _JWKS.append(jwt.PyJWKClient(GH_ISS + "/.well-known/jwks"))
         key = _JWKS[0].get_signing_key_from_jwt(tok).key
         c = jwt.decode(tok, key, algorithms=["RS256"], audience="trenddesk", issuer=GH_ISS)
-        return c.get("repository") in GH_REPOS
+        return str(c.get("repository") or "").lower() in GH_REPOS
     except Exception:  # noqa: BLE001
         return False
 
