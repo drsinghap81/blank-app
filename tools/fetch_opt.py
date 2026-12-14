@@ -64,6 +64,13 @@ def day(d):
             o = o[o.EXPIRY.isin(ex) & (o.STRIKE.between(ref * 0.70, ref * 1.30))]
             out += [f.head(3), o]
             continue
+        if MWIDE:        # 14 Dec 2026 (Rs 1/2/3 strangles): NIFTY every expiry up to 45 days out, strikes +-25% (far-OTM weekly + monthly)
+            if u != "NIFTY":
+                continue
+            ex = [e for e in ex if 0 <= (e - d).days <= 45]
+            o = o[o.EXPIRY.isin(ex) & (o.STRIKE.between(ref * 0.75, ref * 1.25))]
+            out += [f.head(3), o]
+            continue
         if LONG:         # NIFTY only: every expiry 50-200 days out (quarterly / half-yearly), strikes +-25%
             if u != "NIFTY":
                 continue
@@ -90,6 +97,7 @@ start, end, out = sys.argv[1:4]
 MONTHLY = len(sys.argv) > 4 and sys.argv[4] == "monthly"
 LONG = len(sys.argv) > 4 and sys.argv[4] == "long"
 DEC = len(sys.argv) > 4 and sys.argv[4] == "dec"
+MWIDE = len(sys.argv) > 4 and sys.argv[4] == "mwide"
 rows, miss = [], 0
 for d in pd.bdate_range(start, end):
     r = day(d)
