@@ -2282,7 +2282,8 @@ async function btLoad(box) {
   box.querySelectorAll('[data-bt]').forEach((b) => b.addEventListener('click', () => { const t = T.find((x) => x.id === b.dataset.bt); if (t) btChart(t); }));
 }
 async function btChart(t, back) {
-  if (t.chart && t.chart.src === 'angel' && t.chart.exch === 'NSE' && t.chart.und) au7TV(t.chart.und, 'NSE');
+  if (t.chart && t.chart.src === 'angel' && t.chart.exch === 'NSE' && t.chart.und) { au7TV(t.chart.und, 'NSE');
+    if (!state._au7auto && /^[A-Z0-9&-]+$/.test(t.chart.und)) { try { localStorage.setItem('td_au7sym', t.chart.und); } catch (e) { /* */ } } }
   const px = (v) => (v == null ? '–' : fmt(v, v >= 1000 ? 1 : 2, 'en-IN'));
   const tm = (s) => (s ? new Date(s * 1000).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }) : '–');
   const why = String(t.why || ''); const isStop = /stop|sl\b/i.test(why); const isTgt = /target|1r|book/i.test(why);
@@ -3037,7 +3038,7 @@ async function loadTopDown() {
   el.innerHTML = `<div class="tdn">
     <div class="tdn-top"><button class="lv-btn ghost" id="tdnback">‹ Auto</button><b>Top-down</b><small>weekly, as of ${esc(A.asof || '–')} · <span class="al-c al-y">Cup ↑</span> weekly close above the old high · <span class="al-c al-y">Trendline ↑</span> weekly close above the cup's down-trendline (both in the last 8 weeks, still holding) · <span class="al-c al-m">Up</span> rising 30-week average · <span class="al-c al-n">Base</span> forming under its line</small><span id="tdncrumb"></span></div>
     <div class="tdn-m" id="tdnm"></div><section class="tdn-col" id="tdns"></section><section class="tdn-col" id="tdni"></section><section class="tdn-col" id="tdnk"></section>
-    <aside class="au7-r tdn-ch" id="au7r" aria-label="Chart"><div class="au7-ph au7-tvh" id="au7tvh"><b>Chart</b><small>tap any row</small></div><div class="au7-tv" id="au7tv"></div><div class="au7-slot" id="au7slot">Tap a market, sector, industry, theme or stock to see its chart here.</div></aside></div>`;
+    <aside class="au7-r tdn-ch" id="au7r" aria-label="Chart"><div class="au7-ph au7-tvh" id="au7tvh"><b>Chart</b><small>tap any row</small></div><div class="au7-tabs" role="group" aria-label="Chart"><button data-au7tab="app">App chart · entry &amp; stop</button><button data-au7tab="tv">TradingView</button></div><div class="au7-tv" id="au7tv"></div><div class="au7-slot" id="au7slot">Tap a market, sector, industry, theme or stock to see its chart here.</div></aside></div>`;
   el.querySelector('#tdnback').addEventListener('click', () => show('auto'));
   tdnDraw(el, A, T); au7Dock();
 }
@@ -3100,7 +3101,13 @@ function tdnDraw(el, A, T) {
    chart with entry / stop under it (the chart sheet docks into that column instead of covering the page). */
 const au7On = () => (state.view === 'auto' || state.view === 'topdown') && window.matchMedia('(min-width: 1200px)').matches;
 const au7El = (id) => document.querySelector(`#view-${state.view} #${id}`);    /* Auto and Top-down each have a chart column */
-function au7Dock() { const on = au7On() && !!au7El('au7slot'); document.body.classList.toggle('au-dock', on);
+/* 15 Dec 2026 (Amritpal: "only show upper chart"): on a laptop-height screen TradingView took the top half and squeezed the app's own
+   chart (entry / stop lines) into a strip. The column now shows ONE of them, full height, with two tabs; the app chart is the default. */
+const au7Tab = () => { try { return localStorage.getItem('td_au7tab') === 'tv' ? 'tv' : 'app'; } catch (e) { return 'app'; } };
+function au7TabSet(t) { try { localStorage.setItem('td_au7tab', t); } catch (e) { /* private mode */ }
+  document.body.classList.toggle('au7-tvtab', t === 'tv'); document.querySelectorAll('[data-au7tab]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.au7tab === t)); requestAnimationFrame(au7Pos); }
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-au7tab]'); if (b) au7TabSet(b.dataset.au7tab); });
+function au7Dock() { const on = au7On() && !!au7El('au7slot'); document.body.classList.toggle('au-dock', on); au7TabSet(au7Tab());
   if (on) { const a = document.querySelector(`#view-${state.view} .au3, #view-${state.view} .tdn`); if (a) { const top = a.getBoundingClientRect().top + window.scrollY;      // the workspace fills the window below the bars
       document.body.style.setProperty('--au7H', Math.max(480, window.innerHeight - top - 4) + 'px'); } requestAnimationFrame(au7Pos); } }
 function au7Pos() {
@@ -3254,8 +3261,8 @@ async function loadAuto(snap) {
     <div id="alstrip"></div>
     ${money}
     <details class="au6-next" id="aunext"><summary><b>📋 Next session</b> <small>every trade Auto will place, and why others are held back</small></summary><div class="au6-body">Loading…</div></details></div>
-    <aside class="au7-r" id="au7r" aria-label="Chart"><div class="au7-ph au7-tvh" id="au7tvh"><b>Chart</b><small>pick a stock</small></div>
-      <div class="au7-tv" id="au7tv"></div><div class="au7-slot" id="au7slot">Tap 📈 on any row, or a stock name in the plan: TradingView shows above, the app's entry and stop levels here.</div></aside>
+    <aside class="au7-r" id="au7r" aria-label="Chart"><div class="au7-ph au7-tvh" id="au7tvh"><b>Chart</b><small>pick a stock</small></div><div class="au7-tabs" role="group" aria-label="Chart"><button data-au7tab="app">App chart · entry &amp; stop</button><button data-au7tab="tv">TradingView</button></div>
+      <div class="au7-tv" id="au7tv"></div><div class="au7-slot" id="au7slot">Tap 📈 on any row, or a stock name in the plan, for its chart with entry and stop. TradingView is the second tab.</div></aside>
     <div class="au7-c"><div class="au7-ph"><b>Systems</b><small>tick, then Go live · tap a name for its plan</small></div>
     <div class="au5-bar" id="au5bar"><label class="au5-all"><input type="checkbox" id="au5all"> <span>Select all</span></label><span class="au5-n" id="au5n">${nLive} of ${sel.length} live${A.orders_live ? '' : ' · Live orders OFF'}</span>
       <button class="au2-big" id="au5on" disabled>▶ Go live</button><button class="au2-big ghost" id="au5off" disabled>Turn off</button>${nLive ? '<button class="au2-big stop" id="aupause" title="Stop every automatic entry">⏸ Pause all</button>' : (A.snapshot ? '<button class="au2-big" id="auresume">▶ Resume</button>' : '')}</div>
@@ -9550,29 +9557,60 @@ async function pagePdf() {
 $('#btn-download').addEventListener('click', pagePdf);
 /* 15 Dec 2026: header camera button = screen grab. Saves a PNG of exactly what is on screen (header, sticky bars and
    charts included). On a phone it opens the share sheet (Save image / WhatsApp); elsewhere it downloads. */
-async function screenGrab() {
-  const btn = $('#btn-grab'); btn.disabled = true;
-  try { await loadScript('https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js'); }
-  catch (e) { btn.disabled = false; alertMsg('Could not load the screen-grab tool (are you offline?).'); return; }
+/* 15 Dec 2026 (Amritpal: the chart "doesnt come in snapshot, and when try copy snapshot it is not pasting here"):
+   - TradingView is another site inside the page; a page can't draw another site's frame, so on a computer, when one is on screen, the
+     grab asks the browser for a real screen capture (pick "this tab" once). Declined or a phone: the page copy as before.
+   - On a computer the picture is also put on the clipboard, so Ctrl+V / Cmd+V pastes it straight into a chat; it still downloads. */
+const isPhone = () => /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent) && window.innerWidth < 1100);
+async function grabPage() {
+  await loadScript('https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js');
+  const solid = (c) => c && !/rgba\(.*,\s*0\)$/.test(c) && c !== 'transparent';
+  const bg = [document.querySelector('main'), document.body, document.documentElement].map((e) => e && getComputedStyle(e).backgroundColor).find(solid) || '#ffffff';
+  const W = document.documentElement.clientWidth, H = window.innerHeight;
+  const cv = await window.html2canvas(document.body, { x: window.scrollX, y: window.scrollY, width: W, height: H, windowWidth: W, windowHeight: H,
+    scale: Math.min(2, window.devicePixelRatio || 1), backgroundColor: bg, useCORS: true, logging: false,
+    ignoreElements: (e) => e.tagName === 'DIALOG' && !e.open,
+    onclone: (d) => {   // the grab tool draws folded sections open and drops some badge colours: fix both in its copy
+      d.querySelectorAll('details:not([open]) > :not(summary)').forEach((e) => { e.style.display = 'none'; });
+      d.querySelectorAll('summary').forEach((e) => { e.style.listStyle = 'none'; });
+      const live = document.querySelectorAll('.t3-g'); d.querySelectorAll('.t3-g').forEach((e, i) => { if (live[i]) e.style.backgroundColor = getComputedStyle(live[i]).backgroundColor; });
+    } });
+  return new Promise((ok) => cv.toBlob(ok, 'image/png'));
+}
+async function grabScreen() {
+  const st = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: 'browser' }, audio: false, preferCurrentTab: true, selfBrowserSurface: 'include' });
   try {
-    const solid = (c) => c && !/rgba\(.*,\s*0\)$/.test(c) && c !== 'transparent';
-    const bg = [document.querySelector('main'), document.body, document.documentElement].map((e) => e && getComputedStyle(e).backgroundColor).find(solid) || '#ffffff';
-    const W = document.documentElement.clientWidth, H = window.innerHeight;
-    const cv = await window.html2canvas(document.body, { x: window.scrollX, y: window.scrollY, width: W, height: H, windowWidth: W, windowHeight: H,
-      scale: Math.min(2, window.devicePixelRatio || 1), backgroundColor: bg, useCORS: true, logging: false,
-      ignoreElements: (e) => e.tagName === 'DIALOG' && !e.open,
-      onclone: (d) => {   // the grab tool draws folded sections open and drops some badge colours: fix both in its copy
-        d.querySelectorAll('details:not([open]) > :not(summary)').forEach((e) => { e.style.display = 'none'; });
-        d.querySelectorAll('summary').forEach((e) => { e.style.listStyle = 'none'; });
-        const live = document.querySelectorAll('.t3-g'); d.querySelectorAll('.t3-g').forEach((e, i) => { if (live[i]) e.style.backgroundColor = getComputedStyle(live[i]).backgroundColor; });
-      } });
-    const name = `trend-desk_${state.view || 'page'}${state.view === 'live' && state.lvTab ? '-' + state.lvTab : ''}_${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.png`;
-    const blob = await new Promise((ok) => cv.toBlob(ok, 'image/png')); const file = new File([blob], name, { type: 'image/png' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: name }); } catch (e) { /* cancelled */ }
-    } else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
-  } catch (e) { alertMsg('Screen grab failed: ' + e.message); }
-  btn.disabled = false;
+    const v = document.createElement('video'); v.muted = true; v.srcObject = st; await v.play();
+    await new Promise((r) => setTimeout(r, 450));                      // let the browser's picker close before the frame is taken
+    const cv = document.createElement('canvas'); cv.width = v.videoWidth; cv.height = v.videoHeight; cv.getContext('2d').drawImage(v, 0, 0);
+    return await new Promise((ok) => cv.toBlob(ok, 'image/png'));
+  } finally { st.getTracks().forEach((t) => t.stop()); }
+}
+function screenGrab() {                       // not async: the clipboard and screen capture need the tap itself
+  const btn = $('#btn-grab'); btn.disabled = true; const phone = isPhone();
+  const frameOn = [...document.querySelectorAll('iframe')].some((f) => { const r = f.getBoundingClientRect(); return r.width > 50 && r.height > 50 && r.bottom > 0 && r.top < innerHeight; });
+  const real = !phone && frameOn && navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia;
+  const blobP = (async () => { if (real) { try { return await grabScreen(); } catch (e) { /* declined: the page copy */ } } return grabPage(); })();
+  let copied = null;
+  if (!phone && navigator.clipboard && window.ClipboardItem) {
+    copied = navigator.clipboard.write([new ClipboardItem({ 'image/png': blobP })]).then(() => true)
+      .catch(async () => { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': await blobP })]); return true; } catch (e) { return false; } });
+  }
+  (async () => {
+    try {
+      const blob = await blobP; if (!blob) throw new Error('no picture');
+      const name = `trend-desk_${state.view || 'page'}${state.view === 'live' && state.lvTab ? '-' + state.lvTab : ''}_${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.png`;
+      const file = new File([blob], name, { type: 'image/png' });
+      if (phone && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: name }); } catch (e) { /* cancelled */ }
+      } else {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+        const ok = copied ? await copied : false;
+        toast(ok ? `Copied: paste with ${/Mac/.test(navigator.userAgent) ? '⌘V' : 'Ctrl+V'}. Also saved to Downloads.` : 'Saved to Downloads.');
+      }
+    } catch (e) { alertMsg('Screen grab failed: ' + e.message); }
+    btn.disabled = false;
+  })();
 }
 $('#btn-grab').addEventListener('click', screenGrab);
 $('#btn-info').addEventListener('click', () => $('#info').showModal());
@@ -9944,8 +9982,13 @@ async function auNext(box) {
         state: kd === 'buy' ? 'plan' : 'held', entry: kd === 'buy' ? x.price : null, stop: kd === 'buy' ? x.stop : null, span: 420 * 86400,
         chart: { src: 'angel', exch: 'NSE', token: '', und: k, iv: 'ONE_DAY' } }, ev && ev.isTrusted === false); }); });
   /* wide screens: the chart column is never empty - the first stock of the plan opens there (buys first, then clean-up, then held back) */
-  if (document.body.classList.contains('au-dock') && $('#sheet').hidden) { const f = [...box.querySelectorAll('.au6-sym')].sort((a, b) => (SY[a.textContent.trim()][0] === 'buy' ? 0 : 1) - (SY[b.textContent.trim()][0] === 'buy' ? 0 : 1))[0];
-    if (f) f.dispatchEvent(new MouseEvent('click')); }
+  /* 15 Dec 2026 (Amritpal: "why the auto page show paragmilk chart by default"): it opens the stock you looked at last; the plan's
+     first buy only when you haven't opened one yet */
+  if (document.body.classList.contains('au-dock') && $('#sheet').hidden) { let last = null; try { last = localStorage.getItem('td_au7sym'); } catch (e) { /* */ }
+    const f = [...box.querySelectorAll('.au6-sym')].find((x) => x.textContent.trim() === last) || [...box.querySelectorAll('.au6-sym')].sort((a, b) => (SY[a.textContent.trim()][0] === 'buy' ? 0 : 1) - (SY[b.textContent.trim()][0] === 'buy' ? 0 : 1))[0];
+    state._au7auto = true;
+    try { if (last && (!f || f.textContent.trim() !== last)) btChart({ id: 'td:' + last, name: last, bot: 'Stock', why_list: '', side: 'BUY', state: 'held', entry: null, stop: null, span: 420 * 86400, chart: { src: 'angel', exch: 'NSE', token: '', und: last, iv: 'ONE_DAY' } }, true);
+      else if (f) f.dispatchEvent(new MouseEvent('click')); } finally { state._au7auto = false; } }
 }
 
 function alPanel() {

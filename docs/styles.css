@@ -2544,3 +2544,15 @@ button.stat.lp-go:focus-visible { outline: 2px solid var(--accent, #2563eb); out
 .hc-row > summary small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hc-row[open] > summary small { white-space: normal; }
 .hc-ok { font-size: 13px; color: var(--slate); margin: 8px 0 0; }
+
+/* 15 Dec 2026: Auto / Top-down chart column shows one chart at a time (tabs), full height; the app chart is the default */
+.au7-tabs { display: none; }
+body.au-dock .au7-tabs { display: flex; gap: 6px; }
+body.au-dock .au7-tabs button { flex: 1; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--line); background: transparent; color: var(--slate); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+body.au-dock .au7-tabs button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+body.au-dock:not(.au7-tvtab) .au7-tv { display: none; }
+body.au-dock:not(.au7-tvtab) .au7-slot { flex: 1 1 100%; }
+body.au-dock.au7-tvtab .au7-tv { flex: 1 1 100%; }
+body.au-dock.au7-tvtab .au7-slot { display: none; }
+body.au-dock.au7-tvtab .sheet { visibility: hidden; }
+body.au-dock:not(.au7-tvtab) #sheet-body .tdc-chart { height: clamp(240px, 46vh, 620px); }
