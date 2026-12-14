@@ -519,7 +519,7 @@ function lvHero(S, PF, part = 'top') {
   const inSys = val ? Math.round(sysV / val * 100) : 0;
   const pieHtml = `<div class="hero-pie"><div class="hero-dn">${donut(sl, 128, 16)}<div><b>${inSys}%</b><span>in systems</span></div></div>
       <div class="hero-leg">${sl.map((x) => `<div><i style="background:${x.col}"></i><span><b>${esc(x.name)}</b><small>${x.sub}</small></span>${x.r ? `<em class="${x.r.pnl >= 0 ? 'up' : 'down'}">${x.r.pct >= 0 ? '+' : ''}${fmt(x.r.pct, 1)}%</em>` : '<em></em>'}</div>`).join('')}</div></div>
-    <button class="hero-chg" id="lvsplit">Change the split <span class="muted">· ${Object.entries(lvAlloc('NSE', {}, S)).filter(([k, v]) => v > 0 && k !== 'tb' && ownK(k)).map(([k, v]) => `${BK_SHORT[k] || BK_NAME[k]} ${v}`).join(' · ')}</span></button>`;
+    <button class="hero-chg" id="lvsplit">Change the split ›</button>`;   /* 14 Dec 2026 (clean-up A2): the per-system list is in Systems & allocation below */
   if (part === 'pie') return `<div class="lv-card hero" data-fold="skip"><b>Where your money is</b>${pieHtml}</div>`;
   return `<div class="lv-card hero"><span class="muted">${real ? 'Your Angel account' : 'Account value (server update pending)'}</span>
     <div class="hero-big">${money(val, 'NSE')}</div>
@@ -1147,7 +1147,7 @@ function lvBucketCard(mk, P, al, inUse, S) {
   const sum = B.filter((b) => !b.margin).reduce((a, b) => a + (al[b.key] ?? 0), 0);
   const line = B.filter((b) => (al[b.key] ?? 0) > 0).map((b) => `${esc(b.name)} ${al[b.key]}%`).join(' · ') || 'all systems off';
   let open = false; try { open = sessionStorage.getItem('td.bkopen') === '1'; } catch (e) { /* */ }
-  return `<details class="lv-card lv-bkfold" ${open ? 'open' : ''}><summary><span><b>Systems & allocation</b><span class="lv-sub">${line}</span></span><span class="lv-bkchg">Change</span></summary>
+  return `<details class="lv-card lv-bkfold" ${open ? 'open' : ''}><summary><span><b>Systems & allocation</b><span class="lv-sub">${B.filter((b) => (al[b.key] ?? 0) > 0).length} systems on · tap for each one's share${line ? '' : ''}</span></span><span class="lv-bkchg">Change</span></summary>
     <p class="lv-sub">% = the most of your capital each system may hold. They share one cash pool, so the total can pass 100% (now ${sum}%): Momentum is usually about half invested and the others use the cash it isn't using, keeping 15% free for new Momentum breakouts. ${S && S.buckets ? 'Saved on your server.' : S ? 'Saved on this device; your server uses it after its next update (08:00 IST weekdays).' : 'Saved on this device.'}</p>
     <table class="mini lv-bk"><tr><th>System</th><th>Max</th><th>${S && S.buckets ? 'Holding now' : 'This plan'}</th></tr>${rowsH}</table>
     ${mk === 'NSE' && S ? (() => { const m = S.idx_gate === true ? 'trend' : (S.idx_gate || 'off'); const G = S.index_gate || {};
@@ -1546,8 +1546,8 @@ async function loadLive() {
   el.innerHTML = `${stale ? `<p class="lv-sub" style="margin:8px 16px">⟳ Showing your account as of ${new Date(stale).toLocaleTimeString('en-AU', { hour: '2-digit', minute: '2-digit' })} · refreshing from Angel…</p>` : ''}${lvSeg()}${S ? '' : head}
     <nav class="lv-tabs" role="tablist">${TABS.map(([k, n, c]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${n}${c ? `<em>${c}</em>` : ''}</button>`).join('')}</nav>
     ${S && isOwner() ? '<div id="autocard"></div>' : ''}
-    ${pane('home', `${S ? `<div class="lv-conn"><span class="lv-dot ${live ? 'on' : ''}"></span><span><b>Angel One</b> · connected · ${live ? 'live orders' : 'dry run'}</span><button class="lv-link" data-go="set">Settings</button><a href="#" class="lv-link" id="lvout2">Log out</a></div><div id="lval"></div>` : ''}${lvHero(S, PF)}${lvBest5(P, S, rows, C0n)}${bookHtml}${needHtml}${S ? '<div id="lvperf"></div>' : ''}${guardCard(S ? S.guard : null)}`)}
-    ${pane('buy', `    ${lvBest5(P, S, rows, C0n)}${S ? '<div id="lvtakeout"></div>' : ''}<details class="lv-card bkd" data-bk="mom" ${bkOpen('mom', false)}><summary class="bk-sum"><b>Momentum Investing · max ${alN.mom}% · top ${nTop}</b><span class="muted">${pend.length} to buy · ${money(tot, 'NSE')}</span></summary>
+    ${pane('home', `${S ? `<div class="lv-conn"><span class="lv-dot ${live ? 'on' : ''}"></span><span><b>Angel One</b> · connected · ${live ? 'live orders' : 'dry run'}</span><button class="lv-link" data-go="set">Settings</button><a href="#" class="lv-link" id="lvout2">Log out</a></div><div id="lval"></div>` : ''}${needHtml}${bookHtml}${lvHero(S, PF)}${S ? '<div id="lvperf"></div>' : ''}${guardCard(S ? S.guard : null)}`)}
+    ${pane('buy', `    ${S ? '<p class="lv-sub" style="margin:10px 16px 0">Systems switched on in <b>Auto</b> buy by themselves at 09:20 IST, so there is nothing to send for them here. Use Send only for a stock Auto won\'t buy.</p>' : ''}${lvBest5(P, S, rows, C0n)}${S ? '<div id="lvtakeout"></div>' : ''}<details class="lv-card bkd" data-bk="mom" ${bkOpen('mom', false)}><summary class="bk-sum"><b>Momentum Investing · max ${alN.mom}% · top ${nTop}</b><span class="muted">${pend.length} to buy · ${money(tot, 'NSE')}</span></summary>
       <div class="lv-capline">${capInput('NSE', 'lvcapin')}<span class="lv-sub lv-capnote">${S ? (S.account_value != null ? `Angel ${money(S.account_value, 'NSE')}${S.capital_set ? ` · sizing on ${money(S.capital, 'NSE')}` : ' · sizing on the full account'} · 0 = full account` : (capSet ? `Sizes scaled here to ${money(capSet, 'NSE')} until your server updates (08:00 IST weekdays); 0 = full account.` : 'Set your trading capital; the server updates itself at 08:00 IST on weekdays to use it.')) : 'Trading capital used for the sizes below.'}</span></div>
       ${lvPicker(nP, rP)}<div class="lv-pdfbar">${S ? '' : `<span class="lv-sub"><a href="#" id="lvselreset">Reset to top ${nP}</a></span>`}<button class="lv-btn" id="lvpdf">Export PDF</button></div>
       <details class="info lv-how"><summary>How this works</summary><p class="lv-sub">Old all-time high after a base of 2+ years; a daily close above that old ATH-month high confirms, then buy the next session above that day's high + 0.15%; stop = weekly close below the 30-week SMA, raised every week. Industry tag = momentum lane of the stock's industry. Among trades with the same score, Building industries come first (their ATH trades averaged +22% vs +15%, 2017–26); it is not a filter — Building-only cut the system's yearly return from 17% to 7%.</p>
@@ -8061,14 +8061,31 @@ async function loadPortfolio() {
     const P = pfLoad(); const key = (L) => L.map((x) => `${x.s}:${x.q}`).sort().join('|'); const N = pfFromAngel(state._angelH, P);
     if (key(N) !== key(P.h)) { P.h = N; pfSave(P); toast(`Matched to Angel One: ${N.length} holdings`); }
   }
-  renderPortfolio(); p20Box(); scBox();
+  renderPortfolio(); pfMore();
 }
+/* 14 Dec 2026 (Amritpal: "remove redundant information keeping it intact somewhere" + "optimisation that helps user friendliness and
+   speed", clean-up A3): Portfolio opens on your holdings. The research boxes that sat above them (System trades · daily close, Paper
+   Rs 20 L, the forward test and Today's calls) move into one folded "Is it working?" section at the bottom and only load when you open
+   it - they made up to a dozen slow reads (Angel closing prices, paper books) every time Portfolio opened. Your real trades are in
+   Journal › Live results. */
+function pfMoreIn(host) {
+  host = host || $('#view-pf'); if (!host) return null;
+  let d = host.querySelector('#pfmore');
+  if (!d) {
+    d = document.createElement('details'); d.id = 'pfmore'; d.className = 'pf-more';
+    d.innerHTML = '<summary><b>Is it working?</b><span class="muted">paper ₹20 L, system trades by close, forward test of every signal, Today\'s calls</span></summary><div class="pf-more-in"></div>';
+    host.append(d);
+    d.addEventListener('toggle', () => { if (d.open && !d.dataset.loaded) { d.dataset.loaded = '1'; p20Box(); scBox(); perfSection(host); } });
+  } else if (d.parentElement !== host || d !== host.lastElementChild) host.append(d);
+  return d.querySelector('.pf-more-in');
+}
+function pfMore() { pfMoreIn(); }
 
 /* 10 Dec 2026 (Amritpal: "closing basis chart of my holdings negating manual buys and sells"): P&L of the systems' own stock trades,
    marked at each day's close (closed trades at their exit) - My picks, adopted holdings and hand trades left out. Server: /api/portfolio/system_curve */
 async function scBox() {
   const host = $('#view-pf'); if (!host || !isOwner()) return;
-  let box = host.querySelector('#scurve'); if (!box) { box = document.createElement('section'); box.id = 'scurve'; box.className = 'p20'; host.prepend(box); }
+  let box = host.querySelector('#scurve'); if (!box) { box = document.createElement('section'); box.id = 'scurve'; box.className = 'p20'; pfMoreIn(host).prepend(box); }
   box.innerHTML = '<div class="p20-h"><b>System trades · daily close</b></div><p class="muted">Loading closing prices from Angel…</p>';
   let J; try { J = await lvApi('/api/portfolio/system_curve', { timeout: 90000 }); } catch (e) { box.innerHTML = `<div class="p20-h"><b>System trades · daily close</b></div><p class="muted">${esc(e.message)}</p>`; return; }
   const E = J.days || []; if (!E.length) { box.innerHTML = '<div class="p20-h"><b>System trades · daily close</b></div><p class="muted">No system trades yet.</p>'; return; }
@@ -8091,7 +8108,7 @@ async function scBox() {
    finalised the systems - how you allocate and how it has progressed"): data/scan/paper20.json, built nightly by tools/paper20.py */
 async function p20Box() {
   const host = $('#view-pf'); if (!host) return;
-  let box = host.querySelector('#p20'); if (!box) { box = document.createElement('section'); box.id = 'p20'; box.className = 'p20'; host.prepend(box); }
+  let box = host.querySelector('#p20'); if (!box) { box = document.createElement('section'); box.id = 'p20'; box.className = 'p20'; pfMoreIn(host).prepend(box); }
   const J = await getJSON(MAIN + 'data/scan/paper20.json', 'paper20').catch(() => null);
   if (!J || !J.books) { box.innerHTML = '<div class="p20-h"><b>Paper ₹20 L · all systems</b></div><p class="muted">First run after tonight\'s scans.</p>'; return; }
   const k = state.p20 || J.default_book || 'plain'; const B = J.books[k] || J.books.plain; const S = B.summary; const E = B.equity; const last = E[E.length - 1];
@@ -12416,11 +12433,13 @@ async function lv3Hero() {
   const COL = ['var(--accent)', 'var(--rise)', 'var(--saffron)', 'var(--fall)', '#B7A6FF'];
   const bar = bks.length ? `<div class="x3-alloc" role="img" aria-label="Capital split: ${bks.map((b) => `${b.name} ${al[b.key]}%`).join(', ')}">${bks.map((b, i) => `<span style="flex:${al[b.key]};background:${COL[i % COL.length]}">${al[b.key]}%</span>`).join('')}</div>
     <div class="t3-key">${bks.map((b, i) => `<span><i style="background:${COL[i % COL.length]}"></i>${esc(b.name)}</span>`).join('')}</div>` : '';
+  void bar;
+  if (mk === 'NSE' && conn) return;   /* 14 Dec 2026 (clean-up A1): the tiles repeated Needs you today and the connection line on Home */
   const hero = `<section class="x3-hero t3"><div class="x3-row"><span class="x3-conn ${conn ? 'ok' : ''}"><i></i>${conn ? (mk === 'NSE' ? 'Angel bot connected' : 'Plan ready') : 'Server not connected'}</span><span class="muted">${esc(MKT[mk].name)} · plan from ${esc(day(P.asof))}</span></div>
     <section class="t3-tiles"><div class="t3-tile buy"><small>In tonight's plan</small><b>${buys.length}</b><span>${(() => { const e = document.querySelector('.lv-tabs [data-tab=buy] em'); return e ? `${e.textContent} sized for your capital · Buy tab` : `${buys.filter((r) => r.trigger).length} buy-stops`; })()}</span></div>
       <div class="t3-tile sell"><small>Sell</small><b>${sells.length}</b><span>${H.size ? 'from holdings' : 'no holdings loaded'}</span></div>
       <div class="t3-tile"><small>Holding</small><b>${H.size}</b><span>stocks</span></div></section>
-    ${bar ? `<h2 class="x3-h">How your capital is split</h2>${bar}` : ''}</section>`;
+    </section>`;   /* 14 Dec 2026 (clean-up A2): the capital split lives in Settings (pie + Systems & allocation) */
   el.insertAdjacentHTML('afterbegin', hero);
 }
 function pf3Hero() {
@@ -12626,7 +12645,7 @@ async function perfSection(el) {
   if (!el || el.querySelector('.pf-perf')) return;
   const mk = state.pfMk || 'NSE'; const money = (v) => (mk === 'NSE' ? lakh(v) : `${MKT[mk].cur}${fmt(v, 0, MKT[mk].loc)}`);
   const box = document.createElement('section'); box.className = 'pf-perf t3'; box.innerHTML = '<p class="muted">Working out performance…</p>';
-  const anchor = el.querySelector('.x3-wlist') || el.querySelector('.x3-hero'); if (anchor) anchor.after(box); else el.prepend(box);
+  pfMoreIn(el).append(box);
   const E = await perfEvery(mk).catch(() => null);
   const stockP = E ? E.rows.reduce((a, r) => a + r.pnl, 0) : 0; const tbP = E && E.tb ? E.tb.pnl : 0; const TU = E && E.by.tu; const tuP = (TU ? TU.pnl : 0) + (E && E.by.gm ? E.by.gm.pnl : 0) + (E && E.by.er ? E.by.er.pnl : 0); const tuOpen = (TU ? TU.R.filter((t) => t.open).reduce((a, t) => a + t.R * 0.01 * E.C, 0) : 0) + (E && E.by.gm ? E.by.gm.pnl : 0) + (E && E.by.er ? E.by.er.pnl : 0); const tot = stockP + tbP + tuP;
   const capUsed = (E ? E.peak : 0) + (E && E.tb ? E.tb.notional : 0) + (E && E.by.gm ? E.C : 0) + (E && E.by.er ? E.C : 0); const pct = capUsed ? tot / capUsed * 100 : null;
@@ -12642,7 +12661,8 @@ async function perfSection(el) {
   const seg = `<div class="t3-mk">${[['NSE', 'India'], ['US', 'US'], ['ASX', 'Australia']].map(([k, nm]) => `<button data-pfm="${k}" aria-selected="${mk === k}">${nm}</button>`).join('')}</div>`;
   let live = '<div class="pf-live-none"><b>Connect your server</b><small>Live › Connect: your real Angel trades and the Top Bottom bot appear here.</small></div>';
   const c = lvCfg();
-  if (mk === 'NSE' && c.url && c.token) {
+  if (mk === 'NSE' && c.url && c.token) live = '<div class="pf-live-none"><b>Your real trades are in Journal</b><small>Journal › Live results: every live trade per system, matched to the broker\'s orders, with open risk.</small><button class="lv-btn" data-go2="journal" style="margin-top:8px">Open Journal ›</button></div>';
+  if (mk === 'NSE' && c.url && c.token && state._pfLiveFull) {
     try {
       const [S, TB, TN] = await Promise.all([lvApi('/api/plan').catch(() => null), lvApi('/api/tb?inst=bn').catch(() => null), lvApi('/api/tb?inst=nifty').catch(() => null)]);
       const P = S && S.perf; const tbl = [...((TB && TB.live_trades) || []).map((t) => ({ ...t, ins: 'Bank Nifty' })), ...((TN && TN.live_trades) || []).map((t) => ({ ...t, ins: 'Nifty' }))];
@@ -12678,6 +12698,7 @@ async function perfSection(el) {
       <article class="pf-card"><h3>Live · your real trades</h3>${live}</article></div>${mk === 'NSE' ? '<div class="tc-wrap"></div>' : ''}`;
   if (mk === 'NSE') todayCalls(box.querySelector('.tc-wrap')).catch((e) => console.warn('today calls', e));
   box.querySelectorAll('[data-pfm]').forEach((b) => b.addEventListener('click', () => { state.pfMk = b.dataset.pfm; box.remove(); perfSection(el); }));
+  box.querySelectorAll('[data-go2]').forEach((b) => b.addEventListener('click', () => show(b.dataset.go2)));
   box.querySelectorAll('[data-bk]').forEach((b) => b.addEventListener('click', () => { const S0 = (state._pfLive || {}).S; const t = S0 && S0.perf && S0.perf.closed.trades[+b.dataset.bk]; if (t) bookedFix(t, () => { box.remove(); perfSection(el); }); }));
   box.querySelectorAll('[data-pk]').forEach((b) => b.addEventListener('click', async () => { const [w, k] = [b.dataset.pk.slice(0, 1), b.dataset.pk.slice(2)];
     const name = b.querySelector('.pf-bn') ? b.querySelector('.pf-bn').childNodes[0].textContent : k;
@@ -12721,7 +12742,7 @@ async function todayCalls(box) {
 }
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('#tcf button'); if (!b) return;
   state.tcFirst = b.dataset.f === '1'; const box = b.closest('.tc-wrap'); if (box) todayCalls(box); });
-{ const PH2 = pf3Hero; pf3Hero = function () { PH2(); try { perfSection($('#view-pf')); } catch (e) { console.warn('perf', e); } }; }
+{ const PH2 = pf3Hero; pf3Hero = function () { PH2(); try { pfMoreIn($('#view-pf')); } catch (e) { console.warn('perf', e); } }; }   /* 14 Dec 2026: performance loads when "Is it working?" opens */
 
 /* ------------------------------------------------------------------ Per-system trade drill-down (22 Nov 2026)
    Amritpal: "I should be able to see and analyse profit / loss under each system for each stock when I click it, with charts
