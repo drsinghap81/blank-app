@@ -168,14 +168,25 @@ function viewRefresh(url) {
     }
   }, 500);
 }
+/* 14 Dec 2026: a background redraw keeps the old page on screen (no flash to "Loading…" and back) */
+function loadingIf(el, html) { if (!el) return; if (Date.now() - (state._redrawT || 0) < 4000 && el.children.length) return; el.innerHTML = html; }
 function viewRefresh2() {
   clearTimeout(viewRefresh2.t); const v0 = state.view;
   viewRefresh2.t = setTimeout(() => {
     if (state.view !== v0) return;
     const busy = (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) || !$('#sheet').hidden || document.querySelector('dialog[open]');
     if (busy) { viewRefresh2.t = setTimeout(() => viewRefresh2(), 1500); return; }
-    const y = window.scrollY; state._vuKeep = true; show(v0); setTimeout(() => window.scrollTo(0, y), 60); setTimeout(() => window.scrollTo(0, y), 600);
-  }, 300);
+    /* 14 Dec 2026 (Amritpal: "Full view settings page is not stable, it wobbles a lot"): each background refresh that changed redrew
+       the whole page, so a page reading ten things redrew up to ten times, each time jumping to the top and back. Now: one redraw after
+       ALL pending refreshes have landed, the page keeps its height while it redraws, and it never jumps to the top. */
+    if ((state._lvPend || 0) > 0 && (viewRefresh2.n = (viewRefresh2.n || 0) + 1) < 40) { viewRefresh2.t = setTimeout(() => viewRefresh2(), 400); return; }
+    viewRefresh2.n = 0;
+    const y = window.scrollY, sec = document.getElementById('view-' + v0);
+    if (sec) sec.style.minHeight = sec.offsetHeight + 'px';
+    state._vuKeep = true; state._noTop = true; state._redrawT = Date.now(); show(v0); state._noTop = false;
+    const back = () => window.scrollTo(0, y); requestAnimationFrame(back); setTimeout(back, 300); setTimeout(back, 900);
+    setTimeout(() => { if (sec) sec.style.minHeight = ''; }, 2500);
+  }, 600);
 }
 async function _getJSON(url, key) {
   const sl = await slowGet(url, key); if (sl) return sl;
@@ -441,7 +452,7 @@ function show(view) {
   ['ath', 'inv', 'trd'].forEach((k) => { if (k !== view) { const s = document.getElementById('view-' + k); if (s) s.innerHTML = ''; } }); // one #athlist at a time
   document.querySelectorAll('.view').forEach((s) => (s.hidden = s.id !== `view-${view}`));
   if (view !== 'auto' && view !== 'topdown' && document.body.classList.contains('au-dock')) { if (!$('#sheet').hidden) closeSheet(); } au7Dock();
-  window.scrollTo(0, 0);
+  if (!state._noTop) window.scrollTo(0, 0);
   if (view !== 'bg') document.body.classList.remove('bg-first');
   if (view !== 'bg') bgNav(document.body.classList.contains('mode-bg') ? 'explore' : '');
   setTimeout(liveTag, 1500); setTimeout(liveTag, 4000); if (view === 'trends' || view === 'ath' || view === 'trd') setTimeout(livePoll, 800);
@@ -1352,7 +1363,7 @@ function lvBest5(P, S, rows, C0) {
 async function loadLive() {
   await pcrLoad();
   $('#title').textContent = 'Live trades';
-  const el = $('#view-live'); el.innerHTML = '<p class="muted pad">Loading…</p>';
+  const el = $('#view-live'); if (!(Date.now() - (state._redrawT || 0) < 4000) || !el.children.length) loadingIf(el, '<p class="muted pad">Loading…</p>');   /* a redraw keeps the old page until the new one is ready */
   if (!state.lvMk) { try { state.lvMk = localStorage.getItem('td.lvMk') || 'NSE'; } catch (e) { state.lvMk = 'NSE'; } }
   if (state.lvMk !== 'NSE') { await loadLiveG(state.lvMk); return; }
   const P = await getJSON(MAIN + 'data/scan/trade_plan.json', 'trade_plan');
@@ -2906,7 +2917,7 @@ const tdnSpark = (a) => { const v = (a || []).slice(-52); if (v.length < 2) retu
   return `<svg class="tdn-sp" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>`; };
 async function loadTopDown() {
   const el = $('#view-topdown'); if (!el) return; $('#title').textContent = 'Top-down'; $('#asof').textContent = '';
-  if (!el.querySelector('.tdn')) el.innerHTML = '<p class="empty">Loading…</p>';
+  if (!el.querySelector('.tdn')) loadingIf(el, '<p class="empty">Loading…</p>');
   const A = await alLoad().catch(() => null);
   if (!A) { el.innerHTML = '<p class="empty">The top-down data is built by the evening scan - not available yet.</p>'; return; }
   if (!state._pvLast && isOwner() && lvCfg().url) state._pvLast = await lvApi('/api/auto/preview', { timeout: 30000 }).catch(() => null);
@@ -3037,7 +3048,7 @@ async function loadAuto(snap) {
         .catch((e) => { if (state.view === 'auto' && state._auGen === v0) toast('Server: ' + e.message + ' – showing the last copy'); });
       snap = { ...last, stale: true };
     } else {
-      el.innerHTML = '<p class="empty">Loading…</p>';
+      loadingIf(el, '<p class="empty">Loading…</p>');
       try { snap = await F.all; } catch (e) { el.innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
       auSnapPut(snap); if (state.view !== 'auto' || state._auGen !== v0) return; snap = { ...snap, fresh: true };
     }
@@ -5380,7 +5391,7 @@ async function loadTB() {
   $('#title').textContent = 'Top Bottom';
   const el = $('#view-tb');
   if (!state.tb) {
-    el.innerHTML = '<p class="muted pad">Loading…</p>';
+    loadingIf(el, '<p class="muted pad">Loading…</p>');
     const [orders, summary, ledger, hist, hourly] = await Promise.all([getJSON(MAIN + 'paper/next_orders.json', 'tb_orders'),
       getJSON(MAIN + 'paper/summary.json', 'tb_summary'), getText(MAIN + 'paper/ledger.csv'), getText(MAIN + 'paper/history_BANKNIFTY.csv'),
       getJSON(REPO + 'live/data/live/tb_hourly.json', 'tb_hourly')]);
@@ -5432,7 +5443,7 @@ async function loadRatio() {
   $('#title').textContent = 'Nifty weekly ratio';
   const el = $('#view-ratio');
   if (!state.ratio) {
-    el.innerHTML = '<p class="muted pad">Loading…</p>';
+    loadingIf(el, '<p class="muted pad">Loading…</p>');
     const [plan, live, paper, bt] = await Promise.all([getJSON(MAIN + 'data/ratio/ratio_weekly.json', 'ratio_plan'),
       getJSON(REPO + 'live/data/live/ratio_live.json', 'ratio_live'), getText(MAIN + 'data/ratio/paper.csv'), getText(MAIN + 'data/ratio/backtest.csv')]);
     state.ratio = { plan, live, paper: parseCSV(paper), bt: parseCSV(bt) };
@@ -5570,7 +5581,7 @@ async function loadOI() {
   $('#title').textContent = 'Option-OI alerts';
   const el = $('#view-oi');
   if (!state.oi) {
-    el.innerHTML = '<p class="muted pad">Loading…</p>';
+    loadingIf(el, '<p class="muted pad">Loading…</p>');
     const [a, l] = await Promise.all([getJSON(MAIN + 'data/oi/alerts.json', 'oi_alerts'), getJSON(MAIN + 'data/oi/oi_levels.json', 'oi_levels')]);
     state.oi = { a, l, side: 'puts', q: '' };
   }
@@ -7729,7 +7740,7 @@ async function loadResults() {
   $('#asof').textContent = 'India systems after costs, 2017 – Oct 2026';
   const el = $('#view-results');
   if (!state.res) {
-    el.innerHTML = '<p class="muted pad">Loading…</p>';
+    loadingIf(el, '<p class="muted pad">Loading…</p>');
     const r = await Promise.all(['NSE', 'US', 'ASX'].map((m) => getJSON(REPO + `bt-${m}/data/bt/${m}.json`, `bt_${m}`)));
     const [bs, bh, bp, bt] = await Promise.all([getJSON(MAIN + 'paper/book/summary.json', 'book_s'), getText(MAIN + 'paper/book/history.csv'),
       getText(MAIN + 'paper/book/positions.csv'), getText(MAIN + 'paper/book/trades.csv')]);
@@ -8828,7 +8839,7 @@ async function rtFwd(el, mk) {
 }
 /* Sector level: its line + phases, then its stocks (mini lines + system chips); tap a stock -> stock level */
 async function rsecPage(el, mk, nm) {
-  el.innerHTML = '<p class="muted pad">Loading…</p>';
+  loadingIf(el, '<p class="muted pad">Loading…</p>');
   const [T, D, S, G] = await Promise.all([rtTracker(mk), rtStockRows(mk), sysMap(mk).catch(() => null), loadGP(mk).catch(() => null)]);
   const r0 = T && T.rows && T.rows[nm]; const steps = rtSteps(mk, nm);
   if (!r0) { el.innerHTML = x3Trail(steps) + '<p class="empty">This sector appears after tonight\'s scan.</p>'; x3TrailWire(el, steps); return; }
@@ -8905,7 +8916,7 @@ function mmfCard(m) {
 async function loadMarkets() {
   $('#title').textContent = 'Markets';
   const el = $('#view-mk'); const x = state.mx;
-  if (!state.world) { el.innerHTML = '<p class="muted pad">Loading…</p>'; state.world = await getJSON(MAIN + 'data/scan/world.json', 'world'); }
+  if (!state.world) { loadingIf(el, '<p class="muted pad">Loading…</p>'); state.world = await getJSON(MAIN + 'data/scan/world.json', 'world'); }
   const W = state.world;
   if (x.lvl === 'world') {
     await Promise.all(['NSE', 'US', 'ASX', 'UK'].map(loadGP));
@@ -9579,7 +9590,7 @@ async function bgTrades(el) {
 
 async function bgProof(el) {
   $('#asof').textContent = 'Backtest, NSE 2017 to 2026';
-  el.innerHTML = '<p class="muted pad">Loading…</p>';
+  loadingIf(el, '<p class="muted pad">Loading…</p>');
   const D = await getJSON(MAIN + 'data/scan/alloc_curves.json', 'alloc curves');
   const S = D && Object.fromEntries(D.series.map((x) => [x.key, x])); if (!S || !S.mix) { el.innerHTML = '<p class="empty">Results unavailable right now.</p>'; return; }
   const a = S.mix, n = S.nifty; const yrs = Object.keys(a.years); const mx = Math.max(...yrs.map((y) => Math.max(Math.abs(a.years[y]), Math.abs(n.years[y]))));
