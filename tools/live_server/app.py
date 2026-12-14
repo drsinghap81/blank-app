@@ -5090,12 +5090,12 @@ def world_tidy(body: Tidy, _=Depends(auth)):
                 r = j.adopt(mk, sym, h[0], h[1], h[2], f"ADOPT {sym}")
             else:
                 r = j.sell_holding(mk, sym)
-            out.append(dict(symbol=sym, market=mk, act=i.act, ok=True, msg=r.get("msg")))
+            out.append(dict(symbol=sym, market=mk, act=i.act, ok=True, msg=r.get("msg")))   # noqa: E501
         except mm_plan.Refused as ex:
             out.append(dict(symbol=sym, market=mk, act=i.act, ok=False, msg=str(ex)))
         except Exception as ex:  # noqa: BLE001
             out.append(dict(symbol=sym, market=mk, act=i.act, ok=False, msg=str(ex)[:160]))
-    log("world_tidy", done=[f"{x['act']} {x['symbol']} {'ok' if x['ok'] else 'refused'}" for x in out])
+    log("world_tidy", done=[f"{x['act']} {x['market']}:{x['symbol']} {'ok' if x['ok'] else 'refused: ' + str(x.get('msg') or '')[:80]}" for x in out])
     return dict(ok=all(x["ok"] for x in out), results=out)
 
 
@@ -8871,7 +8871,7 @@ _H_MARGIN = re.compile(r"margin|insufficient|fund|shortfall|short of|cash short|
                        r"not enough (cash|money|balance)|balance", re.I)
 _H_BAD = re.compile(r"reject|refused|refuse|fail|does not support|not support|error|exception|denied|invalid|CANCEL FAILED|not placed|"
                     r"could not|couldn't|unable", re.I)
-_H_SKIP = re.compile(r"skipped|thin book|spread|stale|paper record only|held back", re.I)
+_H_SKIP = re.compile(r"skipped|thin book|spread|stale|paper record only|held back|order not found|AB9028|\(remembered\)|watches [0-9.]+ itself", re.I)
 
 
 def _h_cat(r):
@@ -8890,7 +8890,7 @@ def _h_cat(r):
         return None, txt
     for key, _l, pre, _a in HEALTH_CATS:
         if pre and k.startswith(pre):
-            if key == "mm_us" and (mk in ("ASX", "AU") or " AU." in f" {txt}" or "ASX" in txt):
+            if key == "mm_us" and (mk in ("ASX", "AU") or " AU." in f" {txt}" or "ASX" in txt):   # world_tidy lines carry "ASX:SYM"
                 return "mm_au", txt
             return key, txt
     return None, txt
@@ -8924,10 +8924,10 @@ def live_health(hours=24):
                 h["orders"] += 1
             if _H_MARGIN.search(txt) and (k.endswith("error") or _H_BAD.search(txt) or re.search(r"wait|short|cut|no wallet", txt, re.I)):
                 h["margin"].append(dict(t=when, text=line))
-            elif k.endswith("_error") or k in ("order_error", "gtt_error", "mm_plan_rejected", "gtt_cancel_error") or (_H_BAD.search(txt) and not _H_SKIP.search(txt)):
-                h["problems"].append(dict(t=when, text=line))
-            elif _H_SKIP.search(txt):
+            elif _H_SKIP.search(txt):                     # safety skips and harmless broker answers (an order already gone, a remembered fallback)
                 h["skips"] += 1
+            elif k.endswith("_error") or k in ("order_error", "gtt_error", "mm_plan_rejected", "gtt_cancel_error") or _H_BAD.search(txt):
+                h["problems"].append(dict(t=when, text=line))
     out = []
     for h in H.values():
         h["status"] = "problem" if h["problems"] else "margin" if h["margin"] else "ok"

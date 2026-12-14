@@ -3569,16 +3569,23 @@ async function auHealthFill(el, liveRows) {
   const box = el.querySelector('#auhealth'); if (!box) return;
   let H; try { H = await lvApi('/api/live/health', { timeout: 20000 }); } catch (e) { if (!/404|Not Found/i.test(e.message)) box.innerHTML = `<p class="au3-foot">Today's check: ${esc(e.message)}</p>`; return; }
   const S = {}; (H.systems || []).forEach((x) => { S[x.key] = x; });
+  /* 15 Dec 2026 (Amritpal: "Also too much text"): one short line per system - its name and the latest reason in plain words;
+     tap a line for the full messages and which Auto rows it covers */
   const G = {}; liveRows.forEach((r) => { const k = HCAT(r.id); if (k && S[k]) (G[k] = G[k] || { h: S[k], names: [] }).names.push(String(r.n).replace(/<[^>]+>/g, '').replace(/ · paper$/, '')); });
-  const rows = Object.values(G).map((g) => ({ h: g.h, r: { n: g.names.length > 1 ? `${g.h.label}: ${g.names.join(', ')}` : g.names[0] } }));
-  const st = (x) => x.h.status, n = { ok: rows.filter((x) => st(x) === 'ok').length, margin: rows.filter((x) => st(x) === 'margin').length, problem: rows.filter((x) => st(x) === 'problem').length };
-  const nm = (r) => String(r.n).replace(/<[^>]+>/g, '');
-  const tm = (t) => { try { return new Date(t).toLocaleString('en-AU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
-  const bad = rows.filter((x) => st(x) !== 'ok');
-  box.innerHTML = `<details class="hc"${bad.length ? ' open' : ''}><summary><b>Today's check</b> · last 24 h · <span class="up">${n.ok} working normally</span>${n.margin ? ` · <span class="hc-m">${n.margin} limited by margin</span>` : ''}${n.problem ? ` · <span class="down">${n.problem} with problems</span>` : ''}</summary>
-    ${bad.map((x) => { const L = (st(x) === 'margin' ? x.h.margin : x.h.problems).filter((m, i, A) => A.findIndex((y) => y.text === m.text) === i); return `<div class="hc-row ${st(x)}"><b>${st(x) === 'margin' ? '◐' : '✗'} ${esc(nm(x.r))}</b>${L.slice(-2).map((m) => `<small>${esc(tm(m.t))} · ${esc(m.text)}</small>`).join('')}</div>`; }).join('')}
-    <div class="hc-ok">${rows.filter((x) => st(x) === 'ok').map((x) => `<span>✓ ${esc(nm(x.r))}<small>${x.h.orders ? ` · ${x.h.orders} order${x.h.orders > 1 ? 's' : ''}` : x.h.events ? '' : ' · nothing to do'}${x.h.skips ? ` · ${x.h.skips} safety skip${x.h.skips > 1 ? 's' : ''}` : ''}</small></span>`).join('')}</div>
-    <p class="au3-foot">From the server's own log of orders, rejections and bot notes. Green = ran normally (or had nothing to do); ◐ = held back by margin or cash; ✗ = a rejection or error to look at. A summary comes as an alert every day after 3:50 pm IST.</p></details>`;
+  const rows = Object.values(G); const st = (g) => g.h.status;
+  const plain = (t) => { t = String(t || '');
+    if (/exceeding access rate/i.test(t)) return 'Angel said "too many requests" - it tried again';
+    if (/does not support trading AU\.|not support trading .*via API/i.test(t)) return 'moomoo doesn\'t allow ASX trades from the app yet - place them in moomoo';
+    if (/margin|insufficient|fund/i.test(t)) return 'not enough margin / cash on Angel';
+    if (/sell [A-Z]+:?[A-Z]* refused/i.test(t)) return 'a sell you sent was refused - open for the reason';
+    return t.replace(/^[A-Z0-9_]+:\s*/, '').slice(0, 90); };
+  const short = (l) => l.replace(/ \(buys, sells, stops\)/, '').replace(/^moomoo /, 'moomoo ');
+  const tm = (t) => { try { return new Date(t).toLocaleString('en-AU', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } };
+  const bad = rows.filter((g) => st(g) !== 'ok'), ok = rows.filter((g) => st(g) === 'ok');
+  box.innerHTML = `<details class="hc"${bad.length ? ' open' : ''}><summary><b>Today's check</b> <span class="up">✓ ${ok.length}</span>${bad.filter((g) => st(g) === 'margin').length ? ` <span class="hc-m">◐ ${bad.filter((g) => st(g) === 'margin').length}</span>` : ''}${bad.filter((g) => st(g) === 'problem').length ? ` <span class="down">✗ ${bad.filter((g) => st(g) === 'problem').length}</span>` : ''} <small class="muted">last 24 h</small></summary>
+    ${bad.map((g) => { const L = (st(g) === 'margin' ? g.h.margin : g.h.problems).filter((m, i, A) => A.findIndex((y) => y.text === m.text) === i); const last = L[L.length - 1] || {};
+      return `<details class="hc-row ${st(g)}"><summary><b>${st(g) === 'margin' ? '◐' : '✗'} ${esc(short(g.h.label))}</b><small>${esc(plain(last.text))}</small></summary>${L.slice(-3).map((m) => `<small>${esc(tm(m.t))} · ${esc(m.text)}</small>`).join('')}<small class="muted">Covers: ${esc(g.names.join(', '))}</small></details>`; }).join('')}
+    ${ok.length ? `<p class="hc-ok">✓ ${ok.map((g) => esc(short(g.h.label))).join(' · ')}</p>` : ''}</details>`;
 }
 /* 13 Dec 2026 (Amritpal: "How to adopt, sell whatever is not in system" -> "Not on this" -> "make all this process very user friendly":
    app sells on my tap, one confirm for everything -> "Replicate same system for everything"). One holdings screen per broker group:
