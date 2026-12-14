@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-13 16:00 UTC",
+"generated": "2026-12-14 04:40 UTC",
 "method": "News clues: government / regulator actions that can move a whole industry (22 Nov 2026, Amritpal, after the PSU-bank look-back\nfound the 21 Oct \"FDI cap in PSU banks to 49%\" report a week before the rally: \"add all authentic news clues, especially similar\ntypes as for PSU\").\n\nSources (checked from GitHub Actions 22 Nov 2026):\n  official  RBI press releases + notifications (rbi.org.in RSS); government outlets in Google News (PIB, DD News, News On AIR)\n  reports   Google News RSS, India edition, ONLY from named financial / national outlets (OUTLETS) - shown as \"Report\"\nEvent types searched (TYPES): FDI / foreign-ownership caps, Cabinet approvals and outlays, PLI, anti-dumping / safeguard / customs\nduty, export bans / curbs, minimum import price, bank mergers, privatisation / stake sales, GST rate changes, MSP / FRP,\nDefence Acquisition Council approvals, ethanol blending, RBI rule changes, plus \"government plans / considering\" reports.\nEach item is matched to NSE basic industries by keywords (IND_KEYS). Direction is only marked where the words say it\n(denies / no plan / rollback / ban = negative). Nothing here is a tested signal - it tells you a story exists.\nWrites data/scan/news_clues.json (last 60 days, de-duplicated).",
 "items": [
 {
@@ -41,6 +41,33 @@
 "industries": [
 "Hotels & Resorts",
 "Tour Travel Related Services"
+],
+"neg": false
+},
+{
+"key": "goldpriceprediction24kgoldinindiamayaverage138lakhin2027andriseto174lakhby2030",
+"date": "2026-12-13",
+"title": "Gold price prediction: 24K gold in India may average \u20b91.38 lakh in 2027 and rise to \u20b91.74 lakh by 2030",
+"url": "https://news.google.com/rss/articles/CBMi-wFBVV95cUxQZjdFeXhwSjVHd28zaGRRa0pVNzQxaDd5LVViUmc3WjI2Mko0aF9tTjlrcjlFTzB0aTVYSDR6UnVKSHFJaEZSdHd6ZDB6UVNVTEhMZkR1VHhQZWI5RnhzZW5nWlhGUndfcHJGSG9EQ1pxOWx6UE1pZ0lUWEhPVzlEcndJZlBrSWRHSUttU0tXbnJWaFNGVjVvX1JGLUZ5VGxud3BQWWdhWW9WaFFPQlFTMXlfTTE3enRfeHVIa1pPYV9ZOUlLLXVHN1padW9IaXFlY1N2LUc3emc2Z3d3ZVhFOVV4czNuT1J5bE54WURfRHQxelFfSVdncTRBSdIBgAJBVV95cUxQcmhNUnIzQ1RiRTNMa3JGbkFrSWVEYzN5bWVHVGk1REhOWUs3blJ3Mno4VFk1ZVFuQ01teERLbXplaXpLUHcwenltWm1DbkZ2MVdvZ2xtLTR3ZzZ3YWNtd1cwbnZianFIUnZvelA0eV9oSGhScHVVZ2Z0aWowQXFDNThBeFplRWhQTTlOQWd0ZGhVdVdyUEluZ21zN1pPaDRuM045LTJjbVpKYlJjZkdWTkozZE1LRjFINUwyS1NvMFhSYWZrR05nOVJkcFFWN3lNNEN2QXZnT3MtN1Y1LVk0c0NBSExtNWxEV0xlempqNExvZkhlODBEZ05jUGpqb0cz?oc=5",
+"source": "Livemint",
+"official": false,
+"type": "Duty / trade",
+"industries": [
+"Gems Jewellery And Watches"
+],
+"neg": false
+},
+{
+"key": "governmenttoactondelayedsugarimports",
+"date": "2026-12-13",
+"title": "Government to act on delayed sugar imports",
+"url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxObFpvRldHUWp1UC1INzNwNE5xLWxrd1dDbFNuYWdwLU1iZW5WclNmbjlYbmZFWnpLQUpndXU0T3hBUy1nclJ5Zjh0aUV3SGZFb2RueDhBZFF4djdlbmdPczF2am1CQ3NTZHYyUGZDLTBPYzUwckR0aFh4STUwc2FPeWVnMUNiNnlqcWt3ekU5Yng2NEVyN1ZTNGttLXAwZ3lPcWpWaVNZYlB2SVVWZEVrdnZWSEVIc1QtOW1HbklOTXrSAcYBQVVfeXFMTzN6WTlPbHNHOC1uTm9RcWMyUEpCMWNRTXdnT2JwTXBfV1ZyQm9aYmtpR3BKMWJyaHViLW5xUFpaT2VIcmlZanhLUDJqdks3WWZsWmtWUlNJQVpQS3NiYUQycWRZaDBJTWZXVWVsLWNwenRZdkUtNWx0WW81bVBWYlk5SXRDaFVBV1JIX3hyR0I2REEtem9xUlR1b3Y2TnhQSjdPQ0VNbVN0NjVDNXpIRXVxdm9NdE9Xa3dVdDhUOVNOTURvUzJR?oc=5",
+"source": "The Economic Times",
+"official": false,
+"type": "Plans / reports",
+"industries": [
+"Sugar",
+"Breweries & Distilleries"
 ],
 "neg": false
 },
@@ -4883,6 +4910,7 @@
 ],
 "Sugar": [
 "govtplansnoticestosugarmillsoverunusedrawsugarimportquotas",
+"governmenttoactondelayedsugarimports",
 "govtallowsdutyfreerawsugarimportswithoutquantitycapuntiljuly312027",
 "amitshahlaysfoundationfortwocooperativesugarmillsinbiharannouncesplanfor25by2030",
 "governmentdebunksmisinformationonethanolblendedpetrolsayse20fuelissafeandscientificallyval",
@@ -4938,6 +4966,7 @@
 ],
 "Breweries & Distilleries": [
 "govtplansnoticestosugarmillsoverunusedrawsugarimportquotas",
+"governmenttoactondelayedsugarimports",
 "govtallowsdutyfreerawsugarimportswithoutquantitycapuntiljuly312027",
 "amitshahlaysfoundationfortwocooperativesugarmillsinbiharannouncesplanfor25by2030",
 "governmentdebunksmisinformationonethanolblendedpetrolsayse20fuelissafeandscientificallyval",
@@ -5013,6 +5042,28 @@
 "itchotelssharesinfocusasbateyescompleteexitthroughrs2286croreblockdeal",
 "batexitsitchotelswith2367crorethroughpremarketblockdeal",
 "rs7597crorenh63nh563expansiontoboostconnectivitytradeandtourisminnortherntelangana"
+],
+"Gems Jewellery And Watches": [
+"goldpriceprediction24kgoldinindiamayaverage138lakhin2027andriseto174lakhby2030",
+"afterfallingfor2yearsgoldsmugglingseizuresriseonimportdutyhike",
+"goldsmugglingseizuresriseafterimportdutyhikewhyaremoreillegalshipmentsbeingcaughtacrossind",
+"illegalgoldrushseizuresofsmuggledgoldjumpafterdutyhike",
+"edraidsjewellersinchennairajkotandkolkataoverallegedgoldimportdutyevasion",
+"goldcustomstariffvaluerevisedfromdecember12026cbicsetsrateatus1169per10gramsforspecifiedim",
+"whyisrbibringingitsgoldbacktoindiathebigshiftdecoded",
+"prematureredemptionundersovereigngoldbondsgbschemeredemptionpriceforprematureredemptionofs",
+"thankstopmmodigoldpricedrops65lakhperkgctiwritesopenletteryouradvicehelpedprotectsavings",
+"caitcreditspmmodisappealfornearly40fallingoldimportbill",
+"32billionsqueezewhyindiasmassivegoldimportbillisshrinkingfast",
+"indiasgoldimportsseenfallingto40billioninfy27ashigherdutycurbsshipments",
+"customsdutyhiketakestheshineofforganisedgoldtradesmugglingrises",
+"goldpricesmayhavecrashedgloballybutgoldsmugglinginindiahasjumpedto50tonnesfrom3tonnesi",
+"indiagolddemanddrops29inq3",
+"goldsmugglingintoindiasurgesover1500to50tonnesafterimportdutyhike",
+"indiasgolddemanddown29injulyseptemberat1625tonnesworldgoldcouncil",
+"indiasillegalgoldimportssurge1500toathreeyearhighwhatsbehindthejump",
+"indiasgoldimportroutechangingcourseforabenefitalljewellerswant",
+"indiasgoldimportsdrop27aftercustomsdutyhiketo15"
 ],
 "Aluminium": [
 "aluminiumfoilimportscentreextendsantidumpingdutyonchinamalaysia2othersfor5years",
@@ -5525,27 +5576,6 @@
 "Dairy Products": [
 "gheebutterandpaneershortagerisingdemandlowermilkoutputhitsupplies",
 "225croredhagwarplanttoboosthimachaldairysectorhindustantimes"
-],
-"Gems Jewellery And Watches": [
-"afterfallingfor2yearsgoldsmugglingseizuresriseonimportdutyhike",
-"goldsmugglingseizuresriseafterimportdutyhikewhyaremoreillegalshipmentsbeingcaughtacrossind",
-"illegalgoldrushseizuresofsmuggledgoldjumpafterdutyhike",
-"edraidsjewellersinchennairajkotandkolkataoverallegedgoldimportdutyevasion",
-"goldcustomstariffvaluerevisedfromdecember12026cbicsetsrateatus1169per10gramsforspecifiedim",
-"whyisrbibringingitsgoldbacktoindiathebigshiftdecoded",
-"prematureredemptionundersovereigngoldbondsgbschemeredemptionpriceforprematureredemptionofs",
-"thankstopmmodigoldpricedrops65lakhperkgctiwritesopenletteryouradvicehelpedprotectsavings",
-"caitcreditspmmodisappealfornearly40fallingoldimportbill",
-"32billionsqueezewhyindiasmassivegoldimportbillisshrinkingfast",
-"indiasgoldimportsseenfallingto40billioninfy27ashigherdutycurbsshipments",
-"customsdutyhiketakestheshineofforganisedgoldtradesmugglingrises",
-"goldpricesmayhavecrashedgloballybutgoldsmugglinginindiahasjumpedto50tonnesfrom3tonnesi",
-"indiagolddemanddrops29inq3",
-"goldsmugglingintoindiasurgesover1500to50tonnesafterimportdutyhike",
-"indiasgolddemanddown29injulyseptemberat1625tonnesworldgoldcouncil",
-"indiasillegalgoldimportssurge1500toathreeyearhighwhatsbehindthejump",
-"indiasgoldimportroutechangingcourseforabenefitalljewellerswant",
-"indiasgoldimportsdrop27aftercustomsdutyhiketo15"
 ],
 "Telecom - Cellular & Fixed line services": [
 "governmentnotifies62500croremobilephonemanufacturingschemetoboostdomesticvalueaddition",
