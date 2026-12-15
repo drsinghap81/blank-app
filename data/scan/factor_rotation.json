@@ -1,6 +1,6 @@
 {
  "asof": "2026-11-30",
- "live_asof": "2026-12-14",
+ "live_asof": "2026-12-15",
  "rule": "Hold the index whose P/E relative to Nifty 50 is lowest against its own history (month-end check).",
  "monthly": {
   "pick": "NIFTY NEXT 50",
@@ -96,8 +96,8 @@
    "dy": 2.04,
    "r12": -2.4,
    "pct": 21,
-   "pct_live": 20,
-   "pe_live": 15.97
+   "pct_live": 21,
+   "pe_live": 16.02
   },
   {
    "ix": "NIFTY50 VALUE 20",
@@ -108,7 +108,7 @@
    "r12": 0.3,
    "pct": 26,
    "pct_live": 24,
-   "pe_live": 15.1
+   "pe_live": 15.01
   },
   {
    "ix": "NIFTY DIVIDEND OPPORTUNITIES 50",
@@ -119,7 +119,7 @@
    "r12": -0.5,
    "pct": 27,
    "pct_live": 25,
-   "pe_live": 12.74
+   "pe_live": 12.69
   },
   {
    "ix": "NIFTY ALPHA 50",
@@ -141,7 +141,7 @@
    "r12": -3.2,
    "pct": 48,
    "pct_live": 45,
-   "pe_live": 21.67
+   "pe_live": 21.7
   },
   {
    "ix": "NIFTY MIDCAP 100",
@@ -162,8 +162,8 @@
    "dy": 2.09,
    "r12": 2.9,
    "pct": 58,
-   "pct_live": 62,
-   "pe_live": 27.67
+   "pct_live": 63,
+   "pe_live": 27.69
   },
   {
    "ix": "NIFTY500 VALUE 50",
@@ -173,8 +173,8 @@
    "dy": 2.95,
    "r12": 8.2,
    "pct": 60,
-   "pct_live": 59,
-   "pe_live": 9.23
+   "pct_live": 58,
+   "pe_live": 9.17
   },
   {
    "ix": "NIFTY100 LOW VOLATILITY 30",
@@ -185,7 +185,7 @@
    "r12": 1.3,
    "pct": 70,
    "pct_live": 70,
-   "pe_live": 25.61
+   "pe_live": 25.64
   },
   {
    "ix": "NIFTY 50",
