@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-15T12:13+00:00",
+"generated": "2026-12-15T16:03+00:00",
 "asof": "2026-12-15",
 "market": "NSE",
 "regime": {
@@ -184,11 +184,11 @@
 "kind": "asset",
 "typ": "TW",
 "status": "breakout",
-"close": 4.565999984741211,
+"close": 4.513000011444092,
 "neck": 4.740392208099365,
-"to_neck_pct": 3.8193653951148265,
+"to_neck_pct": 5.038603945904074,
 "stop": 3.96,
-"stop_pct": 13.304013922475422,
+"stop_pct": 12.2858696868396,
 "height_pct": 10.02045621204164,
 "fall_pct": 131.15692251982819,
 "lows": [
@@ -212,13 +212,15 @@
 30.0
 ],
 "rsi_div": 0.0,
-"rsi_now": 35.3,
+"rsi_now": 34.5,
 "signal_date": "2026-12-13",
 "days_since": 2,
 "bo_high": 5.22,
 "takeout": 5.23,
 "target": 5.17,
-"sl": 4.55
+"sl": 4.55,
+"outcome": "sl",
+"outcome_date": "2026-12-15"
 },
 {
 "symbol": "AAVAS",
@@ -743,11 +745,11 @@
 "kind": "asset",
 "typ": "TW",
 "status": "breakout",
-"close": 55.81999969482422,
+"close": 55.189998626708984,
 "neck": 61.24931716918945,
-"to_neck_pct": 9.726473493457677,
+"to_neck_pct": 10.97901557031038,
 "stop": 52.79,
-"stop_pct": 5.420661198706089,
+"stop_pct": 4.341025649709874,
 "height_pct": 8.322547387156408,
 "fall_pct": 115.86704940837018,
 "lows": [
@@ -771,7 +773,7 @@
 29.6
 ],
 "rsi_div": 0.0,
-"rsi_now": 29.9,
+"rsi_now": 29.2,
 "signal_date": "2026-12-09",
 "days_since": 6,
 "bo_high": 63.2,
@@ -2758,6 +2760,48 @@
 "sl": 221.21
 },
 {
+"symbol": "Silver",
+"name": "Silver",
+"kind": "asset",
+"typ": "TW",
+"status": "forming",
+"close": 43.23500061035156,
+"neck": 45.92599868774414,
+"to_neck_pct": 6.224119438888787,
+"stop": 39.65,
+"stop_pct": 8.288475546939434,
+"height_pct": 14.665936338593344,
+"fall_pct": 187.32649350805204,
+"lows": [
+[
+"2026-11-25",
+40.051998138427734
+],
+[
+"2026-12-14",
+41.72999954223633
+]
+],
+"peaks": [
+[
+"2026-12-03",
+45.92599868774414
+]
+],
+"rsi_lows": [
+25.5,
+35.7
+],
+"rsi_div": 0.0,
+"rsi_now": 41.4,
+"signal_date": null,
+"days_since": null,
+"bo_high": null,
+"takeout": null,
+"target": 51.8,
+"sl": 44.09
+},
+{
 "symbol": "JSWHL",
 "name": "JSW Holdings Limited",
 "kind": "stock",
@@ -3283,6 +3327,48 @@
 "sl": 133.36
 },
 {
+"symbol": "Palladium",
+"name": "Palladium",
+"kind": "asset",
+"typ": "TW",
+"status": "forming",
+"close": 898.0,
+"neck": 962.2000122070312,
+"to_neck_pct": 7.14922184933533,
+"stop": 822.79,
+"stop_pct": 8.375392446539188,
+"height_pct": 15.77427992687237,
+"fall_pct": 161.08771099577274,
+"lows": [
+[
+"2026-11-25",
+831.0999755859375
+],
+[
+"2026-12-14",
+870.2999877929688
+]
+],
+"peaks": [
+[
+"2026-12-02",
+962.2000122070312
+]
+],
+"rsi_lows": [
+24.1,
+36.8
+],
+"rsi_div": 0.0,
+"rsi_now": 42.6,
+"signal_date": null,
+"days_since": null,
+"bo_high": null,
+"takeout": null,
+"target": 1093.3,
+"sl": 923.71
+},
+{
 "symbol": "TECHNOE",
 "name": "Techno Electric & Engineering Company Limited",
 "kind": "stock",
@@ -3374,57 +3460,6 @@
 "takeout": null,
 "target": 336.55,
 "sl": 276.91
-},
-{
-"symbol": "Stellar",
-"name": "Stellar",
-"kind": "asset",
-"typ": "IHS",
-"status": "forming",
-"close": 0.11873999983072281,
-"neck": 0.12789799273014069,
-"to_neck_pct": 7.712643517326612,
-"stop": 0.1,
-"stop_pct": 17.991913290150418,
-"height_pct": 23.734336498980248,
-"fall_pct": 110.76288340156614,
-"lows": [
-[
-"2026-11-24",
-0.12409300357103348
-],
-[
-"2026-12-04",
-0.10336499661207199
-],
-[
-"2026-12-10",
-0.11718600243330002
-]
-],
-"peaks": [
-[
-"2026-11-25",
-0.12789799273014069
-],
-[
-"2026-12-07",
-0.1236639991402626
-]
-],
-"rsi_lows": [
-29.1,
-20.9,
-39.9
-],
-"rsi_div": 10.8,
-"rsi_now": 42.2,
-"signal_date": null,
-"days_since": null,
-"bo_high": null,
-"takeout": null,
-"target": 0.15,
-"sl": 0.12
 },
 {
 "symbol": "IRCTC",
@@ -3662,6 +3697,57 @@
 "takeout": null,
 "target": 648.65,
 "sl": 550.66
+},
+{
+"symbol": "Stellar",
+"name": "Stellar",
+"kind": "asset",
+"typ": "IHS",
+"status": "forming",
+"close": 0.11774999648332596,
+"neck": 0.12789799273014069,
+"to_neck_pct": 8.618256093325428,
+"stop": 0.1,
+"stop_pct": 17.30241619646805,
+"height_pct": 23.734336498980248,
+"fall_pct": 110.76288340156614,
+"lows": [
+[
+"2026-11-24",
+0.12409300357103348
+],
+[
+"2026-12-04",
+0.10336499661207199
+],
+[
+"2026-12-10",
+0.11718600243330002
+]
+],
+"peaks": [
+[
+"2026-11-25",
+0.12789799273014069
+],
+[
+"2026-12-07",
+0.1236639991402626
+]
+],
+"rsi_lows": [
+29.1,
+20.9,
+39.9
+],
+"rsi_div": 10.8,
+"rsi_now": 41.4,
+"signal_date": null,
+"days_since": null,
+"bo_high": null,
+"takeout": null,
+"target": 0.15,
+"sl": 0.12
 },
 {
 "symbol": "PFC",
