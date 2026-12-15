@@ -1546,6 +1546,117 @@ def adopted_exits(J, held):
     return out
 
 
+# ------------------------------------------------------------------ swap stalled holdings (15 Dec 2026)
+# Amritpal: "How can we remove opportunity cost from holdings? the stocks that are barely moving need to be exited and replaced with
+# fresh stocks that are coming up on various systems" -> tested -> "Implement swap rule live". When a Monthly ATH / Trend 9/21 buy is
+# held back only because that book's slots are full, the 09:16 system sells also sell that book's most stalled holding (held at least
+# `weeks`, up less than `pct` % from its entry; one in an industry under its 30-week average first, then the smallest gain) and the
+# signal takes the slot at 09:20. Only stocks the app bought for those systems; your settings live on this server (data/swap.json).
+SWAP_SYS = ("Monthly ATH", "Trend 9/21")
+SWAP_FILE = os.path.join(DATA, "swap.json")
+_ALIGN = {"t": 0, "d": None}
+
+
+def swap_cfg():
+    try:
+        d = json.load(open(SWAP_FILE))
+    except Exception:  # noqa: BLE001
+        d = {}
+    return dict(on=bool(d.get("on")), weeks=d.get("weeks"), pct=d.get("pct"), at=d.get("at"))
+
+
+def _align_weak():
+    """industries under their 30-week average in tonight's Top-down scan (data/scan/align.json), and each stock's industry."""
+    if _ALIGN["d"] is None or time.time() - _ALIGN["t"] > 3600:
+        try:
+            A = requests.get(PLAN_URL.rsplit("/", 1)[0] + "/align.json", timeout=30).json()
+            weak = {r["name"] for r in A.get("industries") or [] if r.get("st") == "down"}
+            ind = {k: (v[1] if isinstance(v, list) and len(v) > 1 else None) for k, v in (A.get("stocks") or {}).items()}
+            _ALIGN.update(t=time.time(), d=(weak, ind))
+        except Exception as ex:  # noqa: BLE001
+            log("swap_align", error=str(ex)[:120]); _ALIGN.update(t=time.time(), d=(set(), {}))
+    return _ALIGN["d"]
+
+
+def swap_plan(rows, J, held, ltp, sw_open, ath_open, have, today=None):
+    """-> swap exits to add to the sells; rows held back only for a full slot are cleared to buy (note says which holding makes room)."""
+    cfg = swap_cfg()
+    if not cfg["on"] or not cfg.get("weeks") or cfg.get("pct") is None:
+        return []
+    today = today or ist_now().date(); weak, ind = _align_weak(); out = []
+    def stalled(pool):
+        c = []
+        for s_ in pool:
+            e_ = J.get(s_) or {}
+            if s_ in have or e_.get("system") not in SWAP_SYS or e_.get("adopted") or e_.get("state") != "open" or held.get(s_, 0) <= 0:
+                continue
+            try:
+                since = date.fromisoformat(str(e_.get("since") or "")[:10])
+            except Exception:  # noqa: BLE001
+                continue
+            wk = (today - since).days / 7.0; ent = float(e_.get("entry") or 0); px = float(ltp.get(s_) or 0)
+            if wk < float(cfg["weeks"]) or ent <= 0 or px <= 0:
+                continue
+            g = (px / ent - 1) * 100
+            if g >= float(cfg["pct"]):
+                continue
+            c.append(dict(symbol=s_, weeks=wk, gain=g, weak=ind.get(s_) in weak, ind=ind.get(s_), px=px, system=e_["system"]))
+        return sorted(c, key=lambda x: (not x["weak"], x["gain"]))
+    pools = {False: stalled(ath_open), True: stalled(sw_open)}
+    for r in rows:
+        sk = r.get("skip") or ""
+        if r.get("system") not in SWAP_SYS or (r.get("qty_full") or 0) <= 0 or not (sk.startswith("no free slot") or sk.startswith("no free swing slot")):
+            continue
+        cands = pools[sk.startswith("no free swing slot")]
+        if not cands:
+            continue
+        x = cands.pop(0); have.add(x["symbol"])
+        why = (f"swap: held {x['weeks']:.0f} weeks, {x['gain']:+.1f}% from entry{' (its industry is under its 30-week average)' if x['weak'] else ''}"
+               f" - makes room for {r['symbol']} ({r.get('system')})")
+        out.append(dict(id=f"EXIT-SWAP-{x['symbol']}", symbol=x["symbol"], system=x["system"], side="SELL", order="LIMIT", when="next open",
+                        ref=x["px"], why=why, swap_for=r["symbol"], qty=held.get(x["symbol"], 0)))
+        r["skip"] = ""; r["qty"], r["value"], r["risk_amt"] = r["qty_full"], r["value_full"], r["risk_full"]
+        r["swap_out"] = x["symbol"]; r["note"] = (r.get("note") or "") + f" · takes the slot of {x['symbol']} (swap, sold at 09:16)"
+    if out:
+        log("swap_plan", swaps=[(o["symbol"], o["swap_for"]) for o in out])
+    return out
+
+
+
+class SwapSet(BaseModel):
+    on: bool
+    weeks: float | None = None
+    pct: float | None = None
+    password: str = ""
+    confirm: str = ""
+
+
+@app.get("/api/swap")
+def swap_get(_=Depends(auth)):
+    return swap_cfg()
+
+
+@app.post("/api/swap")
+def swap_set(body: SwapSet, request: Request, _=Depends(auth)):
+    """ON needs the app password + typing SWAP (it sells holdings); OFF is one tap."""
+    d = swap_cfg()
+    if body.on:
+        ip = request.client.host if request.client else "?"; n, t0 = FAILS.get(ip, (0, 0))
+        if n >= 5 and time.time() - t0 < 900:
+            raise HTTPException(429, "too many attempts, wait 15 minutes")
+        if body.confirm.strip().upper() != "SWAP":
+            raise HTTPException(400, "type SWAP to confirm")
+        if not check_pw(body.password):
+            FAILS[ip] = (n + 1, time.time()); raise HTTPException(401, "wrong password")
+        if not (body.weeks and 1 <= body.weeks <= 52) or body.pct is None or not (-50 <= body.pct <= 100):
+            raise HTTPException(400, "set the weeks (1-52) and the % (-50 to 100)")
+        d.update(weeks=float(body.weeks), pct=float(body.pct))
+    d.update(on=bool(body.on), at=ist_now().isoformat(timespec="seconds"))
+    tmp = SWAP_FILE + ".tmp"; json.dump(d, open(tmp, "w")); os.replace(tmp, SWAP_FILE)
+    log("swap_switch", on=d["on"], weeks=d.get("weeks"), pct=d.get("pct"))
+    return d
+
+
 @app.get("/api/basket5")
 def basket5_get(_=Depends(auth)):
     """3 Dec 2026: the Live / Paper switch and capital per market for the 5-stock baskets (A = group baskets on breakout, B = market
@@ -2216,6 +2327,10 @@ def sized(acc=None):
         ex += [dict(x, qty=held.get(x["symbol"], 0)) for x in outside_exits(J, held) if x["symbol"] not in have]
     except Exception as ex_:  # noqa: BLE001
         log("outside_exits", error=str(ex_)[:120])
+    try:                                                    # 15 Dec 2026: swap stalled holdings for signals held back by a full book
+        ex += swap_plan(rows, J, held, ltp, sw_open, ath_open, {x["symbol"] for x in ex})
+    except Exception as ex_:  # noqa: BLE001
+        log("swap_plan_error", error=str(ex_)[:200])
     try:
         rows += add_rows(J, held, ltp, cap, RK, left, sw_left)
     except Exception as ex:  # noqa: BLE001

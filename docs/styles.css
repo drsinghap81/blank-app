@@ -2556,3 +2556,9 @@ body.au-dock.au7-tvtab .au7-tv { flex: 1 1 100%; }
 body.au-dock.au7-tvtab .au7-slot { display: none; }
 body.au-dock.au7-tvtab .sheet { visibility: hidden; }
 body.au-dock:not(.au7-tvtab) #sheet-body .tdc-chart { height: clamp(240px, 46vh, 620px); }
+
+/* 15 Dec 2026: swap stalled holdings settings */
+.swp { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+.swp-f { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.swp-f label { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.swp-f input[type=number] { width: 72px; }

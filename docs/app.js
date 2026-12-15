@@ -3461,7 +3461,7 @@ function pvRowHtml(r, PV, pvB, pvH) {
       + `<details class="au6-back"><summary>Not a buy (${notYou(H).length}) – already held, watch only, skipped, system off…</summary>${tbl(notYou(H), backCols, 'None.')}</details>
       <p class="au3-foot">One position per stock: a buy is skipped when the stock is already held, its order is waiting, or another system signalled it first.</p>`;
   }
-  if (r.id === 'stock_sell') return head + `<h4 class="au6-h">System sells · 09:16 IST</h4>` + tbl(PV.sells || [], [(x) => `<b>${esc(x.symbol)}</b><br><small>${x.qty}</small>`, (x) => `<small>${esc(x.system || '')}: ${esc(x.why || '')}</small>`, (x) => (x.skipped ? '<span class="au5-pill">HELD</span>' : x.auto ? '<span class="au5-pill on">AUTO</span>' : '<span class="au5-pill">YOU</span>'), (x) => acts(x, 'sell', x.skipped ? false : x.auto ? true : null)], 'No system exit for the next session.') + '<p class="au3-foot">Only stocks a system bought or you adopted are sold (AUTO); others are listed for you (YOU). Hold = skip this sell for the next session only; the system checks again after the next scan.</p>';
+  if (r.id === 'stock_sell') return head + `<h4 class="au6-h">System sells · 09:16 IST</h4>` + tbl(PV.sells || [], [(x) => `<b>${esc(x.symbol)}</b><br><small>${x.qty}</small>`, (x) => `<small>${esc(x.system || '')}: ${esc(x.why || '')}</small>`, (x) => (x.skipped ? '<span class="au5-pill">HELD</span>' : x.auto ? '<span class="au5-pill on">AUTO</span>' : '<span class="au5-pill">YOU</span>'), (x) => acts(x, 'sell', x.skipped ? false : x.auto ? true : null)], 'No system exit for the next session.') + '<p class="au3-foot">Only stocks a system bought or you adopted are sold (AUTO); others are listed for you (YOU). Hold = skip this sell for the next session only; the system checks again after the next scan.</p><div class="swp" id="swpbox"></div>';
   if (r.id === 'stock_clean') {      /* 6 Dec 2026 (Amritpal: "click and see chart here for each and decide to skip sell if needed") */
     const pl = (x) => (x.avg ? `<br><small class="${x.ltp >= x.avg ? 'up' : 'down'}">${x.ltp >= x.avg ? '+' : ''}${fmt((x.ltp / x.avg - 1) * 100, 1)}% vs buy</small>` : '');
     const btn = (x, keep) => `<button class="lv-btn ghost" data-pvchart="${esc(x.symbol)}">📈 Chart</button> <a class="lv-btn ghost" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym(x.symbol, 'NSE'))}" target="_blank" rel="noopener">TV ↗</a> <button class="lv-btn ${keep ? '' : 'ghost'}" data-keep="${esc(x.symbol)}" data-k="${keep ? 1 : 0}">${keep ? 'Keep' : 'Sell again'}</button>`;
@@ -3487,9 +3487,32 @@ async function auMineBuy(b) {
     try { const j = await lvApi('/api/order', { method: 'POST', body: JSON.stringify({ id: b.dataset.mine, qty: q, confirm: `BUY ${q} ${sym}`, mine: true }), timeout: 30000 });
       b.textContent = j.sent ? 'Sent ✓' : 'Dry run ✓'; alertMsg((j.sent ? '' : 'Dry run (Live orders OFF): ') + (j.msg || 'sent') + (j.protect ? ` Stop GTT after the fill: ${fmt(j.protect.trigger, 2, 'en-IN')}.` : ''), true);
     } catch (e) { b.disabled = false; b.textContent = 'Buy'; alertMsg(`${sym}: ${e.message}`); } }
+/* 15 Dec 2026 (Amritpal: "Implement swap rule live"): Auto › Stock sells › Swap stalled holdings. When a Momentum / Trend 9/21 buy is
+   held back only by a full book, the 09:16 sells also sell that book's most stalled holding (held at least N weeks, up less than X%; one
+   in a weak industry first) and the signal takes the slot at 09:20. Settings are kept on your server (/api/swap). */
+async function swapBox(box) {
+  let C; try { C = await lvApi('/api/swap'); } catch (e) { box.innerHTML = `<p class="au3-foot">Swap stalled holdings: ${esc(e.message)}</p>`; return; }
+  const v = (x) => (x == null ? '' : String(+x));
+  box.innerHTML = `<h4 class="au6-h">Swap stalled holdings <span class="au5-pill ${C.on ? 'on' : ''}">${C.on ? 'ON' : 'OFF'}</span></h4>
+    <p class="lv-sub">When a Momentum or Trend 9/21 buy is held back only because that book is full, the 09:16 sells also sell its most stalled holding and the new signal takes the slot at 09:20. Stalled = held at least the weeks below and up less than the % from entry; a holding whose industry is under its 30-week average goes first. Only stocks the app bought for those systems; the swap shows in System sells the evening before, with Hold to skip it.</p>
+    <div class="lv-form swp-f"><label>Held at least <input id="swpw" type="number" min="1" max="52" step="1" inputmode="numeric" value="${v(C.weeks)}" placeholder="weeks"> weeks</label>
+      <label>Up less than <input id="swpp" type="number" min="-50" max="100" step="0.5" inputmode="decimal" value="${v(C.pct)}" placeholder="%"> %</label>
+      ${C.on ? '<button class="lv-btn ghost" id="swpoff">Turn off</button>' : ''}
+      <input id="swppw" type="password" placeholder="App password" autocomplete="current-password"><input id="swpcf" placeholder="Type SWAP" autocomplete="off" autocapitalize="characters">
+      <button class="lv-btn sell" id="swpon">${C.on ? 'Save' : 'Turn on'}</button></div>
+    ${C.at ? `<p class="au3-foot">Last changed ${esc(String(C.at).replace('T', ' ').slice(0, 16))} IST.</p>` : ''}`;
+  const off = box.querySelector('#swpoff');
+  if (off) off.addEventListener('click', async () => { try { await lvApi('/api/swap', { method: 'POST', body: JSON.stringify({ on: false }) }); toast('Swap stalled holdings: OFF'); swapBox(box); } catch (e) { alertMsg(e.message); } });
+  box.querySelector('#swpon').addEventListener('click', async () => {
+    const body = { on: true, weeks: +box.querySelector('#swpw').value, pct: box.querySelector('#swpp').value === '' ? null : +box.querySelector('#swpp').value,
+      password: box.querySelector('#swppw').value, confirm: box.querySelector('#swpcf').value };
+    try { await lvApi('/api/swap', { method: 'POST', body: JSON.stringify(body) }); toast('Swap stalled holdings: ON'); swapBox(box); } catch (e) { alertMsg(e.message); }
+  });
+}
 function pvRowWire(box, r, PV, pvB, pvH) {
   box.innerHTML = pvRowHtml(r, PV, pvB, pvH);
   alWire(box);
+  { const sb = box.querySelector('#swpbox'); if (sb) swapBox(sb); }
   if (r.sys) swWire(box, r.sys);
   box.querySelectorAll('[data-mine]').forEach((b) => b.addEventListener('click', () => auMineBuy(b)));
   box.querySelectorAll('[data-pvchart]').forEach((b) => b.addEventListener('click', () => { const sym = b.dataset.pvchart;

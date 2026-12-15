@@ -3259,3 +3259,28 @@ def test_edge_paper(tmp_path):
     assert c.post("/api/public/edge_paper", json=dict(x=1), headers={"X-Pub-Key": "t"}).status_code == 400
     assert c.post("/api/public/edge_paper", json=d, headers={"X-Pub-Key": "t"}).json()["ok"]
     assert c.get("/api/edge/paper", headers=h).json()["books"][0]["key"] == "a"
+
+
+def test_swap_rule(tmp_path):
+    """15 Dec 2026: swap the most stalled holding (weak industry first) for a signal held back by a full book; settings need the password."""
+    A, c = client(tmp_path)
+    h = {"Authorization": "Bearer " + c.post("/api/login", json={"password": "pw"}).json()["token"]}
+    assert c.post("/api/swap", json=dict(on=True, weeks=4, pct=10, password="pw", confirm="nope"), headers=h).status_code == 400
+    assert c.post("/api/swap", json=dict(on=True, weeks=4, pct=10, password="bad", confirm="SWAP"), headers=h).status_code == 401
+    assert c.post("/api/swap", json=dict(on=True, weeks=4, pct=10, password="pw", confirm="SWAP"), headers=h).json()["on"] is True
+    A._ALIGN.update(t=A.time.time(), d=({"Weak Ind"}, {"OLD1": "Fine Ind", "OLD2": "Weak Ind", "NEW": "Fine Ind"}))
+    import datetime as _dt
+    d0 = (_dt.date(2026, 12, 15) - _dt.timedelta(days=60)).isoformat(); d1 = (_dt.date(2026, 12, 15) - _dt.timedelta(days=10)).isoformat()
+    J = {"OLD1": dict(system="Monthly ATH", state="open", since=d0, entry=100.0), "OLD2": dict(system="Monthly ATH", state="open", since=d0, entry=100.0),
+         "WIN": dict(system="Monthly ATH", state="open", since=d0, entry=100.0), "FRESH": dict(system="Monthly ATH", state="open", since=d1, entry=100.0),
+         "ADPT": dict(system="Monthly ATH", state="open", since=d0, entry=100.0, adopted=True)}
+    held = {k: 10 for k in J}; ltp = {"OLD1": 95.0, "OLD2": 104.0, "WIN": 130.0, "FRESH": 90.0, "ADPT": 90.0}
+    rows = [dict(symbol="NEW", system="Monthly ATH", skip="no free slot (you picked 5 positions)", qty=0, value=0, risk_amt=0, qty_full=7, value_full=700, risk_full=70, note=""),
+            dict(symbol="NEW2", system="Monthly ATH", skip="no free slot (you picked 5 positions)", qty=0, value=0, risk_amt=0, qty_full=5, value_full=500, risk_full=50, note=""),
+            dict(symbol="NEW3", system="Monthly ATH", skip="no free slot (you picked 5 positions)", qty=0, value=0, risk_amt=0, qty_full=5, value_full=500, risk_full=50, note="")]
+    out = A.swap_plan(rows, J, held, ltp, [], list(J), set(), today=_dt.date(2026, 12, 15))
+    assert [o["symbol"] for o in out] == ["OLD2", "OLD1"]          # weak industry first, then the smaller gain; WIN (+30%), FRESH (10 days) and ADPT never
+    assert rows[0]["skip"] == "" and rows[0]["qty"] == 7 and rows[0]["swap_out"] == "OLD2" and rows[1]["swap_out"] == "OLD1" and rows[2]["skip"].startswith("no free slot")
+    assert out[0]["id"] == "EXIT-SWAP-OLD2" and out[0]["qty"] == 10 and "makes room for NEW" in out[0]["why"]
+    assert c.post("/api/swap", json=dict(on=False), headers=h).json()["on"] is False
+    assert A.swap_plan(rows, J, held, ltp, [], list(J), set()) == []
