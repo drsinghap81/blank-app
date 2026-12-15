@@ -2424,6 +2424,10 @@ def get_plan(_=Depends(auth)):
         acc = account_cached(90); t1 = time.time()
         out = sized(acc)
         _HB["plan_ms"] = dict(total=int((time.time() - t0) * 1000), account=int((t1 - t0) * 1000), at=ist_now().strftime("%H:%M"), **_SZ_T)
+        try:                                     # 15 Dec 2026: the app says when SEBI's cash half blocks stock buys (no misleading Send all)
+            out["cash_block"] = margin_block("cash_block") if (_MW.get("d") is not None and time.time() - _MW["t"] < 1800) else ""
+        except Exception:  # noqa: BLE001
+            out["cash_block"] = ""
         return out
     except Exception as e:  # noqa: BLE001
         raise HTTPException(502, f"plan/broker error: {e}")
@@ -7174,11 +7178,17 @@ _VWAP = {}
 def vwap(syms: str, _=Depends(auth)):
     """18 Nov 2026: today's session VWAP for NSE stocks (Angel 5-minute candles): last price vs VWAP and when it last crossed
     above. Entry GUIDE with PCR (Amritpal: "if price trades above VWAP in the shorter time frame, that's the entry"). Untested."""
-    out = {}
+    # 15 Dec 2026: up to 40 candle calls in one request took 60 s+ and competed with the option trader / Turtle for Angel's rate limit
+    # ("Access denied because of exceeding access rate"). Now at most 8 new fetches a call, cached 5 minutes; the rest come back as
+    # pending and the app asks again a few seconds later.
+    out = {}; fetched = 0
     for sym in [re.sub(r"[^A-Z0-9&\-]", "", x.upper())[:20] for x in syms.split(",") if x][:40]:
         c = _VWAP.get(sym)
-        if c and time.time() - c[0] < 120:
+        if c and time.time() - c[0] < 300:
             out[sym] = c[1]; continue
+        if fetched >= 8:
+            out[sym] = dict(pending=True); continue
+        fetched += 1
         try:
             _, t = broker._ts(sym)
             B = broker.candles_int("NSE", t["token"], "FIVE_MINUTE", 4)

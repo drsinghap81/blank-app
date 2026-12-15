@@ -1541,7 +1541,8 @@ async function loadLive() {
   const sendAll = S ? rows.map((r, i) => [r, i]).filter(([r]) => r.tier !== 'more' && !r.skip && !r.surv && r.qty > 0 && !r.local && ['mom', 'tf'].includes(bkOf(r)) && (alN[bkOf(r)] ?? 0) > 0) : [];
   const needHtml = S ? `<div class="lv-card lv-need" data-fold="skip"><div class="lv-need-h"><b>Needs you today</b><span class="lv-mode ${live ? 'live' : 'dry'}">${live ? 'LIVE' : 'DRY RUN'}</span></div>
       ${need.length ? need.map(([t, c, a, b]) => `<button class="lv-need-i ${c}" data-go="${t}"><b>${a}</b><span>${b}</span><i>›</i></button>`).join('') : '<p class="lv-sub">✓ Nothing to do — stops are in place and there are no new signals.</p>'}
-      ${sendAll.length ? `<button class="lv-btn lv-sendall" id="lvsendall">Send all ${sendAll.length} tested buys · ${money(sendAll.reduce((a, [r]) => a + r.value, 0), 'NSE')}</button>
+      ${sendAll.length && S.cash_block ? `<p class="lv-sub lv-warn"><b>Buys are waiting for cash:</b> ${esc(S.cash_block)}. Top up cash, or close or sell something, and the server places them (until 14:30 IST).</p>` : ''}
+      ${sendAll.length && !S.cash_block ? `<button class="lv-btn lv-sendall" id="lvsendall">Send all ${sendAll.length} tested buys · ${money(sendAll.reduce((a, [r]) => a + r.value, 0), 'NSE')}</button>
         <p class="lv-sub">Momentum + Trend 9/21 only, sized by your server (1% risk, max 10% a stock, your cash). One confirmation; each gets its stop on Angel after it fills.${live ? '' : ' <b>Dry run:</b> shows what would be sent.'}</p>` : ''}</div>` : '';
   /* 12 Nov 2026: "Your book" — positions per system in bold, against each system's slots and money limit, plus Angel
      holdings that no system tracks and pending buys. From the server plan (trades, buckets, picks, swing). */
@@ -7558,7 +7559,14 @@ const secWkTxt = (ix, mk) => { const q = secWk(ix, mk); return q ? ` · this wee
 /* 18 Nov 2026: today's VWAP (server, Angel 5-minute candles) on the Live India buy list and open trades: entry guide with PCR */
 async function vwFill(root) {
   const els = [...root.querySelectorAll('[data-vw]')]; const syms = [...new Set(els.map((e) => e.dataset.vw))]; if (!syms.length) return;
-  let V; try { V = await lvApi('/api/vwap?syms=' + encodeURIComponent(syms.slice(0, 40).join(',')), { timeout: 60000 }); } catch (e) { return; }
+  /* 15 Dec 2026: the server fetches at most 8 new symbols a call (Angel's rate limit); ask again for the pending ones, a few rounds */
+  let V = {};
+  for (let k = 0; k < 6; k++) {
+    const need = syms.slice(0, 40).filter((s) => !V[s] || V[s].pending); if (!need.length) break;
+    let r; try { r = await lvApi('/api/vwap?syms=' + encodeURIComponent(need.join(',')), { timeout: 30000 }); } catch (e) { break; }
+    Object.assign(V, r); if (!need.some((s) => r[s] && r[s].pending)) break;
+    await new Promise((ok) => setTimeout(ok, 2500));
+  }
   els.forEach((e) => { const x = V[e.dataset.vw]; if (!x || x.vwap == null) return;
     e.innerHTML = ` <span class="chip ${x.above ? 'new' : 'exit'}" title="Today's VWAP ${x.vwap} (5-minute candles, ${x.day} ${x.at}). Entry guide: price above VWAP with high PCR. Not backtested.">${x.above ? `Above VWAP${x.since ? ' since ' + x.since : ''}` : 'Below VWAP'}</span>`; });
 }
