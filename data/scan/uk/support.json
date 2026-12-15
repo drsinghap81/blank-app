@@ -1,25 +1,58 @@
 {
-"generated": "2026-12-12T08:45+00:00",
-"asof": "2026-12-11",
+"generated": "2026-12-15T13:19+00:00",
+"asof": "2026-12-14",
 "market": "UK",
 "rules": "Uptrend (close > SMA50 > SMA200, SMA200 rising over 20 days). Level = old swing (zigzag 6% on closes, last 3 years) that price moved 8%+ above. 'Touched' = first return since: low within 3% of the level, close at or above it (last 5 sessions). 'Near' = close 0-5% above a level not yet revisited. Stop = level - 1 ATR(14). Square of 9: odd squares (1, 9, 25, 49, 81, 121 ...); 'on Sq9' = the level is within 1% of an odd square.",
 "backtest": "UK: not backtested yet - watch only.",
 "rows": [
 {
+"symbol": "SAGA",
+"name": "Saga",
+"status": "touched",
+"touch_date": "2026-12-14",
+"days_ago": 0,
+"level": 910.0,
+"level_kind": "breakout retest",
+"level_date": "2026-11-03",
+"close": 922.0,
+"above_pct": 1.318681318681314,
+"stop": 869.48,
+"risk_pct": 5.696699853500498,
+"resistance": 996.0,
+"room_r": 1.4088912133630738,
+"sq9": 961,
+"sq9_cross": "31\u00b2",
+"sq9_dist_pct": -5.306971904266389,
+"sq9_gap_pct": 13.319458896982317,
+"sq9_below": [
+[
+841,
+"29\u00b2"
+]
+],
+"sq9_above": [
+[
+961,
+"31\u00b2"
+]
+],
+"sq9_match": false
+},
+{
 "symbol": "BPT",
 "name": "Bridgepoint Group",
 "status": "touched",
 "touch_date": "2026-12-11",
-"days_ago": 0,
+"days_ago": 1,
 "level": 383.8,
 "level_kind": "old swing low",
 "level_date": "2026-11-20",
-"close": 401.20001220703125,
-"above_pct": 4.533617761199227,
-"stop": 370.97,
-"risk_pct": 7.535185786346044,
+"close": 403.0,
+"above_pct": 5.002608863392721,
+"stop": 371.22,
+"risk_pct": 7.88527430899808,
 "resistance": 412.0,
-"room_r": 0.3572468123693455,
+"room_r": 0.2832178733210303,
 "sq9": 361,
 "sq9_cross": "19\u00b2",
 "sq9_dist_pct": 6.3157860922351095,
@@ -43,16 +76,16 @@
 "name": "Experian",
 "status": "touched",
 "touch_date": "2026-12-11",
-"days_ago": 0,
+"days_ago": 1,
 "level": 3045.0,
 "level_kind": "breakout retest",
 "level_date": "2026-08-27",
-"close": 3173.0,
-"above_pct": 4.203612479474539,
-"stop": 2959.99,
-"risk_pct": 6.713243398365398,
+"close": 3193.0,
+"above_pct": 4.860426929392436,
+"stop": 2964.56,
+"risk_pct": 7.154393500116041,
 "resistance": 3365.0,
-"room_r": 0.9013610000560784,
+"room_r": 0.7529336468582261,
 "sq9": 3025,
 "sq9_cross": "55\u00b2",
 "sq9_dist_pct": 0.6611570247933907,
@@ -76,16 +109,16 @@
 "name": "WPP",
 "status": "touched",
 "touch_date": "2026-12-11",
-"days_ago": 0,
+"days_ago": 1,
 "level": 394.6,
 "level_kind": "old swing low",
 "level_date": "2026-11-20",
-"close": 404.70001220703125,
-"above_pct": 2.559555485882603,
-"stop": 382.15,
-"risk_pct": 5.572859813374076,
+"close": 407.1000061035156,
+"above_pct": 3.1677647761416683,
+"stop": 382.46,
+"risk_pct": 6.052777129017617,
 "resistance": 411.4,
-"room_r": 0.2970723829474613,
+"room_r": 0.1745064287623844,
 "sq9": 361,
 "sq9_cross": "19\u00b2",
 "sq9_dist_pct": 9.307480915101273,
@@ -103,6 +136,72 @@
 ]
 ],
 "sq9_match": false
+},
+{
+"symbol": "XPS",
+"name": "XPS Pensions",
+"status": "near",
+"touch_date": null,
+"days_ago": null,
+"level": 332.0,
+"level_kind": "old swing low",
+"level_date": "2025-12-12",
+"close": 348.5,
+"above_pct": 4.969879518072284,
+"stop": 318.46,
+"risk_pct": 8.618569378971097,
+"resistance": 354.0,
+"room_r": 0.18311533888228304,
+"sq9": 361,
+"sq9_cross": "19\u00b2",
+"sq9_dist_pct": -8.033240997229917,
+"sq9_gap_pct": 22.160664819944607,
+"sq9_below": [
+[
+289,
+"17\u00b2"
+]
+],
+"sq9_above": [
+[
+361,
+"19\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "IHP",
+"name": "IntegraFin Holdings",
+"status": "near",
+"touch_date": null,
+"days_ago": null,
+"level": 360.5,
+"level_kind": "old swing low",
+"level_date": "2026-09-24",
+"close": 378.5,
+"above_pct": 4.993065187239942,
+"stop": 346.86,
+"risk_pct": 8.36006793734667,
+"resistance": 384.0,
+"room_r": 0.17381489841986442,
+"sq9": 361,
+"sq9_cross": "19\u00b2",
+"sq9_dist_pct": -0.13850415512465242,
+"sq9_gap_pct": 22.160664819944607,
+"sq9_below": [
+[
+289,
+"17\u00b2"
+]
+],
+"sq9_above": [
+[
+441,
+"21\u00b2"
+]
+],
+"sq9_match": true
 }
 ]
 }
