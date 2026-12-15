@@ -1578,30 +1578,35 @@ def _align_weak():
     return _ALIGN["d"]
 
 
+def swap_stalled(J, held, ltp, pool, weeks, pct, have=(), today=None):
+    """holdings of `pool` that count as stalled: a Monthly ATH / Trend 9/21 buy of the app, held >= weeks, up < pct % from entry;
+    weak industry (under its 30-week average) first, then the smallest gain."""
+    today = today or ist_now().date(); weak, ind = _align_weak(); c = []
+    for s_ in pool:
+        e_ = J.get(s_) or {}
+        if s_ in have or e_.get("system") not in SWAP_SYS or e_.get("adopted") or e_.get("state") != "open" or held.get(s_, 0) <= 0:
+            continue
+        try:
+            since = date.fromisoformat(str(e_.get("since") or "")[:10])
+        except Exception:  # noqa: BLE001
+            continue
+        wk = (today - since).days / 7.0; ent = float(e_.get("entry") or 0); px = float(ltp.get(s_) or 0)
+        if wk < float(weeks) or ent <= 0 or px <= 0:
+            continue
+        g = (px / ent - 1) * 100
+        if g >= float(pct):
+            continue
+        c.append(dict(symbol=s_, weeks=wk, gain=g, weak=ind.get(s_) in weak, ind=ind.get(s_), px=px, entry=ent, since=str(e_.get("since"))[:10], system=e_["system"]))
+    return sorted(c, key=lambda x: (not x["weak"], x["gain"]))
+
+
 def swap_plan(rows, J, held, ltp, sw_open, ath_open, have, today=None):
     """-> swap exits to add to the sells; rows held back only for a full slot are cleared to buy (note says which holding makes room)."""
     cfg = swap_cfg()
     if not cfg["on"] or not cfg.get("weeks") or cfg.get("pct") is None:
         return []
-    today = today or ist_now().date(); weak, ind = _align_weak(); out = []
-    def stalled(pool):
-        c = []
-        for s_ in pool:
-            e_ = J.get(s_) or {}
-            if s_ in have or e_.get("system") not in SWAP_SYS or e_.get("adopted") or e_.get("state") != "open" or held.get(s_, 0) <= 0:
-                continue
-            try:
-                since = date.fromisoformat(str(e_.get("since") or "")[:10])
-            except Exception:  # noqa: BLE001
-                continue
-            wk = (today - since).days / 7.0; ent = float(e_.get("entry") or 0); px = float(ltp.get(s_) or 0)
-            if wk < float(cfg["weeks"]) or ent <= 0 or px <= 0:
-                continue
-            g = (px / ent - 1) * 100
-            if g >= float(cfg["pct"]):
-                continue
-            c.append(dict(symbol=s_, weeks=wk, gain=g, weak=ind.get(s_) in weak, ind=ind.get(s_), px=px, system=e_["system"]))
-        return sorted(c, key=lambda x: (not x["weak"], x["gain"]))
+    out = []
+    stalled = lambda pool: swap_stalled(J, held, ltp, pool, cfg["weeks"], cfg["pct"], have, today)     # noqa: E731
     pools = {False: stalled(ath_open), True: stalled(sw_open)}
     for r in rows:
         sk = r.get("skip") or ""
@@ -1655,6 +1660,37 @@ def swap_set(body: SwapSet, request: Request, _=Depends(auth)):
     tmp = SWAP_FILE + ".tmp"; json.dump(d, open(tmp, "w")); os.replace(tmp, SWAP_FILE)
     log("swap_switch", on=d["on"], weeks=d.get("weeks"), pct=d.get("pct"))
     return d
+
+
+@app.get("/api/swap/preview")
+def swap_preview(weeks: float | None = None, pct: float | None = None, _=Depends(auth)):
+    """15 Dec 2026 (Amritpal: "It should show me stocks that are triggering for a swap"): the holdings that count as stalled now and the
+    held-back buy each would make room for at the next session (the same pairing the 09:16 sells use). Works with the switch off too,
+    using the weeks / % typed in the app."""
+    cfg = swap_cfg(); w = weeks if weeks else cfg.get("weeks"); p_ = pct if pct is not None else cfg.get("pct")
+    out = dict(on=cfg["on"], weeks=w, pct=p_, stalled=[], waiting=[])
+    if not w or p_ is None:
+        return out
+    S = sized(account_cached(120)); J = journal(); held = S.get("held") or {}
+    ltp = {h["symbol"]: h.get("ltp") for h in S.get("holdings") or []}
+    have = {x["symbol"] for x in S.get("exits") or [] if not str(x.get("id", "")).startswith("EXIT-SWAP")}
+    sw_sys = {"Trend 9/21"}
+    books = {b: swap_stalled(J, held, ltp, [s_ for s_ in J if not s_.startswith("_") and ((J[s_].get("system") in sw_sys) == b)], w, p_, have) for b in (False, True)}
+    for b, L in books.items():
+        for x in L:
+            x["book"] = "Trend 9/21" if b else "Momentum"
+    for r in S.get("rows") or []:
+        sk = r.get("skip") or ""
+        if r.get("system") not in SWAP_SYS or not (r.get("swap_out") or sk.startswith("no free slot") or sk.startswith("no free swing slot")):
+            continue
+        b = r.get("tier") == "swing" or sk.startswith("no free swing slot")
+        L = books[b]; x = next((y for y in L if not y.get("for")), None)
+        if x:
+            x["for"] = r["symbol"]; x["for_system"] = r.get("system")
+        else:
+            out["waiting"].append(dict(symbol=r["symbol"], system=r.get("system")))
+    out["stalled"] = books[False] + books[True]
+    return out
 
 
 @app.get("/api/basket5")

@@ -2562,3 +2562,8 @@ body.au-dock:not(.au7-tvtab) #sheet-body .tdc-chart { height: clamp(240px, 46vh,
 .swp-f { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .swp-f label { display: flex; align-items: center; gap: 6px; font-size: 13px; }
 .swp-f input[type=number] { width: 72px; }
+.swp-l { margin-top: 10px; }
+.swp-r { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 10px; text-align: left; padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font: inherit; cursor: pointer; }
+.swp-r span { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .swp-r small { color: var(--slate); font-size: 12px; }
+.swp-r em { font-style: normal; font-size: 12.5px; color: var(--slate); text-align: right; flex: 0 0 auto; max-width: 48%; }
+.swp-r em.swp-go { color: var(--ink); } .swp-weak { color: var(--down, #DC2626); font-style: normal; }

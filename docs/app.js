@@ -3500,7 +3500,29 @@ async function swapBox(box) {
       ${C.on ? '<button class="lv-btn ghost" id="swpoff">Turn off</button>' : ''}
       <input id="swppw" type="password" placeholder="App password" autocomplete="current-password"><input id="swpcf" placeholder="Type SWAP" autocomplete="off" autocapitalize="characters">
       <button class="lv-btn sell" id="swpon">${C.on ? 'Save' : 'Turn on'}</button></div>
-    ${C.at ? `<p class="au3-foot">Last changed ${esc(String(C.at).replace('T', ' ').slice(0, 16))} IST.</p>` : ''}`;
+    ${C.at ? `<p class="au3-foot">Last changed ${esc(String(C.at).replace('T', ' ').slice(0, 16))} IST.</p>` : ''}
+    <div class="swp-l" id="swpl"></div>`;
+  /* 15 Dec 2026 (Amritpal: "It should show me stocks that are triggering for a swap"): stalled holdings now, and the held-back buy each
+     would make room for at the next session - with the switch off it uses the weeks / % in the boxes, so you can watch before turning it on */
+  const L = box.querySelector('#swpl'); let tmr = null;
+  const fill = async () => {
+    const w = box.querySelector('#swpw').value, p = box.querySelector('#swpp').value;
+    if (!w || p === '') { L.innerHTML = '<p class="au3-foot">Type the weeks and the % to see which holdings count as stalled.</p>'; return; }
+    L.innerHTML = '<p class="au3-foot">Checking your holdings…</p>';
+    let P; try { P = await lvApi(`/api/swap/preview?weeks=${encodeURIComponent(w)}&pct=${encodeURIComponent(p)}`, { timeout: 30000 }); } catch (e) { L.innerHTML = `<p class="au3-foot">${esc(e.message)}</p>`; return; }
+    const st = P.stalled || [], wt = P.waiting || [];
+    const sg = (v) => `${v >= 0 ? '+' : ''}${fmt(v, 1)}%`;
+    L.innerHTML = `<h4 class="au6-h">Stalled now (${st.length})</h4>`
+      + (st.map((x) => `<button class="swp-r" data-swsym="${esc(x.symbol)}"><span><b>${esc(x.symbol)}</b><small>${esc(x.book)} · held ${fmt(x.weeks, 0)} wk · ${sg(x.gain)} from ${fmt(x.entry, 2, 'en-IN')}${x.weak ? ` · <i class="swp-weak">industry weak</i>` : x.ind ? ` · ${esc(x.ind)}` : ''}</small></span>
+          <em class="${x.for ? 'swp-go' : ''}">${x.for ? `${P.on ? 'Swaps for' : 'Would swap for'} <b>${esc(x.for)}</b>${P.on ? ' at 09:16' : ' (switch off)'}` : 'stays: no buy waiting for this book'}</em></button>`).join('')
+        || '<p class="au3-foot">None of the Momentum / Trend 9/21 holdings the app bought is stalled by these settings.</p>')
+      + (wt.length ? `<p class="au3-foot">Buys held back by a full book with no stalled holding to swap: ${wt.map((x) => `<b>${esc(x.symbol)}</b> (${esc(x.system || '')})`).join(', ')}.</p>` : '');
+    L.querySelectorAll('[data-swsym]').forEach((b) => b.addEventListener('click', () => { const sym = b.dataset.swsym; const x = st.find((y) => y.symbol === sym) || {};
+      btChart({ id: 'swap:' + sym, name: sym, bot: x.system || 'Holding', why_list: '', side: 'BUY', state: 'held', entry: x.entry || null, stop: null, span: 420 * 86400,
+        chart: { src: 'angel', exch: 'NSE', token: '', und: sym, iv: 'ONE_DAY' } }); }));
+  };
+  ['#swpw', '#swpp'].forEach((q) => box.querySelector(q).addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(fill, 600); }));
+  fill();
   const off = box.querySelector('#swpoff');
   if (off) off.addEventListener('click', async () => { try { await lvApi('/api/swap', { method: 'POST', body: JSON.stringify({ on: false }) }); toast('Swap stalled holdings: OFF'); swapBox(box); } catch (e) { alertMsg(e.message); } });
   box.querySelector('#swpon').addEventListener('click', async () => {

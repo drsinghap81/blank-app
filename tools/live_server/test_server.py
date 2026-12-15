@@ -3284,3 +3284,15 @@ def test_swap_rule(tmp_path):
     assert out[0]["id"] == "EXIT-SWAP-OLD2" and out[0]["qty"] == 10 and "makes room for NEW" in out[0]["why"]
     assert c.post("/api/swap", json=dict(on=False), headers=h).json()["on"] is False
     assert A.swap_plan(rows, J, held, ltp, [], list(J), set()) == []
+
+
+def test_swap_preview(tmp_path):
+    """15 Dec 2026: the swap list works with the switch off, from the weeks / % typed in the app."""
+    A, c = client(tmp_path)
+    h = {"Authorization": "Bearer " + c.post("/api/login", json={"password": "pw"}).json()["token"]}
+    r = c.get("/api/swap/preview", headers=h).json(); assert r["stalled"] == [] and r["weeks"] is None
+    A._ALIGN.update(t=A.time.time(), d=(set(), {}))
+    A.broker.hold.update(TCS=10)
+    J = A.journal(); J["TCS"] = dict(system="Monthly ATH", state="open", qty=10, since="2026-10-01", entry=100.0); A.save_journal(J); A._acc["d"] = None
+    r = c.get("/api/swap/preview?weeks=4&pct=10", headers=h).json()       # mock price 100 -> 0% from entry, held 10+ weeks
+    assert [x["symbol"] for x in r["stalled"]] == ["TCS"] and r["stalled"][0]["book"] == "Momentum" and abs(r["stalled"][0]["gain"]) < 0.01
