@@ -1,7 +1,33 @@
 {
-"generated": "2026-12-14 17:28 UTC",
+"generated": "2026-12-15 11:02 UTC",
 "method": "News clues: government / regulator actions that can move a whole industry (22 Nov 2026, Amritpal, after the PSU-bank look-back\nfound the 21 Oct \"FDI cap in PSU banks to 49%\" report a week before the rally: \"add all authentic news clues, especially similar\ntypes as for PSU\").\n\nSources (checked from GitHub Actions 22 Nov 2026):\n  official  RBI press releases + notifications (rbi.org.in RSS); government outlets in Google News (PIB, DD News, News On AIR)\n  reports   Google News RSS, India edition, ONLY from named financial / national outlets (OUTLETS) - shown as \"Report\"\nEvent types searched (TYPES): FDI / foreign-ownership caps, Cabinet approvals and outlays, PLI, anti-dumping / safeguard / customs\nduty, export bans / curbs, minimum import price, bank mergers, privatisation / stake sales, GST rate changes, MSP / FRP,\nDefence Acquisition Council approvals, ethanol blending, RBI rule changes, plus \"government plans / considering\" reports.\nEach item is matched to NSE basic industries by keywords (IND_KEYS). Direction is only marked where the words say it\n(denies / no plan / rollback / ban = negative). Nothing here is a tested signal - it tells you a story exists.\nWrites data/scan/news_clues.json (last 60 days, de-duplicated).",
 "items": [
+{
+"key": "emkaybacksvedantaaluminiumhindalcoasaluminiumpricesseenrisingto3000tonne",
+"date": "2026-12-15",
+"title": "Emkay backs Vedanta Aluminium, Hindalco as aluminium prices seen rising to $3,000/tonne",
+"url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxNaWlVSTlKbFpHLVZxbGJyaHAxSEhvbTMxNXBqX3czQXBUeC1ZSl9SM3lBWVRBVjh1bHFrZ3dlWTJJNE5IamRadkdJRW1YaFdfZF9qcUxLVGkxZXJXS2JlN2NseFRwZkd2MDc0b1YtQlUzZGZ4UEpYZmpVUXE0UWpOMlRNWHd0SDJYbkhyZ1NuOGVqd0N0aUUxdVc1c0FSR0YzNjVYVzNMbmhiQUFZWWo4VDA0Ti02Tks4Q0ZaMVd3Ti1IU2xGbVpNOF9ickV0U2VlNE9mdHNORVVkUjTSAeIBQVVfeXFMTTRiR3o2UXMxazVNTm9jYnZZNGRiTk55QTdWMzVzaHJ5RDd4S1ZYc1E3U0dUZ25wdzBMNG5sV2FyRVFFY1RLWU91UmtfYzQ5RW9FbnNRTlRtWFVFU195dldOdDB3NjF2Z3d2a0Npc3BzcmJsU1BzNTNsS25OLVg3aHJRRmI1ZzNfOWpjZDZmUmszZWY4Ui1NSkpoZ3VDUzB4VER3Ukh2MERHUFNFMThRc0ZlSHQ3NURhQ284TldOajRiWVNFQVBDcFJtVnhaRGkyUm5SN05NQ1hLNzVvQ2xQVEtRQQ?oc=5",
+"source": "The Financial Express",
+"official": false,
+"type": "Duty / trade",
+"industries": [
+"Aluminium"
+],
+"neg": false
+},
+{
+"key": "antillesgetsusapprovaltonegotiatecubagoldminestakesale",
+"date": "2026-12-15",
+"title": "Antilles Gets US Approval to Negotiate Cuba Gold Mine Stake Sale",
+"url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPVHlXVEtYdV9POENTVHFJSEh1djBvQUxoeWVtR2g4QWFBVm8yMUZVSXFHZjdFTEk5X2phNHdlcHBHUjJMZEx6RjlxRmRKRzB1OHJXeHN0S0FiVXV4eG1XOWJ4TXhDOUFEUWoyeUlZUTh2QXpna1RGRjFVd1lndllkVEZnYjNfX0JOdU5QNUdmbWZNcVdEVGFRM0RMMFd6aDNraEpwSHhQUzRqZHA3Tm1MOGNGdy1VQQ?oc=5",
+"source": "Bloomberg",
+"official": false,
+"type": "Merger / sale",
+"industries": [
+"Gems Jewellery And Watches"
+],
+"neg": false
+},
 {
 "key": "indiaallowsunrestricteddutyfreerawsugarimportsuntiljuly2027",
 "date": "2026-12-14",
@@ -58,6 +84,21 @@
 "Aerospace & Defense",
 "Ship Building & Allied Services",
 "Explosives"
+],
+"neg": false
+},
+{
+"key": "new10kglpgcylinderoptionpayrs3000oncesavers501oneveryrefillhereshow",
+"date": "2026-12-14",
+"title": "New 10-Kg LPG Cylinder Option: Pay Rs 3,000 Once, Save Rs 501 On Every Refill. Here's How",
+"url": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxNb3ppWXVvbS1HX1NxS1pacTBBZmpwcUl4YXpPam5RQ0M3MW13MkZmX0VFcU81MEpPWWJ6ckl5NmR2R05MaWwxY2NKZFFONnhUQWM1LUpwX3ZxMDNNcDNLNENZWmdOOHVLS0N4V2NJWFZaQ19hVEx2QllFbHcwZUJRUFFmV2o2bWRHMnFweGFrSkt4TnFQTEVYZjdTMUU5N3NaeWl6Nm8yQkx3YW04eXZWWUx6T0FkQXpfMThCUXU0THhPVVZIVjhMa0JqcHZadjNGQmlxZWtyN0Z5V052NkZkZ1ZmT2w5b0JkYW1SZXdZZXdfQdIB-gFBVV95cUxPdm5xMnBmR2pvYnJ4MXl1LW9QNlRUVkoyLV9LSmJSUmZHeEszMGpzMHZlZEZfaTVmZndtZHB2OHpTTkFSYlJBZU5TLWNUNzhMOE1QOFQyUUtWSlY0cy1GVzNzTFJydjl4UGdYbE9KbFQyaGQzYjBfb0M4ZlhXaklOQk1QYllfWnFqYVhSdEQ5Q0NSV1JzLWpXX0otUXB4NFUyQWY0V1lVS29aeEMxRHIxdzljRzA0LXpTeDZMY1BVVGktMDhHUnl5RzBrbVRsWG80S2RGT0VWb1FVQ0xJS3BRUXVRUmRvZzBnTFZhUWF6ZUx2UjFxSmtIaU5B?oc=5",
+"source": "NDTV Profit",
+"official": false,
+"type": "Merger / sale",
+"industries": [
+"Oil Exploration & Production",
+"Refineries & Marketing",
+"LPG/CNG/PNG/LNG Supplier"
 ],
 "neg": false
 },
@@ -127,6 +168,21 @@
 "industries": [
 "Sugar",
 "Breweries & Distilleries"
+],
+"neg": false
+},
+{
+"key": "msedclipomayusherinnewphaseforstateownedpowerutilitiesincapitalmarketsexperts",
+"date": "2026-12-13",
+"title": "MSEDCL IPO may usher in new phase for state-owned power utilities in capital markets: Experts",
+"url": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxPb0VHQWxkSU5DSE5wMG1DdXJkX1NqeDdwblFiVlZveVk3MUItNE1RVEVxSWZZdjNDR1dGMzBBdkt1NUFONTRtS241UWxEYkN0RXowQkNpZ3hPUWtXd3RpS0ltb014TkdhZ2NrREd2TmFFQTh6ZmpzSFVDclZjR0t4MnljcnY0M3VCSXYtN0lEMkcySmhPNnVERllvV2lOeENXU3R5NTZPeEZ2YXlhV0J2Rk96ZXROQ19zYnhxRDN6TDlnR2wzcGpocjNHOWVTTVdnelZ4TzdJWUNHWmxMSUEwcTlxMUMyWFNoZEhfOW9rY1dsazhqUVVF0gH8AUFVX3lxTE5yUC13bHBVaWFTc21tOXJPYVktQjlxSnpjYjlfazZuWURDWGRXaDZCaDY1cWhCdDU5MTdWdGpydnJDRFN4M2JaUFJnZzhTZVIwR2hoMUlLUzhvbUJGX2s5YXpVcV9xaDJIQU91NkhPZ21kQVB4MEU1MWRxTEJrOC16Q19aQlhoWUhFVWRoWTFzaWpZZVVUNE1TOHZnQzRhVEp4X0toVUNGVmhQelNiTHlPYXdGVVdlcUdoa2lKbnlISENiUlNXUzJ5dzdVWHRkU3A0amZvb2VqVTZiVV9xbGUzT3VDaTJvZk5MSkdTQlNzd1B3OHZMTUlEeU4xRQ?oc=5",
+"source": "The Economic Times",
+"official": false,
+"type": "Merger / sale",
+"industries": [
+"Exchange and Data Platform",
+"Stockbroking & Allied",
+"Depositories Clearing Houses and Other Intermediaries"
 ],
 "neg": false
 },
@@ -4911,51 +4967,50 @@
 "Other Electrical Equipment"
 ],
 "neg": true
-},
-{
-"key": "nileshshahonpsuprivatisationhowhindustanzincoffersalessonforidbibank",
-"date": "2026-10-15",
-"title": "Nilesh Shah on PSU privatisation: How Hindustan Zinc offers a lesson for IDBI Bank",
-"url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxNYWNBMHZIcDc3cEJwR2RsbEtIbnR6ME9rNE1tZUVEZ0NZcWduX1U0SzVVUDJsMWxZVU4wTGlaVGpIRThzY2VmR0psczZqYzlQSlYzX2dwZTI1VHh4QjdhZG1pczk2ZnJQYWdRNGlVSU9VS3NSLW4tRHdrYmkzVVpDTVNub2dUdEVSZmtkS0ZlLUotUVl2Vmo4MC1QT2FWRW1KSEt5VlJicmtjS3YxdnpjSFpQSU5rVk1qekg2V3l6cFpVZDZ2TlJ1Uk41WjJ2bk9hVUZlckl0U0t2M3U5WXZtaFBqb1lyaTc3bDh30gHwAUFVX3lxTE5zc0tPdUN1SGYtLU92aHZzakFaeWxGQW9aSDg3Sklvc2pndjlWVkdlYVR6NmRoUlNYLVJlRkdnYWdwY1dyTjZtWVoyaWtMZ3VGUTh3SVZVTUpqRjZxWGcyRXFuMDhpYzNTeng4MFpZN2g5NEZXTnV3dFk1WG8wMVc4Mm9tc2x5MmVrT0lQWFUzWjdTVnRLT25uMEk2Q0xGXzRpZXlnWGtPQWF0b09MSF9kaVVrNi12MzZEV3BpOE54aFJiaW90VWlyT19kc1JoN3VVaG9DR0dRekdoNkhIMWVUWC1hMGo0Y3RuQVRUeGRTRA?oc=5",
-"source": "The Economic Times",
-"official": false,
-"type": "Merger / sale",
-"industries": [
-"Aluminium Copper & Zinc Products",
-"Diversified Metals"
-],
-"neg": false
-},
-{
-"key": "sugarcanefarmersprotestoverdelayinincreasingfrpobjecttoabsenceoffarmersrepresentativeinram",
-"date": "2026-10-15",
-"title": "Sugarcane farmers protest over delay in increasing FRP; object to absence of farmers\u2019 representative in Ramesh Chand panel",
-"url": "https://news.google.com/rss/articles/CBMimAJBVV95cUxQUEI4WHZ5UjRIUEJZUkFFVkl0RzhObnVyTlBYZ0NwMFBxVGJHdlRaQWtUOTJ4YmJnWkZGeFYtcUhBR0IwZlcxZjctM2JkVHpxOVVNWUplUzl4dzR0QTBGWWdyZlcxa2hZQVFFOEpKS3c2ODVBaWFMTHRFVnJJNGtfMkNXUmN0eUJPNnZRa1A0RGhJRmd5NUkxYUVBS1pPeFR1QlI5dE8xQUhfNHg4VTdSZ3VjeWNoS0tRanA5eXdIOUFuZElwR0hVS25BV09raGFyS19XdEFxSzdORGdKY01hYkVJdGxwa0hiUDdWRmFGYVJ1WTQ0dWhsNC1WTFRtemVzYUhkMG5Ec21BdGxMU3hkZGtBUEIzbWVn0gGfAkFVX3lxTFBObUQ1Zzl3Rk1VVDNNam1NeElTb192WEF5eE9aMDJXNU8tcXN4QW5FMng1b01sX0l3UWhHZ0Y4OHFIYmlDejMzQ1U0dXJ5ZWVzVWJvX1ZJM3pGelJqa1R0MzN3N1dzY3EyX2FUSVJfU0xEc0RtVWJaWjc4al96YXBNcm0tRmVjRUZNUlkzTnBxam04TzBZRGFTUGh3RmoxOHBZX1o3OU5hM0RGSDhSTWFDUmNRZUVnUUMxbG5aR0prbHJBb0RaVE9lU2JGN1hqUk04YWhZQ1ZERGJHWXJ3RjROelhrNGczeG01VXR0S0RJUmV6bGZ1b3d2SzdOdGVjN1lJaDFyMXQ3R0VuZ0xZajhFTXJrbWUwbXBhX3otaXN3?oc=5",
-"source": "The Hindu",
-"official": false,
-"type": "Prices / support",
-"industries": [
-"Sugar",
-"Breweries & Distilleries"
-],
-"neg": false
-},
-{
-"key": "sugarcanefarmerswelcomepanelbutwontendprotest",
-"date": "2026-10-15",
-"title": "Sugarcane farmers welcome panel, but won't end protest",
-"url": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxQeW9pRDhFSjhRWUJGU0RDeHFZcS1jZjRGRFlVM0JiWjFIMmN4WVRhY3BhZG5LYm5wMG5XRFVSOVpBdm1ZTHdleF9DT0J3Ykk1S053WVVlaU1YWUhncDhzNkZrSE96ZTZXWFh0OEJnd1o3ems1a09Camx2aEtfU3BTZkVJeWFKZm9pUjVEcjFURUo4bUtuNXpBMVVGaXdLUkFQX2RNMTBRMXh3VVRHLVRhcFQwUjRFNGN5eWNFRzI1S2h2YVB2RDNya0FsaDdLaHJJaEQzc25sc00xdXdsMTVSdURqeEc4TGhQUDFQLTBEYTI1RnNtb1AzSktB0gGAAkFVX3lxTE9qbWNJS19ObDFXbzZ0WVF6ei1LVkJfeTdCOE5mSzd4N21QRWszQjhmcThxZkgzbElpZWlRb1lmWE5GX1oxZmtEOUZLWWhPLTYwbF8zNE9tWGhxRWdRQkU0elZPdDNVWktnM0FtYURUREdNOHJ0cTl4cTRxZHZvWEtqcnFzbE9ReVNKQUlHUVQ3ZTFPcWJ1bVJXVl9kNkF0cDhhZDZnTUNUSzY3b3JVRU14XzBPdUEyLWR1UjF3N1pNdGR6YWl2dE1hd25RMjE4SHVzOXN1dE9DTzQxVVN6RVRzdFo0N2NBaS0wX1VqdEN3eHNQdzJaSlFzaUhmOW1nZWE?oc=5",
-"source": "The Hindu",
-"official": false,
-"type": "Prices / support",
-"industries": [
-"Sugar",
-"Breweries & Distilleries"
-],
-"neg": false
 }
 ],
 "by_industry": {
+"Aluminium": [
+"emkaybacksvedantaaluminiumhindalcoasaluminiumpricesseenrisingto3000tonne",
+"aluminiumfoilimportscentreextendsantidumpingdutyonchinamalaysia2othersfor5years",
+"aluminiumfoilimportsfromchinathailandmalaysiaindonesiafacefreshcurbscentreextendsduties",
+"indianrecyclersseekzeroimportdutyonaluminiumscrapamideuexportcurbs",
+"aluminiumspolicydilemmaprotectproducersorgiverecyclerscheaperrawmaterial",
+"pmmodisremarksonhiringwagesechoinaluminiumindustryspleaformsmedutyrelief",
+"indianaluminiumbodyurgesgovernmenttohikeimportdutyto10regulatescrapconsignments",
+"aheadoffy27budgetaluminiumindustryseeksimportdutyhikeonprimarymetalscrapsfinishedproduct",
+"aluminiumrecyclersseekzerodutyonscrapproducerswantlevyretained",
+"aluminiumbodyseeksimportdutyhikesays4trillionpipelineatrisk",
+"aluminiumproductmakersseekzeroimportdutyonrawmetalaheadofbudget",
+"unionbudget2028aluminiumproductmakersseekdutyfreeimportsforprimarymetal",
+"indiamayimposedutiesoncheapaluminiumimports5stocksthatcouldbenefit",
+"budgetwishdownstreamaluminiumcompaniesseekbasiccustomsdutyscrapped",
+"dgtrinitiatesantidumpingprobeintoaluminiumextrusionimports"
+],
+"Gems Jewellery And Watches": [
+"antillesgetsusapprovaltonegotiatecubagoldminestakesale",
+"goldpriceprediction24kgoldinindiamayaverage138lakhin2027andriseto174lakhby2030",
+"thousandsmaylosepledgedjewelleryasgoldratescauseloandefaults",
+"afterfallingfor2yearsgoldsmugglingseizuresriseonimportdutyhike",
+"goldsmugglingseizuresriseafterimportdutyhikewhyaremoreillegalshipmentsbeingcaughtacrossind",
+"illegalgoldrushseizuresofsmuggledgoldjumpafterdutyhike",
+"edraidsjewellersinchennairajkotandkolkataoverallegedgoldimportdutyevasion",
+"goldcustomstariffvaluerevisedfromdecember12026cbicsetsrateatus1169per10gramsforspecifiedim",
+"whyisrbibringingitsgoldbacktoindiathebigshiftdecoded",
+"prematureredemptionundersovereigngoldbondsgbschemeredemptionpriceforprematureredemptionofs",
+"thankstopmmodigoldpricedrops65lakhperkgctiwritesopenletteryouradvicehelpedprotectsavings",
+"caitcreditspmmodisappealfornearly40fallingoldimportbill",
+"32billionsqueezewhyindiasmassivegoldimportbillisshrinkingfast",
+"indiasgoldimportsseenfallingto40billioninfy27ashigherdutycurbsshipments",
+"customsdutyhiketakestheshineofforganisedgoldtradesmugglingrises",
+"goldpricesmayhavecrashedgloballybutgoldsmugglinginindiahasjumpedto50tonnesfrom3tonnesi",
+"indiagolddemanddrops29inq3",
+"goldsmugglingintoindiasurgesover1500to50tonnesafterimportdutyhike",
+"indiasgolddemanddown29injulyseptemberat1625tonnesworldgoldcouncil",
+"indiasillegalgoldimportssurge1500toathreeyearhighwhatsbehindthejump",
+"indiasgoldimportroutechangingcourseforabenefitalljewellerswant",
+"indiasgoldimportsdrop27aftercustomsdutyhiketo15"
+],
 "Sugar": [
 "indiaallowsunrestricteddutyfreerawsugarimportsuntiljuly2027",
 "govtplansnoticestosugarmillsoverunusedrawsugarimportquotas",
@@ -5009,9 +5064,7 @@
 "supremecourtquestionsif100ethanolvehiclesareallowedhowsupplywouldbearrangedamidfarmerempow",
 "nointentiontoincreaseethanolblendinginfuelbeyond20unionministerhardeeppuri",
 "noimmediateplantoraiseethanolblendinginpetrolbeyond20hardeeppuri",
-"sugarcanefarmersthreatentorestartprotestifmspfrpandsapnotrevisednow",
-"sugarcanefarmersprotestoverdelayinincreasingfrpobjecttoabsenceoffarmersrepresentativeinram",
-"sugarcanefarmerswelcomepanelbutwontendprotest"
+"sugarcanefarmersthreatentorestartprotestifmspfrpandsapnotrevisednow"
 ],
 "Breweries & Distilleries": [
 "indiaallowsunrestricteddutyfreerawsugarimportsuntiljuly2027",
@@ -5073,13 +5126,12 @@
 "supremecourtquestionsif100ethanolvehiclesareallowedhowsupplywouldbearrangedamidfarmerempow",
 "nointentiontoincreaseethanolblendinginfuelbeyond20unionministerhardeeppuri",
 "noimmediateplantoraiseethanolblendinginpetrolbeyond20hardeeppuri",
-"sugarcanefarmersthreatentorestartprotestifmspfrpandsapnotrevisednow",
-"sugarcanefarmersprotestoverdelayinincreasingfrpobjecttoabsenceoffarmersrepresentativeinram",
-"sugarcanefarmerswelcomepanelbutwontendprotest"
+"sugarcanefarmersthreatentorestartprotestifmspfrpandsapnotrevisednow"
 ],
 "Oil Exploration & Production": [
 "govtopensenrolmentfor10kglpgatrs10965indelhioffersrs501saving",
 "10kglpgrefillgets500pricecutunderdepositscheme",
+"new10kglpgcylinderoptionpayrs3000oncesavers501oneveryrefillhereshow",
 "freelpgcylindersacelectricbusesupcabinetapprovesmorethan30proposals",
 "indiasecures70ofcrudeoilimportsoutsidestraitofhormuzpetroleumministry",
 "over67000lpgcylindersseizedamidwestasiacrisisgovtassuresfuelsupplyboostssupportforkeysecto",
@@ -5089,6 +5141,7 @@
 "Refineries & Marketing": [
 "govtopensenrolmentfor10kglpgatrs10965indelhioffersrs501saving",
 "10kglpgrefillgets500pricecutunderdepositscheme",
+"new10kglpgcylinderoptionpayrs3000oncesavers501oneveryrefillhereshow",
 "freelpgcylindersacelectricbusesupcabinetapprovesmorethan30proposals",
 "indiasecures70ofcrudeoilimportsoutsidestraitofhormuzpetroleumministry",
 "over67000lpgcylindersseizedamidwestasiacrisisgovtassuresfuelsupplyboostssupportforkeysecto",
@@ -5098,6 +5151,7 @@
 "LPG/CNG/PNG/LNG Supplier": [
 "govtopensenrolmentfor10kglpgatrs10965indelhioffersrs501saving",
 "10kglpgrefillgets500pricecutunderdepositscheme",
+"new10kglpgcylinderoptionpayrs3000oncesavers501oneveryrefillhereshow",
 "freelpgcylindersacelectricbusesupcabinetapprovesmorethan30proposals",
 "indiasecures70ofcrudeoilimportsoutsidestraitofhormuzpetroleumministry",
 "over67000lpgcylindersseizedamidwestasiacrisisgovtassuresfuelsupplyboostssupportforkeysecto",
@@ -5235,44 +5289,14 @@
 "batexitsitchotelswith2367crorethroughpremarketblockdeal",
 "rs7597crorenh63nh563expansiontoboostconnectivitytradeandtourisminnortherntelangana"
 ],
-"Gems Jewellery And Watches": [
-"goldpriceprediction24kgoldinindiamayaverage138lakhin2027andriseto174lakhby2030",
-"thousandsmaylosepledgedjewelleryasgoldratescauseloandefaults",
-"afterfallingfor2yearsgoldsmugglingseizuresriseonimportdutyhike",
-"goldsmugglingseizuresriseafterimportdutyhikewhyaremoreillegalshipmentsbeingcaughtacrossind",
-"illegalgoldrushseizuresofsmuggledgoldjumpafterdutyhike",
-"edraidsjewellersinchennairajkotandkolkataoverallegedgoldimportdutyevasion",
-"goldcustomstariffvaluerevisedfromdecember12026cbicsetsrateatus1169per10gramsforspecifiedim",
-"whyisrbibringingitsgoldbacktoindiathebigshiftdecoded",
-"prematureredemptionundersovereigngoldbondsgbschemeredemptionpriceforprematureredemptionofs",
-"thankstopmmodigoldpricedrops65lakhperkgctiwritesopenletteryouradvicehelpedprotectsavings",
-"caitcreditspmmodisappealfornearly40fallingoldimportbill",
-"32billionsqueezewhyindiasmassivegoldimportbillisshrinkingfast",
-"indiasgoldimportsseenfallingto40billioninfy27ashigherdutycurbsshipments",
-"customsdutyhiketakestheshineofforganisedgoldtradesmugglingrises",
-"goldpricesmayhavecrashedgloballybutgoldsmugglinginindiahasjumpedto50tonnesfrom3tonnesi",
-"indiagolddemanddrops29inq3",
-"goldsmugglingintoindiasurgesover1500to50tonnesafterimportdutyhike",
-"indiasgolddemanddown29injulyseptemberat1625tonnesworldgoldcouncil",
-"indiasillegalgoldimportssurge1500toathreeyearhighwhatsbehindthejump",
-"indiasgoldimportroutechangingcourseforabenefitalljewellerswant",
-"indiasgoldimportsdrop27aftercustomsdutyhiketo15"
+"Exchange and Data Platform": [
+"msedclipomayusherinnewphaseforstateownedpowerutilitiesincapitalmarketsexperts"
 ],
-"Aluminium": [
-"aluminiumfoilimportscentreextendsantidumpingdutyonchinamalaysia2othersfor5years",
-"aluminiumfoilimportsfromchinathailandmalaysiaindonesiafacefreshcurbscentreextendsduties",
-"indianrecyclersseekzeroimportdutyonaluminiumscrapamideuexportcurbs",
-"aluminiumspolicydilemmaprotectproducersorgiverecyclerscheaperrawmaterial",
-"pmmodisremarksonhiringwagesechoinaluminiumindustryspleaformsmedutyrelief",
-"indianaluminiumbodyurgesgovernmenttohikeimportdutyto10regulatescrapconsignments",
-"aheadoffy27budgetaluminiumindustryseeksimportdutyhikeonprimarymetalscrapsfinishedproduct",
-"aluminiumrecyclersseekzerodutyonscrapproducerswantlevyretained",
-"aluminiumbodyseeksimportdutyhikesays4trillionpipelineatrisk",
-"aluminiumproductmakersseekzeroimportdutyonrawmetalaheadofbudget",
-"unionbudget2028aluminiumproductmakersseekdutyfreeimportsforprimarymetal",
-"indiamayimposedutiesoncheapaluminiumimports5stocksthatcouldbenefit",
-"budgetwishdownstreamaluminiumcompaniesseekbasiccustomsdutyscrapped",
-"dgtrinitiatesantidumpingprobeintoaluminiumextrusionimports"
+"Stockbroking & Allied": [
+"msedclipomayusherinnewphaseforstateownedpowerutilitiesincapitalmarketsexperts"
+],
+"Depositories Clearing Houses and Other Intermediaries": [
+"msedclipomayusherinnewphaseforstateownedpowerutilitiesincapitalmarketsexperts"
 ],
 "Other Agricultural Products": [
 "nonbasmatiriceexportsgovernmentintroducesnewqualitychecksandinspectionrules",
@@ -5736,8 +5760,7 @@
 "indiasnewexportbankeepsbatterymineralsathome3recyclingstockscouldcashin",
 "howindiaslithiumionbatteryblackmassexportbanaimstoreducedependenceonchinaforcriticalminera",
 "vedantahindustanzincgmdcmetalstocksinfocusascabinetapproves2814crorecriticalmineralprocess",
-"governmentplanstoreplace1957mininglawwithcomprehensivenewlegislation",
-"nileshshahonpsuprivatisationhowhindustanzincoffersalessonforidbibank"
+"governmentplanstoreplace1957mininglawwithcomprehensivenewlegislation"
 ],
 "Pharmaceuticals": [
 "newbulkdrugincentiveschemewithhigherpayoutsintheworks",
@@ -5749,8 +5772,7 @@
 ],
 "Aluminium Copper & Zinc Products": [
 "hindustancopperaimstotripleproductionin3yearscmdanupammisra",
-"vedantahindustanzincgmdcmetalstocksinfocusascabinetapproves2814crorecriticalmineralprocess",
-"nileshshahonpsuprivatisationhowhindustanzincoffersalessonforidbibank"
+"vedantahindustanzincgmdcmetalstocksinfocusascabinetapproves2814crorecriticalmineralprocess"
 ],
 "Packaged Foods": [
 "indiasfoodprocessingsectorwitnessingstrongtransformationwithproductionlinkedincentiveschem",
