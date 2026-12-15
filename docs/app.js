@@ -2060,6 +2060,7 @@ async function tmcxLoad(box = $('#tmcxcard')) {
     ${names.length ? names.map(row).join('') : '<p class="lv-sub">Nothing armed right now.</p>'}
     ${mcxRows.length ? `<details class="info"${names.length ? '' : ' open'}><summary>Arm a market (${mcxRows.length})${TW && TW.generated ? ` · levels ${esc(String(TW.generated).slice(0, 10))}` : ''}</summary>${mcxRows.sort((a, z) => (a.dist_pct ?? 99) - (z.dist_pct ?? 99)).map((r) => `<div class="otr-row"><div style="flex:1;min-width:0"><div class="lv-sym">${esc(r.name)} ${r.status === 'in trade' ? '<span class="chip buy">signal: in trade</span>' : ''}</div><div class="lv-sub">${r.status === 'in trade' ? 'already past its 20-day high' : `buy above ${inr2(r.buy_stop)} · ${fmt(r.dist_pct, 1)}% away`}</div></div><button class="lv-btn ghost" data-tmarm="${esc(r.key)}" data-mult="${r.mult || 0}">Arm 1 lot</button></div>`).join('')}</details>` : ''}
     ${(T.hist || []).length ? `<details class="info"><summary>Closed trades</summary><p class="lv-sub">${T.hist.slice().reverse().map((h) => `${esc(h.name)} ${inr2(h.entry)} → ${inr2(h.exit)} (${esc(h.why)}) ₹${fmt(h.pnl, 0, 'en-IN')}`).join('<br>')}</p></details>` : ''}
+    ${otrBlk(T)}
     ${(T.notes || []).length ? `<details class="info"><summary>Log</summary><p class="lv-sub" style="white-space:pre-line">${T.notes.slice().reverse().map(esc).join('\n')}</p></details>` : ''}
     ${T.last_error ? `<p class="lv-sub down">Last error: ${esc(T.last_error)}</p>` : ''}${T.last_run ? `<p class="lv-sub muted">Last check ${esc(T.last_run)} IST</p>` : ''}</div>`;
   const q = (id) => box.querySelector('#' + id);
@@ -2076,6 +2077,19 @@ async function tmcxLoad(box = $('#tmcxcard')) {
   box.querySelectorAll('[data-tmoff]').forEach((b) => b.addEventListener('click', async () => { try { await lvApi('/api/turtle/mcx/arm', { method: 'POST', body: JSON.stringify({ name: b.dataset.tmoff, lots: 1, on: false }) }); tmcxLoad(box); } catch (e) { alertMsg(e.message); } }));
 }
 
+/* 15 Dec 2026 (Amritpal: "There hasn't been much trades since long now" -> "Add"): every RSI-60 + upper-band candle counted by the
+   first rule that stopped it, today and the last days, so we can see which rule costs the most trades. Counting only. */
+function otrBlk(T) {
+  const B = T.blk || {}, W = T.blk_week || [];
+  if (!Object.keys(B).length && !W.length) return '';
+  const tot = (o) => Object.entries(o).sort((a, b) => (a[0] === 'taken') - (b[0] === 'taken') || b[1] - a[1]);
+  const today = tot(Object.fromEntries(Object.entries(B).map(([k, v]) => [k, v.n])));
+  const all = {}; W.forEach((d) => Object.entries(d.blk || {}).forEach(([k, n]) => { all[k] = (all[k] || 0) + n; }));
+  const li = (L) => L.map(([k, n]) => `${k === 'taken' ? '<b>taken</b>' : esc(k)}: <b>${n}</b>`).join('<br>');
+  return `<details class="info"><summary>Why no trade (signals stopped by each rule)</summary><p class="lv-sub"><b>Today</b>${today.length ? '<br>' + li(today) : ': no RSI-60 + band signal yet'}</p>
+    ${W.length > 1 ? `<p class="lv-sub"><b>Last ${W.length} days</b><br>${li(tot(all))}</p>` : ''}
+    <p class="lv-sub">Each signal candle (RSI crossing 60 above the upper band) is counted once, by the first rule that stopped it.</p></details>`;
+}
 async function otrLoad(box = $('#otrcard')) {
   if (!box || !isOwner()) return;
   let T; try { T = await lvApi('/api/opt/trader'); } catch (e) { box.innerHTML = `<div class="lv-card"><b>Option trader · 5-minute</b><p class="lv-sub">${/404/.test(e.message) ? 'Arrives with your server\'s next update (after 3:35 pm IST, or Settings › Server › Update now).' : esc(e.message)}</p></div>`; return; }

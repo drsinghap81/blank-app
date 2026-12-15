@@ -202,6 +202,25 @@ class OptTrader:
     def set_live(self, on):
         json.dump(dict(live=bool(on), at=time.time()), open(self.mp, "w"))
 
+    def _blk(self, why, key, hm):
+        """count a signal candle by the rule that stopped it (or 'taken'); today's counts live in the state, past days in opt_blk.jsonl"""
+        b = self.st.setdefault("blk", {}); r = b.setdefault(why, dict(n=0, ex=[])); r["n"] += 1
+        r["ex"] = (r["ex"] + [f"{hm} {key}"])[-4:]
+
+    def blk_week(self):
+        out = []
+        try:
+            for line in open(os.path.join(os.path.dirname(self.hp), "opt_blk.jsonl")):
+                try:
+                    out.append(json.loads(line))
+                except Exception:  # noqa: BLE001
+                    pass
+        except Exception:  # noqa: BLE001
+            pass
+        if self.st.get("blk"):
+            out.append(dict(day=self.st.get("day"), blk={k: v["n"] for k, v in self.st["blk"].items()}))
+        return out[-10:]
+
     def note(self, txt):
         self.st.setdefault("notes", []).append(f"{now_ist():%d %b %H:%M} {txt}"); self.st["notes"] = self.st["notes"][-40:]
         self.log("opt_trader", note=txt)
@@ -766,6 +785,12 @@ class OptTrader:
                 for t in self.st.get("trades", []):
                     if t.get("hist_due"):
                         self._hist(t)
+                if self.st.get("blk"):                              # keep yesterday's blocked-signal counts
+                    try:
+                        with open(os.path.join(os.path.dirname(self.hp), "opt_blk.jsonl"), "a") as f:
+                            f.write(json.dumps(dict(day=self.st.get("day"), blk={k: v["n"] for k, v in self.st["blk"].items()})) + "\n")
+                    except Exception:  # noqa: BLE001
+                        pass
                 self.st = dict(day=str(now_ist().date()), trades=[], stopped=False, notes=[])
             idx = {}
             for nm in ("NIFTY", "BANKNIFTY"):
@@ -831,11 +856,15 @@ class OptTrader:
         if self.st.get("seen", {}).get(key) == A[i][0]:
             return
         self.st.setdefault("seen", {})[key] = A[i][0]
-        if hm >= CFG["last_entry"] or CFG["lull"][0] <= hm < CFG["lull"][1] or i < 1:
+        if i < 1:
             return
         rs = rsi(c); bu = bb_upper(c)
         if rs[i] is None or rs[i - 1] is None or not (rs[i] > 60 >= rs[i - 1]) or bu[i] is None or c[i] <= bu[i]:
             return
+        # 15 Dec 2026 (Amritpal: "There hasn't been much trades since long now" -> "Add"): from here every RSI-60 + upper-band candle
+        # is counted by the first rule that stops it (or "taken"), per day, so a week shows which rule costs the most trades. Counting only.
+        if hm >= CFG["last_entry"] or CFG["lull"][0] <= hm < CFG["lull"][1]:
+            self._blk("lunch window (11:00-14:30) or after 15:00", key, hm); return
         pv = vv = 0.0
         for k in today:
             x = A[k]; pv += (x[2] + x[3] + x[4]) / 3 * x[5]; vv += x[5]
@@ -846,21 +875,27 @@ class OptTrader:
             if x[0] == A[i][0]:
                 ob = (x[4], pv / vv if vv else ((self.fq_last.get(str(u["pe" if side == "ce" else "ce"]["token"])) or {}).get("atp") or x[4]))
         if not ob or not (c[i] > va and ob[0] < ob[1]):
-            return
+            self._blk("VWAP check (option under its VWAP or the other side above)", key, hm); return
         nf, bn = (idx.get("NIFTY") or {}).get(A[i][0]), (idx.get("BANKNIFTY") or {}).get(A[i][0])
         if nf is None or bn is None or not ((side == "ce" and nf > 0 and bn > 0) or (side == "pe" and nf < 0 and bn < 0)):
-            return
+            self._blk("Nifty and Bank Nifty not both with the trade", key, hm); return
         q = self.pcr.get(u["symbol"])
-        if q is None or not ((side == "ce" and q >= 4) or (side == "pe" and q <= 2)):
-            return
+        if q is None:
+            self._blk("no put-call ratio for this underlying", key, hm); return
+        if not ((side == "ce" and q >= 4) or (side == "pe" and q <= 2)):
+            self._blk("put-call ratio out of band", key, hm); return
         if u["symbol"] in METALS and CFG.get("asx_metal"):
             ax = asx_clue()
             if ax and ((side == "ce" and ax["diff"] < -CFG["asx_metal"] * 100) or (side == "pe" and ax["diff"] > CFG["asx_metal"] * 100)):
+                self._blk("ASX metals clue", key, hm)
                 self.note(f"{key} signal {hm} skipped: ASX materials {ax['diff']:+.2f}% vs ASX 200 says no {side.upper()} on metals today"); return
         if self._open_count() >= CFG["max_open"]:
+            self._blk(f"{CFG['max_open']} trades already open", key, hm)
             self.note(f"{key} signal {hm} skipped: {CFG['max_open']} already open"); return
         if self.day_pnl() <= -CFG["day_loss"]:
+            self._blk("daily loss limit", key, hm)
             self.st["stopped"] = True; self.note("daily loss limit reached: no new entries today"); return
+        self._blk("taken", key, hm)
         trig = rnd(A[i][2] + CFG["tick"], up=True); lim = rnd(trig * (1 + CFG["limit_pct"]), up=True)
         t = dict(key=key, symbol=u["symbol"], side=side.upper(), tsym=info["tsym"], token=info["token"], lot=lot, lot1=u["lot"], lots_n=CFG["lots"], signal=A[i][0],
                  sig_low=A[i][3], sig_atr=round(atr[i], 2), trigger=trig, limit=lim, state="pending", bars_waited=0, pcr_q=q, nf=round(nf, 2), bn=round(bn, 2),
@@ -1146,7 +1181,7 @@ class OptTrader:
                    entry_slip_pct=avg(cmp["slip_in"]), exit_slip_pct=avg(cmp["slip_out"]))
         D = sorted(days.values(), key=lambda x: x["day"])
         return dict(live=self.live(), day=self.st.get("day"), stopped=self.st.get("stopped"), trades=self.st.get("trades", []),
-                    notes=self.st.get("notes", [])[-12:], day_pnl=self.day_pnl(), open=self._open_count(), cfg=CFG,
+                    notes=self.st.get("notes", [])[-12:], blk=self.st.get("blk", {}), blk_week=self.blk_week(), day_pnl=self.day_pnl(), open=self._open_count(), cfg=CFG,
                     universe=len(self.uni or []), last_cycle=self.last_cycle, last_error=self.last_error,
                     asx=asx_clue() if now_ist().hour < 16 else None, stage=self.stage, stage_at=self.stage_at, cycle_secs=self.cycle_secs, ready=self.warm_day == str(now_ist().date()),
                     feed=dict(age=round(time.time() - self.feed_ok) if self.feed_ok else None, n=self.feed_n, err=self.feed_err), running=bool(self.thread and self.thread.is_alive()),
