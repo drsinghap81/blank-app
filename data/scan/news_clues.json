@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-15 11:02 UTC",
+"generated": "2026-12-15 21:43 UTC",
 "method": "News clues: government / regulator actions that can move a whole industry (22 Nov 2026, Amritpal, after the PSU-bank look-back\nfound the 21 Oct \"FDI cap in PSU banks to 49%\" report a week before the rally: \"add all authentic news clues, especially similar\ntypes as for PSU\").\n\nSources (checked from GitHub Actions 22 Nov 2026):\n  official  RBI press releases + notifications (rbi.org.in RSS); government outlets in Google News (PIB, DD News, News On AIR)\n  reports   Google News RSS, India edition, ONLY from named financial / national outlets (OUTLETS) - shown as \"Report\"\nEvent types searched (TYPES): FDI / foreign-ownership caps, Cabinet approvals and outlays, PLI, anti-dumping / safeguard / customs\nduty, export bans / curbs, minimum import price, bank mergers, privatisation / stake sales, GST rate changes, MSP / FRP,\nDefence Acquisition Council approvals, ethanol blending, RBI rule changes, plus \"government plans / considering\" reports.\nEach item is matched to NSE basic industries by keywords (IND_KEYS). Direction is only marked where the words say it\n(denies / no plan / rollback / ban = negative). Nothing here is a tested signal - it tells you a story exists.\nWrites data/scan/news_clues.json (last 60 days, de-duplicated).",
 "items": [
 {
@@ -25,6 +25,120 @@
 "type": "Merger / sale",
 "industries": [
 "Gems Jewellery And Watches"
+],
+"neg": false
+},
+{
+"key": "departmentofpharmaceuticalstohostmumbaiforumonleveragingplimd20forstrengtheningindiasmedic",
+"date": "2026-12-15",
+"title": "Department of Pharmaceuticals to Host Mumbai Forum on Leveraging PLI-MD 2.0 for Strengthening India's Medical Device Manufacturing Ecosystem",
+"url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE1MQ01uank2d0hPbkZibFVqNW01WTNWN0xUNVdjbUZ5OW44UGhmTUptUGp3X01ZMzZsQnpoVmhHUHBXSEtkVDJPYS1Fem10a09ya0VPb3FMdGNxLTNoVnE2bnBEekdrQW9SVGxoWUp1ajVNeWlXZExnc3hYOWo?oc=5",
+"source": "Press Information Bureau",
+"official": true,
+"type": "PLI / incentive",
+"industries": [
+"Pharmaceuticals",
+"Medical Equipment & Supplies"
+],
+"neg": false
+},
+{
+"key": "indiaimposes86kmantidumpingdutyonchinesecopperdatacablesforfiveyears",
+"date": "2026-12-15",
+"title": "India imposes $86/km anti-dumping duty on Chinese copper data cables for five years",
+"url": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxNdDBRWXhjaVVNc3ZNei0yc0k0UHM4aGI4Y3ZuclZ0aWFJdzgwUUluZXJCblk4NWk4QV9ZZUtSdE1Ydm1PSkh4dzdzWXpEUjlRcVotSlEtMWZpOUZuc3g2aTF0aVdOOXlydDlOb09FaE9BTzctT05wY2E1eDRhdUJUVENzdDN4SmdZZ0ZmcFFYM1VXcmN2Q1BTRi1LM2s0a3BzWkhkWnh3cE1NODlTSTcxWTFpaS1Qa0d1YWtEd1NCREtKTlpKclFCNVM0REFOUjdfUFNnRzgwcFNDVVhQb0FNVGtnTkU2QnVSY05VaFVsMktvN1hVVWfSAfsBQVVfeXFMTk1NMzhGY1MwNUVWVnoyV21pbWdrRV9wWXZsZlRGcEFrM1pWYVNCUjk5U1NROE9rWWxVNC1sMExIc2dBaWRUQ1VHMUJvTWt3ekIyc1gwdmdKM3RDX19Cclp2ZkxvZzBmbUVNOWxCNXBJWmV2WWJDWXNWQktmYW5pRVdCQVFpUUhxdUlwbS16R0JDeV92VlQwVXpOTEt6N1ZoVlg2VXFSdG1zRUJkTUNPT3dJeFkyQWNMa280NHl0RHQ0ck5yXzNtOS0yTWsySDlTRUhlQWtSNUZibTlheXoxQVNqRXVXLWE2eUtReElyeGRDTlZQdURoblpsVTg?oc=5",
+"source": "The Economic Times",
+"official": false,
+"type": "Duty / trade",
+"industries": [
+"Aluminium Copper & Zinc Products",
+"Diversified Metals"
+],
+"neg": false
+},
+{
+"key": "indiasofficialgoldimportsfall40to25billioninsevenmonthsafterimportdutyhikebutunoffic",
+"date": "2026-12-15",
+"title": "India's official gold imports fall 40% to $25 billion in seven months after import duty hike, but unoffic",
+"url": "https://news.google.com/rss/articles/CBMivwNBVV95cUxNVGFKNXRrR1QtRjNZVzVaN0R2UGxja3hNMmZnZW1TU09yMS1DMnlmdWNqVGZBTlRSc1lzSjhTZGJhczBqOU9fdEJ3eW05eEJvRDFUQ21xZW55NWVwRWtjS21BZzlPeTdrdkNjOHJhZFFuQVJ0anI1Zkg3NENCZHpDVFcxUVg5RVF1WU9va2F4TExGNGE3NlcwU3ZheDhsMjNQTldDc1ZGU2M0NUZYQ0xqY1ZrZHQ4RE9nbmI5Uk56VGo1SjVNYkd4WXRqRXhqeDdxcmZQenlCdTh0cXZuUFN0M0o2R25BRDA2WmxvWmVJT3E5RExKalhzdlM5U0JwNWNvekJLNXFmYmhBRUhXaVZ1NHhucll1Vmc2cjNrRWpsWDBna1RJUlVwdTVKTkZhQ3Y5TjYyWHBGQVZmYVZmT0FpT0VVdEF3ZmZBREF6RHVRZFYzUG5kSWFwVGxJeG02VGIzQU1semQ0a3FmcTVMZUVpc1NJbzJOSFVvUHJBZHFXeHB4VzhHVENndlZjYTV2WW9VUms1cEI1QWZuSlJPUnpKRGVIYXRJa01YX2RiZmhHa3hXN3NUbDRaUjVJSThpWmPSAcQDQVVfeXFMTWtjQ2ZMX3FJbmpsSzd5d2lCNElJcGFZR043Vl9tY2RhNlpsT0ZhWHJHN0tLSEFlaTJ2SVd0M3U3aEEzSml0OXhQVFBFRTNGX25JeDZjU0w2YmpSaXg4dWFVbHgtWHVzNGV2NzhCRURDNU55aEEyeThhQ2RobEJhV2tCMGdobGl6NXNraTl0aXpWUmdCczlieEpESmdJMUVuem9EcHE1cjYxNm5zU1EySkNIZmFoZE1xUVpoMzU0Y0ZfYUc0R0o1Sy1hMmhlYXhHSXgwN3FfOUVRNVMyd1hVaTNsU1VfRE45aWROTVl0Ukx3LUlLMkptY056Ync0dk03VE9yOXQwNnY1eU5PTUR1ekF2enpQelN4X3FjcFNFM3dFeTQ2MmZ0STNKTGpRUEpxUFlFMjk0d0NkVnR4OXlxU0hILWpzRFh6RUZTbzBzR1haZVNneksyVjM5VUQtbjFBclhCMTcxSWxibm55dVNjSDFidC1lTjBCVHp3WjVrbU43M21nc1VINHdxU0lSeXI2TFh4bHRzYmxUR2lQOVhYbzYxRGM5bGM4cHBIb0JEejgxOUlDVWIxMDZqRWVCNDNST1UyWUI?oc=5",
+"source": "The Times of India",
+"official": false,
+"type": "Duty / trade",
+"industries": [
+"Gems Jewellery And Watches"
+],
+"neg": false
+},
+{
+"key": "calltoraisegstongoldkotakflagsunofficialimportsurgeashighercustomsdutyfailstocheckdemand",
+"date": "2026-12-15",
+"title": "Call to raise GST on gold: Kotak flags unofficial import surge as higher customs duty fails to check demand",
+"url": "https://news.google.com/rss/articles/CBMi_wFBVV95cUxQNzdxQzRaUzh2VlRtNjQtUUU2bk9paVpOMC1BbmppTng2alBjSjktdFZBR1NwaERPMk1aNFRJdi1YM2dodWFKdkVNVDUyb0FHMzVmczRaV0xtdGtvN2FacWdqeFFPMkxJQXVHZmM3QlVJWVVEWmtmUm5OMlo5V3RRblc3MHNJNkZiR0NfX1lzRlUxZjAzejljcGZZMlQ5X1lxVTEzeDVhamF0UEk3eUZwSW9kNkhmSGs3NVV2U0h4U25KMW9kd1JyRF9TdDBGbFM1Qnppd2ZZeV84NDFpOWNnYkhsMjltWU5WejlSbmJtdDBkQnlaLTNIYnZ5dmY2ZGPSAYQCQVVfeXFMTTJFdDNjSzhlWDJqanVaRHJQU2NKLW9hVkZtczVQUUI5c2k5REhoc3BRTWdjaDd6aEYwOXdDSVp3NEpzQXA4VmRFbU44dThacndVcVpVRVJuTUZndUZwZ1JTUHhKampOU21ESEU2RFVDLUNaX2RyRUwydnI0SnN3eDRHRWZXcWVEQ0xRSUFEV29hREd0ZktWaFYzQUtzaHpvY0gzd2xKMmNBNk9FcEdKM0VsR2F3NXZiMFpnYWpDb0lfTUhUTHRWbFN1anJueHJacHN6b2pJM1FqdzNTX3kzM0JRWjQ4OWxnUmh4V1p6UmFrRDhwTnZjUWV3YWE4WFkydE9mZ3g?oc=5",
+"source": "Livemint",
+"official": false,
+"type": "Duty / trade",
+"industries": [
+"Gems Jewellery And Watches"
+],
+"neg": false
+},
+{
+"key": "lohumlinesupeightfacilitiesincriticalmineralspushexpandsintorareearthmagnets",
+"date": "2026-12-15",
+"title": "LOHUM lines up eight facilities in critical minerals push, expands into rare earth magnets",
+"url": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxOOXJFdWZsbzVzeU9xZ2pudWlON1Rja3FtanVGVEpOdnA0SVB0Rm81TGptdC1RYnZPQjgwNUdXUGV3SGdSVU5VVjBfTVZ2aHBTZlBmTFhiNE9VRWMtWmdzS2VKSFhfT3k2MmVXdUI4MEhDdDdfTy1TeUJjLU16UG9SeTB5WUFmbHUyOVExTW55TUdMX0k2Nkdwbk9zUkxyMmthNS1JczdUVEEtencxRVlkbEtyTm1jVFg5c2VSdUdMZXJIUjR0LVRpckhFLXQyVWZDd2N3Xy1RQlpKRFdJUlp0ZHEyWdIB6gFBVV95cUxOOVFlVGV0QjhqRjdadEIzbnZWbVpIaTBMX1RTcnVuT0U1emI1OFpzaTZzcjZmaUlUX25OMGE1Y045LUh2N0djZTZLOFVKY3VDM0VUSnZtd2FrR0NnS1B2VDlCZHFheTBxSm1pM1ZZdEwtZ0dYMHc5MlY1U2oxWWpzWEhvWnI1U3NmUWhvSnJZeUJoWnlFZ3NZNXIxbm8tQ0lldDVxLVQ4RFg0ZHNxRTJMSlVBMmEtNDAzaThsNmRVN2UxZGs5bExFUmpibmJjTjlKbXRlclBRNlE0N3AyNXBIbVFjZ1dGMm9mT2c?oc=5",
+"source": "The Financial Express",
+"official": false,
+"type": "Duty / trade",
+"industries": [
+"Industrial Minerals",
+"Diversified Metals"
+],
+"neg": false
+},
+{
+"key": "antillessaysusapprovestalkstosellstakeincubagoldmine",
+"date": "2026-12-15",
+"title": "Antilles Says US Approves Talks to Sell Stake in Cuba Gold Mine",
+"url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPVHlXVEtYdV9POENTVHFJSEh1djBvQUxoeWVtR2g4QWFBVm8yMUZVSXFHZjdFTEk5X2phNHdlcHBHUjJMZEx6RjlxRmRKRzB1OHJXeHN0S0FiVXV4eG1XOWJ4TXhDOUFEUWoyeUlZUTh2QXpna1RGRjFVd1lndllkVEZnYjNfX0JOdU5QNUdmbWZNcVdEVGFRM0RMMFd6aDNraEpwSHhQUzRqZHA3Tm1MOGNGdy1VQQ?oc=5",
+"source": "Bloomberg",
+"official": false,
+"type": "Merger / sale",
+"industries": [
+"Gems Jewellery And Watches"
+],
+"neg": false
+},
+{
+"key": "consumergoodspricestogoupagainelectronicsfmcgautoplayersbattlerisinginputcosts",
+"date": "2026-12-15",
+"title": "Consumer goods prices to go up, again: Electronics, FMCG & auto players battle rising input costs",
+"url": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxQVkVISzhwX2doc09UN1NickhQQnVZSS0xR2ZfWnRxRFktV2NGUEZ0RXV5U3g1ckM1SjViTFU0T3N0Z0QwUXZUTWk5Wi12WWFCR0hLM2kwUkx6WENCX1BsaG1kWGluTjdDM2xCcGppb0hRdTd0MTlzZUp5R0doLURWYUJoOVgtcWZZZUFYenBnOUxNdC1QSy1CNDMwUEdON19FZDhqM2I0WW1pcjJpMjNONF81Z1RLWVgyMEQ3MGltX2xtck9VSWdVekFNVGlkVG9vX3pMOVRIS09IQ25rQjRwUGZ4eVdSWHYtSlJUMjlB0gHzAUFVX3lxTE5iY1Y1OWpHVjVsZF9wSXdBWkFVWU41bW5lM05jQXktQXBqbzRfVmZhS3N2VWJWdE1yS0oyMmhpU3FmLTU0ZUlIUDJ2MHJpTWhzT2pIQzd4TU9kWkRQVVhRSzRxR2g4ZENTRFBJZWJTRzl5dGJSZDhsRjcxRUtubDVGVGhwY3ZMU1BWNWdRb0NfR3BlNTI1ZUVob2xINFdYUHRUencwZmxUU3pfcU11Rmp4S05Vc1dnbEpqX3I5UkZBd2pPcmxfbmQ2YjUyTTd5UjFaVlFBcnNKc2dWR2NVSzBqUUFFaXdyNEZTUjhpX3E0Mzg0aw?oc=5",
+"source": "The Economic Times",
+"official": false,
+"type": "Tax / GST",
+"industries": [
+"Computers Hardware & Equipments",
+"Consumer Electronics",
+"Industrial Products",
+"Passenger Cars & Utility Vehicles",
+"2/3 Wheelers",
+"Auto Components & Equipments"
+],
+"neg": false
+},
+{
+"key": "nitingadkarirulesoutdriverlesscarsinindiasaysmillionsdependondrivingjobs",
+"date": "2026-12-15",
+"title": "Nitin Gadkari rules out driverless cars in India, says millions depend on driving jobs",
+"url": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxOei1pMTA0QXRNS2hLa2NzSHBkcldBQUpsU0ZrckRlYmo0bmpfX0dqVnh5VkV4V3hwTW8xdUFWQ2Z6Zk5sOFFEd04zRXE4SWtvXzJPcTA0REdSanFDNkdVVVdROWt0VFVxemVzVmRxNHYwREdoVnVLWFZWWEZYUms0bWpYaXkybV9UTEtleEJfU2FYNGVWSkVwZzFFbWhZQXVuWTJacGozdkEtWHFMbVBPYm9TOXJUTmVNZHRFWUc1RGIzaDMzRTQzTEJLamo4aXQyTGtBNWFCUVpwSWNDM0RQRUdsdzJ0d194ek1LZi1YUFI5eDRLaGfSAfsBQVVfeXFMT0hPSDhoamhqX2RvWE02TXh6RXlNX29Dd2RmdDZjTXo4TS16OFhvN3FyV211Z2ZEQ2tyNTU3UlF5RGp4SFloS1ZQVThrRm1zTEFNU0NxT093aWlQNzRiZzVwYTB3WmhwQ0dScXZpZV9pdHp4dDVQMDZacndNaHJqRWo2Zy15NnozYkUyQXFFZlZtdGtMRmlPaDFVcjlvcHRTdEpQcHhIcm1XeDhlUnpUN3hoRmNLeFlWT1hKVnM5NTRQblJFYWptWmd0LVpVWEVHQXQwWUVaWl9HTmpPRl9yWXdta2lKRk1GcXBDb0pMRHdZajd2N2RIU2VUR3M?oc=5",
+"source": "The Economic Times",
+"official": false,
+"type": "Plans / reports",
+"industries": [
+"Passenger Cars & Utility Vehicles",
+"2/3 Wheelers",
+"Auto Components & Equipments"
 ],
 "neg": false
 },
@@ -99,6 +213,19 @@
 "Oil Exploration & Production",
 "Refineries & Marketing",
 "LPG/CNG/PNG/LNG Supplier"
+],
+"neg": false
+},
+{
+"key": "upskillingemployeescandoalotgoodforindiasmicrofinancesectorrevealsstudy",
+"date": "2026-12-14",
+"title": "Upskilling Employees Can Do A Lot Good For India's Microfinance Sector, Reveals Study",
+"url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxNX3RjTGVadzQzSS15WDRoVnRXbU9iSTNhMGd6Nm1hOEwwQWN0YmtWdkExR19BUTZ6bnRnY3BJSmlyM3pkTFc5Q3QwbktaN3plaU5ud2I2MnVSWGpGd1M2OHRVbmVyeHBYdWZoUjdVRV9uck8xdEVLZE4xY2VGdF9RTDRrTmZLcHNYcDN3YmJ6Vk5aZHZNczJ6TVlIRENGVTZQNEJ5YXlSTWI1SmlnWWVTalhrUGh4NTR0Y1lNTTlaMmZCa2NkZlV0bQ?oc=5",
+"source": "NDTV Profit",
+"official": false,
+"type": "Merger / sale",
+"industries": [
+"Microfinance Institutions"
 ],
 "neg": false
 },
@@ -4989,6 +5116,9 @@
 ],
 "Gems Jewellery And Watches": [
 "antillesgetsusapprovaltonegotiatecubagoldminestakesale",
+"indiasofficialgoldimportsfall40to25billioninsevenmonthsafterimportdutyhikebutunoffic",
+"calltoraisegstongoldkotakflagsunofficialimportsurgeashighercustomsdutyfailstocheckdemand",
+"antillessaysusapprovestalkstosellstakeincubagoldmine",
 "goldpriceprediction24kgoldinindiamayaverage138lakhin2027andriseto174lakhby2030",
 "thousandsmaylosepledgedjewelleryasgoldratescauseloandefaults",
 "afterfallingfor2yearsgoldsmugglingseizuresriseonimportdutyhike",
@@ -5010,6 +5140,167 @@
 "indiasillegalgoldimportssurge1500toathreeyearhighwhatsbehindthejump",
 "indiasgoldimportroutechangingcourseforabenefitalljewellerswant",
 "indiasgoldimportsdrop27aftercustomsdutyhiketo15"
+],
+"Pharmaceuticals": [
+"departmentofpharmaceuticalstohostmumbaiforumonleveragingplimd20forstrengtheningindiasmedic",
+"newbulkdrugincentiveschemewithhigherpayoutsintheworks",
+"plischemesstrengthenindiaspharmaceuticalbulkdrugsandmedicaldevicesmanufacturingecosystem",
+"intheworksbulkdrugschemewithhigherincentives",
+"pharmadepartmentseeks1yearextensionofimportpriceprotectionforkeyinputs",
+"stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
+"plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
+],
+"Medical Equipment & Supplies": [
+"departmentofpharmaceuticalstohostmumbaiforumonleveragingplimd20forstrengtheningindiasmedic",
+"specialsessiononpli20highlightsopportunitiestostrengthenindiasmedicaldevicesmanufacturinge",
+"indiasmedicaldevicesmarketlikelytohit501billionby2030report",
+"plischemesstrengthenindiaspharmaceuticalbulkdrugsandmedicaldevicesmanufacturingecosystem",
+"governmentinvitesfreshapplicationsunderplischemeformedicaldevices",
+"govtinvitesfreshapplicationsunderplischemeformedicaldevicesakashvaninews",
+"centreinvitesfreshapplicationsunderplischemeformedicaldevicesextendsschemeto203536",
+"govtinvitesfreshapplicationsunderplischemeformedicaldevices",
+"medicaldeviceplischemeextendedby8yearsfocusshiftstocomponents",
+"govtextendsmedicaldevicesplischemetill203536scrapsminimumsalesthreshold"
+],
+"Aluminium Copper & Zinc Products": [
+"indiaimposes86kmantidumpingdutyonchinesecopperdatacablesforfiveyears",
+"hindustancopperaimstotripleproductionin3yearscmdanupammisra",
+"vedantahindustanzincgmdcmetalstocksinfocusascabinetapproves2814crorecriticalmineralprocess"
+],
+"Diversified Metals": [
+"indiaimposes86kmantidumpingdutyonchinesecopperdatacablesforfiveyears",
+"lohumlinesupeightfacilitiesincriticalmineralspushexpandsintorareearthmagnets",
+"andhrapradeshatadvancedstageofcriticalmineralparkofficial",
+"andhrapradeshatadvancedstageofgettinglandforcriticalmineralpark",
+"blackmasstoendchinasourcingdependenceevbatteryrecyclingtoboostindiascriticalmineralssuppl",
+"hindustancopperaimstotripleproductionin3yearscmdanupammisra",
+"biharcabinetapproveseauctionofmineralblocksadanitransmissiondeal",
+"indiasnewexportbankeepsbatterymineralsathome3recyclingstockscouldcashin",
+"howindiaslithiumionbatteryblackmassexportbanaimstoreducedependenceonchinaforcriticalminera",
+"vedantahindustanzincgmdcmetalstocksinfocusascabinetapproves2814crorecriticalmineralprocess",
+"governmentplanstoreplace1957mininglawwithcomprehensivenewlegislation"
+],
+"Industrial Minerals": [
+"lohumlinesupeightfacilitiesincriticalmineralspushexpandsintorareearthmagnets",
+"andhrapradeshatadvancedstageofcriticalmineralparkofficial",
+"andhrapradeshatadvancedstageofgettinglandforcriticalmineralpark",
+"blackmasstoendchinasourcingdependenceevbatteryrecyclingtoboostindiascriticalmineralssuppl",
+"biharcabinetapproveseauctionofmineralblocksadanitransmissiondeal",
+"indiasnewexportbankeepsbatterymineralsathome3recyclingstockscouldcashin",
+"howindiaslithiumionbatteryblackmassexportbanaimstoreducedependenceonchinaforcriticalminera",
+"vedantahindustanzincgmdcmetalstocksinfocusascabinetapproves2814crorecriticalmineralprocess",
+"governmentplanstoreplace1957mininglawwithcomprehensivenewlegislation"
+],
+"Computers Hardware & Equipments": [
+"consumergoodspricestogoupagainelectronicsfmcgautoplayersbattlerisinginputcosts",
+"electronicscomponentsmanufacturingscheme",
+"murugappagroupscarborundumuniversalsharessurge15asitenterssemiconductormanufacturingwithrs",
+"stockpickstodaylgelectronicstataconsumertitanstarhealtheternalandmoreonbrokeragesradar",
+"ecmsbuildsindiaselectronicsbackbonedeepensdomesticcomponentmanufacturing",
+"asustightenschinachipcurbsindiagetsanaiopportunity",
+"62500croremobilephonemanufacturingschemetoboostindiaselectronicssector",
+"howindiaisbuildingitssemiconductorecosystemfromelectronicsmanufacturingtosemicon20",
+"stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
+"plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
+],
+"Consumer Electronics": [
+"consumergoodspricestogoupagainelectronicsfmcgautoplayersbattlerisinginputcosts",
+"electronicscomponentsmanufacturingscheme",
+"murugappagroupscarborundumuniversalsharessurge15asitenterssemiconductormanufacturingwithrs",
+"stockpickstodaylgelectronicstataconsumertitanstarhealtheternalandmoreonbrokeragesradar",
+"ecmsbuildsindiaselectronicsbackbonedeepensdomesticcomponentmanufacturing",
+"asustightenschinachipcurbsindiagetsanaiopportunity",
+"62500croremobilephonemanufacturingschemetoboostindiaselectronicssector",
+"howindiaisbuildingitssemiconductorecosystemfromelectronicsmanufacturingtosemicon20",
+"stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
+"plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
+],
+"Industrial Products": [
+"consumergoodspricestogoupagainelectronicsfmcgautoplayersbattlerisinginputcosts",
+"electronicscomponentsmanufacturingscheme",
+"murugappagroupscarborundumuniversalsharessurge15asitenterssemiconductormanufacturingwithrs",
+"stockpickstodaylgelectronicstataconsumertitanstarhealtheternalandmoreonbrokeragesradar",
+"ecmsbuildsindiaselectronicsbackbonedeepensdomesticcomponentmanufacturing",
+"asustightenschinachipcurbsindiagetsanaiopportunity",
+"62500croremobilephonemanufacturingschemetoboostindiaselectronicssector",
+"howindiaisbuildingitssemiconductorecosystemfromelectronicsmanufacturingtosemicon20",
+"stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
+"plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
+],
+"Passenger Cars & Utility Vehicles": [
+"consumergoodspricestogoupagainelectronicsfmcgautoplayersbattlerisinginputcosts",
+"nitingadkarirulesoutdriverlesscarsinindiasaysmillionsdependondrivingjobs",
+"sprautotechnologiessharepricestockpricetodaynsebselive",
+"dreamingofaluxurycarbmwmercedesaudiporschetogetcheaperunderindiaeutradepact",
+"switchingtofastlaneinafirstmarutislocalsalescrosstwomillionmarksmallcarssetforgrowt",
+"blackmasstoendchinasourcingdependenceevbatteryrecyclingtoboostindiascriticalmineralssuppl",
+"jswseeksreopeningofautoplischeme",
+"carbikeinsurancerulesmaychangegovtplanshigherpremiumsnofuelwithoutinsuranceaspartofmaj",
+"autoplischemedisburses4385croreinfirsteightmonthsoffy27",
+"pliautodisbursementssurgeto4385croreinfy27",
+"autoplischemedisburses4385croreinfy27investmentsexceedtargetby24",
+"pliautoschemerecordsrs4385crincentivedisbursementincurrentfiscalgovt",
+"pliautoschemeincentivedisbursementsreachrs4385croreinvestmentssurpasstarget",
+"plischemeforautomobilesectorrecords4385croreincentivedisbursementinfy202627",
+"pliautoschemegovernmentdisbursesrs4385croreincentivesinfy27",
+"autoplipayoutshit4365croresofarinfy27",
+"indiasevecosystemexpandswithover46lakhvehiclessupportedundermhischemes",
+"autoplireportcardinvestmenthits104oftargetsalesjust23industryflagslocalisationcompliance",
+"bajajautotopsautoplipayoutsinfy26aheadoftatamotorsolareport",
+"whyindiasblackmassexportbanmattersforitsevbatteryambitions",
+"indiaslithiumionbatteryblackmassexportbanwhatitmeansforrecyclersandevmakers",
+"samvat2083canautostocksbeatthegsthangoverafteran82rallyand35crash",
+"navratricarsalesfall22aslastyearsgstcuteffectfadesevsalesrise27"
+],
+"2/3 Wheelers": [
+"consumergoodspricestogoupagainelectronicsfmcgautoplayersbattlerisinginputcosts",
+"nitingadkarirulesoutdriverlesscarsinindiasaysmillionsdependondrivingjobs",
+"sprautotechnologiessharepricestockpricetodaynsebselive",
+"dreamingofaluxurycarbmwmercedesaudiporschetogetcheaperunderindiaeutradepact",
+"switchingtofastlaneinafirstmarutislocalsalescrosstwomillionmarksmallcarssetforgrowt",
+"blackmasstoendchinasourcingdependenceevbatteryrecyclingtoboostindiascriticalmineralssuppl",
+"jswseeksreopeningofautoplischeme",
+"carbikeinsurancerulesmaychangegovtplanshigherpremiumsnofuelwithoutinsuranceaspartofmaj",
+"autoplischemedisburses4385croreinfirsteightmonthsoffy27",
+"pliautodisbursementssurgeto4385croreinfy27",
+"autoplischemedisburses4385croreinfy27investmentsexceedtargetby24",
+"pliautoschemerecordsrs4385crincentivedisbursementincurrentfiscalgovt",
+"pliautoschemeincentivedisbursementsreachrs4385croreinvestmentssurpasstarget",
+"plischemeforautomobilesectorrecords4385croreincentivedisbursementinfy202627",
+"pliautoschemegovernmentdisbursesrs4385croreincentivesinfy27",
+"autoplipayoutshit4365croresofarinfy27",
+"indiasevecosystemexpandswithover46lakhvehiclessupportedundermhischemes",
+"autoplireportcardinvestmenthits104oftargetsalesjust23industryflagslocalisationcompliance",
+"bajajautotopsautoplipayoutsinfy26aheadoftatamotorsolareport",
+"whyindiasblackmassexportbanmattersforitsevbatteryambitions",
+"indiaslithiumionbatteryblackmassexportbanwhatitmeansforrecyclersandevmakers",
+"samvat2083canautostocksbeatthegsthangoverafteran82rallyand35crash",
+"navratricarsalesfall22aslastyearsgstcuteffectfadesevsalesrise27"
+],
+"Auto Components & Equipments": [
+"consumergoodspricestogoupagainelectronicsfmcgautoplayersbattlerisinginputcosts",
+"nitingadkarirulesoutdriverlesscarsinindiasaysmillionsdependondrivingjobs",
+"sprautotechnologiessharepricestockpricetodaynsebselive",
+"dreamingofaluxurycarbmwmercedesaudiporschetogetcheaperunderindiaeutradepact",
+"switchingtofastlaneinafirstmarutislocalsalescrosstwomillionmarksmallcarssetforgrowt",
+"blackmasstoendchinasourcingdependenceevbatteryrecyclingtoboostindiascriticalmineralssuppl",
+"jswseeksreopeningofautoplischeme",
+"carbikeinsurancerulesmaychangegovtplanshigherpremiumsnofuelwithoutinsuranceaspartofmaj",
+"autoplischemedisburses4385croreinfirsteightmonthsoffy27",
+"pliautodisbursementssurgeto4385croreinfy27",
+"autoplischemedisburses4385croreinfy27investmentsexceedtargetby24",
+"pliautoschemerecordsrs4385crincentivedisbursementincurrentfiscalgovt",
+"pliautoschemeincentivedisbursementsreachrs4385croreinvestmentssurpasstarget",
+"plischemeforautomobilesectorrecords4385croreincentivedisbursementinfy202627",
+"pliautoschemegovernmentdisbursesrs4385croreincentivesinfy27",
+"autoplipayoutshit4365croresofarinfy27",
+"indiasevecosystemexpandswithover46lakhvehiclessupportedundermhischemes",
+"autoplireportcardinvestmenthits104oftargetsalesjust23industryflagslocalisationcompliance",
+"bajajautotopsautoplipayoutsinfy26aheadoftatamotorsolareport",
+"whyindiasblackmassexportbanmattersforitsevbatteryambitions",
+"indiaslithiumionbatteryblackmassexportbanwhatitmeansforrecyclersandevmakers",
+"samvat2083canautostocksbeatthegsthangoverafteran82rallyand35crash",
+"navratricarsalesfall22aslastyearsgstcuteffectfadesevsalesrise27"
 ],
 "Sugar": [
 "indiaallowsunrestricteddutyfreerawsugarimportsuntiljuly2027",
@@ -5249,6 +5540,9 @@
 "dronesgunshelicoptersdacclearsrs212lakhcroredefencebuys",
 "bigupdatefordefencestocksdacclearsrs212lakhcroreproposalshereswhyhalbelbdlotherscouldbenef"
 ],
+"Microfinance Institutions": [
+"upskillingemployeescandoalotgoodforindiasmicrofinancesectorrevealsstudy"
+],
 "Life Insurance": [
 "before2026ends7majorinsurancerulechangeseverypolicyholdermustknowmotorrulespenaltiesandmor",
 "indiaregulatormaydiluteproposedinsurancedistributionreformsindustrysourcessay",
@@ -5359,124 +5653,11 @@
 "indiancoldrolledsteelfaces95antidumpingdutyineuropeanunion",
 "euimposes95antidumpingdutyoncoldrolledsteelimportsfromindia"
 ],
-"Medical Equipment & Supplies": [
-"specialsessiononpli20highlightsopportunitiestostrengthenindiasmedicaldevicesmanufacturinge",
-"indiasmedicaldevicesmarketlikelytohit501billionby2030report",
-"plischemesstrengthenindiaspharmaceuticalbulkdrugsandmedicaldevicesmanufacturingecosystem",
-"governmentinvitesfreshapplicationsunderplischemeformedicaldevices",
-"govtinvitesfreshapplicationsunderplischemeformedicaldevicesakashvaninews",
-"centreinvitesfreshapplicationsunderplischemeformedicaldevicesextendsschemeto203536",
-"govtinvitesfreshapplicationsunderplischemeformedicaldevices",
-"medicaldeviceplischemeextendedby8yearsfocusshiftstocomponents",
-"govtextendsmedicaldevicesplischemetill203536scrapsminimumsalesthreshold"
-],
-"Passenger Cars & Utility Vehicles": [
-"sprautotechnologiessharepricestockpricetodaynsebselive",
-"dreamingofaluxurycarbmwmercedesaudiporschetogetcheaperunderindiaeutradepact",
-"switchingtofastlaneinafirstmarutislocalsalescrosstwomillionmarksmallcarssetforgrowt",
-"blackmasstoendchinasourcingdependenceevbatteryrecyclingtoboostindiascriticalmineralssuppl",
-"jswseeksreopeningofautoplischeme",
-"carbikeinsurancerulesmaychangegovtplanshigherpremiumsnofuelwithoutinsuranceaspartofmaj",
-"autoplischemedisburses4385croreinfirsteightmonthsoffy27",
-"pliautodisbursementssurgeto4385croreinfy27",
-"autoplischemedisburses4385croreinfy27investmentsexceedtargetby24",
-"pliautoschemerecordsrs4385crincentivedisbursementincurrentfiscalgovt",
-"pliautoschemeincentivedisbursementsreachrs4385croreinvestmentssurpasstarget",
-"plischemeforautomobilesectorrecords4385croreincentivedisbursementinfy202627",
-"pliautoschemegovernmentdisbursesrs4385croreincentivesinfy27",
-"autoplipayoutshit4365croresofarinfy27",
-"indiasevecosystemexpandswithover46lakhvehiclessupportedundermhischemes",
-"autoplireportcardinvestmenthits104oftargetsalesjust23industryflagslocalisationcompliance",
-"bajajautotopsautoplipayoutsinfy26aheadoftatamotorsolareport",
-"whyindiasblackmassexportbanmattersforitsevbatteryambitions",
-"indiaslithiumionbatteryblackmassexportbanwhatitmeansforrecyclersandevmakers",
-"samvat2083canautostocksbeatthegsthangoverafteran82rallyand35crash",
-"navratricarsalesfall22aslastyearsgstcuteffectfadesevsalesrise27"
-],
-"2/3 Wheelers": [
-"sprautotechnologiessharepricestockpricetodaynsebselive",
-"dreamingofaluxurycarbmwmercedesaudiporschetogetcheaperunderindiaeutradepact",
-"switchingtofastlaneinafirstmarutislocalsalescrosstwomillionmarksmallcarssetforgrowt",
-"blackmasstoendchinasourcingdependenceevbatteryrecyclingtoboostindiascriticalmineralssuppl",
-"jswseeksreopeningofautoplischeme",
-"carbikeinsurancerulesmaychangegovtplanshigherpremiumsnofuelwithoutinsuranceaspartofmaj",
-"autoplischemedisburses4385croreinfirsteightmonthsoffy27",
-"pliautodisbursementssurgeto4385croreinfy27",
-"autoplischemedisburses4385croreinfy27investmentsexceedtargetby24",
-"pliautoschemerecordsrs4385crincentivedisbursementincurrentfiscalgovt",
-"pliautoschemeincentivedisbursementsreachrs4385croreinvestmentssurpasstarget",
-"plischemeforautomobilesectorrecords4385croreincentivedisbursementinfy202627",
-"pliautoschemegovernmentdisbursesrs4385croreincentivesinfy27",
-"autoplipayoutshit4365croresofarinfy27",
-"indiasevecosystemexpandswithover46lakhvehiclessupportedundermhischemes",
-"autoplireportcardinvestmenthits104oftargetsalesjust23industryflagslocalisationcompliance",
-"bajajautotopsautoplipayoutsinfy26aheadoftatamotorsolareport",
-"whyindiasblackmassexportbanmattersforitsevbatteryambitions",
-"indiaslithiumionbatteryblackmassexportbanwhatitmeansforrecyclersandevmakers",
-"samvat2083canautostocksbeatthegsthangoverafteran82rallyand35crash",
-"navratricarsalesfall22aslastyearsgstcuteffectfadesevsalesrise27"
-],
-"Auto Components & Equipments": [
-"sprautotechnologiessharepricestockpricetodaynsebselive",
-"dreamingofaluxurycarbmwmercedesaudiporschetogetcheaperunderindiaeutradepact",
-"switchingtofastlaneinafirstmarutislocalsalescrosstwomillionmarksmallcarssetforgrowt",
-"blackmasstoendchinasourcingdependenceevbatteryrecyclingtoboostindiascriticalmineralssuppl",
-"jswseeksreopeningofautoplischeme",
-"carbikeinsurancerulesmaychangegovtplanshigherpremiumsnofuelwithoutinsuranceaspartofmaj",
-"autoplischemedisburses4385croreinfirsteightmonthsoffy27",
-"pliautodisbursementssurgeto4385croreinfy27",
-"autoplischemedisburses4385croreinfy27investmentsexceedtargetby24",
-"pliautoschemerecordsrs4385crincentivedisbursementincurrentfiscalgovt",
-"pliautoschemeincentivedisbursementsreachrs4385croreinvestmentssurpasstarget",
-"plischemeforautomobilesectorrecords4385croreincentivedisbursementinfy202627",
-"pliautoschemegovernmentdisbursesrs4385croreincentivesinfy27",
-"autoplipayoutshit4365croresofarinfy27",
-"indiasevecosystemexpandswithover46lakhvehiclessupportedundermhischemes",
-"autoplireportcardinvestmenthits104oftargetsalesjust23industryflagslocalisationcompliance",
-"bajajautotopsautoplipayoutsinfy26aheadoftatamotorsolareport",
-"whyindiasblackmassexportbanmattersforitsevbatteryambitions",
-"indiaslithiumionbatteryblackmassexportbanwhatitmeansforrecyclersandevmakers",
-"samvat2083canautostocksbeatthegsthangoverafteran82rallyand35crash",
-"navratricarsalesfall22aslastyearsgstcuteffectfadesevsalesrise27"
-],
 "Cement & Cement Products": [
 "shrikeshavcementsinfrasharepricestockpricetodaynsebselive",
 "whyissailsharepricefallingafterofsannouncementandwhatitmeansforretailinvestorsexpertsdecod",
 "cementmakersexpectgrowthtoaccelerateinh2ledbyinfrahousingpush",
 "100placementrecorddrivesdemandforgttccoursesinkarnatakaintakeincreasesto6000"
-],
-"Computers Hardware & Equipments": [
-"electronicscomponentsmanufacturingscheme",
-"murugappagroupscarborundumuniversalsharessurge15asitenterssemiconductormanufacturingwithrs",
-"stockpickstodaylgelectronicstataconsumertitanstarhealtheternalandmoreonbrokeragesradar",
-"ecmsbuildsindiaselectronicsbackbonedeepensdomesticcomponentmanufacturing",
-"asustightenschinachipcurbsindiagetsanaiopportunity",
-"62500croremobilephonemanufacturingschemetoboostindiaselectronicssector",
-"howindiaisbuildingitssemiconductorecosystemfromelectronicsmanufacturingtosemicon20",
-"stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
-"plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
-],
-"Consumer Electronics": [
-"electronicscomponentsmanufacturingscheme",
-"murugappagroupscarborundumuniversalsharessurge15asitenterssemiconductormanufacturingwithrs",
-"stockpickstodaylgelectronicstataconsumertitanstarhealtheternalandmoreonbrokeragesradar",
-"ecmsbuildsindiaselectronicsbackbonedeepensdomesticcomponentmanufacturing",
-"asustightenschinachipcurbsindiagetsanaiopportunity",
-"62500croremobilephonemanufacturingschemetoboostindiaselectronicssector",
-"howindiaisbuildingitssemiconductorecosystemfromelectronicsmanufacturingtosemicon20",
-"stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
-"plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
-],
-"Industrial Products": [
-"electronicscomponentsmanufacturingscheme",
-"murugappagroupscarborundumuniversalsharessurge15asitenterssemiconductormanufacturingwithrs",
-"stockpickstodaylgelectronicstataconsumertitanstarhealtheternalandmoreonbrokeragesradar",
-"ecmsbuildsindiaselectronicsbackbonedeepensdomesticcomponentmanufacturing",
-"asustightenschinachipcurbsindiagetsanaiopportunity",
-"62500croremobilephonemanufacturingschemetoboostindiaselectronicssector",
-"howindiaisbuildingitssemiconductorecosystemfromelectronicsmanufacturingtosemicon20",
-"stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
-"plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
 ],
 "Power Generation": [
 "rupeefallputsrs28000croresolarprojectsatriskcrisil",
@@ -5740,39 +5921,6 @@
 "govteyesstakecutsin4psubanksincludingcentralbankucobank2moreinprivatisationplan",
 "afteridbibanksalecentrelooksatcentralbankucobank2otherpsubanksforstakecutschecktermshere",
 "governmentplanstoparestakesin4psubanksto75"
-],
-"Industrial Minerals": [
-"andhrapradeshatadvancedstageofcriticalmineralparkofficial",
-"andhrapradeshatadvancedstageofgettinglandforcriticalmineralpark",
-"blackmasstoendchinasourcingdependenceevbatteryrecyclingtoboostindiascriticalmineralssuppl",
-"biharcabinetapproveseauctionofmineralblocksadanitransmissiondeal",
-"indiasnewexportbankeepsbatterymineralsathome3recyclingstockscouldcashin",
-"howindiaslithiumionbatteryblackmassexportbanaimstoreducedependenceonchinaforcriticalminera",
-"vedantahindustanzincgmdcmetalstocksinfocusascabinetapproves2814crorecriticalmineralprocess",
-"governmentplanstoreplace1957mininglawwithcomprehensivenewlegislation"
-],
-"Diversified Metals": [
-"andhrapradeshatadvancedstageofcriticalmineralparkofficial",
-"andhrapradeshatadvancedstageofgettinglandforcriticalmineralpark",
-"blackmasstoendchinasourcingdependenceevbatteryrecyclingtoboostindiascriticalmineralssuppl",
-"hindustancopperaimstotripleproductionin3yearscmdanupammisra",
-"biharcabinetapproveseauctionofmineralblocksadanitransmissiondeal",
-"indiasnewexportbankeepsbatterymineralsathome3recyclingstockscouldcashin",
-"howindiaslithiumionbatteryblackmassexportbanaimstoreducedependenceonchinaforcriticalminera",
-"vedantahindustanzincgmdcmetalstocksinfocusascabinetapproves2814crorecriticalmineralprocess",
-"governmentplanstoreplace1957mininglawwithcomprehensivenewlegislation"
-],
-"Pharmaceuticals": [
-"newbulkdrugincentiveschemewithhigherpayoutsintheworks",
-"plischemesstrengthenindiaspharmaceuticalbulkdrugsandmedicaldevicesmanufacturingecosystem",
-"intheworksbulkdrugschemewithhigherincentives",
-"pharmadepartmentseeks1yearextensionofimportpriceprotectionforkeyinputs",
-"stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
-"plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
-],
-"Aluminium Copper & Zinc Products": [
-"hindustancopperaimstotripleproductionin3yearscmdanupammisra",
-"vedantahindustanzincgmdcmetalstocksinfocusascabinetapproves2814crorecriticalmineralprocess"
 ],
 "Packaged Foods": [
 "indiasfoodprocessingsectorwitnessingstrongtransformationwithproductionlinkedincentiveschem",
