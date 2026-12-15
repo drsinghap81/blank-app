@@ -1,5 +1,5 @@
 {
-"cash": 397.3254251217477,
+"cash": 205569.2336075593,
 "pos": {
 "ath:KOTAKBANK:2026-10-29": {
 "engine": "ATH",
@@ -19,9 +19,9 @@
 "sh": 109,
 "avg": 1871.0,
 "cost": 204500.21463562502,
-"last": 1874.0,
+"last": 1837.9000244140625,
 "stop": 1687.9,
-"checked": "2026-12-11",
+"checked": "2026-12-15",
 "sell_next": false,
 "stop_note": "stop 1687.9, then Supertrend red"
 },
@@ -32,9 +32,9 @@
 "sh": 291,
 "avg": 683.7,
 "cost": 199504.20396881254,
-"last": 712.5999755859375,
+"last": 727.4500122070312,
 "stop": 615.2,
-"checked": "2026-12-11",
+"checked": "2026-12-15",
 "sell_next": false,
 "stop_note": "stop 615.2, then Supertrend red"
 },
@@ -45,9 +45,9 @@
 "sh": 66,
 "avg": 3070.0,
 "cost": 203177.5849125,
-"last": 3324.0,
+"last": 3355.39990234375,
 "stop": 2769.8,
-"checked": "2026-12-11",
+"checked": "2026-12-15",
 "sell_next": false,
 "stop_note": "stop 2769.8, then Supertrend red"
 },
@@ -69,24 +69,11 @@
 "sh": 955,
 "avg": 303.9,
 "cost": 291023.1615459375,
-"last": 344.04998779296875,
+"last": 330.8999938964844,
 "stop": 283.25,
-"checked": "2026-12-11",
+"checked": "2026-12-15",
 "sell_next": false,
 "stop_note": "stop 283.25, then Supertrend red"
-},
-"921:STEELCAS:2026-11-02": {
-"engine": "9/21",
-"symbol": "STEELCAS",
-"date": "2026-11-02",
-"sh": 621,
-"avg": 363.0,
-"cost": 226043.335918125,
-"last": 348.3999938964844,
-"stop": 331.3,
-"checked": "2026-12-11",
-"sell_next": false,
-"stop_note": "stop 331.3, then Supertrend red"
 },
 "ath:HEGAM:2026-11-04": {
 "engine": "ATH",
@@ -139,7 +126,7 @@
 "sh": 106,
 "avg": 1577.0,
 "cost": 167622.00892875,
-"last": 1674.0,
+"last": 1667.5,
 "stop_note": "weekly close < 30-wk SMA (1423.7267)",
 "added": false
 },
@@ -150,7 +137,7 @@
 "sh": 14,
 "avg": 1100.7987,
 "cost": 15453.591445915878,
-"last": 1222.1,
+"last": 1224.9,
 "stop_note": "weekly close < 30-wk SMA (960.315)",
 "added": false
 }
@@ -170,6 +157,7 @@
 "921:KOPRAN:2026-11-12",
 "921:LALPATHLAB:2026-11-04",
 "921:LGEINDIA:2026-11-05",
+"921:LOTUSDEV:2026-12-11",
 "921:MCX:2026-11-03",
 "921:MEESHO:2026-11-05",
 "921:MPHASIS:2026-11-25",
@@ -181,6 +169,7 @@
 "921:SIMPLEXCAS.BO:2026-11-05",
 "921:SIMPLEXINF:2026-11-03",
 "921:SMSPHARMA:2026-12-01",
+"921:STEELCAS:2026-11-02",
 "921:SWANDEF:2026-11-09",
 "921:TCPLPACK:2026-12-04",
 "921:TCS:2026-11-23",
@@ -205,10 +194,12 @@
 "ath:KOTAKBANK:2026-10-30",
 "ath:LALPATHLAB:2026-11-04",
 "ath:MANAKCOAT:2026-11-12",
+"ath:NELCAST:2026-12-15",
 "ath:PARAGMILK:2026-12-11",
 "ath:POONAWALLA:2026-11-20",
 "ath:SAREGAMA:2026-11-16",
-"ath:ZYDUSLIFE:2026-11-02"
+"ath:ZYDUSLIFE:2026-11-02",
+"ath:ZYDUSLIFE:2026-12-14"
 ],
 "trades": [
 {
@@ -246,7 +237,19 @@
 "pnl": -24575,
 "ret_pct": -11.8,
 "why": "stop"
+},
+{
+"engine": "9/21",
+"symbol": "STEELCAS",
+"entry_date": "2026-11-02",
+"entry": 363.0,
+"shares": 621,
+"exit_date": "2026-12-15",
+"exit": 331.3,
+"pnl": -20871,
+"ret_pct": -9.2,
+"why": "stop"
 }
 ],
-"tb_total": -88821.65384615384
+"tb_total": -101717.96153846153
 }
