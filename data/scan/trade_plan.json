@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-15 12:00 UTC",
+"generated": "2026-12-15 12:13 UTC",
 "market": "NSE",
 "watch_only": false,
 "asof": "2026-12-15",
@@ -2738,15 +2738,15 @@
 "NEOGEN"
 ],
 "morning_rule": false,
-"r3m": 16.0,
+"r3m": null,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY COMMODITIES",
 "mom_parts": {
-"stock": 67.6,
+"stock": null,
 "size": 56.8,
 "sector": 44.1
 },
-"mom_score": 56.2
+"mom_score": 50.5
 }
 ],
 "pattern_watch": [
