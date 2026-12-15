@@ -1,19 +1,29 @@
 {
- "updated": "2026-12-14T06:25:42Z",
+ "updated": "2026-12-15T05:02:45Z",
  "start": "2026-11-27",
  "capital": 10000.0,
  "rules": "index 1/2/2, buffer 0.05%, cost 0.1%",
  "note": "Paper only - no orders. Daily UTC candles; trades from completed days.",
  "coins": {
   "BTC": {
-   "price": 47463.91,
-   "last_day": "2026-12-13",
+   "price": 44773.56,
+   "last_day": "2026-12-14",
    "both": {
-    "equity": 9370.74,
-    "ret_pct": -6.29,
-    "n": 6,
+    "equity": 9267.67,
+    "ret_pct": -7.32,
+    "n": 7,
     "wins": 0,
     "trades": [
+     {
+      "side": "BUY",
+      "entry_date": "2026-12-14",
+      "entry": 47625.86,
+      "exit_date": "2026-12-14",
+      "exit": 47149.6,
+      "why": "Entry-day SL",
+      "pct": -1.1,
+      "pnl": -103.08
+     },
      {
       "side": "SELL",
       "entry_date": "2026-12-10",
@@ -82,11 +92,21 @@
     "bot": 46876.63
    },
    "buy": {
-    "equity": 9660.27,
-    "ret_pct": -3.4,
-    "n": 3,
+    "equity": 9554.0,
+    "ret_pct": -4.46,
+    "n": 4,
     "wins": 0,
     "trades": [
+     {
+      "side": "BUY",
+      "entry_date": "2026-12-14",
+      "entry": 47625.86,
+      "exit_date": "2026-12-14",
+      "exit": 47149.6,
+      "why": "Entry-day SL",
+      "pct": -1.1,
+      "pnl": -106.26
+     },
      {
       "side": "BUY",
       "entry_date": "2026-12-09",
@@ -126,8 +146,8 @@
    }
   },
   "ETH": {
-   "price": 1483.64,
-   "last_day": "2026-12-13",
+   "price": 1381.13,
+   "last_day": "2026-12-14",
    "both": {
     "equity": 9663.94,
     "ret_pct": -3.36,
@@ -175,10 +195,17 @@
       "pnl": -110.0
      }
     ],
-    "pos": null,
-    "buy_lvl": 1510.36,
-    "sell_lvl": 1447.34,
-    "top": 1509.61,
+    "pos": {
+     "side": "SELL",
+     "entry_date": "2026-12-14",
+     "entry": 1447.34,
+     "stop": 1447.34,
+     "open_pct": 4.57,
+     "open_pnl": 442.09
+    },
+    "buy_lvl": null,
+    "sell_lvl": null,
+    "top": 1469.53,
     "bot": 1448.06
    },
    "buy": {
@@ -219,9 +246,9 @@
      }
     ],
     "pos": null,
-    "buy_lvl": 1510.36,
+    "buy_lvl": 1470.26,
     "sell_lvl": null,
-    "top": 1509.61,
+    "top": 1469.53,
     "bot": 1448.06
    }
   }
