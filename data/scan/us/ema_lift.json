@@ -1,53 +1,20 @@
 {
- "generated": "2026-12-12T11:32+00:00",
- "asof": "2026-12-11",
+ "generated": "2026-12-15T15:44+00:00",
+ "asof": "2026-12-15",
  "market": "US",
  "ema": 9,
  "rows": [
-  {
-   "symbol": "Health Care (XLV)",
-   "index": true,
-   "status": "left below",
-   "signal": "2026-12-04",
-   "signal_close": 185.38,
-   "gain": -3.2,
-   "days": 5,
-   "ema": 182.37,
-   "close": 179.46
-  },
-  {
-   "symbol": "LLY",
-   "index": false,
-   "status": "left below",
-   "signal": "2026-12-07",
-   "signal_close": 1428.54,
-   "gain": -3.8,
-   "days": 4,
-   "ema": 1395.39,
-   "close": 1374.86
-  },
-  {
-   "symbol": "UNH",
-   "index": false,
-   "status": "left below",
-   "signal": "2026-12-03",
-   "signal_close": 360.64,
-   "gain": -5.3,
-   "days": 6,
-   "ema": 352.75,
-   "close": 341.69
-  },
   {
    "symbol": "APP",
    "index": false,
    "status": "riding",
    "signal": "2026-11-05",
    "signal_close": 356.1,
-   "gain": 26.0,
-   "days": 25,
-   "ema": 422.45,
-   "close": 448.53,
-   "low": 438.18
+   "gain": 22.6,
+   "days": 27,
+   "ema": 426.79,
+   "close": 436.59,
+   "low": 426.13
   },
   {
    "symbol": "PANW",
@@ -55,11 +22,11 @@
    "status": "riding",
    "signal": "2026-11-19",
    "signal_close": 361.73,
-   "gain": 21.6,
-   "days": 15,
-   "ema": 435.59,
-   "close": 439.82,
-   "low": 432.5
+   "gain": 21.0,
+   "days": 17,
+   "ema": 435.15,
+   "close": 437.76,
+   "low": 420.49
   },
   {
    "symbol": "CSCO",
@@ -67,23 +34,23 @@
    "status": "riding",
    "signal": "2026-11-30",
    "signal_close": 98.13,
-   "gain": 19.8,
-   "days": 9,
-   "ema": 112.04,
-   "close": 117.58,
-   "low": 114.66
+   "gain": 20.0,
+   "days": 11,
+   "ema": 114.3,
+   "close": 117.77,
+   "low": 115.98
   },
   {
    "symbol": "META",
    "index": false,
    "status": "riding",
    "signal": "2026-11-27",
-   "signal_close": 628.96,
-   "gain": 9.3,
-   "days": 10,
-   "ema": 650.82,
-   "close": 687.34,
-   "low": 660.53
+   "signal_close": 628.48,
+   "gain": 6.6,
+   "days": 12,
+   "ema": 655.7,
+   "close": 670.15,
+   "low": 664.64
   },
   {
    "symbol": "PLTR",
@@ -91,23 +58,11 @@
    "status": "riding",
    "signal": "2026-11-27",
    "signal_close": 172.17,
-   "gain": 4.4,
-   "days": 10,
-   "ema": 179.39,
-   "close": 179.83,
-   "low": 173.11
-  },
-  {
-   "symbol": "MRNA",
-   "index": false,
-   "status": "riding",
-   "signal": "2026-11-30",
-   "signal_close": 243.8,
-   "gain": -3.6,
-   "days": 9,
-   "ema": 242.88,
-   "close": 235.11,
-   "low": 233.06
+   "gain": 3.9,
+   "days": 12,
+   "ema": 178.73,
+   "close": 178.89,
+   "low": 175.5
   }
  ],
  "test": "Tested 2007\u201326: indices +0.45% a trade vs +0.67% holding any 16 days; top-50 stocks +1.48% vs +1.61%. No edge in the US: shown for reference only.",
