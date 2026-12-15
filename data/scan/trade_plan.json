@@ -1,8 +1,8 @@
 {
-"generated": "2026-12-15 04:50 UTC",
+"generated": "2026-12-15 11:41 UTC",
 "market": "NSE",
 "watch_only": false,
-"asof": "2026-12-14",
+"asof": "2026-12-15",
 "rules": {
 "risk_pct": 1.0,
 "max_pos_pct": 20.0,
@@ -284,7 +284,7 @@
 "MANKIND"
 ],
 "morning_rule": false,
-"r3m": 20.3,
+"r3m": 21.0,
 "mom_parts": {
 "stock": 63.7,
 "size": 65.7,
@@ -350,7 +350,7 @@
 "NELCAST"
 ],
 "morning_rule": false,
-"r3m": 82.7,
+"r3m": 84.8,
 "mom_parts": {
 "stock": 69.8,
 "size": 56.8,
@@ -416,7 +416,7 @@
 "HERITGFOOD"
 ],
 "morning_rule": false,
-"r3m": 39.2,
+"r3m": 41.7,
 "mom_parts": {
 "stock": 68.7,
 "size": 56.8,
@@ -503,7 +503,7 @@
 "MANKIND"
 ],
 "morning_rule": false,
-"r3m": 12.3,
+"r3m": 13.1,
 "mom_parts": {
 "stock": 62.8,
 "size": 65.7,
@@ -583,7 +583,7 @@
 "DCXINDIA"
 ],
 "morning_rule": false,
-"r3m": 9.5,
+"r3m": 11.3,
 "mom_parts": {
 "stock": 68.7,
 "size": 65.7,
@@ -648,7 +648,7 @@
 "BEML"
 ],
 "morning_rule": false,
-"r3m": 15.2,
+"r3m": 17.5,
 "mom_parts": {
 "stock": 69.1,
 "size": 56.8,
@@ -705,7 +705,7 @@
 "SYNGENE"
 ],
 "morning_rule": false,
-"r3m": 21.4,
+"r3m": 21.6,
 "mom_parts": {
 "stock": 72.0,
 "size": 56.8,
@@ -765,7 +765,7 @@
 "THYROCARE"
 ],
 "morning_rule": false,
-"r3m": 6.6,
+"r3m": 6.8,
 "mom_parts": {
 "stock": 65.4,
 "size": 56.8,
@@ -836,7 +836,7 @@
 "SHAREINDIA"
 ],
 "morning_rule": false,
-"r3m": 17.3,
+"r3m": 16.6,
 "mom_parts": {
 "stock": 65.8,
 "size": 55.2,
@@ -897,7 +897,7 @@
 "UTTAMSUGAR"
 ],
 "morning_rule": false,
-"r3m": 23.1,
+"r3m": 27.6,
 "mom_parts": {
 "stock": 63.5,
 "size": 56.8,
@@ -966,7 +966,7 @@
 "HONASA"
 ],
 "morning_rule": false,
-"r3m": 11.8,
+"r3m": 10.4,
 "mom_parts": {
 "stock": 62.7,
 "size": 56.8,
@@ -1029,7 +1029,7 @@
 "HEGAM"
 ],
 "morning_rule": false,
-"r3m": 35.2,
+"r3m": 34.8,
 "mom_parts": {
 "stock": 47.6,
 "size": 56.8,
@@ -1103,7 +1103,7 @@
 "KARURVYSYA"
 ],
 "morning_rule": false,
-"r3m": 20.1,
+"r3m": 20.4,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1168,7 +1168,7 @@
 "ITCHOTELS"
 ],
 "morning_rule": false,
-"r3m": 27.1,
+"r3m": 27.3,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1254,7 +1254,7 @@
 "NRBBEARING"
 ],
 "morning_rule": false,
-"r3m": 25.4,
+"r3m": 25.7,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY AUTO",
 "mom_parts": {
@@ -1322,7 +1322,7 @@
 "KIRLOSENG"
 ],
 "morning_rule": false,
-"r3m": 79.1,
+"r3m": 80.6,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY INFRASTRUCTURE",
 "mom_parts": {
@@ -1392,7 +1392,7 @@
 "KIMS"
 ],
 "morning_rule": false,
-"r3m": 13.8,
+"r3m": 14.6,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1401,6 +1401,82 @@
 "sector": null
 },
 "mom_score": 59.0
+},
+{
+"id": "T921-CIPLA-2026-12-15",
+"symbol": "CIPLA",
+"name": "Cipla Limited",
+"system": "9/21 trend",
+"bucket": "t9",
+"kind": "T921",
+"order": "LIMIT",
+"when": "next open",
+"side": "BUY",
+"price": 1538.23,
+"ref": 1523.0,
+"stop": 1476.9,
+"exit_rule": "Supertrend(10,3) turns red -> sell next open",
+"note": "EMA 9/21 cross 2026-12-15, stop 3.1% below",
+"score": 3,
+"value_cr": 287.81,
+"sector": null,
+"sector_rs": null,
+"theme": null,
+"theme_rs": null,
+"stock_rs": null,
+"aligned": false,
+"td_score": null,
+"group": "Drug Manufacturers - Specialty & Generic",
+"lane": "hold",
+"group_pulse": 42.7,
+"group_rank": 17,
+"results_score": 0.85,
+"results_ind": "Pharmaceuticals",
+"rank": 1,
+"risk_pct": 4.2,
+"ind": "Pharmaceuticals",
+"ind_members": [
+"HIKAL",
+"MARKSANS",
+"JUBLPHARMA",
+"CORONA",
+"AARTIDRUGS",
+"NEULANDLAB",
+"SOLARA",
+"SHILPAMED",
+"AUROPHARMA",
+"CONCORDBIO",
+"AARTIPHARM",
+"APLLTD",
+"BIOCON",
+"PGHL",
+"PPLPHARMA",
+"SUPRIYA",
+"GLAXO",
+"CAPLIPOINT",
+"SANOFI",
+"VIYASH",
+"STAR",
+"GLENMARK",
+"PFIZER",
+"TORNTPHARM",
+"COHANCE",
+"SUNPHARMA",
+"ZYDUSLIFE",
+"ALKEM",
+"BETA",
+"MANKIND"
+],
+"morning_rule": true,
+"r3m": 10.9,
+"size_index": "NIFTY 50",
+"sector_index": "NIFTY PHARMA",
+"mom_parts": {
+"stock": 63.0,
+"size": 65.7,
+"sector": 77.7
+},
+"mom_score": 68.8
 },
 {
 "id": "PR-ICIL-2026-12-11",
@@ -1443,7 +1519,7 @@
 "BOMDYEING"
 ],
 "morning_rule": true,
-"r3m": 55.9,
+"r3m": 55.4,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1494,7 +1570,7 @@
 "BOMDYEING"
 ],
 "morning_rule": true,
-"r3m": 39.3,
+"r3m": 38.3,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1538,7 +1614,7 @@
 "ITCHOTELS"
 ],
 "morning_rule": true,
-"r3m": 29.6,
+"r3m": 29.5,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1656,7 +1732,7 @@
 "ITCHOTELS"
 ],
 "morning_rule": true,
-"r3m": 35.6,
+"r3m": 36.6,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1707,7 +1783,7 @@
 "BOMDYEING"
 ],
 "morning_rule": true,
-"r3m": 20.2,
+"r3m": 20.6,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1751,7 +1827,7 @@
 "ITCHOTELS"
 ],
 "morning_rule": true,
-"r3m": 27.1,
+"r3m": 27.3,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1789,7 +1865,7 @@
 "IEX"
 ],
 "morning_rule": true,
-"r3m": 23.9,
+"r3m": 22.8,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1842,7 +1918,7 @@
 "UNIONBANK"
 ],
 "morning_rule": false,
-"r3m": 25.5,
+"r3m": 23.7,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1893,7 +1969,7 @@
 "BOMDYEING"
 ],
 "morning_rule": true,
-"r3m": 47.8,
+"r3m": 48.4,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1934,7 +2010,7 @@
 "group_rank": 14,
 "rank": 3,
 "risk_pct": 13.2,
-"r3m": 34.9,
+"r3m": 32.8,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1982,7 +2058,7 @@
 "SHAREINDIA"
 ],
 "morning_rule": false,
-"r3m": 27.9,
+"r3m": 28.6,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1991,6 +2067,58 @@
 "sector": 65.7
 },
 "mom_score": 64.4
+},
+{
+"id": "T921-FORCEMOT-2026-12-15",
+"symbol": "FORCEMOT",
+"name": "FORCE MOTORS LTD",
+"system": "9/21 trend",
+"bucket": "t9",
+"kind": "T921",
+"order": "LIMIT",
+"when": "next open",
+"side": "BUY",
+"price": 26002.45,
+"ref": 25745.0,
+"stop": 23355.0,
+"exit_rule": "Supertrend(10,3) turns red -> sell next open",
+"note": "EMA 9/21 cross 2026-12-15, stop 10.2% below",
+"score": 3,
+"value_cr": 292.82,
+"sector": null,
+"sector_rs": null,
+"theme": null,
+"theme_rs": null,
+"stock_rs": null,
+"aligned": false,
+"td_score": null,
+"group": "Auto - CV & Buses",
+"lane": "weak",
+"group_pulse": 5.7,
+"group_rank": 69,
+"results_score": 0.17,
+"results_ind": "Passenger Cars & Utility Vehicles",
+"rank": 2,
+"risk_pct": 11.3,
+"ind": "Passenger Cars & Utility Vehicles",
+"ind_members": [
+"TMPV",
+"M&M",
+"FORCEMOT",
+"OLECTRA",
+"MARUTI",
+"HYUNDAI"
+],
+"morning_rule": true,
+"r3m": 41.7,
+"size_index": "NIFTY SMALLCAP 250",
+"sector_index": "NIFTY AUTO",
+"mom_parts": {
+"stock": 75.1,
+"size": 56.8,
+"sector": 58.4
+},
+"mom_score": 63.4
 },
 {
 "id": "RET-MACPOWER-2026-12-14",
@@ -2056,7 +2184,7 @@
 "EPACKPEB"
 ],
 "morning_rule": false,
-"r3m": 31.7,
+"r3m": 38.2,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2117,7 +2245,7 @@
 "BOMDYEING"
 ],
 "morning_rule": false,
-"r3m": 31.1,
+"r3m": 31.3,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2192,7 +2320,7 @@
 "NRBBEARING"
 ],
 "morning_rule": false,
-"r3m": 24.1,
+"r3m": 19.2,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2244,7 +2372,7 @@
 "UTTAMSUGAR"
 ],
 "morning_rule": false,
-"r3m": 13.1,
+"r3m": 10.8,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2286,7 +2414,7 @@
 "CARTRADE"
 ],
 "morning_rule": true,
-"r3m": 18.4,
+"r3m": 18.9,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -2354,7 +2482,7 @@
 "DCXINDIA"
 ],
 "morning_rule": false,
-"r3m": 10.9,
+"r3m": 11.5,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2396,7 +2524,7 @@
 "UTTAMSUGAR"
 ],
 "morning_rule": true,
-"r3m": 38.5,
+"r3m": 39.1,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2435,7 +2563,7 @@
 "GESHIP"
 ],
 "morning_rule": false,
-"r3m": 15.1,
+"r3m": 12.0,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY SERVICES SECTOR",
 "mom_parts": {
@@ -2444,79 +2572,6 @@
 "sector": 69.1
 },
 "mom_score": 61.2
-},
-{
-"id": "T921-LOTUSDEV-2026-12-11",
-"symbol": "LOTUSDEV",
-"name": "Sri Lotus Developers and Realty Limited",
-"system": "9/21 trend",
-"bucket": "t9",
-"kind": "T921",
-"order": "LIMIT",
-"when": "next open",
-"side": "BUY",
-"price": 237.68,
-"ref": 235.33,
-"stop": 222.0,
-"exit_rule": "Supertrend(10,3) turns red -> sell next open",
-"note": "EMA 9/21 cross 2026-12-11, stop 6.0% below",
-"score": 3,
-"value_cr": 27.12,
-"sector": null,
-"sector_rs": null,
-"theme": null,
-"theme_rs": null,
-"stock_rs": null,
-"aligned": false,
-"td_score": null,
-"group": "Engineering & Construction",
-"lane": "weak",
-"group_pulse": 10.1,
-"group_rank": 63,
-"results_score": 0.65,
-"results_ind": "Residential Commercial Projects",
-"rank": 1,
-"risk_pct": 7.1,
-"ind": "Residential Commercial Projects",
-"ind_members": [
-"DBREALTY",
-"SUNTECK",
-"LODHA",
-"PHOENIXLTD",
-"GODREJPROP",
-"DLF",
-"MANINFRA",
-"OBEROIRLTY",
-"LOTUSDEV",
-"AGIIL",
-"ALEMBICLTD",
-"GARUDA",
-"SOBHA",
-"ABREL",
-"TARC",
-"HUBTOWN",
-"PRESTIGE",
-"AJMERA",
-"MAHLIFE",
-"ARVSMART",
-"PURVA",
-"ANANTRAJ",
-"BRIGADE",
-"SIGNATURE",
-"OMAXE",
-"RAYMONDREL",
-"KOLTEPATIL"
-],
-"morning_rule": true,
-"r3m": 11.9,
-"size_index": "NIFTY SMALLCAP 250",
-"sector_index": "NIFTY REALTY",
-"mom_parts": {
-"stock": 61.7,
-"size": 56.8,
-"sector": 60.8
-},
-"mom_score": 59.8
 },
 {
 "id": "FL-SPORTKING-2026-12-14",
@@ -2569,7 +2624,7 @@
 "BOMDYEING"
 ],
 "morning_rule": false,
-"r3m": 14.1,
+"r3m": 13.8,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2578,6 +2633,174 @@
 "sector": null
 },
 "mom_score": 59.0
+},
+{
+"id": "FR-JUNIORBEES-2026-11-30",
+"symbol": "JUNIORBEES",
+"name": "Nifty Next 50",
+"system": "Factor rotation",
+"bucket": "fr",
+"kind": "FR",
+"order": "LIMIT",
+"when": "next open",
+"side": "BUY",
+"price": 804.9,
+"ref": 796.93,
+"stop": 557.85,
+"exit_rule": "sold at the next open after a month end that picks another index",
+"note": "Nifty Next 50 is the cheapest of the 6 ETF indices vs its own relative-P/E history (2026-11-30); safety stop 30% below (not in the test)",
+"score": 0,
+"value_cr": null,
+"rank": 1,
+"risk_pct": 30.0,
+"lane": null,
+"r3m": 1.2,
+"size_index": "NIFTY SMALLCAP 250",
+"sector_index": null,
+"mom_parts": {
+"stock": 58.8,
+"size": 56.8,
+"sector": null
+},
+"mom_score": 57.8
+},
+{
+"id": "T921-MPHASIS-2026-12-15",
+"symbol": "MPHASIS",
+"name": "MphasiS Limited",
+"system": "9/21 trend",
+"bucket": "t9",
+"kind": "T921",
+"order": "LIMIT",
+"when": "next open",
+"side": "BUY",
+"price": 2550.05,
+"ref": 2524.8,
+"stop": 2390.1,
+"exit_rule": "Supertrend(10,3) turns red -> sell next open",
+"note": "EMA 9/21 cross 2026-12-15, stop 5.6% below",
+"score": 3,
+"value_cr": 264.79,
+"sector": null,
+"sector_rs": null,
+"theme": null,
+"theme_rs": null,
+"stock_rs": null,
+"aligned": false,
+"td_score": null,
+"group": "Information Technology Services",
+"lane": "mid",
+"group_pulse": 26.6,
+"group_rank": 37,
+"results_score": 0.49,
+"results_ind": "Computers - Software & Consulting",
+"rank": 3,
+"risk_pct": 6.7,
+"ind": "Computers - Software & Consulting",
+"ind_members": [
+"SILVERTUC",
+"COFORGE",
+"AURIONPRO",
+"PERSISTENT",
+"TECHM",
+"INFOBEAN",
+"FRACTAL",
+"RATEGAIN",
+"MASTEK",
+"HAPPSTMNDS",
+"TCS",
+"ZENSARTECH",
+"LTM",
+"HEXT",
+"WIPRO",
+"HCLTECH",
+"NEWGEN",
+"LATENTVIEW",
+"BSOFT",
+"INFY",
+"63MOONS",
+"SONATSOFTW",
+"MPHASIS",
+"INTELLECT",
+"TATAELXSI",
+"KPITTECH"
+],
+"morning_rule": true,
+"r3m": 10.2,
+"size_index": "NIFTY MIDCAP 150",
+"sector_index": "NIFTY IT",
+"mom_parts": {
+"stock": 49.7,
+"size": 55.2,
+"sector": 63.8
+},
+"mom_score": 56.2
+},
+{
+"id": "WK-ANURAS-2026-12-11",
+"symbol": "ANURAS",
+"name": "Anupam Rasayan India Limited",
+"system": "Weekly cup",
+"bucket": "wk",
+"kind": "WK_STOP",
+"order": "STOPLOSS_LIMIT",
+"side": "BUY",
+"when": "next session only (buy-stop valid until 2026-12-18)",
+"price": 1454.56,
+"ref": 1440.16,
+"stop": 1345.69,
+"exit_rule": "weekly close below the 30-week SMA",
+"lane": null,
+"note": "week of 2026-12-11 closed above its cup rim; buy above its high + 0.15% = 1,440.16",
+"score": 0,
+"value_cr": 62.57,
+"signal_date": "2026-12-11",
+"trigger": 1440.16,
+"rank": 2,
+"risk_pct": 7.0,
+"ind": "Specialty Chemicals",
+"ind_members": [
+"CAMLINFINE",
+"PIDILITIND",
+"FLUOROCHEM",
+"VISHNU",
+"DEEPAKNTR",
+"ANURAS",
+"NOCIL",
+"LXCHEM",
+"ATUL",
+"FINEORG",
+"AETHER",
+"GALAXYSURF",
+"ALKYLAMINE",
+"FOSECOIND",
+"SRF",
+"NAVINFLUOR",
+"BASF",
+"EPIGRAL",
+"CLEAN",
+"DMCC",
+"SHK",
+"ROSSARI",
+"SUDEEPPHRM",
+"AARTIIND",
+"YASHO",
+"BALAMINES",
+"ACI",
+"JUBLINGREA",
+"TATVA",
+"NEOGEN"
+],
+"morning_rule": false,
+"r3m": 16.0,
+"size_index": "NIFTY SMALLCAP 250",
+"sector_index": "NIFTY COMMODITIES",
+"mom_parts": {
+"stock": 67.6,
+"size": 56.8,
+"sector": 44.1
+},
+"mom_score": 56.2
 },
 {
 "id": "RET-ZENTEC-2026-12-14",
@@ -2637,111 +2860,15 @@
 "DCXINDIA"
 ],
 "morning_rule": false,
-"r3m": 7.1,
+"r3m": null,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY INFRASTRUCTURE",
 "mom_parts": {
-"stock": 62.8,
+"stock": null,
 "size": 56.8,
 "sector": 53.9
 },
-"mom_score": 57.8
-},
-{
-"id": "FR-JUNIORBEES-2026-11-30",
-"symbol": "JUNIORBEES",
-"name": "Nifty Next 50",
-"system": "Factor rotation",
-"bucket": "fr",
-"kind": "FR",
-"order": "LIMIT",
-"when": "next open",
-"side": "BUY",
-"price": 804.9,
-"ref": 796.93,
-"stop": 557.85,
-"exit_rule": "sold at the next open after a month end that picks another index",
-"note": "Nifty Next 50 is the cheapest of the 6 ETF indices vs its own relative-P/E history (2026-11-30); safety stop 30% below (not in the test)",
-"score": 0,
-"value_cr": null,
-"rank": 1,
-"risk_pct": 30.0,
-"lane": null,
-"r3m": 1.1,
-"size_index": "NIFTY SMALLCAP 250",
-"sector_index": null,
-"mom_parts": {
-"stock": 58.8,
-"size": 56.8,
-"sector": null
-},
-"mom_score": 57.8
-},
-{
-"id": "WK-ANURAS-2026-12-11",
-"symbol": "ANURAS",
-"name": "Anupam Rasayan India Limited",
-"system": "Weekly cup",
-"bucket": "wk",
-"kind": "WK_STOP",
-"order": "STOPLOSS_LIMIT",
-"side": "BUY",
-"when": "next session only (buy-stop valid until 2026-12-18)",
-"price": 1454.56,
-"ref": 1440.16,
-"stop": 1345.69,
-"exit_rule": "weekly close below the 30-week SMA",
-"lane": null,
-"note": "week of 2026-12-11 closed above its cup rim; buy above its high + 0.15% = 1,440.16",
-"score": 0,
-"value_cr": 62.57,
-"signal_date": "2026-12-11",
-"trigger": 1440.16,
-"rank": 2,
-"risk_pct": 7.0,
-"ind": "Specialty Chemicals",
-"ind_members": [
-"CAMLINFINE",
-"PIDILITIND",
-"FLUOROCHEM",
-"VISHNU",
-"DEEPAKNTR",
-"ANURAS",
-"NOCIL",
-"LXCHEM",
-"ATUL",
-"FINEORG",
-"AETHER",
-"GALAXYSURF",
-"ALKYLAMINE",
-"FOSECOIND",
-"SRF",
-"NAVINFLUOR",
-"BASF",
-"EPIGRAL",
-"CLEAN",
-"DMCC",
-"SHK",
-"ROSSARI",
-"SUDEEPPHRM",
-"AARTIIND",
-"YASHO",
-"BALAMINES",
-"ACI",
-"JUBLINGREA",
-"TATVA",
-"NEOGEN"
-],
-"morning_rule": false,
-"r3m": 15.8,
-"size_index": "NIFTY SMALLCAP 250",
-"sector_index": "NIFTY COMMODITIES",
-"mom_parts": {
-"stock": 67.6,
-"size": 56.8,
-"sector": 44.1
-},
-"mom_score": 56.2
+"mom_score": 55.3
 }
 ],
 "pattern_watch": [
@@ -3040,7 +3167,7 @@
 "UTTAMSUGAR"
 ],
 "morning_rule": false,
-"r3m": 23.1,
+"r3m": 27.6,
 "mom_parts": {
 "stock": 63.5,
 "size": 56.8,
@@ -3138,7 +3265,7 @@
 "BEML"
 ],
 "morning_rule": false,
-"r3m": 15.2,
+"r3m": 17.5,
 "mom_parts": {
 "stock": 69.1,
 "size": 56.8,
@@ -3198,7 +3325,7 @@
 "THYROCARE"
 ],
 "morning_rule": false,
-"r3m": 6.6,
+"r3m": 6.8,
 "mom_parts": {
 "stock": 65.4,
 "size": 56.8,
@@ -3335,7 +3462,7 @@
 "SHAREINDIA"
 ],
 "morning_rule": false,
-"r3m": 17.3,
+"r3m": 16.6,
 "mom_parts": {
 "stock": 65.8,
 "size": 55.2,
@@ -3431,7 +3558,7 @@
 "HEGAM"
 ],
 "morning_rule": false,
-"r3m": 35.2,
+"r3m": 34.8,
 "mom_parts": {
 "stock": 47.6,
 "size": 56.8,
@@ -3573,7 +3700,7 @@
 "HONASA"
 ],
 "morning_rule": false,
-"r3m": 11.8,
+"r3m": 10.4,
 "mom_parts": {
 "stock": 62.7,
 "size": 56.8,
@@ -3630,7 +3757,7 @@
 "SYNGENE"
 ],
 "morning_rule": false,
-"r3m": 21.4,
+"r3m": 21.6,
 "mom_parts": {
 "stock": 72.0,
 "size": 56.8,
