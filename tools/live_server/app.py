@@ -8266,6 +8266,7 @@ class CondorCfg(BaseModel):
     on: bool | None = None
     lots: int | None = None
     risk_rs: float | None = None
+    live: bool | None = None          # 16 Dec 2026: per-book live tick (new books start off); turning it on needs the app password
     password: str = ""
 
 
@@ -8273,17 +8274,18 @@ class CondorCfg(BaseModel):
 def condor_cfg(body: CondorCfg, request: Request, _=Depends(auth)):
     """per index: on/off for new condors and lots (1-10). More lots needs the app password. Applies to the next entry."""
     J = condor_job(); nm = body.name.upper()
-    if (body.lots is not None and nm in J.c and body.lots > J.c[nm]["lots"]) or (body.risk_rs is not None and body.risk_rs > J.risk_rs):
+    if (body.lots is not None and nm in J.c and body.lots > J.c[nm]["lots"]) or (body.risk_rs is not None and body.risk_rs > J.risk_rs) \
+            or (body.live and nm in J.c and not J.c[nm].get("live")):
         ip = request.client.host if request.client else "?"
         n, t0 = FAILS.get(ip, (0, 0))
         if n >= 5 and time.time() - t0 < 900:
             raise HTTPException(429, "too many attempts, wait 15 minutes")
         if not check_pw(body.password):
-            FAILS[ip] = (n + 1, time.time()); raise HTTPException(401, "more lots needs your app password")
+            FAILS[ip] = (n + 1, time.time()); raise HTTPException(401, "more lots, more risk or live orders need your app password")
     try:
         if body.risk_rs is not None:
             J.set_risk(body.risk_rs)
-        return dict(ok=True, cfg=J.set_cfg(nm, on=body.on, lots=body.lots), risk_rs=J.risk_rs)
+        return dict(ok=True, cfg=J.set_cfg(nm, on=body.on, lots=body.lots, live=body.live), risk_rs=J.risk_rs)
     except ValueError as ex:
         raise HTTPException(400, str(ex))
 

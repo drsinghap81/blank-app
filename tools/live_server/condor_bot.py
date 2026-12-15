@@ -33,9 +33,25 @@ UNDER = {"NIFTY": dict(ex="NFO", spot="Nifty 50", label="Nifty", k=1.25, wing=0.
 # with tasty mechanics): each "book" is one strategy on one index. Condor books keep the index name as their key (old state stays valid).
 BOOKS = {"NIFTY": dict(index="NIFTY", kind="condor", label="Nifty condor", sl=2.0),
          "BANKNIFTY": dict(index="BANKNIFTY", kind="condor", label="Bank Nifty condor", sl=2.0),
-         "NIFTY_PCS": dict(index="NIFTY", kind="pcs", label="Nifty put spread", d_short=0.30, d_long=0.16, sl=None)}
+         "NIFTY_PCS": dict(index="NIFTY", kind="pcs", label="Nifty put spread", d_short=0.30, d_long=0.16, sl=None),
+         # 16 Dec 2026 (Amritpal: "Keep all 2,3 in paper and live mode" -> "you can built paper and live both"). Each has its OWN live switch,
+         # off until he turns it on (the condors' live switch does not send these).
+         # 45-day short straddle / wide strangle, take profit 50%, stop when buying back costs 2x the credit (= a loss of 1x the credit),
+         # out at 21 days (claude/straddle-recentre-longer-tenors-test.md: straddle +36k/yr a lot, worst fall -56k; claude/strangle-recentre-
+         # tenors-test.md: strangle with strikes 1 straddle-price either side of the forward +25k/yr, worst fall -55k). No adjustments.
+         "NIFTY_STR45": dict(index="NIFTY", kind="straddle", label="Nifty 45-day straddle", sl=1.0, own_live=True),
+         "NIFTY_STG45": dict(index="NIFTY", kind="strangle", label="Nifty 45-day wide strangle", sl=1.0, width=1.0, own_live=True),
+         # monthly Batman (claude/batman-rule-grid-search.md): 18-21 days before the monthly expiry, each side buys 1 option 0.5% in the money,
+         # sells 2 at 4% out of the money and buys 1 wing at 7%; hold to expiry. "shift" = once per month, at the 15:10 check, a side whose
+         # value change since it was built strays from its delta x Nifty move by 25% of that side's premium is closed and rebuilt at the
+         # same distances around the current forward (+24k/yr a set 2012-26, 13 of 15 years up, worst month -24k, worst fall -55k).
+         # Two books side by side: with and without the shift. Each side is its own position (C = calls, P = puts).
+         "NIFTY_BAT": dict(index="NIFTY", kind="batman", label="Nifty Batman (shift)", sl=None, a=0.005, b=0.04, wing=0.03, shift=0.25, dte=(18, 21), own_live=True),
+         "NIFTY_BAT0": dict(index="NIFTY", kind="batman", label="Nifty Batman (no shift)", sl=None, a=0.005, b=0.04, wing=0.03, shift=None, dte=(18, 21), own_live=True)}
 CFG = dict(dte=(42, 48), start="10:00", stop_entry="14:30", eod="15:20", tp=0.5, sl=2.0, exit_dte=21, max_gap=0.08, min_cr_ml=0.05,
-           tick=0.05, margin_lot=dict(NIFTY=60000.0, BANKNIFTY=60000.0, NIFTY_PCS=45000.0))
+           tick=0.05, margin_lot=dict(NIFTY=60000.0, BANKNIFTY=60000.0, NIFTY_PCS=45000.0, NIFTY_STR45=250000.0, NIFTY_STG45=220000.0,
+                                       NIFTY_BAT=60000.0, NIFTY_BAT0=60000.0),   # batman: per side (debit paid + hedged margin)
+           max_gap_bat=0.15, shift_at="15:10")
 LIM = dict(lots=(1, 10), risk_rs=(1000, 200000))
 # 5 Dec 2026 (Amritpal: "stick to condor rules, can trade as per 0.75 percent risk"): textbook strikes and wings unchanged; the size comes
 # from the money at risk. Risk of 1 lot = the stop (2x the credit) for the condors, the full max loss for the put spread (no stop).
@@ -75,6 +91,14 @@ def put_delta(F, K, T, p):
     return _N((math.log(F / K) + v * v / 2) / v) - 1
 
 
+def opt_delta(F, K, T, px, typ):
+    """Black-Scholes delta of a call or put from its own price (a call via put-call parity on the forward)."""
+    if typ == "CE":
+        p = px - (F - K)
+        return put_delta(F, K, T, max(p, 0.05)) + 1
+    return put_delta(F, K, T, max(px, 0.05))
+
+
 def monthly(expiries):
     """the last expiry of each month = the monthly contract."""
     out = {}
@@ -90,7 +114,7 @@ class CondorBot:
         self.mp = os.path.join(data_dir, "condor_mode.json"); self.cp = os.path.join(data_dir, "condor_cfg.json")
         self.log = log or (lambda *a, **k: None); self.alert = alert or (lambda *a, **k: None)
         self.lock = threading.RLock(); self.thread = None; self.last_error = None; self.last_tick = None; self._last_try = {}
-        self.c = {n: dict(on=True, lots=1) for n in BOOKS}; self.ask = True; self.risk_rs = RISK_RS; self.room_fn = None; self._load_cfg(); self.st = self._load()
+        self.c = {n: dict(on=True, lots=1, live=not BOOKS[n].get("own_live")) for n in BOOKS}; self.ask = True; self.risk_rs = RISK_RS; self.room_fn = None; self._load_cfg(); self.st = self._load()
 
     # ------------------------------------------------------------------ settings / mode / state
     def _load_cfg(self):
@@ -102,10 +126,11 @@ class CondorBot:
                 if n in c:
                     self.c[n]["on"] = bool(c[n].get("on", True))
                     self.c[n]["lots"] = int(min(LIM["lots"][1], max(LIM["lots"][0], c[n].get("lots", 1))))
+                    self.c[n]["live"] = bool(c[n].get("live", not BOOKS[n].get("own_live")))
         except Exception:  # noqa: BLE001
             pass
 
-    def set_cfg(self, name, on=None, lots=None):
+    def set_cfg(self, name, on=None, lots=None, live=None):
         name = str(name).upper()
         if name not in BOOKS:
             raise ValueError("name must be one of " + ", ".join(BOOKS))
@@ -116,6 +141,8 @@ class CondorBot:
             self.c[name]["lots"] = lots
         if on is not None:
             self.c[name]["on"] = bool(on)
+        if live is not None:
+            self.c[name]["live"] = bool(live)
         self._save_cfg(); self.log("condor_cfg", name=name, **self.c[name])
         return self.c[name]
 
@@ -132,12 +159,18 @@ class CondorBot:
     def lot_risk(book, credit, maxloss, lot1):
         """rupees lost by 1 lot at the rule's exit: the 2x-credit stop (condors) or the max loss (put spread, no stop)."""
         sl = BOOKS[book]["sl"]
+        if sl and maxloss is None:                                   # naked straddle / strangle: the stop
+            return round(sl * credit * lot1)
         return round(min(sl * credit, maxloss) * lot1 if sl else maxloss * lot1)
 
     def set_ask(self, on):
         """4 Dec 2026 (Amritpal: "show me payoff graph when it reads the option chain and ask me to deploy"): with ask on, a live
         condor waits for Deploy in the app (paper still opens by itself as the system's record)."""
         self.ask = bool(on); self._save_cfg(); self.log("condor_ask", on=self.ask); return self.ask
+
+    def live_ok(self, book):
+        """16 Dec 2026: real orders for a book = the card's Live orders switch AND that book's own live tick (new books start off)."""
+        return self.live() and bool(self.c.get(book, {}).get("live", True))
 
     def live(self):
         try:
@@ -174,16 +207,95 @@ class CondorBot:
         b, a = q.get("bid") or 0, q.get("ask") or 0
         return (b + a) / 2 if b > 0 and a > 0 else (q.get("ltp") or 0)
 
-    def target_expiry(self, name, today=None):
-        today = today or now_ist().date()
+    def target_expiry(self, name, today=None, dte=None):
+        today = today or now_ist().date(); dte = dte or CFG["dte"]
         for e in monthly(self.b.opt_expiries(name, exchange=UNDER[name]["ex"])):
-            if CFG["dte"][0] <= (e - today).days <= CFG["dte"][1]:
+            if dte[0] <= (e - today).days <= dte[1]:
                 return e
         return None
 
+    def atm(self, name, ex):
+        """(forward, ATM straddle mid, spot, round strikes) from live quotes of the 6 strikes nearest the index."""
+        u = UNDER[name]; s = self._spot(name)
+        if not s:
+            raise RuntimeError(f"no {u['label']} price")
+        ks = [k for k in (self.b.opt_strikes(name, ex, exchange=u["ex"]) or [])]
+        if not ks:
+            raise RuntimeError(f"no {name} strikes for {ex}")
+        R = [k for k in ks if abs(k / u["rnd"] - round(k / u["rnd"])) < 1e-9] or ks
+        tok = {}
+        for k in sorted(ks, key=lambda k: abs(k - s))[:6]:
+            for t in ("CE", "PE"):
+                tk = self.b.opt_token(name, ex, k, t, exchange=u["ex"])
+                if tk:
+                    tok[(k, t)] = tk
+        Q = self._q([v[0] for v in tok.values()]); best = None
+        for k in {k for k, _ in tok}:
+            c, p = Q.get(str((tok.get((k, "CE")) or [None])[0])), Q.get(str((tok.get((k, "PE")) or [None])[0]))
+            if c and p and self._mid(c) and self._mid(p):
+                g = abs(self._mid(c) - self._mid(p))
+                if best is None or g < best[0]:
+                    best = (g, k, self._mid(c), self._mid(p))
+        if not best:
+            raise RuntimeError("no at-the-money prices yet")
+        _, k0, c0, p0 = best
+        return k0 + c0 - p0, c0 + p0, s, R
+
+    def _legs_quote(self, name, ex, spec, max_gap):
+        u = UNDER[name]; legs = {}
+        for key, k, t, side, m in spec:
+            tk = self.b.opt_token(name, ex, k, t, exchange=u["ex"])
+            if not tk:
+                raise RuntimeError(f"{k:g} {t} not listed")
+            legs[key] = dict(k=k, typ=t, side=side, m=m, token=str(tk[0]), tsym=tk[1])
+        Q = self._q([v["token"] for v in legs.values()])
+        for key, L in legs.items():
+            q = Q.get(L["token"]) or {}; b, a = q.get("bid") or 0, q.get("ask") or 0
+            if b <= 0 or a <= 0 or a < b:
+                raise RuntimeError(f"{L['tsym']}: no two-sided quote")
+            if (a - b) / ((a + b) / 2) > max_gap and a - b > 1.0:
+                raise RuntimeError(f"{L['tsym']}: bid-ask gap {(a - b) / ((a + b) / 2) * 100:.0f}% (max {max_gap * 100:.0f}%)")
+            L.update(bid=b, ask=a, entry=b if L["side"] < 0 else a)
+        return legs
+
+    @staticmethod
+    def payoff_min(legs, credit):
+        """lowest expiry value (per unit) of the legs + credit: checked at every strike and far beyond both ends."""
+        ks = sorted(L["k"] for L in legs.values()); pts = [ks[0] * 0.5] + ks + [ks[-1] * 1.5]
+        v = lambda S: credit + sum(L["side"] * L.get("m", 1) * (max(0, S - L["k"]) if L["typ"] == "CE" else max(0, L["k"] - S)) for L in legs.values())  # noqa: E731
+        return min(v(S) for S in pts)
+
+    def plan_side(self, book, ex, side):
+        """16 Dec 2026: one side of the Batman ("C" or "P") from live quotes: long 0.5% ITM, 2x short 4% OTM, wing 7% OTM (100-pt strikes)."""
+        B = BOOKS[book]; name = B["index"]; fwd, stv, s, R = self.atm(name, ex)
+        pick = lambda x: min(R, key=lambda k: abs(k - x))  # noqa: E731
+        g = 1 if side == "C" else -1; t = "CE" if side == "C" else "PE"
+        kl, ks, kw = pick(fwd * (1 - g * B["a"])), pick(fwd * (1 + g * B["b"])), pick(fwd * (1 + g * (B["b"] + B["wing"])))
+        if len({kl, ks, kw}) < 3:
+            raise RuntimeError(f"strikes collide {kl}/{ks}/{kw}")
+        spec = (("L" + side, kl, t, 1, 1), ("S" + side, ks, t, -1, 2), ("W" + side, kw, t, 1, 1))
+        legs = self._legs_quote(name, ex, spec, CFG["max_gap_bat"])
+        credit = sum(-L["side"] * L["m"] * L["entry"] for L in legs.values())
+        T = max(1, (ex - now_ist().date()).days) / 365; mid = lambda L: (L["bid"] + L["ask"]) / 2  # noqa: E731
+        d0 = sum(L["side"] * L["m"] * opt_delta(fwd, L["k"], T, mid(L), t) for L in legs.values())
+        ml = -self.payoff_min(legs, credit)
+        return dict(legs=legs, credit=round(credit, 2), width=None, maxloss=round(max(ml, 0.05), 2), sd=round(stv / 0.8, 1), fwd=round(fwd, 1), spot=round(s, 1),
+                    side=side, f0=round(fwd, 1), d0=round(d0, 4), v0=round(sum(L["side"] * L["m"] * mid(L) for L in legs.values()), 2),
+                    g=round(sum(L["m"] * mid(L) for L in legs.values()), 2))
+
     def plan(self, book, ex):
         """the position for this expiry from live quotes -> dict(legs, credit, width, maxloss, sd, fwd) or raises with the reason."""
-        B = BOOKS[book]; name = B["index"]; u = UNDER[name]; s = self._spot(name)
+        B = BOOKS[book]; name = B["index"]; u = UNDER[name]
+        if B["kind"] in ("straddle", "strangle"):
+            fwd, stv, s, R = self.atm(name, ex); pick = lambda x: min(R, key=lambda k: abs(k - x))  # noqa: E731
+            if B["kind"] == "straddle":
+                k0 = pick(fwd); spec = (("SP", k0, "PE", -1, 1), ("SC", k0, "CE", -1, 1))
+            else:
+                spec = (("SP", pick(fwd - B["width"] * stv), "PE", -1, 1), ("SC", pick(fwd + B["width"] * stv), "CE", -1, 1))
+            legs = self._legs_quote(name, ex, spec, CFG["max_gap"])
+            credit = sum(L["entry"] for L in legs.values())
+            return dict(legs=legs, credit=round(credit, 2), width=None, maxloss=None, naked=True, sd=round(stv / 0.8, 1), fwd=round(fwd, 1), spot=round(s, 1))
+        s = self._spot(name)
         if not s:
             raise RuntimeError(f"no {u['label']} price")
         ks = [k for k in (self.b.opt_strikes(name, ex, exchange=u["ex"]) or [])]
@@ -239,7 +351,7 @@ class CondorBot:
             tk = self.b.opt_token(name, ex, k, t, exchange=u["ex"])
             if not tk:
                 raise RuntimeError(f"{k:g} {t} not listed")
-            legs[key] = dict(k=k, typ=t, side=side, token=str(tk[0]), tsym=tk[1])
+            legs[key] = dict(k=k, typ=t, side=side, m=1, token=str(tk[0]), tsym=tk[1])
         Q = self._q([v["token"] for v in legs.values()])
         for key, L in legs.items():
             q = Q.get(L["token"]) or {}; b, a = q.get("bid") or 0, q.get("ask") or 0
@@ -263,10 +375,20 @@ class CondorBot:
             t = now_ist(); hm = t.strftime("%H:%M"); today = t.date()
             for p in self.open_pos():
                 self._manage(p, today, hm)
+            for r in list(self.st.get("rebuild", [])):          # a shift's new side that could not be built yet
+                if not (CFG["start"] <= hm <= CFG["stop_entry"]) or (date.fromisoformat(r["expiry"]) - today).days < 1:
+                    if (date.fromisoformat(r["expiry"]) - today).days < 1:
+                        self.st["rebuild"].remove(r)
+                    continue
+                try:
+                    P = self.plan_side(r["book"], date.fromisoformat(r["expiry"]), r["side"])
+                    self._open(r["book"], date.fromisoformat(r["expiry"]), P, f"{r['book']}-{r['expiry']}-{r['side']}{r['n']}"); self.st["rebuild"].remove(r)
+                except Exception:  # noqa: BLE001
+                    pass
             for name in BOOKS:
                 if not self.c[name]["on"] or not (CFG["start"] <= hm <= CFG["stop_entry"]):
                     continue
-                ex = self.target_expiry(BOOKS[name]["index"], today)
+                ex = self.target_expiry(BOOKS[name]["index"], today, BOOKS[name].get("dte"))
                 if not ex or any(p.get("book", p["name"]) == name and p["expiry"] == str(ex) for p in self.st.get("pos", [])):
                     continue
                 if time.time() - self._last_try.get(name, 0) < 300:        # retry an entry every 5 minutes at most
@@ -281,31 +403,50 @@ class CondorBot:
             self._save()
 
     def _enter(self, book, ex):
-        B = BOOKS[book]; name = B["index"]; P = self.plan(book, ex); u = UNDER[name]
+        if BOOKS[book]["kind"] == "batman":
+            P = {sd: self.plan_side(book, ex, sd) for sd in ("C", "P")}       # both sides priced first, then both opened
+            for sd in ("C", "P"):
+                self._open(book, ex, P[sd], f"{book}-{ex}-{sd}")
+            return
+        self._open(book, ex, self.plan(book, ex), f"{book}-{ex}")
+
+    def _open(self, book, ex, P, pid):
+        B = BOOKS[book]; name = B["index"]; u = UNDER[name]
         lot1 = int(self.b.opt_lot(name, ex, exchange=u["ex"]) or u["lot"])
         r1 = self.lot_risk(book, P["credit"], P["maxloss"], lot1); fit = int(self.risk_rs // max(r1, 1))
         lots = max(1, min(self.c[book]["lots"], fit)); qty = lot1 * lots
-        p = dict(id=f"{book}-{ex}", name=name, book=book, kind=B["kind"], label=B["label"], expiry=str(ex), opened=now_ist().strftime("%Y-%m-%d %H:%M"),
+        p = dict(id=pid, name=name, book=book, kind=B["kind"], label=B["label"], expiry=str(ex), opened=now_ist().strftime("%Y-%m-%d %H:%M"),
                  lot1=lot1, lots=lots, qty=qty, status="open", risk=r1 * lots, risk_lot=r1, risk_cap=self.risk_rs, **P)
         if fit < 1:
             p["over_risk"] = f"1 lot risks Rs {r1:,.0f}, above your Rs {self.risk_rs:,.0f} per trade - paper only"
-        p["tp"] = round(CFG["tp"] * p["credit"], 2)
-        p["sl"] = round(-B["sl"] * p["credit"], 2) if B["sl"] else round(-p["maxloss"] * 2, 2)       # no stop for the put spread (tasty)
+        if B["kind"] == "batman":
+            p["tp"] = None; p["sl"] = None; p["label"] = f"{B['label']} {'calls' if P['side'] == 'C' else 'puts'}"
+        else:
+            p["tp"] = round(CFG["tp"] * p["credit"], 2)
+            p["sl"] = round(-B["sl"] * p["credit"], 2) if B["sl"] else round(-p["maxloss"] * 2, 2)       # no stop for the put spread (tasty)
         self.st.setdefault("pos", []).append(p); self.st.setdefault("skip", {}).pop(book, None)
-        L = p["legs"]; desc = " / ".join(f"{'buy' if L[k]['side'] > 0 else 'sell'} {L[k]['k']:g} {L[k]['typ']}" for k in ("LP", "SP", "SC", "LC") if k in L)
-        self.note(f"{B['label']} {ex} (paper): {desc}, credit {p['credit']:g} ({p['credit'] * qty:,.0f}), max loss {p['maxloss']:g} ({p['maxloss'] * qty:,.0f}), "
+        desc = self.desc(p); cr = p["credit"] * qty
+        ml = f"max loss {p['maxloss']:g} ({p['maxloss'] * qty:,.0f})" if p.get("maxloss") is not None else f"no max loss (naked; stop at a loss of {B['sl']:g}x the credit)"
+        self.note(f"{p['label']} {ex} (paper): {desc}, {'credit' if cr >= 0 else 'debit'} {abs(p['credit']):g} ({abs(cr):,.0f}), {ml}, "
                   f"{lots} lot{'s' if lots > 1 else ''}; 1 SD {p['sd']:g} pts, forward {p['fwd']:g}")
-        self.alert(f"{B['label']} opened ({'LIVE' if self.live() else 'paper'}): {desc} {ex}, credit Rs {p['credit'] * qty:,.0f}, max loss Rs {p['maxloss'] * qty:,.0f}",
-                   key=f"condor:in:{p['id']}")
+        lv = self.live_ok(book)
+        self.alert(f"{p['label']} opened ({'LIVE' if lv else 'paper'}): {desc} {ex}, {'credit' if cr >= 0 else 'debit'} Rs {abs(cr):,.0f}"
+                   + (f", max loss Rs {p['maxloss'] * qty:,.0f}" if p.get("maxloss") is not None else ""), key=f"condor:in:{p['id']}")
         if p.get("over_risk"):
-            self.note(f"{B['label']} {ex}: {p['over_risk']}")
-            if self.live():
-                self.alert(f"{B['label']} {ex} NOT sent live - {p['over_risk']}", key=f"condor:risk:{p['id']}")
-        elif self.live() and self.ask:
+            self.note(f"{p['label']} {ex}: {p['over_risk']}")
+            if lv:
+                self.alert(f"{p['label']} {ex} NOT sent live - {p['over_risk']}", key=f"condor:risk:{p['id']}")
+        elif lv and self.ask:
             p["await_ok"] = True
-            self.alert(f"{B['label']} {ex} is ready - open the app to see its payoff and tap Deploy to place it on Angel", key=f"condor:ask:{p['id']}")
-        elif self.live():
+            self.alert(f"{p['label']} {ex} is ready - open the app to see its payoff and tap Deploy to place it on Angel", key=f"condor:ask:{p['id']}")
+        elif lv:
             self._live_enter(p)
+        return p
+
+    @staticmethod
+    def desc(p):
+        L = p["legs"]; order = [k for k in ("LP", "SP", "SC", "LC", "WP", "WC") if k in L] + [k for k in L if k not in ("LP", "SP", "SC", "LC", "WP", "WC")]
+        return " / ".join(f"{'buy' if L[k]['side'] > 0 else 'sell'}{' ' + str(L[k].get('m', 1)) + 'x' if L[k].get('m', 1) > 1 else ''} {L[k]['k']:g} {L[k]['typ']}" for k in order)
 
     def deploy(self, pid):
         """the app's Deploy: place this open paper condor on Angel now (fresh prices; wings first)."""
@@ -320,7 +461,7 @@ class CondorBot:
             if p.get("over_risk"):
                 raise ValueError(p["over_risk"] + " (raise Risk per trade in the card's settings for the next one)")
             dte = (date.fromisoformat(p["expiry"]) - now_ist().date()).days
-            if dte <= CFG["exit_dte"]:
+            if p.get("kind") != "batman" and dte <= CFG["exit_dte"]:
                 raise ValueError(f"only {dte} days to expiry - the rules close condors at {CFG['exit_dte']}")
             p.pop("await_ok", None); self.note(f"{p['id']}: Deploy tapped in the app"); self._live_enter(p); self._save()
             return p
@@ -340,7 +481,7 @@ class CondorBot:
             q = Q.get(L["token"]) or {}
             if q.get("ltp"):
                 L["bid"] = q.get("bid") or q["ltp"]; L["ask"] = q.get("ask") or q["ltp"]; L["ltp"] = q["ltp"]
-            close += (L.get("ask") or L["entry"]) if L["side"] < 0 else -(L.get("bid") or L["entry"])
+            close += L.get("m", 1) * ((L.get("ask") or L["entry"]) if L["side"] < 0 else -(L.get("bid") or L["entry"]))
         return round(p["credit"] - close, 2)
 
     @staticmethod
@@ -351,7 +492,7 @@ class CondorBot:
             prices = [L["entry"]] + ([exit_vals[key]] if exit_vals and key in exit_vals else [])
             for i, px in enumerate(prices):
                 sell = (L["side"] < 0) == (i == 0)
-                c += (0.003 * px + (0.001 * px if sell else 0)) * p["qty"] + 20
+                c += (0.003 * px + (0.001 * px if sell else 0)) * p["qty"] * L.get("m", 1) + 20
         return round(c)
 
     def _manage(self, p, today, hm):
@@ -360,14 +501,54 @@ class CondorBot:
         except Exception:  # noqa: BLE001
             pass
         pnl = self.value(p); p["pnl_unit"] = pnl; p["pnl"] = round(pnl * p["qty"] - self.costs(p)); dte = (date.fromisoformat(p["expiry"]) - today).days
-        why = ("profit target (50% of the credit)" if pnl >= p["tp"] else "stop (loss 2x the credit)" if pnl <= p["sl"]
-               else f"{CFG['exit_dte']} days to expiry" if dte <= CFG["exit_dte"] else "expiry day" if dte <= 0 and hm >= CFG["eod"] else None)
+        bk = BOOKS.get(p.get("book", p["name"]), {})
+        if p.get("kind") == "batman":
+            why = "expiry day (15:20)" if dte <= 0 and hm >= CFG["eod"] else self._shift_why(p, bk, today, hm, dte)
+        else:
+            why = ("profit target (50% of the credit)" if pnl >= p["tp"] else f"stop (loss {bk.get('sl') or 2:g}x the credit)" if pnl <= p["sl"]
+                   else f"{CFG['exit_dte']} days to expiry" if dte <= CFG["exit_dte"] else "expiry day" if dte <= 0 and hm >= CFG["eod"] else None)
         if p.get("live", {}).get("on"):
             self._live_manage(p, why)
         if why and not p.get("closing"):
             self._close(p, why)
+            if why.startswith("shift"):
+                self._reopen(p)
         elif p.get("closing") and self._live_done(p):
             self._finish(p)
+
+    def _shift_why(self, p, B, today, hm, dte):
+        """16 Dec 2026: the Batman shift - once a day at 15:10, at most once a month per book: the side's value change since it was built
+        vs delta x forward move; a gap >= 25% of the side's premium (both from mid prices) -> close and rebuild this side."""
+        if not B.get("shift") or hm < CFG["shift_at"] or dte < 1 or p.get("shift_chk") == str(today):
+            return None
+        key = f"{p['book']}:{p['expiry']}"
+        if self.st.setdefault("shifts", {}).get(key, 0) >= 1:
+            return None
+        p["shift_chk"] = str(today)
+        try:
+            f = self.atm(p["name"], date.fromisoformat(p["expiry"]))[0]
+        except Exception as ex:  # noqa: BLE001
+            self.note(f"{p['id']}: shift check skipped ({str(ex)[:80]})"); return None
+        v = sum(L["side"] * L.get("m", 1) * ((L.get("bid", 0) + L.get("ask", 0)) / 2 if L.get("bid") and L.get("ask") else L.get("ltp") or L["entry"]) for L in p["legs"].values())
+        dev = abs((v - p["v0"]) - p["d0"] * (f - p["f0"])); lim = B["shift"] * p["g"]
+        p["shift_gap"] = round(dev / max(p["g"], 1e-9) * 100, 1)
+        if dev < lim:
+            return None
+        self.st["shifts"][key] = self.st["shifts"].get(key, 0) + 1
+        return f"shift: prices strayed from delta by {dev:.0f} pts ({p['shift_gap']:.0f}% of the side's premium, limit {B['shift'] * 100:.0f}%)"
+
+    def _reopen(self, p):
+        """rebuild the shifted side at the same distances around the current forward (live too if the old side was live)."""
+        ex = date.fromisoformat(p["expiry"]); n = 2 + sum(1 for x in self.st.get("pos", []) if x.get("book") == p["book"] and x["expiry"] == p["expiry"] and x.get("side") == p.get("side")) - 1
+        try:
+            P = self.plan_side(p["book"], ex, p["side"])
+            q = self._open(p["book"], ex, P, f"{p['book']}-{p['expiry']}-{p['side']}{n}")
+            q["shifted_from"] = p["id"]
+            if (p.get("live") or {}).get("on") and q.pop("await_ok", None):    # the old side was on Angel: the rebuild goes too, no Deploy wait
+                self._live_enter(q)
+        except Exception as ex_:  # noqa: BLE001
+            self.note(f"{p['id']}: shift closed this side but the new one could not be built ({str(ex_)[:100]}) - retry at the next check")
+            self.st.setdefault("rebuild", []).append(dict(book=p["book"], expiry=p["expiry"], side=p["side"], n=n))
 
     def _close(self, p, why):
         p["closing"] = why; p["exit"] = {k: (L.get("ask") if L["side"] < 0 else L.get("bid")) or L["entry"] for k, L in p["legs"].items()}
@@ -376,7 +557,7 @@ class CondorBot:
             self._finish(p)
 
     def _finish(self, p):
-        p["status"] = "closed"; p["pnl_unit"] = round(p["credit"] - sum((p["exit"][k] if L["side"] < 0 else -p["exit"][k]) for k, L in p["legs"].items()), 2)
+        p["status"] = "closed"; p["pnl_unit"] = round(p["credit"] - sum(L.get("m", 1) * (p["exit"][k] if L["side"] < 0 else -p["exit"][k]) for k, L in p["legs"].items()), 2)
         p["pnl"] = round(p["pnl_unit"] * p["qty"] - self.costs(p, p["exit"]))
         h = {k: p.get(k) for k in ("id", "name", "book", "label", "expiry", "opened", "exit_at", "closing", "qty", "lots", "credit", "maxloss", "width", "pnl", "pnl_unit", "sd")}
         h["strikes"] = {k: L["k"] for k, L in p["legs"].items()}
@@ -385,7 +566,7 @@ class CondorBot:
             h["live_pnl"] = self.live_pnl(p)
         with open(self.hp, "a") as f:
             f.write(json.dumps(h) + "\n")
-        msg = f"{p.get('label') or UNDER[p['name']]['label'] + ' condor'} {p['expiry']} closed - {p['closing']}: paper {'+' if p['pnl'] >= 0 else '-'}Rs {abs(p['pnl']):,}"
+        msg = f"{p.get('label') or UNDER[p['name']]['label'] + ' condor'} {p['expiry']}{(' ' + p['side']) if p.get('side') else ''} closed - {p['closing']}: paper {'+' if p['pnl'] >= 0 else '-'}Rs {abs(p['pnl']):,}"
         if h.get("live_pnl") is not None:
             msg += f", LIVE {'+' if h['live_pnl'] >= 0 else '-'}Rs {abs(h['live_pnl']):,} (before charges)"
         self.note(msg); self.alert(msg, key=f"condor:out:{p['id']}")
@@ -412,7 +593,7 @@ class CondorBot:
         px = rnd(ref * (1 + bump), up=True) if side == "BUY" else rnd(max(CFG["tick"], ref * (1 - bump)))
         try:
             # 10 Dec 2026: CARRYFORWARD - condor legs are held for weeks; INTRADAY legs would be squared off by Angel at the close
-            x["oid"] = self.b.nfo_order(exchange="NFO", tsym=L["tsym"], token=L["token"], side=side, qty=p["qty"], price=px, product="CARRYFORWARD")
+            x["oid"] = self.b.nfo_order(exchange="NFO", tsym=L["tsym"], token=L["token"], side=side, qty=p["qty"] * L.get("m", 1), price=px, product="CARRYFORWARD")
             x.update(side_now=side, px=px, sent=time.time(), tries=x.get("tries", 0) + 1, err=None)
         except Exception as ex:  # noqa: BLE001
             x.update(err=str(ex)[:140], sent=time.time(), tries=x.get("tries", 0) + 1, oid=None)
@@ -445,11 +626,11 @@ class CondorBot:
 
     @staticmethod
     def _longs(p):
-        return [k for k in ("LP", "LC") if k in p["legs"]]
+        return [k for k, L in p["legs"].items() if L["side"] > 0]
 
     @staticmethod
     def _shorts(p):
-        return [k for k in ("SP", "SC") if k in p["legs"]]
+        return [k for k, L in p["legs"].items() if L["side"] < 0]
 
     def _live_manage(self, p, why):
         lv = p["live"]; om = self._om()
@@ -532,7 +713,7 @@ class CondorBot:
             if x.get("fill_in") is None:
                 continue
             L = p["legs"][k]; o = x.get("fill_out") if x.get("fill_out") is not None else (L.get("ltp") or x["fill_in"])
-            out += (o - x["fill_in"]) * L["side"] * p["qty"]
+            out += (o - x["fill_in"]) * L["side"] * p["qty"] * L.get("m", 1)
         return round(out)
 
     # ------------------------------------------------------------------ 7 Dec 2026: adopt condors / put spreads placed by hand
@@ -610,7 +791,7 @@ class CondorBot:
             p["live"] = dict(on=True, stage="open", adopted=True,
                              legs={k: dict(state="long" if L["side"] > 0 else "short", fill_in=L["entry"]) for k, L in p["legs"].items()})
             self.st.setdefault("pos", []).append(p)
-            L = p["legs"]; desc = " / ".join(f"{'buy' if L[k]['side'] > 0 else 'sell'} {L[k]['k']:g} {L[k]['typ']}" for k in ("LP", "SP", "SC", "LC") if k in L)
+            desc = self.desc(p)
             msg = (f"{B['label']} {p['expiry']} ADOPTED from Angel: {desc}, {p['qty']} qty, credit {p['credit']:g} (Rs {p['credit'] * p['qty']:,.0f}). "
                    f"Exits from now: profit {p['tp']:g} a unit (50%)" + (f", stop at a loss of {-p['sl']:g} a unit (2x credit)" if B["sl"] else ", no stop (put spread)")
                    + f", close at {CFG['exit_dte']} days to expiry.")
@@ -704,17 +885,19 @@ class CondorBot:
         nxt = {}
         for n in BOOKS:
             try:
-                ex = self.target_expiry(BOOKS[n]["index"])
+                dw = BOOKS[n].get("dte") or CFG["dte"]
+                ex = self.target_expiry(BOOKS[n]["index"], dte=dw)
                 if not ex:
-                    E = [e for e in monthly(self.b.opt_expiries(BOOKS[n]["index"], exchange="NFO")) if (e - now_ist().date()).days > CFG["dte"][1]]
+                    E = [e for e in monthly(self.b.opt_expiries(BOOKS[n]["index"], exchange="NFO")) if (e - now_ist().date()).days > dw[1]]
                     ex2 = E[0] if E else None
                     nxt[n] = dict(window=False, next=str(ex2) if ex2 else None,
-                                  opens=str(ex2 - timedelta(days=CFG["dte"][1])) if ex2 else None)
+                                  opens=str(ex2 - timedelta(days=dw[1])) if ex2 else None)
                 else:
                     nxt[n] = dict(window=True, next=str(ex))
             except Exception:  # noqa: BLE001
                 nxt[n] = {}
-        return dict(live=self.live(), ask=self.ask, risk_rs=self.risk_rs, cfg=self.c, books={k: dict(label=v["label"], kind=v["kind"], index=v["index"], stop=bool(v["sl"])) for k, v in BOOKS.items()}, under={n: dict(label=u["label"], k=u["k"], wing=u["wing"], rnd=u["rnd"]) for n, u in UNDER.items()},
+        return dict(live=self.live(), ask=self.ask, risk_rs=self.risk_rs, cfg=self.c, books={k: dict(label=v["label"], kind=v["kind"], index=v["index"], stop=bool(v["sl"]), sl=v["sl"], own_live=bool(v.get("own_live")),
+                                                                                        shift=v.get("shift"), dte=v.get("dte") or CFG["dte"]) for k, v in BOOKS.items()}, under={n: dict(label=u["label"], k=u["k"], wing=u["wing"], rnd=u["rnd"]) for n, u in UNDER.items()},
                     rules=dict(dte=CFG["dte"], start=CFG["start"], stop_entry=CFG["stop_entry"], tp=CFG["tp"], sl=CFG["sl"], exit_dte=CFG["exit_dte"],
                                max_gap=CFG["max_gap"], min_cr_ml=CFG["min_cr_ml"]),
                     open=self.open_pos(), windows=nxt, skip=self.st.get("skip", {}), notes=self.st.get("notes", [])[-20:],
