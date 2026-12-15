@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-12T03:47+00:00",
+"generated": "2026-12-15T08:02+00:00",
 "asof": "2026-12-11",
 "rule": "Each month-end: rank NIFTYBEES, MID150BEES, GOLDBEES, MON100 by 3-month return; hold the best 2 equally; a pick below cash (6.5%/yr, 1.6% over 3 months) is held as LIQUIDBEES instead. Trade at the next open.",
 "backtest": "2016-26 (indices/ETFs, 0.2% per switch): 17.7%/yr, worst month-end fall -12.8%, 5-7 switches a year; 2016-21 19.0%, 2021-26 16.1%. Nifty 50 11.6% / -29%; 25% each of the four, never rebalanced to picks: 18% / -16%.",
@@ -54,31 +54,31 @@
 "ranks": [
 {
 "sym": "NIFTYBEES",
-"ret_3m_pct": 13.75,
+"ret_3m_pct": 14.49,
 "beats_cash": true
 },
 {
 "sym": "MID150BEES",
-"ret_3m_pct": 4.21,
+"ret_3m_pct": 4.34,
 "beats_cash": true
 },
 {
 "sym": "MON100",
-"ret_3m_pct": -7.18,
+"ret_3m_pct": -8.42,
 "beats_cash": false
 },
 {
 "sym": "GOLDBEES",
-"ret_3m_pct": -13.27,
+"ret_3m_pct": -14.16,
 "beats_cash": false
 }
 ]
 },
 "prices": {
-"NIFTYBEES": 294.05,
-"MID150BEES": 236.21,
-"GOLDBEES": 105.45,
-"MON100": 298.04
+"NIFTYBEES": 295.96,
+"MID150BEES": 236.49,
+"GOLDBEES": 104.37,
+"MON100": 294.06
 },
 "history": [
 {
@@ -318,7 +318,7 @@
 "NIFTYBEES",
 "LIQUIDBEES"
 ],
-"ret_pct": -0.07,
+"ret_pct": 0.25,
 "partial": true
 }
 ]
