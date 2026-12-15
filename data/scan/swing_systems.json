@@ -1,6 +1,6 @@
 {
 "asof": "2026-12-15",
-"generated": "2026-12-15 11:56 UTC",
+"generated": "2026-12-15 15:54 UTC",
 "forward_from": "2026-12-07",
 "systems": {
 "wk": {
@@ -13,9 +13,9 @@
 "won": 18,
 "avg": -4.44,
 "total": -248.7,
-"won_all": 42,
-"avg_all": 2.92,
-"open_avg": 20.85
+"won_all": 41,
+"avg_all": 2.89,
+"open_avg": 20.73
 },
 "forward": {
 "signals": 1,
@@ -807,14 +807,14 @@
 "entry_date": "2026-07-20",
 "entry": 233.58,
 "status": "open",
-"ret": 2.71,
+"ret": -0.14,
 "retest": true,
 "rim": 229.0,
 "breakout_trigger": 240.36,
 "symbol": "MADHUSUDAN",
 "system": "Weekly cup",
 "name": "Madhusudan Masala Limited",
-"value_cr": 0.25
+"value_cr": 0.24
 },
 {
 "sys": "wk",
@@ -3405,14 +3405,14 @@
 "entry_date": "2026-07-20",
 "entry": 233.58,
 "status": "open",
-"ret": 2.71,
+"ret": -0.14,
 "retest": true,
 "rim": 229.0,
 "breakout_trigger": 240.36,
 "symbol": "MADHUSUDAN",
 "system": "Weekly cup",
 "name": "Madhusudan Masala Limited",
-"value_cr": 0.25
+"value_cr": 0.24
 },
 {
 "sys": "dc",
@@ -3795,7 +3795,7 @@
 "symbol": "UNIHEALTH",
 "system": "Daily cup",
 "name": "",
-"value_cr": 0.78
+"value_cr": 0.58
 },
 {
 "sys": "l2",
@@ -3891,7 +3891,7 @@
 "symbol": "VINYAS",
 "system": "Weekly cup",
 "name": "",
-"value_cr": 1.72
+"value_cr": 1.75
 },
 {
 "sys": "l2",

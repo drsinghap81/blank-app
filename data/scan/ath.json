@@ -2,8 +2,8 @@
 "market": "NSE",
 "asof": "2026-12-15",
 "scan_date": "2026-12-15",
-"generated": "2026-12-15 11:56 UTC",
-"scanned": 2083,
+"generated": "2026-12-15 15:54 UTC",
+"scanned": 2081,
 "rules": {
 "base_main": 24,
 "base_min": 12,
@@ -344,7 +344,7 @@
 "theme_rs": -0.6557,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 73,
+"rs_rating": 72,
 "sector_pct": 29.0,
 "theme_pct": 61.0
 },
@@ -624,7 +624,7 @@
 "theme_rs": 4.4298,
 "td_score": 3,
 "aligned": true,
-"rs_rating": 72,
+"rs_rating": 71,
 "sector_pct": 68.0,
 "theme_pct": 85.0
 },
@@ -1552,7 +1552,7 @@
 "theme_rs": -0.6557,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 73,
+"rs_rating": 72,
 "sector_pct": 29.0,
 "theme_pct": 61.0
 },
@@ -1832,7 +1832,7 @@
 "theme_rs": 4.4298,
 "td_score": 3,
 "aligned": true,
-"rs_rating": 72,
+"rs_rating": 71,
 "sector_pct": 68.0,
 "theme_pct": 85.0
 },
@@ -2672,7 +2672,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 90,
+"rs_rating": 89,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -3624,7 +3624,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 97,
+"rs_rating": 98,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -4032,8 +4032,8 @@
 "status": "open",
 "exit_date": "NaT",
 "exit_price": null,
-"close": 239.9,
-"ret": -0.0168,
+"close": 233.25,
+"ret": -0.0441,
 "peak": 0.1143,
 "weeks": 23,
 "main": false,
@@ -4048,8 +4048,8 @@
 "tf_exit_date": "2026-08-17",
 "tf_exit_price": 228.0,
 "tf_stop0": 189.2688,
-"ema9": 239.6339,
-"ema21": 243.7273,
+"ema9": 238.3571,
+"ema21": 242.7748,
 "sma30": 225.26,
 "value_cr": 3.2194,
 "cup_clean": true,
@@ -4057,7 +4057,7 @@
 "cup_handle": false,
 "cup_depth": 53.8,
 "rs_bench": "NIFTY 500",
-"stock_rs": 86.6078,
+"stock_rs": 83.7528,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "board": "SME",
@@ -4072,7 +4072,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 91,
+"rs_rating": 90,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -5864,7 +5864,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 69,
+"rs_rating": 68,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -6256,7 +6256,7 @@
 "theme_rs": -3.3547,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 62,
+"rs_rating": 63,
 "sector_pct": 97.0,
 "theme_pct": 47.0
 },
@@ -10416,7 +10416,7 @@
 "status": "exited",
 "exit_date": "2025-12-08",
 "exit_price": 440.2,
-"close": 181.1,
+"close": 183.35,
 "ret": -0.1908,
 "peak": 0.1033,
 "weeks": 9,
@@ -10432,8 +10432,8 @@
 "tf_exit_date": "2025-11-19",
 "tf_exit_price": 549.91,
 "tf_stop0": 501.9245,
-"ema9": 188.7666,
-"ema21": 198.9587,
+"ema9": 187.6833,
+"ema21": 197.5397,
 "sma30": 274.101,
 "value_cr": 15.5359,
 "cup_clean": null,
@@ -10441,8 +10441,8 @@
 "cup_handle": null,
 "cup_depth": null,
 "rs_bench": "NIFTY 500",
-"stock_rs": -91.7444,
-"stock_rs_up": false,
+"stock_rs": -91.6975,
+"stock_rs_up": true,
 "stock_rs_days": 250,
 "board": "SME",
 "name": "Oriana Power Limited",
@@ -11128,7 +11128,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 67,
+"rs_rating": 66,
 "sector_pct": 97.0,
 "theme_pct": null
 },
@@ -11352,7 +11352,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 93,
+"rs_rating": 94,
 "sector_pct": 29.0,
 "theme_pct": null
 },
@@ -12543,12 +12543,12 @@
 "sector_index": null,
 "sector_tag": null,
 "sector_rs": null,
-"rs_rating": 12
+"rs_rating": 11
 },
 {
 "symbol": "ORIANA",
-"close": 181.1,
-"value_cr": 6.4314,
+"close": 183.35,
+"value_cr": 5.571,
 "first": "2023-08-11",
 "kind": "WS",
 "period": "2026-12-11",
@@ -12565,8 +12565,8 @@
 "atl": false,
 "long_cup": true,
 "rs_bench": "NIFTY 500",
-"stock_rs": -91.7444,
-"stock_rs_up": false,
+"stock_rs": -91.6975,
+"stock_rs_up": true,
 "stock_rs_days": 250,
 "name": "Oriana Power Limited",
 "size": "Micro",
@@ -13599,7 +13599,7 @@
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "sector_tag": "leading",
 "sector_rs": 1.4594,
-"rs_rating": 44
+"rs_rating": 43
 },
 {
 "symbol": "APTUS",
@@ -13754,7 +13754,7 @@
 "sector_index": null,
 "sector_tag": null,
 "sector_rs": null,
-"rs_rating": 31
+"rs_rating": 32
 },
 {
 "symbol": "GANECOS",
@@ -13847,7 +13847,7 @@
 "sector_index": null,
 "sector_tag": null,
 "sector_rs": null,
-"rs_rating": 12
+"rs_rating": 11
 },
 {
 "symbol": "BAJAJELEC",
@@ -13909,7 +13909,7 @@
 "sector_index": null,
 "sector_tag": null,
 "sector_rs": null,
-"rs_rating": 12
+"rs_rating": 11
 },
 {
 "symbol": "WANBURY",
@@ -14475,7 +14475,7 @@
 "sector_index": "NIFTY INFRASTRUCTURE",
 "sector_tag": "uptrend",
 "sector_rs": -7.4556,
-"rs_rating": 73,
+"rs_rating": 72,
 "group": "Aerospace & Defense",
 "lane": "build"
 },
