@@ -1608,20 +1608,30 @@ def swap_plan(rows, J, held, ltp, sw_open, ath_open, have, today=None):
     out = []
     stalled = lambda pool: swap_stalled(J, held, ltp, pool, cfg["weeks"], cfg["pct"], have, today)     # noqa: E731
     pools = {False: stalled(ath_open), True: stalled(sw_open)}
+    # 16 Dec 2026 (live: DCBBANK swapped for DRREDDY, but the Momentum book held far more than its 13 places, so the sale opened no
+    # place, DRREDDY stayed blocked and the next morning would have sold ZYDUSLIFE for the same buy): a swap must OPEN a place -
+    # only when the book holds exactly its number of places (after earlier swaps in this pass). Over-full books are left alone.
+    cap_ = {False: (len(ath_open), picks()), True: (len(sw_open), SWING_MAX)}; done_ = {False: 0, True: 0}
     for r in rows:
         sk = r.get("skip") or ""
         if r.get("system") not in SWAP_SYS or (r.get("qty_full") or 0) <= 0 or not (sk.startswith("no free slot") or sk.startswith("no free swing slot")):
             continue
-        cands = pools[sk.startswith("no free swing slot")]
+        sw_ = sk.startswith("no free swing slot"); cands = pools[sw_]
         if not cands:
             continue
+        n_open, n_max = cap_[sw_]
+        if n_open - done_[sw_] > n_max:
+            r["note"] = (r.get("note") or "") + (f" · no swap: the book holds {n_open} stocks for {n_max} places, so selling one stalled stock"
+                                                 f" would not open a place")
+            continue
+        done_[sw_] += 1
         x = cands.pop(0); have.add(x["symbol"])
         why = (f"swap: held {x['weeks']:.0f} weeks, {x['gain']:+.1f}% from entry{' (its industry is under its 30-week average)' if x['weak'] else ''}"
                f" - makes room for {r['symbol']} ({r.get('system')})")
         out.append(dict(id=f"EXIT-SWAP-{x['symbol']}", symbol=x["symbol"], system=x["system"], side="SELL", order="LIMIT", when="next open",
                         ref=x["px"], why=why, swap_for=r["symbol"], qty=held.get(x["symbol"], 0)))
         r["skip"] = ""; r["qty"], r["value"], r["risk_amt"] = r["qty_full"], r["value_full"], r["risk_full"]
-        r["swap_out"] = x["symbol"]; r["note"] = (r.get("note") or "") + f" · takes the slot of {x['symbol']} (swap, sold at 09:16)"
+        r["swap_out"] = x["symbol"]; r["note"] = (r.get("note") or "") + f" · takes the slot of {x['symbol']} (swap: sold at 09:16)"
     if out:
         log("swap_plan", swaps=[(o["symbol"], o["swap_for"]) for o in out])
     return out
@@ -1679,11 +1689,17 @@ def swap_preview(weeks: float | None = None, pct: float | None = None, _=Depends
     for b, L in books.items():
         for x in L:
             x["book"] = "Trend 9/21" if b else "Momentum"
+    BN = S.get("books_n") or {}; out["books"] = BN; used = {False: 0, True: 0}
     for r in S.get("rows") or []:
         sk = r.get("skip") or ""
         if r.get("system") not in SWAP_SYS or not (r.get("swap_out") or sk.startswith("no free slot") or sk.startswith("no free swing slot")):
             continue
         b = r.get("tier") == "swing" or sk.startswith("no free swing slot")
+        n_open, n_max = BN.get("Trend 9/21" if b else "Momentum", [0, 99])
+        if not r.get("swap_out") and n_open - used[b] > n_max:          # 16 Dec 2026: an over-full book - a swap would not open a place
+            out["waiting"].append(dict(symbol=r["symbol"], system=r.get("system"), why=f"the book holds {n_open} stocks for {n_max} places"))
+            continue
+        used[b] += 1
         L = books[b]; x = next((y for y in L if not y.get("for")), None)
         if x:
             x["for"] = r["symbol"]; x["for_system"] = r.get("system")
@@ -2381,7 +2397,7 @@ def sized(acc=None):
     brk = dict(cash=round(own, 2), ledger=round(acc["cash"], 2), holdings=round(acc.get("holdings_value") or 0, 2), todays_buys=round(acc.get("positions_value") or 0, 2),
                rms=acc.get("rms"))                       # 11 Nov 2026: the parts of the account value, shown under the total in Live
     return dict(real_value=real, value_parts=brk, equity=equity_log(real, ((acc.get("rms") or {}).get("collateral") or 0)), holdings=[dict(symbol=h["symbol"], qty=h["qty"], ltp=h.get("ltp"), avg=h.get("avg"),
-                value=round(h["qty"] * (h.get("ltp") or 0), 2)) for h in acc["holdings"] if h["qty"] > 0], guard=G, asof=P.get("asof"), generated=P.get("generated"), capital=cap, cash=cash, slots=slots, sys_open=sys_open, picks=N, risk_pct=round(RK * 100, 2), account_value=acct, capital_set=app_cap or None,
+                value=round(h["qty"] * (h.get("ltp") or 0), 2)) for h in acc["holdings"] if h["qty"] > 0], guard=G, asof=P.get("asof"), generated=P.get("generated"), capital=cap, cash=cash, slots=slots, sys_open=sys_open, picks=N, books_n={"Momentum": [len(ath_open), N], "Trend 9/21": [len(sw_open), SWING_MAX]}, risk_pct=round(RK * 100, 2), account_value=acct, capital_set=app_cap or None,
                 buckets=[dict(key=k, pct=AL[k], used=round(expo.get(k, 0.0)), room=round(max(0.0, room.get(k, 0.0)))) for k in AL],
                 swing=dict(risk_pct=round(SR * 100, 2), slots=sw_slots, max=SWING_MAX, open=len(sw_open), idle_cash=round(sw_cash), reserve_pct=SWING_RESERVE * 100),
                 mode="LIVE" if is_live() else "DRY RUN", rows=rows, exits=ex, watch=P.get("watch") or [], held=held,

@@ -3536,7 +3536,8 @@ async function swapBox(box) {
       + (st.map((x) => `<button class="swp-r" data-swsym="${esc(x.symbol)}"><span><b>${esc(x.symbol)}</b><small>${esc(x.book)} · held ${fmt(x.weeks, 0)} wk · ${sg(x.gain)} from ${fmt(x.entry, 2, 'en-IN')}${x.weak ? ` · <i class="swp-weak">industry weak</i>` : x.ind ? ` · ${esc(x.ind)}` : ''}</small></span>
           <em class="${x.for ? 'swp-go' : ''}">${x.for ? `${P.on ? 'Swaps for' : 'Would swap for'} <b>${esc(x.for)}</b>${P.on ? ' at 09:16' : ' (switch off)'}` : 'stays: no buy waiting for this book'}</em></button>`).join('')
         || '<p class="au3-foot">None of the Momentum / Trend 9/21 holdings the app bought is stalled by these settings.</p>')
-      + (wt.length ? `<p class="au3-foot">Buys held back by a full book with no stalled holding to swap: ${wt.map((x) => `<b>${esc(x.symbol)}</b> (${esc(x.system || '')})`).join(', ')}.</p>` : '');
+      + (wt.length ? `<p class="au3-foot">Buys held back by a full book with no swap: ${wt.map((x) => `<b>${esc(x.symbol)}</b> (${esc(x.system || '')}${x.why ? ` — ${esc(x.why)}: selling one stalled stock would not open a place` : ''})`).join(', ')}.</p>` : '')
+      + Object.entries(P.books || {}).filter(([, v]) => v[0] > v[1]).map(([k, v]) => `<p class="au3-foot lv-warn"><b>${esc(k)} book holds ${v[0]} stocks for ${v[1]} places.</b> Swaps only happen when a sale opens a place, so none will run until it is back to ${v[1]} (system exits, your own sales, or raise the number of positions).</p>`).join('');
     L.querySelectorAll('[data-swsym]').forEach((b) => b.addEventListener('click', () => { const sym = b.dataset.swsym; const x = st.find((y) => y.symbol === sym) || {};
       btChart({ id: 'swap:' + sym, name: sym, bot: x.system || 'Holding', why_list: '', side: 'BUY', state: 'held', entry: x.entry || null, stop: null, span: 420 * 86400,
         chart: { src: 'angel', exch: 'NSE', token: '', und: sym, iv: 'ONE_DAY' } }); }));

@@ -3405,6 +3405,20 @@ def test_swap_rule(tmp_path):
     assert [o["symbol"] for o in out] == ["OLD2", "OLD1"]          # weak industry first, then the smaller gain; WIN (+30%), FRESH (10 days) and ADPT never
     assert rows[0]["skip"] == "" and rows[0]["qty"] == 7 and rows[0]["swap_out"] == "OLD2" and rows[1]["swap_out"] == "OLD1" and rows[2]["skip"].startswith("no free slot")
     assert out[0]["id"] == "EXIT-SWAP-OLD2" and out[0]["qty"] == 10 and "makes room for NEW" in out[0]["why"]
+    # 16 Dec 2026: an over-full book (5 held for 3 places) - a sale would not open a place, so no swap (live: DCBBANK then ZYDUSLIFE for DRREDDY)
+    pk = A.picks; A.picks = lambda: 3
+    try:
+        rows2 = [dict(r, skip="no free slot (you picked 3 positions)", note="") for r in rows]
+        assert A.swap_plan(rows2, J, held, ltp, [], list(J), set(), today=_dt.date(2026, 12, 15)) == []
+        assert rows2[0]["skip"].startswith("no free slot") and "holds 5 stocks for 3 places" in rows2[0]["note"]
+        A.picks = lambda: 5                                                   # exactly full: one swap per freed place
+        rows3 = [dict(r, skip="no free slot (you picked 5 positions)", note="") for r in rows]
+        assert [o["symbol"] for o in A.swap_plan(rows3, J, held, ltp, [], list(J), set(), today=_dt.date(2026, 12, 15))] == ["OLD2", "OLD1"]
+        A.picks = lambda: 4                                                   # one over: no swap can open a place
+        rows4 = [dict(r, skip="no free slot (you picked 4 positions)", note="") for r in rows]
+        assert A.swap_plan(rows4, J, held, ltp, [], list(J), set(), today=_dt.date(2026, 12, 15)) == []
+    finally:
+        A.picks = pk
     assert c.post("/api/swap", json=dict(on=False), headers=h).json()["on"] is False
     assert A.swap_plan(rows, J, held, ltp, [], list(J), set()) == []
 
