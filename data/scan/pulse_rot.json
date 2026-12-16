@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-16 07:22 UTC",
+ "generated": "2026-12-16 22:37 UTC",
  "asof": "2026-12-16",
  "decided": "2026-12-11",
  "picks": [
@@ -28,156 +28,150 @@
   {
    "symbol": "MEESHO",
    "industry": "E-Retail/ E-Commerce",
-   "close": 261.85,
+   "close": 261.9,
    "r3m": 20.6,
-   "rank": 16,
+   "rank": 14,
    "entry": 259.92,
    "entry_d": "2026-11-20",
-   "since": 0.74
+   "since": 0.76
   },
   {
    "symbol": "ICIL",
    "industry": "Other Textile Products",
-   "close": 676.3,
-   "r3m": 52.6,
+   "close": 678.4,
+   "r3m": 53.1,
    "rank": 1,
    "entry": 681.5,
    "entry_d": "2026-12-04",
-   "since": -0.76
+   "since": -0.45
   },
   {
    "symbol": "FILATEX",
    "industry": "Other Textile Products",
-   "close": 109.12,
-   "r3m": 25.3,
-   "rank": 15,
+   "close": 109.83,
+   "r3m": 26.1,
+   "rank": 11,
    "entry": 112.2,
    "entry_d": "2026-12-04",
-   "since": -2.75
+   "since": -2.11
   },
   {
    "symbol": "WELSPUNLIV",
    "industry": "Other Textile Products",
-   "close": 284.9,
-   "r3m": 37.2,
+   "close": 286.2,
+   "r3m": 37.8,
    "rank": 3,
    "entry": 283.9,
    "entry_d": "2026-12-04",
-   "since": 0.35
+   "since": 0.81
   },
   {
    "symbol": "ORIENTHOT",
    "industry": "Hotels & Resorts",
-   "close": 179.97,
-   "r3m": 27.3,
-   "rank": 10,
+   "close": 180.39,
+   "r3m": 27.6,
+   "rank": 6,
    "entry": 179.69,
    "entry_d": "2026-12-04",
-   "since": 0.16
+   "since": 0.39
   },
   {
    "symbol": "MANOMAY",
    "industry": "Other Textile Products",
-   "close": 278.8,
-   "r3m": 19.0,
-   "rank": 17,
+   "close": 285.7,
+   "r3m": 22.0,
+   "rank": 13,
    "entry": 287.05,
    "entry_d": "2026-12-04",
-   "since": -2.87
+   "since": -0.47
   },
   {
    "symbol": "BSE",
    "industry": "Exchange and Data Platform",
-   "close": 4025.6,
-   "r3m": 19.0,
+   "close": 4038.0,
+   "r3m": 19.3,
    "rank": null,
    "entry": 4121.4,
    "entry_d": "2026-12-04",
-   "since": -2.32
+   "since": -2.02
   },
   {
    "symbol": "INDHOTEL",
    "industry": "Hotels & Resorts",
-   "close": 905.75,
-   "r3m": 26.1,
-   "rank": 12,
+   "close": 907.0,
+   "r3m": 26.2,
+   "rank": 9,
    "entry": 905.85,
    "entry_d": "2026-12-04",
-   "since": -0.01
+   "since": 0.13
   },
   {
    "symbol": "UTTAMSUGAR",
    "industry": "Sugar",
-   "close": 382.5,
-   "r3m": 36.7,
-   "rank": 4,
+   "close": 376.05,
+   "r3m": 34.4,
+   "rank": null,
    "entry": 398.65,
    "entry_d": "2026-12-11",
-   "since": -4.05
+   "since": -5.67
   },
   {
    "symbol": "THELEELA",
    "industry": "Hotels & Resorts",
-   "close": 779.15,
-   "r3m": 43.7,
+   "close": 768.75,
+   "r3m": 41.8,
    "rank": 2,
    "entry": 750.25,
    "entry_d": "2026-12-11",
-   "since": 3.85
+   "since": 2.47
   }
  ],
  "ranked": [
   "ICIL",
   "THELEELA",
   "WELSPUNLIV",
-  "UTTAMSUGAR",
-  "DBOL",
   "ITCHOTELS",
   "EIHOTEL",
-  "DALMIASUG",
-  "SANGAMIND",
   "ORIENTHOT",
-  "ETERNAL",
+  "SWARAJ",
+  "SANGAMIND",
   "INDHOTEL",
   "FAZE3Q",
-  "SWARAJ",
   "FILATEX",
-  "MEESHO",
+  "ETERNAL",
   "MANOMAY",
-  "LEMONTREE",
+  "MEESHO",
+  "ACE",
   "BEML",
-  "ACE"
+  "URBANCO",
+  "AJAXENGG",
+  "NITINSPIN",
+  "KPRMILL"
  ],
  "industries": [
   {
    "name": "Construction Vehicles",
    "pulse": 73.0,
-   "momentum": 101.51,
-   "ratio": 108.82
+   "momentum": 101.2,
+   "ratio": 107.84
   },
   {
    "name": "E-Retail/ E-Commerce",
    "pulse": 57.1,
-   "momentum": 103.09,
-   "ratio": 103.13
+   "momentum": 103.0,
+   "ratio": 102.86
   },
   {
    "name": "Other Textile Products",
    "pulse": 63.6,
-   "momentum": 100.97,
-   "ratio": 103.74
+   "momentum": 100.81,
+   "ratio": 103.25
   },
   {
    "name": "Hotels & Resorts",
-   "pulse": 70.9,
-   "momentum": 100.85,
-   "ratio": 102.71
-  },
-  {
-   "name": "Sugar",
-   "pulse": 67.3,
-   "momentum": 100.0,
-   "ratio": 100.49
+   "pulse": 70.4,
+   "momentum": 100.54,
+   "ratio": 101.76
   }
  ],
  "ledger": [
@@ -390,9 +384,9 @@
  "mark": {
   "date": "2026-12-16",
   "since": "2026-11-20",
-  "ret": -0.81,
-  "nifty": 0.27,
-  "week": -1.41,
+  "ret": -0.65,
+  "nifty": 1.12,
+  "week": -1.26,
   "open": 10,
   "closed": 11,
   "closed_ret": 0.22
