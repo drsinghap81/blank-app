@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-15T02:39+00:00",
- "asof": "2026-12-15",
+ "generated": "2026-12-16T02:39+00:00",
+ "asof": "2026-12-16",
  "market": "ASX",
  "ema": 9,
  "rows": [
@@ -10,10 +10,10 @@
    "status": "left below",
    "signal": "2026-11-27",
    "signal_close": 10339.7,
-   "gain": 2.3,
+   "gain": 0.3,
    "days": 12,
-   "ema": 10837.16,
-   "close": 10581.9
+   "ema": 10793.9,
+   "close": 10365.6
   },
   {
    "symbol": "Materials",
@@ -21,10 +21,10 @@
    "status": "left below",
    "signal": "2026-11-30",
    "signal_close": 22037.0,
-   "gain": -0.3,
+   "gain": -0.5,
    "days": 11,
-   "ema": 22342.26,
-   "close": 21964.7
+   "ema": 22335.26,
+   "close": 21929.7
   },
   {
    "symbol": "Communication",
@@ -32,44 +32,11 @@
    "status": "riding",
    "signal": "2026-12-08",
    "signal_close": 1650.1,
-   "gain": 2.3,
+   "gain": 1.1,
    "days": 5,
-   "ema": 1668.32,
-   "close": 1688.3,
-   "low": 1671.4
-  },
-  {
-   "symbol": "EVN",
-   "index": false,
-   "status": "left below",
-   "signal": "2026-11-30",
-   "signal_close": 12.13,
-   "gain": 2.7,
-   "days": 11,
-   "ema": 12.66,
-   "close": 12.46
-  },
-  {
-   "symbol": "RIO",
-   "index": false,
-   "status": "left below",
-   "signal": "2026-11-30",
-   "signal_close": 145.59,
-   "gain": 0.2,
-   "days": 11,
-   "ema": 147.66,
-   "close": 145.88
-  },
-  {
-   "symbol": "S32",
-   "index": false,
-   "status": "left below",
-   "signal": "2026-11-30",
-   "signal_close": 4.43,
-   "gain": -0.6,
-   "days": 11,
-   "ema": 4.46,
-   "close": 4.41
+   "ema": 1664.3,
+   "close": 1668.2,
+   "low": 1667.6
   },
   {
    "symbol": "BXB",
@@ -77,23 +44,11 @@
    "status": "riding",
    "signal": "2026-09-16",
    "signal_close": 18.9,
-   "gain": 23.5,
-   "days": 64,
-   "ema": 23.03,
+   "gain": 23.6,
+   "days": 65,
+   "ema": 23.09,
    "close": 23.35,
-   "low": 23.06
-  },
-  {
-   "symbol": "TLS",
-   "index": false,
-   "status": "riding",
-   "signal": "2026-10-22",
-   "signal_close": 4.86,
-   "gain": 8.3,
-   "days": 38,
-   "ema": 5.23,
-   "close": 5.26,
-   "low": 5.19
+   "low": 23.1
   },
   {
    "symbol": "PME",
@@ -101,23 +56,11 @@
    "status": "riding",
    "signal": "2026-11-27",
    "signal_close": 205.0,
-   "gain": 7.4,
-   "days": 12,
-   "ema": 214.98,
-   "close": 220.24,
-   "low": 214.16
-  },
-  {
-   "symbol": "COH",
-   "index": false,
-   "status": "riding",
-   "signal": "2026-12-03",
-   "signal_close": 153.57,
-   "gain": 6.5,
-   "days": 8,
-   "ema": 156.92,
-   "close": 163.52,
-   "low": 159.65
+   "gain": 7.3,
+   "days": 13,
+   "ema": 216.24,
+   "close": 219.91,
+   "low": 218.57
   },
   {
    "symbol": "COL",
@@ -125,11 +68,23 @@
    "status": "riding",
    "signal": "2026-12-07",
    "signal_close": 22.09,
-   "gain": 5.9,
-   "days": 6,
-   "ema": 22.53,
-   "close": 23.4,
-   "low": 23.04
+   "gain": 6.9,
+   "days": 7,
+   "ema": 22.73,
+   "close": 23.61,
+   "low": 23.21
+  },
+  {
+   "symbol": "TLS",
+   "index": false,
+   "status": "riding",
+   "signal": "2026-10-22",
+   "signal_close": 4.86,
+   "gain": 6.7,
+   "days": 39,
+   "ema": 5.23,
+   "close": 5.18,
+   "low": 5.18
   },
   {
    "symbol": "RHC",
@@ -137,11 +92,11 @@
    "status": "riding",
    "signal": "2026-12-02",
    "signal_close": 53.38,
-   "gain": 4.4,
-   "days": 9,
-   "ema": 54.46,
-   "close": 55.71,
-   "low": 54.26
+   "gain": 3.6,
+   "days": 10,
+   "ema": 54.63,
+   "close": 55.28,
+   "low": 54.77
   },
   {
    "symbol": "ALL",
@@ -149,11 +104,11 @@
    "status": "riding",
    "signal": "2026-12-01",
    "signal_close": 66.05,
-   "gain": 3.6,
-   "days": 10,
-   "ema": 67.54,
-   "close": 68.46,
-   "low": 66.81
+   "gain": 2.1,
+   "days": 11,
+   "ema": 67.38,
+   "close": 67.4,
+   "low": 66.96
   },
   {
    "symbol": "GMD",
@@ -161,11 +116,11 @@
    "status": "riding",
    "signal": "2026-11-30",
    "signal_close": 7.79,
-   "gain": -1.1,
-   "days": 11,
-   "ema": 7.66,
-   "close": 7.7,
-   "low": 7.58
+   "gain": 0.7,
+   "days": 12,
+   "ema": 7.71,
+   "close": 7.84,
+   "low": 7.7
   }
  ],
  "test": "Tested 2007\u201326: indices +0.19% a trade vs +0.27% holding any 16 days; top-50 stocks +0.66% vs +0.94%. No edge on the ASX: reference only.",
