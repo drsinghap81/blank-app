@@ -26,7 +26,11 @@ from datetime import date, datetime, timedelta, timezone
 
 IST = timezone(timedelta(hours=5, minutes=30))
 CFG = dict(max_open=3, lots=1, day_loss=10000.0, lull=("11:00", "14:30"), last_entry="15:00", eod="15:15", trig_bars=3,
-           limit_pct=0.01, top=30, tick=0.05, asx_metal=0.005, exit="ema5_half1", restop_pct=0.01, skip_idx=("FINNIFTY", "MIDCPNIFTY"))
+           limit_pct=0.01, top=30, tick=0.05, asx_metal=0.005, exit="ema5_half1", restop_pct=0.01, skip_idx=("FINNIFTY", "MIDCPNIFTY"),
+           liq_gate=False)
+# 16 Dec 2026 (Amritpal, after BAJAJFINSV / LICI / RBLBANK / HDFCBANK PE stayed paper on the liquidity check and three made money:
+# "Please revert that check it's missing profitable trades"): liq_gate False = every signal goes live; the check still runs and its
+# answer is kept on the trade (liq_note) so live slippage can be compared by liquidity later. True = the 1 Dec gate.
 # 27 Nov 2026 (Amritpal: "Yes, but start with 2 lots and book 1 lot at 1R"; option backtest v15, 304 trades: the 5-EMA close beat the
 # 2 ATR trail, +2.0% vs +1.1% of premium a trade): exit "ema5_half1" = with 2+ lots, sell half the lots at entry + 1R (R = entry - first
 # stop), move the rest's stop to the entry, then out on a 5-minute close below the 5 EMA (or the stop, or 15:15). With 1 lot: 5 EMA only.
@@ -901,6 +905,8 @@ class OptTrader:
                  sig_low=A[i][3], sig_atr=round(atr[i], 2), trigger=trig, limit=lim, state="pending", bars_waited=0, pcr_q=q, nf=round(nf, 2), bn=round(bn, 2),
                  live=self.live())
         why = self._liq(u, info, trig, A[i][3]) if t["live"] else None
+        if why and not CFG.get("liq_gate"):
+            t["liq_note"] = why; why = None
         if why:
             t["live"] = False; t["skip_live"] = why; t["live_state"] = f"not sent: {why}"
         if t["live"]:

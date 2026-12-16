@@ -3513,3 +3513,41 @@ def test_swr_copy(tmp_path, monkeypatch):
     assert app.swr("x", f)["n"] == 2
     monkeypatch.setattr(app, "SWR_ON", False)
     assert app.swr("x", f)["n"] == 3                                     # tests / mock broker: always fresh
+
+
+def test_opt_trader_no_liq_gate(tmp_path):
+    """16 Dec 2026 (Amritpal: "Please revert that check"): a wide spread no longer keeps a signal on paper - it goes live and the
+    check's answer is kept as liq_note; with liq_gate on it stays paper as before."""
+    import opt_trader as O, brokers
+    from datetime import datetime, timedelta
+    D0, D1 = "2026-11-17", "2026-11-18"
+
+    def series(day, path):
+        t = datetime.fromisoformat(day + "T09:15"); out = []
+        for i, p in enumerate(path):
+            o = path[i - 1] if i else p
+            out.append(((t + timedelta(minutes=5 * i)).strftime("%Y-%m-%dT%H:%M"), o, max(o, p) * 1.01, min(o, p) * 0.99, p, 1000))
+        return out
+    flat = [100 + (i % 3) * 0.2 for i in range(75)]
+    ce = [100] * 6 + [100.2, 99.8] * 4 + [103, 109, 112, 116, 112, 115, 118, 117, 120, 119, 122]
+    pe = [100] * 6 + [99.8, 100.2] * 4 + [97, 92, 90, 88, 90, 89, 87, 88, 86, 87, 85]
+    data = {s: {"ce": series(D0, flat) + series(D1, ce), "pe": series(D0, flat) + series(D1, pe)} for s in ("NIFTY", "BANKNIFTY", "ABC")}
+    b = brokers.MockBroker({}, ".")
+    b.opt_token = lambda n, e, k, t: (f"{n}{t}", f"{n}23NOV26{int(k)}{t}")
+    rows = [dict(symbol="NIFTY", kind="index", strike=100, expiry="2026-11-23", lot=65), dict(symbol="BANKNIFTY", kind="index", strike=100, expiry="2026-11-23", lot=30),
+            dict(symbol="ABC", kind="stock", strike=100, expiry="2026-11-23", lot=500, atm_vol5=5)]
+    T = O.OptTrader(b, str(tmp_path), lambda: rows, lambda: {"rows": {"ABC": {"q": 5}, "NIFTY": {"q": 4}, "BANKNIFTY": {"q": 3}}}, log=lambda *a, **k: None)
+    lull, now0 = O.CFG["lull"], O.now_ist
+    O.CFG["lull"] = ("23:00", "23:30"); T.set_live(True); ex0 = O.CFG["exit"]; O.CFG["exit"] = "atr2"
+    import time as _tm
+    liq = {f"{n}{s}": dict(ltp=104.0, bid=104.0, ask=110.0, bq=1e6, aq=1e6, vol=1e7, oi=1e5) for n in ("NIFTY", "BANKNIFTY", "ABC") for s in ("CE", "PE")}
+    T.fq_last = liq; b.fq = liq                                      # 1 Dec 2026: liquid books, so the live orders go out
+    try:
+        for upto in range(10, 26):
+            T.feed_ok = _tm.time()
+            T._bars = lambda token, u=upto: data[token[:-2]][token[-2:].lower()][:75 + u]
+            O.now_ist = lambda u=upto: datetime.fromisoformat(D1 + "T09:15").replace(tzinfo=O.IST) + timedelta(minutes=5 * u + 5)
+            T.cycle()
+        assert T.st["trades"] and all(t.get("oid") and not t.get("skip_live") and t["liq_note"].startswith("spread") for t in T.st["trades"])
+    finally:
+        O.CFG["lull"] = lull; O.now_ist = now0; O.CFG["exit"] = ex0
