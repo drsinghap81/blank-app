@@ -2717,6 +2717,47 @@ def test_option_books(tmp_path):
     j3.tick(); assert all(p.get("closing") for p in j3.open_pos())
 
 
+def test_us_optlog(tmp_path):
+    """16 Dec 2026: SPY option candle log - picks expiries and whole-dollar strikes around the day's range, saves today's 5-minute bars
+    of SPY / QQQ / the options, unsubscribes, probes option history once; status lists the days."""
+    from datetime import date
+    import types
+    import pandas as pd
+    import us_optlog as UO
+    assert UO.strikes_for(600.4, 604.6, pad=1) == list(range(599, 607))
+    assert UO.pick_expiries([date(2026, 12, 16), date(2026, 12, 17), date(2026, 12, 18), date(2026, 12, 24)], date(2026, 12, 16)) == \
+        [date(2026, 12, 16), date(2026, 12, 17), date(2026, 12, 18)]
+    m = types.SimpleNamespace(RET_OK=0, KLType=types.SimpleNamespace(K_5M="K5"), SubType=types.SimpleNamespace(K_5M="K5"))
+
+    class Q:
+        subs = set(); unsub = []; hist = 0
+        def get_market_snapshot(self, c): return 0, pd.DataFrame([dict(low_price=600.4, high_price=601.2)])
+        def get_option_expiration_date(self, code): return 0, pd.DataFrame(dict(strike_time=["2026-12-16", "2026-12-17", "2026-12-18", "2027-01-15"]))
+        def get_option_chain(self, code, start, end):
+            rows = [dict(code=f"US.SPY{start[2:].replace('-', '')}{t}{k * 1000}", strike_price=float(k) + d, option_type=t)
+                    for k in range(590, 612) for t in ("CALL", "PUT") for d in (0, 0.5)]
+            return 0, pd.DataFrame(rows)
+        def subscribe(self, codes, st, subscribe_push=False): self.subs |= set(codes); return 0, None
+        def unsubscribe(self, codes, st): self.unsub.extend(codes); self.subs -= set(codes); return 0, None
+        def get_cur_kline(self, c, n, kt):
+            assert c in self.subs
+            return 0, pd.DataFrame(dict(time_key=["2026-12-15 15:55:00", "2026-12-16 09:35:00", "2026-12-16 09:40:00"], open=[1, 2, 3], high=[1, 2, 3],
+                                        low=[1, 2, 3], close=[1, 2, 3], volume=[5, 6, 7]))
+        def request_history_kline(self, c, start, end, ktype, max_count):
+            Q.hist += 1; return 0, pd.DataFrame(dict(time_key=["2026-12-10 09:35:00", "2026-12-16 09:35:00"])), None
+        def close(self): pass
+    q = Q(); J = UO.OptLog(lambda: (m, q), str(tmp_path))
+    out = J.run(today=date(2026, 12, 16), wait=0)
+    ks = sorted({v["k"] for v in out["opt"].values()}); assert ks == [float(k) for k in range(597, 606)]          # whole dollars, low-3 .. high+3
+    assert {v["exp"] for v in out["opt"].values()} == {"2026-12-16", "2026-12-17", "2026-12-18"} and len(out["opt"]) == 9 * 2 * 3
+    assert all(len(v["bars"]) == 2 for v in out["opt"].values()) and len(out["under"]["SPY"]) == 2 and not q.subs        # today only; all unsubscribed
+    st = J.status(); assert st["days"] == ["2026-12-16"] and st["probe"]["ok"] and st["probe"]["days"] == ["2026-12-10", "2026-12-16"]
+    J.st["done"] = None; J.run(today=date(2026, 12, 16), wait=0); assert Q.hist == 1                                       # probe only once
+    from datetime import datetime
+    J.st["done"] = "2026-12-16"; assert not J.due(datetime(2026, 12, 16, 15, 51, tzinfo=UO.ET)) and J.due(datetime(2026, 12, 17, 15, 51, tzinfo=UO.ET))
+    assert not J.due(datetime(2026, 12, 17, 15, 40, tzinfo=UO.ET)) and not J.due(datetime(2026, 12, 19, 15, 51, tzinfo=UO.ET))
+
+
 def test_crypto_sq():
     """5 Dec 2026: ETH squeeze bot - a setup on a flat series, a fill in the forming minute sends the risk-sized live order with its
     exchange stop, the stop closes paper and live."""

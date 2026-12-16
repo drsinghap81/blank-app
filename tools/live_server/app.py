@@ -5271,6 +5271,22 @@ def world_cfg(body: WorldCfg, _=Depends(auth)):
     return mmplan_job().set_cfg(mk, capital=body.capital, risk_pct=body.risk_pct, max_pos=body.max_pos)
 
 
+_USOPT = {}
+
+
+def usopt_job():
+    """16 Dec 2026: SPY option 5-minute candle log (us_optlog.py) - read-only, for the option-trader-on-S&P backtest."""
+    if "j" not in _USOPT:
+        import us_optlog
+        _USOPT["j"] = us_optlog.OptLog(lambda: moomoo._q(), DATA, log=log)
+    return _USOPT["j"]
+
+
+@app.get("/api/us/optlog")
+def us_optlog_get(_=Depends(auth)):
+    return usopt_job().status()
+
+
 @app.get("/api/mmtb")
 def mmtb_get(_=Depends(auth)):
     return mmtb_job().status()
@@ -5546,6 +5562,11 @@ def _auto_loop():
                 auto_adopt()
             except Exception as ex:  # noqa: BLE001
                 log("auto_adopt_error", error=str(ex)[:200])
+            try:
+                if getattr(moomoo, "enabled", False):
+                    usopt_job().maybe_run()          # 16 Dec 2026: read-only SPY option candles for the option-trader backtest
+            except Exception as ex:  # noqa: BLE001
+                log("us_optlog_loop_error", error=str(ex)[:200])
             if n % 2 == 0:
                 mmtb_job().step()
                 try:
