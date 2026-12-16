@@ -3563,6 +3563,20 @@ def test_opt_trader_no_liq_gate(tmp_path):
             T._bars = lambda token, u=upto: data[token[:-2]][token[-2:].lower()][:75 + u]
             O.now_ist = lambda u=upto: datetime.fromisoformat(D1 + "T09:15").replace(tzinfo=O.IST) + timedelta(minutes=5 * u + 5)
             T.cycle()
-        assert T.st["trades"] and all(t.get("oid") and not t.get("skip_live") and t["liq_note"].startswith("spread") for t in T.st["trades"])
+        assert T.st["trades"] and all(not t.get("skip_live") and t["liq_note"].startswith("spread") for t in T.st["trades"])
+        # 16 Dec 2026: a wide spread -> no stop-limit; once it trades at the trigger, a LIMIT buy at the mid, then stepped to the ask
+        assert all(t.get("mid_entry") for t in T.st["trades"])
+        t0 = T.st["trades"][0]; tk = str(t0["token"])
+        for t in T.st["trades"]:
+            if not t.get("oid") and t["state"] in ("pending", "open"):
+                T.fq_last[str(t["token"])] = dict(ltp=t["trigger"], bid=t["trigger"] - 2, ask=t["trigger"] + 0.5, vol=1e7)
+        t0["state"] = "open" if t0["state"] not in ("pending", "open") else t0["state"]; t0.pop("oid", None); t0["live_entry"] = None
+        T.fq_last[tk] = dict(ltp=t0["trigger"], bid=t0["trigger"] - 2, ask=t0["trigger"] + 0.5, vol=1e7)
+        T.feed_ok = _tm.time(); T.watch_mid_entries()
+        o1 = b.nfo[t0["oid"]]; mid = (2 * t0["trigger"] - 1.5) / 2
+        assert o1["trigger"] is None and abs(o1["price"] - mid) < 0.051 and o1["side"] == "BUY"
+        t0["mid_sent"] -= 20; T.feed_ok = _tm.time(); T.watch_mid_entries()
+        o2 = b.nfo[t0["oid"]]
+        assert o1["status"] == "cancelled" and o2["price"] > o1["price"] and o2["price"] <= min(t0["limit"], t0["trigger"] + 0.5) + 1e-9
     finally:
         O.CFG["lull"] = lull; O.now_ist = now0; O.CFG["exit"] = ex0

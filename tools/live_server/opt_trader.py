@@ -28,7 +28,11 @@ from datetime import date, datetime, timedelta, timezone
 IST = timezone(timedelta(hours=5, minutes=30))
 CFG = dict(max_open=3, lots=1, day_loss=10000.0, lull=("11:00", "14:30"), last_entry="15:00", eod="15:15", trig_bars=3,
            limit_pct=0.01, top=30, tick=0.05, asx_metal=0.005, exit="ema5_half1", restop_pct=0.01, skip_idx=("FINNIFTY", "MIDCPNIFTY"),
-           liq_gate=False, max_spread=1.2, pool=60, exit_mid_secs=20)
+           liq_gate=False, max_spread=1.2, pool=60, exit_mid_secs=20, mid_entry_spread=1.0, mid_entry_secs=15, mid_entry_tries=6)
+# 16 Dec 2026 (Amritpal: "option buying order will be placed mid of the bid ask if spread is more"): when the contract's spread is over
+# mid_entry_spread % at the signal, no stop-limit goes to Angel; the app watches the live quote (every 5 s) and once the price trades at
+# the trigger it places a LIMIT buy in the middle of bid / ask, then every mid_entry_secs steps it half way to the ask, then the ask -
+# never above the trade's limit (trigger + 1%), at most mid_entry_tries re-prices. Paper fills are unchanged.
 # 16 Dec 2026 (Amritpal: "Remember we need high beta stocks" + "There must be stocks with highly liquid options"; spreads measured
 # every 5 minutes showed ~60 stocks under 1% and the old 40%-pass list dropping cheap names like TCS / BSE / M&M on the 2-lot depth
 # rule): the daily stock list = the `pool` most-traded stock options whose median spread (last 10 days, 3+ days seen) is at most
@@ -540,6 +544,10 @@ class OptTrader:
             if t0.weekday() >= 5 or not ((9, 15) <= (t0.hour, t0.minute) <= (15, 31)):
                 continue
             try:
+                self.watch_mid_entries()
+            except Exception as ex:  # noqa: BLE001
+                self.log("opt_trader_mid", error=str(ex)[:160])
+            try:
                 self.watch_fills()
             except Exception as ex:  # noqa: BLE001
                 self.log("opt_trader_fast", error=str(ex)[:160])
@@ -547,6 +555,58 @@ class OptTrader:
                 self.watch_exits()
             except Exception as ex:  # noqa: BLE001
                 self.log("opt_trader_exits", error=str(ex)[:160])
+
+    def watch_mid_entries(self):
+        """16 Dec 2026: wide-spread contracts - once the price trades at the trigger, a LIMIT buy at the middle of bid / ask, stepped
+        toward the ask every mid_entry_secs (never above the trade's limit)."""
+        due = [t for t in self.st.get("trades", []) if t.get("mid_entry") and t.get("live") and t["state"] in ("pending", "open")
+               and t.get("live_entry") is None and not t.get("live_rejected")]
+        if not due or time.time() - self.feed_ok > 30:
+            return
+        om = self.b.order_map() if any(t.get("oid") for t in due) else {}
+        if not self.lock.acquire(timeout=8):
+            return
+        try:
+            now = time.time()
+            for t in due:
+                if t["state"] not in ("pending", "open") or t.get("live_entry") is not None:
+                    continue
+                q = self.fq_last.get(str(t["token"])) or {}
+                bid, ask, ltp = q.get("bid") or 0, q.get("ask") or 0, q.get("ltp") or 0
+                if bid <= 0 or ask < bid:
+                    continue
+                mid = (bid + ask) / 2; cap = t["limit"]
+                up = lambda v: math.ceil(v / CFG["tick"] - 1e-9) * CFG["tick"]  # noqa: E731
+                if not t.get("oid"):
+                    if not (ltp >= t["trigger"] or ask <= t["trigger"] or t["state"] == "open"):
+                        continue                                  # not traded at the trigger yet
+                    px = rnd(min(cap, up(mid)))
+                    try:
+                        t["oid"] = self.b.nfo_order(t["tsym"], t["token"], "BUY", t["lot"], px); t["mid_px"] = px
+                        t["mid_tries"] = 0; t["mid_sent"] = now; t["live_state"] = f"limit buy at the mid {px} (bid {bid} / ask {ask})"
+                        self.note(f"{t['key']} live buy at the middle of the spread: {px} (bid {bid}, ask {ask})")
+                    except Exception as ex:  # noqa: BLE001
+                        t["live_rejected"] = True; t["live_state"] = f"buy order rejected: {str(ex)[:120]}"
+                        self.alert(f"{t['key']}: Angel rejected the live buy: {str(ex)[:100]}", key=f"otr:rej:{t['key']}:{t['signal']}")
+                    continue
+                st_ = str((om.get(t["oid"]) or {}).get("status", "")).lower()
+                if st_ in ("complete", "rejected") or now - t.get("mid_sent", now) < CFG["mid_entry_secs"] or t.get("mid_tries", 0) >= CFG["mid_entry_tries"]:
+                    continue
+                n = t.get("mid_tries", 0) + 1
+                px = rnd(min(cap, up(mid + (ask - mid) * min(1.0, n / 2))))     # half way to the ask, then the ask
+                if px <= t.get("mid_px", 0):
+                    t["mid_tries"] = n; t["mid_sent"] = now; continue
+                try:
+                    self.b.cancel_order(t["oid"], "NORMAL")
+                    if str((self.b.order_map().get(t["oid"]) or {}).get("status", "")).lower() == "complete":
+                        continue                                  # it filled while we were cancelling: watch_fills books it
+                    t["oid"] = self.b.nfo_order(t["tsym"], t["token"], "BUY", t["lot"], px); t["mid_px"] = px
+                    t["mid_tries"] = n; t["mid_sent"] = now; t["live_state"] = f"limit buy moved to {px} (bid {bid} / ask {ask})"
+                except Exception as ex:  # noqa: BLE001
+                    t["live_state"] = f"could not move the buy - check Angel: {str(ex)[:80]}"
+            self._save()
+        finally:
+            self.lock.release()
 
     def watch_fills(self):
         want = [t for t in self.st.get("trades", []) if t.get("oid") and t.get("live_entry") is None and not t.get("live_rejected") and t["state"] in ("pending", "open")]
@@ -940,7 +1000,12 @@ class OptTrader:
             t["liq_note"] = why; why = None
         if why:
             t["live"] = False; t["skip_live"] = why; t["live_state"] = f"not sent: {why}"
-        if t["live"]:
+        q0 = self.fq_last.get(str(info["token"])) or {}; b0, a0 = q0.get("bid") or 0, q0.get("ask") or 0
+        sp0 = (a0 - b0) / ((a0 + b0) / 2) * 100 if b0 > 0 and a0 >= b0 else None
+        if t["live"] and CFG.get("mid_entry_spread") and (sp0 is None or sp0 > CFG["mid_entry_spread"]):
+            t["mid_entry"] = True; t["entry_spread"] = round(sp0, 2) if sp0 is not None else None
+            t["live_state"] = (f"spread {sp0:.1f}%: " if sp0 is not None else "no two-sided quote: ") + f"buys at the middle of bid / ask once it trades at {trig}"
+        elif t["live"]:
             try:
                 t["oid"] = self.b.nfo_order(info["tsym"], info["token"], "BUY", lot, lim, trigger=trig)
                 t["live_state"] = "buy order on Angel"
@@ -1066,7 +1131,7 @@ class OptTrader:
         t["state"] = "cancelled"; t["why"] = why
         if t.get("oid"):
             try:
-                self.b.cancel_order(t["oid"], "STOPLOSS"); t["live_state"] = "buy order cancelled"
+                self.b.cancel_order(t["oid"], "NORMAL" if t.get("mid_entry") else "STOPLOSS"); t["live_state"] = "buy order cancelled"
             except Exception as ex:  # noqa: BLE001
                 t["live_state"] = f"CANCEL FAILED - check Angel: {str(ex)[:80]}"
         self.note(f"{t['key']} cancelled: {why}")
@@ -1076,7 +1141,7 @@ class OptTrader:
         t["pnl"] = round((t["exit"] - t["entry"] - 0.01 * t["entry"]) * t["lot"]) + int((t.get("half") or {}).get("pnl") or 0)
         if t.get("oid") and t.get("live_entry") is None:            # the live buy never filled: withdraw it
             try:
-                self.b.cancel_order(t["oid"], "STOPLOSS"); t["live_state"] = "live buy not filled - cancelled"
+                self.b.cancel_order(t["oid"], "NORMAL" if t.get("mid_entry") else "STOPLOSS"); t["live_state"] = "live buy not filled - cancelled"
             except Exception:  # noqa: BLE001
                 pass
         self.note(f"{t['key']} sold (paper) {t['exit']} - {why}: {'+' if t['pnl'] >= 0 else '-'}Rs {abs(t['pnl']):,}")
