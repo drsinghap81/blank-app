@@ -7675,6 +7675,9 @@ def _loop():
                 _HB["fo_nfo"] = t.date(); fo_check()
             if t.weekday() < 5 and (15, 50) <= (t.hour, t.minute) <= (16, 40) and _HB.get("health") != t.date():
                 _HB["health"] = t.date(); health_push()
+            for _hc in ((10, 30), (13, 30)):              # 16 Dec 2026 (Amritpal: "this should be routine check in live market")
+                if t.weekday() < 5 and _hc <= (t.hour, t.minute) <= (_hc[0], _hc[1] + 20) and _HB.get(f"hc{_hc[0]}") != t.date():
+                    _HB[f"hc{_hc[0]}"] = t.date(); threading.Thread(target=health_push, kwargs=dict(intraday=True), daemon=True).start()
             if t.weekday() < 5 and (15, 40) <= (t.hour, t.minute) <= (16, 30) and _HB.get("perf_in") != t.date():
                 _HB["perf_in"] = t.date(); perf_record("IN")
             if _et.weekday() < 5 and (16, 10) <= (_et.hour, _et.minute) <= (16, 40) and _HB.get("perf_us") != _et.date():
@@ -9243,14 +9246,22 @@ def live_health_api(hours: int = 24, _=Depends(auth)):
     return live_health(max(1, min(hours, 168)))
 
 
-def health_push():
-    """once a day after the India close: how many systems ran normally, which were limited by margin, which had problems."""
+def health_push(intraday=False):
+    """once a day after the India close: how many systems ran normally, which were limited by margin, which had problems, and each
+    system's P&L today. 16 Dec 2026: also at 10:30 and 13:30 IST - the last 2 hours, sent only when a system had a problem."""
     try:
-        H = live_health(24)
+        H = live_health(2 if intraday else 24)
     except Exception as ex:  # noqa: BLE001
         log("health_error", error=str(ex)[:160]); return
     act = [h for h in H["systems"] if h["events"]]
     bad = [h for h in act if h["status"] == "problem"]; mg = [h for h in act if h["status"] == "margin"]
+    if intraday:
+        if bad:
+            t_ = ist_now()
+            alert("info", "", f"Check {t_:%H:%M}: {len(bad)} system{'s' if len(bad) != 1 else ''} with problems in the last 2 hours: "
+                  + "; ".join(f"{h['label']} ({h['problems'][-1]['text'][:80]})" for h in bad) + ". Details: Auto › Today's check.",
+                  key=f"health:{t_.date()}:{t_.hour}")
+        return
     ok = len(act) - len(bad) - len(mg)
     txt = f"Daily check: {ok} system{'s' if ok != 1 else ''} ran normally"
     if mg:
@@ -9259,7 +9270,14 @@ def health_push():
         txt += f" · {len(bad)} with problems: " + "; ".join(f"{h['label']} ({h['problems'][-1]['text'][:70]})" for h in bad)
     if not mg and not bad:
         txt += " · nothing blocked"
-    alert("info", "", txt + ". Details: Auto › Today's check.", key="health:" + ist_now().date().isoformat())
+    try:                                                   # 16 Dec 2026: + today's P&L per system (India ₹)
+        P = live_pnl(None); tt = (P.get("total") or {}).get("today")
+        per = [f"{g['bot']} {'+' if g['today'] >= 0 else '−'}₹{abs(g['today']):,.0f}" for g in P.get("summary") or [] if g.get("today") and g.get("ccy") == "₹"]
+        if tt is not None:
+            txt += f" · Today {'+' if tt >= 0 else '−'}₹{abs(tt):,.0f}" + (f" ({', '.join(per[:8])})" if per else "")
+    except Exception as ex:  # noqa: BLE001
+        log("health_pnl_error", error=str(ex)[:160])
+    alert("info", "", txt + ". Details: Journal › Live results.", key="health:" + ist_now().date().isoformat())
 
 
 @app.get("/api/live/pnl")

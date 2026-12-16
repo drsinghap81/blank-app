@@ -3372,7 +3372,9 @@ def test_live_health(tmp_path):
     assert S["stocks_in"]["status"] == "margin" and S["mm_au"]["status"] == "problem" and S["mm_us"]["events"] == 0
     assert S["crypto_sq"]["status"] == "ok" and r["counts"]["problem"] == 1
     A.health_push()
-    assert any("Daily check" in x["text"] and "margin" in x["text"] for x in A.alerts_load()["items"])
+    assert any("Daily check" in x["text"] and "margin" in x["text"] and "Today" in x["text"] for x in A.alerts_load()["items"])
+    A.health_push(intraday=True)                                        # 16 Dec 2026: in-market check, last 2 hours, only problems
+    assert any(x["text"].startswith("Check ") and "moomoo ASX" in x["text"] for x in A.alerts_load()["items"])
 
 
 def test_near_stop_alerts(tmp_path):
