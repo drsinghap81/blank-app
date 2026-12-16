@@ -2599,3 +2599,15 @@ body.au-dock:not(.au7-tvtab) #sheet-body .tdc-chart { height: clamp(240px, 46vh,
 /* 16 Dec 2026 UX step 5: Analysis */
 .anl .anl-go { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
 .anl td { vertical-align: top; }
+
+/* 16 Dec 2026 speed / UX: folded Trade cards and Auto holdings */
+.tm-fold > summary { list-style: none; cursor: pointer; }
+.tm-fold > summary::-webkit-details-marker { display: none; }
+.tm-fold > summary h3 { margin-bottom: 0; }
+.tm-fold > summary h3::after { content: ' ›'; color: var(--slate); }
+.tm-fold[open] > summary h3 { margin-bottom: 8px; }
+.tm-fold[open] > summary h3::after { content: ' ⌄'; }
+.mmhd { display: block; }
+.mmhd > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.mmhd > summary small { display: block; font-weight: 400; color: var(--slate); font-size: 12px; }
+.au-more { margin-top: 14px; }

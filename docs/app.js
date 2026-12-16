@@ -270,7 +270,7 @@ function setClassic(on, quiet) {
   if (!quiet) show(state.view === 'ideas' ? 'ath' : state.view || 'today');
 }
 try { if (localStorage.getItem('td.classic') === '1') setClassic(true, true); } catch (e) { /* */ }
-const IDEA_OF = { bot: 'trends', trd: 'trends' };
+const IDEA_OF = { bot: 'trends', trd: 'trends', journal: 'anl', results: 'anl', strat: 'ath', mklive: 'mk' };   /* 16 Dec 2026: pages reached from a tab's links light that tab */
 /* 3 Dec 2026: the owner's five tabs (Trade · Ideas · Search · Auto · Portfolio): Today and Markets light up Ideas, Auto has its own tab */
 const NAV5 = { today: 'ideas', mk: 'ideas', mklive: 'ideas', auto: 'auto', topdown: 'auto', tb: 'trade', live: 'trade', basket: 'trade', journal: 'ideas', anl: 'ideas', results: 'ideas' };   /* 16 Dec 2026 UX step 5: Journal + Backtests sit under Strategies › Analysis */
 const nav5 = () => !isClassic() && !document.body.classList.contains('pub');
@@ -469,7 +469,7 @@ const INV_N = { imc: 'Month close', fund: 'ETF & fund signals', themes: 'Indices
 const invStrip = (cur, cnt = {}) => `<div class="seg invstrip" role="tablist" style="flex-wrap:wrap">${ATH_GRP.inv.map((k) => `<button data-t="${k}" aria-selected="${cur === k}">${INV_N[k]}${cnt[k] != null ? ' ' + cnt[k] : ''}</button>`).join('')}</div>`;
 function invStripWire(el) { el.querySelectorAll('.invstrip button').forEach((b) => b.addEventListener('click', () => { state.athTabG.inv = b.dataset.t; state.ath && (state.ath.all = false); loadInvest(); })); }
 function show(view) {
-  if (view === 'ideas') { let v = null; try { v = localStorage.getItem('td.ideas'); } catch (e) { /* */ } view = isClassic() ? (['inv', 'ath', 'trends'].includes(v) ? v : 'ath') : (['strat', 'score', 'inv', 'ath', 'trends'].includes(v) ? v : 'strat'); }
+  if (view === 'ideas') { let v = null; try { v = localStorage.getItem('td.ideas'); } catch (e) { /* */ } view = isClassic() ? (['inv', 'ath', 'trends'].includes(v) ? v : 'ath') : (['today', 'mk', 'score', 'inv', 'ath', 'trends', 'anl'].includes(v) ? v : (isOwner() ? 'today' : 'ath')); }
   try { vsSave(state.view); } catch (e) { /* */ }
   state.view = view; state._vu = new Set(); state._vuApi = new Set(); { const b = document.getElementById('tdnew'); if (b) b.remove(); }
   { const ib = document.getElementById('ideasbar'); if (ib) { const on = ((nav5() && NAV5[view]) || NAV_OF[view]) === 'ideas'; ib.hidden = !on;
@@ -485,7 +485,7 @@ function show(view) {
   if (view !== 'bg') bgNav(document.body.classList.contains('mode-bg') ? 'explore' : '');
   setTimeout(liveTag, 1500); setTimeout(liveTag, 4000); if (view === 'trends' || view === 'ath' || view === 'trd') setTimeout(livePoll, 800);
   const _sec = vsPaint(view);
-  const _pr = ({ today: loadToday, strat: loadStrat, mk: loadMarkets, mklive: loadMkLive, live: loadLive, trade: loadTrade, score: loadScore, basket: loadBasket, auto: loadAuto, topdown: loadTopDown, journal: loadJournal, anl: loadAnalysis, trends: loadTrends, ath: loadATH, inv: loadInvest, trd: loadATH, tb: loadTB, oi: loadOI, ratio: loadRatio, results: loadResults, pf: loadPortfolio, bot: loadBottoms, bg: loadBeginner })[view]();
+  const _pr = ({ today: loadToday, strat: loadStrat, mk: () => Promise.resolve(loadMarkets()).finally(() => mkLinks($('#view-mk'))), mklive: loadMkLive, live: loadLive, trade: loadTrade, score: loadScore, basket: loadBasket, auto: loadAuto, topdown: loadTopDown, journal: loadJournal, anl: loadAnalysis, trends: loadTrends, ath: loadATH, inv: loadInvest, trd: loadATH, tb: loadTB, oi: loadOI, ratio: loadRatio, results: loadResults, pf: loadPortfolio, bot: loadBottoms, bg: loadBeginner })[view]();
   if (_sec) Promise.resolve(_pr).catch(() => {}).finally(() => vsDone(_sec));
 }
 
@@ -2796,7 +2796,7 @@ async function livePnlBox(host) {
     if (t.mk === 'NSE' && !/\d/.test(t.name)) tdChart({ symbol: t.name, system: t.bot, price: t.entry, trigger: t.entry, stop: t.stop_used ?? t.stop ?? 0 }, 'NSE');
     else alertMsg(`${t.name}: ${t.bot} · in ${pxs(t.entry)} · now ${pxs(t.ltp)}${t.stop_used != null ? ' · stop ' + pxs(t.stop_used) : ' · no stop'}. Its chart is in ${t.mk === 'CRYPTO' ? 'Bots' : 'Bots / Futures'}.`, true); }));
   const lg = box.querySelector('[data-lpgo]'); if (lg) lg.addEventListener('click', () => { try { const v = JSON.parse(localStorage.getItem('td.auG') || '{}'); v.India = true; localStorage.setItem('td.auG', JSON.stringify(v)); } catch (e) { /* */ }
-    show('auto'); let k = 0; const go = () => { const b = document.querySelector('[data-mmhold="NSE"]'); if (b) { b.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } if (++k < 40) setTimeout(go, 250); }; go(); });
+    show('auto'); let k = 0; const go = () => { const b = document.querySelector('[data-mmhold="NSE"]'); if (b) { const d = b.closest('details.mmhd'); if (d && !d.open) d.open = true; b.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } if (++k < 40) setTimeout(go, 250); }; go(); });
   const x = box.querySelector('[data-lpx]'); if (x) x.addEventListener('click', () => { LPN.sel = null; livePnlBox(host); });
   const rf = box.querySelector('[data-lprf]'); if (rf) rf.addEventListener('click', () => livePnlBox(host));
   const lpf = box.querySelector('[data-lppf]'); if (lpf) lpf.addEventListener('click', () => { show('pf'); window.scrollTo(0, 0); });
@@ -3293,11 +3293,13 @@ async function loadAuto(snap) {
   const live = (r) => r.on || (r.kind === 'paper' && r.live);
   const mkMoney = (CAP) => CAP ? (() => { const O = CAP.opt || {}, sf = CAP.shortfall > 0;
     return `<div class="au4-money" id="au4m"><p class="au4-at">Angel · ${esc((CAP.at || '').slice(11, 16))} IST <span id="au4live">${CAP.stale ? '<b>last reading</b>' : 'updates every 30 s'}</span></p>${CAP.stale ? `<p class="au6-off">${esc(CAP.stale_note || '')}</p>` : ''}<dl class="au4-grid">
-        <div class="tot"><dt>Your money</dt><dd>${L(CAP.total)}</dd></div><div><dt>Your cash</dt><dd>${CAP.cash < 0 ? '−' : ''}${L(CAP.cash)}</dd></div><div><dt>Holdings</dt><dd>${L(CAP.holdings)}</dd></div>
+        <div class="tot"><dt>Your money</dt><dd>${L(CAP.total)}</dd></div><div><dt>Your cash</dt><dd>${CAP.cash < 0 ? '−' : ''}${L(CAP.cash)}</dd></div>
+        <div class="w2 ${sf ? 'bad' : 'ok'}"><dt>Margin cash need${(CAP.near_expiry || []).length ? ` (+${Math.round(CAP.exp_buf * 100)}% expiry)` : ''} vs ledger</dt><dd>${L(CAP.cash_need)}${sf ? ` · short ${L(CAP.shortfall)}` : ' ✓'}</dd></div></dl>
+      <details class="au4-more"><summary>Holdings, ledger, option credit, pledge, margin used</summary><dl class="au4-grid">
+        <div><dt>Holdings</dt><dd>${L(CAP.holdings)}</dd></div>
         <div><dt>Angel cash ledger</dt><dd>${L(CAP.ledger != null ? CAP.ledger : CAP.cash)}</dd></div>
         <div class="${(CAP.opt_value || 0) < 0 ? 'warn' : ''}"><dt>${(CAP.opt_value || 0) < 0 ? 'Option credit (owed back)' : 'Options held'}</dt><dd>${(CAP.opt_value || 0) ? L(CAP.opt_value) : '–'}</dd></div>
-        <div><dt>Pledge margin</dt><dd>${L(CAP.pledge)}</dd></div><div><dt>Margin used</dt><dd>${L(CAP.used)}</dd></div>
-        <div class="w2 ${sf ? 'bad' : 'ok'}"><dt>Margin cash need${(CAP.near_expiry || []).length ? ` (+${Math.round(CAP.exp_buf * 100)}% expiry)` : ''} vs ledger</dt><dd>${L(CAP.cash_need)}${sf ? ` · short ${L(CAP.shortfall)}` : ' ✓'}</dd></div></dl>
+        <div><dt>Pledge margin</dt><dd>${L(CAP.pledge)}</dd></div><div><dt>Margin used</dt><dd>${L(CAP.used)}</dd></div></dl></details>
       ${(CAP.fo || []).filter((p) => p.opt).length ? `<details class="au4-more"><summary>Option credit by position: ${(CAP.opt_value || 0) < 0 ? `you owe ${L(CAP.opt_value)} to close` : `worth ${L(CAP.opt_value)}`} · open P&amp;L ${CAP.fo_mtm < 0 ? '−' : '+'}₹${fmt(Math.abs(CAP.fo_mtm || 0), 0, 'en-IN')}</summary>
         <p class="lv-sub">${CAP.fo.filter((p) => p.opt).map((p) => `${p.netqty < 0 ? 'Sold' : 'Bought'} ${Math.abs(p.netqty)} ${esc(p.tsym)} · now ${fmt(p.ltp || 0, 2)} · ${p.value < 0 ? 'owed' : 'worth'} ₹${fmt(Math.abs(p.value), 0, 'en-IN')} · P&amp;L ${p.pnl < 0 ? '−' : '+'}₹${fmt(Math.abs(p.pnl), 0, 'en-IN')}`).join('<br>')}</p>
         <p class="au3-foot" style="margin:4px 0 0">Angel's ledger = your cash + the credit you received for options you sold. That credit is owed back when you close them, so it isn't counted as your cash or used for stock buys. SEBI's cash half still counts the ledger.</p></details>` : ''}
@@ -3334,7 +3336,7 @@ async function loadAuto(snap) {
   const gSt = (() => { try { return JSON.parse(localStorage.getItem('td.auG') || '{}'); } catch (e) { return {}; } })();
   const group = (rs, pre = '') => GR.map(([g, list]) => { const x = list.filter((r) => rs.includes(r)); if (!x.length) return ''; const k = pre + g, on = x.filter(isOn).length;
     const op = k in gSt ? gSt[k] : g === 'India';
-    return `<details class="au3-g" data-g="${k}"${op ? ' open' : ''}><summary class="au3-h">${GN[g] || g}${mmAcct(g)}<small>${on ? `${on} on` : 'all off'} · ${x.length} row${x.length > 1 ? 's' : ''}</small></summary><div class="au3-list">${pre ? '' : mmSwitch(g)}${!pre && (g === 'US' || g === 'ASX') && MT && MT.env ? `<div class="au3-row mmh" data-mmhold="${g}"><small class="muted">Reading your moomoo holdings…</small></div>` : ''}${!pre && g === 'India' ? '<div class="au3-row mmh" data-mmhold="NSE"><small class="muted">Reading your Angel holdings…</small></div>' : ''}${x.map(row).join('')}</div></details>`; }).join('');
+    return `<details class="au3-g" data-g="${k}"${op ? ' open' : ''}><summary class="au3-h">${GN[g] || g}${mmAcct(g)}<small>${on ? `${on} on` : 'all off'} · ${x.length} row${x.length > 1 ? 's' : ''}</small></summary><div class="au3-list">${pre ? '' : mmSwitch(g)}${!pre && (g === 'US' || g === 'ASX') && MT && MT.env ? `<details class="au3-row mmhd"><summary>Your moomoo holdings · ${g} <small>tap to check / manage</small></summary><div class="mmh" data-mmhold="${g}"><small class="muted">Reading your moomoo holdings…</small></div></details>` : ''}${!pre && g === 'India' ? '<details class="au3-row mmhd"><summary>Your Angel holdings <small>tap to check which a system manages · Manage / Sell / Keep</small></summary><div class="mmh" data-mmhold="NSE"><small class="muted">Reading your Angel holdings…</small></div></details>' : ''}${x.map(row).join('')}</div></details>`; }).join('');
   const au7sc = ['.au7-l', '.au7-c'].map((q) => { const x = el.querySelector(q); return x ? x.scrollTop : 0; });   /* keep each panel's place on a re-draw */
   el.innerHTML = `<div class="au3">
     <div class="au7-l"><div class="au7-ph"><b>Plan</b><small>top-down · money · next session's trades</small></div>
@@ -3355,12 +3357,14 @@ async function loadAuto(snap) {
     ${TD ? `<p class="au3-foot" style="margin-top:0">Loss alarms at −10 / −15 / −20% from your high and −3% in a day · now <b class="${(TD.top.from_high || 0) <= -10 ? 'down' : ''}">${TD.top.from_high == null ? '–' : fmt(TD.top.from_high, 1) + '%'}</b> from the high, today <b class="${TD.top.day_pnl < 0 ? 'down' : 'up'}">${TD.top.day_pct == null ? '–' : fmt(TD.top.day_pct, 2) + '%'}</b> · open risk ${TD.risk && TD.risk.pct != null ? fmt(TD.risk.pct, 1) + '%' : '–'}</p>` : ''}
     <div class="au3-kill"><button class="au2-big stop" id="aukbots">Square off bot positions</button><button class="au2-big stop" id="aukstk">Exit all stocks · keep F&amp;O</button><button class="au2-big stop kill" id="aukall">⛔ Kill switch</button></div>
     <p class="au3-foot">Square off: closes only what the bots hold (Top Bottom, Turtle, option trader), cancels their orders, turns them off. Kill switch: pauses everything, cancels EVERY order and GTT on Angel and closes every futures, options, MCX and intraday position; your delivery holdings are kept unless you choose to sell them too. Exit all stocks: sells every delivery holding and today's stock buys, cancels stock orders and GTTs, turns stock automation off - every F&amp;O, options and MCX trade and bot keeps running. All three show the list first and need your password.</p>
-    <details class="au4-off" id="au5hist"><summary>Bot trades &amp; history</summary><div id="aubt"></div></details></div></div>`;
+    <details class="au4-off" id="au5hist"><summary>Bot trades &amp; history</summary><div id="aubt"></div></details>
+    <p class="au3-foot au-more">More: <button class="lv-link" data-aumore="live">Full view (every list in one page)</button> · <button class="lv-link" data-aumore="tb">Bot charts (Top Bottom)</button> · <button class="lv-link" data-aumore="topdown">Top-down</button></p></div></div>`;
   { const envGo2 = async (body) => { try { const r = await lvApi('/api/mm/env', { method: 'POST', body: JSON.stringify(body) }); alertMsg(r.msg, true); loadAuto(); } catch (e) { alertMsg(e.message); } };
     el.querySelectorAll('[data-mmenvgo]').forEach((b) => b.addEventListener('click', () => { const g = b.dataset.mmenvgo;
       envGo2({ env: 'REAL', password: el.querySelector(`[data-mmenvpw="${g}"]`).value, confirm: el.querySelector(`[data-mmenvcf="${g}"]`).value }); }));
     el.querySelectorAll('[data-mmenvback]').forEach((b) => b.addEventListener('click', () => envGo2({ env: 'SIMULATE' }))); }
   mmHoldFill(el); auHealthFill(el, sel.filter(isOn)); auPlFill(el);
+  el.querySelectorAll('[data-aumore]').forEach((b) => b.addEventListener('click', () => show(b.dataset.aumore)));
   el.querySelectorAll('details.au3-g').forEach((d) => d.addEventListener('toggle', () => { try { const v = JSON.parse(localStorage.getItem('td.auG') || '{}'); v[d.dataset.g] = d.open; localStorage.setItem('td.auG', JSON.stringify(v)); } catch (e) { /* */ } }));
   { const ck = () => [...el.querySelectorAll('[data-ck]:checked')].map((x) => x.dataset.ck);
     const upd = () => { const n = ck().length; el.querySelector('#au5on').disabled = !n; el.querySelector('#au5off').disabled = !n;
@@ -3748,7 +3752,10 @@ async function auHealthFill(el, liveRows) {
 const _holdC = {};
 async function mmHoldFill(el, force) {
   const get = async (u, t) => { const c = _holdC[u]; if (!force && c && Date.now() - c.t < 60000) return c.d; const d = await lvApi(u, { timeout: t }); _holdC[u] = { t: Date.now(), d }; return d; };
-  const boxes = [...el.querySelectorAll('[data-mmhold]')];
+  /* 16 Dec 2026 (speed): the holdings lists are folded and read only when opened (the Angel one reads a chart per unmanaged holding) */
+  el.querySelectorAll('details.mmhd').forEach((d) => { if (!d._w) { d._w = 1; d.addEventListener('toggle', () => { if (d.open) mmHoldFill(el, force); }); } });
+  const boxes = [...el.querySelectorAll('[data-mmhold]')].filter((b) => { const d = b.closest('details.mmhd'); return !d || d.open; });
+  if (!boxes.length) return;
   /* 13 Dec 2026 (Amritpal: "I can't see. Make me see"): the server installs new code by itself only after 3:35 pm IST, so until then
      the card says so plainly and offers the update right here (app password + UPDATE, the same as Settings > Server > Update now). */
   const miss = (b, e, what) => {
@@ -4162,17 +4169,18 @@ function termRender(el, chips, wire) {
         ${(() => { const BK = T.baskets || [];      /* 3 Dec 2026 ("this does not show basket list"): India baskets - Buy now and within 5% */
           if (!BK.length) return '';
           const st = (b) => b.state === 'live' ? (b.buy_now ? (b.pushed ? ['GTTS PLACED', 'g'] : ['BUY NOW', 'g']) : ['IN TRADE', 'm']) : ['NEAR', 'w'];
-          return `<div class="tm-card"><h3>Baskets <span>${BK.length}</span></h3>${BK.map((b) => { const [t, c] = st(b);
+          const urgent = BK.some((b) => b.state === 'live' && b.buy_now && !b.pushed);   /* 16 Dec 2026: folded unless one needs a tap */
+          return `<details class="tm-card tm-fold" data-tmf="bk"${urgent || (TM.f || {}).bk ? ' open' : ''}><summary><h3>Baskets <span>${BK.length}${urgent ? ' · buy now' : ''}</span></h3></summary>${BK.map((b) => { const [t, c] = st(b);
             return `<div class="tm-r" data-bko="1"><div class="tm-n"><b>${esc(b.name)}</b><i class="tm-tag ${c}">${t}</i><small>${esc(b.system || '')}${b.state === 'wait' ? ` · needs a close above ${tmIN(b.trigger, 2)}` : b.entry ? ` · entry ${tmIN(b.entry, 2)}` : ''} · ${b.members.map(esc).join(', ')}</small></div>
               <span class="tm-v">${b.state === 'wait' && b.gap != null ? `${tmIN(b.gap, 1)}%<small>to trigger</small>` : b.vs_ref_pct != null ? `<span class="${tmCls(b.vs_ref_pct)}">${tmSg(b.vs_ref_pct, 1)}%</span><small>vs entry</small>` : ''}${b.today_pct != null ? `<small class="${tmCls(b.today_pct)}">today ${tmSg(b.today_pct, 2)}%</small>` : ''}</span>
-              ${b.state === 'live' && b.buy_now && !b.pushed ? `<button class="tm-b" data-bkpush="${esc(b.id)}">Push GTTs</button>` : '<button class="tm-b o" data-bko="1">Open</button>'}</div>`; }).join('')}</div>`; })()}
-        <div class="tm-card"><h3>Watch <span>closest to trigger first</span></h3>${waiting.filter(keep).slice(0, 20).map(rowH).join('') || '<p class="tm-sub">Nothing near a trigger.</p>'}</div>
+              ${b.state === 'live' && b.buy_now && !b.pushed ? `<button class="tm-b" data-bkpush="${esc(b.id)}">Push GTTs</button>` : '<button class="tm-b o" data-bko="1">Open</button>'}</div>`; }).join('')}</details>`; })()}
+        <details class="tm-card tm-fold" data-tmf="w"${(TM.f || {}).w ? ' open' : ''}><summary><h3>Watch <span>${waiting.filter(keep).length} · closest to trigger first</span></h3></summary>${waiting.filter(keep).slice(0, 20).map(rowH).join('') || '<p class="tm-sub">Nothing near a trigger.</p>'}</details>
       </section>
       <section class="tm-col">
-        <div class="tm-card"><h3>Open risk <span>if every stop hit</span></h3>
+        <details class="tm-card tm-fold" data-tmf="rk"${(TM.f || {}).rk ? ' open' : ''}><summary><h3>Open risk <span>${tmRs(rk.total)} · ${tmIN(rk.pct, 1)}% if every stop hit</span></h3></summary>
           <div class="tm-risk"><b>${tmRs(rk.total)} · ${tmIN(rk.pct, 1)}%</b><small>of the account · down to each protective GTT</small></div>
           <div class="tm-bar">${(rk.by_sector || []).map((s, i) => `<i style="width:${Math.min(100, (s.pct || 0) / LIM * 100)}%;opacity:${1 - i * 0.15}"></i>`).join('')}</div>
-          <p class="tm-sub">${(rk.by_sector || []).slice(0, 4).map((s) => `${esc(s.sector)} ${tmIN(s.pct, 1)}%`).join(' · ') || 'No open risk.'} · ${T.positions.length} positions${rk.largest_pct ? ` · largest ${tmIN(rk.largest_pct, 0)}% of the account` : ''}</p></div>
+          <p class="tm-sub">${(rk.by_sector || []).slice(0, 4).map((s) => `${esc(s.sector)} ${tmIN(s.pct, 1)}%`).join(' · ') || 'No open risk.'} · ${T.positions.length} positions${rk.largest_pct ? ` · largest ${tmIN(rk.largest_pct, 0)}% of the account` : ''}</p></details>
         <div class="tm-card"><div class="tm-tabs" role="tablist">${tabs.map(([k, n]) => `<button role="tab" data-tt="${k}" aria-selected="${TM.tab === k}">${n}</button>`).join('')}</div>
           <div class="tm-tb">${{ pos: posH || '<p class="tm-sub">No positions.</p>', ord: ordH, gtt: gttH, blk: blkH }[TM.tab]}</div></div>
         <div class="tm-card"><h3>Activity <span>today, newest first</span></h3>${(T.activity || []).slice(0, 25).map((a) => `<div class="tm-a"><time>${esc(a.t)}</time><i class="tm-dot ${actC(a)}"></i><span>${esc(a.text)}</span></div>`).join('') || '<p class="tm-sub">Nothing yet today.</p>'}</div>
@@ -4192,6 +4200,7 @@ function termRender(el, chips, wire) {
   el.querySelectorAll('[data-psell]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); const p = T.positions.find((x) => x.symbol === b.dataset.psell); if (p) termTicket({ ...p, _t: 'pos', id: 'POS-' + p.symbol }, el, chips, wire); }));
   el.querySelectorAll('[data-pos]').forEach((b) => b.addEventListener('click', () => lvOpen({ symbol: b.dataset.pos, kind: 'HOLD' }, 'NSE')));
   el.querySelectorAll('[data-tt]').forEach((b) => b.addEventListener('click', () => { TM.tab = b.dataset.tt; termRender(el, chips, wire); }));
+  el.querySelectorAll('details[data-tmf]').forEach((d) => d.addEventListener('toggle', () => { (TM.f || (TM.f = {}))[d.dataset.tmf] = d.open; }));
   el.querySelectorAll('[data-tf]').forEach((b) => b.addEventListener('click', () => { TM.filt = TM.filt === b.dataset.tf ? '' : b.dataset.tf; termRender(el, chips, wire); }));
   const cl = () => { try { localStorage.setItem('td.trClassic', '1'); } catch (e) { /* */ } clearTimeout(TM.timer); loadTrade(); };
   el.querySelector('#tmclassic').addEventListener('click', cl); { const c2 = el.querySelector('#tmclassic2'); if (c2) c2.addEventListener('click', cl); }
@@ -5171,7 +5180,11 @@ async function loadBasket() {
       ${b.note ? `<p class="bs-note">${esc(b.note)}</p>` : ''}${b.hedgeOnly ? '' : paperLine(b.id)}${list(b)}${body}<div class="bs-f">${mode}</div><div class="bs-arm" data-arm="${b.id}" hidden></div></article>`; };
   el.innerHTML = `<div id="b5"></div><details class="bk5-old"><summary>More baskets, strategies &amp; watch lists</summary><div id="sbk"></div><div id="cspb"></div><div id="hbk"></div><p class="bs-top">India stock baskets (${BASKETS.map((b, i) => b.al ? i + 1 : 0).filter(Boolean).join(', ')}) share your Angel account, so one is active at a time. <b>Use</b> sets its capital and split on your server, and Trade Live then lists that basket's orders. <b>Bot</b> lets the server place them; <b>Manual</b> means you Send them.</p>
     ${BASKETS.map(card).join('')}<div id="cupb" data-pl="${esc(paperLine('lc'))}"></div><div id="mlnd"></div><div id="emab"></div><div id="triw"></div><div id="stw"></div><p class="bs-top">Figures are backtests (NSE 2017–26, US ETFs 2011–26), before tax.</p></details>`;
-  basket5View(el.querySelector('#b5')); strengthBaskets(el.querySelector('#sbk')); cspBasket(el.querySelector('#cspb')); handleBook(el.querySelector('#hbk')); cupBasket(el.querySelector('#cupb')); momLanding(el.querySelector('#mlnd')); emaBounce(el.querySelector('#emab')); triangleWatch(el.querySelector('#triw')); stWatch(el.querySelector('#stw'));
+  basket5View(el.querySelector('#b5'));
+  /* 16 Dec 2026 (speed): the folded "More baskets" lists load only when opened */
+  { const more = el.querySelector('details.bk5-old'); const runMore = () => { if (more._done) return; more._done = 1;
+      strengthBaskets(el.querySelector('#sbk')); cspBasket(el.querySelector('#cspb')); handleBook(el.querySelector('#hbk')); cupBasket(el.querySelector('#cupb')); momLanding(el.querySelector('#mlnd')); emaBounce(el.querySelector('#emab')); triangleWatch(el.querySelector('#triw')); stWatch(el.querySelector('#stw')); };
+    if (more.open) runMore(); else more.addEventListener('toggle', () => { if (more.open) runMore(); }); }
   { const sa = el.querySelector('[data-sendall]'); if (sa) sa.addEventListener('click', () => trSend(OD.list, 'NSE', sa).then(() => setTimeout(loadBasket, 3000))); }
   el.querySelectorAll('[data-trade]').forEach((x) => x.addEventListener('click', () => { state.trMk = 'NSE'; show('trade'); }));
   el.querySelectorAll('[data-use]').forEach((x) => x.addEventListener('click', async () => { const b = BASKETS.find((y) => y.id === x.dataset.use); const cap0 = +el.querySelector(`[data-cap="${b.id}"]`).value || 0; if (b.hedge && !cap0) { alertMsg('Enter your capital: 80% goes to the stock systems, 10% gold, 10% dollar.'); return; }
@@ -9265,6 +9278,11 @@ function mmfCard(m) {
     <svg viewBox="0 0 ${W} ${Hh}" width="100%" style="display:block;max-width:100%" aria-label="Money-market fund assets, last 12 years"><polyline points="${pts}" fill="none" stroke="#3B82F6" stroke-width="2"/></svg>
     <details class="info"><summary>How to read this</summary><p>Total money held in US money-market funds, quarterly, published about 10 weeks after each quarter (last 12 years shown). It grows when interest rates are high and is often called fuel for stocks, but it is not a timing signal: balances set records through 2023–25 while stocks also rose, and big outflows have usually followed rate cuts or a crisis rather than coming before rallies. Context only.</p></details></div>`;
 }
+/* 16 Dec 2026 (UX, Amritpal: "make the app lightning fast ... do all"): Live sectors and All ranked left the Strategies bar; Markets
+   links to them (same pages). */
+function mkLinks(el) { if (!el || el.querySelector('.mk-more') || !isOwner()) return;
+  el.insertAdjacentHTML('afterbegin', '<p class="au3-foot mk-more" style="margin:8px 16px 0">Also: <button class="lv-link" data-mkm="mklive">Sectors now (live)</button> · <button class="lv-link" data-mkm="strat">All strategies ranked</button></p>');
+  el.querySelectorAll('[data-mkm]').forEach((b) => b.addEventListener('click', () => show(b.dataset.mkm))); }
 async function loadMarkets() {
   $('#title').textContent = 'Markets';
   const el = $('#view-mk'); const x = state.mx;
@@ -13562,8 +13580,10 @@ async function pfLive() {
   const host = $('#view-pf'); if (!host || !isOwner() || !lvCfg().url) return;
   let box = host.querySelector('#pflive');
   if (!box) { box = document.createElement('section'); box.id = 'pflive'; box.className = 'pfl'; host.prepend(box);
-    const old = [...host.children].filter((c) => c !== box && (c.classList.contains('x3-hero') || (c.classList.contains('card') && /Holdings \(|Current value/.test(c.textContent)) || c.querySelector && c.querySelector('#toresults')));
-    if (old.length) { const d = document.createElement('details'); d.className = 'info pfl-old'; d.innerHTML = '<summary>Older portfolio view (kept): device-stored holdings, add / import</summary>'; old[old.length - 1].after(d); old.forEach((c) => d.appendChild(c)); } }
+    /* 16 Dec 2026 (Amritpal: "do all"): everything below the live view folds into one "More" - older device-stored view, watchlist,
+       ETF pie / SIP, paper checks - nothing removed */
+    const old = [...host.children].filter((c) => c !== box);
+    if (old.length) { const d = document.createElement('details'); d.className = 'info pfl-old'; d.innerHTML = '<summary>More (kept): older portfolio view, watchlist, ETF pie &amp; SIP, paper checks</summary>'; box.after(d); old.forEach((c) => d.appendChild(c)); } }
   if (!box.dataset.ok) box.innerHTML = '<p class="muted pad">Loading your positions…</p>';
   let J; try { J = await lvApi('/api/live/pnl', { timeout: 60000, fresh: !!PFL.fresh }); } catch (e) { box.innerHTML = `<p class="muted pad">Positions: ${esc(e.message)}</p>`; return; }
   box.dataset.ok = '1';
