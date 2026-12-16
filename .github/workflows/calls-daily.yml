@@ -1,0 +1,31 @@
+# 17 Dec 2026: analyst / brokerage call log - tools/calls_daily.py. Reads outlet market feeds, logs each call in the articles
+# (who, stock, entry, target, stop), scores calls as they finish. Writes data/calls/log.json (facts + links only).
+name: calls-daily
+on:
+  schedule:
+    - cron: "15 2 * * *"    # 07:45 IST (pre-market picks)
+    - cron: "45 6 * * *"    # 12:15 IST
+    - cron: "15 11 * * *"   # 16:45 IST (after the close: outcomes for today)
+    - cron: "30 15 * * *"   # 21:00 IST (evening "stocks to buy tomorrow")
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: calls-daily
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q requests numpy pandas yfinance
+      - run: python tools/calls_daily.py
+      - run: |
+          git config user.name "trend-desk-bot"; git config user.email "bot@users.noreply.github.com"
+          git add data/calls/log.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "calls log $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase -q -X theirs origin main && git push -q && break; sleep 5; done
