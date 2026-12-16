@@ -13514,8 +13514,10 @@ async function pfLive() {
     const old = [...host.children].filter((c) => c !== box && (c.classList.contains('x3-hero') || (c.classList.contains('card') && /Holdings \(|Current value/.test(c.textContent)) || c.querySelector && c.querySelector('#toresults')));
     if (old.length) { const d = document.createElement('details'); d.className = 'info pfl-old'; d.innerHTML = '<summary>Older portfolio view (kept): device-stored holdings, add / import</summary>'; old[old.length - 1].after(d); old.forEach((c) => d.appendChild(c)); } }
   if (!box.dataset.ok) box.innerHTML = '<p class="muted pad">Loading your positions…</p>';
-  let J; try { J = await lvApi('/api/live/pnl', { timeout: 60000 }); } catch (e) { box.innerHTML = `<p class="muted pad">Positions: ${esc(e.message)}</p>`; return; }
+  let J; try { J = await lvApi('/api/live/pnl', { timeout: 60000, fresh: !!PFL.fresh }); } catch (e) { box.innerHTML = `<p class="muted pad">Positions: ${esc(e.message)}</p>`; return; }
   box.dataset.ok = '1';
+  // the saved copy shows at once; a fresh read follows once per opening and redraws (16 Dec: a pre-update copy was shown all session)
+  if (!PFL.fresh && (!PFL.at || Date.now() - PFL.at > 30000)) { PFL.at = Date.now(); setTimeout(() => { PFL.fresh = true; pfLive().finally(() => { PFL.fresh = false; }); }, 50); }
   const T = J.total || {}, H = J.holdings || [], FO = J.fo || [], OP = (J.trades || []).filter((t) => t.state === 'open');
   const US = OP.filter((t) => t.mk === 'US'), CR = OP.filter((t) => t.mk === 'CRYPTO');
   const rs = (v, c = '₹') => (v == null ? '–' : `${v >= 0 ? '+' : '−'}${c}${fmt(Math.abs(v), 0, 'en-IN')}`), cl = (v) => ((v || 0) >= 0 ? 'up' : 'down');
@@ -13528,14 +13530,15 @@ async function pfLive() {
       <span class="pfl-v"><b class="${cl(tt)}">${rs(tt, ccy)}</b>${ttp != null ? `<small class="${cl(tt)}">${ttp >= 0 ? '+' : ''}${fmt(ttp, 1)}%</small>` : ''}<small class="${cl(td)}">today ${rs(td, ccy)}</small></span></button>`;
   let body = '';
   if (PFL.tab === 'in') {
-    const G = {}; H.forEach((h) => { const k = h.system ? (h.system === 'Basket' && h.basket ? 'Basket · ' + h.basket : h.system) : 'No system'; (G[k] = G[k] || []).push(h); });
+    const botOf = (sym) => { const t = OP.find((x) => x.mk === 'NSE' && x.name === sym && /^Top Bottom/.test(x.bot || '')); return t ? t.bot : null; };
+    const G = {}; H.forEach((h) => { const k = h.system ? (h.system === 'Basket' && h.basket ? 'Basket · ' + h.basket : h.system) : (botOf(h.symbol) || 'No system'); (G[k] = G[k] || []).push(h); });
     const gs = Object.entries(G).sort((a, b) => b[1].reduce((s, h) => s + (h.value || 0), 0) - a[1].reduce((s, h) => s + (h.value || 0), 0));
     body = gs.map(([k, L]) => { const v = L.reduce((s, h) => s + (h.value || 0), 0), td = sumN(L, 'today'), u = L.reduce((s, h) => s + (h.unreal || 0), 0), c0 = L.reduce((s, h) => s + (h.avg || 0) * h.qty, 0);
       return `<details class="pfl-g"${PFL.open[k] ? ' open' : ''} data-pfg="${esc(k)}"><summary><span><b>${esc(k)}</b><small>${L.length} · ₹${fmt(v, 0, 'en-IN')}</small></span><span class="pfl-v"><b class="${cl(u)}">${rs(u)}</b><small class="${cl(u)}">${c0 ? (u >= 0 ? '+' : '') + fmt(u / c0 * 100, 1) + '%' : ''}</small><small class="${cl(td)}">today ${rs(td)}</small></span></summary>
         ${L.sort((a, b) => (b.value || 0) - (a.value || 0)).map((h) => row(h.symbol, `${fmt(h.qty, 0, 'en-IN')} × ${fmt(h.avg || 0, 2, 'en-IN')}${h.stop ? ` · stop ${fmt(h.stop, 2, 'en-IN')}${h.ltp ? ` (${fmt((h.ltp / h.stop - 1) * 100, 1)}% away)` : ''}` : ''}${h.since ? ' · since ' + esc(day(h.since)) : ''}`,
           h.ltp, h.chg, h.today, h.unreal, h.avg && h.ltp ? (h.ltp / h.avg - 1) * 100 : null, '₹', 'in:' + h.symbol)).join('')}</details>`; }).join('') || '<p class="muted pad">No holdings on Angel.</p>';
   } else if (PFL.tab === 'fo') {
-    body = FO.map((p) => row(p.tsym, `${p.qty > 0 ? 'long' : 'short'} ${Math.abs(p.qty)} @ ${fmt(p.avg || 0, 2, 'en-IN')} · ${esc(p.bot || 'not a bot position')}`, p.ltp, null, p.pnl, p.pnl, null, '₹', 'fo:' + p.tsym)).join('')
+    body = FO.map((p) => row(p.tsym, `${p.qty > 0 ? 'long' : 'short'} ${Math.abs(p.qty)}${p.avg ? ' @ ' + fmt(p.avg, 2, 'en-IN') : ''} · ${esc(p.bot || 'your own (no bot)')}`, p.ltp, null, p.pnl, p.pnl, null, '₹', 'fo:' + p.tsym)).join('')
       + '<p class="au3-foot">F&amp;O P&amp;L is Angel\'s own figure for the position (today and total are the same for positions opened today).</p>' || '';
     if (!FO.length) body = '<p class="muted pad">No open F&amp;O or MCX positions on Angel.</p>';
   } else {
