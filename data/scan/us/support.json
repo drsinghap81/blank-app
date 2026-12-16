@@ -1,61 +1,61 @@
 {
-"generated": "2026-12-09T22:48+00:00",
-"asof": "2026-12-09",
+"generated": "2026-12-16T22:47+00:00",
+"asof": "2026-12-16",
 "market": "US",
 "rules": "Uptrend (close > SMA50 > SMA200, SMA200 rising over 20 days). Level = old swing (zigzag 6% on closes, last 3 years) that price moved 8%+ above. 'Touched' = first return since: low within 3% of the level, close at or above it (last 5 sessions). 'Near' = close 0-5% above a level not yet revisited. Stop = level - 1 ATR(14). Square of 9: odd squares (1, 9, 25, 49, 81, 121 ...); 'on Sq9' = the level is within 1% of an odd square.",
 "backtest": "2008-26, 3R target vs a stop 1 ATR below the level: breakout retests +0.19R (30,963) vs +0.25R for a random uptrend stock; old swing lows +0.11R vs +0.24R. Worse than random - watch only.",
 "rows": [
 {
-"symbol": "AFG",
-"name": "American Financial Group Inc. Common Stock",
+"symbol": "ACHC",
+"name": "Acadia Healthcare Company Inc. Common Stock",
 "status": "touched",
-"touch_date": "2026-12-09",
+"touch_date": "2026-12-16",
 "days_ago": 0,
-"level": 146.73,
+"level": 31.88,
 "level_kind": "breakout retest",
-"level_date": "2026-08-05",
-"close": 152.11000061035156,
-"above_pct": 3.666601948794823,
-"stop": 143.88,
-"risk_pct": 5.407274328182732,
-"resistance": 163.29,
-"room_r": 1.3592687976836855,
-"sq9": 169,
-"sq9_cross": "13\u00b2",
-"sq9_dist_pct": -13.177517320982801,
-"sq9_gap_pct": 33.136094674556205,
+"level_date": "2026-10-22",
+"close": 34.369998931884766,
+"above_pct": 7.810539010874584,
+"stop": 30.14,
+"risk_pct": 12.292696233153212,
+"resistance": 35.61,
+"room_r": 0.29349155181513836,
+"sq9": 25,
+"sq9_cross": "5\u00b2",
+"sq9_dist_pct": 27.519996643066413,
+"sq9_gap_pct": 96.0,
 "sq9_below": [
 [
-121,
-"11\u00b2"
+9,
+"3\u00b2"
 ]
 ],
 "sq9_above": [
 [
-169,
-"13\u00b2"
+49,
+"7\u00b2"
 ]
 ],
 "sq9_match": false
 },
 {
-"symbol": "APD",
-"name": "Air Products and Chemicals Inc. Common Stock",
+"symbol": "ADP",
+"name": "Automatic Data Processing Inc. Common Stock",
 "status": "touched",
-"touch_date": "2026-12-09",
+"touch_date": "2026-12-16",
 "days_ago": 0,
-"level": 299.3,
+"level": 287.48,
 "level_kind": "breakout retest",
-"level_date": "2025-08-22",
-"close": 309.0199890136719,
-"above_pct": 3.2475782215623195,
-"stop": 292.35,
-"risk_pct": 5.393317003699494,
-"resistance": 314.19,
-"room_r": 0.31020525501922175,
+"level_date": "2026-08-28",
+"close": 304.8900146484375,
+"above_pct": 6.056074508407239,
+"stop": 281.09,
+"risk_pct": 7.806329847268978,
+"resistance": 307.94,
+"room_r": 0.1281468697349154,
 "sq9": 289,
 "sq9_cross": "17\u00b2",
-"sq9_dist_pct": 3.564009616944208,
+"sq9_dist_pct": -0.5259477555958014,
 "sq9_gap_pct": 24.913494809688586,
 "sq9_below": [
 [
@@ -69,625 +69,64 @@
 "19\u00b2"
 ]
 ],
-"sq9_match": false
-},
-{
-"symbol": "AVNT",
-"name": "Avient Corporation Common Stock",
-"status": "touched",
-"touch_date": "2026-12-09",
-"days_ago": 0,
-"level": 42.84,
-"level_kind": "old swing low",
-"level_date": "2026-11-20",
-"close": 45.349998474121094,
-"above_pct": 5.859006331916605,
-"stop": 41.5,
-"risk_pct": 8.497397966608267,
-"resistance": 46.32,
-"room_r": 0.25171497051156483,
-"sq9": 49,
-"sq9_cross": "7\u00b2",
-"sq9_dist_pct": -12.571428260024708,
-"sq9_gap_pct": 65.3061224489796,
-"sq9_below": [
-[
-25,
-"5\u00b2"
-]
-],
-"sq9_above": [
-[
-49,
-"7\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "AZTA",
-"name": "Azenta Inc.",
-"status": "touched",
-"touch_date": "2026-12-09",
-"days_ago": 0,
-"level": 44.8,
-"level_kind": "old swing low",
-"level_date": "2026-11-20",
-"close": 47.0,
-"above_pct": 4.910716072333132,
-"stop": 42.34,
-"risk_pct": 9.909576485584582,
-"resistance": 48.69,
-"room_r": 0.3628552405025581,
-"sq9": 49,
-"sq9_cross": "7\u00b2",
-"sq9_dist_pct": -8.571430128447865,
-"sq9_gap_pct": 65.3061224489796,
-"sq9_below": [
-[
-25,
-"5\u00b2"
-]
-],
-"sq9_above": [
-[
-49,
-"7\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "BLMN",
-"name": "Bloomin' Brands Inc. Common Stock",
-"status": "touched",
-"touch_date": "2026-12-09",
-"days_ago": 0,
-"level": 9.97,
-"level_kind": "old swing low",
-"level_date": "2026-11-20",
-"close": 10.239999771118164,
-"above_pct": 2.7081193265586334,
-"stop": 9.3,
-"risk_pct": 9.151781847633867,
-"resistance": 10.54,
-"room_r": 0.3201222971553091,
-"sq9": 9,
-"sq9_cross": "3\u00b2",
-"sq9_dist_pct": 10.777780744764542,
-"sq9_gap_pct": 177.77777777777777,
-"sq9_below": [
-[
-1,
-"1\u00b2"
-]
-],
-"sq9_above": [
-[
-25,
-"5\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "CERT",
-"name": "Certara Inc. Common Stock",
-"status": "touched",
-"touch_date": "2026-12-09",
-"days_ago": 0,
-"level": 10.55,
-"level_kind": "old swing low",
-"level_date": "2026-11-20",
-"close": 10.869999885559082,
-"above_pct": 3.0331724079516675,
-"stop": 10.03,
-"risk_pct": 7.752001108663642,
-"resistance": 11.03,
-"room_r": 0.18987867951339868,
-"sq9": 9,
-"sq9_cross": "3\u00b2",
-"sq9_dist_pct": 17.22222434149847,
-"sq9_gap_pct": 177.77777777777777,
-"sq9_below": [
-[
-1,
-"1\u00b2"
-]
-],
-"sq9_above": [
-[
-25,
-"5\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "CSL",
-"name": "Carlisle Companies Incorporated Common Stock",
-"status": "touched",
-"touch_date": "2026-12-09",
-"days_ago": 0,
-"level": 388.4,
-"level_kind": "breakout retest",
-"level_date": "2026-06-25",
-"close": 410.92999267578125,
-"above_pct": 5.800720683147476,
-"stop": 376.1,
-"risk_pct": 8.476590578839804,
-"resistance": 418.74,
-"room_r": 0.22421354772613467,
-"sq9": 361,
-"sq9_cross": "19\u00b2",
-"sq9_dist_pct": 7.5900260101064765,
-"sq9_gap_pct": 22.160664819944607,
-"sq9_below": [
-[
-289,
-"17\u00b2"
-]
-],
-"sq9_above": [
-[
-441,
-"21\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "DIN",
-"name": "Dine Brands Global Inc. Common Stock",
-"status": "touched",
-"touch_date": "2026-12-09",
-"days_ago": 0,
-"level": 34.16,
-"level_kind": "old swing low",
-"level_date": "2026-07-08",
-"close": 35.06999969482422,
-"above_pct": 2.663933991443068,
-"stop": 32.91,
-"risk_pct": 6.157073568229842,
-"resistance": 35.84,
-"room_r": 0.3565996219626121,
-"sq9": 49,
-"sq9_cross": "7\u00b2",
-"sq9_dist_pct": -30.28571459711814,
-"sq9_gap_pct": 65.3061224489796,
-"sq9_below": [
-[
-25,
-"5\u00b2"
-]
-],
-"sq9_above": [
-[
-49,
-"7\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "DOCU",
-"name": "DocuSign Inc. Common Stock",
-"status": "touched",
-"touch_date": "2026-12-09",
-"days_ago": 0,
-"level": 81.41,
-"level_kind": "breakout retest",
-"level_date": "2025-07-23",
-"close": 84.31999969482422,
-"above_pct": 3.574494413232965,
-"stop": 76.53,
-"risk_pct": 9.238016803617422,
-"resistance": 85.27,
-"room_r": 0.12195872234558976,
-"sq9": 81,
-"sq9_cross": "9\u00b2",
-"sq9_dist_pct": 0.5061773606288567,
-"sq9_gap_pct": 49.382716049382715,
-"sq9_below": [
-[
-49,
-"7\u00b2"
-]
-],
-"sq9_above": [
-[
-121,
-"11\u00b2"
-]
-],
 "sq9_match": true
 },
 {
-"symbol": "FA",
-"name": "First Advantage Corporation Common Stock",
+"symbol": "AXTA",
+"name": "Axalta Coating Systems Ltd. Common Shares",
 "status": "touched",
-"touch_date": "2026-12-09",
+"touch_date": "2026-12-16",
 "days_ago": 0,
-"level": 21.04,
-"level_kind": "old swing low",
-"level_date": "2026-11-23",
-"close": 22.0,
-"above_pct": 4.56273309267865,
-"stop": 20.24,
-"risk_pct": 8.014930378306994,
-"resistance": 22.28,
-"room_r": 0.1587949406632348,
-"sq9": 25,
-"sq9_cross": "5\u00b2",
-"sq9_dist_pct": -15.839996337890627,
-"sq9_gap_pct": 96.0,
+"level": 35.57,
+"level_kind": "breakout retest",
+"level_date": "2026-02-18",
+"close": 36.81999969482422,
+"above_pct": 3.5141973874739385,
+"stop": 34.58,
+"risk_pct": 6.096259699216445,
+"resistance": 37.4,
+"room_r": 0.2583938212220988,
+"sq9": 49,
+"sq9_cross": "7\u00b2",
+"sq9_dist_pct": -27.408163888113833,
+"sq9_gap_pct": 65.3061224489796,
 "sq9_below": [
-[
-9,
-"3\u00b2"
-]
-],
-"sq9_above": [
 [
 25,
 "5\u00b2"
 ]
 ],
+"sq9_above": [
+[
+49,
+"7\u00b2"
+]
+],
 "sq9_match": false
 },
 {
-"symbol": "GKOS",
-"name": "Glaukos Corporation Common Stock",
+"symbol": "BDX",
+"name": "Becton Dickinson and Company Common Stock",
 "status": "touched",
-"touch_date": "2026-12-09",
+"touch_date": "2026-12-16",
 "days_ago": 0,
-"level": 246.7,
+"level": 195.82,
 "level_kind": "breakout retest",
-"level_date": "2026-11-04",
-"close": 250.88999938964844,
-"above_pct": 1.6984201431852197,
-"stop": 236.3,
-"risk_pct": 5.814016297258718,
-"resistance": 270.14,
-"room_r": 1.3196886538985442,
+"level_date": "2025-01-28",
+"close": 207.58999633789062,
+"above_pct": 6.011913096933763,
+"stop": 190.7,
+"risk_pct": 8.135486473364095,
+"resistance": 221.24,
+"room_r": 0.8082449394413486,
 "sq9": 225,
 "sq9_cross": "15\u00b2",
-"sq9_dist_pct": 9.644443088107636,
+"sq9_dist_pct": -12.969950358072913,
 "sq9_gap_pct": 28.44444444444445,
 "sq9_below": [
 [
 169,
 "13\u00b2"
-]
-],
-"sq9_above": [
-[
-289,
-"17\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "JJSF",
-"name": "J & J Snack Foods Corp. Common Stock",
-"status": "touched",
-"touch_date": "2026-12-09",
-"days_ago": 0,
-"level": 87.06,
-"level_kind": "breakout retest",
-"level_date": "2026-02-27",
-"close": 90.80999755859375,
-"above_pct": 4.307374345463488,
-"stop": 84.02,
-"risk_pct": 7.481477470991571,
-"resistance": 91.91,
-"room_r": 0.16191014376852644,
-"sq9": 81,
-"sq9_cross": "9\u00b2",
-"sq9_dist_pct": 7.481478467399683,
-"sq9_gap_pct": 49.382716049382715,
-"sq9_below": [
-[
-49,
-"7\u00b2"
-]
-],
-"sq9_above": [
-[
-121,
-"11\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "MHK",
-"name": "Mohawk Industries Inc. Common Stock",
-"status": "touched",
-"touch_date": "2026-12-09",
-"days_ago": 0,
-"level": 140.86,
-"level_kind": "old swing low",
-"level_date": "2026-11-20",
-"close": 146.66000366210938,
-"above_pct": 4.117565686941771,
-"stop": 135.87,
-"risk_pct": 7.355693478815651,
-"resistance": 156.6,
-"room_r": 0.9214062975952989,
-"sq9": 121,
-"sq9_cross": "11\u00b2",
-"sq9_dist_pct": 16.413223644918638,
-"sq9_gap_pct": 39.66942148760331,
-"sq9_below": [
-[
-81,
-"9\u00b2"
-]
-],
-"sq9_above": [
-[
-169,
-"13\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "PLUS",
-"name": "ePlus inc. Common Stock",
-"status": "touched",
-"touch_date": "2026-12-09",
-"days_ago": 0,
-"level": 95.96,
-"level_kind": "breakout retest",
-"level_date": "2024-08-30",
-"close": 101.1500015258789,
-"above_pct": 5.408506138935598,
-"stop": 92.18,
-"risk_pct": 8.868725722823568,
-"resistance": 106.34,
-"room_r": 0.5785485455129522,
-"sq9": 81,
-"sq9_cross": "9\u00b2",
-"sq9_dist_pct": 18.46913467218847,
-"sq9_gap_pct": 49.382716049382715,
-"sq9_below": [
-[
-49,
-"7\u00b2"
-]
-],
-"sq9_above": [
-[
-121,
-"11\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "QLYS",
-"name": "Qualys Inc. Common Stock",
-"status": "touched",
-"touch_date": "2026-12-09",
-"days_ago": 0,
-"level": 230.29,
-"level_kind": "breakout retest",
-"level_date": "2026-10-29",
-"close": 242.10000610351562,
-"above_pct": 5.128322185805523,
-"stop": 214.71,
-"risk_pct": 11.314952292942959,
-"resistance": 255.98,
-"room_r": 0.5066891608165404,
-"sq9": 225,
-"sq9_cross": "15\u00b2",
-"sq9_dist_pct": 2.351108127170143,
-"sq9_gap_pct": 28.44444444444445,
-"sq9_below": [
-[
-169,
-"13\u00b2"
-]
-],
-"sq9_above": [
-[
-289,
-"17\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "SAIL",
-"name": "SailPoint Inc. Common Stock",
-"status": "touched",
-"touch_date": "2026-12-09",
-"days_ago": 0,
-"level": 23.63,
-"level_kind": "breakout retest",
-"level_date": "2025-10-06",
-"close": 23.940000534057617,
-"above_pct": 1.3118975213749273,
-"stop": 21.6,
-"risk_pct": 9.786376502621753,
-"resistance": 24.26,
-"room_r": 0.1365851514047177,
-"sq9": 25,
-"sq9_cross": "5\u00b2",
-"sq9_dist_pct": -5.480003356933594,
-"sq9_gap_pct": 96.0,
-"sq9_below": [
-[
-9,
-"3\u00b2"
-]
-],
-"sq9_above": [
-[
-25,
-"5\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "TARS",
-"name": "Tarsus Pharmaceuticals Inc. Common Stock",
-"status": "touched",
-"touch_date": "2026-12-09",
-"days_ago": 0,
-"level": 74.85,
-"level_kind": "breakout retest",
-"level_date": "2026-10-30",
-"close": 77.43000030517578,
-"above_pct": 3.446896304141811,
-"stop": 71.18,
-"risk_pct": 8.065628051217633,
-"resistance": 80.28,
-"room_r": 0.45634907649820156,
-"sq9": 81,
-"sq9_cross": "9\u00b2",
-"sq9_dist_pct": -7.59259447639371,
-"sq9_gap_pct": 49.382716049382715,
-"sq9_below": [
-[
-49,
-"7\u00b2"
-]
-],
-"sq9_above": [
-[
-81,
-"9\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "WMT",
-"name": "Walmart Inc. Common Stock",
-"status": "touched",
-"touch_date": "2026-12-09",
-"days_ago": 0,
-"level": 121.04,
-"level_kind": "breakout retest",
-"level_date": "2026-06-12",
-"close": 126.22000122070312,
-"above_pct": 4.279577219097064,
-"stop": 118.17,
-"risk_pct": 6.380583026176678,
-"resistance": 133.19,
-"room_r": 0.8654546384651786,
-"sq9": 121,
-"sq9_cross": "11\u00b2",
-"sq9_dist_pct": 0.033058607873837076,
-"sq9_gap_pct": 39.66942148760331,
-"sq9_below": [
-[
-81,
-"9\u00b2"
-]
-],
-"sq9_above": [
-[
-169,
-"13\u00b2"
-]
-],
-"sq9_match": true
-},
-{
-"symbol": "XMTR",
-"name": "Xometry Inc. Class A Common Stock",
-"status": "touched",
-"touch_date": "2026-12-09",
-"days_ago": 0,
-"level": 103.72,
-"level_kind": "old swing low",
-"level_date": "2026-11-24",
-"close": 107.83999633789062,
-"above_pct": 3.97222818038796,
-"stop": 96.1,
-"risk_pct": 10.884109687184706,
-"resistance": 111.07,
-"room_r": 0.27518844831798445,
-"sq9": 121,
-"sq9_cross": "11\u00b2",
-"sq9_dist_pct": -14.280990726691634,
-"sq9_gap_pct": 39.66942148760331,
-"sq9_below": [
-[
-81,
-"9\u00b2"
-]
-],
-"sq9_above": [
-[
-121,
-"11\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "ACHC",
-"name": "Acadia Healthcare Company Inc. Common Stock",
-"status": "touched",
-"touch_date": "2026-12-08",
-"days_ago": 1,
-"level": 34.47,
-"level_kind": "old swing low",
-"level_date": "2026-11-19",
-"close": 34.060001373291016,
-"above_pct": -1.1894396080434633,
-"stop": 32.79,
-"risk_pct": 3.7245200528796873,
-"resistance": 35.61,
-"room_r": 1.221846098462993,
-"sq9": 49,
-"sq9_cross": "7\u00b2",
-"sq9_dist_pct": -29.65305873325893,
-"sq9_gap_pct": 65.3061224489796,
-"sq9_below": [
-[
-25,
-"5\u00b2"
-]
-],
-"sq9_above": [
-[
-49,
-"7\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "ANF",
-"name": "Abercrombie & Fitch Company Common Stock",
-"status": "touched",
-"touch_date": "2026-12-08",
-"days_ago": 1,
-"level": 171.09,
-"level_kind": "breakout retest",
-"level_date": "2026-11-04",
-"close": 174.52999877929688,
-"above_pct": 2.0106391460857242,
-"stop": 160.3,
-"risk_pct": 8.154760624567835,
-"resistance": 184.59,
-"room_r": 0.706832601504368,
-"sq9": 169,
-"sq9_cross": "13\u00b2",
-"sq9_dist_pct": 1.2366842236039233,
-"sq9_gap_pct": 33.136094674556205,
-"sq9_below": [
-[
-121,
-"11\u00b2"
 ]
 ],
 "sq9_above": [
@@ -699,386 +138,188 @@
 "sq9_match": false
 },
 {
-"symbol": "ASO",
-"name": "Academy Sports and Outdoors Inc. Common Stock",
+"symbol": "CACI",
+"name": "CACI International Inc. Class A Common Stock",
 "status": "touched",
-"touch_date": "2026-12-08",
-"days_ago": 1,
-"level": 59.09,
-"level_kind": "breakout retest",
-"level_date": "2026-04-15",
-"close": 62.7599983215332,
-"above_pct": 6.21086166774123,
-"stop": 56.17,
-"risk_pct": 10.506461250035482,
-"resistance": 67.42,
-"room_r": 0.7067185910417436,
-"sq9": 49,
-"sq9_cross": "7\u00b2",
-"sq9_dist_pct": 20.591837046097726,
-"sq9_gap_pct": 65.3061224489796,
-"sq9_below": [
-[
-25,
-"5\u00b2"
-]
-],
-"sq9_above": [
-[
-81,
-"9\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "ATEX",
-"name": "Anterix Inc. Common Stock",
-"status": "touched",
-"touch_date": "2026-12-08",
-"days_ago": 1,
-"level": 106.35,
-"level_kind": "breakout retest",
-"level_date": "2026-08-04",
-"close": 111.95999908447266,
-"above_pct": 5.275035910523962,
-"stop": 98.72,
-"risk_pct": 11.821185806238155,
-"resistance": 115.99,
-"room_r": 0.3044955742592645,
-"sq9": 121,
-"sq9_cross": "11\u00b2",
-"sq9_dist_pct": -12.107439277585874,
-"sq9_gap_pct": 39.66942148760331,
-"sq9_below": [
-[
-81,
-"9\u00b2"
-]
-],
-"sq9_above": [
-[
-121,
-"11\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "COLM",
-"name": "Columbia Sportswear Company Common Stock",
-"status": "touched",
-"touch_date": "2026-12-08",
-"days_ago": 1,
-"level": 67.79,
-"level_kind": "breakout retest",
-"level_date": "2026-05-28",
-"close": 71.69000244140625,
-"above_pct": 5.753063096633793,
-"stop": 65.06,
-"risk_pct": 9.244168955348131,
-"resistance": 81.0,
-"room_r": 1.4048278148657845,
-"sq9": 81,
-"sq9_cross": "9\u00b2",
-"sq9_dist_pct": -16.308640845027966,
-"sq9_gap_pct": 49.382716049382715,
-"sq9_below": [
-[
-49,
-"7\u00b2"
-]
-],
-"sq9_above": [
-[
-81,
-"9\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "IVZ",
-"name": "Invesco Ltd Common Stock",
-"status": "touched",
-"touch_date": "2026-12-08",
-"days_ago": 1,
-"level": 27.08,
-"level_kind": "old swing low",
-"level_date": "2026-11-05",
-"close": 29.0,
-"above_pct": 7.090103699051942,
-"stop": 26.06,
-"risk_pct": 10.152709660271707,
-"resistance": 29.44,
-"room_r": 0.14944219539985648,
-"sq9": 25,
-"sq9_cross": "5\u00b2",
-"sq9_dist_pct": 8.31999969482422,
-"sq9_gap_pct": 96.0,
-"sq9_below": [
-[
-9,
-"3\u00b2"
-]
-],
-"sq9_above": [
-[
-49,
-"7\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "KOD",
-"name": "Kodiak Sciences Inc Common Stock",
-"status": "touched",
-"touch_date": "2026-12-08",
-"days_ago": 1,
-"level": 111.19,
-"level_kind": "breakout retest",
-"level_date": "2026-11-13",
-"close": 115.04000091552734,
-"above_pct": 3.4625401471233275,
-"stop": 104.96,
-"risk_pct": 8.75906366009077,
-"resistance": 123.0,
-"room_r": 0.7899624690189309,
-"sq9": 121,
-"sq9_cross": "11\u00b2",
-"sq9_dist_pct": -8.107435998837808,
-"sq9_gap_pct": 39.66942148760331,
-"sq9_below": [
-[
-81,
-"9\u00b2"
-]
-],
-"sq9_above": [
-[
-121,
-"11\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "KSS",
-"name": "Kohl's Corporation Common Stock",
-"status": "touched",
-"touch_date": "2026-12-08",
-"days_ago": 1,
-"level": 23.85,
-"level_kind": "breakout retest",
-"level_date": "2024-06-03",
-"close": 24.200000762939453,
-"above_pct": 1.4675068170718397,
-"stop": 22.33,
-"risk_pct": 7.733176459355295,
-"resistance": 24.5,
-"room_r": 0.16030491949569986,
-"sq9": 25,
-"sq9_cross": "5\u00b2",
-"sq9_dist_pct": -4.599998474121092,
-"sq9_gap_pct": 96.0,
-"sq9_below": [
-[
-9,
-"3\u00b2"
-]
-],
-"sq9_above": [
-[
-25,
-"5\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "KVYO",
-"name": "Klaviyo Inc. Series A Common Stock",
-"status": "touched",
-"touch_date": "2026-12-08",
-"days_ago": 1,
-"level": 21.8,
+"touch_date": "2026-12-16",
+"days_ago": 0,
+"level": 680.5,
 "level_kind": "breakout retest",
 "level_date": "2026-11-02",
-"close": 23.329999923706055,
-"above_pct": 7.018352019226071,
-"stop": 20.43,
-"risk_pct": 12.439840879635423,
-"resistance": 24.55,
-"room_r": 0.42036836311486747,
-"sq9": 25,
-"sq9_cross": "5\u00b2",
-"sq9_dist_pct": -12.800003051757812,
-"sq9_gap_pct": 96.0,
+"close": 690.3300170898438,
+"above_pct": 1.4445285951276698,
+"stop": 659.53,
+"risk_pct": 4.461223179457519,
+"resistance": 735.69,
+"room_r": 1.4728624756339415,
+"sq9": 729,
+"sq9_cross": "27\u00b2",
+"sq9_dist_pct": -6.652949245541839,
+"sq9_gap_pct": 15.36351165980796,
 "sq9_below": [
 [
-9,
-"3\u00b2"
+625,
+"25\u00b2"
 ]
 ],
 "sq9_above": [
 [
-25,
-"5\u00b2"
+729,
+"27\u00b2"
 ]
 ],
 "sq9_match": false
 },
 {
-"symbol": "LBRX",
-"name": "LB Pharmaceuticals Inc Common Stock",
+"symbol": "CHD",
+"name": "Church & Dwight Company Inc. Common Stock",
 "status": "touched",
-"touch_date": "2026-12-08",
-"days_ago": 1,
-"level": 38.85,
-"level_kind": "old swing low",
-"level_date": "2026-11-20",
-"close": 41.0099983215332,
-"above_pct": 5.5598453854533325,
-"stop": 36.22,
-"risk_pct": 11.670323741664435,
-"resistance": 44.1,
-"room_r": 0.645633186343401,
-"sq9": 49,
-"sq9_cross": "7\u00b2",
-"sq9_dist_pct": -20.7142888283243,
-"sq9_gap_pct": 65.3061224489796,
-"sq9_below": [
-[
-25,
-"5\u00b2"
-]
-],
-"sq9_above": [
-[
-49,
-"7\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "LTH",
-"name": "Life Time Group Holdings Inc. Common Stock",
-"status": "touched",
-"touch_date": "2026-12-08",
-"days_ago": 1,
-"level": 45.73,
+"touch_date": "2026-12-16",
+"days_ago": 0,
+"level": 105.26,
 "level_kind": "breakout retest",
-"level_date": "2026-08-24",
-"close": 45.599998474121094,
-"above_pct": -0.2842796182299656,
-"stop": 44.01,
-"risk_pct": 3.4824536229239866,
-"resistance": 49.62,
-"room_r": 2.5314883490526183,
-"sq9": 49,
-"sq9_cross": "7\u00b2",
-"sq9_dist_pct": -6.673470321966679,
-"sq9_gap_pct": 65.3061224489796,
-"sq9_below": [
-[
-25,
-"5\u00b2"
-]
-],
-"sq9_above": [
-[
-49,
-"7\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "TAC",
-"name": "TransAlta Corporation Ordinary Shares",
-"status": "touched",
-"touch_date": "2026-12-08",
-"days_ago": 1,
-"level": 13.7,
-"level_kind": "old swing low",
-"level_date": "2025-11-21",
-"close": 14.420000076293945,
-"above_pct": 5.255476474838217,
-"stop": 13.14,
-"risk_pct": 8.90380532678594,
-"resistance": 14.61,
-"room_r": 0.14798296448734835,
-"sq9": 25,
-"sq9_cross": "5\u00b2",
-"sq9_dist_pct": -45.20000076293945,
-"sq9_gap_pct": 96.0,
-"sq9_below": [
-[
-9,
-"3\u00b2"
-]
-],
-"sq9_above": [
-[
-25,
-"5\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "APG",
-"name": "APi Group Corporation Common Stock",
-"status": "touched",
-"touch_date": "2026-12-07",
-"days_ago": 2,
-"level": 43.68,
-"level_kind": "breakout retest",
-"level_date": "2026-06-09",
-"close": 45.08000183105469,
-"above_pct": 3.2051316760476567,
-"stop": 42.01,
-"risk_pct": 6.817247914355818,
-"resistance": 46.37,
-"room_r": 0.41975484871993796,
-"sq9": 49,
-"sq9_cross": "7\u00b2",
-"sq9_dist_pct": -10.857142234335138,
-"sq9_gap_pct": 65.3061224489796,
-"sq9_below": [
-[
-25,
-"5\u00b2"
-]
-],
-"sq9_above": [
-[
-49,
-"7\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "ARCB",
-"name": "ArcBest Corporation Common Stock",
-"status": "touched",
-"touch_date": "2026-12-07",
-"days_ago": 2,
-"level": 127.91,
-"level_kind": "old swing low",
-"level_date": "2026-11-06",
-"close": 134.91000366210938,
-"above_pct": 5.472597763730347,
-"stop": 121.03,
-"risk_pct": 10.292045429978502,
-"resistance": 136.62,
-"room_r": 0.12315387790236104,
+"level_date": "2026-02-23",
+"close": 109.97000122070312,
+"above_pct": 4.474633278438311,
+"stop": 103.25,
+"risk_pct": 6.106859531172082,
+"resistance": 112.25,
+"room_r": 0.3395020914703002,
 "sq9": 121,
 "sq9_cross": "11\u00b2",
-"sq9_dist_pct": 5.710746828189572,
+"sq9_dist_pct": -13.008262697330187,
+"sq9_gap_pct": 39.66942148760331,
+"sq9_below": [
+[
+81,
+"9\u00b2"
+]
+],
+"sq9_above": [
+[
+121,
+"11\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "CHKP",
+"name": "Check Point Software Technologies Ltd. Ordinary Shares",
+"status": "touched",
+"touch_date": "2026-12-16",
+"days_ago": 0,
+"level": 159.84,
+"level_kind": "breakout retest",
+"level_date": "2026-10-27",
+"close": 165.1999969482422,
+"above_pct": 3.3533538120339434,
+"stop": 152.99,
+"risk_pct": 7.391905022243661,
+"resistance": 181.75,
+"room_r": 1.3552882252310405,
+"sq9": 169,
+"sq9_cross": "13\u00b2",
+"sq9_dist_pct": -5.420120510123894,
+"sq9_gap_pct": 33.136094674556205,
+"sq9_below": [
+[
+121,
+"11\u00b2"
+]
+],
+"sq9_above": [
+[
+169,
+"13\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "CVCO",
+"name": "Cavco Industries Inc. Common Stock When Issued",
+"status": "touched",
+"touch_date": "2026-12-16",
+"days_ago": 0,
+"level": 630.48,
+"level_kind": "old swing low",
+"level_date": "2026-11-17",
+"close": 644.8599853515625,
+"above_pct": 2.28080277380438,
+"stop": 607.85,
+"risk_pct": 5.739616544602755,
+"resistance": 678.73,
+"room_r": 0.9150963564767355,
+"sq9": 625,
+"sq9_cross": "25\u00b2",
+"sq9_dist_pct": 0.8767968749999966,
+"sq9_gap_pct": 16.64000000000001,
+"sq9_below": [
+[
+529,
+"23\u00b2"
+]
+],
+"sq9_above": [
+[
+729,
+"27\u00b2"
+]
+],
+"sq9_match": true
+},
+{
+"symbol": "DEO",
+"name": "Diageo plc Common Stock",
+"status": "touched",
+"touch_date": "2026-12-16",
+"days_ago": 0,
+"level": 97.11,
+"level_kind": "breakout retest",
+"level_date": "2026-08-10",
+"close": 99.11000061035156,
+"above_pct": 2.059520118864877,
+"stop": 95.33,
+"risk_pct": 3.818267970744693,
+"resistance": 102.14,
+"room_r": 0.800679243696246,
+"sq9": 121,
+"sq9_cross": "11\u00b2",
+"sq9_dist_pct": -19.743801148469785,
+"sq9_gap_pct": 39.66942148760331,
+"sq9_below": [
+[
+81,
+"9\u00b2"
+]
+],
+"sq9_above": [
+[
+121,
+"11\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "DIS",
+"name": "Walt Disney Company (The) Common Stock",
+"status": "touched",
+"touch_date": "2026-12-16",
+"days_ago": 0,
+"level": 122.82,
+"level_kind": "breakout retest",
+"level_date": "2024-04-02",
+"close": 126.23999786376953,
+"above_pct": 2.7845612908672157,
+"stop": 120.23,
+"risk_pct": 4.761310622047343,
+"resistance": 134.39,
+"room_r": 1.355920404676741,
+"sq9": 121,
+"sq9_cross": "11\u00b2",
+"sq9_dist_pct": 1.5041319791935681,
 "sq9_gap_pct": 39.66942148760331,
 "sq9_below": [
 [
@@ -1095,23 +336,56 @@
 "sq9_match": false
 },
 {
-"symbol": "ATRC",
-"name": "AtriCure Inc. Common Stock",
+"symbol": "DLTR",
+"name": "Dollar Tree Inc. Common Stock",
 "status": "touched",
-"touch_date": "2026-12-07",
-"days_ago": 2,
-"level": 60.77,
+"touch_date": "2026-12-16",
+"days_ago": 0,
+"level": 136.75,
 "level_kind": "breakout retest",
-"level_date": "2026-09-24",
-"close": 59.5099983215332,
-"above_pct": -2.0733949757104186,
-"stop": 57.27,
-"risk_pct": 3.7616696273908623,
-"resistance": 60.77,
-"room_r": 0.5628603972985012,
+"level_date": "2026-08-24",
+"close": 146.7100067138672,
+"above_pct": 7.283368712151517,
+"stop": 131.29,
+"risk_pct": 10.511361302127654,
+"resistance": 150.02,
+"room_r": 0.21463916607710917,
+"sq9": 121,
+"sq9_cross": "11\u00b2",
+"sq9_dist_pct": 13.016528925619841,
+"sq9_gap_pct": 39.66942148760331,
+"sq9_below": [
+[
+81,
+"9\u00b2"
+]
+],
+"sq9_above": [
+[
+169,
+"13\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "EXLS",
+"name": "ExlService Holdings Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-16",
+"days_ago": 0,
+"level": 41.17,
+"level_kind": "old swing low",
+"level_date": "2026-11-19",
+"close": 42.38999938964844,
+"above_pct": 2.963325904695746,
+"stop": 40.1,
+"risk_pct": 5.398849597436495,
+"resistance": 43.38,
+"room_r": 0.4325848362032252,
 "sq9": 49,
 "sq9_cross": "7\u00b2",
-"sq9_dist_pct": 24.020409097476893,
+"sq9_dist_pct": -15.979595573580996,
 "sq9_gap_pct": 65.3061224489796,
 "sq9_below": [
 [
@@ -1121,195 +395,129 @@
 ],
 "sq9_above": [
 [
-81,
-"9\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "CRWD",
-"name": "CrowdStrike Holdings Inc. Class A Common Stock",
-"status": "touched",
-"touch_date": "2026-12-07",
-"days_ago": 2,
-"level": 243.46,
-"level_kind": "breakout retest",
-"level_date": "2026-11-19",
-"close": 246.3699951171875,
-"above_pct": 1.1952634203039159,
-"stop": 225.53,
-"risk_pct": 8.45936934029764,
-"resistance": 268.02,
-"room_r": 1.0388000849282664,
-"sq9": 225,
-"sq9_cross": "15\u00b2",
-"sq9_dist_pct": 8.20444742838542,
-"sq9_gap_pct": 28.44444444444445,
-"sq9_below": [
-[
-169,
-"13\u00b2"
-]
-],
-"sq9_above": [
-[
-289,
-"17\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "CYRX",
-"name": "CryoPort Inc. Common Stock",
-"status": "touched",
-"touch_date": "2026-12-07",
-"days_ago": 2,
-"level": 18.78,
-"level_kind": "old swing low",
-"level_date": "2026-11-25",
-"close": 19.3799991607666,
-"above_pct": 3.194879937079831,
-"stop": 17.89,
-"risk_pct": 7.692016384640055,
-"resistance": 20.74,
-"room_r": 0.9123157000730865,
-"sq9": 25,
-"sq9_cross": "5\u00b2",
-"sq9_dist_pct": -24.879997253417972,
-"sq9_gap_pct": 96.0,
-"sq9_below": [
-[
-9,
-"3\u00b2"
-]
-],
-"sq9_above": [
-[
-25,
-"5\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "LEVI",
-"name": "Levi Strauss & Co Class A Common Stock",
-"status": "touched",
-"touch_date": "2026-12-07",
-"days_ago": 2,
-"level": 22.76,
-"level_kind": "old swing low",
-"level_date": "2026-11-20",
-"close": 23.229999542236328,
-"above_pct": 2.065023324376236,
-"stop": 22.04,
-"risk_pct": 5.119607218249089,
-"resistance": 24.17,
-"room_r": 0.7903914913622807,
-"sq9": 25,
-"sq9_cross": "5\u00b2",
-"sq9_dist_pct": -8.959999084472658,
-"sq9_gap_pct": 96.0,
-"sq9_below": [
-[
-9,
-"3\u00b2"
-]
-],
-"sq9_above": [
-[
-25,
-"5\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "OKTA",
-"name": "Okta Inc. Class A Common Stock",
-"status": "touched",
-"touch_date": "2026-12-07",
-"days_ago": 2,
-"level": 206.85,
-"level_kind": "breakout retest",
-"level_date": "2026-11-19",
-"close": 208.55999755859375,
-"above_pct": 0.8266818489830685,
-"stop": 187.85,
-"risk_pct": 9.92889683485686,
-"resistance": 223.47,
-"room_r": 0.7200219543728846,
-"sq9": 225,
-"sq9_cross": "15\u00b2",
-"sq9_dist_pct": -8.066663953993059,
-"sq9_gap_pct": 28.44444444444445,
-"sq9_below": [
-[
-169,
-"13\u00b2"
-]
-],
-"sq9_above": [
-[
-225,
-"15\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "ORKA",
-"name": "Oruka Therapeutics Inc. Common Stock",
-"status": "touched",
-"touch_date": "2026-12-07",
-"days_ago": 2,
-"level": 95.74,
-"level_kind": "old swing low",
-"level_date": "2026-11-18",
-"close": 95.5999984741211,
-"above_pct": -0.14622873696701344,
-"stop": 90.12,
-"risk_pct": 5.7269887931922225,
-"resistance": 97.73,
-"room_r": 0.38904190253667154,
-"sq9": 81,
-"sq9_cross": "9\u00b2",
-"sq9_dist_pct": 18.19752822687597,
-"sq9_gap_pct": 49.382716049382715,
-"sq9_below": [
-[
 49,
 "7\u00b2"
 ]
 ],
-"sq9_above": [
+"sq9_match": false
+},
+{
+"symbol": "EXR",
+"name": "Extra Space Storage Inc Common Stock",
+"status": "touched",
+"touch_date": "2026-12-16",
+"days_ago": 0,
+"level": 146.95,
+"level_kind": "breakout retest",
+"level_date": "2026-04-20",
+"close": 155.11000061035156,
+"above_pct": 5.552911760170676,
+"stop": 144.09,
+"risk_pct": 7.106479145424627,
+"resistance": 161.28,
+"room_r": 0.5597456790011145,
+"sq9": 169,
+"sq9_cross": "13\u00b2",
+"sq9_dist_pct": -13.04733908388036,
+"sq9_gap_pct": 33.136094674556205,
+"sq9_below": [
 [
 121,
 "11\u00b2"
 ]
 ],
+"sq9_above": [
+[
+169,
+"13\u00b2"
+]
+],
 "sq9_match": false
 },
 {
-"symbol": "PI",
-"name": "Impinj Inc. Common Stock",
+"symbol": "FSV",
+"name": "FirstService Corporation Common Shares",
 "status": "touched",
-"touch_date": "2026-12-07",
-"days_ago": 2,
-"level": 175.32,
+"touch_date": "2026-12-16",
+"days_ago": 0,
+"level": 146.53,
 "level_kind": "breakout retest",
-"level_date": "2026-11-12",
-"close": 188.88999938964844,
-"above_pct": 7.740127480336434,
-"stop": 162.4,
-"risk_pct": 14.024787641699865,
-"resistance": 192.14,
-"room_r": 0.1226812243980238,
+"level_date": "2026-08-19",
+"close": 151.6999969482422,
+"above_pct": 3.5282865024330867,
+"stop": 143.17,
+"risk_pct": 5.621998849103049,
+"resistance": 162.57,
+"room_r": 1.2745404823693907,
 "sq9": 169,
 "sq9_cross": "13\u00b2",
-"sq9_dist_pct": 3.739649304271442,
+"sq9_dist_pct": -13.295858710475217,
+"sq9_gap_pct": 33.136094674556205,
+"sq9_below": [
+[
+121,
+"11\u00b2"
+]
+],
+"sq9_above": [
+[
+169,
+"13\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "HEI",
+"name": "Heico Corporation Common Stock",
+"status": "touched",
+"touch_date": "2026-12-16",
+"days_ago": 0,
+"level": 322.8,
+"level_kind": "old swing low",
+"level_date": "2026-11-20",
+"close": 336.54998779296875,
+"above_pct": 4.259603630722175,
+"stop": 312.21,
+"risk_pct": 7.231469980047011,
+"resistance": 348.18,
+"room_r": 0.47786335762438004,
+"sq9": 361,
+"sq9_cross": "19\u00b2",
+"sq9_dist_pct": -10.58172083297264,
+"sq9_gap_pct": 22.160664819944607,
+"sq9_below": [
+[
+289,
+"17\u00b2"
+]
+],
+"sq9_above": [
+[
+361,
+"19\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "ICE",
+"name": "Intercontinental Exchange Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-16",
+"days_ago": 0,
+"level": 167.79,
+"level_kind": "breakout retest",
+"level_date": "2026-04-08",
+"close": 173.58999633789062,
+"above_pct": 3.456703786778892,
+"stop": 164.71,
+"risk_pct": 5.117861348935094,
+"resistance": 176.36,
+"room_r": 0.31179362333832633,
+"sq9": 169,
+"sq9_cross": "13\u00b2",
+"sq9_dist_pct": -0.7159803040634238,
 "sq9_gap_pct": 33.136094674556205,
 "sq9_below": [
 [
@@ -1323,26 +531,59 @@
 "15\u00b2"
 ]
 ],
+"sq9_match": true
+},
+{
+"symbol": "JAZZ",
+"name": "Jazz Pharmaceuticals plc Common Stock (Ireland)",
+"status": "touched",
+"touch_date": "2026-12-16",
+"days_ago": 0,
+"level": 230.26,
+"level_kind": "old swing low",
+"level_date": "2026-11-20",
+"close": 236.00999450683594,
+"above_pct": 2.4971771637166906,
+"stop": 223.18,
+"risk_pct": 5.435000371339971,
+"resistance": 240.06,
+"room_r": 0.31573692687779603,
+"sq9": 225,
+"sq9_cross": "15\u00b2",
+"sq9_dist_pct": 2.337775336371517,
+"sq9_gap_pct": 28.44444444444445,
+"sq9_below": [
+[
+169,
+"13\u00b2"
+]
+],
+"sq9_above": [
+[
+289,
+"17\u00b2"
+]
+],
 "sq9_match": false
 },
 {
-"symbol": "RL",
-"name": "Ralph Lauren Corporation Common Stock",
+"symbol": "KRYS",
+"name": "Krystal Biotech Inc. Common Stock",
 "status": "touched",
-"touch_date": "2026-12-07",
-"days_ago": 2,
-"level": 376.56,
-"level_kind": "old swing low",
-"level_date": "2026-11-06",
-"close": 391.9200134277344,
-"above_pct": 4.079035470768666,
-"stop": 363.92,
-"risk_pct": 7.144683676754882,
-"resistance": 399.61,
-"room_r": 0.27462767946270683,
+"touch_date": "2026-12-16",
+"days_ago": 0,
+"level": 332.29,
+"level_kind": "breakout retest",
+"level_date": "2026-10-30",
+"close": 339.29998779296875,
+"above_pct": 2.1095967581881814,
+"stop": 320.34,
+"risk_pct": 5.588306998906334,
+"resistance": 362.46,
+"room_r": 1.2214467076563245,
 "sq9": 361,
 "sq9_cross": "19\u00b2",
-"sq9_dist_pct": 4.310248631189406,
+"sq9_dist_pct": -7.95290622024325,
 "sq9_gap_pct": 22.160664819944607,
 "sq9_below": [
 [
@@ -1352,30 +593,129 @@
 ],
 "sq9_above": [
 [
-441,
-"21\u00b2"
+361,
+"19\u00b2"
 ]
 ],
 "sq9_match": false
 },
 {
-"symbol": "RPD",
-"name": "Rapid7 Inc. Common Stock",
+"symbol": "MCK",
+"name": "McKesson Corporation Common Stock",
 "status": "touched",
-"touch_date": "2026-12-07",
-"days_ago": 2,
-"level": 16.7,
+"touch_date": "2026-12-16",
+"days_ago": 0,
+"level": 995.69,
 "level_kind": "breakout retest",
-"level_date": "2025-12-10",
-"close": 16.850000381469727,
-"above_pct": 0.8982012675301965,
-"stop": 15.22,
-"risk_pct": 9.700720350338942,
-"resistance": 17.93,
-"room_r": 0.6607236081028648,
+"level_date": "2026-03-03",
+"close": 1036.5799560546875,
+"above_pct": 4.106695207646971,
+"stop": 975.58,
+"risk_pct": 5.885213532378753,
+"resistance": 1105.04,
+"room_r": 1.1222054917184006,
+"sq9": 961,
+"sq9_cross": "31\u00b2",
+"sq9_dist_pct": 3.6097817316759873,
+"sq9_gap_pct": 13.319458896982317,
+"sq9_below": [
+[
+841,
+"29\u00b2"
+]
+],
+"sq9_above": [
+[
+1089,
+"33\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "MRSH",
+"name": "Marsh Common Stock",
+"status": "touched",
+"touch_date": "2026-12-16",
+"days_ago": 0,
+"level": 197.78,
+"level_kind": "old swing low",
+"level_date": "2025-08-01",
+"close": 206.74000549316406,
+"above_pct": 4.530289599134685,
+"stop": 193.38,
+"risk_pct": 6.463434689241443,
+"resistance": 211.21,
+"room_r": 0.3345182017319195,
+"sq9": 225,
+"sq9_cross": "15\u00b2",
+"sq9_dist_pct": -12.097778320312502,
+"sq9_gap_pct": 28.44444444444445,
+"sq9_below": [
+[
+169,
+"13\u00b2"
+]
+],
+"sq9_above": [
+[
+225,
+"15\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "OUT",
+"name": "OUTFRONT Media Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-16",
+"days_ago": 0,
+"level": 31.17,
+"level_kind": "old swing low",
+"level_date": "2026-11-20",
+"close": 31.920000076293945,
+"above_pct": 2.4061597631191756,
+"stop": 30.43,
+"risk_pct": 4.660087452071182,
+"resistance": 33.6,
+"room_r": 1.1294107496801025,
 "sq9": 25,
 "sq9_cross": "5\u00b2",
-"sq9_dist_pct": -33.19999694824218,
+"sq9_dist_pct": 24.68000030517579,
+"sq9_gap_pct": 96.0,
+"sq9_below": [
+[
+9,
+"3\u00b2"
+]
+],
+"sq9_above": [
+[
+49,
+"7\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "PAR",
+"name": "PAR Technology Corporation Common Stock",
+"status": "touched",
+"touch_date": "2026-12-16",
+"days_ago": 0,
+"level": 20.6,
+"level_kind": "old swing low",
+"level_date": "2026-11-20",
+"close": 20.81999969482422,
+"above_pct": 1.0679578120415423,
+"stop": 19.47,
+"risk_pct": 6.483837032696316,
+"resistance": 21.87,
+"room_r": 0.7778161620779589,
+"sq9": 25,
+"sq9_cross": "5\u00b2",
+"sq9_dist_pct": -17.599998474121094,
 "sq9_gap_pct": 96.0,
 "sq9_below": [
 [
@@ -1387,6 +727,138 @@
 [
 25,
 "5\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "PNRG",
+"name": "PrimeEnergy Resources Corporation Common Stock",
+"status": "touched",
+"touch_date": "2026-12-16",
+"days_ago": 0,
+"level": 219.15,
+"level_kind": "breakout retest",
+"level_date": "2026-10-13",
+"close": 223.2899932861328,
+"above_pct": 1.8891168172260997,
+"stop": 209.95,
+"risk_pct": 5.974611774984795,
+"resistance": 227.0,
+"room_r": 0.2780966417500433,
+"sq9": 225,
+"sq9_cross": "15\u00b2",
+"sq9_dist_pct": -2.6000027126736103,
+"sq9_gap_pct": 28.44444444444445,
+"sq9_below": [
+[
+169,
+"13\u00b2"
+]
+],
+"sq9_above": [
+[
+225,
+"15\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "PRCH",
+"name": "Porch Group Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-16",
+"days_ago": 0,
+"level": 21.56,
+"level_kind": "breakout retest",
+"level_date": "2026-11-04",
+"close": 22.790000915527344,
+"above_pct": 5.705016141247832,
+"stop": 20.48,
+"risk_pct": 10.123181622385202,
+"resistance": 24.18,
+"room_r": 0.6024947101956061,
+"sq9": 25,
+"sq9_cross": "5\u00b2",
+"sq9_dist_pct": -13.760002136230465,
+"sq9_gap_pct": 96.0,
+"sq9_below": [
+[
+9,
+"3\u00b2"
+]
+],
+"sq9_above": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "REGN",
+"name": "Regeneron Pharmaceuticals Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-16",
+"days_ago": 0,
+"level": 973.36,
+"level_kind": "breakout retest",
+"level_date": "2026-11-03",
+"close": 1022.52001953125,
+"above_pct": 5.050550147891242,
+"stop": 947.43,
+"risk_pct": 7.34359470768744,
+"resistance": 1068.0,
+"room_r": 0.605675141828615,
+"sq9": 961,
+"sq9_cross": "31\u00b2",
+"sq9_dist_pct": 1.2861587254487494,
+"sq9_gap_pct": 13.319458896982317,
+"sq9_below": [
+[
+841,
+"29\u00b2"
+]
+],
+"sq9_above": [
+[
+1089,
+"33\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "ROIV",
+"name": "Roivant Sciences Ltd. Common Shares",
+"status": "touched",
+"touch_date": "2026-12-16",
+"days_ago": 0,
+"level": 41.85,
+"level_kind": "breakout retest",
+"level_date": "2026-11-11",
+"close": 42.47999954223633,
+"above_pct": 1.5053789512198268,
+"stop": 40.27,
+"risk_pct": 5.190679766718997,
+"resistance": 47.19,
+"room_r": 2.136053288596641,
+"sq9": 49,
+"sq9_cross": "7\u00b2",
+"sq9_dist_pct": -14.591839848732457,
+"sq9_gap_pct": 65.3061224489796,
+"sq9_below": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_above": [
+[
+49,
+"7\u00b2"
 ]
 ],
 "sq9_match": false
@@ -1395,20 +867,20 @@
 "symbol": "SG",
 "name": "Sweetgreen Inc. Class A Common Stock",
 "status": "touched",
-"touch_date": "2026-12-07",
-"days_ago": 2,
-"level": 13.06,
-"level_kind": "breakout retest",
-"level_date": "2026-11-18",
-"close": 13.319999694824219,
-"above_pct": 1.9908060249139714,
-"stop": 12.25,
-"risk_pct": 8.01050492126234,
-"resistance": 14.39,
-"room_r": 1.0028129518233244,
+"touch_date": "2026-12-16",
+"days_ago": 0,
+"level": 12.11,
+"level_kind": "old swing low",
+"level_date": "2026-11-16",
+"close": 12.5,
+"above_pct": 3.220481869359215,
+"stop": 11.29,
+"risk_pct": 9.686859130859371,
+"resistance": 12.66,
+"room_r": 0.1321376477148501,
 "sq9": 9,
 "sq9_cross": "3\u00b2",
-"sq9_dist_pct": 45.111115773518875,
+"sq9_dist_pct": 34.55555174085829,
 "sq9_gap_pct": 177.77777777777777,
 "sq9_below": [
 [
@@ -1425,56 +897,56 @@
 "sq9_match": false
 },
 {
-"symbol": "SMMT",
-"name": "Summit Therapeutics Inc. Common Stock ",
+"symbol": "TNL",
+"name": "Travel   Leisure Co. Common  Stock",
 "status": "touched",
-"touch_date": "2026-12-07",
-"days_ago": 2,
-"level": 26.38,
+"touch_date": "2026-12-16",
+"days_ago": 0,
+"level": 78.04,
 "level_kind": "breakout retest",
-"level_date": "2026-04-21",
-"close": 25.700000762939453,
-"above_pct": -2.5777043952240564,
-"stop": 23.87,
-"risk_pct": 7.109511409814317,
-"resistance": 25.98,
-"room_r": 0.15324391768463286,
-"sq9": 25,
-"sq9_cross": "5\u00b2",
-"sq9_dist_pct": 5.519996643066416,
-"sq9_gap_pct": 96.0,
+"level_date": "2026-06-26",
+"close": 79.08000183105469,
+"above_pct": 1.3326510806337177,
+"stop": 75.72,
+"risk_pct": 4.248863963664706,
+"resistance": 85.72,
+"room_r": 1.9761892945246435,
+"sq9": 81,
+"sq9_cross": "9\u00b2",
+"sq9_dist_pct": -3.6543198573736446,
+"sq9_gap_pct": 49.382716049382715,
 "sq9_below": [
-[
-9,
-"3\u00b2"
-]
-],
-"sq9_above": [
 [
 49,
 "7\u00b2"
 ]
 ],
+"sq9_above": [
+[
+81,
+"9\u00b2"
+]
+],
 "sq9_match": false
 },
 {
-"symbol": "TLN",
-"name": "Talen Energy Corporation Common Stock",
+"symbol": "TYL",
+"name": "Tyler Technologies Inc. Common Stock",
 "status": "touched",
-"touch_date": "2026-12-07",
-"days_ago": 2,
-"level": 365.07,
+"touch_date": "2026-12-16",
+"days_ago": 0,
+"level": 379.27,
 "level_kind": "breakout retest",
-"level_date": "2026-08-12",
-"close": 378.55999755859375,
-"above_pct": 3.6951789968312942,
-"stop": 347.04,
-"risk_pct": 8.325474339826687,
-"resistance": 386.68,
-"room_r": 0.2576392708263018,
+"level_date": "2026-09-03",
+"close": 402.9800109863281,
+"above_pct": 6.251489086789186,
+"stop": 367.26,
+"risk_pct": 8.864854980815872,
+"resistance": 430.37,
+"room_r": 0.7667197330773777,
 "sq9": 361,
 "sq9_cross": "19\u00b2",
-"sq9_dist_pct": 1.1274258515841407,
+"sq9_dist_pct": 5.060938784950664,
 "sq9_gap_pct": 22.160664819944607,
 "sq9_below": [
 [
@@ -1491,28 +963,28 @@
 "sq9_match": false
 },
 {
-"symbol": "TNL",
-"name": "Travel   Leisure Co. Common  Stock",
+"symbol": "USFD",
+"name": "US Foods Holding Corp. Common Stock",
 "status": "touched",
-"touch_date": "2026-12-07",
-"days_ago": 2,
-"level": 78.74,
+"touch_date": "2026-12-16",
+"days_ago": 0,
+"level": 104.29,
 "level_kind": "breakout retest",
-"level_date": "2026-04-14",
-"close": 83.31999969482422,
-"above_pct": 5.816614116473162,
-"stop": 76.44,
-"risk_pct": 8.260752336214294,
-"resistance": 86.32,
-"room_r": 0.43586539806768,
-"sq9": 81,
-"sq9_cross": "9\u00b2",
-"sq9_dist_pct": -2.790126094111689,
-"sq9_gap_pct": 49.382716049382715,
+"level_date": "2026-07-02",
+"close": 108.91000366210938,
+"above_pct": 4.4299575280703385,
+"stop": 101.7,
+"risk_pct": 6.615720709308592,
+"resistance": 110.94,
+"room_r": 0.28174151231404826,
+"sq9": 121,
+"sq9_cross": "11\u00b2",
+"sq9_dist_pct": -13.809916598737736,
+"sq9_gap_pct": 39.66942148760331,
 "sq9_below": [
 [
-49,
-"7\u00b2"
+81,
+"9\u00b2"
 ]
 ],
 "sq9_above": [
@@ -1524,320 +996,23 @@
 "sq9_match": false
 },
 {
-"symbol": "AMPH",
-"name": "Amphastar Pharmaceuticals Inc. Common Stock",
+"symbol": "V",
+"name": "Visa Inc.",
 "status": "touched",
-"touch_date": "2026-12-04",
-"days_ago": 3,
-"level": 27.83,
-"level_kind": "breakout retest",
-"level_date": "2025-11-12",
-"close": 29.809999465942383,
-"above_pct": 7.114622880576182,
-"stop": 26.61,
-"risk_pct": 10.735682488191046,
-"resistance": 30.81,
-"room_r": 0.31247003291350856,
-"sq9": 25,
-"sq9_cross": "5\u00b2",
-"sq9_dist_pct": 11.319999694824222,
-"sq9_gap_pct": 96.0,
-"sq9_below": [
-[
-9,
-"3\u00b2"
-]
-],
-"sq9_above": [
-[
-49,
-"7\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "CSTL",
-"name": "Castle Biosciences Inc. Common Stock",
-"status": "touched",
-"touch_date": "2026-12-04",
-"days_ago": 3,
-"level": 34.65,
-"level_kind": "breakout retest",
-"level_date": "2026-11-24",
-"close": 36.619998931884766,
-"above_pct": 5.685417948782878,
-"stop": 32.85,
-"risk_pct": 10.291012271482947,
-"resistance": 38.51,
-"room_r": 0.5015165168346054,
-"sq9": 49,
-"sq9_cross": "7\u00b2",
-"sq9_dist_pct": -29.2857111716757,
-"sq9_gap_pct": 65.3061224489796,
-"sq9_below": [
-[
-25,
-"5\u00b2"
-]
-],
-"sq9_above": [
-[
-49,
-"7\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "HELE",
-"name": "Helen of Troy Limited Common Stock",
-"status": "touched",
-"touch_date": "2026-12-04",
-"days_ago": 3,
-"level": 34.44,
+"touch_date": "2026-12-16",
+"days_ago": 0,
+"level": 401.87,
 "level_kind": "old swing low",
 "level_date": "2026-11-20",
-"close": 34.58000183105469,
-"above_pct": 0.40651338538999493,
-"stop": 32.99,
-"risk_pct": 4.604238181073772,
-"resistance": 37.71,
-"room_r": 1.9658988225629768,
-"sq9": 49,
-"sq9_cross": "7\u00b2",
-"sq9_dist_pct": -29.71428851692044,
-"sq9_gap_pct": 65.3061224489796,
-"sq9_below": [
-[
-25,
-"5\u00b2"
-]
-],
-"sq9_above": [
-[
-49,
-"7\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "PTRN",
-"name": "Pattern Group Inc. Series A Common Stock",
-"status": "touched",
-"touch_date": "2026-12-04",
-"days_ago": 3,
-"level": 21.88,
-"level_kind": "breakout retest",
-"level_date": "2026-08-27",
-"close": 22.229999542236328,
-"above_pct": 1.5996361741060783,
-"stop": 20.23,
-"risk_pct": 9.00809914104469,
-"resistance": 22.82,
-"room_r": 0.2946317280289434,
-"sq9": 25,
-"sq9_cross": "5\u00b2",
-"sq9_dist_pct": -12.480003356933588,
-"sq9_gap_pct": 96.0,
-"sq9_below": [
-[
-9,
-"3\u00b2"
-]
-],
-"sq9_above": [
-[
-25,
-"5\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "AIZ",
-"name": "Assurant Inc. Common Stock",
-"status": "touched",
-"touch_date": "2026-12-03",
-"days_ago": 4,
-"level": 301.57,
-"level_kind": "breakout retest",
-"level_date": "2026-08-05",
-"close": 313.2200012207031,
-"above_pct": 3.8631142399911944,
-"stop": 295.54,
-"risk_pct": 5.644788052571559,
-"resistance": 330.0,
-"room_r": 0.9490624660569533,
-"sq9": 289,
-"sq9_cross": "17\u00b2",
-"sq9_dist_pct": 4.349483503189888,
-"sq9_gap_pct": 24.913494809688586,
-"sq9_below": [
-[
-225,
-"15\u00b2"
-]
-],
-"sq9_above": [
-[
-361,
-"19\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "APPN",
-"name": "Appian Corporation Class A Common Stock",
-"status": "touched",
-"touch_date": "2026-12-03",
-"days_ago": 4,
-"level": 52.35,
-"level_kind": "breakout retest",
-"level_date": "2026-10-23",
-"close": 55.34000015258789,
-"above_pct": 5.71156020175414,
-"stop": 49.04,
-"risk_pct": 11.3800554081379,
-"resistance": 57.69,
-"room_r": 0.37315051701133,
-"sq9": 49,
-"sq9_cross": "7\u00b2",
-"sq9_dist_pct": 6.836731579838973,
-"sq9_gap_pct": 65.3061224489796,
-"sq9_below": [
-[
-25,
-"5\u00b2"
-]
-],
-"sq9_above": [
-[
-81,
-"9\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "CGON",
-"name": "CG Oncology Inc. Common stock",
-"status": "touched",
-"touch_date": "2026-12-03",
-"days_ago": 4,
-"level": 84.78,
-"level_kind": "breakout retest",
-"level_date": "2026-11-16",
-"close": 81.9800033569336,
-"above_pct": -3.3026603711712177,
-"stop": 79.83,
-"risk_pct": 2.616498261210465,
-"resistance": 84.78,
-"room_r": 1.3053559079515686,
-"sq9": 81,
-"sq9_cross": "9\u00b2",
-"sq9_dist_pct": 4.666665159625771,
-"sq9_gap_pct": 49.382716049382715,
-"sq9_below": [
-[
-49,
-"7\u00b2"
-]
-],
-"sq9_above": [
-[
-121,
-"11\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "COLD",
-"name": "Americold Realty Trust Inc. Common Stock",
-"status": "touched",
-"touch_date": "2026-12-03",
-"days_ago": 4,
-"level": 14.98,
-"level_kind": "breakout retest",
-"level_date": "2026-09-15",
-"close": 15.930000305175781,
-"above_pct": 6.341794338917772,
-"stop": 14.48,
-"risk_pct": 9.125641453083876,
-"resistance": 16.25,
-"room_r": 0.22012551178796322,
-"sq9": 25,
-"sq9_cross": "5\u00b2",
-"sq9_dist_pct": -40.08000183105469,
-"sq9_gap_pct": 96.0,
-"sq9_below": [
-[
-9,
-"3\u00b2"
-]
-],
-"sq9_above": [
-[
-25,
-"5\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "DFIN",
-"name": "Donnelley Financial Solutions Inc. Common Stock ",
-"status": "touched",
-"touch_date": "2026-12-03",
-"days_ago": 4,
-"level": 61.1,
-"level_kind": "old swing low",
-"level_date": "2025-07-18",
-"close": 64.36000061035156,
-"above_pct": 5.335519177813475,
-"stop": 59.16,
-"risk_pct": 8.074893636060132,
-"resistance": 65.07,
-"room_r": 0.13661706114676087,
-"sq9": 81,
-"sq9_cross": "9\u00b2",
-"sq9_dist_pct": -24.567903118369017,
-"sq9_gap_pct": 49.382716049382715,
-"sq9_below": [
-[
-49,
-"7\u00b2"
-]
-],
-"sq9_above": [
-[
-81,
-"9\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "EG",
-"name": "Everest Group Ltd. Common Stock",
-"status": "touched",
-"touch_date": "2026-12-03",
-"days_ago": 4,
-"level": 400.0,
-"level_kind": "breakout retest",
-"level_date": "2024-07-18",
-"close": 412.7900085449219,
-"above_pct": 3.197502136230468,
-"stop": 391.53,
-"risk_pct": 5.151012596927417,
-"resistance": 437.77,
-"room_r": 1.1748172257350602,
+"close": 418.9599914550781,
+"above_pct": 4.252618146549381,
+"stop": 394.14,
+"risk_pct": 5.923621224268838,
+"resistance": 436.57,
+"room_r": 0.7095776287041202,
 "sq9": 441,
 "sq9_cross": "21\u00b2",
-"sq9_dist_pct": -9.297052154195008,
+"sq9_dist_pct": -8.873016980229586,
 "sq9_gap_pct": 19.95464852607709,
 "sq9_below": [
 [
@@ -1854,188 +1029,23 @@
 "sq9_match": false
 },
 {
-"symbol": "PLGO",
-"name": "Pelagos Insurance Capital Limited Common Shares",
+"symbol": "VLTO",
+"name": "Veralto Corp Common Stock ",
 "status": "touched",
-"touch_date": "2026-12-03",
-"days_ago": 4,
-"level": 25.98,
+"touch_date": "2026-12-16",
+"days_ago": 0,
+"level": 109.75,
 "level_kind": "breakout retest",
-"level_date": "2026-07-28",
-"close": 27.479999542236328,
-"above_pct": 5.7736721571584715,
-"stop": 25.31,
-"risk_pct": 7.890153890593665,
-"resistance": 28.83,
-"room_r": 0.6226323711281386,
-"sq9": 25,
-"sq9_cross": "5\u00b2",
-"sq9_dist_pct": 3.9199981689453045,
-"sq9_gap_pct": 96.0,
-"sq9_below": [
-[
-9,
-"3\u00b2"
-]
-],
-"sq9_above": [
-[
-49,
-"7\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "PVH",
-"name": "PVH Corp. Common Stock",
-"status": "touched",
-"touch_date": "2026-12-03",
-"days_ago": 4,
-"level": 90.14,
-"level_kind": "old swing low",
-"level_date": "2026-11-20",
-"close": 95.20999908447266,
-"above_pct": 5.62458368000216,
-"stop": 85.47,
-"risk_pct": 10.228142331646794,
-"resistance": 97.3,
-"room_r": 0.21461881203272506,
-"sq9": 81,
-"sq9_cross": "9\u00b2",
-"sq9_dist_pct": 11.28394986376351,
-"sq9_gap_pct": 49.382716049382715,
-"sq9_below": [
-[
-49,
-"7\u00b2"
-]
-],
-"sq9_above": [
-[
-121,
-"11\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "SBH",
-"name": "Sally Beauty Holdings Inc. (Name to be changed from Sally Ho",
-"status": "touched",
-"touch_date": "2026-12-03",
-"days_ago": 4,
-"level": 17.0,
-"level_kind": "breakout retest",
-"level_date": "2026-02-09",
-"close": 18.34000015258789,
-"above_pct": 7.882353838752287,
-"stop": 16.37,
-"risk_pct": 10.755179755944354,
-"resistance": 20.54,
-"room_r": 1.1153362642199012,
-"sq9": 25,
-"sq9_cross": "5\u00b2",
-"sq9_dist_pct": -31.999999999999996,
-"sq9_gap_pct": 96.0,
-"sq9_below": [
-[
-9,
-"3\u00b2"
-]
-],
-"sq9_above": [
-[
-25,
-"5\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "SKWD",
-"name": "Skyward Specialty Insurance Group Inc. Common Stock",
-"status": "touched",
-"touch_date": "2026-12-03",
-"days_ago": 4,
-"level": 59.8,
-"level_kind": "old swing low",
-"level_date": "2026-11-09",
-"close": 63.720001220703125,
-"above_pct": 6.555187347248648,
-"stop": 58.12,
-"risk_pct": 8.796119230651078,
-"resistance": 65.0,
-"room_r": 0.22837190385661163,
-"sq9": 49,
-"sq9_cross": "7\u00b2",
-"sq9_dist_pct": 22.040814769511318,
-"sq9_gap_pct": 65.3061224489796,
-"sq9_below": [
-[
-25,
-"5\u00b2"
-]
-],
-"sq9_above": [
-[
-81,
-"9\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "SOLV",
-"name": "Solventum Corporation Common Stock",
-"status": "touched",
-"touch_date": "2026-12-03",
-"days_ago": 4,
-"level": 81.33,
-"level_kind": "old swing low",
-"level_date": "2026-10-30",
-"close": 86.80999755859375,
-"above_pct": 6.737975659858653,
-"stop": 79.07,
-"risk_pct": 8.919722551027952,
-"resistance": 88.55,
-"room_r": 0.22471368908428488,
-"sq9": 81,
-"sq9_cross": "9\u00b2",
-"sq9_dist_pct": 0.40740966796875,
-"sq9_gap_pct": 49.382716049382715,
-"sq9_below": [
-[
-49,
-"7\u00b2"
-]
-],
-"sq9_above": [
-[
-121,
-"11\u00b2"
-]
-],
-"sq9_match": true
-},
-{
-"symbol": "ZBH",
-"name": "Zimmer Biomet Holdings Inc. Common Stock",
-"status": "touched",
-"touch_date": "2026-12-03",
-"days_ago": 4,
-"level": 101.1,
-"level_kind": "old swing low",
-"level_date": "2026-11-20",
-"close": 107.11000061035156,
-"above_pct": 5.944611500433283,
-"stop": 98.1,
-"risk_pct": 8.407245837738287,
-"resistance": 110.15,
-"room_r": 0.3375902892772918,
+"level_date": "2025-08-13",
+"close": 114.5999984741211,
+"above_pct": 4.419133006032894,
+"stop": 107.46,
+"risk_pct": 6.230178683903176,
+"resistance": 122.0,
+"room_r": 1.0364460359764744,
 "sq9": 121,
 "sq9_cross": "11\u00b2",
-"sq9_dist_pct": -16.44628225279249,
+"sq9_dist_pct": -9.297520661157021,
 "sq9_gap_pct": 39.66942148760331,
 "sq9_below": [
 [
@@ -2052,20 +1062,2066 @@
 "sq9_match": false
 },
 {
+"symbol": "AJG",
+"name": "Arthur J. Gallagher & Co. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-15",
+"days_ago": 1,
+"level": 264.84,
+"level_kind": "breakout retest",
+"level_date": "2026-01-12",
+"close": 275.1499938964844,
+"above_pct": 3.8929156098612694,
+"stop": 258.21,
+"risk_pct": 6.158345362719975,
+"resistance": 292.5,
+"room_r": 1.0239201359403578,
+"sq9": 289,
+"sq9_cross": "17\u00b2",
+"sq9_dist_pct": -8.359862858861378,
+"sq9_gap_pct": 24.913494809688586,
+"sq9_below": [
+[
+225,
+"15\u00b2"
+]
+],
+"sq9_above": [
+[
+289,
+"17\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "ATAT",
+"name": "Atour Lifestyle Holdings Limited American Depositary Shares",
+"status": "touched",
+"touch_date": "2026-12-15",
+"days_ago": 1,
+"level": 37.98,
+"level_kind": "breakout retest",
+"level_date": "2026-03-19",
+"close": 38.97999954223633,
+"above_pct": 2.6329647500072495,
+"stop": 36.8,
+"risk_pct": 5.582570308823687,
+"resistance": 39.8,
+"room_r": 0.37682322285622755,
+"sq9": 49,
+"sq9_cross": "7\u00b2",
+"sq9_dist_pct": -22.489796852578927,
+"sq9_gap_pct": 65.3061224489796,
+"sq9_below": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_above": [
+[
+49,
+"7\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "BRO",
+"name": "Brown & Brown Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-15",
+"days_ago": 1,
+"level": 70.0,
+"level_kind": "breakout retest",
+"level_date": "2026-07-02",
+"close": 71.61000061035156,
+"above_pct": 2.3000008719308074,
+"stop": 68.03,
+"risk_pct": 4.992818990557768,
+"resistance": 73.5,
+"room_r": 0.5286182651227519,
+"sq9": 81,
+"sq9_cross": "9\u00b2",
+"sq9_dist_pct": -13.580246913580252,
+"sq9_gap_pct": 49.382716049382715,
+"sq9_below": [
+[
+49,
+"7\u00b2"
+]
+],
+"sq9_above": [
+[
+81,
+"9\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "CUBE",
+"name": "CubeSmart Common Shares",
+"status": "touched",
+"touch_date": "2026-12-15",
+"days_ago": 1,
+"level": 40.94,
+"level_kind": "breakout retest",
+"level_date": "2026-05-12",
+"close": 43.20000076293945,
+"above_pct": 5.520278974206061,
+"stop": 40.08,
+"risk_pct": 7.223055979407301,
+"resistance": 43.68,
+"room_r": 0.15382824596927003,
+"sq9": 49,
+"sq9_cross": "7\u00b2",
+"sq9_dist_pct": -16.448982394471457,
+"sq9_gap_pct": 65.3061224489796,
+"sq9_below": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_above": [
+[
+49,
+"7\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "DD",
+"name": "DuPont de Nemours Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-15",
+"days_ago": 1,
+"level": 145.62,
+"level_kind": "breakout retest",
+"level_date": "2026-06-15",
+"close": 148.9499969482422,
+"above_pct": 2.286775128906493,
+"stop": 141.45,
+"risk_pct": 5.0335704342219785,
+"resistance": 153.48,
+"room_r": 0.6042009952334575,
+"sq9": 169,
+"sq9_cross": "13\u00b2",
+"sq9_dist_pct": -13.834322415865385,
+"sq9_gap_pct": 33.136094674556205,
+"sq9_below": [
+[
+121,
+"11\u00b2"
+]
+],
+"sq9_above": [
+[
+169,
+"13\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "ELAN",
+"name": "Elanco Animal Health Incorporated Common Stock",
+"status": "touched",
+"touch_date": "2026-12-15",
+"days_ago": 1,
+"level": 26.46,
+"level_kind": "breakout retest",
+"level_date": "2026-07-30",
+"close": 27.239999771118164,
+"above_pct": 2.947848502017636,
+"stop": 25.6,
+"risk_pct": 6.007449042717139,
+"resistance": 28.91,
+"room_r": 1.0205147724977557,
+"sq9": 25,
+"sq9_cross": "5\u00b2",
+"sq9_dist_pct": 5.839996337890629,
+"sq9_gap_pct": 96.0,
+"sq9_below": [
+[
+9,
+"3\u00b2"
+]
+],
+"sq9_above": [
+[
+49,
+"7\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "ENR",
+"name": "Energizer Holdings Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-15",
+"days_ago": 1,
+"level": 25.17,
+"level_kind": "breakout retest",
+"level_date": "2025-10-21",
+"close": 26.030000686645508,
+"above_pct": 3.416768405819526,
+"stop": 24.21,
+"risk_pct": 6.977830299445986,
+"resistance": 28.97,
+"room_r": 1.6186484837324557,
+"sq9": 25,
+"sq9_cross": "5\u00b2",
+"sq9_dist_pct": 0.6800003051757875,
+"sq9_gap_pct": 96.0,
+"sq9_below": [
+[
+9,
+"3\u00b2"
+]
+],
+"sq9_above": [
+[
+49,
+"7\u00b2"
+]
+],
+"sq9_match": true
+},
+{
+"symbol": "EVER",
+"name": "EverQuote Inc. Class A Common Stock",
+"status": "touched",
+"touch_date": "2026-12-15",
+"days_ago": 1,
+"level": 27.31,
+"level_kind": "old swing low",
+"level_date": "2026-11-25",
+"close": 28.100000381469727,
+"above_pct": 2.892716700754727,
+"stop": 26.03,
+"risk_pct": 7.364264244250551,
+"resistance": 29.71,
+"room_r": 0.7780183441397268,
+"sq9": 25,
+"sq9_cross": "5\u00b2",
+"sq9_dist_pct": 9.239997863769522,
+"sq9_gap_pct": 96.0,
+"sq9_below": [
+[
+9,
+"3\u00b2"
+]
+],
+"sq9_above": [
+[
+49,
+"7\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "FLYW",
+"name": "Flywire Corporation Voting Common Stock",
+"status": "touched",
+"touch_date": "2026-12-15",
+"days_ago": 1,
+"level": 21.49,
+"level_kind": "breakout retest",
+"level_date": "2024-12-17",
+"close": 22.420000076293945,
+"above_pct": 4.3275956960486806,
+"stop": 20.73,
+"risk_pct": 7.545560006805408,
+"resistance": 22.83,
+"room_r": 0.2423575804572979,
+"sq9": 25,
+"sq9_cross": "5\u00b2",
+"sq9_dist_pct": -14.04000091552734,
+"sq9_gap_pct": 96.0,
+"sq9_below": [
+[
+9,
+"3\u00b2"
+]
+],
+"sq9_above": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "G",
+"name": "Genpact Limited Common Stock",
+"status": "touched",
+"touch_date": "2026-12-15",
+"days_ago": 1,
+"level": 40.84,
+"level_kind": "old swing low",
+"level_date": "2026-11-19",
+"close": 41.650001525878906,
+"above_pct": 1.9833530124012233,
+"stop": 39.58,
+"risk_pct": 4.957987564937838,
+"resistance": 44.28,
+"room_r": 1.273605248469704,
+"sq9": 49,
+"sq9_cross": "7\u00b2",
+"sq9_dist_pct": -16.653060913085938,
+"sq9_gap_pct": 65.3061224489796,
+"sq9_below": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_above": [
+[
+49,
+"7\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "GEN",
+"name": "Gen Digital Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-15",
+"days_ago": 1,
+"level": 29.57,
+"level_kind": "breakout retest",
+"level_date": "2026-08-13",
+"close": 30.3700008392334,
+"above_pct": 2.705448605564942,
+"stop": 28.49,
+"risk_pct": 6.184442967321191,
+"resistance": 30.68,
+"room_r": 0.16505000920850993,
+"sq9": 25,
+"sq9_cross": "5\u00b2",
+"sq9_dist_pct": 18.279998779296868,
+"sq9_gap_pct": 96.0,
+"sq9_below": [
+[
+9,
+"3\u00b2"
+]
+],
+"sq9_above": [
+[
+49,
+"7\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "HCSG",
+"name": "Healthcare Services Group Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-15",
+"days_ago": 1,
+"level": 24.28,
+"level_kind": "old swing low",
+"level_date": "2026-11-06",
+"close": 24.68000030517578,
+"above_pct": 1.6474448402725272,
+"stop": 23.54,
+"risk_pct": 4.637443898491611,
+"resistance": 25.31,
+"room_r": 0.5504478014175277,
+"sq9": 25,
+"sq9_cross": "5\u00b2",
+"sq9_dist_pct": -2.879997253417965,
+"sq9_gap_pct": 96.0,
+"sq9_below": [
+[
+9,
+"3\u00b2"
+]
+],
+"sq9_above": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "IPAR",
+"name": "Interparfums Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-15",
+"days_ago": 1,
+"level": 128.55,
+"level_kind": "breakout retest",
+"level_date": "2026-08-04",
+"close": 129.52000427246094,
+"above_pct": 0.7545711378260878,
+"stop": 124.28,
+"risk_pct": 4.046811177591081,
+"resistance": 131.11,
+"room_r": 0.30335163015100947,
+"sq9": 121,
+"sq9_cross": "11\u00b2",
+"sq9_dist_pct": 6.239671943601488,
+"sq9_gap_pct": 39.66942148760331,
+"sq9_below": [
+[
+81,
+"9\u00b2"
+]
+],
+"sq9_above": [
+[
+169,
+"13\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "KD",
+"name": "Kyndryl Holdings Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-15",
+"days_ago": 1,
+"level": 15.12,
+"level_kind": "old swing low",
+"level_date": "2026-11-20",
+"close": 16.010000228881836,
+"above_pct": 5.8862457014486,
+"stop": 14.32,
+"risk_pct": 10.561260005347107,
+"resistance": 17.27,
+"room_r": 0.745184051180611,
+"sq9": 25,
+"sq9_cross": "5\u00b2",
+"sq9_dist_pct": -39.52000045776367,
+"sq9_gap_pct": 96.0,
+"sq9_below": [
+[
+9,
+"3\u00b2"
+]
+],
+"sq9_above": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "MA",
+"name": "Mastercard Incorporated Common Stock",
+"status": "touched",
+"touch_date": "2026-12-15",
+"days_ago": 1,
+"level": 625.59,
+"level_kind": "old swing low",
+"level_date": "2026-11-20",
+"close": 642.6400146484375,
+"above_pct": 2.7254251284456465,
+"stop": 613.65,
+"risk_pct": 4.51096573986619,
+"resistance": 672.68,
+"room_r": 1.0362446899687683,
+"sq9": 625,
+"sq9_cross": "25\u00b2",
+"sq9_dist_pct": 0.09440429687499474,
+"sq9_gap_pct": 16.64000000000001,
+"sq9_below": [
+[
+529,
+"23\u00b2"
+]
+],
+"sq9_above": [
+[
+729,
+"27\u00b2"
+]
+],
+"sq9_match": true
+},
+{
+"symbol": "MSCI",
+"name": "MSCI Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-15",
+"days_ago": 1,
+"level": 610.48,
+"level_kind": "old swing low",
+"level_date": "2026-11-20",
+"close": 632.3499755859375,
+"above_pct": 3.582426257515414,
+"stop": 596.67,
+"risk_pct": 5.642195710891751,
+"resistance": 643.83,
+"room_r": 0.32176426181856943,
+"sq9": 625,
+"sq9_cross": "25\u00b2",
+"sq9_dist_pct": -2.323203124999995,
+"sq9_gap_pct": 16.64000000000001,
+"sq9_below": [
+[
+529,
+"23\u00b2"
+]
+],
+"sq9_above": [
+[
+729,
+"27\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "PCOR",
+"name": "Procore Technologies Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-15",
+"days_ago": 1,
+"level": 71.76,
+"level_kind": "old swing low",
+"level_date": "2026-11-20",
+"close": 72.62000274658203,
+"above_pct": 1.198440056786687,
+"stop": 69.08,
+"risk_pct": 4.876953767812974,
+"resistance": 74.62,
+"room_r": 0.5647095028500789,
+"sq9": 81,
+"sq9_cross": "9\u00b2",
+"sq9_dist_pct": -11.407404770085838,
+"sq9_gap_pct": 49.382716049382715,
+"sq9_below": [
+[
+49,
+"7\u00b2"
+]
+],
+"sq9_above": [
+[
+81,
+"9\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "PSA",
+"name": "Public Storage Common Stock",
+"status": "touched",
+"touch_date": "2026-12-15",
+"days_ago": 1,
+"level": 313.98,
+"level_kind": "breakout retest",
+"level_date": "2025-03-07",
+"close": 323.0400085449219,
+"above_pct": 2.885533231919113,
+"stop": 307.85,
+"risk_pct": 4.703152091581875,
+"resistance": 329.64,
+"room_r": 0.43440918654180144,
+"sq9": 289,
+"sq9_cross": "17\u00b2",
+"sq9_dist_pct": 8.643602417414575,
+"sq9_gap_pct": 24.913494809688586,
+"sq9_below": [
+[
+225,
+"15\u00b2"
+]
+],
+"sq9_above": [
+[
+361,
+"19\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "SEZL",
+"name": "Sezzle Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-15",
+"days_ago": 1,
+"level": 137.85,
+"level_kind": "old swing low",
+"level_date": "2026-12-10",
+"close": 146.97999572753906,
+"above_pct": 6.623133275139259,
+"stop": 126.89,
+"risk_pct": 13.668714069763388,
+"resistance": 151.5,
+"room_r": 0.22498468499924162,
+"sq9": 121,
+"sq9_cross": "11\u00b2",
+"sq9_dist_pct": 13.925624878938535,
+"sq9_gap_pct": 39.66942148760331,
+"sq9_below": [
+[
+81,
+"9\u00b2"
+]
+],
+"sq9_above": [
+[
+169,
+"13\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "SIGI",
+"name": "Selective Insurance Group Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-15",
+"days_ago": 1,
+"level": 95.48,
+"level_kind": "breakout retest",
+"level_date": "2025-01-27",
+"close": 99.41000366210938,
+"above_pct": 4.116045419986247,
+"stop": 93.2,
+"risk_pct": 6.250808855908163,
+"resistance": 101.2,
+"room_r": 0.2880614175175681,
+"sq9": 81,
+"sq9_cross": "9\u00b2",
+"sq9_dist_pct": 17.876547354239,
+"sq9_gap_pct": 49.382716049382715,
+"sq9_below": [
+[
+49,
+"7\u00b2"
+]
+],
+"sq9_above": [
+[
+121,
+"11\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "SPOT",
+"name": "Spotify Technology S.A. Ordinary Shares",
+"status": "touched",
+"touch_date": "2026-12-15",
+"days_ago": 1,
+"level": 584.22,
+"level_kind": "breakout retest",
+"level_date": "2026-10-23",
+"close": 612.5,
+"above_pct": 4.840647481262783,
+"stop": 566.67,
+"risk_pct": 7.483130096346569,
+"resistance": 620.72,
+"room_r": 0.1793415343424909,
+"sq9": 625,
+"sq9_cross": "25\u00b2",
+"sq9_dist_pct": -6.524804687499996,
+"sq9_gap_pct": 16.64000000000001,
+"sq9_below": [
+[
+529,
+"23\u00b2"
+]
+],
+"sq9_above": [
+[
+625,
+"25\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "STE",
+"name": "STERIS plc (Ireland) Ordinary Shares",
+"status": "touched",
+"touch_date": "2026-12-15",
+"days_ago": 1,
+"level": 238.91,
+"level_kind": "breakout retest",
+"level_date": "2026-08-10",
+"close": 249.8699951171875,
+"above_pct": 4.587497922681738,
+"stop": 233.66,
+"risk_pct": 6.48679960177394,
+"resistance": 252.43,
+"room_r": 0.1579410283776457,
+"sq9": 225,
+"sq9_cross": "15\u00b2",
+"sq9_dist_pct": 6.182223849826385,
+"sq9_gap_pct": 28.44444444444445,
+"sq9_below": [
+[
+169,
+"13\u00b2"
+]
+],
+"sq9_above": [
+[
+289,
+"17\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "STGW",
+"name": "Stagwell Inc. Class A Common Stock",
+"status": "touched",
+"touch_date": "2026-12-15",
+"days_ago": 1,
+"level": 10.28,
+"level_kind": "old swing low",
+"level_date": "2026-11-20",
+"close": 10.359999656677246,
+"above_pct": 0.778209394786944,
+"stop": 9.84,
+"risk_pct": 5.002067982068348,
+"resistance": 11.64,
+"room_r": 2.470022286142289,
+"sq9": 9,
+"sq9_cross": "3\u00b2",
+"sq9_dist_pct": 14.222219255235458,
+"sq9_gap_pct": 177.77777777777777,
+"sq9_below": [
+[
+1,
+"1\u00b2"
+]
+],
+"sq9_above": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "TENB",
+"name": "Tenable Holdings Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-15",
+"days_ago": 1,
+"level": 49.92,
+"level_kind": "breakout retest",
+"level_date": "2024-04-11",
+"close": 52.130001068115234,
+"above_pct": 4.427089303350051,
+"stop": 46.58,
+"risk_pct": 10.638929737994562,
+"resistance": 57.54,
+"room_r": 0.9754647460391557,
+"sq9": 49,
+"sq9_cross": "7\u00b2",
+"sq9_dist_pct": 1.8775472835618645,
+"sq9_gap_pct": 65.3061224489796,
+"sq9_below": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_above": [
+[
+81,
+"9\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "VNT",
+"name": "Vontier Corporation Common Stock ",
+"status": "touched",
+"touch_date": "2026-12-15",
+"days_ago": 1,
+"level": 41.39,
+"level_kind": "breakout retest",
+"level_date": "2024-07-16",
+"close": 41.939998626708984,
+"above_pct": 1.3288215635927303,
+"stop": 40.05,
+"risk_pct": 4.512567549009361,
+"resistance": 42.58,
+"room_r": 0.33816606234158547,
+"sq9": 49,
+"sq9_cross": "7\u00b2",
+"sq9_dist_pct": -15.530613490513389,
+"sq9_gap_pct": 65.3061224489796,
+"sq9_below": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_above": [
+[
+49,
+"7\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "WTW",
+"name": "Willis Towers Watson Public Limited Company Ordinary Shares",
+"status": "touched",
+"touch_date": "2026-12-15",
+"days_ago": 1,
+"level": 328.02,
+"level_kind": "breakout retest",
+"level_date": "2025-04-14",
+"close": 342.0,
+"above_pct": 4.261938739881321,
+"stop": 318.96,
+"risk_pct": 6.737263360019519,
+"resistance": 349.93,
+"room_r": 0.34416218942363713,
+"sq9": 361,
+"sq9_cross": "19\u00b2",
+"sq9_dist_pct": -9.135737115326348,
+"sq9_gap_pct": 22.160664819944607,
+"sq9_below": [
+[
+289,
+"17\u00b2"
+]
+],
+"sq9_above": [
+[
+361,
+"19\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "BEKE",
+"name": "KE Holdings Inc American Depositary Shares (each representin",
+"status": "touched",
+"touch_date": "2026-12-14",
+"days_ago": 2,
+"level": 17.65,
+"level_kind": "old swing low",
+"level_date": "2026-11-12",
+"close": 18.40999984741211,
+"above_pct": 4.305950398344094,
+"stop": 17.19,
+"risk_pct": 6.629937686370546,
+"resistance": 18.74,
+"room_r": 0.2703650862358598,
+"sq9": 25,
+"sq9_cross": "5\u00b2",
+"sq9_dist_pct": -29.400001525878906,
+"sq9_gap_pct": 96.0,
+"sq9_below": [
+[
+9,
+"3\u00b2"
+]
+],
+"sq9_above": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "EXEL",
+"name": "Exelixis Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-14",
+"days_ago": 2,
+"level": 64.63,
+"level_kind": "old swing low",
+"level_date": "2026-11-20",
+"close": 67.66999816894531,
+"above_pct": 4.703699589537846,
+"stop": 62.95,
+"risk_pct": 6.975028658750504,
+"resistance": 72.75,
+"room_r": 1.0762711717639533,
+"sq9": 81,
+"sq9_cross": "9\u00b2",
+"sq9_dist_pct": -20.209879934051887,
+"sq9_gap_pct": 49.382716049382715,
+"sq9_below": [
+[
+49,
+"7\u00b2"
+]
+],
+"sq9_above": [
+[
+81,
+"9\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "GCT",
+"name": "GigaCloud Technology Inc Class A Ordinary Shares",
+"status": "touched",
+"touch_date": "2026-12-14",
+"days_ago": 2,
+"level": 66.16,
+"level_kind": "breakout retest",
+"level_date": "2026-11-23",
+"close": 68.37999725341797,
+"above_pct": 3.355491941394817,
+"stop": 62.89,
+"risk_pct": 8.033565798812514,
+"resistance": 73.31,
+"room_r": 0.8972665122076676,
+"sq9": 81,
+"sq9_cross": "9\u00b2",
+"sq9_dist_pct": -18.320983133198297,
+"sq9_gap_pct": 49.382716049382715,
+"sq9_below": [
+[
+49,
+"7\u00b2"
+]
+],
+"sq9_above": [
+[
+81,
+"9\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "KNSL",
+"name": "Kinsale Capital Group Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-14",
+"days_ago": 2,
+"level": 371.32,
+"level_kind": "old swing low",
+"level_date": "2026-02-13",
+"close": 391.3399963378906,
+"above_pct": 5.391572934068001,
+"stop": 361.78,
+"risk_pct": 7.554098272555876,
+"resistance": 395.51,
+"room_r": 0.14105893042196258,
+"sq9": 361,
+"sq9_cross": "19\u00b2",
+"sq9_dist_pct": 2.8587277906423125,
+"sq9_gap_pct": 22.160664819944607,
+"sq9_below": [
+[
+289,
+"17\u00b2"
+]
+],
+"sq9_above": [
+[
+441,
+"21\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "OSW",
+"name": "OneSpaWorld Holdings Limited Common Shares",
+"status": "touched",
+"touch_date": "2026-12-14",
+"days_ago": 2,
+"level": 30.15,
+"level_kind": "old swing low",
+"level_date": "2026-11-20",
+"close": 30.649999618530273,
+"above_pct": 1.6583748136855592,
+"stop": 29.3,
+"risk_pct": 4.412843807596345,
+"resistance": 32.47,
+"room_r": 1.3456209528487166,
+"sq9": 25,
+"sq9_cross": "5\u00b2",
+"sq9_dist_pct": 20.599998474121083,
+"sq9_gap_pct": 96.0,
+"sq9_below": [
+[
+9,
+"3\u00b2"
+]
+],
+"sq9_above": [
+[
+49,
+"7\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "PCTY",
+"name": "Paylocity Holding Corporation Common Stock",
+"status": "touched",
+"touch_date": "2026-12-14",
+"days_ago": 2,
+"level": 173.09,
+"level_kind": "old swing low",
+"level_date": "2026-11-19",
+"close": 173.69000244140625,
+"above_pct": 0.3466440095962309,
+"stop": 166.85,
+"risk_pct": 3.940008084272817,
+"resistance": 177.39,
+"room_r": 0.5406664631261128,
+"sq9": 169,
+"sq9_cross": "13\u00b2",
+"sq9_dist_pct": 2.420116176266651,
+"sq9_gap_pct": 33.136094674556205,
+"sq9_below": [
+[
+121,
+"11\u00b2"
+]
+],
+"sq9_above": [
+[
+225,
+"15\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "PTRN",
+"name": "Pattern Group Inc. Series A Common Stock",
+"status": "touched",
+"touch_date": "2026-12-14",
+"days_ago": 2,
+"level": 19.3,
+"level_kind": "old swing low",
+"level_date": "2026-11-25",
+"close": 19.56999969482422,
+"above_pct": 1.39896615770434,
+"stop": 17.83,
+"risk_pct": 8.89846305485551,
+"resistance": 20.71,
+"room_r": 0.6546343626492762,
+"sq9": 25,
+"sq9_cross": "5\u00b2",
+"sq9_dist_pct": -22.800003051757812,
+"sq9_gap_pct": 96.0,
+"sq9_below": [
+[
+9,
+"3\u00b2"
+]
+],
+"sq9_above": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "S",
+"name": "SentinelOne Inc. Class A Common Stock",
+"status": "touched",
+"touch_date": "2026-12-14",
+"days_ago": 2,
+"level": 30.0,
+"level_kind": "breakout retest",
+"level_date": "2024-02-14",
+"close": 31.850000381469727,
+"above_pct": 6.166667938232417,
+"stop": 28.09,
+"risk_pct": 11.80462075583174,
+"resistance": 33.68,
+"room_r": 0.4867316535640215,
+"sq9": 25,
+"sq9_cross": "5\u00b2",
+"sq9_dist_pct": 19.999999999999996,
+"sq9_gap_pct": 96.0,
+"sq9_below": [
+[
+9,
+"3\u00b2"
+]
+],
+"sq9_above": [
+[
+49,
+"7\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "SMA",
+"name": "SmartStop Self Storage REIT Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-14",
+"days_ago": 2,
+"level": 37.27,
+"level_kind": "breakout retest",
+"level_date": "2025-06-10",
+"close": 38.779998779296875,
+"above_pct": 4.051511411287523,
+"stop": 36.37,
+"risk_pct": 6.2134353400221,
+"resistance": 41.06,
+"room_r": 0.9462279381773113,
+"sq9": 49,
+"sq9_cross": "7\u00b2",
+"sq9_dist_pct": -23.938774575992504,
+"sq9_gap_pct": 65.3061224489796,
+"sq9_below": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_above": [
+[
+49,
+"7\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "VIK",
+"name": "Viking Holdings Ltd Ordinary Shares",
+"status": "touched",
+"touch_date": "2026-12-14",
+"days_ago": 2,
+"level": 94.02,
+"level_kind": "old swing low",
+"level_date": "2026-11-20",
+"close": 95.12000274658203,
+"above_pct": 1.1699703709750597,
+"stop": 90.8,
+"risk_pct": 4.540310029279048,
+"resistance": 100.37,
+"room_r": 1.2156314858633421,
+"sq9": 81,
+"sq9_cross": "9\u00b2",
+"sq9_dist_pct": 16.07406992971161,
+"sq9_gap_pct": 49.382716049382715,
+"sq9_below": [
+[
+49,
+"7\u00b2"
+]
+],
+"sq9_above": [
+[
+121,
+"11\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "VVV",
+"name": "Valvoline Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-14",
+"days_ago": 2,
+"level": 36.18,
+"level_kind": "breakout retest",
+"level_date": "2026-11-04",
+"close": 36.709999084472656,
+"above_pct": 1.464894347226009,
+"stop": 34.98,
+"risk_pct": 4.718835709890135,
+"resistance": 38.46,
+"room_r": 1.0102266421203767,
+"sq9": 49,
+"sq9_cross": "7\u00b2",
+"sq9_dist_pct": -26.163264683314736,
+"sq9_gap_pct": 65.3061224489796,
+"sq9_below": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_above": [
+[
+49,
+"7\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "A",
+"name": "Agilent Technologies Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-11",
+"days_ago": 3,
+"level": 170.38,
+"level_kind": "old swing low",
+"level_date": "2026-11-20",
+"close": 183.41000366210938,
+"above_pct": 7.647610286347217,
+"stop": 166.21,
+"risk_pct": 9.377118574671517,
+"resistance": 188.99,
+"room_r": 0.32444561894477475,
+"sq9": 169,
+"sq9_cross": "13\u00b2",
+"sq9_dist_pct": 0.8165709365754337,
+"sq9_gap_pct": 33.136094674556205,
+"sq9_below": [
+[
+121,
+"11\u00b2"
+]
+],
+"sq9_above": [
+[
+225,
+"15\u00b2"
+]
+],
+"sq9_match": true
+},
+{
+"symbol": "AER",
+"name": "AerCap Holdings N.V. Ordinary Shares",
+"status": "touched",
+"touch_date": "2026-12-11",
+"days_ago": 3,
+"level": 164.09,
+"level_kind": "old swing low",
+"level_date": "2026-11-20",
+"close": 169.2100067138672,
+"above_pct": 3.1202452862717722,
+"stop": 160.01,
+"risk_pct": 5.439987326833318,
+"resistance": 177.01,
+"room_r": 0.847363967174966,
+"sq9": 169,
+"sq9_cross": "13\u00b2",
+"sq9_dist_pct": -2.9053276107156023,
+"sq9_gap_pct": 33.136094674556205,
+"sq9_below": [
+[
+121,
+"11\u00b2"
+]
+],
+"sq9_above": [
+[
+225,
+"15\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "AMPL",
+"name": "Amplitude Inc. Class A Common Stock",
+"status": "touched",
+"touch_date": "2026-12-11",
+"days_ago": 3,
+"level": 17.77,
+"level_kind": "breakout retest",
+"level_date": "2026-11-16",
+"close": 18.31999969482422,
+"above_pct": 3.0950997349032283,
+"stop": 16.73,
+"risk_pct": 8.669636651269252,
+"resistance": 20.32,
+"room_r": 1.25922586939603,
+"sq9": 25,
+"sq9_cross": "5\u00b2",
+"sq9_dist_pct": -28.919998168945316,
+"sq9_gap_pct": 96.0,
+"sq9_below": [
+[
+9,
+"3\u00b2"
+]
+],
+"sq9_above": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "ATEX",
+"name": "Anterix Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-11",
+"days_ago": 3,
+"level": 94.67,
+"level_kind": "breakout retest",
+"level_date": "2026-08-27",
+"close": 99.12999725341797,
+"above_pct": 4.711100845817562,
+"stop": 85.23,
+"risk_pct": 14.021917388248328,
+"resistance": 105.82,
+"room_r": 0.4812976908295758,
+"sq9": 81,
+"sq9_cross": "9\u00b2",
+"sq9_dist_pct": 16.87654094931521,
+"sq9_gap_pct": 49.382716049382715,
+"sq9_below": [
+[
+49,
+"7\u00b2"
+]
+],
+"sq9_above": [
+[
+121,
+"11\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "CDW",
+"name": "CDW Corporation Common Stock",
+"status": "touched",
+"touch_date": "2026-12-11",
+"days_ago": 3,
+"level": 161.78,
+"level_kind": "old swing low",
+"level_date": "2026-11-20",
+"close": 173.80999755859375,
+"above_pct": 7.436023531999414,
+"stop": 154.64,
+"risk_pct": 11.026612626788278,
+"resistance": 182.84,
+"room_r": 0.471162611626628,
+"sq9": 169,
+"sq9_cross": "13\u00b2",
+"sq9_dist_pct": -4.272190071421966,
+"sq9_gap_pct": 33.136094674556205,
+"sq9_below": [
+[
+121,
+"11\u00b2"
+]
+],
+"sq9_above": [
+[
+225,
+"15\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "CPAY",
+"name": "Corpay Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-11",
+"days_ago": 3,
+"level": 429.84,
+"level_kind": "old swing low",
+"level_date": "2026-11-20",
+"close": 450.0199890136719,
+"above_pct": 4.694768483088785,
+"stop": 417.26,
+"risk_pct": 7.280706670463588,
+"resistance": 462.22,
+"room_r": 0.372353059130021,
+"sq9": 441,
+"sq9_cross": "21\u00b2",
+"sq9_dist_pct": -2.5306130753082523,
+"sq9_gap_pct": 19.95464852607709,
+"sq9_below": [
+[
+361,
+"19\u00b2"
+]
+],
+"sq9_above": [
+[
+529,
+"23\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "CRL",
+"name": "Charles River Laboratories International Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-11",
+"days_ago": 3,
+"level": 314.32,
+"level_kind": "old swing low",
+"level_date": "2026-11-20",
+"close": 338.760009765625,
+"above_pct": 7.77551599386308,
+"stop": 300.28,
+"risk_pct": 11.3586524947629,
+"resistance": 353.34,
+"room_r": 0.3789118384747173,
+"sq9": 289,
+"sq9_cross": "17\u00b2",
+"sq9_dist_pct": 8.761248209072225,
+"sq9_gap_pct": 24.913494809688586,
+"sq9_below": [
+[
+225,
+"15\u00b2"
+]
+],
+"sq9_above": [
+[
+361,
+"19\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "CSCO",
+"name": "Cisco Systems Inc. Common Stock (DE)",
+"status": "touched",
+"touch_date": "2026-12-11",
+"days_ago": 3,
+"level": 111.38,
+"level_kind": "breakout retest",
+"level_date": "2026-10-27",
+"close": 120.1500015258789,
+"above_pct": 7.873949083071841,
+"stop": 106.48,
+"risk_pct": 11.379980880840057,
+"resistance": 123.88,
+"room_r": 0.27279915533389965,
+"sq9": 121,
+"sq9_cross": "11\u00b2",
+"sq9_dist_pct": -7.950415493043006,
+"sq9_gap_pct": 39.66942148760331,
+"sq9_below": [
+[
+81,
+"9\u00b2"
+]
+],
+"sq9_above": [
+[
+121,
+"11\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "DOCU",
+"name": "DocuSign Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-11",
+"days_ago": 3,
+"level": 79.58,
+"level_kind": "breakout retest",
+"level_date": "2025-07-09",
+"close": 80.9000015258789,
+"above_pct": 1.658707796497083,
+"stop": 74.97,
+"risk_pct": 7.328359340029767,
+"resistance": 85.01,
+"room_r": 0.693244767240547,
+"sq9": 81,
+"sq9_cross": "9\u00b2",
+"sq9_dist_pct": -1.7530841591917423,
+"sq9_gap_pct": 49.382716049382715,
+"sq9_below": [
+[
+49,
+"7\u00b2"
+]
+],
+"sq9_above": [
+[
+81,
+"9\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "FRHC",
+"name": "Freedom Holding Corp. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-11",
+"days_ago": 3,
+"level": 175.01,
+"level_kind": "breakout retest",
+"level_date": "2026-08-31",
+"close": 180.0,
+"above_pct": 2.851268870229662,
+"stop": 155.08,
+"risk_pct": 13.84373407515268,
+"resistance": 183.07,
+"room_r": 0.12320083694956138,
+"sq9": 169,
+"sq9_cross": "13\u00b2",
+"sq9_dist_pct": 3.5562097673585535,
+"sq9_gap_pct": 33.136094674556205,
+"sq9_below": [
+[
+121,
+"11\u00b2"
+]
+],
+"sq9_above": [
+[
+225,
+"15\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "IBTA",
+"name": "Ibotta Inc. Class A Common Stock",
+"status": "touched",
+"touch_date": "2026-12-11",
+"days_ago": 3,
+"level": 53.32,
+"level_kind": "old swing low",
+"level_date": "2026-11-20",
+"close": 54.790000915527344,
+"above_pct": 2.7569415399786967,
+"stop": 50.87,
+"risk_pct": 7.158112748854717,
+"resistance": 57.94,
+"room_r": 0.8031753954168065,
+"sq9": 49,
+"sq9_cross": "7\u00b2",
+"sq9_dist_pct": 8.816325907804522,
+"sq9_gap_pct": 65.3061224489796,
+"sq9_below": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_above": [
+[
+81,
+"9\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "ITT",
+"name": "ITT Inc. Common Stock ",
+"status": "touched",
+"touch_date": "2026-12-11",
+"days_ago": 3,
+"level": 213.97,
+"level_kind": "breakout retest",
+"level_date": "2026-09-24",
+"close": 219.97999572753906,
+"above_pct": 2.8088023893764635,
+"stop": 208.32,
+"risk_pct": 5.298532507094523,
+"resistance": 232.93,
+"room_r": 1.1110430158061937,
+"sq9": 225,
+"sq9_cross": "15\u00b2",
+"sq9_dist_pct": -4.902221679687502,
+"sq9_gap_pct": 28.44444444444445,
+"sq9_below": [
+[
+169,
+"13\u00b2"
+]
+],
+"sq9_above": [
+[
+225,
+"15\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "PLTR",
+"name": "Palantir Technologies Inc. Class A Common Stock",
+"status": "touched",
+"touch_date": "2026-12-11",
+"days_ago": 3,
+"level": 172.4,
+"level_kind": "breakout retest",
+"level_date": "2026-11-11",
+"close": 182.9600067138672,
+"above_pct": 6.125297674733932,
+"stop": 164.56,
+"risk_pct": 10.059122086618599,
+"resistance": 186.38,
+"room_r": 0.18582734707655496,
+"sq9": 169,
+"sq9_cross": "13\u00b2",
+"sq9_dist_pct": 2.0118307079789233,
+"sq9_gap_pct": 33.136094674556205,
+"sq9_below": [
+[
+121,
+"11\u00b2"
+]
+],
+"sq9_above": [
+[
+225,
+"15\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "PLUS",
+"name": "ePlus inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-11",
+"days_ago": 3,
+"level": 93.08,
+"level_kind": "breakout retest",
+"level_date": "2025-12-11",
+"close": 97.58000183105469,
+"above_pct": 4.834550828831907,
+"stop": 89.77,
+"risk_pct": 8.000760794907258,
+"resistance": 98.57,
+"room_r": 0.12680668502514528,
+"sq9": 81,
+"sq9_cross": "9\u00b2",
+"sq9_dist_pct": 14.91358250747492,
+"sq9_gap_pct": 49.382716049382715,
+"sq9_below": [
+[
+49,
+"7\u00b2"
+]
+],
+"sq9_above": [
+[
+121,
+"11\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "SAIL",
+"name": "SailPoint Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-11",
+"days_ago": 3,
+"level": 22.39,
+"level_kind": "breakout retest",
+"level_date": "2025-09-08",
+"close": 23.8700008392334,
+"above_pct": 6.610100446314471,
+"stop": 20.39,
+"risk_pct": 14.579274624233552,
+"resistance": 24.26,
+"room_r": 0.11206644010982371,
+"sq9": 25,
+"sq9_cross": "5\u00b2",
+"sq9_dist_pct": -10.440002441406248,
+"sq9_gap_pct": 96.0,
+"sq9_below": [
+[
+9,
+"3\u00b2"
+]
+],
+"sq9_above": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "SN",
+"name": "SharkNinja Inc. Ordinary Shares",
+"status": "touched",
+"touch_date": "2026-12-11",
+"days_ago": 3,
+"level": 230.09,
+"level_kind": "breakout retest",
+"level_date": "2026-11-18",
+"close": 242.64999389648438,
+"above_pct": 5.458732564865265,
+"stop": 221.16,
+"risk_pct": 8.857849672693552,
+"resistance": 264.23,
+"room_r": 1.0040219187829396,
+"sq9": 225,
+"sq9_cross": "15\u00b2",
+"sq9_dist_pct": 2.2622205946180474,
+"sq9_gap_pct": 28.44444444444445,
+"sq9_below": [
+[
+169,
+"13\u00b2"
+]
+],
+"sq9_above": [
+[
+289,
+"17\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "TAC",
+"name": "TransAlta Corporation Ordinary Shares",
+"status": "touched",
+"touch_date": "2026-12-11",
+"days_ago": 3,
+"level": 13.65,
+"level_kind": "breakout retest",
+"level_date": "2026-11-09",
+"close": 14.720000267028809,
+"above_pct": 7.8388328088008,
+"stop": 13.14,
+"risk_pct": 10.738551236757942,
+"resistance": 15.67,
+"room_r": 0.600993820554317,
+"sq9": 25,
+"sq9_cross": "5\u00b2",
+"sq9_dist_pct": -45.400001525878906,
+"sq9_gap_pct": 96.0,
+"sq9_below": [
+[
+9,
+"3\u00b2"
+]
+],
+"sq9_above": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "AMRX",
+"name": "Amneal Pharmaceuticals Inc. Class A Common Stock",
+"status": "touched",
+"touch_date": "2026-12-10",
+"days_ago": 4,
+"level": 20.5,
+"level_kind": "breakout retest",
+"level_date": "2026-09-28",
+"close": 21.0,
+"above_pct": 2.4390243902439046,
+"stop": 19.72,
+"risk_pct": 6.107824027132813,
+"resistance": 21.51,
+"room_r": 0.39761664836715543,
+"sq9": 25,
+"sq9_cross": "5\u00b2",
+"sq9_dist_pct": -18.000000000000004,
+"sq9_gap_pct": 96.0,
+"sq9_below": [
+[
+9,
+"3\u00b2"
+]
+],
+"sq9_above": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "ARMK",
+"name": "Aramark Common Stock",
+"status": "touched",
+"touch_date": "2026-12-10",
+"days_ago": 4,
+"level": 56.02,
+"level_kind": "breakout retest",
+"level_date": "2026-10-29",
+"close": 57.310001373291016,
+"above_pct": 2.302750633677597,
+"stop": 54.7,
+"risk_pct": 4.551064381527691,
+"resistance": 61.22,
+"room_r": 1.4991094515351804,
+"sq9": 49,
+"sq9_cross": "7\u00b2",
+"sq9_dist_pct": 14.326531546456467,
+"sq9_gap_pct": 65.3061224489796,
+"sq9_below": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_above": [
+[
+81,
+"9\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "AVPT",
+"name": "AvePoint Inc. Class A Common Stock",
+"status": "touched",
+"touch_date": "2026-12-10",
+"days_ago": 4,
+"level": 17.35,
+"level_kind": "breakout retest",
+"level_date": "2026-10-29",
+"close": 18.6299991607666,
+"above_pct": 7.377514415872577,
+"stop": 16.61,
+"risk_pct": 10.838118951369202,
+"resistance": 18.89,
+"room_r": 0.12876771280551208,
+"sq9": 25,
+"sq9_cross": "5\u00b2",
+"sq9_dist_pct": -30.599998474121094,
+"sq9_gap_pct": 96.0,
+"sq9_below": [
+[
+9,
+"3\u00b2"
+]
+],
+"sq9_above": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "CGON",
+"name": "CG Oncology Inc. Common stock",
+"status": "touched",
+"touch_date": "2026-12-10",
+"days_ago": 4,
+"level": 78.94,
+"level_kind": "old swing low",
+"level_date": "2026-11-17",
+"close": 79.3499984741211,
+"above_pct": 0.5193767672089455,
+"stop": 74.51,
+"risk_pct": 6.095774403201604,
+"resistance": 80.68,
+"room_r": 0.27496437555599856,
+"sq9": 81,
+"sq9_cross": "9\u00b2",
+"sq9_dist_pct": -2.5432068624614224,
+"sq9_gap_pct": 49.382716049382715,
+"sq9_below": [
+[
+49,
+"7\u00b2"
+]
+],
+"sq9_above": [
+[
+81,
+"9\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "COKE",
+"name": "Coca-Cola Consolidated Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-10",
+"days_ago": 4,
+"level": 201.28,
+"level_kind": "old swing low",
+"level_date": "2026-11-20",
+"close": 211.88999938964844,
+"above_pct": 5.271264246173524,
+"stop": 194.01,
+"risk_pct": 8.438004002696943,
+"resistance": 214.93,
+"room_r": 0.1700287796194135,
+"sq9": 225,
+"sq9_cross": "15\u00b2",
+"sq9_dist_pct": -10.542222764756948,
+"sq9_gap_pct": 28.44444444444445,
+"sq9_below": [
+[
+169,
+"13\u00b2"
+]
+],
+"sq9_above": [
+[
+225,
+"15\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "CR",
+"name": "Crane Company Common Stock",
+"status": "touched",
+"touch_date": "2026-12-10",
+"days_ago": 4,
+"level": 210.23,
+"level_kind": "breakout retest",
+"level_date": "2026-01-21",
+"close": 218.64999389648438,
+"above_pct": 4.005136441070833,
+"stop": 203.84,
+"risk_pct": 6.7717805898228285,
+"resistance": 224.1,
+"room_r": 0.3680824637665261,
+"sq9": 225,
+"sq9_cross": "15\u00b2",
+"sq9_dist_pct": -6.564446343315977,
+"sq9_gap_pct": 28.44444444444445,
+"sq9_below": [
+[
+169,
+"13\u00b2"
+]
+],
+"sq9_above": [
+[
+225,
+"15\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "DBX",
+"name": "Dropbox Inc. Class A Common Stock",
+"status": "touched",
+"touch_date": "2026-12-10",
+"days_ago": 4,
+"level": 35.93,
+"level_kind": "breakout retest",
+"level_date": "2026-08-13",
+"close": 36.20000076293945,
+"above_pct": 0.7514624421664173,
+"stop": 34.72,
+"risk_pct": 4.0878070731500955,
+"resistance": 37.74,
+"room_r": 1.040691502730979,
+"sq9": 49,
+"sq9_cross": "7\u00b2",
+"sq9_dist_pct": -26.673468764947383,
+"sq9_gap_pct": 65.3061224489796,
+"sq9_below": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_above": [
+[
+49,
+"7\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "DOC",
+"name": "Healthpeak Properties Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-10",
+"days_ago": 4,
+"level": 19.19,
+"level_kind": "old swing low",
+"level_date": "2026-11-19",
+"close": 19.770000457763672,
+"above_pct": 3.022407022223339,
+"stop": 18.75,
+"risk_pct": 5.168147683772606,
+"resistance": 20.25,
+"room_r": 0.4697850892544627,
+"sq9": 25,
+"sq9_cross": "5\u00b2",
+"sq9_dist_pct": -23.239997863769535,
+"sq9_gap_pct": 96.0,
+"sq9_below": [
+[
+9,
+"3\u00b2"
+]
+],
+"sq9_above": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_match": false
+},
+{
 "symbol": "DRI",
 "name": "Darden Restaurants Inc. Common Stock",
-"status": "near",
-"touch_date": null,
-"days_ago": null,
+"status": "touched",
+"touch_date": "2026-12-10",
+"days_ago": 4,
 "level": 225.78,
 "level_kind": "breakout retest",
 "level_date": "2025-06-20",
-"close": 233.88999938964844,
-"above_pct": 3.5919924945518433,
-"stop": 219.63,
-"risk_pct": 6.097646911733879,
-"resistance": 246.83,
-"room_r": 0.9073198929542473,
+"close": 228.0800018310547,
+"above_pct": 1.0186921180764585,
+"stop": 220.42,
+"risk_pct": 3.357531853233231,
+"resistance": 244.79,
+"room_r": 2.1820710048054974,
 "sq9": 225,
 "sq9_cross": "15\u00b2",
 "sq9_dist_pct": 0.34666612413194464,
@@ -2085,199 +3141,34 @@
 "sq9_match": true
 },
 {
-"symbol": "CBRL",
-"name": "Cracker Barrel Old Country Store Inc Common Stock",
-"status": "near",
-"touch_date": null,
-"days_ago": null,
-"level": 64.81,
-"level_kind": "old swing low",
-"level_date": "2026-11-06",
-"close": 67.43000030517578,
-"above_pct": 4.04259041085957,
-"stop": 61.37,
-"risk_pct": 8.980742571660837,
-"resistance": 68.33,
-"room_r": 0.14862019827605216,
-"sq9": 81,
-"sq9_cross": "9\u00b2",
-"sq9_dist_pct": -19.987657335069443,
-"sq9_gap_pct": 49.382716049382715,
+"symbol": "KNSA",
+"name": "Kiniksa Pharmaceuticals International plc Class A Ordinary S",
+"status": "touched",
+"touch_date": "2026-12-10",
+"days_ago": 4,
+"level": 97.56,
+"level_kind": "breakout retest",
+"level_date": "2026-10-29",
+"close": 104.12999725341797,
+"above_pct": 6.73431719888915,
+"stop": 93.35,
+"risk_pct": 10.348397198571579,
+"resistance": 110.89,
+"room_r": 0.627332643088255,
+"sq9": 121,
+"sq9_cross": "11\u00b2",
+"sq9_dist_pct": -19.371902844137402,
+"sq9_gap_pct": 39.66942148760331,
 "sq9_below": [
-[
-49,
-"7\u00b2"
-]
-],
-"sq9_above": [
 [
 81,
 "9\u00b2"
 ]
 ],
-"sq9_match": false
-},
-{
-"symbol": "SONY",
-"name": "Sony Group Corporation American Depositary Shares ",
-"status": "near",
-"touch_date": null,
-"days_ago": null,
-"level": 24.96,
-"level_kind": "breakout retest",
-"level_date": "2026-09-03",
-"close": 26.0,
-"above_pct": 4.166670487477364,
-"stop": 24.31,
-"risk_pct": 6.50686903314276,
-"resistance": 26.3,
-"room_r": 0.17732694689051492,
-"sq9": 25,
-"sq9_cross": "5\u00b2",
-"sq9_dist_pct": -0.1600036621093759,
-"sq9_gap_pct": 96.0,
-"sq9_below": [
-[
-9,
-"3\u00b2"
-]
-],
 "sq9_above": [
 [
-49,
-"7\u00b2"
-]
-],
-"sq9_match": true
-},
-{
-"symbol": "FLYW",
-"name": "Flywire Corporation Voting Common Stock",
-"status": "near",
-"touch_date": null,
-"days_ago": null,
-"level": 22.35,
-"level_kind": "breakout retest",
-"level_date": "2026-11-10",
-"close": 23.309999465942383,
-"above_pct": 4.295297843791479,
-"stop": 21.44,
-"risk_pct": 8.012804870842738,
-"resistance": 24.04,
-"room_r": 0.39083809885044024,
-"sq9": 25,
-"sq9_cross": "5\u00b2",
-"sq9_dist_pct": -10.599998474121097,
-"sq9_gap_pct": 96.0,
-"sq9_below": [
-[
-9,
-"3\u00b2"
-]
-],
-"sq9_above": [
-[
-25,
-"5\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "RLI",
-"name": "RLI Corp. Common Stock (DE)",
-"status": "near",
-"touch_date": null,
-"days_ago": null,
-"level": 63.29,
-"level_kind": "breakout retest",
-"level_date": "2026-03-03",
-"close": 66.06999969482422,
-"above_pct": 4.392477072337719,
-"stop": 61.59,
-"risk_pct": 6.776794175879641,
-"resistance": 71.61,
-"room_r": 1.2373177301781044,
-"sq9": 81,
-"sq9_cross": "9\u00b2",
-"sq9_dist_pct": -21.864196400583523,
-"sq9_gap_pct": 49.382716049382715,
-"sq9_below": [
-[
-49,
-"7\u00b2"
-]
-],
-"sq9_above": [
-[
-81,
-"9\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "WRB",
-"name": "W.R. Berkley Corporation Common Stock",
-"status": "near",
-"touch_date": null,
-"days_ago": null,
-"level": 73.24,
-"level_kind": "breakout retest",
-"level_date": "2026-03-02",
-"close": 76.5,
-"above_pct": 4.4511226533543224,
-"stop": 71.88,
-"risk_pct": 6.033149241955893,
-"resistance": 78.1,
-"room_r": 0.34666824729216583,
-"sq9": 81,
-"sq9_cross": "9\u00b2",
-"sq9_dist_pct": -9.58024955090181,
-"sq9_gap_pct": 49.382716049382715,
-"sq9_below": [
-[
-49,
-"7\u00b2"
-]
-],
-"sq9_above": [
-[
-81,
-"9\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "CUBE",
-"name": "CubeSmart Common Shares",
-"status": "near",
-"touch_date": null,
-"days_ago": null,
-"level": 42.34,
-"level_kind": "breakout retest",
-"level_date": "2025-10-22",
-"close": 44.31999969482422,
-"above_pct": 4.676427810818762,
-"stop": 41.54,
-"risk_pct": 6.267728155208008,
-"resistance": 45.58,
-"room_r": 0.4535878165100182,
-"sq9": 49,
-"sq9_cross": "7\u00b2",
-"sq9_dist_pct": -13.591836423290015,
-"sq9_gap_pct": 65.3061224489796,
-"sq9_below": [
-[
-25,
-"5\u00b2"
-]
-],
-"sq9_above": [
-[
-49,
-"7\u00b2"
+121,
+"11\u00b2"
 ]
 ],
 "sq9_match": false
@@ -2285,18 +3176,18 @@
 {
 "symbol": "MMSI",
 "name": "Merit Medical Systems Inc. Common Stock",
-"status": "near",
-"touch_date": null,
-"days_ago": null,
+"status": "touched",
+"touch_date": "2026-12-10",
+"days_ago": 4,
 "level": 84.16,
 "level_kind": "old swing low",
 "level_date": "2026-11-03",
-"close": 88.30999755859375,
-"above_pct": 4.931076183344785,
-"stop": 81.38,
-"risk_pct": 7.850180295469123,
+"close": 87.98999786376953,
+"above_pct": 4.5508484256215676,
+"stop": 81.3,
+"risk_pct": 7.603941723875563,
 "resistance": 89.39,
-"room_r": 0.15578835362940344,
+"room_r": 0.20924564221242706,
 "sq9": 81,
 "sq9_cross": "9\u00b2",
 "sq9_dist_pct": 3.9012390890239113,
@@ -2316,23 +3207,89 @@
 "sq9_match": false
 },
 {
-"symbol": "PAR",
-"name": "PAR Technology Corporation Common Stock",
-"status": "near",
-"touch_date": null,
-"days_ago": null,
-"level": 22.46,
+"symbol": "NAVN",
+"name": "Navan Inc. Class A Common Stock",
+"status": "touched",
+"touch_date": "2026-12-10",
+"days_ago": 4,
+"level": 30.58,
 "level_kind": "breakout retest",
-"level_date": "2026-02-26",
-"close": 23.579999923706055,
-"above_pct": 4.986646860585542,
-"stop": 21.19,
-"risk_pct": 10.147827955026557,
-"resistance": 25.33,
-"room_r": 0.7313430753841466,
+"level_date": "2026-08-27",
+"close": 32.36000061035156,
+"above_pct": 5.820800167058282,
+"stop": 28.85,
+"risk_pct": 10.855467569853317,
+"resistance": 33.84,
+"room_r": 0.4213126757854011,
 "sq9": 25,
 "sq9_cross": "5\u00b2",
-"sq9_dist_pct": -10.160003662109373,
+"sq9_dist_pct": 22.31999969482421,
+"sq9_gap_pct": 96.0,
+"sq9_below": [
+[
+9,
+"3\u00b2"
+]
+],
+"sq9_above": [
+[
+49,
+"7\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "NDSN",
+"name": "Nordson Corporation Common Stock",
+"status": "touched",
+"touch_date": "2026-12-10",
+"days_ago": 4,
+"level": 309.86,
+"level_kind": "old swing low",
+"level_date": "2026-11-06",
+"close": 325.6000061035156,
+"above_pct": 5.0797203563069715,
+"stop": 300.86,
+"risk_pct": 7.596748533674724,
+"resistance": 329.23,
+"room_r": 0.14675572564493003,
+"sq9": 289,
+"sq9_cross": "17\u00b2",
+"sq9_dist_pct": 7.2179880109212835,
+"sq9_gap_pct": 24.913494809688586,
+"sq9_below": [
+[
+225,
+"15\u00b2"
+]
+],
+"sq9_above": [
+[
+361,
+"19\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "QNST",
+"name": "QuinStreet Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-10",
+"days_ago": 4,
+"level": 20.66,
+"level_kind": "breakout retest",
+"level_date": "2026-11-06",
+"close": 20.825000762939453,
+"above_pct": 0.7986491614036195,
+"stop": 19.71,
+"risk_pct": 5.350681554422277,
+"resistance": 21.43,
+"room_r": 0.5429513475432425,
+"sq9": 25,
+"sq9_cross": "5\u00b2",
+"sq9_dist_pct": -17.360000610351566,
 "sq9_gap_pct": 96.0,
 "sq9_below": [
 [
@@ -2344,6 +3301,666 @@
 [
 25,
 "5\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "REPL",
+"name": "Replimune Group Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-10",
+"days_ago": 4,
+"level": 23.28,
+"level_kind": "breakout retest",
+"level_date": "2026-11-10",
+"close": 22.940000534057617,
+"above_pct": -1.4604817120255964,
+"stop": 21.98,
+"risk_pct": 4.189499845284795,
+"resistance": 23.28,
+"room_r": 0.35377204295709763,
+"sq9": 25,
+"sq9_cross": "5\u00b2",
+"sq9_dist_pct": -6.879997253417969,
+"sq9_gap_pct": 96.0,
+"sq9_below": [
+[
+9,
+"3\u00b2"
+]
+],
+"sq9_above": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "RGEN",
+"name": "Repligen Corporation Common Stock",
+"status": "touched",
+"touch_date": "2026-12-10",
+"days_ago": 4,
+"level": 168.48,
+"level_kind": "old swing low",
+"level_date": "2026-11-05",
+"close": 176.22000122070312,
+"above_pct": 4.59402047094124,
+"stop": 161.97,
+"risk_pct": 8.086485842047175,
+"resistance": 178.94,
+"room_r": 0.19087720564946714,
+"sq9": 169,
+"sq9_cross": "13\u00b2",
+"sq9_dist_pct": -0.307694835775707,
+"sq9_gap_pct": 33.136094674556205,
+"sq9_below": [
+[
+121,
+"11\u00b2"
+]
+],
+"sq9_above": [
+[
+225,
+"15\u00b2"
+]
+],
+"sq9_match": true
+},
+{
+"symbol": "RVTY",
+"name": "Revvity Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-10",
+"days_ago": 4,
+"level": 145.22,
+"level_kind": "old swing low",
+"level_date": "2026-11-20",
+"close": 156.16000366210938,
+"above_pct": 7.533399221488635,
+"stop": 140.57,
+"risk_pct": 9.984494556951418,
+"resistance": 160.72,
+"room_r": 0.29246150805908816,
+"sq9": 169,
+"sq9_cross": "13\u00b2",
+"sq9_dist_pct": -14.071005194850217,
+"sq9_gap_pct": 33.136094674556205,
+"sq9_below": [
+[
+121,
+"11\u00b2"
+]
+],
+"sq9_above": [
+[
+169,
+"13\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "SIBN",
+"name": "SI-BONE Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-10",
+"days_ago": 4,
+"level": 23.16,
+"level_kind": "old swing low",
+"level_date": "2026-11-17",
+"close": 24.809999465942383,
+"above_pct": 7.124350731438556,
+"stop": 22.18,
+"risk_pct": 10.610640418098905,
+"resistance": 25.6,
+"room_r": 0.30009533379845293,
+"sq9": 25,
+"sq9_cross": "5\u00b2",
+"sq9_dist_pct": -7.360000610351558,
+"sq9_gap_pct": 96.0,
+"sq9_below": [
+[
+9,
+"3\u00b2"
+]
+],
+"sq9_above": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "SONO",
+"name": "Sonos Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-10",
+"days_ago": 4,
+"level": 18.18,
+"level_kind": "breakout retest",
+"level_date": "2026-09-25",
+"close": 19.139999389648438,
+"above_pct": 5.2805229282606,
+"stop": 17.38,
+"risk_pct": 9.195397381679172,
+"resistance": 19.51,
+"room_r": 0.210227868686094,
+"sq9": 25,
+"sq9_cross": "5\u00b2",
+"sq9_dist_pct": -27.279998779296875,
+"sq9_gap_pct": 96.0,
+"sq9_below": [
+[
+9,
+"3\u00b2"
+]
+],
+"sq9_above": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "VERX",
+"name": "Vertex Inc. Class A Common Stock",
+"status": "touched",
+"touch_date": "2026-12-10",
+"days_ago": 4,
+"level": 17.18,
+"level_kind": "old swing low",
+"level_date": "2026-11-19",
+"close": 17.0,
+"above_pct": -1.047731676241892,
+"stop": 16.51,
+"risk_pct": 2.8878139848468543,
+"resistance": 18.4,
+"room_r": 2.8517390375281417,
+"sq9": 25,
+"sq9_cross": "5\u00b2",
+"sq9_dist_pct": -31.279998779296882,
+"sq9_gap_pct": 96.0,
+"sq9_below": [
+[
+9,
+"3\u00b2"
+]
+],
+"sq9_above": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "WAT",
+"name": "Waters Corporation Common Stock",
+"status": "touched",
+"touch_date": "2026-12-10",
+"days_ago": 4,
+"level": 449.53,
+"level_kind": "old swing low",
+"level_date": "2026-11-02",
+"close": 480.32000732421875,
+"above_pct": 6.849377934405365,
+"stop": 437.05,
+"risk_pct": 9.009173335654996,
+"resistance": 486.44,
+"room_r": 0.14142801817816186,
+"sq9": 441,
+"sq9_cross": "21\u00b2",
+"sq9_dist_pct": 1.9342400860083542,
+"sq9_gap_pct": 19.95464852607709,
+"sq9_below": [
+[
+361,
+"19\u00b2"
+]
+],
+"sq9_above": [
+[
+529,
+"23\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "ZS",
+"name": "Zscaler Inc. Common Stock",
+"status": "touched",
+"touch_date": "2026-12-10",
+"days_ago": 4,
+"level": 260.45,
+"level_kind": "breakout retest",
+"level_date": "2026-10-26",
+"close": 262.1499938964844,
+"above_pct": 0.6527093913521576,
+"stop": 241.97,
+"risk_pct": 7.696183978035787,
+"resistance": 302.75,
+"room_r": 2.0123374330619446,
+"sq9": 289,
+"sq9_cross": "17\u00b2",
+"sq9_dist_pct": -9.878888509677763,
+"sq9_gap_pct": 24.913494809688586,
+"sq9_below": [
+[
+225,
+"15\u00b2"
+]
+],
+"sq9_above": [
+[
+289,
+"17\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "VOR",
+"name": "Vor Biopharma Inc. Common Stock",
+"status": "near",
+"touch_date": null,
+"days_ago": null,
+"level": 21.38,
+"level_kind": "old swing low",
+"level_date": "2026-12-08",
+"close": 22.110000610351562,
+"above_pct": 3.4144129010283075,
+"stop": 19.78,
+"risk_pct": 10.534993468899312,
+"resistance": 22.84,
+"room_r": 0.31340041160336396,
+"sq9": 25,
+"sq9_cross": "5\u00b2",
+"sq9_dist_pct": -14.48000335693359,
+"sq9_gap_pct": 96.0,
+"sq9_below": [
+[
+9,
+"3\u00b2"
+]
+],
+"sq9_above": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "CBOE",
+"name": "Cboe Global Markets Inc. Common Stock",
+"status": "near",
+"touch_date": null,
+"days_ago": null,
+"level": 351.12,
+"level_kind": "old swing low",
+"level_date": "2026-11-27",
+"close": 363.54998779296875,
+"above_pct": 3.540098213897691,
+"stop": 340.78,
+"risk_pct": 6.263234707255371,
+"resistance": 377.5,
+"room_r": 0.6126490530432487,
+"sq9": 361,
+"sq9_cross": "19\u00b2",
+"sq9_dist_pct": -2.736843457842797,
+"sq9_gap_pct": 22.160664819944607,
+"sq9_below": [
+[
+289,
+"17\u00b2"
+]
+],
+"sq9_above": [
+[
+441,
+"21\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "GEO",
+"name": "Geo Group Inc (The) REIT",
+"status": "near",
+"touch_date": null,
+"days_ago": null,
+"level": 31.67,
+"level_kind": "breakout retest",
+"level_date": "2025-05-02",
+"close": 32.90999984741211,
+"above_pct": 3.915376596561315,
+"stop": 30.54,
+"risk_pct": 7.203627852128703,
+"resistance": 35.0,
+"room_r": 0.8815910427813946,
+"sq9": 25,
+"sq9_cross": "5\u00b2",
+"sq9_dist_pct": 26.68000030517579,
+"sq9_gap_pct": 96.0,
+"sq9_below": [
+[
+9,
+"3\u00b2"
+]
+],
+"sq9_above": [
+[
+49,
+"7\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "AWK",
+"name": "American Water Works Company Inc. Common Stock",
+"status": "near",
+"touch_date": null,
+"days_ago": null,
+"level": 147.0,
+"level_kind": "breakout retest",
+"level_date": "2025-08-04",
+"close": 152.97000122070312,
+"above_pct": 4.061225320206208,
+"stop": 144.24,
+"risk_pct": 5.707465222732089,
+"resistance": 160.49,
+"room_r": 0.8613279560314947,
+"sq9": 169,
+"sq9_cross": "13\u00b2",
+"sq9_dist_pct": -13.017751479289942,
+"sq9_gap_pct": 33.136094674556205,
+"sq9_below": [
+[
+121,
+"11\u00b2"
+]
+],
+"sq9_above": [
+[
+169,
+"13\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "MSGK",
+"name": "MSG Knickerbockers Corp. Class A Common Stock",
+"status": "near",
+"touch_date": null,
+"days_ago": null,
+"level": 303.59,
+"level_kind": "old swing low",
+"level_date": "2026-11-20",
+"close": 316.9200134277344,
+"above_pct": 4.390795892697219,
+"stop": 295.8,
+"risk_pct": 6.663088876369105,
+"resistance": 324.99,
+"room_r": 0.38216157197802375,
+"sq9": 289,
+"sq9_cross": "17\u00b2",
+"sq9_dist_pct": 5.0484416394085185,
+"sq9_gap_pct": 24.913494809688586,
+"sq9_below": [
+[
+225,
+"15\u00b2"
+]
+],
+"sq9_above": [
+[
+361,
+"19\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "RDY",
+"name": "Dr. Reddy's Laboratories Ltd Common Stock",
+"status": "near",
+"touch_date": null,
+"days_ago": null,
+"level": 14.27,
+"level_kind": "breakout retest",
+"level_date": "2025-12-22",
+"close": 14.930000305175781,
+"above_pct": 4.625086378697585,
+"stop": 13.94,
+"risk_pct": 6.638119705789059,
+"resistance": 15.38,
+"room_r": 0.4540539240180936,
+"sq9": 25,
+"sq9_cross": "5\u00b2",
+"sq9_dist_pct": -42.91999816894532,
+"sq9_gap_pct": 96.0,
+"sq9_below": [
+[
+9,
+"3\u00b2"
+]
+],
+"sq9_above": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "VSTS",
+"name": "Vestis Corporation Common Stock",
+"status": "near",
+"touch_date": null,
+"days_ago": null,
+"level": 15.25,
+"level_kind": "breakout retest",
+"level_date": "2026-10-28",
+"close": 15.960000038146973,
+"above_pct": 4.655737955062111,
+"stop": 14.55,
+"risk_pct": 8.818474522132302,
+"resistance": 16.45,
+"room_r": 0.34815318282760865,
+"sq9": 25,
+"sq9_cross": "5\u00b2",
+"sq9_dist_pct": -39.0,
+"sq9_gap_pct": 96.0,
+"sq9_below": [
+[
+9,
+"3\u00b2"
+]
+],
+"sq9_above": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "RPRX",
+"name": "Royalty Pharma plc Class A Ordinary Shares ",
+"status": "near",
+"touch_date": null,
+"days_ago": null,
+"level": 63.96,
+"level_kind": "breakout retest",
+"level_date": "2026-09-04",
+"close": 66.94999694824219,
+"above_pct": 4.674793474935179,
+"stop": 62.29,
+"risk_pct": 6.952946014359506,
+"resistance": 72.76,
+"room_r": 1.2481221809007004,
+"sq9": 81,
+"sq9_cross": "9\u00b2",
+"sq9_dist_pct": -21.03703816731771,
+"sq9_gap_pct": 49.382716049382715,
+"sq9_below": [
+[
+49,
+"7\u00b2"
+]
+],
+"sq9_above": [
+[
+81,
+"9\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "YUM",
+"name": "Yum! Brands Inc.",
+"status": "near",
+"touch_date": null,
+"days_ago": null,
+"level": 157.35,
+"level_kind": "breakout retest",
+"level_date": "2026-08-24",
+"close": 164.99000549316406,
+"above_pct": 4.855417282044661,
+"stop": 154.23,
+"risk_pct": 6.519009672346209,
+"resistance": 167.49,
+"room_r": 0.23243458344002899,
+"sq9": 169,
+"sq9_cross": "13\u00b2",
+"sq9_dist_pct": -6.893487512712648,
+"sq9_gap_pct": 33.136094674556205,
+"sq9_below": [
+[
+121,
+"11\u00b2"
+]
+],
+"sq9_above": [
+[
+169,
+"13\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "HNI",
+"name": "HNI Corporation Common Stock",
+"status": "near",
+"touch_date": null,
+"days_ago": null,
+"level": 46.75,
+"level_kind": "old swing low",
+"level_date": "2026-11-17",
+"close": 49.04999923706055,
+"above_pct": 4.919784464300636,
+"stop": 45.18,
+"risk_pct": 7.894275299778708,
+"resistance": 49.75,
+"room_r": 0.18077869240929964,
+"sq9": 49,
+"sq9_cross": "7\u00b2",
+"sq9_dist_pct": -4.591836734693877,
+"sq9_gap_pct": 65.3061224489796,
+"sq9_below": [
+[
+25,
+"5\u00b2"
+]
+],
+"sq9_above": [
+[
+81,
+"9\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "GIB",
+"name": "CGI Inc. Common Stock",
+"status": "near",
+"touch_date": null,
+"days_ago": null,
+"level": 78.25,
+"level_kind": "old swing low",
+"level_date": "2026-11-19",
+"close": 82.13999938964844,
+"above_pct": 4.971245226387788,
+"stop": 76.39,
+"risk_pct": 6.999373757509863,
+"resistance": 83.29,
+"room_r": 0.20002511851912608,
+"sq9": 81,
+"sq9_cross": "9\u00b2",
+"sq9_dist_pct": -3.3950617283950657,
+"sq9_gap_pct": 49.382716049382715,
+"sq9_below": [
+[
+49,
+"7\u00b2"
+]
+],
+"sq9_above": [
+[
+121,
+"11\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "CCEP",
+"name": "Coca-Cola Europacific Partners plc Ordinary Shares",
+"status": "near",
+"touch_date": null,
+"days_ago": null,
+"level": 111.71,
+"level_kind": "breakout retest",
+"level_date": "2026-07-30",
+"close": 117.29000091552734,
+"above_pct": 4.995078217514992,
+"stop": 109.21,
+"risk_pct": 6.890101566203555,
+"resistance": 123.02,
+"room_r": 0.7090350177896205,
+"sq9": 121,
+"sq9_cross": "11\u00b2",
+"sq9_dist_pct": -7.677686707047393,
+"sq9_gap_pct": 39.66942148760331,
+"sq9_below": [
+[
+81,
+"9\u00b2"
+]
+],
+"sq9_above": [
+[
+121,
+"11\u00b2"
 ]
 ],
 "sq9_match": false
