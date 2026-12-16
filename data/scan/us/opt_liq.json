@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-15 19:56 UTC",
+"generated": "2026-12-16 12:01 UTC",
 "rows": {
 "ABCB": {
 "grade": "thin",
@@ -7,39 +7,39 @@
 "atm_spread_pct": null,
 "chain_oi": 160,
 "chain_vol": 44,
-"price": 69.72
+"price": 68.67
 },
 "ACMR": {
 "grade": "thin",
 "expiry": "2026-12-31",
-"atm_spread_pct": 19.4,
-"chain_oi": 315,
-"chain_vol": 45,
-"price": 36.68
+"atm_spread_pct": null,
+"chain_oi": 322,
+"chain_vol": 47,
+"price": 36.1
 },
 "ADBE": {
 "grade": "fair",
 "expiry": "2026-12-31",
-"atm_spread_pct": 7.0,
-"chain_oi": 4112,
-"chain_vol": 983,
-"price": 197.95
+"atm_spread_pct": null,
+"chain_oi": 4306,
+"chain_vol": 1098,
+"price": 198.12
 },
 "ADI": {
 "grade": "thin",
 "expiry": "2026-12-31",
-"atm_spread_pct": 18.6,
+"atm_spread_pct": null,
 "chain_oi": 697,
-"chain_vol": 249,
-"price": 329.78
+"chain_vol": 279,
+"price": 323.19
 },
 "ADM": {
-"grade": "fair",
+"grade": "liquid",
 "expiry": "2027-01-15",
-"atm_spread_pct": 7.4,
+"atm_spread_pct": null,
 "chain_oi": 33470,
-"chain_vol": 1395,
-"price": 60.9
+"chain_vol": 1574,
+"price": 61.04
 },
 "AGCO": {
 "grade": "thin",
@@ -47,23 +47,23 @@
 "atm_spread_pct": null,
 "chain_oi": 798,
 "chain_vol": 24,
-"price": 94.0
+"price": 93.91
 },
 "AGO": {
 "grade": "fair",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 5503,
-"chain_vol": 401,
-"price": 64.32
+"chain_oi": 5598,
+"chain_vol": 257,
+"price": 63.74
 },
 "ALB": {
 "grade": "thin",
 "expiry": "2026-12-31",
-"atm_spread_pct": 24.1,
+"atm_spread_pct": null,
 "chain_oi": 609,
 "chain_vol": 212,
-"price": 77.07
+"price": 76.77
 },
 "ALKT": {
 "grade": "thin",
@@ -71,386 +71,386 @@
 "atm_spread_pct": null,
 "chain_oi": 351,
 "chain_vol": 42,
-"price": 11.7
+"price": 11.92
 },
 "ALLY": {
-"grade": "thin",
+"grade": "liquid",
 "expiry": "2027-01-15",
-"atm_spread_pct": 23.7,
-"chain_oi": 26236,
-"chain_vol": 799,
-"price": 35.12
+"atm_spread_pct": null,
+"chain_oi": 26289,
+"chain_vol": 806,
+"price": 34.98
 },
 "AMBA": {
 "grade": "thin",
 "expiry": "2026-12-31",
-"atm_spread_pct": 20.8,
-"chain_oi": 578,
-"chain_vol": 229,
-"price": 31.53
+"atm_spread_pct": null,
+"chain_oi": 594,
+"chain_vol": 650,
+"price": 31.45
 },
 "ANDE": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 270,
+"chain_oi": 269,
 "chain_vol": 141,
-"price": 40.83
+"price": 40.64
 },
 "APAM": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 146,
+"chain_oi": 145,
 "chain_vol": 136,
-"price": 30.93
+"price": 30.44
 },
 "APLD": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2026-12-31",
-"atm_spread_pct": 14.0,
-"chain_oi": 9995,
-"chain_vol": 1838,
-"price": 10.59
+"atm_spread_pct": null,
+"chain_oi": 10116,
+"chain_vol": 2110,
+"price": 10.37
 },
 "APO": {
 "grade": "thin",
 "expiry": "2026-12-31",
-"atm_spread_pct": 20.3,
-"chain_oi": 243,
-"chain_vol": 93,
-"price": 106.62
+"atm_spread_pct": null,
+"chain_oi": 327,
+"chain_vol": 86,
+"price": 105.93
 },
 "AR": {
 "grade": "thin",
 "expiry": "2026-12-31",
-"atm_spread_pct": 30.8,
-"chain_oi": 448,
-"chain_vol": 136,
-"price": 32.49
+"atm_spread_pct": null,
+"chain_oi": 414,
+"chain_vol": 142,
+"price": 32.08
 },
 "ARE": {
-"grade": "thin",
+"grade": "liquid",
 "expiry": "2027-01-15",
-"atm_spread_pct": 17.5,
-"chain_oi": 27442,
-"chain_vol": 998,
-"price": 39.53
+"atm_spread_pct": null,
+"chain_oi": 26380,
+"chain_vol": 1047,
+"price": 39.35
 },
 "AROW": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 259,
+"chain_oi": 9,
 "chain_vol": 772,
-"price": 33.32
+"price": 33.02
 },
 "AUB": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 171,
+"chain_oi": 109,
 "chain_vol": 69,
-"price": 31.67
+"price": 31.3
 },
 "AVDV": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 54,
+"chain_oi": 51,
 "chain_vol": 10,
-"price": 98.86
+"price": 98.35
 },
 "AX": {
 "grade": "thin",
 "expiry": "2027-01-15",
-"atm_spread_pct": 14.5,
-"chain_oi": 1295,
-"chain_vol": 730,
-"price": 76.25
+"atm_spread_pct": 12.6,
+"chain_oi": 1359,
+"chain_vol": 852,
+"price": 75.17
 },
 "AXTI": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2026-12-31",
-"atm_spread_pct": 18.8,
-"chain_oi": 2186,
+"atm_spread_pct": null,
+"chain_oi": 2104,
 "chain_vol": 538,
-"price": 31.72
+"price": 31.68
 },
 "BA": {
 "grade": "fair",
 "expiry": "2026-12-31",
-"atm_spread_pct": 7.5,
-"chain_oi": 11735,
-"chain_vol": 1629,
-"price": 150.43
+"atm_spread_pct": null,
+"chain_oi": 9433,
+"chain_vol": 1856,
+"price": 150.17
 },
 "BABA": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2026-12-31",
-"atm_spread_pct": 13.7,
-"chain_oi": 12889,
-"chain_vol": 2234,
-"price": 83.3
+"atm_spread_pct": null,
+"chain_oi": 11170,
+"chain_vol": 3305,
+"price": 82.9
 },
 "BAC": {
 "grade": "liquid",
 "expiry": "2026-12-31",
-"atm_spread_pct": 3.0,
-"chain_oi": 21775,
-"chain_vol": 2715,
-"price": 44.46
+"atm_spread_pct": null,
+"chain_oi": 23345,
+"chain_vol": 3159,
+"price": 44.21
 },
 "BANC": {
 "grade": "fair",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 19249,
+"chain_oi": 16158,
 "chain_vol": 4201,
-"price": 14.02
+"price": 13.91
 },
 "BBUC": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 47,
-"chain_vol": 17,
-"price": 27.52
+"chain_oi": 39,
+"chain_vol": 15,
+"price": 27.34
 },
 "BBWI": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2026-12-31",
-"atm_spread_pct": 28.6,
-"chain_oi": 11472,
-"chain_vol": 1103,
-"price": 15.19
+"atm_spread_pct": null,
+"chain_oi": 11430,
+"chain_vol": 1236,
+"price": 14.95
 },
 "BCAT": {
 "grade": "none"
 },
 "BG": {
-"grade": "thin",
+"grade": "liquid",
 "expiry": "2027-01-15",
-"atm_spread_pct": 12.7,
-"chain_oi": 33383,
-"chain_vol": 990,
-"price": 86.46
+"atm_spread_pct": null,
+"chain_oi": 32953,
+"chain_vol": 1207,
+"price": 86.28
 },
 "BGC": {
 "grade": "thin",
 "expiry": "2027-01-15",
-"atm_spread_pct": 20.7,
-"chain_oi": 602,
+"atm_spread_pct": null,
+"chain_oi": 138,
 "chain_vol": 21,
-"price": 10.62
+"price": 10.49
 },
 "BHP": {
-"grade": "thin",
+"grade": "liquid",
 "expiry": "2027-01-15",
-"atm_spread_pct": 8.7,
-"chain_oi": 75242,
-"chain_vol": 4005,
-"price": 70.87
+"atm_spread_pct": null,
+"chain_oi": 75355,
+"chain_vol": 3996,
+"price": 70.79
 },
 "BIDU": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2026-12-31",
-"atm_spread_pct": 16.5,
-"chain_oi": 4724,
-"chain_vol": 845,
-"price": 62.78
+"atm_spread_pct": null,
+"chain_oi": 4065,
+"chain_vol": 1187,
+"price": 62.31
 },
 "BIRK": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 11.1,
-"chain_oi": 36895,
-"chain_vol": 826,
-"price": 24.02
+"atm_spread_pct": null,
+"chain_oi": 11728,
+"chain_vol": 909,
+"price": 23.85
 },
 "BITB": {
 "grade": "fair",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 6354,
+"chain_oi": 6419,
 "chain_vol": 673,
-"price": 24.64
+"price": 24.59
 },
 "BITO": {
 "grade": "fair",
 "expiry": "2026-12-31",
 "atm_spread_pct": null,
-"chain_oi": 12136,
-"chain_vol": 314,
-"price": 12.03
+"chain_oi": 12893,
+"chain_vol": 323,
+"price": 12.02
 },
 "BKV": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 1859,
-"chain_vol": 28,
-"price": 10.99
+"chain_oi": 1096,
+"chain_vol": 53,
+"price": 10.79
 },
 "BLBD": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 35.3,
-"chain_oi": 4155,
-"chain_vol": 1760,
-"price": 38.6
+"atm_spread_pct": null,
+"chain_oi": 4242,
+"chain_vol": 1862,
+"price": 38.13
 },
 "BLDR": {
 "grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 7.4,
-"chain_oi": 15417,
-"chain_vol": 2643,
-"price": 48.55
+"atm_spread_pct": null,
+"chain_oi": 15321,
+"chain_vol": 2760,
+"price": 47.95
 },
 "BLOK": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 30,
+"chain_oi": 14,
 "chain_vol": 6,
-"price": 41.55
+"price": 41.28
 },
 "BMNR": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2026-12-31",
-"atm_spread_pct": 9.3,
-"chain_oi": 18849,
-"chain_vol": 1926,
-"price": 11.13
+"atm_spread_pct": null,
+"chain_oi": 18358,
+"chain_vol": 1957,
+"price": 10.86
 },
 "BOH": {
-"grade": "fair",
+"grade": "thin",
 "expiry": "2027-01-15",
-"atm_spread_pct": null,
-"chain_oi": 2056,
-"chain_vol": 259,
-"price": 56.94
+"atm_spread_pct": 18.1,
+"chain_oi": 2107,
+"chain_vol": 232,
+"price": 56.42
 },
 "BOKF": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 7,
-"chain_vol": 14,
-"price": 107.57
+"chain_oi": 6,
+"chain_vol": 4,
+"price": 106.61
 },
 "BPOP": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 1164,
-"chain_vol": 404,
-"price": 130.6
+"chain_oi": 1231,
+"chain_vol": 400,
+"price": 129.48
 },
 "BSOL": {
+"grade": "thin",
+"expiry": "2027-01-15",
+"atm_spread_pct": null,
+"chain_oi": 1437,
+"chain_vol": 292,
+"price": 7.76
+},
+"BTC": {
 "grade": "fair",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 2345,
-"chain_vol": 292,
-"price": 7.82
-},
-"BTC": {
-"grade": "thin",
-"expiry": "2027-01-15",
-"atm_spread_pct": 21.5,
-"chain_oi": 17859,
-"chain_vol": 1337,
-"price": 20.09
+"chain_oi": 17971,
+"chain_vol": 1379,
+"price": 20.05
 },
 "BTU": {
 "grade": "thin",
 "expiry": "2026-12-31",
-"atm_spread_pct": 34.8,
-"chain_oi": 1102,
-"chain_vol": 622,
-"price": 14.62
+"atm_spread_pct": null,
+"chain_oi": 1033,
+"chain_vol": 623,
+"price": 14.54
 },
 "BURL": {
 "grade": "thin",
 "expiry": "2026-12-31",
-"atm_spread_pct": 19.3,
-"chain_oi": 1565,
-"chain_vol": 173,
-"price": 221.46
+"atm_spread_pct": null,
+"chain_oi": 1572,
+"chain_vol": 171,
+"price": 221.04
 },
 "BXSL": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 28.6,
-"chain_oi": 17161,
-"chain_vol": 391,
-"price": 22.16
+"atm_spread_pct": null,
+"chain_oi": 17175,
+"chain_vol": 398,
+"price": 21.8
 },
 "C": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2026-12-31",
-"atm_spread_pct": 15.3,
-"chain_oi": 4875,
-"chain_vol": 2387,
-"price": 104.85
+"atm_spread_pct": null,
+"chain_oi": 4860,
+"chain_vol": 2451,
+"price": 104.29
 },
 "CACC": {
 "grade": "thin",
 "expiry": "2026-12-18",
 "atm_spread_pct": null,
-"chain_oi": 113,
+"chain_oi": 98,
 "chain_vol": 17,
-"price": 444.59
+"price": 440.74
 },
 "CALX": {
 "grade": "thin",
 "expiry": "2027-01-15",
-"atm_spread_pct": 28.6,
-"chain_oi": 916,
+"atm_spread_pct": null,
+"chain_oi": 912,
 "chain_vol": 283,
-"price": 29.73
+"price": 29.57
 },
 "CAMT": {
-"grade": "thin",
+"grade": "liquid",
 "expiry": "2027-01-15",
-"atm_spread_pct": 21.5,
-"chain_oi": 31175,
-"chain_vol": 1810,
-"price": 83.17
+"atm_spread_pct": null,
+"chain_oi": 30939,
+"chain_vol": 1811,
+"price": 82.88
 },
 "CBT": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 27.2,
-"chain_oi": 2458,
-"chain_vol": 86,
-"price": 64.89
+"atm_spread_pct": null,
+"chain_oi": 2450,
+"chain_vol": 91,
+"price": 64.54
 },
 "CCB": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 1323,
+"chain_oi": 1321,
 "chain_vol": 234,
-"price": 35.29
+"price": 34.86
 },
 "CCJ": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2026-12-31",
-"atm_spread_pct": 24.1,
-"chain_oi": 3333,
-"chain_vol": 439,
-"price": 64.12
+"atm_spread_pct": null,
+"chain_oi": 3512,
+"chain_vol": 470,
+"price": 63.81
 },
 "CCS": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 31,
+"chain_oi": 30,
 "chain_vol": 3,
-"price": 46.07
+"price": 44.59
 },
 "CDP": {
 "grade": "thin",
@@ -458,15 +458,15 @@
 "atm_spread_pct": null,
 "chain_oi": 7,
 "chain_vol": 7,
-"price": 31.48
+"price": 31.44
 },
 "CE": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 28.6,
-"chain_oi": 15991,
-"chain_vol": 2087,
-"price": 40.72
+"atm_spread_pct": null,
+"chain_oi": 16078,
+"chain_vol": 2248,
+"price": 40.46
 },
 "CEF": {
 "grade": "none"
@@ -474,10 +474,10 @@
 "CEG": {
 "grade": "thin",
 "expiry": "2026-12-31",
-"atm_spread_pct": 13.0,
-"chain_oi": 1994,
-"chain_vol": 277,
-"price": 246.3
+"atm_spread_pct": null,
+"chain_oi": 1272,
+"chain_vol": 329,
+"price": 242.28
 },
 "CENTA": {
 "grade": "thin",
@@ -485,199 +485,207 @@
 "atm_spread_pct": null,
 "chain_oi": 3,
 "chain_vol": 2,
-"price": 32.02
+"price": 31.64
 },
 "CENX": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 13.8,
-"chain_oi": 16138,
-"chain_vol": 1382,
-"price": 25.83
+"atm_spread_pct": null,
+"chain_oi": 16247,
+"chain_vol": 1386,
+"price": 25.72
 },
 "CERY": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 1220,
+"chain_oi": 1219,
 "chain_vol": 7,
-"price": 34.56
+"price": 34.55
 },
 "CF": {
 "grade": "thin",
 "expiry": "2026-12-31",
-"atm_spread_pct": 23.4,
-"chain_oi": 217,
+"atm_spread_pct": null,
+"chain_oi": 190,
 "chain_vol": 117,
-"price": 105.55
+"price": 106.04
 },
 "CFG": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 26.9,
-"chain_oi": 15189,
-"chain_vol": 959,
-"price": 53.21
+"atm_spread_pct": null,
+"chain_oi": 14555,
+"chain_vol": 961,
+"price": 52.76
 },
 "CG": {
-"grade": "thin",
+"grade": "liquid",
 "expiry": "2027-01-15",
-"atm_spread_pct": 9.8,
-"chain_oi": 144575,
-"chain_vol": 1091,
-"price": 35.71
+"atm_spread_pct": null,
+"chain_oi": 145293,
+"chain_vol": 1092,
+"price": 35.62
 },
 "CHRD": {
 "grade": "thin",
 "expiry": "2027-01-15",
-"atm_spread_pct": 27.5,
-"chain_oi": 1491,
+"atm_spread_pct": 11.7,
+"chain_oi": 1490,
 "chain_vol": 413,
-"price": 113.81
+"price": 113.14
 },
 "CI": {
 "grade": "thin",
 "expiry": "2026-12-31",
-"atm_spread_pct": 8.2,
-"chain_oi": 411,
-"chain_vol": 135,
-"price": 251.03
+"atm_spread_pct": null,
+"chain_oi": 395,
+"chain_vol": 134,
+"price": 249.53
 },
 "CIGI": {
 "grade": "thin",
 "expiry": "2027-02-19",
 "atm_spread_pct": null,
-"chain_oi": 1218,
+"chain_oi": 1219,
 "chain_vol": 751,
-"price": 89.34
+"price": 88.64
 },
 "CLMT": {
-"grade": "fair",
+"grade": "liquid",
 "expiry": "2027-01-15",
-"atm_spread_pct": 6.5,
-"chain_oi": 58031,
-"chain_vol": 1150,
-"price": 25.75
+"atm_spread_pct": null,
+"chain_oi": 58111,
+"chain_vol": 1153,
+"price": 25.62
 },
 "CMC": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 372,
-"chain_vol": 87,
-"price": 54.15
+"chain_oi": 334,
+"chain_vol": 79,
+"price": 54.09
 },
 "CMPR": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 97,
-"chain_vol": 19,
-"price": 51.11
+"chain_oi": 92,
+"chain_vol": 17,
+"price": 51.04
 },
 "CNM": {
 "grade": "thin",
 "expiry": "2027-01-15",
-"atm_spread_pct": 25.5,
-"chain_oi": 3515,
+"atm_spread_pct": null,
+"chain_oi": 1859,
 "chain_vol": 127,
-"price": 37.99
+"price": 37.84
 },
 "CNR": {
 "grade": "thin",
 "expiry": "2027-01-15",
-"atm_spread_pct": 22.8,
-"chain_oi": 1545,
-"chain_vol": 266,
-"price": 74.74
+"atm_spread_pct": null,
+"chain_oi": 1194,
+"chain_vol": 316,
+"price": 73.87
 },
 "CNS": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 3,
+"chain_oi": 2,
 "chain_vol": 0,
-"price": 62.12
+"price": 61.79
 },
 "CNX": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 1952,
-"chain_vol": 369,
-"price": 32.34
+"chain_oi": 1947,
+"chain_vol": 321,
+"price": 32.17
 },
 "COF": {
 "grade": "thin",
 "expiry": "2026-12-31",
-"atm_spread_pct": 11.2,
-"chain_oi": 2053,
-"chain_vol": 862,
-"price": 164.97
+"atm_spread_pct": null,
+"chain_oi": 1989,
+"chain_vol": 1316,
+"price": 163.96
 },
 "COGT": {
-"grade": "thin",
+"grade": "liquid",
 "expiry": "2027-01-15",
-"atm_spread_pct": 33.3,
-"chain_oi": 28275,
-"chain_vol": 1507,
-"price": 26.12
+"atm_spread_pct": null,
+"chain_oi": 28371,
+"chain_vol": 1510,
+"price": 26.4
 },
 "COLB": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 37,
-"chain_vol": 3,
-"price": 25.14
+"chain_oi": 35,
+"chain_vol": 7,
+"price": 24.86
 },
 "COPX": {
 "grade": "fair",
 "expiry": "2026-12-31",
 "atm_spread_pct": null,
-"chain_oi": 2245,
-"chain_vol": 154,
-"price": 58.65
+"chain_oi": 2212,
+"chain_vol": 138,
+"price": 58.48
 },
 "CORZ": {
 "grade": "thin",
 "expiry": "2026-12-31",
-"atm_spread_pct": 11.1,
-"chain_oi": 2426,
-"chain_vol": 1017,
-"price": 10.22
+"atm_spread_pct": null,
+"chain_oi": 1851,
+"chain_vol": 604,
+"price": 10.41
 },
 "CPER": {
-"grade": "thin",
+"grade": "liquid",
 "expiry": "2027-01-15",
-"atm_spread_pct": 19.0,
-"chain_oi": 53706,
-"chain_vol": 345,
-"price": 31.68
+"atm_spread_pct": null,
+"chain_oi": 54525,
+"chain_vol": 339,
+"price": 31.52
 },
 "CRC": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 566,
+"chain_oi": 514,
 "chain_vol": 125,
-"price": 39.45
+"price": 39.46
 },
 "CRCL": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2026-12-31",
-"atm_spread_pct": 15.0,
-"chain_oi": 10586,
-"chain_vol": 2421,
-"price": 40.93
+"atm_spread_pct": null,
+"chain_oi": 10892,
+"chain_vol": 2539,
+"price": 40.77
 },
 "CRDO": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2026-12-31",
-"atm_spread_pct": 27.6,
-"chain_oi": 8279,
-"chain_vol": 886,
-"price": 85.42
+"atm_spread_pct": null,
+"chain_oi": 7757,
+"chain_vol": 938,
+"price": 84.31
+},
+"CRK": {
+"grade": "liquid",
+"expiry": "2027-01-15",
+"atm_spread_pct": null,
+"chain_oi": 49524,
+"chain_vol": 3576,
+"price": 9.81
 },
 "CTA": {
 "grade": "thin",
@@ -685,34 +693,34 @@
 "atm_spread_pct": null,
 "chain_oi": 82,
 "chain_vol": 26,
-"price": 24.08
+"price": 24.04
 },
 "CTRN": {
 "grade": "none"
 },
 "CVE": {
-"grade": "thin",
+"grade": "liquid",
 "expiry": "2027-01-15",
-"atm_spread_pct": 15.4,
-"chain_oi": 58576,
-"chain_vol": 6748,
-"price": 24.81
+"atm_spread_pct": null,
+"chain_oi": 58570,
+"chain_vol": 6820,
+"price": 24.69
 },
 "CVI": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 11.1,
-"chain_oi": 14561,
-"chain_vol": 729,
-"price": 24.69
+"atm_spread_pct": null,
+"chain_oi": 14564,
+"chain_vol": 743,
+"price": 24.68
 },
 "CWBC": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 67,
+"chain_oi": 62,
 "chain_vol": 58,
-"price": 21.57
+"price": 21.33
 },
 "DAKT": {
 "grade": "thin",
@@ -720,15 +728,15 @@
 "atm_spread_pct": null,
 "chain_oi": 453,
 "chain_vol": 150,
-"price": 14.75
+"price": 14.48
 },
 "DBD": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 409,
+"chain_oi": 407,
 "chain_vol": 61,
-"price": 48.22
+"price": 47.73
 },
 "DDS": {
 "grade": "none"
@@ -739,7 +747,7 @@
 "atm_spread_pct": null,
 "chain_oi": 144,
 "chain_vol": 12,
-"price": 20.83
+"price": 20.69
 },
 "DEC": {
 "grade": "none"
@@ -747,10 +755,10 @@
 "DECK": {
 "grade": "thin",
 "expiry": "2026-12-31",
-"atm_spread_pct": 24.7,
+"atm_spread_pct": null,
 "chain_oi": 652,
-"chain_vol": 225,
-"price": 73.49
+"chain_vol": 263,
+"price": 73.0
 },
 "DFSV": {
 "grade": "thin",
@@ -758,71 +766,71 @@
 "atm_spread_pct": null,
 "chain_oi": 407,
 "chain_vol": 154,
-"price": 34.54
+"price": 34.3
 },
 "DLR": {
 "grade": "thin",
 "expiry": "2026-12-31",
-"atm_spread_pct": 22.2,
-"chain_oi": 461,
+"atm_spread_pct": null,
+"chain_oi": 462,
 "chain_vol": 82,
-"price": 167.01
+"price": 164.79
 },
 "DLX": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 1230,
-"chain_vol": 60,
-"price": 20.66
+"chain_oi": 1223,
+"chain_vol": 61,
+"price": 20.34
 },
 "DMC": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 162,
+"chain_oi": 166,
 "chain_vol": 14,
-"price": 25.69
+"price": 25.64
 },
 "DOV": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 27.6,
-"chain_oi": 3315,
-"chain_vol": 307,
-"price": 189.78
+"atm_spread_pct": null,
+"chain_oi": 3294,
+"chain_vol": 308,
+"price": 188.7
 },
 "DOW": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2026-12-31",
-"atm_spread_pct": 20.7,
-"chain_oi": 2563,
-"chain_vol": 811,
+"atm_spread_pct": null,
+"chain_oi": 2869,
+"chain_vol": 796,
 "price": 25.09
 },
 "DVA": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 10.3,
-"chain_oi": 15635,
-"chain_vol": 14753,
-"price": 159.01
+"atm_spread_pct": null,
+"chain_oi": 18773,
+"chain_vol": 15107,
+"price": 157.44
 },
 "DVN": {
-"grade": "fair",
+"grade": "thin",
 "expiry": "2026-12-31",
-"atm_spread_pct": 6.3,
-"chain_oi": 1616,
-"chain_vol": 627,
-"price": 39.86
+"atm_spread_pct": null,
+"chain_oi": 1987,
+"chain_vol": 752,
+"price": 39.5
 },
 "EC": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 693,
+"chain_oi": 695,
 "chain_vol": 77,
-"price": 12.29
+"price": 12.17
 },
 "EFSC": {
 "grade": "thin",
@@ -830,71 +838,71 @@
 "atm_spread_pct": null,
 "chain_oi": 26,
 "chain_vol": 2,
-"price": 52.17
+"price": 51.65
 },
 "EMBJ": {
-"grade": "thin",
+"grade": "liquid",
 "expiry": "2027-01-15",
-"atm_spread_pct": 14.3,
-"chain_oi": 30316,
-"chain_vol": 903,
-"price": 19.41
+"atm_spread_pct": null,
+"chain_oi": 30312,
+"chain_vol": 926,
+"price": 19.36
 },
 "EMN": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 30.6,
+"atm_spread_pct": null,
 "chain_oi": 11579,
-"chain_vol": 277,
-"price": 54.36
+"chain_vol": 283,
+"price": 53.83
 },
 "ERO": {
-"grade": "thin",
+"grade": "liquid",
 "expiry": "2027-01-15",
-"atm_spread_pct": 22.2,
-"chain_oi": 26320,
-"chain_vol": 969,
-"price": 19.16
+"atm_spread_pct": null,
+"chain_oi": 26378,
+"chain_vol": 1073,
+"price": 19.15
 },
 "ESAB": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 1270,
-"chain_vol": 188,
-"price": 71.34
+"chain_oi": 1543,
+"chain_vol": 196,
+"price": 70.55
 },
 "ETH": {
 "grade": "liquid",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 25106,
-"chain_vol": 1243,
-"price": 13.42
+"chain_oi": 24757,
+"chain_vol": 1251,
+"price": 13.38
 },
 "ETHA": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2026-12-31",
-"atm_spread_pct": 8.7,
-"chain_oi": 10201,
-"chain_vol": 2442,
-"price": 31.8
+"atm_spread_pct": null,
+"chain_oi": 10269,
+"chain_vol": 2777,
+"price": 31.7
 },
 "ETHB": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
 "chain_oi": 12,
-"chain_vol": 5,
-"price": 18.1
+"chain_vol": 4,
+"price": 18.03
 },
 "ETHE": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 13.3,
-"chain_oi": 18283,
-"chain_vol": 851,
-"price": 11.23
+"atm_spread_pct": null,
+"chain_oi": 18284,
+"chain_vol": 868,
+"price": 11.19
 },
 "ETY": {
 "grade": "none"
@@ -902,18 +910,18 @@
 "EVR": {
 "grade": "thin",
 "expiry": "2027-01-15",
-"atm_spread_pct": 19.5,
+"atm_spread_pct": null,
 "chain_oi": 248,
 "chain_vol": 18,
-"price": 267.85
+"price": 265.62
 },
 "EWP": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 365,
+"chain_oi": 363,
 "chain_vol": 193,
-"price": 54.21
+"price": 53.84
 },
 "EZPW": {
 "grade": "thin",
@@ -921,7 +929,7 @@
 "atm_spread_pct": null,
 "chain_oi": 80,
 "chain_vol": 137,
-"price": 24.21
+"price": 23.75
 },
 "FAF": {
 "grade": "thin",
@@ -929,23 +937,23 @@
 "atm_spread_pct": null,
 "chain_oi": 200,
 "chain_vol": 79,
-"price": 58.02
+"price": 57.7
 },
 "FANG": {
-"grade": "thin",
+"grade": "liquid",
 "expiry": "2027-01-15",
-"atm_spread_pct": 12.0,
-"chain_oi": 26581,
-"chain_vol": 1078,
-"price": 163.6
+"atm_spread_pct": null,
+"chain_oi": 26304,
+"chain_vol": 1130,
+"price": 162.85
 },
 "FBK": {
 "grade": "thin",
 "expiry": "2027-01-15",
-"atm_spread_pct": 14.7,
-"chain_oi": 268,
-"chain_vol": 263,
-"price": 43.61
+"atm_spread_pct": null,
+"chain_oi": 267,
+"chain_vol": 265,
+"price": 42.8
 },
 "FBP": {
 "grade": "thin",
@@ -953,15 +961,15 @@
 "atm_spread_pct": null,
 "chain_oi": 78,
 "chain_vol": 170,
-"price": 21.38
+"price": 21.13
 },
 "FBTC": {
 "grade": "thin",
 "expiry": "2026-12-31",
 "atm_spread_pct": null,
 "chain_oi": 649,
-"chain_vol": 424,
-"price": 39.49
+"chain_vol": 434,
+"price": 39.43
 },
 "FCG": {
 "grade": "thin",
@@ -969,23 +977,23 @@
 "atm_spread_pct": null,
 "chain_oi": 133,
 "chain_vol": 33,
-"price": 25.04
+"price": 24.93
 },
 "FCX": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2026-12-31",
-"atm_spread_pct": 13.7,
-"chain_oi": 7257,
-"chain_vol": 1070,
-"price": 47.98
+"atm_spread_pct": null,
+"chain_oi": 7258,
+"chain_vol": 1334,
+"price": 47.79
 },
 "FETH": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 9.5,
-"chain_oi": 10113,
-"chain_vol": 452,
-"price": 14.01
+"atm_spread_pct": null,
+"chain_oi": 10097,
+"chain_vol": 438,
+"price": 13.95
 },
 "FEZ": {
 "grade": "thin",
@@ -993,7 +1001,7 @@
 "atm_spread_pct": null,
 "chain_oi": 18,
 "chain_vol": 9,
-"price": 61.47
+"price": 61.15
 },
 "FFBC": {
 "grade": "thin",
@@ -1001,63 +1009,63 @@
 "atm_spread_pct": null,
 "chain_oi": 819,
 "chain_vol": 559,
-"price": 26.31
+"price": 25.97
 },
 "FFIN": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 67,
+"chain_oi": 37,
 "chain_vol": 25,
-"price": 25.5
+"price": 25.43
 },
 "FHN": {
-"grade": "thin",
+"grade": "liquid",
 "expiry": "2027-01-15",
-"atm_spread_pct": 28.6,
-"chain_oi": 74270,
+"atm_spread_pct": null,
+"chain_oi": 74212,
 "chain_vol": 482,
-"price": 19.93
+"price": 19.69
 },
 "FIG": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2026-12-31",
-"atm_spread_pct": 13.0,
-"chain_oi": 3229,
-"chain_vol": 466,
-"price": 14.56
+"atm_spread_pct": null,
+"chain_oi": 3314,
+"chain_vol": 506,
+"price": 14.6
 },
 "FIS": {
 "grade": "thin",
 "expiry": "2026-12-31",
-"atm_spread_pct": 11.1,
-"chain_oi": 384,
-"chain_vol": 218,
-"price": 22.97
+"atm_spread_pct": null,
+"chain_oi": 389,
+"chain_vol": 219,
+"price": 23.05
 },
 "FIVE": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 15.1,
-"chain_oi": 11329,
-"chain_vol": 530,
-"price": 186.0
+"atm_spread_pct": null,
+"chain_oi": 11637,
+"chain_vol": 1244,
+"price": 186.02
 },
 "FLNG": {
 "grade": "thin",
 "expiry": "2027-01-15",
-"atm_spread_pct": 28.6,
-"chain_oi": 412,
-"chain_vol": 259,
-"price": 19.17
+"atm_spread_pct": null,
+"chain_oi": 591,
+"chain_vol": 409,
+"price": 19.13
 },
 "FMS": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 34.5,
+"atm_spread_pct": null,
 "chain_oi": 3367,
 "chain_vol": 131,
-"price": 20.06
+"price": 19.89
 },
 "FNB": {
 "grade": "thin",
@@ -1065,26 +1073,23 @@
 "atm_spread_pct": null,
 "chain_oi": 26,
 "chain_vol": 34,
-"price": 14.86
+"price": 14.79
 },
 "FND": {
 "grade": "liquid",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 24803,
+"chain_oi": 24755,
 "chain_vol": 557,
-"price": 44.39
+"price": 43.63
 },
 "FORM": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 18.7,
-"chain_oi": 14543,
-"chain_vol": 249,
-"price": 74.0
-},
-"FRNM": {
-"grade": "none"
+"atm_spread_pct": null,
+"chain_oi": 14541,
+"chain_vol": 251,
+"price": 73.16
 },
 "FSUN": {
 "grade": "none"
@@ -1093,9 +1098,9 @@
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 26,
-"chain_vol": 65,
-"price": 238.51
+"chain_oi": 50,
+"chain_vol": 117,
+"price": 236.55
 },
 "FTGC": {
 "grade": "thin",
@@ -1103,7 +1108,7 @@
 "atm_spread_pct": null,
 "chain_oi": 255,
 "chain_vol": 104,
-"price": 20.69
+"price": 20.68
 },
 "FTI": {
 "grade": "fair",
@@ -1111,15 +1116,15 @@
 "atm_spread_pct": null,
 "chain_oi": 18109,
 "chain_vol": 409,
-"price": 57.22
+"price": 57.25
 },
 "GBCI": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 679,
+"chain_oi": 658,
 "chain_vol": 80,
-"price": 38.94
+"price": 38.35
 },
 "GBDC": {
 "grade": "thin",
@@ -1127,55 +1132,55 @@
 "atm_spread_pct": null,
 "chain_oi": 42,
 "chain_vol": 48,
-"price": 11.56
+"price": 11.39
 },
 "GBX": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 470,
-"chain_vol": 143,
-"price": 32.01
+"chain_oi": 475,
+"chain_vol": 144,
+"price": 31.68
 },
 "GDS": {
-"grade": "thin",
-"expiry": "2027-01-15",
-"atm_spread_pct": 10.9,
-"chain_oi": 24453,
-"chain_vol": 1330,
-"price": 12.57
-},
-"GIS": {
-"grade": "fair",
-"expiry": "2027-01-15",
-"atm_spread_pct": 4.9,
-"chain_oi": 70045,
-"chain_vol": 3203,
-"price": 30.91
-},
-"GL": {
-"grade": "fair",
+"grade": "liquid",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 2031,
+"chain_oi": 24168,
+"chain_vol": 1361,
+"price": 12.49
+},
+"GIS": {
+"grade": "liquid",
+"expiry": "2027-01-15",
+"atm_spread_pct": null,
+"chain_oi": 70106,
+"chain_vol": 3848,
+"price": 30.68
+},
+"GL": {
+"grade": "thin",
+"expiry": "2027-01-15",
+"atm_spread_pct": 12.5,
+"chain_oi": 2029,
 "chain_vol": 160,
-"price": 143.35
+"price": 141.96
 },
 "GNK": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
 "chain_oi": 155,
-"chain_vol": 32,
-"price": 21.95
+"chain_vol": 34,
+"price": 21.85
 },
 "GPOR": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 140,
-"chain_vol": 61,
-"price": 141.82
+"chain_oi": 136,
+"chain_vol": 60,
+"price": 139.6
 },
 "GRBK": {
 "grade": "thin",
@@ -1183,15 +1188,15 @@
 "atm_spread_pct": null,
 "chain_oi": 212,
 "chain_vol": 27,
-"price": 50.66
+"price": 50.14
 },
 "GS": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2026-12-31",
-"atm_spread_pct": 14.5,
-"chain_oi": 6680,
-"chain_vol": 6359,
-"price": 775.38
+"atm_spread_pct": null,
+"chain_oi": 7796,
+"chain_vol": 6646,
+"price": 773.76
 },
 "GSOL": {
 "grade": "thin",
@@ -1199,23 +1204,23 @@
 "atm_spread_pct": null,
 "chain_oi": 117,
 "chain_vol": 98,
-"price": 4.24
+"price": 4.22
 },
 "HAFC": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 29,
+"chain_oi": 28,
 "chain_vol": 27,
-"price": 27.41
+"price": 27.03
 },
 "HAL": {
 "grade": "thin",
 "expiry": "2026-12-31",
-"atm_spread_pct": 31.9,
-"chain_oi": 974,
-"chain_vol": 335,
-"price": 26.99
+"atm_spread_pct": null,
+"chain_oi": 973,
+"chain_vol": 333,
+"price": 26.97
 },
 "HASI": {
 "grade": "thin",
@@ -1223,29 +1228,29 @@
 "atm_spread_pct": null,
 "chain_oi": 186,
 "chain_vol": 41,
-"price": 35.9
+"price": 35.32
 },
 "HBAN": {
-"grade": "thin",
+"grade": "liquid",
 "expiry": "2027-01-15",
-"atm_spread_pct": 28.6,
-"chain_oi": 38303,
-"chain_vol": 3815,
-"price": 12.68
+"atm_spread_pct": null,
+"chain_oi": 38223,
+"chain_vol": 4926,
+"price": 12.63
 },
 "HBM": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 32.6,
-"chain_oi": 11942,
-"chain_vol": 714,
-"price": 17.62
+"atm_spread_pct": null,
+"chain_oi": 11953,
+"chain_vol": 703,
+"price": 17.52
 },
 "HGER": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 1908,
+"chain_oi": 1907,
 "chain_vol": 103,
 "price": 23.79
 },
@@ -1255,10 +1260,10 @@
 "HIMS": {
 "grade": "fair",
 "expiry": "2026-12-31",
-"atm_spread_pct": 7.5,
-"chain_oi": 10135,
-"chain_vol": 2175,
-"price": 11.94
+"atm_spread_pct": null,
+"chain_oi": 10530,
+"chain_vol": 3182,
+"price": 12.04
 },
 "HLNE": {
 "grade": "thin",
@@ -1266,7 +1271,7 @@
 "atm_spread_pct": null,
 "chain_oi": 24,
 "chain_vol": 28,
-"price": 73.08
+"price": 72.32
 },
 "HODL": {
 "grade": "thin",
@@ -1274,7 +1279,7 @@
 "atm_spread_pct": null,
 "chain_oi": 26,
 "chain_vol": 12,
-"price": 12.84
+"price": 12.82
 },
 "HOV": {
 "grade": "none"
@@ -1282,10 +1287,10 @@
 "HSBC": {
 "grade": "thin",
 "expiry": "2026-12-31",
-"atm_spread_pct": 19.4,
-"chain_oi": 185,
+"atm_spread_pct": null,
+"chain_oi": 184,
 "chain_vol": 645,
-"price": 76.07
+"price": 75.39
 },
 "HTH": {
 "grade": "thin",
@@ -1293,15 +1298,15 @@
 "atm_spread_pct": null,
 "chain_oi": 55,
 "chain_vol": 15,
-"price": 31.16
+"price": 30.74
 },
 "HUBS": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 16.2,
-"chain_oi": 14484,
-"chain_vol": 1548,
-"price": 159.13
+"atm_spread_pct": null,
+"chain_oi": 14237,
+"chain_vol": 1606,
+"price": 162.92
 },
 "HWC": {
 "grade": "thin",
@@ -1309,47 +1314,47 @@
 "atm_spread_pct": null,
 "chain_oi": 3,
 "chain_vol": 1,
-"price": 50.76
+"price": 50.35
 },
 "IAI": {
 "grade": "thin",
 "expiry": "2027-01-15",
-"atm_spread_pct": null,
+"atm_spread_pct": 20.1,
 "chain_oi": 710,
 "chain_vol": 85,
-"price": 164.2
+"price": 163.56
 },
 "IAT": {
 "grade": "thin",
 "expiry": "2027-01-15",
-"atm_spread_pct": 25.7,
-"chain_oi": 60,
-"chain_vol": 47,
-"price": 49.74
+"atm_spread_pct": null,
+"chain_oi": 64,
+"chain_vol": 58,
+"price": 49.36
 },
 "IBIT": {
 "grade": "liquid",
 "expiry": "2026-12-31",
-"atm_spread_pct": 2.3,
-"chain_oi": 535427,
-"chain_vol": 41264,
-"price": 25.69
+"atm_spread_pct": null,
+"chain_oi": 536820,
+"chain_vol": 43323,
+"price": 25.67
 },
 "IEZ": {
 "grade": "fair",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 2747,
+"chain_oi": 2675,
 "chain_vol": 376,
-"price": 22.04
+"price": 21.93
 },
 "IIPR": {
 "grade": "fair",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 3705,
-"chain_vol": 96,
-"price": 44.7
+"chain_oi": 3729,
+"chain_vol": 161,
+"price": 44.72
 },
 "IMKTA": {
 "grade": "thin",
@@ -1357,15 +1362,15 @@
 "atm_spread_pct": null,
 "chain_oi": 20,
 "chain_vol": 9,
-"price": 69.79
+"price": 69.73
 },
 "IMNM": {
 "grade": "fair",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
 "chain_oi": 3557,
-"chain_vol": 2176,
-"price": 13.99
+"chain_vol": 2248,
+"price": 13.82
 },
 "IMO": {
 "grade": "thin",
@@ -1373,66 +1378,66 @@
 "atm_spread_pct": null,
 "chain_oi": 515,
 "chain_vol": 107,
-"price": 109.66
+"price": 109.31
 },
 "INGM": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 134,
+"chain_oi": 133,
 "chain_vol": 36,
-"price": 25.5
+"price": 25.3
 },
 "INMD": {
 "grade": "fair",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 19431,
-"chain_vol": 264,
-"price": 12.25
+"chain_oi": 18355,
+"chain_vol": 267,
+"price": 12.17
 },
 "INOD": {
 "grade": "thin",
 "expiry": "2026-12-31",
-"atm_spread_pct": 27.7,
-"chain_oi": 713,
-"chain_vol": 360,
-"price": 28.34
+"atm_spread_pct": null,
+"chain_oi": 900,
+"chain_vol": 376,
+"price": 28.63
 },
 "INVX": {
 "grade": "thin",
 "expiry": "2027-01-15",
-"atm_spread_pct": 31.2,
+"atm_spread_pct": null,
 "chain_oi": 16,
 "chain_vol": 4,
-"price": 21.19
+"price": 21.12
 },
 "IREN": {
-"grade": "fair",
+"grade": "liquid",
 "expiry": "2026-12-31",
-"atm_spread_pct": 6.6,
-"chain_oi": 57874,
-"chain_vol": 11291,
-"price": 11.87
+"atm_spread_pct": null,
+"chain_oi": 63287,
+"chain_vol": 12735,
+"price": 11.84
 },
 "IVW": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 1507,
-"chain_vol": 442,
-"price": 119.77
+"chain_oi": 1506,
+"chain_vol": 458,
+"price": 118.95
 },
 "IX": {
 "grade": "none"
 },
 "JBHT": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 14.6,
-"chain_oi": 6209,
-"chain_vol": 925,
-"price": 213.29
+"atm_spread_pct": null,
+"chain_oi": 6418,
+"chain_vol": 1148,
+"price": 211.13
 },
 "JOE": {
 "grade": "thin",
@@ -1440,7 +1445,7 @@
 "atm_spread_pct": null,
 "chain_oi": 53,
 "chain_vol": 127,
-"price": 61.88
+"price": 60.92
 },
 "KALU": {
 "grade": "thin",
@@ -1448,15 +1453,15 @@
 "atm_spread_pct": null,
 "chain_oi": 5,
 "chain_vol": 4,
-"price": 98.11
+"price": 99.54
 },
 "KBE": {
-"grade": "thin",
+"grade": "liquid",
 "expiry": "2027-01-15",
-"atm_spread_pct": 26.1,
-"chain_oi": 72783,
-"chain_vol": 626,
-"price": 56.33
+"atm_spread_pct": null,
+"chain_oi": 72412,
+"chain_vol": 1055,
+"price": 55.77
 },
 "KEP": {
 "grade": "thin",
@@ -1464,31 +1469,31 @@
 "atm_spread_pct": null,
 "chain_oi": 24,
 "chain_vol": 9,
-"price": 10.23
+"price": 10.13
 },
 "KEY": {
-"grade": "thin",
+"grade": "liquid",
 "expiry": "2027-01-15",
-"atm_spread_pct": 22.2,
-"chain_oi": 35848,
-"chain_vol": 696,
-"price": 17.42
+"atm_spread_pct": null,
+"chain_oi": 35835,
+"chain_vol": 859,
+"price": 17.35
 },
 "KNX": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 17.4,
-"chain_oi": 9147,
-"chain_vol": 393,
-"price": 57.64
+"atm_spread_pct": null,
+"chain_oi": 9135,
+"chain_vol": 359,
+"price": 57.24
 },
 "KRE": {
-"grade": "thin",
+"grade": "liquid",
 "expiry": "2026-12-31",
-"atm_spread_pct": 11.7,
-"chain_oi": 36183,
-"chain_vol": 7359,
-"price": 60.84
+"atm_spread_pct": null,
+"chain_oi": 36182,
+"chain_vol": 10829,
+"price": 60.24
 },
 "KRNT": {
 "grade": "thin",
@@ -1496,7 +1501,7 @@
 "atm_spread_pct": null,
 "chain_oi": 14,
 "chain_vol": 2,
-"price": 13.6
+"price": 13.3
 },
 "LAZ": {
 "grade": "thin",
@@ -1504,7 +1509,7 @@
 "atm_spread_pct": null,
 "chain_oi": 1856,
 "chain_vol": 54,
-"price": 34.3
+"price": 33.72
 },
 "LEN.B": {
 "grade": "none"
@@ -1515,7 +1520,7 @@
 "atm_spread_pct": null,
 "chain_oi": 382,
 "chain_vol": 48,
-"price": 36.09
+"price": 35.8
 },
 "LKFN": {
 "grade": "thin",
@@ -1523,7 +1528,7 @@
 "atm_spread_pct": null,
 "chain_oi": 83,
 "chain_vol": 0,
-"price": 51.95
+"price": 51.65
 },
 "LMAT": {
 "grade": "thin",
@@ -1531,7 +1536,7 @@
 "atm_spread_pct": null,
 "chain_oi": 2,
 "chain_vol": 1,
-"price": 75.59
+"price": 75.57
 },
 "LNN": {
 "grade": "thin",
@@ -1539,47 +1544,47 @@
 "atm_spread_pct": null,
 "chain_oi": 18,
 "chain_vol": 3,
-"price": 90.58
+"price": 89.81
 },
 "LOGI": {
 "grade": "thin",
 "expiry": "2027-01-15",
-"atm_spread_pct": 11.4,
-"chain_oi": 1339,
-"chain_vol": 984,
-"price": 89.1
+"atm_spread_pct": null,
+"chain_oi": 1360,
+"chain_vol": 1151,
+"price": 88.71
 },
 "LPLA": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 17.4,
-"chain_oi": 2115,
-"chain_vol": 474,
-"price": 239.63
+"atm_spread_pct": null,
+"chain_oi": 2117,
+"chain_vol": 381,
+"price": 240.0
 },
 "LYB": {
-"grade": "thin",
+"grade": "liquid",
 "expiry": "2027-01-15",
-"atm_spread_pct": 12.4,
-"chain_oi": 28298,
-"chain_vol": 1102,
-"price": 46.11
+"atm_spread_pct": null,
+"chain_oi": 28142,
+"chain_vol": 1204,
+"price": 46.42
 },
 "LZB": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
 "chain_oi": 1252,
-"chain_vol": 295,
-"price": 23.39
+"chain_vol": 301,
+"price": 23.29
 },
 "MC": {
 "grade": "fair",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 2144,
-"chain_vol": 149,
-"price": 45.29
+"chain_oi": 2150,
+"chain_vol": 152,
+"price": 44.72
 },
 "MCB": {
 "grade": "thin",
@@ -1587,7 +1592,7 @@
 "atm_spread_pct": null,
 "chain_oi": 25,
 "chain_vol": 35,
-"price": 82.36
+"price": 80.99
 },
 "MCHB": {
 "grade": "thin",
@@ -1595,31 +1600,31 @@
 "atm_spread_pct": null,
 "chain_oi": 11,
 "chain_vol": 7,
-"price": 12.77
+"price": 12.63
 },
 "MDU": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 456,
+"chain_oi": 455,
 "chain_vol": 81,
-"price": 17.89
+"price": 17.64
 },
 "MEC": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 31.6,
+"atm_spread_pct": null,
 "chain_oi": 3612,
 "chain_vol": 1271,
-"price": 9.99
+"price": 9.92
 },
 "MGY": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
 "chain_oi": 766,
-"chain_vol": 16,
-"price": 20.77
+"chain_vol": 36,
+"price": 20.6
 },
 "MHO": {
 "grade": "thin",
@@ -1627,7 +1632,7 @@
 "atm_spread_pct": null,
 "chain_oi": 965,
 "chain_vol": 187,
-"price": 119.44
+"price": 116.71
 },
 "MLPA": {
 "grade": "thin",
@@ -1635,7 +1640,7 @@
 "atm_spread_pct": null,
 "chain_oi": 9,
 "chain_vol": 7,
-"price": 50.15
+"price": 50.08
 },
 "MMI": {
 "grade": "thin",
@@ -1643,103 +1648,103 @@
 "atm_spread_pct": null,
 "chain_oi": 3,
 "chain_vol": 1,
-"price": 20.56
+"price": 20.37
 },
 "MNDY": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 21.6,
-"chain_oi": 18268,
-"chain_vol": 500,
-"price": 63.44
+"atm_spread_pct": null,
+"chain_oi": 18257,
+"chain_vol": 486,
+"price": 63.23
 },
 "MSTR": {
-"grade": "fair",
+"grade": "liquid",
 "expiry": "2026-12-31",
-"atm_spread_pct": 8.0,
-"chain_oi": 64728,
-"chain_vol": 12044,
-"price": 57.26
+"atm_spread_pct": null,
+"chain_oi": 64530,
+"chain_vol": 18623,
+"price": 56.76
 },
 "MTB": {
 "grade": "fair",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 2197,
-"chain_vol": 225,
-"price": 186.05
+"chain_oi": 2203,
+"chain_vol": 226,
+"price": 184.28
 },
 "MTDR": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 25.6,
+"atm_spread_pct": null,
 "chain_oi": 14039,
-"chain_vol": 406,
-"price": 42.05
+"chain_vol": 424,
+"price": 41.91
 },
 "MTG": {
 "grade": "thin",
 "expiry": "2027-01-15",
-"atm_spread_pct": 24.0,
+"atm_spread_pct": null,
 "chain_oi": 64,
 "chain_vol": 209,
-"price": 25.33
+"price": 25.04
 },
 "MTH": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 559,
-"chain_vol": 693,
-"price": 59.04
+"chain_oi": 367,
+"chain_vol": 495,
+"price": 57.98
 },
 "MUR": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 40.0,
-"chain_oi": 8779,
+"atm_spread_pct": null,
+"chain_oi": 8521,
 "chain_vol": 279,
-"price": 26.75
+"price": 26.88
 },
 "MUSA": {
 "grade": "thin",
 "expiry": "2027-01-15",
-"atm_spread_pct": 32.8,
+"atm_spread_pct": null,
 "chain_oi": 400,
 "chain_vol": 394,
-"price": 483.5
+"price": 483.2
 },
 "NGNE": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 435,
+"chain_oi": 425,
 "chain_vol": 255,
-"price": 20.4
+"price": 20.15
 },
 "NKTR": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 23.1,
-"chain_oi": 12223,
-"chain_vol": 1179,
-"price": 27.52
+"atm_spread_pct": null,
+"chain_oi": 12711,
+"chain_vol": 1184,
+"price": 27.33
 },
 "NOG": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 15.4,
+"atm_spread_pct": null,
 "chain_oi": 9961,
-"chain_vol": 383,
-"price": 19.27
+"chain_vol": 423,
+"price": 19.07
 },
 "NOW": {
-"grade": "thin",
+"grade": "liquid",
 "expiry": "2026-12-31",
-"atm_spread_pct": 8.1,
-"chain_oi": 25213,
-"chain_vol": 1539,
-"price": 77.28
+"atm_spread_pct": null,
+"chain_oi": 25664,
+"chain_vol": 1904,
+"price": 77.27
 },
 "NTB": {
 "grade": "thin",
@@ -1747,15 +1752,15 @@
 "atm_spread_pct": null,
 "chain_oi": 66,
 "chain_vol": 8,
-"price": 50.65
+"price": 50.32
 },
 "NVDA": {
-"grade": "fair",
+"grade": "liquid",
 "expiry": "2026-12-31",
-"atm_spread_pct": 3.4,
-"chain_oi": 392978,
-"chain_vol": 81163,
-"price": 119.99
+"atm_spread_pct": null,
+"chain_oi": 417146,
+"chain_vol": 101879,
+"price": 119.22
 },
 "NVR": {
 "grade": "none"
@@ -1763,18 +1768,18 @@
 "NX": {
 "grade": "thin",
 "expiry": "2027-01-15",
-"atm_spread_pct": 40.0,
-"chain_oi": 32,
+"atm_spread_pct": null,
+"chain_oi": 33,
 "chain_vol": 2,
-"price": 14.23
+"price": 14.28
 },
 "NXT": {
-"grade": "thin",
+"grade": "liquid",
 "expiry": "2027-01-15",
-"atm_spread_pct": 13.6,
-"chain_oi": 24546,
-"chain_vol": 671,
-"price": 71.45
+"atm_spread_pct": null,
+"chain_oi": 24619,
+"chain_vol": 694,
+"price": 70.25
 },
 "ODD": {
 "grade": "thin",
@@ -1782,47 +1787,47 @@
 "atm_spread_pct": null,
 "chain_oi": 44,
 "chain_vol": 19,
-"price": 11.15
+"price": 11.08
 },
 "OIH": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 12.2,
-"chain_oi": 13321,
-"chain_vol": 668,
-"price": 321.6
+"atm_spread_pct": null,
+"chain_oi": 12808,
+"chain_vol": 655,
+"price": 320.03
 },
 "OLN": {
 "grade": "fair",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
 "chain_oi": 11886,
-"chain_vol": 448,
-"price": 13.51
+"chain_vol": 460,
+"price": 13.49
 },
 "OMDA": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 40.0,
+"atm_spread_pct": null,
 "chain_oi": 10799,
 "chain_vol": 1441,
-"price": 10.65
+"price": 10.55
 },
 "OMF": {
 "grade": "thin",
 "expiry": "2027-01-15",
-"atm_spread_pct": 35.3,
-"chain_oi": 408,
-"chain_vol": 125,
-"price": 51.76
+"atm_spread_pct": null,
+"chain_oi": 460,
+"chain_vol": 138,
+"price": 51.38
 },
 "ONB": {
 "grade": "thin",
 "expiry": "2027-01-15",
-"atm_spread_pct": 32.7,
+"atm_spread_pct": null,
 "chain_oi": 1,
 "chain_vol": 1,
-"price": 20.5
+"price": 20.38
 },
 "ONEQ": {
 "grade": "thin",
@@ -1830,15 +1835,15 @@
 "atm_spread_pct": null,
 "chain_oi": 64,
 "chain_vol": 14,
-"price": 91.99
+"price": 91.27
 },
 "ONON": {
 "grade": "thin",
 "expiry": "2026-12-31",
-"atm_spread_pct": 18.7,
-"chain_oi": 1334,
-"chain_vol": 371,
-"price": 28.17
+"atm_spread_pct": null,
+"chain_oi": 1347,
+"chain_vol": 376,
+"price": 28.26
 },
 "OPY": {
 "grade": "thin",
@@ -1846,39 +1851,39 @@
 "atm_spread_pct": null,
 "chain_oi": 26,
 "chain_vol": 19,
-"price": 81.89
+"price": 79.78
 },
 "ORCL": {
-"grade": "fair",
+"grade": "liquid",
 "expiry": "2026-12-31",
-"atm_spread_pct": 6.5,
-"chain_oi": 44961,
-"chain_vol": 21023,
-"price": 109.09
+"atm_spread_pct": null,
+"chain_oi": 48316,
+"chain_vol": 25958,
+"price": 108.32
 },
 "OTEX": {
 "grade": "thin",
 "expiry": "2027-01-15",
-"atm_spread_pct": 25.0,
+"atm_spread_pct": null,
 "chain_oi": 813,
-"chain_vol": 63,
-"price": 20.46
+"chain_vol": 70,
+"price": 20.31
 },
 "OTTR": {
 "grade": "thin",
 "expiry": "2027-01-15",
-"atm_spread_pct": null,
-"chain_oi": 256,
-"chain_vol": 73,
-"price": 71.09
+"atm_spread_pct": 21.2,
+"chain_oi": 249,
+"chain_vol": 74,
+"price": 70.27
 },
 "OZK": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 23.0,
-"chain_oi": 11587,
-"chain_vol": 447,
-"price": 42.96
+"atm_spread_pct": null,
+"chain_oi": 11894,
+"chain_vol": 465,
+"price": 42.5
 },
 "PB": {
 "grade": "thin",
@@ -1886,31 +1891,31 @@
 "atm_spread_pct": null,
 "chain_oi": 12,
 "chain_vol": 15,
-"price": 62.21
+"price": 61.77
 },
 "PBR": {
 "grade": "thin",
 "expiry": "2026-12-31",
-"atm_spread_pct": 22.2,
-"chain_oi": 1330,
-"chain_vol": 377,
-"price": 15.19
+"atm_spread_pct": null,
+"chain_oi": 1413,
+"chain_vol": 428,
+"price": 15.17
 },
 "PCVX": {
 "grade": "fair",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 8076,
-"chain_vol": 567,
-"price": 48.28
+"chain_oi": 8075,
+"chain_vol": 556,
+"price": 47.13
 },
 "PDBC": {
 "grade": "fair",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 15730,
+"chain_oi": 15728,
 "chain_vol": 724,
-"price": 12.72
+"price": 12.69
 },
 "PFS": {
 "grade": "thin",
@@ -1918,7 +1923,7 @@
 "atm_spread_pct": null,
 "chain_oi": 102,
 "chain_vol": 87,
-"price": 18.86
+"price": 18.59
 },
 "PHYS": {
 "grade": "none"
@@ -1927,9 +1932,9 @@
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 680,
+"chain_oi": 659,
 "chain_vol": 327,
-"price": 47.0
+"price": 46.81
 },
 "PJT": {
 "grade": "thin",
@@ -1937,31 +1942,31 @@
 "atm_spread_pct": null,
 "chain_oi": 3,
 "chain_vol": 1,
-"price": 129.34
+"price": 129.23
 },
 "PLAB": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 15.4,
-"chain_oi": 3634,
-"chain_vol": 386,
-"price": 19.42
+"atm_spread_pct": null,
+"chain_oi": 3711,
+"chain_vol": 389,
+"price": 19.13
 },
 "PLXS": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 82,
+"chain_oi": 80,
 "chain_vol": 20,
-"price": 185.13
+"price": 183.86
 },
 "PNC": {
 "grade": "thin",
 "expiry": "2026-12-31",
 "atm_spread_pct": null,
-"chain_oi": 452,
-"chain_vol": 667,
-"price": 191.95
+"chain_oi": 456,
+"chain_vol": 671,
+"price": 190.41
 },
 "PNFP": {
 "grade": "thin",
@@ -1969,7 +1974,7 @@
 "atm_spread_pct": null,
 "chain_oi": 254,
 "chain_vol": 265,
-"price": 82.1
+"price": 81.47
 },
 "POST": {
 "grade": "thin",
@@ -1977,23 +1982,23 @@
 "atm_spread_pct": null,
 "chain_oi": 113,
 "chain_vol": 36,
-"price": 75.49
+"price": 74.68
 },
 "PZZA": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 15.4,
-"chain_oi": 12827,
-"chain_vol": 1728,
-"price": 15.78
+"atm_spread_pct": null,
+"chain_oi": 14188,
+"chain_vol": 1800,
+"price": 15.75
 },
 "QCOM": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2026-12-31",
-"atm_spread_pct": 8.3,
-"chain_oi": 6419,
-"chain_vol": 2135,
-"price": 148.17
+"atm_spread_pct": null,
+"chain_oi": 6515,
+"chain_vol": 2154,
+"price": 145.98
 },
 "QGRW": {
 "grade": "thin",
@@ -2001,7 +2006,7 @@
 "atm_spread_pct": null,
 "chain_oi": 46,
 "chain_vol": 11,
-"price": 59.65
+"price": 59.11
 },
 "REZI": {
 "grade": "thin",
@@ -2009,23 +2014,23 @@
 "atm_spread_pct": null,
 "chain_oi": 48,
 "chain_vol": 18,
-"price": 19.42
+"price": 19.12
 },
 "RF": {
-"grade": "thin",
+"grade": "liquid",
 "expiry": "2027-01-15",
-"atm_spread_pct": 15.4,
-"chain_oi": 35955,
-"chain_vol": 582,
-"price": 23.51
+"atm_spread_pct": null,
+"chain_oi": 35956,
+"chain_vol": 560,
+"price": 23.35
 },
 "RH": {
 "grade": "thin",
 "expiry": "2026-12-31",
-"atm_spread_pct": 27.3,
-"chain_oi": 574,
-"chain_vol": 524,
-"price": 57.21
+"atm_spread_pct": null,
+"chain_oi": 567,
+"chain_vol": 573,
+"price": 56.38
 },
 "RNST": {
 "grade": "thin",
@@ -2033,7 +2038,7 @@
 "atm_spread_pct": null,
 "chain_oi": 12,
 "chain_vol": 1,
-"price": 33.02
+"price": 32.58
 },
 "ROCK": {
 "grade": "thin",
@@ -2041,23 +2046,23 @@
 "atm_spread_pct": null,
 "chain_oi": 122,
 "chain_vol": 23,
-"price": 24.47
+"price": 24.22
 },
 "ROST": {
 "grade": "thin",
 "expiry": "2026-12-31",
-"atm_spread_pct": 31.6,
-"chain_oi": 1367,
+"atm_spread_pct": null,
+"chain_oi": 1369,
 "chain_vol": 103,
-"price": 192.46
+"price": 192.51
 },
 "SA": {
 "grade": "thin",
 "expiry": "2026-12-31",
 "atm_spread_pct": null,
-"chain_oi": 739,
-"chain_vol": 495,
-"price": 20.97
+"chain_oi": 795,
+"chain_vol": 500,
+"price": 20.92
 },
 "SAH": {
 "grade": "thin",
@@ -2065,15 +2070,15 @@
 "atm_spread_pct": null,
 "chain_oi": 7,
 "chain_vol": 9,
-"price": 55.55
+"price": 55.04
 },
 "SCCO": {
 "grade": "thin",
 "expiry": "2026-12-31",
-"atm_spread_pct": 25.0,
-"chain_oi": 504,
+"atm_spread_pct": null,
+"chain_oi": 510,
 "chain_vol": 74,
-"price": 133.72
+"price": 133.0
 },
 "SCHL": {
 "grade": "thin",
@@ -2081,15 +2086,15 @@
 "atm_spread_pct": null,
 "chain_oi": 110,
 "chain_vol": 22,
-"price": 35.24
+"price": 35.21
 },
 "SEDG": {
 "grade": "thin",
 "expiry": "2026-12-31",
-"atm_spread_pct": 19.1,
-"chain_oi": 967,
-"chain_vol": 230,
-"price": 18.42
+"atm_spread_pct": null,
+"chain_oi": 968,
+"chain_vol": 222,
+"price": 18.21
 },
 "SF": {
 "grade": "thin",
@@ -2097,7 +2102,7 @@
 "atm_spread_pct": null,
 "chain_oi": 1344,
 "chain_vol": 151,
-"price": 62.53
+"price": 62.34
 },
 "SFBS": {
 "grade": "thin",
@@ -2105,7 +2110,7 @@
 "atm_spread_pct": null,
 "chain_oi": 19,
 "chain_vol": 22,
-"price": 34.28
+"price": 33.76
 },
 "SFNC": {
 "grade": "thin",
@@ -2113,7 +2118,7 @@
 "atm_spread_pct": null,
 "chain_oi": 2,
 "chain_vol": 1,
-"price": 17.55
+"price": 17.39
 },
 "SHOE": {
 "grade": "thin",
@@ -2121,39 +2126,42 @@
 "atm_spread_pct": null,
 "chain_oi": 413,
 "chain_vol": 176,
-"price": 10.29
+"price": 10.28
 },
 "SHOO": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 19.2,
-"chain_oi": 4847,
-"chain_vol": 3235,
-"price": 30.53
+"atm_spread_pct": null,
+"chain_oi": 4854,
+"chain_vol": 3240,
+"price": 30.27
 },
 "SLB": {
 "grade": "fair",
 "expiry": "2026-12-31",
-"atm_spread_pct": 6.8,
-"chain_oi": 2191,
-"chain_vol": 372,
-"price": 42.08
+"atm_spread_pct": null,
+"chain_oi": 2322,
+"chain_vol": 412,
+"price": 41.79
+},
+"SLTE": {
+"grade": "none"
 },
 "SM": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 17.4,
-"chain_oi": 13795,
-"chain_vol": 1443,
-"price": 26.5
+"atm_spread_pct": null,
+"chain_oi": 13599,
+"chain_vol": 1456,
+"price": 26.28
 },
 "SMG": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 13.0,
-"chain_oi": 5273,
-"chain_vol": 582,
-"price": 53.09
+"atm_spread_pct": null,
+"chain_oi": 5378,
+"chain_vol": 579,
+"price": 52.36
 },
 "SNA": {
 "grade": "thin",
@@ -2161,31 +2169,31 @@
 "atm_spread_pct": null,
 "chain_oi": 113,
 "chain_vol": 138,
-"price": 336.52
+"price": 334.25
 },
 "SNDR": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 322,
+"chain_oi": 312,
 "chain_vol": 148,
-"price": 26.88
+"price": 26.67
 },
 "SNEX": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
 "chain_oi": 1272,
-"chain_vol": 150,
-"price": 34.33
+"chain_vol": 167,
+"price": 34.18
 },
 "SPB": {
 "grade": "thin",
 "expiry": "2027-01-15",
-"atm_spread_pct": 23.7,
+"atm_spread_pct": null,
 "chain_oi": 377,
 "chain_vol": 488,
-"price": 71.86
+"price": 70.62
 },
 "SPUS": {
 "grade": "none"
@@ -2193,10 +2201,10 @@
 "SPYG": {
 "grade": "thin",
 "expiry": "2027-01-15",
-"atm_spread_pct": 19.4,
+"atm_spread_pct": null,
 "chain_oi": 1103,
-"chain_vol": 325,
-"price": 103.84
+"chain_vol": 353,
+"price": 103.15
 },
 "SRPT": {
 "grade": "thin",
@@ -2204,31 +2212,31 @@
 "atm_spread_pct": null,
 "chain_oi": 433,
 "chain_vol": 3826,
-"price": 13.28
+"price": 13.3
 },
 "STEP": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
 "chain_oi": 480,
-"chain_vol": 51,
-"price": 39.2
+"chain_vol": 83,
+"price": 39.38
 },
 "STNG": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 11.4,
-"chain_oi": 18281,
-"chain_vol": 3612,
-"price": 71.77
+"atm_spread_pct": null,
+"chain_oi": 19890,
+"chain_vol": 4349,
+"price": 71.66
 },
 "SYF": {
 "grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 8.0,
-"chain_oi": 19113,
-"chain_vol": 6128,
-"price": 59.78
+"atm_spread_pct": null,
+"chain_oi": 19106,
+"chain_vol": 8736,
+"price": 59.35
 },
 "TALO": {
 "grade": "fair",
@@ -2236,7 +2244,10 @@
 "atm_spread_pct": null,
 "chain_oi": 9927,
 "chain_vol": 70,
-"price": 12.85
+"price": 12.92
+},
+"TBIT": {
+"grade": "none"
 },
 "TBN": {
 "grade": "none"
@@ -2247,47 +2258,47 @@
 "atm_spread_pct": null,
 "chain_oi": 22,
 "chain_vol": 19,
-"price": 44.29
+"price": 43.99
 },
 "TDW": {
-"grade": "thin",
-"expiry": "2027-01-15",
-"atm_spread_pct": 40.0,
-"chain_oi": 15648,
-"chain_vol": 913,
-"price": 68.64
-},
-"TFC": {
 "grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 7.2,
-"chain_oi": 43477,
-"chain_vol": 8522,
-"price": 40.67
+"atm_spread_pct": null,
+"chain_oi": 15976,
+"chain_vol": 510,
+"price": 67.91
+},
+"TFC": {
+"grade": "liquid",
+"expiry": "2027-01-15",
+"atm_spread_pct": null,
+"chain_oi": 45147,
+"chain_vol": 9444,
+"price": 40.27
 },
 "THRM": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
 "chain_oi": 1306,
-"chain_vol": 513,
-"price": 26.6
+"chain_vol": 514,
+"price": 26.25
 },
 "TMUS": {
 "grade": "thin",
 "expiry": "2026-12-31",
-"atm_spread_pct": 22.2,
+"atm_spread_pct": null,
 "chain_oi": 563,
 "chain_vol": 323,
-"price": 156.07
+"price": 155.86
 },
 "TPB": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 651,
+"chain_oi": 644,
 "chain_vol": 163,
-"price": 50.45
+"price": 50.5
 },
 "TRMK": {
 "grade": "thin",
@@ -2295,23 +2306,23 @@
 "atm_spread_pct": null,
 "chain_oi": 6,
 "chain_vol": 4,
-"price": 37.61
+"price": 37.23
 },
 "TRN": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 1455,
-"chain_vol": 248,
-"price": 27.06
+"chain_oi": 1453,
+"chain_vol": 260,
+"price": 26.79
 },
 "TROW": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 20.5,
-"chain_oi": 11069,
-"chain_vol": 1624,
-"price": 93.34
+"atm_spread_pct": null,
+"chain_oi": 11259,
+"chain_vol": 1756,
+"price": 92.29
 },
 "TRUT": {
 "grade": "none"
@@ -2322,39 +2333,39 @@
 "atm_spread_pct": null,
 "chain_oi": 16,
 "chain_vol": 49,
-"price": 16.14
+"price": 15.97
 },
 "TSM": {
 "grade": "fair",
 "expiry": "2026-12-31",
-"atm_spread_pct": 6.1,
-"chain_oi": 13805,
-"chain_vol": 2948,
-"price": 319.58
+"atm_spread_pct": null,
+"chain_oi": 13956,
+"chain_vol": 3516,
+"price": 317.41
 },
 "TTE": {
-"grade": "thin",
+"grade": "liquid",
 "expiry": "2027-01-15",
-"atm_spread_pct": 10.8,
-"chain_oi": 22871,
-"chain_vol": 1038,
-"price": 79.66
+"atm_spread_pct": null,
+"chain_oi": 23042,
+"chain_vol": 1084,
+"price": 79.23
 },
 "TWLO": {
 "grade": "thin",
 "expiry": "2026-12-31",
-"atm_spread_pct": 15.6,
-"chain_oi": 1750,
+"atm_spread_pct": null,
+"chain_oi": 1752,
 "chain_vol": 123,
-"price": 176.3
+"price": 176.66
 },
 "UBER": {
 "grade": "fair",
 "expiry": "2026-12-31",
-"atm_spread_pct": 6.6,
-"chain_oi": 25177,
-"chain_vol": 3781,
-"price": 57.9
+"atm_spread_pct": null,
+"chain_oi": 14468,
+"chain_vol": 5017,
+"price": 57.61
 },
 "UFPI": {
 "grade": "thin",
@@ -2362,7 +2373,7 @@
 "atm_spread_pct": 37.5,
 "chain_oi": 285,
 "chain_vol": 300,
-"price": 73.28
+"price": 72.62
 },
 "UGI": {
 "grade": "thin",
@@ -2370,39 +2381,39 @@
 "atm_spread_pct": null,
 "chain_oi": 1970,
 "chain_vol": 77,
-"price": 31.33
+"price": 31.07
 },
 "UMBF": {
 "grade": "thin",
 "expiry": "2027-01-15",
-"atm_spread_pct": 31.9,
+"atm_spread_pct": null,
 "chain_oi": 10,
 "chain_vol": 30,
-"price": 113.96
+"price": 113.04
 },
 "UNF": {
 "grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": null,
+"atm_spread_pct": 5.7,
 "chain_oi": 9088,
 "chain_vol": 581,
-"price": 186.76
+"price": 187.79
 },
 "UNM": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 18.2,
-"chain_oi": 6672,
-"chain_vol": 212,
-"price": 70.37
+"atm_spread_pct": null,
+"chain_oi": 6674,
+"chain_vol": 257,
+"price": 70.35
 },
 "USO": {
 "grade": "fair",
 "expiry": "2026-12-31",
-"atm_spread_pct": 8.0,
-"chain_oi": 14020,
-"chain_vol": 3119,
-"price": 127.76
+"atm_spread_pct": null,
+"chain_oi": 13925,
+"chain_vol": 3660,
+"price": 127.39
 },
 "UVSP": {
 "grade": "thin",
@@ -2410,47 +2421,47 @@
 "atm_spread_pct": null,
 "chain_oi": 5,
 "chain_vol": 3,
-"price": 34.69
+"price": 34.25
 },
 "VG": {
 "grade": "fair",
 "expiry": "2026-12-31",
 "atm_spread_pct": null,
-"chain_oi": 8914,
-"chain_vol": 1361,
-"price": 10.11
+"chain_oi": 8879,
+"chain_vol": 1352,
+"price": 10.15
 },
 "VGT": {
-"grade": "thin",
+"grade": "liquid",
 "expiry": "2027-01-15",
-"atm_spread_pct": 11.5,
-"chain_oi": 21875,
-"chain_vol": 3552,
-"price": 99.89
+"atm_spread_pct": null,
+"chain_oi": 21831,
+"chain_vol": 3685,
+"price": 99.14
 },
 "VNOM": {
 "grade": "thin",
 "expiry": "2027-01-15",
-"atm_spread_pct": 13.3,
-"chain_oi": 1203,
-"chain_vol": 737,
-"price": 38.27
+"atm_spread_pct": null,
+"chain_oi": 1205,
+"chain_vol": 742,
+"price": 38.0
 },
 "VOOG": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
 "chain_oi": 246,
-"chain_vol": 111,
-"price": 72.08
+"chain_vol": 114,
+"price": 71.58
 },
 "VOYG": {
 "grade": "fair",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 18670,
-"chain_vol": 393,
-"price": 18.98
+"chain_oi": 18676,
+"chain_vol": 410,
+"price": 18.74
 },
 "VTOL": {
 "grade": "thin",
@@ -2458,15 +2469,15 @@
 "atm_spread_pct": null,
 "chain_oi": 63,
 "chain_vol": 21,
-"price": 36.71
+"price": 35.99
 },
 "VUG": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 1315,
-"chain_vol": 254,
-"price": 76.86
+"chain_oi": 1316,
+"chain_vol": 278,
+"price": 76.3
 },
 "WAFD": {
 "grade": "thin",
@@ -2474,15 +2485,15 @@
 "atm_spread_pct": null,
 "chain_oi": 64,
 "chain_vol": 11,
-"price": 23.88
+"price": 23.8
 },
 "WAL": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 17.5,
-"chain_oi": 16125,
-"chain_vol": 293,
-"price": 60.11
+"atm_spread_pct": null,
+"chain_oi": 16117,
+"chain_vol": 295,
+"price": 59.53
 },
 "WERN": {
 "grade": "thin",
@@ -2490,71 +2501,63 @@
 "atm_spread_pct": null,
 "chain_oi": 770,
 "chain_vol": 22,
-"price": 24.42
+"price": 24.29
 },
 "WTFC": {
 "grade": "thin",
 "expiry": "2027-01-15",
-"atm_spread_pct": 39.0,
+"atm_spread_pct": null,
 "chain_oi": 183,
 "chain_vol": 17,
-"price": 128.14
+"price": 126.9
 },
 "XLG": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
 "chain_oi": 22,
-"chain_vol": 19,
-"price": 55.13
+"chain_vol": 11,
+"price": 54.77
 },
 "XOP": {
 "grade": "thin",
 "expiry": "2026-12-31",
-"atm_spread_pct": 15.3,
-"chain_oi": 1360,
-"chain_vol": 472,
-"price": 152.6
-},
-"XPRO": {
-"grade": "thin",
-"expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 150,
-"chain_vol": 20,
-"price": 9.83
+"chain_oi": 1362,
+"chain_vol": 468,
+"price": 152.07
 },
 "XRP": {
 "grade": "thin",
 "expiry": "2027-01-15",
 "atm_spread_pct": null,
-"chain_oi": 364,
-"chain_vol": 88,
-"price": 8.38
+"chain_oi": 495,
+"chain_vol": 115,
+"price": 8.42
 },
 "YETI": {
-"grade": "thin",
+"grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 30.1,
-"chain_oi": 4107,
-"chain_vol": 292,
-"price": 32.86
+"atm_spread_pct": null,
+"chain_oi": 4110,
+"chain_vol": 280,
+"price": 32.42
 },
 "YPF": {
-"grade": "thin",
+"grade": "liquid",
 "expiry": "2027-01-15",
-"atm_spread_pct": 17.6,
-"chain_oi": 60670,
-"chain_vol": 13439,
-"price": 34.32
+"atm_spread_pct": null,
+"chain_oi": 58607,
+"chain_vol": 13465,
+"price": 34.15
 },
 "ZION": {
 "grade": "fair",
 "expiry": "2027-01-15",
-"atm_spread_pct": 6.5,
+"atm_spread_pct": null,
 "chain_oi": 10197,
-"chain_vol": 1628,
-"price": 53.96
+"chain_vol": 1683,
+"price": 53.42
 }
 }
 }
