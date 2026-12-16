@@ -3290,7 +3290,7 @@ async function loadAuto(snap) {
   const VIS = (r) => SEL(r) || r.kind === 'mkt';      /* 6 Dec 2026: plan rows of every market show (no switch yet) */
   const row = (r) => `<div class="au3-row au5-row${isOn(r) ? ' on' : ''}" data-row="${r.id}">
       ${SEL(r) ? `<label class="au5-ck"><input type="checkbox" data-ck="${r.id}" aria-label="Select ${esc(r.n)}"></label>` : '<span class="au5-ck"></span>'}
-      <button class="au3-main" data-open="${r.id}" aria-expanded="false"><b>${r.n}</b><small>${r.s}</small>${r.warn ? `<small class="au2-w">⚠ ${r.warn}</small>` : ''}</button>
+      <button class="au3-main" data-open="${r.id}" aria-expanded="false"><b>${r.n}</b><small class="au5-pl" data-pl="${r.id}"></small><small class="au5-desc">${r.s}</small>${r.warn ? `<small class="au2-w">⚠ ${r.warn}</small>` : ''}</button>
       <span class="au5-pill ${isOn(r) ? 'on' : r.kind === 'paper' ? 'paper' : ''}">${isOn(r) ? (r.kind === 'paper' ? 'LIVE' : 'ON') : r.kind === 'paper' ? 'PAPER' : 'OFF'}</span>
       <div class="au3-set" id="set-${r.id.replace(':', '-')}" hidden></div></div>`;
   /* 6 Dec 2026 (Amritpal: "make categories like crypto options shares angel mcx as expandable so that scroll is not that long"):
@@ -3326,7 +3326,7 @@ async function loadAuto(snap) {
     el.querySelectorAll('[data-mmenvgo]').forEach((b) => b.addEventListener('click', () => { const g = b.dataset.mmenvgo;
       envGo2({ env: 'REAL', password: el.querySelector(`[data-mmenvpw="${g}"]`).value, confirm: el.querySelector(`[data-mmenvcf="${g}"]`).value }); }));
     el.querySelectorAll('[data-mmenvback]').forEach((b) => b.addEventListener('click', () => envGo2({ env: 'SIMULATE' }))); }
-  mmHoldFill(el); auHealthFill(el, sel.filter(isOn));
+  mmHoldFill(el); auHealthFill(el, sel.filter(isOn)); auPlFill(el);
   el.querySelectorAll('details.au3-g').forEach((d) => d.addEventListener('toggle', () => { try { const v = JSON.parse(localStorage.getItem('td.auG') || '{}'); v[d.dataset.g] = d.open; localStorage.setItem('td.auG', JSON.stringify(v)); } catch (e) { /* */ } }));
   { const ck = () => [...el.querySelectorAll('[data-ck]:checked')].map((x) => x.dataset.ck);
     const upd = () => { const n = ck().length; el.querySelector('#au5on').disabled = !n; el.querySelector('#au5off').disabled = !n;
@@ -3664,6 +3664,23 @@ const HCAT = (id) => (/^(stock_|alloc:)/.test(id) ? 'stocks_in' : id === 'b5' ? 
   : /^straddle/.test(id) ? 'straddle' : /^condor/.test(id) ? 'condor' : id === 'turtle' ? 'turtle' : /^(us_|mm_us|mmtb_us|mm:US)/.test(id) ? 'mm_us'
   : /^(au_|mm_au|mmtb_au|mm:ASX)/.test(id) ? 'mm_au' : id === 'crypto_dcx' ? 'crypto_tb' : id === 'crypto_ut' ? 'crypto_ut' : /^crypto_kb/.test(id) ? 'crypto_kb'
   : /^crypto_sq/.test(id) ? 'crypto_sq' : null);
+/* 16 Dec 2026 (UX step 4, Amritpal: "yes per system is ok"): each Auto system row shows one money line - today, total (booked + open)
+   and open trades - from the same /api/live/pnl as Journal › Live results; the long description is one line until the row is opened */
+const AU_PL = { 'alloc:mom': ['Monthly ATH'], 'alloc:tf': ['Trend 9/21'], 'alloc:fr': ['Factor rotation'], b5: ['Basket'], opt_trader: ['Option trader'],
+  turtle: ['Turtle MCX'], mm_us: ['Top Bottom moomoo · US'], 'tb:bn': ['Top Bottom · Bank Nifty'], 'tb:bns': ['Top Bottom · BN signal → SBI fut'],
+  'tb:bna': ['Top Bottom · BN signal → Axis fut'], 'tb:bnc': ['Top Bottom · BANKBEES (cash)'], 'tb:belc': ['Top Bottom · BEL (cash)'], 'tb:ltc': ['Top Bottom · L&T (cash)'],
+  'tb:crude': ['Top Bottom · Crude mini'], 'tb:silver': ['Top Bottom · Silver micro'], 'tb:natgas': ['Top Bottom · Nat gas mini'], 'tb:gold': ['Top Bottom · Gold petal'],
+  crypto_sq: ['ETH squeeze (6% exit)', 'ETH squeeze (2% exit)'], crypto_sq15: ['ETH squeeze (15-min quiet hours)'] };
+async function auPlFill(el) {
+  let J; try { J = await lvApi('/api/live/pnl', { timeout: 60000 }); } catch (e) { return; }
+  const S = {}; (J.summary || []).forEach((g) => { S[g.bot] = g; });
+  const m = (v, c) => (v == null ? '–' : `<span class="${v < 0 ? 'down' : 'up'}">${v < 0 ? '−' : '+'}${c}${fmt(Math.abs(v), 0, 'en-IN')}</span>`);
+  el.querySelectorAll('[data-pl]').forEach((x) => { const G = (AU_PL[x.dataset.pl] || []).map((k) => S[k]).filter(Boolean); if (!G.length) return;
+    const c = G[0].ccy || '₹', sum = (f) => (G.some((g) => g[f] != null) ? G.reduce((a, g) => a + (g[f] || 0), 0) : null);
+    const real = sum('real'), unreal = sum('unreal'), today = sum('today'), open = G.reduce((a, g) => a + (g.open || 0), 0), closed = G.reduce((a, g) => a + (g.closed || 0), 0);
+    const tot = real == null && unreal == null ? null : (real || 0) + (unreal || 0);
+    x.innerHTML = `today ${m(today, c)} · total ${m(tot, c)} · ${open ? `${open} open` : 'flat'}${closed ? ` · ${closed} closed` : ''}`; });
+}
 async function auHealthFill(el, liveRows) {
   const box = el.querySelector('#auhealth'); if (!box) return;
   let H; try { H = await lvApi('/api/live/health', { timeout: 20000 }); } catch (e) { if (!/404|Not Found/i.test(e.message)) box.innerHTML = `<p class="au3-foot">Today's check: ${esc(e.message)}</p>`; return; }

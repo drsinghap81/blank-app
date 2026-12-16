@@ -2589,3 +2589,9 @@ body.au-dock:not(.au7-tvtab) #sheet-body .tdc-chart { height: clamp(240px, 46vh,
 .pfl-v b { white-space: nowrap; }
 .pfl-p small, .pfl-v small { font-size: 11.5px; }
 @media (max-width: 380px) { .pfl-top b { font-size: 15px; } .pfl-r { gap: 6px; padding: 8px; } }
+
+/* 16 Dec 2026 UX step 4: Auto system rows - one money line; the description is one line until the row is opened */
+.au5-row .au3-main { min-width: 0; }
+.au5-pl { color: var(--ink) !important; font-size: 12.5px !important; }
+.au5-pl:empty { display: none; }
+.au3-main[aria-expanded="false"] .au5-desc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
