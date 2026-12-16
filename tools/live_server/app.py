@@ -9364,6 +9364,9 @@ def live_pnl(_=Depends(auth)):
     rows = []
     for t in T:
         sym = t.get("name"); mk = t.get("mk"); r = dict(t); r.pop("chart", None)
+        # 16 Dec 2026: the Top Bottom cash bots (BEL / L&T / BANKBEES) record their share as "BEL-EQ" on NFO - it is an Angel holding
+        if str(sym or "").endswith("-EQ"):
+            sym = sym[:-3]; mk = "NSE"; r.update(name=sym, mk="NSE")
         ev = []; lvl = "bot"
         if mk == "NSE":
             orders = OL.get(sym) or []
@@ -9505,12 +9508,13 @@ def live_pnl(_=Depends(auth)):
     # 13 Dec 2026 (Amritpal: "It's not showing portfolio of angel unrealized gain"): every Angel holding, at Angel's own average and
     # price (what the Angel app shows), whether a bot bought it, you bought it under a system, or no system holds it
     other = []; hold = []
+    botsym = {r.get("name"): r.get("bot") for r in rows if r["state"] == "open" and r.get("mk") == "NSE" and r.get("bot")}
     for sym, h in H.items():
         ltp = h.get("ltp") or h.get("close"); avg = h.get("avg")
         u = round((float(ltp) - float(avg)) * float(h["qty"])) if ltp and avg else None
         e_ = J.get(sym) or {}; cl_ = h.get("close")
         x = dict(symbol=sym, qty=h["qty"], avg=avg, ltp=ltp, unreal=u, value=round(float(ltp) * float(h["qty"])) if ltp else None,
-                 system=e_.get("system"), bot=sym in used, basket=e_.get("basket_name"),
+                 system=e_.get("system") or botsym.get(sym), bot=sym in used, basket=e_.get("basket_name"),
                  stop=e_.get("gtt_trigger") or e_.get("stop"), since=str(e_.get("filled") or e_.get("since") or "")[:10] or None,
                  # 16 Dec 2026 (Portfolio = the one P&L screen): today's change, as broker apps show it
                  today=round((float(ltp) - float(cl_)) * float(h["qty"])) if ltp and cl_ else None,
