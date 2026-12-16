@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-16T08:00+00:00",
- "asof": "2026-12-14",
+ "generated": "2026-12-16T23:25+00:00",
+ "asof": "2026-12-16",
  "market": "UK",
  "rows": [
   {
@@ -10,18 +10,18 @@
    "stage": "2nd low now",
    "low1": "2026-11-25",
    "low1_close": 23637.0,
-   "low2": "2026-12-14",
-   "low2_close": 24215.3,
+   "low2": "2026-12-16",
+   "low2_close": 23940.83,
    "high": 24938.8,
    "high_date": "2026-08-28",
    "mid": 24548.0,
    "mid_date": "2026-12-09",
    "rsi_div": true,
-   "close": 24215.3,
-   "asof": "2026-12-14",
+   "close": 23940.83,
+   "asof": "2026-12-16",
    "neckline": 24548.0,
-   "line_now": 24531.72,
-   "dist_pct": 1.3,
+   "line_now": 24520.86,
+   "dist_pct": 2.4,
    "chart": "ftmc"
   }
  ],
