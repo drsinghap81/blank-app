@@ -178,12 +178,12 @@ def extract(art, text, N, who_names):
     spans = [(p, e) for p, e, _ in M]
     inside = lambda q: any(p <= q < e for p, e in spans)  # noqa: E731
     low = text.lower()
-    firms = sorted({q: b for q, b in firms}.items())                               # longest name per position ("Choice Broking", not "Choice")
     dyn = {m.group(1) for m in PERSON_RX.finditer(text) if not NOTNAME.search(m.group(1)) and not CT.stocks_in(m.group(1), N)}
     people = sorted((m.start(), nm) for nm in set(who_names) | dyn for m in re.finditer(r"\b" + re.escape(nm.lower()) + r"\b", low))
     marks = [m.start() for m in re.finditer(r"\b\d{1,2} / \d{1,2}\b", text)]
     blk = lambda q: sum(1 for x in marks if x <= q)  # noqa: E731
     firms = sorted((m.start(), b) for b in sorted(CT.BROKERS, key=len) for m in re.finditer(r"\b" + re.escape(b.lower()) + r"\b", low) if not inside(m.start()))
+    firms = sorted({q: b for q, b in firms}.items())                               # longest name per position ("Choice Broking", not "Choice")
     tm = CT.EXPERT_RX.search(title)
     calls = []
     for k, (p, e, sym) in enumerate(M):
