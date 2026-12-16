@@ -1,7 +1,49 @@
 {
-"generated": "2026-12-15 21:43 UTC",
+"generated": "2026-12-16 06:49 UTC",
 "method": "News clues: government / regulator actions that can move a whole industry (22 Nov 2026, Amritpal, after the PSU-bank look-back\nfound the 21 Oct \"FDI cap in PSU banks to 49%\" report a week before the rally: \"add all authentic news clues, especially similar\ntypes as for PSU\").\n\nSources (checked from GitHub Actions 22 Nov 2026):\n  official  RBI press releases + notifications (rbi.org.in RSS); government outlets in Google News (PIB, DD News, News On AIR)\n  reports   Google News RSS, India edition, ONLY from named financial / national outlets (OUTLETS) - shown as \"Report\"\nEvent types searched (TYPES): FDI / foreign-ownership caps, Cabinet approvals and outlays, PLI, anti-dumping / safeguard / customs\nduty, export bans / curbs, minimum import price, bank mergers, privatisation / stake sales, GST rate changes, MSP / FRP,\nDefence Acquisition Council approvals, ethanol blending, RBI rule changes, plus \"government plans / considering\" reports.\nEach item is matched to NSE basic industries by keywords (IND_KEYS). Direction is only marked where the words say it\n(denies / no plan / rollback / ban = negative). Nothing here is a tested signal - it tells you a story exists.\nWrites data/scan/news_clues.json (last 60 days, de-duplicated).",
 "items": [
+{
+"key": "centreimposesantidumpingdutyonchinesecoppercablesfor5yrs",
+"date": "2026-12-16",
+"title": "Centre imposes anti-dumping duty on Chinese copper cables for 5 yrs",
+"url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxQc3VrM3ZobUNvYVMzYnNXUmxQVjdZczltazhLRTEyN1I2aTVMWFhHNDlneG5hb3VMNVI3RWtiRmxPNlh0UkNmSC0waGhPUzRycFJOaExMQk1mZlZvYUp1R2VtUHRBQW12MHhpN1JMRTQ0M3VHUWkxVjFQaFpSeC1pSHk1SkRLMUJIU0FSMXBhR0VUM1Q3NXdrOU9jbk5xejBwQXdJeDRGOUlGSUczSlVxZFJ1aHF2eVpJMjg0czkxMXQweXlkZ2VQY1ROT3JLZmPSAdQBQVVfeXFMT2h1aWNJcnpWUWRFaERpdUtnOW1JUzBTRGNGV0l3QTgyc0toZUZZN01aWHVfNE9HNTM2WGxEVGlOQ1JwcVc2dzBBZm1LRXh0MjE4NjVMVGJjT29WLXZuYl9oUlVUcW9jVmtsdDV0TE5jUUFMWVMtdUpaT3hRM1VIMEVvQWZzeHhqTUlrdEhwYWxweF9fWFB0MDY2cDFDZTF0aHU3VmJhREFxSTdFN0w2SnZnS1Rqd1NoT3BDc0x0b2FDUTdjREZ6eEJodE54a1U3V0FPcS0?oc=5",
+"source": "Business Standard",
+"official": false,
+"type": "Duty / trade",
+"industries": [
+"Aluminium Copper & Zinc Products",
+"Diversified Metals"
+],
+"neg": false
+},
+{
+"key": "indiaimposes86perkmantidumpingdutyonchinesecopperdatacablesforfiveyearsreport",
+"date": "2026-12-16",
+"title": "India imposes $86 per km anti-dumping duty on Chinese copper data cables for five years: Report",
+"url": "https://news.google.com/rss/articles/CBMi8wFBVV95cUxNRVdRRUZ4bE9Pb3BxV2IxRWlnQmdrMmhtLWhJaHJuYWZLbU53OWJlQnE1b1FTbEgwaWVxRE5kX1ZpSi1sZ3NVT01MQmtFeS1CNEhCemYwek9fSmV1Slh4SFJYT1VXQk9Gdy1UUXhSVUM4dE1hSHJiM29LYVlhZ1lHNDV3U3JZcmxYWTJDMExRbGNWR1JYckpOa1dSRXlRb3o2RGNHVEFabXpWdUlRaGw5enpxRExaRE02NlF3b1NBVVFfR0lvMmVtaHFEV1lNemhnbFJjTVQtWkVIYW5BUDFIeTJUWk1EdFU0MEIxdEljUEtncjjSAfgBQVVfeXFMTUxjVEtUbk5VQUNkazdHaUgwSW5NenRQamlFN2hYcDFacVZvVHR0UHNfRXF1ekFtNEpwaTEya1lQa3ZucUJfQ2ZpbFlNMVV4MElNUkdYeU1Wc1lFN2QtdFdIdk5pLVMxRDhjQVRBdFVMbnE2OS01Z1VuSkdvcmE5cVZWUEJQX0VNTmUtWE8ycl90SFYzM05rN19hampEYjhzYjBzUG1oNlZCbmc3azhWb2hzajlMMEt6Y0RRUDZIa2NycGY3ZXVJUnU4b0lWcGswWnFYRHFJNmFiQl8tb2Z5UDNhQUF6VVNoVTJSWEdxUldRTGNjVlJ5N3U?oc=5",
+"source": "Business Today",
+"official": false,
+"type": "Duty / trade",
+"industries": [
+"Aluminium Copper & Zinc Products",
+"Diversified Metals"
+],
+"neg": false
+},
+{
+"key": "rrkabelsterlitetechothersjumpupto4asindiaimposes86kmantidumpingdutyonchinesecopper",
+"date": "2026-12-16",
+"title": "RR Kabel, Sterlite Tech, others jump up to 4% as India imposes $86/km anti-dumping duty on Chinese copper",
+"url": "https://news.google.com/rss/articles/CBMimAJBVV95cUxNcU1CbU1zaTVWZU5WZjV2eWlKYXZacjB6VGdrdnphVEl1N0ZacVJybkM2VVMwZ2VQRjBKMWlfWnVzYjJkcVRuWW5EeHpHa014dFY5anlqSlBzbW1oTG5xcTJfSjMwbDZxQnR2a2I5SGE4RDhOdTYtaDh3dHBtNDFFRDdqRXdWdTJtWmFIc1diLV9CY1QyQUZoQVlhN2NPLWZ0bUs5MWlhN2NwMGdlMjFrYVZ6MWZtUFR6djViV201bkJ5bS04T3RQVnNtVzN5WTdPS01ESU52RDFMZ25UUVBpVWhLd2htbkZzZnlObnRFb1dwYmhoQWkwaWg1X0NHaUNZM2ZtREtLWGdScXBNUnFHUW5QZVEyM2dh0gGeAkFVX3lxTE9OWWtxN2EtS0RJQTRlZkp2VnBkbDdUcGxTU3U3RXF3aWpBLXJkdmZTU2VxeHpkQld0eDFIODVTVWRPWmVMSEFkeHIyUGtRYllXT3I5blp4bC1Hc1I0M0hyZGh6eFZFR01lQzVCbVJENHk4cWtaX002NHU2V2NOY0N5a09NOTQzYTlXbjY0T2ZNT0FPTlV3cW1qMTNmLXJoQ3Y1NGdmT2RQVWdnOF8ySUh6cDJRT3h6WHJHa0lzWGdnUmY2clBWOFcweDVmbFZpOFRHX21FdjhLdU5UVm9aaWJTTzRfZnNfQ3hLczJKZDFEeGZ6NEt1Qmg2cTVzM3dseERpQmlZNWZtSG5iU1hmQUE5WjRQMERaWmhQVFhsN3c?oc=5",
+"source": "The Economic Times",
+"official": false,
+"type": "Duty / trade",
+"industries": [
+"Aluminium Copper & Zinc Products",
+"Diversified Metals"
+],
+"neg": false
+},
 {
 "key": "emkaybacksvedantaaluminiumhindalcoasaluminiumpricesseenrisingto3000tonne",
 "date": "2026-12-15",
@@ -135,6 +177,21 @@
 "source": "The Economic Times",
 "official": false,
 "type": "Plans / reports",
+"industries": [
+"Passenger Cars & Utility Vehicles",
+"2/3 Wheelers",
+"Auto Components & Equipments"
+],
+"neg": false
+},
+{
+"key": "indianautoindustrywellplacedtoexpandglobalpresencepmmodi",
+"date": "2026-12-15",
+"title": "Indian auto industry well placed to expand global presence: PM Modi",
+"url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPQm9udnVmVU1rNHh6bXRqUjBsWWFTOE5yU2JWRVVwVTBhODNWQmJNaFZiUHNVN3pzS3RQTzFFTnVvYnBMVTMzUDg1M08yOHBqT0lneE5aQ2ZSV1NHdkV5RjFld1pLMW9tWlhkb2NTZURHRU5FazdPYVJpR3FYZlh5U0hQMTNUVDYzOFNWS21JSm9CamRBb3ZB?oc=5",
+"source": "DD News",
+"official": true,
+"type": "PLI / incentive",
 "industries": [
 "Passenger Cars & Utility Vehicles",
 "2/3 Wheelers",
@@ -5067,36 +5124,33 @@
 "Port & Port services"
 ],
 "neg": false
-},
-{
-"key": "indiasgoldimportsdrop27aftercustomsdutyhiketo15",
-"date": "2026-10-16",
-"title": "India\u2019s gold imports drop 27% after customs duty hike to 15%",
-"url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxNVUhoR0xnYldqRzN4aWlKbUd4ODlCWG9YNnh4QkFadEI3bEl6X29JR0hnMHBnVUFzVjJBd2ZVVFJSdF9rRTFnTnpfOUd6bXRJN0dNaE4xblBwcHhFcjNwbzhQaTA0OG42aVF4S042S3lLS0xISi1tUkkzZEwwekRnS1o1dmtKZXp1bTMtdWQ0S2NHRUhSSk55ZVJJMUxMMHRGaDEwdlhhMUJtVDdWZnNCSEtfb1VJTGJ5WUVjWi14UkNBMksycHdfS0o2ZDNpZDdRb0HSAdgBQVVfeXFMTTF6Uk1MY0N1b051RDV5d0s4N1R6NVo0eXRxVjRnT2dXUEF3S3FBS0MtTjFmam1XdTVDbGt5M1dmNW94ay1oNk5ZNnltMUQybWFNUllBWGVQUVlFWndJbEI4eTRzWm9RYVI1NDlIamdLcW5mY1ZVNHVya0lXT3JOVlNyRk1LTWg2dk5meWs2dUlacUdUcVFwOFM3SVlpZkhUdTBtZzFiWjNlYTFySHFqck1WVVZiWm1JYmoycUZBT1lLR3hKdEtqYlFlem9jV3F2WTh2TjV1VE1J?oc=5",
-"source": "BusinessLine",
-"official": false,
-"type": "Duty / trade",
-"industries": [
-"Gems Jewellery And Watches"
-],
-"neg": false
-},
-{
-"key": "chinaconsidersnewexportcurbsonsolaraibiotech",
-"date": "2026-10-16",
-"title": "China considers new export curbs on solar, AI, biotech",
-"url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNczBZdGdKNU9lSVB6ZHJ4dURzdlJCQWVFV1BfYTdPaUwxY2lGNXZuT3M0ZlJxN1EzOUhWYmVxME14bVFUdWZtVkd6Zy1UdHVTeTVEYzNvVWtKZ0IyODkwOE1CXzRrb0JFbV9GZktjMzhBbENudHZqbTZETGstU3pMSHNLVy1zMkozd1JadlVnN2NsajdzZWlxQUxvdTFYb21UMVZFX0ZKaU9FckNubW9pNWVPd2dVNTQ?oc=5",
-"source": "The Hindu",
-"official": false,
-"type": "Duty / trade",
-"industries": [
-"Power Generation",
-"Other Electrical Equipment"
-],
-"neg": true
 }
 ],
 "by_industry": {
+"Aluminium Copper & Zinc Products": [
+"centreimposesantidumpingdutyonchinesecoppercablesfor5yrs",
+"indiaimposes86perkmantidumpingdutyonchinesecopperdatacablesforfiveyearsreport",
+"rrkabelsterlitetechothersjumpupto4asindiaimposes86kmantidumpingdutyonchinesecopper",
+"indiaimposes86kmantidumpingdutyonchinesecopperdatacablesforfiveyears",
+"hindustancopperaimstotripleproductionin3yearscmdanupammisra",
+"vedantahindustanzincgmdcmetalstocksinfocusascabinetapproves2814crorecriticalmineralprocess"
+],
+"Diversified Metals": [
+"centreimposesantidumpingdutyonchinesecoppercablesfor5yrs",
+"indiaimposes86perkmantidumpingdutyonchinesecopperdatacablesforfiveyearsreport",
+"rrkabelsterlitetechothersjumpupto4asindiaimposes86kmantidumpingdutyonchinesecopper",
+"indiaimposes86kmantidumpingdutyonchinesecopperdatacablesforfiveyears",
+"lohumlinesupeightfacilitiesincriticalmineralspushexpandsintorareearthmagnets",
+"andhrapradeshatadvancedstageofcriticalmineralparkofficial",
+"andhrapradeshatadvancedstageofgettinglandforcriticalmineralpark",
+"blackmasstoendchinasourcingdependenceevbatteryrecyclingtoboostindiascriticalmineralssuppl",
+"hindustancopperaimstotripleproductionin3yearscmdanupammisra",
+"biharcabinetapproveseauctionofmineralblocksadanitransmissiondeal",
+"indiasnewexportbankeepsbatterymineralsathome3recyclingstockscouldcashin",
+"howindiaslithiumionbatteryblackmassexportbanaimstoreducedependenceonchinaforcriticalminera",
+"vedantahindustanzincgmdcmetalstocksinfocusascabinetapproves2814crorecriticalmineralprocess",
+"governmentplanstoreplace1957mininglawwithcomprehensivenewlegislation"
+],
 "Aluminium": [
 "emkaybacksvedantaaluminiumhindalcoasaluminiumpricesseenrisingto3000tonne",
 "aluminiumfoilimportscentreextendsantidumpingdutyonchinamalaysia2othersfor5years",
@@ -5138,8 +5192,7 @@
 "goldsmugglingintoindiasurgesover1500to50tonnesafterimportdutyhike",
 "indiasgolddemanddown29injulyseptemberat1625tonnesworldgoldcouncil",
 "indiasillegalgoldimportssurge1500toathreeyearhighwhatsbehindthejump",
-"indiasgoldimportroutechangingcourseforabenefitalljewellerswant",
-"indiasgoldimportsdrop27aftercustomsdutyhiketo15"
+"indiasgoldimportroutechangingcourseforabenefitalljewellerswant"
 ],
 "Pharmaceuticals": [
 "departmentofpharmaceuticalstohostmumbaiforumonleveragingplimd20forstrengtheningindiasmedic",
@@ -5161,24 +5214,6 @@
 "govtinvitesfreshapplicationsunderplischemeformedicaldevices",
 "medicaldeviceplischemeextendedby8yearsfocusshiftstocomponents",
 "govtextendsmedicaldevicesplischemetill203536scrapsminimumsalesthreshold"
-],
-"Aluminium Copper & Zinc Products": [
-"indiaimposes86kmantidumpingdutyonchinesecopperdatacablesforfiveyears",
-"hindustancopperaimstotripleproductionin3yearscmdanupammisra",
-"vedantahindustanzincgmdcmetalstocksinfocusascabinetapproves2814crorecriticalmineralprocess"
-],
-"Diversified Metals": [
-"indiaimposes86kmantidumpingdutyonchinesecopperdatacablesforfiveyears",
-"lohumlinesupeightfacilitiesincriticalmineralspushexpandsintorareearthmagnets",
-"andhrapradeshatadvancedstageofcriticalmineralparkofficial",
-"andhrapradeshatadvancedstageofgettinglandforcriticalmineralpark",
-"blackmasstoendchinasourcingdependenceevbatteryrecyclingtoboostindiascriticalmineralssuppl",
-"hindustancopperaimstotripleproductionin3yearscmdanupammisra",
-"biharcabinetapproveseauctionofmineralblocksadanitransmissiondeal",
-"indiasnewexportbankeepsbatterymineralsathome3recyclingstockscouldcashin",
-"howindiaslithiumionbatteryblackmassexportbanaimstoreducedependenceonchinaforcriticalminera",
-"vedantahindustanzincgmdcmetalstocksinfocusascabinetapproves2814crorecriticalmineralprocess",
-"governmentplanstoreplace1957mininglawwithcomprehensivenewlegislation"
 ],
 "Industrial Minerals": [
 "lohumlinesupeightfacilitiesincriticalmineralspushexpandsintorareearthmagnets",
@@ -5230,6 +5265,7 @@
 "Passenger Cars & Utility Vehicles": [
 "consumergoodspricestogoupagainelectronicsfmcgautoplayersbattlerisinginputcosts",
 "nitingadkarirulesoutdriverlesscarsinindiasaysmillionsdependondrivingjobs",
+"indianautoindustrywellplacedtoexpandglobalpresencepmmodi",
 "sprautotechnologiessharepricestockpricetodaynsebselive",
 "dreamingofaluxurycarbmwmercedesaudiporschetogetcheaperunderindiaeutradepact",
 "switchingtofastlaneinafirstmarutislocalsalescrosstwomillionmarksmallcarssetforgrowt",
@@ -5255,6 +5291,7 @@
 "2/3 Wheelers": [
 "consumergoodspricestogoupagainelectronicsfmcgautoplayersbattlerisinginputcosts",
 "nitingadkarirulesoutdriverlesscarsinindiasaysmillionsdependondrivingjobs",
+"indianautoindustrywellplacedtoexpandglobalpresencepmmodi",
 "sprautotechnologiessharepricestockpricetodaynsebselive",
 "dreamingofaluxurycarbmwmercedesaudiporschetogetcheaperunderindiaeutradepact",
 "switchingtofastlaneinafirstmarutislocalsalescrosstwomillionmarksmallcarssetforgrowt",
@@ -5280,6 +5317,7 @@
 "Auto Components & Equipments": [
 "consumergoodspricestogoupagainelectronicsfmcgautoplayersbattlerisinginputcosts",
 "nitingadkarirulesoutdriverlesscarsinindiasaysmillionsdependondrivingjobs",
+"indianautoindustrywellplacedtoexpandglobalpresencepmmodi",
 "sprautotechnologiessharepricestockpricetodaynsebselive",
 "dreamingofaluxurycarbmwmercedesaudiporschetogetcheaperunderindiaeutradepact",
 "switchingtofastlaneinafirstmarutislocalsalescrosstwomillionmarksmallcarssetforgrowt",
@@ -5670,8 +5708,7 @@
 "indiasdefenceboomentersitsnextphasewhybelandsolarindustriesareinfocus",
 "waareerenewablesharepricerallies14aftersecuring120mwpepcorder",
 "cabinetapproves186lakhcrorepmdharaschemeforgreenenergytransmission",
-"indiassolarmanufacturinghits116gwasplischemeboostsdomesticoutput",
-"chinaconsidersnewexportcurbsonsolaraibiotech"
+"indiassolarmanufacturinghits116gwasplischemeboostsdomesticoutput"
 ],
 "Other Electrical Equipment": [
 "rupeefallputsrs28000croresolarprojectsatriskcrisil",
@@ -5684,8 +5721,7 @@
 "indiasdefenceboomentersitsnextphasewhybelandsolarindustriesareinfocus",
 "waareerenewablesharepricerallies14aftersecuring120mwpepcorder",
 "cabinetapproves186lakhcrorepmdharaschemeforgreenenergytransmission",
-"indiassolarmanufacturinghits116gwasplischemeboostsdomesticoutput",
-"chinaconsidersnewexportcurbsonsolaraibiotech"
+"indiassolarmanufacturinghits116gwasplischemeboostsdomesticoutput"
 ],
 "Non Banking Financial Company (NBFC)": [
 "27nbfcssurrendertheircertificateofregistrationtotherbi",
