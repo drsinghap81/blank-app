@@ -1828,6 +1828,9 @@ def basket5_live(_=Depends(auth)):
     return res
 
 
+BASKET_AMT = float(ENV.get("BASKET_AMT", "60000")); BASKET_MAXLOSS = float(ENV.get("BASKET_MAXLOSS", "7500"))
+
+
 class BasketPush(BaseModel):
     id: str
     capital: float
@@ -1847,9 +1850,14 @@ def _basket_plan(body):
     if body.capital <= 0 or not (0 < body.risk <= 3):
         raise HTTPException(400, "enter your capital and a risk of up to 3%")
     acc = account_cached(); cash = float(acc.get("cash") or 0)
-    amt = min(body.capital * body.risk / 100 / (rp / 100), body.capital * 0.2, cash)
+    # 16 Dec 2026 (Amritpal: equal money per basket; claude/basket-sizing-equal-money-vs-risk-test.md: tight-stop baskets did worst,
+    # equal-risk sizing gave them the most money): the same amount per basket (BASKET_AMT, default Rs 60k), less only when its stop is so
+    # far that the basket could lose more than BASKET_MAXLOSS (Rs 7,500); never above 20% of the basket capital or the cash. Stops unchanged.
+    b5 = (_b5_cfg().get("NSE") or {}).get("A") or {}
+    per_b = float(b5.get("per_basket") or BASKET_AMT); maxloss = float(b5.get("max_loss") or BASKET_MAXLOSS)
+    amt = min(per_b, maxloss / (rp / 100), body.capital * 0.2, cash)
     J = journal(); held = held_map(acc)
-    mem = list(r.get("members") or [])[:5]; per = amt / max(1, len(mem)); legs = []
+    mem = list(r.get("members") or [])[:5]; legs = []
     for m in mem:
         leg = dict(symbol=m)
         if held.get(m, 0) > 0 or (m in J and J[m].get("state") in ("open", "pending", "exiting")):
@@ -1860,10 +1868,22 @@ def _basket_plan(body):
             lt = 0.0
         if lt <= 0:
             legs.append(dict(leg, skip="no price from Angel")); continue
-        trig = round(lt * 1.0015, 2); lim = round(lt * 1.01, 2); q = int(min(per, MAX_ORDER_VALUE) // lim)
-        if q < 1:
-            legs.append(dict(leg, skip=f"one share ({lim:,.2f}) is more than its share of the basket ({per:,.0f})")); continue
-        legs.append(dict(leg, qty=q, ltp=lt, trigger=trig, limit=lim, value=round(q * lim, 0), stop=round(trig * (1 - rp / 100), 2), skip=""))
+        legs.append(dict(leg, ltp=lt, trigger=round(lt * 1.0015, 2), limit=round(lt * 1.01, 2), skip=""))
+    go = [g for g in legs if not g["skip"]]
+    per = amt / max(1, len(go))                       # a skipped member's share goes to the members bought
+    for g in go:
+        g["qty"] = int(min(per, MAX_ORDER_VALUE) // g["limit"])
+    # whole shares: then add one share at a time to the member furthest below its share, while the basket stays within 2% of the amount
+    while True:
+        tot = sum(g["qty"] * g["limit"] for g in go)
+        c = [g for g in go if tot + g["limit"] <= amt * 1.02 and (g["qty"] + 1) * g["limit"] <= MAX_ORDER_VALUE]
+        if not c:
+            break
+        g = min(c, key=lambda g: (g["qty"] + 1) * g["limit"] - per); g["qty"] += 1
+    for g in go:
+        if g["qty"] < 1:
+            g["skip"] = f"one share ({g['limit']:,.2f}) is more than its share of the basket ({per:,.0f})"; continue
+        g.update(value=round(g["qty"] * g["limit"], 0), stop=round(g["trigger"] * (1 - rp / 100), 2))
     return r, rp, amt, legs
 
 

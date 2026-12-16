@@ -2186,7 +2186,12 @@ def test_basket_gtt_push(tmp_path, monkeypatch):
     assert c.post("/api/basket5/push", headers=h, json={"id": "b2", "capital": 1000000, "risk": 1, "confirm": "x"}).status_code == 400
     pv = c.post("/api/basket5/preview", headers=h, json={"id": "b1", "capital": 1000000, "risk": 1}).json()
     assert pv["confirm"] == "PUSH 5 GTT" and len([g for g in pv["legs"] if not g["skip"]]) == 5
-    assert pv["amount"] <= 200000 + 1                      # 1% of 10 lakh / 8% = 1.25 lakh, under the 20% cap
+    assert pv["amount"] == 60000                           # 16 Dec 2026: Rs 60k a basket (7,500 / 8% = 93.75k is above it)
+    V = [g["value"] for g in pv["legs"] if not g["skip"]]
+    assert 0.98 * 60000 <= sum(V) <= 1.02 * 60000 and max(V) - min(V) <= 2 * max(g["limit"] for g in pv["legs"])   # near-equal, whole shares
+    BJ["rows"][0]["risk_pct"] = 15.0                        # wide stop: 7,500 / 15% = 50k
+    assert c.post("/api/basket5/preview", headers=h, json={"id": "b1", "capital": 1000000, "risk": 1}).json()["amount"] == 50000
+    BJ["rows"][0]["risk_pct"] = 8.0
     assert c.post("/api/basket5/push", headers=h, json={"id": "b1", "capital": 1000000, "risk": 1, "confirm": "PUSH 4 GTT"}).status_code == 400
     r = c.post("/api/basket5/push", headers=h, json={"id": "b1", "capital": 1000000, "risk": 1, "confirm": "PUSH 5 GTT"}).json()
     assert r["sent"] and sum(1 for g in r["legs"] if g.get("sent")) == 5

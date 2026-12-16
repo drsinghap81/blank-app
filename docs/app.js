@@ -4761,7 +4761,8 @@ const b5Pct = (v, d = 1) => (v == null ? '–' : `${v >= 0 ? '+' : ''}${fmt(v, d
    (Momentum: 30-week average, Cup 9/21: EMA 21; at least 4%), at most 20% of capital (5 slots); split equally over the 5 stocks. */
 const b5Get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : +v; } catch (e) { return d; } };
 const b5Size = (r, mk) => { const cap = b5Get('td.b5cap.' + mk, 0), rk = b5Get('td.b5risk', 1); if (!cap || !r.risk_pct) return null;
-  const amt = Math.min(cap * rk / 100 / (r.risk_pct / 100), cap * 0.2); const n = r.members.length || 5; const per = amt / n; const pence = MKT[mk] && MKT[mk].pence;
+  // 16 Dec 2026: India baskets on Angel = Rs 60k each, less only if the stop could lose more than Rs 7,500 (as the server sizes them)
+  const amt = mk === 'NSE' ? Math.min(60000, 7500 / (r.risk_pct / 100), cap * 0.2) : Math.min(cap * rk / 100 / (r.risk_pct / 100), cap * 0.2); const n = r.members.length || 5; const per = amt / n; const pence = MKT[mk] && MKT[mk].pence;
   return { cap, rk, amt, per, risk: amt * r.risk_pct / 100, capped: amt >= cap * 0.2 - 1, qty: r.members.map((m, i) => { const px = (r.px || [])[i]; return px ? Math.floor(per / (pence ? px / 100 : px)) : null; }) }; };
 const b5Money = (v, mk) => `${(MKT[mk] && MKT[mk].pence) ? '£' : MKT[mk].cur}${fmt(v, 0, MKT[mk].loc)}`;
 async function basket5View(box) {
