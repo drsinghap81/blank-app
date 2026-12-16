@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-16 07:27 UTC",
+"generated": "2026-12-16 07:29 UTC",
 "market": "NSE",
 "watch_only": false,
 "asof": "2026-12-15",
@@ -351,7 +351,7 @@
 "BALUFORGE"
 ],
 "morning_rule": false,
-"r3m": 90.0,
+"r3m": 90.6,
 "mom_parts": {
 "stock": 69.8,
 "size": 56.8,
@@ -711,7 +711,7 @@
 "ACE"
 ],
 "morning_rule": false,
-"r3m": 17.0,
+"r3m": 17.1,
 "mom_parts": {
 "stock": 69.1,
 "size": 56.8,
@@ -768,7 +768,7 @@
 "SUVEN"
 ],
 "morning_rule": false,
-"r3m": 18.7,
+"r3m": 19.0,
 "mom_parts": {
 "stock": 72.0,
 "size": 56.8,
@@ -900,7 +900,7 @@
 "BALRAMCHIN"
 ],
 "morning_rule": false,
-"r3m": 30.3,
+"r3m": 30.1,
 "mom_parts": {
 "stock": 63.5,
 "size": 56.8,
@@ -969,7 +969,7 @@
 "BAJAJCON"
 ],
 "morning_rule": false,
-"r3m": 14.5,
+"r3m": 14.4,
 "mom_parts": {
 "stock": 62.7,
 "size": 56.8,
@@ -1032,7 +1032,7 @@
 "HEGAM"
 ],
 "morning_rule": false,
-"r3m": 42.8,
+"r3m": 42.6,
 "mom_parts": {
 "stock": 47.6,
 "size": 56.8,
@@ -1239,7 +1239,7 @@
 "ROTO"
 ],
 "morning_rule": false,
-"r3m": 83.1,
+"r3m": 83.2,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY INFRASTRUCTURE",
 "mom_parts": {
@@ -1437,7 +1437,7 @@
 "GHCLTEXTIL"
 ],
 "morning_rule": true,
-"r3m": 52.7,
+"r3m": 52.9,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1533,7 +1533,7 @@
 "ITCHOTELS"
 ],
 "morning_rule": true,
-"r3m": 27.5,
+"r3m": 27.6,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1629,7 +1629,7 @@
 "GHCLTEXTIL"
 ],
 "morning_rule": true,
-"r3m": 19.0,
+"r3m": 18.9,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1763,7 +1763,7 @@
 "GHCLTEXTIL"
 ],
 "morning_rule": true,
-"r3m": 25.3,
+"r3m": 25.2,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1912,7 +1912,7 @@
 "OLECTRA"
 ],
 "morning_rule": true,
-"r3m": 43.3,
+"r3m": 43.2,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY AUTO",
 "mom_parts": {
@@ -2047,7 +2047,7 @@
 "GHCLTEXTIL"
 ],
 "morning_rule": false,
-"r3m": 26.1,
+"r3m": 26.0,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2209,7 +2209,7 @@
 "PARAS"
 ],
 "morning_rule": false,
-"r3m": 16.5,
+"r3m": 16.3,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2437,7 +2437,7 @@
 "PARAS"
 ],
 "morning_rule": false,
-"r3m": 8.9,
+"r3m": 9.0,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY INFRASTRUCTURE",
 "mom_parts": {
@@ -2467,7 +2467,7 @@
 "rank": 1,
 "risk_pct": 30.0,
 "lane": null,
-"r3m": 1.0,
+"r3m": 0.9,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2912,7 +2912,7 @@
 "BALRAMCHIN"
 ],
 "morning_rule": false,
-"r3m": 30.3,
+"r3m": 30.1,
 "mom_parts": {
 "stock": 63.5,
 "size": 56.8,
@@ -3010,7 +3010,7 @@
 "ACE"
 ],
 "morning_rule": false,
-"r3m": 17.0,
+"r3m": 17.1,
 "mom_parts": {
 "stock": 69.1,
 "size": 56.8,
@@ -3210,7 +3210,7 @@
 "HEGAM"
 ],
 "morning_rule": false,
-"r3m": 42.8,
+"r3m": 42.6,
 "mom_parts": {
 "stock": 47.6,
 "size": 56.8,
@@ -3352,7 +3352,7 @@
 "BAJAJCON"
 ],
 "morning_rule": false,
-"r3m": 14.5,
+"r3m": 14.4,
 "mom_parts": {
 "stock": 62.7,
 "size": 56.8,
@@ -3409,7 +3409,7 @@
 "SUVEN"
 ],
 "morning_rule": false,
-"r3m": 18.7,
+"r3m": 19.0,
 "mom_parts": {
 "stock": 72.0,
 "size": 56.8,
