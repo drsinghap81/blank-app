@@ -2479,7 +2479,47 @@ async def _plan_cache_bust(request: Request, call_next):
     """any change (POST / PUT / DELETE) makes the next plan read compute fresh"""
     if request.method not in ("GET", "HEAD", "OPTIONS"):
         _PLANC["t"] = 0.0
+        for e_ in _SWR.values():
+            e_["t"] = 0.0
     return await call_next(request)
+
+
+# 16 Dec 2026 (Amritpal: "my goal is to make the app lightning fast"): the read-only page reads (/api/terminal, /api/live/pnl) answer
+# from a copy up to SWR_MAX s old; past SWR_FRESH s the copy is refreshed in the background for the next view. Any change on the server
+# (a POST) makes the next read compute fresh. Orders, sells and bots never read these copies. Off on the mock broker (tests).
+_SWR = {}
+SWR_ON = ENV.get("MOCK_BROKER") != "1"
+
+
+def swr(key, fn, fresh=15, maxage=120):
+    now = time.time(); e = _SWR.get(key)
+    if SWR_ON and e and e.get("d") is not None and now - e["t"] < maxage:
+        if now - e["t"] > fresh and not e.get("busy"):
+            e["busy"] = True
+
+            def _re():
+                try:
+                    e.update(d=fn(), t=time.time())
+                except Exception as ex:  # noqa: BLE001
+                    log("swr_error", key=key, error=str(ex)[:160])
+                finally:
+                    e["busy"] = False
+            threading.Thread(target=_re, daemon=True).start()
+        return e["d"]
+    d = fn(); _SWR[key] = dict(t=time.time(), d=d, busy=False)
+    return d
+
+
+def swr_warm():
+    """keeps the page copies warm while the app is open (seen in the last 5 minutes), so a page never waits for Angel"""
+    if not SWR_ON or time.time() - _HB.get("plan_seen", 0) > 300:
+        return
+    if time.time() - _PLANC["t"] > 60 and not _PLANC["busy"]:
+        _PLANC["busy"] = True; threading.Thread(target=_plan_refresh, daemon=True).start()
+    for k, f in (("terminal", _terminal), ("live_pnl", _live_pnl)):
+        e = _SWR.get(k)
+        if e and time.time() - e["t"] > 45 and not e.get("busy"):
+            swr(k, f, fresh=0, maxage=600)
 
 
 def _plan_refresh():
@@ -2638,7 +2678,12 @@ def _term_log(d0):
 
 
 @app.get("/api/terminal")
-def terminal(_=Depends(auth)):
+def terminal(fresh: int = 0, _=Depends(auth)):
+    _HB["plan_seen"] = time.time()
+    return _terminal() if fresh else swr("terminal", _terminal, 10, 90)
+
+
+def _terminal():
     t0 = time.time(); t = ist_now()
     try:
         acc = account_cached(60); S = sized(acc)
@@ -7670,6 +7715,26 @@ def us_sync():
             log("us_alert_error", error=str(ex)[:200])
 
 
+def _warm_loop():
+    """16 Dec 2026: every 20 s, keep the page copies (plan, terminal, live P&L) warm while the app is open. Right after a (re)start the
+    plan, terminal and live P&L are computed once, so the first page view after an update doesn't wait ~11 s."""
+    time.sleep(5)
+    for k, f in (("plan", None), ("terminal", _terminal), ("live_pnl", _live_pnl)):
+        try:
+            if f is None:
+                _PLANC["busy"] = True; _plan_refresh()
+            else:
+                swr(k, f, fresh=0, maxage=0)
+        except Exception as ex:  # noqa: BLE001
+            log("warm_error", key=k, error=str(ex)[:120])
+    while True:
+        try:
+            swr_warm()
+        except Exception as ex:  # noqa: BLE001
+            log("warm_error", error=str(ex)[:120])
+        time.sleep(20)
+
+
 def _loop():
     while True:
         _HB["loop"] = time.time()
@@ -9333,7 +9398,7 @@ def health_push(intraday=False):
     if not mg and not bad:
         txt += " · nothing blocked"
     try:                                                   # 16 Dec 2026: + today's P&L per system (India ₹)
-        P = live_pnl(None); tt = (P.get("total") or {}).get("today")
+        P = _live_pnl(); tt = (P.get("total") or {}).get("today")
         per = [f"{g['bot']} {'+' if g['today'] >= 0 else '−'}₹{abs(g['today']):,.0f}" for g in P.get("summary") or [] if g.get("today") and g.get("ccy") == "₹"]
         if tt is not None:
             txt += f" · Today {'+' if tt >= 0 else '−'}₹{abs(tt):,.0f}" + (f" ({', '.join(per[:8])})" if per else "")
@@ -9343,7 +9408,12 @@ def health_push(intraday=False):
 
 
 @app.get("/api/live/pnl")
-def live_pnl(_=Depends(auth)):
+def live_pnl(fresh: int = 0, _=Depends(auth)):
+    _HB["plan_seen"] = time.time()
+    return _live_pnl() if fresh else swr("live_pnl", _live_pnl, 15, 120)
+
+
+def _live_pnl():
     """13 Dec 2026 (Amritpal: "All this should be at one place, in fact should display in app, by matching with respective orders placed
     in each broker"): every LIVE trade since each bot started, per system - realised P&L (the broker fills the bot recorded), open
     positions marked to the broker's price, the order / fill evidence for each, and the holdings no system owns. Read-only.
@@ -9695,6 +9765,7 @@ def _start():
         _risk_cap_once(); _slots_once()
         import threading
         threading.Thread(target=_loop, daemon=True).start()
+        threading.Thread(target=_warm_loop, daemon=True).start()
         threading.Thread(target=_tb_loop, daemon=True).start()
         threading.Thread(target=_auto_loop, daemon=True).start()
         _opt_today_load()

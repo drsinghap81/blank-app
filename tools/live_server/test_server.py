@@ -3498,3 +3498,18 @@ def test_bot_held_cash_bot(tmp_path, monkeypatch):
         dict(name="LT-EQ", mk="NFO", live=True, state="closed"),
         dict(name="TCS", mk="NSE", live=False, state="open")]))
     assert app.bot_held() == {"BEL"}
+
+
+def test_swr_copy(tmp_path, monkeypatch):
+    """16 Dec 2026: page reads answer from a warm copy; a POST makes the next read fresh"""
+    app, c = client(tmp_path)
+    monkeypatch.setattr(app, "SWR_ON", True); app._SWR.clear()
+    n = {"k": 0}
+
+    def f():
+        n["k"] += 1; return {"n": n["k"]}
+    assert app.swr("x", f)["n"] == 1 and app.swr("x", f)["n"] == 1      # copy
+    c.post("/api/login", json={"password": "wrong"})                    # any POST busts the copies
+    assert app.swr("x", f)["n"] == 2
+    monkeypatch.setattr(app, "SWR_ON", False)
+    assert app.swr("x", f)["n"] == 3                                     # tests / mock broker: always fresh
