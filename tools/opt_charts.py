@@ -131,7 +131,12 @@ def main():
     # bhavcopy itself (the weekly fno_stocks.csv could miss a new entrant for up to a week)
     fno = None
     T = X[X.Date == last]; rows, charts = [], {}
-    NF = X[(X.SYMBOL == "NIFTY") & (X.INST == "FUT")].sort_values(["Date", "EXPIRY"]).groupby("Date").CLOSE.first().pct_change()
+    def fut_ret(sym_):
+        """daily % change of the near future, measured within one contract (no jump on the roll to the next month)"""
+        f_ = X[(X.SYMBOL == sym_) & (X.INST == "FUT")].sort_values(["EXPIRY", "Date"]).copy()
+        f_["r"] = f_.groupby("EXPIRY").CLOSE.pct_change()
+        return f_.dropna(subset=["r"]).sort_values(["Date", "EXPIRY"]).groupby("Date").r.first()
+    NF = fut_ret("NIFTY")
     for sym, g in T.groupby("SYMBOL"):
         if sym not in IDX and fno is not None and sym not in fno:
             continue
@@ -164,7 +169,7 @@ def main():
                    lot=None if pd.isna(lot) else int(lot), dte=(pd.Timestamp(e) - last).days, atm_vol5=int(v5))
         # 16 Dec 2026 (Amritpal: "we need high beta stocks"): the underlying's average daily move (near futures, last 20 sessions, %)
         # and its beta to NIFTY futures - the option trader picks its stocks by the move
-        rr = Fs.pct_change().dropna().tail(20)
+        rr = fut_ret(sym).tail(20)
         if len(rr) >= 10:
             row["move"] = round(float(rr.abs().mean() * 100), 2)
             nf = NF.reindex(rr.index).dropna()
