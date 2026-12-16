@@ -98,9 +98,11 @@ def main():
                 p = parse(ttl, N)
                 if p["sym"] and p["side"]:
                     w["call"] += 1
+                    if not p["target"] and len(ex) < 8:
+                        ex.append(f"NO-TGT {p['side']} {p['sym']} | {it['source']} | {ttl[:140]}")
                     if p["target"]:
                         w["full"] += 1
-                        if len(ex) < 4:
+                        if len(ex) < 10:
                             ex.append(f"{p['side']} {p['sym']} tgt {p['target']} sl {p['stop']} | {it['source']} | {ttl[:110]}")
             time.sleep(1.5)
         for k in tot:
