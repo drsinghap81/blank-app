@@ -155,9 +155,10 @@ def num(s):
         return None
 
 
-def horizon(head, ctx, has_stop, broker):
-    """head = headline + article intro (sets the article's horizon); ctx = the words around this stock."""
-    h, c = head.lower(), ctx.lower()
+def horizon(title, intro, ctx, has_stop, broker):
+    """title sets the article's horizon, the intro can only say "for short term / swing"; ctx = the words around this stock."""
+    t, c = title.lower(), ctx.lower()
+    h = t + " " + " ".join(re.findall(r"(?:for|in the) (?:short|near)[- ]term|swing trad\w*|positional", intro.lower()))
     if (broker and not has_stop) or re.search(r"long[- ]term|12[- ]month|one year|1-year|\b(fy2[6-9]|fy3\d)\b|initiat|coverage|upgrad|downgrad|"
                                               r"outperform|overweight|underweight|underperform|\brating\b", c):
         return "long"
@@ -234,7 +235,7 @@ def extract(art, text, N, who_names):
         firm = fb[-1][1] if fb else fa[0][1] if fa else None
         who = person or firm or "unnamed"
         broker = (firm and not person) or bool(re.search(r"brokerage|upgrad|downgrad|initiat|coverage|outperform|overweight", ctx, re.I))
-        hz = horizon(title + " " + text[:600], text[max(0, p - 60):e] + " " + w[:mt.end() + 80], sl is not None, broker)
+        hz = horizon(title, text[:700], text[max(0, p - 60):e] + " " + w[:mt.end() + 80], sl is not None, broker)
         calls.append(dict(sym=sym, side=side, entry=en, target=tg, stop=sl, hz=hz, who=who, firm=firm))
     seen, out = set(), []
     for c in calls:                                                                  # one call per stock per article
