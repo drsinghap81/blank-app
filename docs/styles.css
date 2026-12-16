@@ -2660,3 +2660,11 @@ body.au-dock:not(.au7-tvtab) #sheet-body .tdc-chart { height: clamp(240px, 46vh,
   body { padding-bottom: calc(78px + var(--safe-bottom)); }
 }
 @media (max-width: 979px) and (prefers-reduced-motion: reduce) { .views svg { transition: none; } }
+
+/* 16 Dec 2026 (Amritpal: "bottom tabs button are a bit small"): bigger again - 28 px icons, 13.5 px labels, taller bar */
+@media (max-width: 979px) {
+  .views { padding: 8px 6px calc(8px + var(--safe-bottom)); }
+  .views button { gap: 5px; font-size: 13.5px; padding: 4px 2px 4px; }
+  .views svg { width: 28px; height: 28px; padding: 6px 20px; }
+  body { padding-bottom: calc(96px + var(--safe-bottom)); }
+}
