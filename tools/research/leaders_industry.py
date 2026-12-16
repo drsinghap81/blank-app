@@ -143,7 +143,7 @@ def main():
                     kk = pos[k] if pos[k] >= 0 else ti
                     r = px / c[j] - 1 - COST
                     T.append(dict(ep=e_, icls=(CL.get(ti) or {}).get(gname) or "?", scls=scls.get(e_, "?"), ret=r, vs=r - (NI[kk] / NI[pos[j]] - 1 if pos[j] >= 0 else 0)))
-        T = pd.DataFrame(T)
+        T = pd.DataFrame(T, columns=["ep", "icls", "scls", "ret", "vs"])
         def line(lab, Z):
             if len(Z) < 10:
                 print(f"R|     {lab:34s} n {len(Z)}", flush=True); return
