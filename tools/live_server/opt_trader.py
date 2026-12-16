@@ -19,6 +19,7 @@ Rules (claude/option-rsi60-basket-test.md, best version):
 Paper and live share one book: every trade is simulated on the candles (paper result); when LIVE is on the same trade is also sent
 to Angel and its real fills are recorded beside the paper prices. Live is off by default; switching it on needs the app password."""
 import json
+import math
 import os
 import threading
 import time
@@ -27,7 +28,13 @@ from datetime import date, datetime, timedelta, timezone
 IST = timezone(timedelta(hours=5, minutes=30))
 CFG = dict(max_open=3, lots=1, day_loss=10000.0, lull=("11:00", "14:30"), last_entry="15:00", eod="15:15", trig_bars=3,
            limit_pct=0.01, top=30, tick=0.05, asx_metal=0.005, exit="ema5_half1", restop_pct=0.01, skip_idx=("FINNIFTY", "MIDCPNIFTY"),
-           liq_gate=False)
+           liq_gate=False, max_spread=1.2, pool=60, exit_mid_secs=20)
+# 16 Dec 2026 (Amritpal: "Remember we need high beta stocks" + "There must be stocks with highly liquid options"; spreads measured
+# every 5 minutes showed ~60 stocks under 1% and the old 40%-pass list dropping cheap names like TCS / BSE / M&M on the 2-lot depth
+# rule): the daily stock list = the `pool` most-traded stock options whose median spread (last 10 days, 3+ days seen) is at most
+# max_spread %, then the `top` with the biggest average daily move of the underlying (high beta). Stocks never measured stay eligible.
+# Exits ("a broker said put the order in the middle of the bid-ask spread"): the first live sell goes at the MID of bid / ask and waits
+# exit_mid_secs; then the best bid, then 1 tick lower each minute, as before.
 # 16 Dec 2026 (Amritpal, after BAJAJFINSV / LICI / RBLBANK / HDFCBANK PE stayed paper on the liquidity check and three made money:
 # "Please revert that check it's missing profitable trades"): liq_gate False = every signal goes live; the check still runs and its
 # answer is kept on the trade (liq_note) so live slippage can be compared by liquidity later. True = the 1 Dec gate.
@@ -239,10 +246,14 @@ class OptTrader:
         # 3 Dec 2026 (Amritpal "Yes"): FINNIFTY and MIDCPNIFTY options passed 0% of the live liquidity checks (spread over 0.5%), so
         # their signals could never go to Angel - left out; NIFTY, BANKNIFTY and the 30 stocks stay.
         idx = [r for r in rows if r.get("kind") == "index" and r["symbol"] not in CFG["skip_idx"]]
-        bad = self._illiquid_names()
-        stk = [r for r in sorted([r for r in rows if r.get("kind") != "index"], key=lambda r: -(r.get("atm_vol5") or 0)) if r["symbol"] not in bad][:CFG["top"]]
-        if bad:
-            self.note(f"left out for thin options (under 40% liquid checks, last 10 days): {', '.join(sorted(bad))}")
+        wide = self._wide_names()
+        pool = [r for r in sorted([r for r in rows if r.get("kind") != "index"], key=lambda r: -(r.get("atm_vol5") or 0)) if r["symbol"] not in wide][:CFG["pool"]]
+        stk = sorted(pool, key=lambda r: (-(r.get("move") or 0), -(r.get("atm_vol5") or 0)))[:CFG["top"]]
+        if wide:
+            self.note(f"left out for wide option spreads (median over {CFG['max_spread']:g}%, last 10 days): {', '.join(sorted(wide))}")
+        if any(r.get("move") for r in pool):
+            self.note("stocks picked by daily move (high beta) among the " + str(len(pool)) + " most-traded liquid options: "
+                      + ", ".join(f"{r['symbol']} {r.get('move') or 0:.1f}%" for r in stk))
         uni = []
         for r in idx + stk:
             try:
@@ -392,6 +403,23 @@ class OptTrader:
         except Exception:  # noqa: BLE001
             pass
 
+    def _wide_names(self):
+        """underlyings whose options' median bid-ask spread over the last 10 days (3+ days seen) is above CFG max_spread %"""
+        import statistics as _st
+        try:
+            S = json.load(open(os.path.join(self.dir, "opt_spread.json")))
+        except Exception:  # noqa: BLE001
+            return set()
+        out = set()
+        for k, v in S.items():
+            if k in ROUND:
+                continue
+            days = sorted(v.items())[-10:]
+            xs = [x[1] for _, dd in days for x in dd]
+            if len(days) >= 3 and len(xs) >= 20 and _st.median(xs) > CFG["max_spread"]:
+                out.add(k)
+        return out
+
     def _illiquid_names(self):
         try:
             D = json.load(open(os.path.join(self.dir, "opt_liq.json")))
@@ -414,12 +442,15 @@ class OptTrader:
             q = (self.b.fo_quotes("NFO", [t["token"]]) or {}).get(str(t["token"])) or {}
         except Exception:  # noqa: BLE001
             q = {}
-        bid = q.get("bid") or 0
-        if bid <= 0:
+        bid = q.get("bid") or 0; ask = q.get("ask") or 0
+        if step == 0 and bid > 0 and ask >= bid and CFG.get("exit_mid_secs"):
+            px = (bid + ask) / 2                                  # 16 Dec 2026: first try in the middle of the spread
+            px = math.floor(px / CFG["tick"] + 1e-9) * CFG["tick"]
+        elif bid <= 0:
             ltp = q.get("ltp") or self.b.ltp_ex("NFO", t["tsym"], t["token"]) or t.get("exit") or t["entry"]
             px = ltp * 0.98
         else:
-            px = bid - step * CFG["tick"]
+            px = bid - max(0, step - (1 if CFG.get("exit_mid_secs") else 0)) * CFG["tick"]
         floor = (t.get("stop0") or t.get("stop") or 0) * 0.95
         return rnd(max(px, floor, CFG["tick"]))
 
@@ -1090,7 +1121,8 @@ class OptTrader:
                 return
         if (so or eo) and om is None:                       # order book not visible: wait, never risk a double sell
             return
-        if eo and st(eo) not in ("cancelled", "rejected") and time.time() - t.get("exit_sent", 0) < 60:
+        wait = CFG.get("exit_mid_secs") if t.get("exit_tries", 0) == 0 and CFG.get("exit_mid_secs") else 60
+        if eo and st(eo) not in ("cancelled", "rejected") and time.time() - t.get("exit_sent", 0) < wait:
             return                                          # 1 Dec 2026: a working sell is re-priced once a minute, not sooner
         if eo and st(eo) not in ("cancelled", "rejected"):  # earlier sell still working: withdraw it before re-pricing
             try:

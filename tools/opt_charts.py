@@ -131,6 +131,7 @@ def main():
     # bhavcopy itself (the weekly fno_stocks.csv could miss a new entrant for up to a week)
     fno = None
     T = X[X.Date == last]; rows, charts = [], {}
+    NF = X[(X.SYMBOL == "NIFTY") & (X.INST == "FUT")].sort_values(["Date", "EXPIRY"]).groupby("Date").CLOSE.first().pct_change()
     for sym, g in T.groupby("SYMBOL"):
         if sym not in IDX and fno is not None and sym not in fno:
             continue
@@ -161,6 +162,14 @@ def main():
         Fs = X[(X.SYMBOL == sym) & (X.INST == "FUT")].sort_values(["Date", "EXPIRY"]).groupby("Date").CLOSE.first()
         row = dict(symbol=sym, kind="index" if sym in IDX else "stock", fut=round(F, 2), expiry=str(pd.Timestamp(e).date()), strike=k,
                    lot=None if pd.isna(lot) else int(lot), dte=(pd.Timestamp(e) - last).days, atm_vol5=int(v5))
+        # 16 Dec 2026 (Amritpal: "we need high beta stocks"): the underlying's average daily move (near futures, last 20 sessions, %)
+        # and its beta to NIFTY futures - the option trader picks its stocks by the move
+        rr = Fs.pct_change().dropna().tail(20)
+        if len(rr) >= 10:
+            row["move"] = round(float(rr.abs().mean() * 100), 2)
+            nf = NF.reindex(rr.index).dropna()
+            if len(nf) >= 10 and float(nf.var()) > 0:
+                row["beta"] = round(float(rr.reindex(nf.index).cov(nf) / nf.var()), 2)
         ch = dict(t=[str(d.date()) for d in Fs.index], f=[round(float(v), 2) for v in Fs.values])
         for typ in ("CE", "PE"):
             S = H[H.TYPE == typ].sort_values("Date")

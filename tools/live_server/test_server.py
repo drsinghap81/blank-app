@@ -2051,12 +2051,27 @@ def test_opt_liquidity_strike_and_exit(tmp_path):
     # exit at the best bid, a tick lower each minute, never under 95% of the stop
     t = dict(key="BANKNIFTY|CE", tsym="TK", token="TK", lot=60, entry=2049.35, stop=1803.3, stop0=1803.3, exit=1940.0)
     b.fq = {"TK": dict(bid=1939.5, ltp=1940)}
-    assert T._bid_px(t) == 1939.5 and T._bid_px(t, 3) == 1939.35
+    assert T._bid_px(t) == 1939.5 and T._bid_px(t, 3) == 1939.4                         # 16 Dec 2026: step 1 = the bid, then 1 tick lower
+    b.fq = {"TK": dict(bid=1939.5, ask=1941.0, ltp=1940)}
+    assert T._bid_px(t) == 1940.25 and T._bid_px(t, 1) == 1939.5                       # first try in the middle of the spread
     b.fq = {"TK": dict(bid=1500.0, ltp=1500)}
     assert T._bid_px(t) == round(1803.3 * 0.95 / 0.05) * 0.05 or abs(T._bid_px(t) - 1713.15) < 0.06
     # thin stocks drop out of the next list
     js.dump({"THIN": {f"2026-11-2{i}": [1, 10] for i in range(5)}, "OK": {f"2026-11-2{i}": [8, 10] for i in range(5)}}, open(tmp_path / "opt_liq.json", "w"))
     assert T._illiquid_names() == {"THIN"}
+    # 16 Dec 2026: wide-spread names (median over 1.2%, 3+ days) leave the list; the rest are picked by daily move (high beta)
+    js.dump({"WIDE": {f"2026-11-2{i}": [["ce", 2.4, 10]] * 10 for i in range(4)}, "TIGHT": {f"2026-11-2{i}": [["ce", 0.7, 30]] * 10 for i in range(4)},
+             "NEW": {"2026-11-24": [["ce", 3.0, 5]] * 10}}, open(tmp_path / "opt_spread.json", "w"))
+    assert T._wide_names() == {"WIDE"}
+    rows0 = T.rows_fn
+    T.rows_fn = lambda: [dict(symbol=s_, kind="stock", strike=100, expiry="2026-12-29", lot=100, atm_vol5=v, move=m) for s_, v, m in
+                         (("WIDE", 9000, 5.0), ("TIGHT", 8000, 1.0), ("NEW", 100, 3.0), ("CALM", 7000, 0.5))]
+    top0 = O.CFG["top"]; O.CFG["top"] = 2
+    try:
+        T.uni = None; T._pick_strike = lambda r, ex: r["strike"]; T.b.opt_token = lambda n, e, k, t_: (n + t_, n + t_)
+        assert [u["symbol"] for u in T.universe()] == ["NEW", "TIGHT"]          # WIDE out; NEW / TIGHT move more than CALM
+    finally:
+        O.CFG["top"] = top0; T.rows_fn = rows0
 
 
 def test_gtt_reconcile(tmp_path):
