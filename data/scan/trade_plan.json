@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-16 07:29 UTC",
+"generated": "2026-12-16 09:53 UTC",
 "market": "NSE",
 "watch_only": false,
 "asof": "2026-12-15",
@@ -284,7 +284,7 @@
 "PFIZER"
 ],
 "morning_rule": false,
-"r3m": 17.5,
+"r3m": 17.4,
 "mom_parts": {
 "stock": 63.7,
 "size": 65.7,
@@ -351,7 +351,7 @@
 "BALUFORGE"
 ],
 "morning_rule": false,
-"r3m": 90.6,
+"r3m": 94.8,
 "mom_parts": {
 "stock": 69.8,
 "size": 56.8,
@@ -417,7 +417,7 @@
 "HATSUN"
 ],
 "morning_rule": false,
-"r3m": 37.3,
+"r3m": 37.8,
 "mom_parts": {
 "stock": 68.7,
 "size": 56.8,
@@ -504,7 +504,7 @@
 "PFIZER"
 ],
 "morning_rule": false,
-"r3m": 12.3,
+"r3m": 12.5,
 "mom_parts": {
 "stock": 62.8,
 "size": 65.7,
@@ -646,7 +646,7 @@
 "PARAS"
 ],
 "morning_rule": false,
-"r3m": 12.3,
+"r3m": 11.9,
 "mom_parts": {
 "stock": 68.7,
 "size": 65.7,
@@ -711,7 +711,7 @@
 "ACE"
 ],
 "morning_rule": false,
-"r3m": 17.1,
+"r3m": 16.4,
 "mom_parts": {
 "stock": 69.1,
 "size": 56.8,
@@ -768,7 +768,7 @@
 "SUVEN"
 ],
 "morning_rule": false,
-"r3m": 19.0,
+"r3m": 18.2,
 "mom_parts": {
 "stock": 72.0,
 "size": 56.8,
@@ -839,7 +839,7 @@
 "DAMCAPITAL"
 ],
 "morning_rule": false,
-"r3m": 14.8,
+"r3m": 14.2,
 "mom_parts": {
 "stock": 65.8,
 "size": 55.2,
@@ -900,7 +900,7 @@
 "BALRAMCHIN"
 ],
 "morning_rule": false,
-"r3m": 30.1,
+"r3m": 28.9,
 "mom_parts": {
 "stock": 63.5,
 "size": 56.8,
@@ -969,7 +969,7 @@
 "BAJAJCON"
 ],
 "morning_rule": false,
-"r3m": 14.4,
+"r3m": 12.5,
 "mom_parts": {
 "stock": 62.7,
 "size": 56.8,
@@ -1032,7 +1032,7 @@
 "HEGAM"
 ],
 "morning_rule": false,
-"r3m": 42.6,
+"r3m": 40.8,
 "mom_parts": {
 "stock": 47.6,
 "size": 56.8,
@@ -1106,7 +1106,7 @@
 "TMB"
 ],
 "morning_rule": false,
-"r3m": 19.1,
+"r3m": 18.7,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1171,7 +1171,7 @@
 "ITCHOTELS"
 ],
 "morning_rule": false,
-"r3m": 26.4,
+"r3m": 26.3,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1239,7 +1239,7 @@
 "ROTO"
 ],
 "morning_rule": false,
-"r3m": 83.2,
+"r3m": 84.9,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY INFRASTRUCTURE",
 "mom_parts": {
@@ -1385,7 +1385,7 @@
 "PFIZER"
 ],
 "morning_rule": true,
-"r3m": 11.2,
+"r3m": 10.5,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY PHARMA",
 "mom_parts": {
@@ -1437,7 +1437,7 @@
 "GHCLTEXTIL"
 ],
 "morning_rule": true,
-"r3m": 52.9,
+"r3m": 52.6,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1489,7 +1489,7 @@
 "GHCLTEXTIL"
 ],
 "morning_rule": true,
-"r3m": 37.3,
+"r3m": 37.8,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1533,7 +1533,7 @@
 "ITCHOTELS"
 ],
 "morning_rule": true,
-"r3m": 27.6,
+"r3m": 27.5,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1577,7 +1577,7 @@
 "ITCHOTELS"
 ],
 "morning_rule": true,
-"r3m": 43.7,
+"r3m": 41.5,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1629,7 +1629,7 @@
 "GHCLTEXTIL"
 ],
 "morning_rule": true,
-"r3m": 18.9,
+"r3m": 21.7,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1673,7 +1673,7 @@
 "ITCHOTELS"
 ],
 "morning_rule": true,
-"r3m": 26.4,
+"r3m": 26.3,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1711,7 +1711,7 @@
 "MCX"
 ],
 "morning_rule": true,
-"r3m": 19.0,
+"r3m": 19.1,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1763,7 +1763,7 @@
 "GHCLTEXTIL"
 ],
 "morning_rule": true,
-"r3m": 25.2,
+"r3m": 25.9,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1811,7 +1811,7 @@
 "DAMCAPITAL"
 ],
 "morning_rule": false,
-"r3m": 22.8,
+"r3m": 22.3,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1860,7 +1860,7 @@
 "HINDOILEXP"
 ],
 "morning_rule": false,
-"r3m": 12.8,
+"r3m": 16.4,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1912,7 +1912,7 @@
 "OLECTRA"
 ],
 "morning_rule": true,
-"r3m": 43.2,
+"r3m": 45.3,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY AUTO",
 "mom_parts": {
@@ -1933,7 +1933,7 @@
 "when": "next open",
 "side": "BUY",
 "price": 1182.31,
-"ref": 1170.6,
+"ref": 1170.5999755859375,
 "stop": 1094.08,
 "target": 1447.0,
 "exit_rule": "3R target 1447.00 or the stop, max 120 days (as tested)",
@@ -1985,7 +1985,7 @@
 "SBCL"
 ],
 "morning_rule": false,
-"r3m": 8.5,
+"r3m": 8.0,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2047,7 +2047,7 @@
 "GHCLTEXTIL"
 ],
 "morning_rule": false,
-"r3m": 26.0,
+"r3m": 26.3,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2089,7 +2089,7 @@
 "MEESHO"
 ],
 "morning_rule": true,
-"r3m": 20.6,
+"r3m": 20.9,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -2110,7 +2110,7 @@
 "when": "next open",
 "side": "BUY",
 "price": 393.34,
-"ref": 389.45,
+"ref": 389.45001220703125,
 "stop": 355.13,
 "target": 507.97,
 "exit_rule": "3R target 507.97 or the stop, max 120 days (as tested)",
@@ -2141,7 +2141,7 @@
 "BALRAMCHIN"
 ],
 "morning_rule": false,
-"r3m": 36.4,
+"r3m": 33.9,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2209,7 +2209,7 @@
 "PARAS"
 ],
 "morning_rule": false,
-"r3m": 16.3,
+"r3m": 16.0,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2251,7 +2251,7 @@
 "BALRAMCHIN"
 ],
 "morning_rule": true,
-"r3m": 36.4,
+"r3m": 33.9,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2272,7 +2272,7 @@
 "when": "next open",
 "side": "BUY",
 "price": 1457.23,
-"ref": 1442.8,
+"ref": 1442.800048828125,
 "stop": 1322.27,
 "target": 1862.11,
 "exit_rule": "3R target 1862.11 or the stop, max 120 days (as tested)",
@@ -2319,7 +2319,7 @@
 "PARAS"
 ],
 "morning_rule": false,
-"r3m": 5.0,
+"r3m": 5.7,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY INFRASTRUCTURE",
 "mom_parts": {
@@ -2369,7 +2369,7 @@
 "PETRONET"
 ],
 "morning_rule": false,
-"r3m": 17.1,
+"r3m": 16.7,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY ENERGY",
 "mom_parts": {
@@ -2437,7 +2437,7 @@
 "PARAS"
 ],
 "morning_rule": false,
-"r3m": 9.0,
+"r3m": 8.1,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY INFRASTRUCTURE",
 "mom_parts": {
@@ -2467,7 +2467,7 @@
 "rank": 1,
 "risk_pct": 30.0,
 "lane": null,
-"r3m": 0.9,
+"r3m": 0.8,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2539,7 +2539,7 @@
 "COFORGE"
 ],
 "morning_rule": true,
-"r3m": 6.8,
+"r3m": 7.1,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY IT",
 "mom_parts": {
@@ -2605,7 +2605,7 @@
 "SUDEEPPHRM"
 ],
 "morning_rule": false,
-"r3m": 16.8,
+"r3m": 16.6,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY COMMODITIES",
 "mom_parts": {
@@ -2621,7 +2621,7 @@
 "symbol": "CMSINFO",
 "name": "CMS Info Systems Limited",
 "typ": "DB",
-"close": 204.46,
+"close": 204.4600067138672,
 "neck": 217.3300018310547,
 "stop": 195.69,
 "signal_date": "2026-12-03",
@@ -2645,7 +2645,7 @@
 "symbol": "ICRA",
 "name": "ICRA Limited",
 "typ": "TB",
-"close": 4537.1,
+"close": 4537.10009765625,
 "neck": 4577.39990234375,
 "stop": 4156.22,
 "signal_date": "2026-12-07",
@@ -2681,7 +2681,7 @@
 "symbol": "APOLLOTYRE",
 "name": "Apollo Tyres Limited",
 "typ": "TW",
-"close": 455.35,
+"close": 455.3500061035156,
 "neck": 437.3500061035156,
 "stop": 374.42,
 "signal_date": "2026-12-11",
@@ -2717,7 +2717,7 @@
 "symbol": "CRIZAC",
 "name": "Crizac Limited",
 "typ": "TB",
-"close": 146.23,
+"close": 146.22999572753906,
 "neck": 160.99000549316406,
 "stop": 128.6,
 "signal_date": "2026-12-09",
@@ -2741,7 +2741,7 @@
 "symbol": "AMRUTANJAN",
 "name": "Amrutanjan Health Care Limited",
 "typ": "TB",
-"close": 525.35,
+"close": 525.3499755859375,
 "neck": 536.3499755859375,
 "stop": 480.15,
 "signal_date": "2026-12-02",
@@ -2753,7 +2753,7 @@
 "symbol": "GREENLAM",
 "name": "Greenlam Industries Limited",
 "typ": "TW",
-"close": 235.35,
+"close": 235.35000610351562,
 "neck": 229.22999572753906,
 "stop": 193.65,
 "signal_date": "2026-12-02",
@@ -2777,7 +2777,7 @@
 "symbol": "SANOFICONR",
 "name": "Sanofi Consumer Healthcare India Limited",
 "typ": "TW",
-"close": 3675.8,
+"close": 3675.800048828125,
 "neck": 3618.89990234375,
 "stop": 3168.0,
 "signal_date": "2026-12-03",
@@ -2789,7 +2789,7 @@
 "symbol": "AWHCL",
 "name": "Antony Waste Handling Cell Limited",
 "typ": "TW",
-"close": 302.2,
+"close": 302.20001220703125,
 "neck": 320.6000061035156,
 "stop": 272.3,
 "signal_date": "2026-12-07",
@@ -2801,7 +2801,7 @@
 "symbol": "PROSTARM",
 "name": "Prostarm Info Systems Limited",
 "typ": "TW",
-"close": 131.27,
+"close": 131.27000427246094,
 "neck": 137.33999633789062,
 "stop": 116.54,
 "signal_date": "2026-12-03",
@@ -2813,7 +2813,7 @@
 "symbol": "SOLEX",
 "name": "Solex Energy Limited",
 "typ": "TW",
-"close": 606.6,
+"close": 606.5999755859375,
 "neck": 671.75,
 "stop": 527.72,
 "signal_date": "2026-12-03",
@@ -2912,7 +2912,7 @@
 "BALRAMCHIN"
 ],
 "morning_rule": false,
-"r3m": 30.1,
+"r3m": 28.9,
 "mom_parts": {
 "stock": 63.5,
 "size": 56.8,
@@ -3010,7 +3010,7 @@
 "ACE"
 ],
 "morning_rule": false,
-"r3m": 17.1,
+"r3m": 16.4,
 "mom_parts": {
 "stock": 69.1,
 "size": 56.8,
@@ -3114,7 +3114,7 @@
 "DAMCAPITAL"
 ],
 "morning_rule": false,
-"r3m": 14.8,
+"r3m": 14.2,
 "mom_parts": {
 "stock": 65.8,
 "size": 55.2,
@@ -3210,7 +3210,7 @@
 "HEGAM"
 ],
 "morning_rule": false,
-"r3m": 42.6,
+"r3m": 40.8,
 "mom_parts": {
 "stock": 47.6,
 "size": 56.8,
@@ -3352,7 +3352,7 @@
 "BAJAJCON"
 ],
 "morning_rule": false,
-"r3m": 14.4,
+"r3m": 12.5,
 "mom_parts": {
 "stock": 62.7,
 "size": 56.8,
@@ -3409,7 +3409,7 @@
 "SUVEN"
 ],
 "morning_rule": false,
-"r3m": 19.0,
+"r3m": 18.2,
 "mom_parts": {
 "stock": 72.0,
 "size": 56.8,
