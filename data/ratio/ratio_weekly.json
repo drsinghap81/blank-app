@@ -47,7 +47,73 @@
  "lot": 65,
  "margin": "Rs 8-10 lakh per set (estimate; check your broker)",
  "late": false,
- "updated": "2026-12-16 10:40 IST",
- "position": null,
- "paper_start": "2026-11-04"
+ "updated": "2026-12-17 01:53 IST",
+ "position": {
+  "expiry": "2026-12-22",
+  "entry": "2026-12-16",
+  "future": 25733.2,
+  "legs": {
+   "CE": {
+    "long": 25600.0,
+    "short2": 26100.0,
+    "short4": 26150.0,
+    "entry_prices": [
+     233.8,
+     47.55,
+     39.35
+    ],
+    "entry_value": -18.69999999999999,
+    "entry_cost": 7.079602307692308
+   },
+   "PE": {
+    "long": 25900.0,
+    "short2": 25350.0,
+    "short4": 25300.0,
+    "entry_prices": [
+     293.05,
+     54.4,
+     44.75
+    ],
+    "entry_value": 5.25,
+    "entry_cost": 7.618537307692308
+   }
+  }
+ },
+ "paper_start": "2026-11-04",
+ "entered": {
+  "date": "2026-12-16",
+  "future": 25733.2,
+  "legs": {
+   "CE": {
+    "long": 25600.0,
+    "short2": 26100.0,
+    "short4": 26150.0,
+    "prices": [
+     233.8,
+     47.55,
+     39.35
+    ],
+    "net": -18.7,
+    "breakeven_far": 26244.0
+   },
+   "PE": {
+    "long": 25900.0,
+    "short2": 25350.0,
+    "short4": 25300.0,
+    "prices": [
+     293.05,
+     54.4,
+     44.75
+    ],
+    "net": 5.25,
+    "breakeven_far": 25201.0
+   }
+  }
+ },
+ "paper_mtm": {
+  "date": "2026-12-16",
+  "pts": -14.7,
+  "rs": -955,
+  "future": 25733.2
+ }
 }
