@@ -46,9 +46,10 @@ LOOKS = re.compile(r"stocks? to (buy|sell)|stock picks?|\bpicks?\b|recommend|tar
                    r"trading ideas?|technical (picks|calls)|upgrade|downgrade|initiates?|coverage|buy rating|sell rating|bets? on|"
                    r"\bbuy\b|\bsell\b|\bstop[ -]?loss\b|\boutperform|\boverweight|\bunderweight", re.I)
 SKIP = re.compile(r"\bIPO\b|mutual fund|\bNFO\b|gold|silver|crude|bitcoin|crypto|rupee", re.I)
-NUM = r"(?:Rs\.?|₹|INR)\s*([\d,]+(?:\.\d+)?)"
-TGT = re.compile(r"target(?:\s+price)?s?\s*(?:of|at|to|is|:|-|around|near)?\s*(?:Rs\.?|₹|INR)?\s*([\d,]+(?:\.\d+)?)", re.I)
-STP = re.compile(r"stop[ -]?loss\s*(?:of|at|is|:|-|around|near|below|above)?\s*(?:Rs\.?|₹|INR)?\s*([\d,]+(?:\.\d+)?)", re.I)
+V = r"(\d{1,3}(?:,\s?\d{2,3})+(?:\.\d+)?|\d+(?:\.\d+)?)"
+NUM = r"(?:Rs\.?|₹|INR)\s*" + V
+TGT = re.compile(r"target(?:\s+price)?s?\s*(?:of|at|to|is|:|-|around|near)?\s*(?:Rs\.?|₹|INR)?\s*" + V, re.I)
+STP = re.compile(r"stop[ -]?loss\s*(?:of|at|is|:|-|around|near|below|above)?\s*(?:Rs\.?|₹|INR)?\s*" + V, re.I)
 ENT = re.compile(r"(?:\bat|\baround|\bnear|\bCMP|\brange|\bbuy(?:ing)? (?:zone|range)|\bentry)\s*:?\s*(?:of\s*)?" + NUM, re.I)
 RATING = re.compile(r"\bto\s+['‘’\"]?(buy|accumulate|add|outperform|overweight|sell|reduce|underperform|underweight|hold|neutral|market[ -]perform|equal[ -]weight)", re.I)
 BUYW = re.compile(r"\b(buy|buying|accumulate|add|outperform|overweight|upgrad\w*|long)\b", re.I)
@@ -57,6 +58,8 @@ TITLE_RX = re.compile(r"\b([A-Z][a-z]+(?: [A-Z][a-z]+){1,2})(?:,| of| from| at)\
                       r"(?:Securities|Broking|Capital|Financial|Research|Equities|Investments?|Wealth|Advisors|Stock Broking|Global|Ventures|Direct)\b")
 NOTNAME = re.compile(r"\b(Research|Technical|Senior|Head|Analyst|Vice|President|Director|Chief|Market|Markets|Equity|Fund|Derivatives|"
                      r"Strategist|Officer|Manager|Associate|Retail|Institutional|Wealth|Capital|Securities|Broking|India|Limited|Group|Desk)\b")
+PERSON_RX = re.compile(r"\b([A-Z][a-z]+(?: [A-Z]\.?)?(?: [A-Z][a-z]+){1,2}),\s+(?:the\s+)?(?:[A-Za-z&.\-]+,?\s*){0,8}?"
+                       r"(?:Analyst|Research|Head|VP|AVP|SVP|Director|Strategist|Manager|CEO|Founder|Partner|Chief|President|Officer)\b")
 STOPTOK = {"ltd", "limited", "co", "corporation", "corp", "company", "inds", "share", "shares", "stock", "stocks"}
 
 
@@ -86,7 +89,9 @@ def feed_items():
                 try:
                     at = email.utils.parsedate_to_datetime(d).astimezone(IST)
                 except Exception:  # noqa: BLE001
-                    at = datetime.now(IST)
+                    continue
+                if at < datetime.now(IST) - timedelta(days=4):                     # feeds sometimes carry years-old items
+                    continue
                 seen[l] = dict(title=t, link=l, at=at, src=outlet)
     return list(seen.values())
 
@@ -105,6 +110,13 @@ def body_text(h):
     if len(best) < 300:
         h2 = re.sub(r"(?is)<(script|style|noscript|header|footer|nav|aside)[^>]*>.*?</\1>", " ", h)
         best = re.sub(r"<[^>]+>", " ", h2)
+        tt = re.search(r"(?is)<h1[^>]*>(.*?)</h1>", h)
+        if tt:
+            k = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", tt.group(1)))).strip()[:50]
+            i = best.rfind(k) if k else -1
+            best = best[i:] if i >= 0 else best
+        cut = re.search(r"Disclaimer|Disclosure:|Also read|Trending Topics|First Published|Read More News", best[200:])
+        best = best[:200 + cut.start()] if cut else best[:9000]
     best = html.unescape(html.unescape(best))
     best = re.sub(r"<[^>]+>", " ", best)
     return re.sub(r"\s+", " ", best).strip()
@@ -138,14 +150,16 @@ def mentions(text, N, brokers, syms):
 
 def num(s):
     try:
-        return float(s.replace(",", "").rstrip("."))
+        return float(re.sub(r"[,\s]", "", s).rstrip("."))
     except Exception:  # noqa: BLE001
         return None
 
 
 def horizon(s, has_stop, broker):
     s = s.lower()
-    if re.search(r"\bintraday\b|\btoday\b|\btomorrow\b|\b(monday|tuesday|wednesday|thursday|friday)\b|\bday trad", s):
+    if re.search(r"\bintraday\b|\btoday\b|\bday trad", s):
+        return "short"
+    if re.search(r"\btomorrow\b|\b(monday|tuesday|wednesday|thursday|friday)\b", s) and not re.search(r"short[- ]term|swing|positional|near[- ]term", s):
         return "short"
     if re.search(r"long[- ]term|12[- ]month|one year|1-year|\b(fy2[6-9]|fy3\d)\b|initiat|coverage|upgrad|downgrad|outperform|overweight|underweight|"
                  r"underperform|rating", s) or (broker and not has_stop):
@@ -164,8 +178,12 @@ def extract(art, text, N, who_names):
     spans = [(p, e) for p, e, _ in M]
     inside = lambda q: any(p <= q < e for p, e in spans)  # noqa: E731
     low = text.lower()
-    people = sorted((m.start(), nm) for nm in who_names for m in re.finditer(r"\b" + re.escape(nm.lower()) + r"\b", low))
-    firms = sorted((m.start(), b) for b in CT.BROKERS for m in re.finditer(r"\b" + re.escape(b.lower()) + r"\b", low) if not inside(m.start()))
+    firms = sorted({q: b for q, b in firms}.items())                               # longest name per position ("Choice Broking", not "Choice")
+    dyn = {m.group(1) for m in PERSON_RX.finditer(text) if not NOTNAME.search(m.group(1)) and not CT.stocks_in(m.group(1), N)}
+    people = sorted((m.start(), nm) for nm in set(who_names) | dyn for m in re.finditer(r"\b" + re.escape(nm.lower()) + r"\b", low))
+    marks = [m.start() for m in re.finditer(r"\b\d{1,2} / \d{1,2}\b", text)]
+    blk = lambda q: sum(1 for x in marks if x <= q)  # noqa: E731
+    firms = sorted((m.start(), b) for b in sorted(CT.BROKERS, key=len) for m in re.finditer(r"\b" + re.escape(b.lower()) + r"\b", low) if not inside(m.start()))
     tm = CT.EXPERT_RX.search(title)
     calls = []
     for k, (p, e, sym) in enumerate(M):
@@ -200,8 +218,15 @@ def extract(art, text, N, who_names):
             continue
         if sl and en and not (0.5 < sl / en < 1.5):
             sl = None
-        pb = [x for x in people if p - 2500 <= x[0] <= p]; pa = [x for x in people if p < x[0] <= e + 200]
+        if len(marks) >= 3:                                                         # slideshow: the analyst is named inside the same slide
+            pb = [x for x in people if blk(x[0]) == blk(p) and x[0] <= p]; pa = [x for x in people if blk(x[0]) == blk(p) and x[0] > p]
+        else:
+            pb = [x for x in people if p - 2500 <= x[0] <= p]; pa = [x for x in people if p < x[0] <= e + 200]
         fb = [x for x in firms if p - 400 <= x[0] <= p]; fa = [x for x in firms if p < x[0] <= e + 200]
+        if len(marks) >= 3:
+            fb = [x for x in fb if blk(x[0]) == blk(p)]
+            fa = [x for x in firms if blk(x[0]) == blk(p) and x[0] > p]
+            pb = pb or pa[:1]
         if pb and fb and fb[-1][0] > pb[-1][0] + 300:                                 # a firm named right before the stock beats a person far back
             pb = []
         person = pb[-1][1] if pb else None if fb else pa[0][1] if pa else (tm.group(1) or tm.group(2)) if tm else None
@@ -223,6 +248,7 @@ HZ = {"short": 5, "mid": 20, "long": 120}
 def score(log):
     import yfinance as yf
     todo = [c for c in log if c.get("status") in (None, "open")]
+    log[:] = [c for c in log if c.get("status") != "bad" or c.get("note")]
     if not todo:
         return
     syms = sorted({c["sym"] for c in todo})
@@ -258,8 +284,8 @@ def score(log):
             continue
         sg = 1 if c["side"] == "BUY" else -1
         o = float(x.Open.iloc[i]); n = HZ[c["hz"]]; tg, sl = c.get("target"), c.get("stop")
-        if tg and not (0.5 < tg / o < 3):
-            tg = None; c["note"] = "target far from price - ignored"
+        if not tg or not (0.5 < tg / o < 3) or (tg > o) != (sg > 0) and c["hz"] != "long":
+            c["status"] = "bad"; c["note"] = "target does not fit the price - left out"; continue
         if sl and not (0.5 < sl / o < 1.5):
             sl = None
         ex, how, j = None, None, i
