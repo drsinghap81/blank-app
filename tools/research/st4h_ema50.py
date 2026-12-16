@@ -77,6 +77,9 @@ def fmt(s):
 
 def main():
     coins = ["BTCUSDT", "ETHUSDT"] if PILOT else ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT"]
+    if os.environ.get("ST_COINS"):
+        coins = os.environ["ST_COINS"].split(",")
+    mults = [float(v) for v in os.environ.get("ST_MULTS", "2,3,4").split(",")]
     start = date(2022, 1, 1) if PILOT else date(2018, 1, 1)
     picks = {}
     for sym in coins:
@@ -93,7 +96,7 @@ def main():
             if len(z) > 10:
                 yrs = max((b - a).days, 180) / 365.25; c_ = (z.iloc[-1] / z.iloc[0]) ** (1 / yrs) - 1; dd = (z / z.cummax() - 1).min()
                 print(f"R| {sym} HOLD {per}: CAGR {c_ * 100:+.1f}% DD {dd * 100:.0f}% r/dd {c_ / abs(dd):.2f}", flush=True)
-        for m in (2, 3, 4):
+        for m in mults:
             d = st_dir(x, m)
             for mode in ("long", "both"):
                 for filt in (True, False):
