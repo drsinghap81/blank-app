@@ -2611,3 +2611,28 @@ body.au-dock:not(.au7-tvtab) #sheet-body .tdc-chart { height: clamp(240px, 46vh,
 .mmhd > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
 .mmhd > summary small { display: block; font-weight: 400; color: var(--slate); font-size: 12px; }
 .au-more { margin-top: 14px; }
+
+/* 16 Dec 2026 (Amritpal: "Make these buttons look a bit bigger and modern"): the top bars (Trade · Baskets · Auto, the Strategies tabs)
+   and the market chips (India · US · ASX) as one segmented control - a soft track, the chosen tab a raised filled pill, 48 px tall */
+.subbar .seg, .tr-mk {
+  background: var(--soft); border: 1px solid var(--line); border-radius: 16px; padding: 4px; gap: 4px;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.subbar .seg::-webkit-scrollbar, .tr-mk::-webkit-scrollbar { display: none; }
+.subbar .seg button, .tr-mk button {
+  min-height: 48px; padding: 6px 14px; border: 0; border-radius: 12px; background: transparent;
+  color: var(--slate); font-size: 15.5px; font-weight: 650; letter-spacing: .01em;
+  transition: background-color .18s ease, color .18s ease, box-shadow .18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.tr-mk button { min-height: 44px; font-size: 15px; }
+.subbar .seg button small { font-size: 11.5px; font-weight: 500; opacity: .7; margin-top: 2px; }
+.subbar .seg button:hover, .tr-mk button:hover { color: var(--ink); background: var(--hover); }
+.subbar .seg button[aria-selected="true"], .tr-mk button[aria-selected="true"] {
+  background: var(--pick); color: var(--on-pick); border: 0;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .12), 0 4px 12px -4px var(--pick);
+}
+.subbar .seg button[aria-selected="true"] small { opacity: .85; }
+.subbar .seg button:focus-visible, .tr-mk button:focus-visible { outline: 2px solid var(--pick); outline-offset: 2px; }
+#ideasbar .seg button { flex: 1 0 auto; min-width: 92px; }
+@media (prefers-reduced-motion: reduce) { .subbar .seg button, .tr-mk button { transition: none; } }
