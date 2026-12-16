@@ -9367,11 +9367,47 @@ def live_pnl(_=Depends(auth)):
         r["risk_now"] = round(max(0.0, (float(px) - float(stp)) * sg) * ppt)
         if e is not None:
             r["at_stop"] = round((float(stp) - float(e)) * sg * ppt)
+    # 16 Dec 2026 (Amritpal: "with live prices gain loss today and overall gain loss till now each system"): today's P&L per position -
+    # open India stocks: price now vs yesterday's close (vs the fill if bought today); F&O / MCX bought today: Angel's P&L; trades closed
+    # today: their realised P&L; US: moomoo price now vs its previous close. Others (crypto, older F&O) are left out of "today".
+    tday = ist_now().date(); us_open = [r for r in rows if r["state"] == "open" and r.get("mk") == "US"]
+    snapU = {}
+    if us_open and getattr(moomoo, "enabled", False):
+        try:
+            snapU = moomoo.snapshot(sorted({r["name"] for r in us_open}))
+        except Exception:  # noqa: BLE001
+            snapU = {}
+    def _d(t_):
+        try:
+            return datetime.fromtimestamp(float(t_), ist_now().tzinfo).date() if t_ else None
+        except Exception:  # noqa: BLE001
+            return None
+    for r in rows:
+        td = None
+        if r["state"] == "closed":
+            if _d(r.get("exit_t")) == tday:
+                td = r.get("real") if r.get("real") is not None else r.get("pnl_ccy")
+        elif r.get("mk") == "NSE":
+            h = H.get(r.get("name")) or {}; px = r.get("ltp") or h.get("ltp"); q = float(r.get("qty") or h.get("qty") or 0)
+            base = float(r.get("entry") or 0) if _d(r.get("entry_t")) == tday else (h.get("close") or None)
+            if px and base and q:
+                td = (float(px) - float(base)) * q * (-1 if r.get("side") == "SELL" else 1)
+        elif r.get("mk") in ("NFO", "BFO", "MCX"):
+            if _d(r.get("entry_t")) == tday and r.get("unreal") is not None:
+                td = r["unreal"]
+        elif r.get("mk") == "US":
+            s_ = snapU.get(r.get("name")) or {}; q = float(r.get("qty") or 0)
+            base = float(r.get("entry") or 0) if _d(r.get("entry_t")) == tday else s_.get("prev")
+            if s_.get("last") and base and q:
+                td = (s_["last"] - float(base)) * q
+        r["today"] = round(td) if td is not None else None
     S = {}
     for r in rows:
         g = S.setdefault(r["bot"], dict(bot=r["bot"], mk=r.get("mk"), closed=0, won=0, open=0, real=0.0, unreal=0.0, has_real=False, has_unreal=False,
-                                        risk=0.0, at_stop=0.0, no_stop=0,
+                                        risk=0.0, at_stop=0.0, no_stop=0, today=0.0, has_today=False,
                                         ccy="US$" if r.get("mk") == "US" else "A$" if r.get("mk") == "ASX" else "₹", unmatched=0, first=None))
+        if r.get("today") is not None:
+            g["today"] += r["today"]; g["has_today"] = True
         g["first"] = min(x for x in (g["first"], r.get("entry_t")) if x) if (g["first"] or r.get("entry_t")) else None
         if r["state"] == "open":
             g["open"] += 1
@@ -9394,7 +9430,7 @@ def live_pnl(_=Depends(auth)):
     summ = []
     for g in S.values():
         g["real"] = round(g["real"]) if g.pop("has_real") else None; g["unreal"] = round(g["unreal"]) if g.pop("has_unreal") else None
-        g["risk"] = round(g["risk"]); g["at_stop"] = round(g["at_stop"])
+        g["risk"] = round(g["risk"]); g["at_stop"] = round(g["at_stop"]); g["today"] = round(g["today"]) if g.pop("has_today") else None
         summ.append(g)
     summ.sort(key=lambda g: (g["ccy"] != "₹", -((g["real"] or 0) + (g["unreal"] or 0))))
     # 13 Dec 2026 (Amritpal: "It's not showing portfolio of angel unrealized gain"): every Angel holding, at Angel's own average and
@@ -9415,7 +9451,8 @@ def live_pnl(_=Depends(auth)):
                angel_unreal=round(sum(o["unreal"] or 0 for o in hold)), angel_value=round(sum(o["value"] or 0 for o in hold)), angel_n=len(hold),
                angel_cost=round(sum(float(o["avg"] or 0) * float(o["qty"]) for o in hold)),
                risk=round(sum(g["risk"] for g in inr)), at_stop=round(sum(g["at_stop"] for g in inr)), no_stop=sum(g["no_stop"] for g in inr),
-               unmatched=sum(g["unmatched"] for g in summ))
+               unmatched=sum(g["unmatched"] for g in summ), today=round(sum(g["today"] or 0 for g in inr)),
+               angel_today=round(sum((float(h.get("ltp") or 0) - float(h.get("close") or h.get("ltp") or 0)) * float(h["qty"]) for h in H.values() if h.get("ltp"))))
     return dict(at=ist_now().isoformat(timespec="minutes"), summary=summ, trades=sorted(rows, key=lambda r: -(r.get("exit_t") or r.get("entry_t") or 0)),
                 other=other, holdings=hold, total=tot, errors=errs)
 

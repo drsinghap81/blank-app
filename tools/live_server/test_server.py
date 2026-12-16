@@ -3287,6 +3287,16 @@ def test_live_pnl(tmp_path):
                                                      contract=dict(tsym="NATGASMINI26DECFUT", token="1"))}
     j = c.get("/api/live/pnl", headers=h).json(); tt = [r for r in j["trades"] if r["bot"] == "Turtle MCX"][0]
     assert tt["match"] == "broker" and tt["unreal"] == 2500 and tt["risk_now"] == 5000 and tt["at_stop"] == -2500, tt
+    # 16 Dec 2026: today's P&L - an India holding bought before today: price now vs yesterday's close (98 -> 100 on 100 shares = +200)
+    acc0 = A.broker.account
+    def acc1():
+        d = acc0(); [x.update(close=98.0) for x in d["holdings"] if x["symbol"] == "PFC"]; return d
+    A.broker.account = acc1; A._acc["d"] = None
+    try:
+        j = c.get("/api/live/pnl", headers=h).json(); pfc = [r for r in j["trades"] if r.get("name") == "PFC"][0]
+        assert pfc["today"] == 200 and [g for g in j["summary"] if g["bot"] == "Monthly ATH"][0]["today"] == 200 and j["total"]["today"] >= 200
+    finally:
+        A.broker.account = acc0
 
 
 def test_world_holdings(tmp_path):
