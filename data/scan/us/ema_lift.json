@@ -1,32 +1,19 @@
 {
- "generated": "2026-12-15T15:44+00:00",
- "asof": "2026-12-15",
+ "generated": "2026-12-16T09:41+00:00",
+ "asof": "2026-12-14",
  "market": "US",
  "ema": 9,
  "rows": [
   {
-   "symbol": "APP",
+   "symbol": "MRNA",
    "index": false,
-   "status": "riding",
-   "signal": "2026-11-05",
-   "signal_close": 356.1,
-   "gain": 22.6,
-   "days": 27,
-   "ema": 426.79,
-   "close": 436.59,
-   "low": 426.13
-  },
-  {
-   "symbol": "PANW",
-   "index": false,
-   "status": "riding",
-   "signal": "2026-11-19",
-   "signal_close": 361.73,
-   "gain": 21.0,
-   "days": 17,
-   "ema": 435.15,
-   "close": 437.76,
-   "low": 420.49
+   "status": "left below",
+   "signal": "2026-11-30",
+   "signal_close": 243.8,
+   "gain": -6.8,
+   "days": 10,
+   "ema": 239.74,
+   "close": 227.18
   },
   {
    "symbol": "CSCO",
@@ -34,11 +21,35 @@
    "status": "riding",
    "signal": "2026-11-30",
    "signal_close": 98.13,
-   "gain": 20.0,
-   "days": 11,
-   "ema": 114.3,
-   "close": 117.77,
-   "low": 115.98
+   "gain": 21.3,
+   "days": 10,
+   "ema": 113.43,
+   "close": 119.01,
+   "low": 117.53
+  },
+  {
+   "symbol": "APP",
+   "index": false,
+   "status": "riding",
+   "signal": "2026-11-05",
+   "signal_close": 356.1,
+   "gain": 21.3,
+   "days": 26,
+   "ema": 424.35,
+   "close": 431.93,
+   "low": 427.45
+  },
+  {
+   "symbol": "PANW",
+   "index": false,
+   "status": "riding",
+   "signal": "2026-11-19",
+   "signal_close": 361.73,
+   "gain": 18.9,
+   "days": 16,
+   "ema": 434.5,
+   "close": 430.13,
+   "low": 425.4
   },
   {
    "symbol": "META",
@@ -46,11 +57,11 @@
    "status": "riding",
    "signal": "2026-11-27",
    "signal_close": 628.48,
-   "gain": 6.6,
-   "days": 12,
-   "ema": 655.7,
-   "close": 670.15,
-   "low": 664.64
+   "gain": 4.9,
+   "days": 11,
+   "ema": 652.08,
+   "close": 659.14,
+   "low": 657.19
   },
   {
    "symbol": "PLTR",
@@ -58,11 +69,11 @@
    "status": "riding",
    "signal": "2026-11-27",
    "signal_close": 172.17,
-   "gain": 3.9,
-   "days": 12,
-   "ema": 178.73,
-   "close": 178.89,
-   "low": 175.5
+   "gain": 2.2,
+   "days": 11,
+   "ema": 178.69,
+   "close": 175.89,
+   "low": 175.78
   }
  ],
  "test": "Tested 2007\u201326: indices +0.45% a trade vs +0.67% holding any 16 days; top-50 stocks +1.48% vs +1.61%. No edge in the US: shown for reference only.",
