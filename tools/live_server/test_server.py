@@ -3423,6 +3423,27 @@ def test_swap_rule(tmp_path):
     assert A.swap_plan(rows, J, held, ltp, [], list(J), set()) == []
 
 
+def test_basket_one_place(tmp_path):
+    """16 Dec 2026: a basket's stocks take ONE Momentum place together; /api/baskets/perf shows each basket as one position."""
+    A, c = client(tmp_path)
+    h = {"Authorization": "Bearer " + c.post("/api/login", json={"password": "pw"}).json()["token"]}
+    J = A.journal()
+    for i, s in enumerate(("TCS", "INFY", "WIPRO", "HCLTECH", "TECHM", "LTIM")):
+        A.broker.hold[s] = 10
+        J[s] = dict(system="Basket", kind="BASKET", basket="B1" if i < 3 else "B2", basket_name="IT" if i < 3 else "IT2", state="open", qty=10,
+                    entry=90.0, since="2026-12-01")
+    A.broker.hold["RELIANCE"] = 10; J["RELIANCE"] = dict(system="Monthly ATH", state="open", qty=10, entry=100.0, since="2026-12-01")
+    A.save_journal(J); A._acc["d"] = None
+    P = c.get("/api/plan", headers=h).json()
+    assert P["books_n"]["Momentum"][0] == 3 and P["books_n"]["Baskets"] == 2         # 1 Monthly ATH + 2 baskets, not 7
+    r = c.get("/api/baskets/perf", headers=h).json()
+    assert r["n_open"] == 2 and {b["name"] for b in r["baskets"]} == {"IT", "IT2"} and all(len(b["stocks"]) == 3 for b in r["baskets"])
+    b = r["baskets"][0]; assert b["invested"] == 2700 and b["pct"] is not None
+    A.in_journal_from_app("TCS", J["TCS"], 120.0, "2026-12-16", "test", False)
+    r = c.get("/api/baskets/perf", headers=h).json(); b1 = next(b for b in r["baskets"] if b["id"] == "B1")
+    assert any(x["state"] == "closed" and x["symbol"] == "TCS" for x in b1["stocks"]) and b1["realised"] == 300
+
+
 def test_swap_preview(tmp_path):
     """15 Dec 2026: the swap list works with the switch off, from the weeks / % typed in the app."""
     A, c = client(tmp_path)

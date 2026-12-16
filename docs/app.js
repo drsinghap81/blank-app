@@ -8272,13 +8272,33 @@ function pfMoreIn(host) {
     d = document.createElement('details'); d.id = 'pfmore'; d.className = 'pf-more';
     d.innerHTML = '<summary><b>Is it working?</b><span class="muted">paper ₹20 L, Edge Scout paper, system trades by close, forward test of every signal, Today\'s calls</span></summary><div class="pf-more-in"></div>';
     host.append(d);
-    d.addEventListener('toggle', () => { if (d.open && !d.dataset.loaded) { d.dataset.loaded = '1'; p20Box(); edgeBox(); scBox(); perfSection(host); } });
+    d.addEventListener('toggle', () => { if (d.open && !d.dataset.loaded) { d.dataset.loaded = '1'; p20Box(); edgeBox(); bkPerfBox(); scBox(); perfSection(host); } });
   } else if (d.parentElement !== host || d !== host.lastElementChild) host.append(d);
   return d.querySelector('.pf-more-in');
 }
 function pfMore() { pfMoreIn(); }
 
 /* 15 Dec 2026: Edge Scout paper books (built by his private research repo, kept on the server: /api/edge/paper). Paper only. */
+/* 16 Dec 2026 (Amritpal: "baskets should count as 1 position each and I want to track their performance too"): each basket the app
+   bought as one position - money in, value now, % return, days held, its stocks. Server: /api/baskets/perf. */
+async function bkPerfBox() {
+  const host = $('#view-pf'); if (!host || !isOwner() || !lvCfg().url) return;
+  let box = host.querySelector('#bkperf'); if (!box) { box = document.createElement('section'); box.id = 'bkperf'; box.className = 'p20'; const p = host.querySelector('#edgep') || host.querySelector('#p20'); p ? p.after(box) : pfMoreIn(host).prepend(box); }
+  const H = '<div class="p20-h"><b>Baskets</b><small class="muted">each basket = 1 position</small></div>';
+  box.innerHTML = H + '<p class="muted">Loading…</p>';
+  let J; try { J = await lvApi('/api/baskets/perf', { timeout: 20000 }); } catch (e) { box.innerHTML = H + `<p class="muted">${esc(e.message)}</p>`; return; }
+  const B = J.baskets || []; if (!B.length) { box.innerHTML = H + '<p class="muted">No basket bought through the app yet.</p>'; return; }
+  const sg = (v, d = 1) => (v == null ? '–' : `${v >= 0 ? '+' : ''}${fmt(v, d)}%`), rs = (v) => `₹${fmt(Math.abs(v), 0, 'en-IN')}`;
+  box.innerHTML = `${H}<div class="p20-tiles"><div><small>Open baskets</small><b>${J.n_open}</b><span>${B.length - J.n_open} closed</span></div>
+      <div><small>Money in</small><b>${rs(J.invested)}</b><span>all baskets</span></div>
+      <div><small>Return</small><b class="${J.pnl >= 0 ? 'up' : 'down'}">${sg(J.pct, 2)}</b><span>${J.pnl >= 0 ? '+' : '−'}${rs(J.pnl)}</span></div></div>
+    ${B.map((b) => `<details class="p20-d"><summary><b>${esc(b.name)}</b> <span class="chip ${b.state === 'open' ? 'buy' : ''}">${b.state}</span> <em class="${(b.pct || 0) >= 0 ? 'up' : 'down'}">${sg(b.pct)}</em>
+        <small class="muted"> · ${rs(b.invested)} in · ${b.pnl >= 0 ? '+' : '−'}${rs(b.pnl)} · ${b.days != null ? b.days + ' days' : ''}${b.system ? ' · ' + esc(b.system) : ''}</small></summary>
+      ${b.stocks.map((x) => `<button class="p20-r" data-bksym="${esc(x.symbol)}"><span><b>${esc(x.symbol)}</b><small>${esc(x.state)} · ${fmt(x.qty, 0)} @ ${fmt(x.entry, 2)} → ${fmt(x.price, 2)}${x.closed ? ' · sold ' + esc(day(x.closed)) : ''}</small></span><span></span><em class="${(x.pct || 0) >= 0 ? 'up' : 'down'}">${sg(x.pct)}</em></button>`).join('')}</details>`).join('')}
+    <p class="muted" style="font-size:11.5px;margin:4px 0">A basket takes one of your Momentum places however many stocks it holds. Stocks sold before 16 Dec are not linked to their basket.</p>`;
+  box.querySelectorAll('[data-bksym]').forEach((b) => b.addEventListener('click', () => stockPage({ mk: 'NSE', sym: b.dataset.bksym, name: b.dataset.bksym, kind: 'stock' })));
+}
+
 async function edgeBox() {
   const host = $('#view-pf'); if (!host || !isOwner() || !lvCfg().url) return;
   let box = host.querySelector('#edgep'); if (!box) { box = document.createElement('section'); box.id = 'edgep'; box.className = 'p20'; const p = host.querySelector('#p20'); p ? p.after(box) : pfMoreIn(host).prepend(box); }

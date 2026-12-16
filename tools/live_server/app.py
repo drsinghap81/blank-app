@@ -1600,7 +1600,7 @@ def swap_stalled(J, held, ltp, pool, weeks, pct, have=(), today=None):
     return sorted(c, key=lambda x: (not x["weak"], x["gain"]))
 
 
-def swap_plan(rows, J, held, ltp, sw_open, ath_open, have, today=None):
+def swap_plan(rows, J, held, ltp, sw_open, ath_open, have, today=None, bk_n=0):
     """-> swap exits to add to the sells; rows held back only for a full slot are cleared to buy (note says which holding makes room)."""
     cfg = swap_cfg()
     if not cfg["on"] or not cfg.get("weeks") or cfg.get("pct") is None:
@@ -1611,7 +1611,7 @@ def swap_plan(rows, J, held, ltp, sw_open, ath_open, have, today=None):
     # 16 Dec 2026 (live: DCBBANK swapped for DRREDDY, but the Momentum book held far more than its 13 places, so the sale opened no
     # place, DRREDDY stayed blocked and the next morning would have sold ZYDUSLIFE for the same buy): a swap must OPEN a place -
     # only when the book holds exactly its number of places (after earlier swaps in this pass). Over-full books are left alone.
-    cap_ = {False: (len(ath_open), picks()), True: (len(sw_open), SWING_MAX)}; done_ = {False: 0, True: 0}
+    cap_ = {False: (len(ath_open) + bk_n, picks()), True: (len(sw_open), SWING_MAX)}; done_ = {False: 0, True: 0}     # a basket = 1 place
     for r in rows:
         sk = r.get("skip") or ""
         if r.get("system") not in SWAP_SYS or (r.get("qty_full") or 0) <= 0 or not (sk.startswith("no free slot") or sk.startswith("no free swing slot")):
@@ -2204,8 +2204,12 @@ def sized(acc=None):
     pr_open = [s for s in sys_open if J[s].get("system") == "Pulse rotation"]          # Pulse rotation: its own 10 slots
     etf_open = [s for s in sys_open if J[s].get("system") == "ETF ATH"]                 # 6 Dec 2026: ETFs have their own 5 places
     fr_open = [s for s in sys_open if J[s].get("system") == "Factor rotation"]          # 13 Dec 2026: one index ETF, own place
-    ath_open = [s for s in sys_open if s not in sw_open and s not in pr_open and s not in etf_open and s not in fr_open]
-    slots = max(0, N - len(ath_open)); sw_slots = max(0, SWING_MAX - len(sw_open))
+    # 16 Dec 2026 (Amritpal: "baskets should count as 1 position each"): the stocks of one basket take ONE Momentum place together
+    # (they were counted one place per stock: 14 basket stocks + 10 Monthly ATH = 24 of 13 places).
+    bk_open = [s for s in sys_open if J[s].get("system") == "Basket"]
+    bk_n = len({J[s].get("basket") or s for s in bk_open})
+    ath_open = [s for s in sys_open if s not in sw_open and s not in pr_open and s not in etf_open and s not in fr_open and s not in bk_open]
+    slots = max(0, N - len(ath_open) - bk_n); sw_slots = max(0, SWING_MAX - len(sw_open))
     cash = min(acc["cash"], float(acc.get("own_cash", acc["cash"])))     # 5 Dec 2026: option premium you owe back is not spendable cash
     rows = []; SV = surv_load()
     try:
@@ -2380,7 +2384,7 @@ def sized(acc=None):
     except Exception as ex_:  # noqa: BLE001
         log("outside_exits", error=str(ex_)[:120])
     try:                                                    # 15 Dec 2026: swap stalled holdings for signals held back by a full book
-        ex += swap_plan(rows, J, held, ltp, sw_open, ath_open, {x["symbol"] for x in ex})
+        ex += swap_plan(rows, J, held, ltp, sw_open, ath_open, {x["symbol"] for x in ex}, bk_n=bk_n)
     except Exception as ex_:  # noqa: BLE001
         log("swap_plan_error", error=str(ex_)[:200])
     try:
@@ -2397,7 +2401,7 @@ def sized(acc=None):
     brk = dict(cash=round(own, 2), ledger=round(acc["cash"], 2), holdings=round(acc.get("holdings_value") or 0, 2), todays_buys=round(acc.get("positions_value") or 0, 2),
                rms=acc.get("rms"))                       # 11 Nov 2026: the parts of the account value, shown under the total in Live
     return dict(real_value=real, value_parts=brk, equity=equity_log(real, ((acc.get("rms") or {}).get("collateral") or 0)), holdings=[dict(symbol=h["symbol"], qty=h["qty"], ltp=h.get("ltp"), avg=h.get("avg"),
-                value=round(h["qty"] * (h.get("ltp") or 0), 2)) for h in acc["holdings"] if h["qty"] > 0], guard=G, asof=P.get("asof"), generated=P.get("generated"), capital=cap, cash=cash, slots=slots, sys_open=sys_open, picks=N, books_n={"Momentum": [len(ath_open), N], "Trend 9/21": [len(sw_open), SWING_MAX]}, risk_pct=round(RK * 100, 2), account_value=acct, capital_set=app_cap or None,
+                value=round(h["qty"] * (h.get("ltp") or 0), 2)) for h in acc["holdings"] if h["qty"] > 0], guard=G, asof=P.get("asof"), generated=P.get("generated"), capital=cap, cash=cash, slots=slots, sys_open=sys_open, picks=N, books_n={"Momentum": [len(ath_open) + bk_n, N], "Baskets": bk_n, "Trend 9/21": [len(sw_open), SWING_MAX]}, risk_pct=round(RK * 100, 2), account_value=acct, capital_set=app_cap or None,
                 buckets=[dict(key=k, pct=AL[k], used=round(expo.get(k, 0.0)), room=round(max(0.0, room.get(k, 0.0)))) for k in AL],
                 swing=dict(risk_pct=round(SR * 100, 2), slots=sw_slots, max=SWING_MAX, open=len(sw_open), idle_cash=round(sw_cash), reserve_pct=SWING_RESERVE * 100),
                 mode="LIVE" if is_live() else "DRY RUN", rows=rows, exits=ex, watch=P.get("watch") or [], held=held,
@@ -6130,7 +6134,10 @@ def in_journal_from_app(sym, e, px, day, reason, est):
                  since=e.get("filled") or e.get("since"))
         if not (w["qty"] and w["entry"] and px):
             return
-        J = in_journal_load(); J.append(_in_row(sym, w, round(float(px), 2), day, reason, "app", est)); in_journal_save(J)
+        r_ = _in_row(sym, w, round(float(px), 2), day, reason, "app", est)
+        if e.get("basket"):                                   # 16 Dec 2026: basket performance needs the basket on closed rows too
+            r_.update(basket=e.get("basket"), basket_name=e.get("basket_name"), basket_system=e.get("basket_system"))
+        J = in_journal_load(); J.append(r_); in_journal_save(J)
     except Exception as ex:  # noqa: BLE001
         log("in_journal_error", symbol=sym, error=str(ex)[:160])
 
@@ -6231,6 +6238,52 @@ def _jstats(C):
     if all(r.get("pnl_aud") is not None for r in C):
         st["pnl_aud"] = round(sum(r["pnl_aud"] for r in C), 2)
     return st
+
+
+@app.get("/api/baskets/perf")
+def baskets_perf(_=Depends(auth)):
+    """16 Dec 2026 (Amritpal: "I want to track their performance too"): every basket the app bought, as ONE position - money in,
+    value now (open stocks at the live price), realised P&L of stocks already sold, % return, days held, its stocks."""
+    try:
+        acc = account_cached(60); px = {h["symbol"]: h.get("ltp") for h in acc["holdings"]}
+    except Exception:  # noqa: BLE001
+        px = {}
+    B = {}
+    def bk(e, sym):
+        k = e.get("basket") or "?"
+        return B.setdefault(k, dict(id=k, name=e.get("basket_name") or k, system=e.get("basket_system"), since=None, stocks=[],
+                                    invested=0.0, value=0.0, realised=0.0, open_n=0, closed_n=0))
+    for sym, e in journal().items():
+        if sym.startswith("_") or e.get("kind") != "BASKET" or e.get("state") not in ("open", "pending"):
+            continue
+        b = bk(e, sym); q = float(e.get("qty") or 0); ent = float(e.get("entry") or 0); p = float(px.get(sym) or 0) or ent
+        since = str(e.get("filled") or e.get("since") or "")[:10]; b["since"] = min(filter(None, [b["since"], since])) if since else b["since"]
+        if e.get("state") == "open":
+            b["invested"] += q * ent; b["value"] += q * p; b["open_n"] += 1
+        b["stocks"].append(dict(symbol=sym, state=e.get("state"), qty=q, entry=round(ent, 2), price=round(p, 2),
+                                pct=round((p / ent - 1) * 100, 1) if ent else None))
+    for r in in_journal_load():
+        if not r.get("basket") or r.get("status") != "closed":
+            continue
+        b = bk(r, r.get("symbol")); q = float(r.get("qty") or 0); ent = float(r.get("entry") or 0); ex = float(r.get("exit") or 0)
+        b["invested"] += q * ent; b["value"] += q * ex; b["realised"] += q * (ex - ent); b["closed_n"] += 1
+        since = str(r.get("since") or "")[:10]; b["since"] = min(filter(None, [b["since"], since])) if since else b["since"]
+        b["stocks"].append(dict(symbol=r.get("symbol"), state="closed", qty=q, entry=round(ent, 2), price=round(ex, 2),
+                                pct=round((ex / ent - 1) * 100, 1) if ent else None, closed=r.get("closed"), why=r.get("reason")))
+    out = []
+    for b in B.values():
+        b["pnl"] = round(b["value"] - b["invested"], 0); b["pct"] = round((b["value"] / b["invested"] - 1) * 100, 2) if b["invested"] else None
+        b["state"] = "open" if b["open_n"] else "closed"
+        try:
+            b["days"] = (ist_now().date() - date.fromisoformat(b["since"])).days if b["since"] else None
+        except Exception:  # noqa: BLE001
+            b["days"] = None
+        b["invested"], b["value"], b["realised"] = round(b["invested"], 0), round(b["value"], 0), round(b["realised"], 0)
+        out.append(b)
+    out.sort(key=lambda b: (b["state"] != "open", -(b["pct"] or 0)))
+    tot_in = sum(b["invested"] for b in out); tot_v = sum(b["value"] for b in out)
+    return dict(baskets=out, n_open=sum(1 for b in out if b["state"] == "open"), invested=round(tot_in), value=round(tot_v),
+                pnl=round(tot_v - tot_in), pct=round((tot_v / tot_in - 1) * 100, 2) if tot_in else None)
 
 
 @app.get("/api/in/journal")
