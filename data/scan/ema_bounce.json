@@ -1,32 +1,7 @@
 {
-"generated": "2026-12-16 07:36 UTC",
-"asof": "2026-12-16",
-"rows": [
-{
-"symbol": "GCSL",
-"touch": "2026-12-14",
-"touch_low": 855.2,
-"swing_high": 865.5,
-"ema20": 863.91,
-"close": 897.0,
-"date": "2026-12-16",
-"status": "watch",
-"needs": "close above 865.50 on >= 1.5x volume",
-"vol20": 309619.0
-},
-{
-"symbol": "MANOMAY",
-"touch": "2026-12-16",
-"touch_low": 278.0,
-"swing_high": 289.3,
-"ema20": 277.01,
-"close": 279.65,
-"date": "2026-12-16",
-"status": "watch",
-"needs": "close above 289.30 on >= 1.5x volume",
-"vol20": 302139.0
-}
-],
+"generated": "2026-12-16 22:49 UTC",
+"asof": "2026-12-15",
+"rows": [],
 "record": {
 "n": 0,
 "closed": 0,
