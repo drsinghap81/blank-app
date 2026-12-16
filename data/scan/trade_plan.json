@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-16 07:23 UTC",
+"generated": "2026-12-16 07:24 UTC",
 "market": "NSE",
 "watch_only": false,
 "asof": "2026-12-15",
@@ -228,7 +228,7 @@
 "stock_rs": -20.2182,
 "aligned": false,
 "td_score": 1,
-"rs_rating": 59,
+"rs_rating": 60,
 "sector_pct": 97.0,
 "theme_pct": 47.0,
 "cup_clean": true,
@@ -309,7 +309,7 @@
 "note": "breakout 2026-12-15, base 37 m, -2.9% vs entry 209.31",
 "base_months": 37,
 "score": 3,
-"value_cr": 54.3835,
+"value_cr": 54.3846,
 "entry0": 209.31,
 "late_pct": -2.9,
 "sector": "",
@@ -351,7 +351,7 @@
 "BALUFORGE"
 ],
 "morning_rule": false,
-"r3m": 89.8,
+"r3m": 89.9,
 "mom_parts": {
 "stock": 69.8,
 "size": 56.8,
@@ -386,7 +386,7 @@
 "stock_rs": 20.8384,
 "aligned": false,
 "td_score": 1,
-"rs_rating": 70,
+"rs_rating": 69,
 "sector_pct": null,
 "theme_pct": null,
 "cup_clean": true,
@@ -417,7 +417,7 @@
 "HATSUN"
 ],
 "morning_rule": false,
-"r3m": 37.1,
+"r3m": 37.2,
 "mom_parts": {
 "stock": 68.7,
 "size": 56.8,
@@ -504,7 +504,7 @@
 "PFIZER"
 ],
 "morning_rule": false,
-"r3m": 12.4,
+"r3m": 12.3,
 "mom_parts": {
 "stock": 62.8,
 "size": 65.7,
@@ -530,7 +530,7 @@
 "note": "closed above the ATH-month high 2041.50; buy above today's high + 0.15% = 2074.61, base 64 m",
 "base_months": 64,
 "score": 6,
-"value_cr": 70.9922,
+"value_cr": 70.9923,
 "sector": "Pharma",
 "sector_rs": 15.9625,
 "theme": "Midsmall India Consumption",
@@ -538,7 +538,7 @@
 "stock_rs": 0.5338,
 "aligned": true,
 "td_score": 2,
-"rs_rating": 78,
+"rs_rating": 79,
 "sector_pct": 97.0,
 "theme_pct": 50.0,
 "group": "Diagnostics & Research",
@@ -566,7 +566,7 @@
 "KRSNAA"
 ],
 "morning_rule": false,
-"r3m": 6.6,
+"r3m": 6.0,
 "mom_parts": {
 "stock": 65.4,
 "size": 56.8,
@@ -601,7 +601,7 @@
 "stock_rs": 29.2649,
 "aligned": false,
 "td_score": 1,
-"rs_rating": 72,
+"rs_rating": 73,
 "sector_pct": 29.0,
 "theme_pct": 61.0,
 "group": "Aerospace & Defense",
@@ -681,7 +681,7 @@
 "stock_rs": 45.2911,
 "aligned": false,
 "td_score": 1,
-"rs_rating": 80,
+"rs_rating": 79,
 "sector_pct": 29.0,
 "theme_pct": 61.0,
 "cup_clean": true,
@@ -743,7 +743,7 @@
 "stock_rs": -2.4118,
 "aligned": false,
 "td_score": 1,
-"rs_rating": 76,
+"rs_rating": 74,
 "sector_pct": 97.0,
 "theme_pct": null,
 "group": null,
@@ -792,7 +792,7 @@
 "note": "waiting for a daily CLOSE above 1312.10 (the ATH-month high), then buy next session above that day's high + 0.15%",
 "base_months": 24,
 "score": -99,
-"value_cr": 108.0287,
+"value_cr": 107.9533,
 "sector": "Financial Services",
 "sector_rs": 1.4594,
 "theme": "Capital Markets",
@@ -800,7 +800,7 @@
 "stock_rs": 7.8243,
 "aligned": true,
 "td_score": 3,
-"rs_rating": 60,
+"rs_rating": 61,
 "sector_pct": 71.0,
 "theme_pct": 84.0,
 "cup_clean": false,
@@ -839,7 +839,7 @@
 "DAMCAPITAL"
 ],
 "morning_rule": false,
-"r3m": 14.6,
+"r3m": 14.7,
 "mom_parts": {
 "stock": 65.8,
 "size": 55.2,
@@ -900,7 +900,7 @@
 "BALRAMCHIN"
 ],
 "morning_rule": false,
-"r3m": 30.4,
+"r3m": 30.3,
 "mom_parts": {
 "stock": 63.5,
 "size": 56.8,
@@ -937,7 +937,7 @@
 "stock_rs": 129.9203,
 "aligned": false,
 "td_score": 1,
-"rs_rating": 90,
+"rs_rating": 93,
 "sector_pct": 18.0,
 "theme_pct": null,
 "group": "Household & Personal Products",
@@ -1032,13 +1032,13 @@
 "HEGAM"
 ],
 "morning_rule": false,
-"r3m": null,
+"r3m": 43.3,
 "mom_parts": {
-"stock": null,
+"stock": 47.6,
 "size": 56.8,
 "sector": 53.9
 },
-"mom_score": 55.3
+"mom_score": 52.8
 }
 ],
 "swing": [
@@ -1069,7 +1069,7 @@
 "stock_rs": 15.1223,
 "aligned": true,
 "td_score": 3,
-"rs_rating": 67,
+"rs_rating": 68,
 "sector_pct": 71.0,
 "theme_pct": 73.0,
 "cup_clean": true,
@@ -1106,7 +1106,7 @@
 "TMB"
 ],
 "morning_rule": false,
-"r3m": 19.0,
+"r3m": 19.1,
 "size_index": "NIFTY 50",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -1239,7 +1239,7 @@
 "ROTO"
 ],
 "morning_rule": false,
-"r3m": 83.5,
+"r3m": 83.4,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY INFRASTRUCTURE",
 "mom_parts": {
@@ -1276,7 +1276,7 @@
 "stock_rs": 13.2928,
 "aligned": false,
 "td_score": 1,
-"rs_rating": 64,
+"rs_rating": 65,
 "sector_pct": null,
 "theme_pct": null,
 "cup_clean": true,
@@ -1489,7 +1489,7 @@
 "GHCLTEXTIL"
 ],
 "morning_rule": true,
-"r3m": 37.3,
+"r3m": 37.2,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1533,7 +1533,7 @@
 "ITCHOTELS"
 ],
 "morning_rule": true,
-"r3m": 27.2,
+"r3m": 27.4,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1577,7 +1577,7 @@
 "ITCHOTELS"
 ],
 "morning_rule": true,
-"r3m": 43.6,
+"r3m": 43.8,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1790,7 +1790,7 @@
 "lane": null,
 "note": "week of 2026-11-06 closed above its cup rim 1097.1, but the breakout candle was too big (stop more than 12% under 1106.66); buy only if it comes back to the rim + 2% = 1,119.04",
 "score": 0,
-"value_cr": 180.87,
+"value_cr": 167.87,
 "signal_date": "2026-11-06",
 "rank": 1,
 "risk_pct": 10.3,
@@ -1912,7 +1912,7 @@
 "OLECTRA"
 ],
 "morning_rule": true,
-"r3m": 43.4,
+"r3m": 43.3,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY AUTO",
 "mom_parts": {
@@ -2566,7 +2566,7 @@
 "lane": null,
 "note": "week of 2026-12-11 closed above its cup rim; buy above its high + 0.15% = 1,440.16",
 "score": 0,
-"value_cr": 64.95,
+"value_cr": 61.79,
 "signal_date": "2026-12-11",
 "trigger": 1440.16,
 "rank": 2,
@@ -2912,7 +2912,7 @@
 "BALRAMCHIN"
 ],
 "morning_rule": false,
-"r3m": 30.4,
+"r3m": 30.3,
 "mom_parts": {
 "stock": 63.5,
 "size": 56.8,
@@ -2940,10 +2940,10 @@
 "sector_rs": null,
 "theme": "",
 "theme_rs": null,
-"stock_rs": 22.3325,
+"stock_rs": 22.3324,
 "aligned": false,
 "td_score": 1,
-"rs_rating": 70,
+"rs_rating": 71,
 "sector_pct": null,
 "theme_pct": null,
 "group": "Textile Manufacturing",
@@ -2980,7 +2980,7 @@
 "stock_rs": 45.2911,
 "aligned": false,
 "td_score": 1,
-"rs_rating": 80,
+"rs_rating": 79,
 "sector_pct": 29.0,
 "theme_pct": 61.0,
 "cup_clean": true,
@@ -3033,7 +3033,7 @@
 "note": "signal = a month CLOSE above 2880.40 (old ATH close), then buy next month's open",
 "base_months": 24,
 "score": -99,
-"value_cr": 110.2049,
+"value_cr": 110.2078,
 "sector": "Pharma",
 "sector_rs": 15.9625,
 "theme": "Nifty500 Multicap India Manufacturing 50:30:20",
@@ -3067,7 +3067,7 @@
 "note": "waiting for a daily CLOSE above 1312.10 (the ATH-month high), then buy next session above that day's high + 0.15%",
 "base_months": 24,
 "score": -99,
-"value_cr": 108.0287,
+"value_cr": 107.9533,
 "sector": "Financial Services",
 "sector_rs": 1.4594,
 "theme": "Capital Markets",
@@ -3075,7 +3075,7 @@
 "stock_rs": 7.8243,
 "aligned": true,
 "td_score": 3,
-"rs_rating": 60,
+"rs_rating": 61,
 "sector_pct": 71.0,
 "theme_pct": 84.0,
 "cup_clean": false,
@@ -3114,7 +3114,7 @@
 "DAMCAPITAL"
 ],
 "morning_rule": false,
-"r3m": 14.6,
+"r3m": 14.7,
 "mom_parts": {
 "stock": 65.8,
 "size": 55.2,
@@ -3137,7 +3137,7 @@
 "note": "signal = a month CLOSE above 182.55 (old ATH close), then buy next month's open",
 "base_months": 25,
 "score": -99,
-"value_cr": 5.4517,
+"value_cr": 5.4518,
 "sector": "",
 "sector_rs": null,
 "theme": "India Corporate Group Index - Tata Group",
@@ -3145,7 +3145,7 @@
 "stock_rs": 60.7888,
 "aligned": false,
 "td_score": 1,
-"rs_rating": 86,
+"rs_rating": 87,
 "sector_pct": null,
 "theme_pct": 42.0,
 "group": "Lodging",
@@ -3210,13 +3210,13 @@
 "HEGAM"
 ],
 "morning_rule": false,
-"r3m": null,
+"r3m": 43.3,
 "mom_parts": {
-"stock": null,
+"stock": 47.6,
 "size": 56.8,
 "sector": 53.9
 },
-"mom_score": 55.3
+"mom_score": 52.8
 },
 {
 "id": "WAIT-INDIGO",
@@ -3242,7 +3242,7 @@
 "stock_rs": 17.7311,
 "aligned": true,
 "td_score": 3,
-"rs_rating": 66,
+"rs_rating": 65,
 "sector_pct": 73.0,
 "theme_pct": 85.0,
 "cup_clean": false,
@@ -3271,7 +3271,7 @@
 "note": "signal = a month CLOSE above 2170.40 (old ATH close), then buy next month's open",
 "base_months": 18,
 "score": -99,
-"value_cr": 43.7312,
+"value_cr": 43.7314,
 "sector": "Pharma",
 "sector_rs": 15.9625,
 "theme": "",
@@ -3279,7 +3279,7 @@
 "stock_rs": -21.5633,
 "aligned": false,
 "td_score": 1,
-"rs_rating": 57,
+"rs_rating": 59,
 "sector_pct": 97.0,
 "theme_pct": null,
 "cup_clean": false,
@@ -3320,7 +3320,7 @@
 "stock_rs": 129.9203,
 "aligned": false,
 "td_score": 1,
-"rs_rating": 90,
+"rs_rating": 93,
 "sector_pct": 18.0,
 "theme_pct": null,
 "group": "Household & Personal Products",
@@ -3384,7 +3384,7 @@
 "stock_rs": -2.4118,
 "aligned": false,
 "td_score": 1,
-"rs_rating": 76,
+"rs_rating": 74,
 "sector_pct": 97.0,
 "theme_pct": null,
 "group": null,
@@ -3432,7 +3432,7 @@
 "note": "signal = a month CLOSE above 6457.70 (old ATH close), then buy next month's open",
 "base_months": 24,
 "score": -99,
-"value_cr": 337.9253,
+"value_cr": 337.2498,
 "sector": "It",
 "sector_rs": 11.1277,
 "theme": "India Digital",
@@ -3440,7 +3440,7 @@
 "stock_rs": 15.0158,
 "aligned": true,
 "td_score": 3,
-"rs_rating": 51,
+"rs_rating": 49,
 "sector_pct": 93.0,
 "theme_pct": 88.0,
 "group": "Information Technology Services",
