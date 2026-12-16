@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-16 07:24 UTC",
+"generated": "2026-12-16 07:27 UTC",
 "market": "NSE",
 "watch_only": false,
 "asof": "2026-12-15",
@@ -284,7 +284,7 @@
 "PFIZER"
 ],
 "morning_rule": false,
-"r3m": 17.4,
+"r3m": 17.5,
 "mom_parts": {
 "stock": 63.7,
 "size": 65.7,
@@ -351,7 +351,7 @@
 "BALUFORGE"
 ],
 "morning_rule": false,
-"r3m": 89.9,
+"r3m": 90.0,
 "mom_parts": {
 "stock": 69.8,
 "size": 56.8,
@@ -417,7 +417,7 @@
 "HATSUN"
 ],
 "morning_rule": false,
-"r3m": 37.2,
+"r3m": 37.3,
 "mom_parts": {
 "stock": 68.7,
 "size": 56.8,
@@ -566,7 +566,7 @@
 "KRSNAA"
 ],
 "morning_rule": false,
-"r3m": 6.0,
+"r3m": 6.1,
 "mom_parts": {
 "stock": 65.4,
 "size": 56.8,
@@ -646,7 +646,7 @@
 "PARAS"
 ],
 "morning_rule": false,
-"r3m": 12.2,
+"r3m": 12.3,
 "mom_parts": {
 "stock": 68.7,
 "size": 65.7,
@@ -711,7 +711,7 @@
 "ACE"
 ],
 "morning_rule": false,
-"r3m": 17.1,
+"r3m": 17.0,
 "mom_parts": {
 "stock": 69.1,
 "size": 56.8,
@@ -768,7 +768,7 @@
 "SUVEN"
 ],
 "morning_rule": false,
-"r3m": 18.5,
+"r3m": 18.7,
 "mom_parts": {
 "stock": 72.0,
 "size": 56.8,
@@ -839,7 +839,7 @@
 "DAMCAPITAL"
 ],
 "morning_rule": false,
-"r3m": 14.7,
+"r3m": 14.8,
 "mom_parts": {
 "stock": 65.8,
 "size": 55.2,
@@ -1032,7 +1032,7 @@
 "HEGAM"
 ],
 "morning_rule": false,
-"r3m": 43.3,
+"r3m": 42.8,
 "mom_parts": {
 "stock": 47.6,
 "size": 56.8,
@@ -1171,7 +1171,7 @@
 "ITCHOTELS"
 ],
 "morning_rule": false,
-"r3m": 26.1,
+"r3m": 26.4,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1239,7 +1239,7 @@
 "ROTO"
 ],
 "morning_rule": false,
-"r3m": 83.4,
+"r3m": 83.1,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY INFRASTRUCTURE",
 "mom_parts": {
@@ -1489,7 +1489,7 @@
 "GHCLTEXTIL"
 ],
 "morning_rule": true,
-"r3m": 37.2,
+"r3m": 37.3,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1533,7 +1533,7 @@
 "ITCHOTELS"
 ],
 "morning_rule": true,
-"r3m": 27.4,
+"r3m": 27.5,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1577,7 +1577,7 @@
 "ITCHOTELS"
 ],
 "morning_rule": true,
-"r3m": 43.8,
+"r3m": 43.7,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1673,7 +1673,7 @@
 "ITCHOTELS"
 ],
 "morning_rule": true,
-"r3m": 26.1,
+"r3m": 26.4,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY INDIA CONSUMPTION",
 "mom_parts": {
@@ -1763,7 +1763,7 @@
 "GHCLTEXTIL"
 ],
 "morning_rule": true,
-"r3m": 25.2,
+"r3m": 25.3,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -1811,7 +1811,7 @@
 "DAMCAPITAL"
 ],
 "morning_rule": false,
-"r3m": 22.7,
+"r3m": 22.8,
 "size_index": "NIFTY MIDCAP 150",
 "sector_index": "NIFTY FINANCIAL SERVICES",
 "mom_parts": {
@@ -2047,7 +2047,7 @@
 "GHCLTEXTIL"
 ],
 "morning_rule": false,
-"r3m": 25.9,
+"r3m": 26.1,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2141,7 +2141,7 @@
 "BALRAMCHIN"
 ],
 "morning_rule": false,
-"r3m": 36.7,
+"r3m": 36.4,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2209,7 +2209,7 @@
 "PARAS"
 ],
 "morning_rule": false,
-"r3m": 16.3,
+"r3m": 16.5,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2251,7 +2251,7 @@
 "BALRAMCHIN"
 ],
 "morning_rule": true,
-"r3m": 36.7,
+"r3m": 36.4,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": null,
 "mom_parts": {
@@ -2319,7 +2319,7 @@
 "PARAS"
 ],
 "morning_rule": false,
-"r3m": 4.9,
+"r3m": 5.0,
 "size_index": "NIFTY SMALLCAP 250",
 "sector_index": "NIFTY INFRASTRUCTURE",
 "mom_parts": {
@@ -3010,7 +3010,7 @@
 "ACE"
 ],
 "morning_rule": false,
-"r3m": 17.1,
+"r3m": 17.0,
 "mom_parts": {
 "stock": 69.1,
 "size": 56.8,
@@ -3114,7 +3114,7 @@
 "DAMCAPITAL"
 ],
 "morning_rule": false,
-"r3m": 14.7,
+"r3m": 14.8,
 "mom_parts": {
 "stock": 65.8,
 "size": 55.2,
@@ -3210,7 +3210,7 @@
 "HEGAM"
 ],
 "morning_rule": false,
-"r3m": 43.3,
+"r3m": 42.8,
 "mom_parts": {
 "stock": 47.6,
 "size": 56.8,
@@ -3409,7 +3409,7 @@
 "SUVEN"
 ],
 "morning_rule": false,
-"r3m": 18.5,
+"r3m": 18.7,
 "mom_parts": {
 "stock": 72.0,
 "size": 56.8,
