@@ -1256,6 +1256,21 @@ PIE_ETFS = ("NIFTYBEES", "MID150BEES", "GOLDBEES", "MON100", "LIQUIDBEES", "LIQU
 _ADC = {}
 
 
+def bot_held():
+    """16 Dec 2026: NSE shares a live bot holds now (the Top Bottom cash bots record BEL / LT / BANKBEES as "BEL-EQ") - never adopted,
+    never offered to Manage: a second system's stop on them would fight the bot."""
+    try:
+        T = auto_trades(days=120).get("trades") or []
+    except Exception:  # noqa: BLE001
+        return set()
+    out = set()
+    for t in T:
+        if t.get("live") and t.get("state") == "open":
+            n = str(t.get("name") or "")
+            out.add(n[:-3] if n.endswith("-EQ") else n)
+    return out
+
+
 def is_etf(sym):
     """ETFs (NIFTYBEES, ITBEES, MON100, ...ETF, ...IETF) are left out of the stock systems."""
     return sym in PIE_ETFS or sym.endswith("BEES") or sym.endswith("ETF") or sym in ("MON100", "MAFANG", "MAHKTECH", "HNGSNGBEES")
@@ -1320,10 +1335,10 @@ def adopt_suggest(sym):
 
 @app.get("/api/adopt")
 def adopt_list(_=Depends(auth)):
-    J = journal(); acc = account_cached(0); out = []
+    J = journal(); acc = account_cached(0); out = []; held = bot_held()
     for h in acc["holdings"]:
         sym = h["symbol"]
-        if h["qty"] <= 0 or is_etf(sym) or (sym in J and J[sym].get("state") in ("open", "pending", "exiting")):
+        if h["qty"] <= 0 or is_etf(sym) or sym in held or (sym in J and J[sym].get("state") in ("open", "pending", "exiting")):
             continue
         row = dict(symbol=sym, qty=h["qty"], avg=h.get("avg"), ltp=h.get("ltp"))
         try:
@@ -1404,10 +1419,10 @@ def auto_adopt(force=False):
     if not force and c.get("done", {}).get("adopt") == day:
         return None
     c.setdefault("done", {})["adopt"] = day; _auto_save(c)
-    J = journal(); acc = account_cached(0); done = []
+    J = journal(); acc = account_cached(0); done = []; held = bot_held()
     for h in acc["holdings"]:
         sym = h["symbol"]
-        if h["qty"] <= 0 or is_etf(sym) or (sym in J and J[sym].get("state") in ("open", "pending", "exiting")):
+        if h["qty"] <= 0 or is_etf(sym) or sym in held or (sym in J and J[sym].get("state") in ("open", "pending", "exiting")):
             continue
         try:
             ss = system_state(sym)
@@ -2855,11 +2870,7 @@ def in_holdings(_=Depends(auth)):
         acc = account_cached(30)
     except Exception as ex:  # noqa: BLE001
         raise HTTPException(502, f"couldn't read your Angel account: {angel_msg(ex)}")
-    J = journal(); bot = set()
-    try:
-        bot = {t.get("name") for t in (auto_trades(days=120).get("trades") or []) if t.get("live") and t.get("state") == "open"}
-    except Exception:  # noqa: BLE001
-        pass
+    J = journal(); bot = bot_held()
     rows = []
     for h in acc["holdings"]:
         if (h.get("qty") or 0) <= 0:

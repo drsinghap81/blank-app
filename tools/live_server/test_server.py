@@ -3488,3 +3488,13 @@ def test_plan_cache(tmp_path):
         assert c.get("/api/plan?fresh=1", headers=h).json()["cache_age"] == 0
     finally:
         A.PLAN_MAX = 0
+
+
+def test_bot_held_cash_bot(tmp_path, monkeypatch):
+    """16 Dec 2026: a Top Bottom cash bot's share (recorded as BEL-EQ) counts as bot-held: never adopted / offered to Manage."""
+    app, _c = client(tmp_path)
+    monkeypatch.setattr(app, "auto_trades", lambda days=30: dict(trades=[
+        dict(name="BEL-EQ", mk="NFO", live=True, state="open", bot="Top Bottom · BEL (cash)"),
+        dict(name="LT-EQ", mk="NFO", live=True, state="closed"),
+        dict(name="TCS", mk="NSE", live=False, state="open")]))
+    assert app.bot_held() == {"BEL"}
