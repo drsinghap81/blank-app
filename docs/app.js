@@ -13518,7 +13518,8 @@ async function pfLive() {
   const US = OP.filter((t) => t.mk === 'US'), CR = OP.filter((t) => t.mk === 'CRYPTO');
   const rs = (v, c = '₹') => (v == null ? '–' : `${v >= 0 ? '+' : '−'}${c}${fmt(Math.abs(v), 0, 'en-IN')}`), cl = (v) => ((v || 0) >= 0 ? 'up' : 'down');
   const foToday = FO.reduce((s, p) => s + (p.pnl || 0), 0);
-  const today = (T.angel_today || 0), tot = T.angel_unreal || 0, cost = T.angel_cost || 0;
+  const hasT = H.some((h) => h.today != null); const sumN = (L, f) => (L.some((x) => x[f] != null) ? L.reduce((a, x) => a + (x[f] || 0), 0) : null);
+  const today = hasT ? (T.angel_today || 0) : null, tot = T.angel_unreal || 0, cost = T.angel_cost || 0;
   const tabs = [['in', `India (${H.length})`], ['fo', `F&O & MCX (${FO.length})`], ['us', `US (${US.length})`], ['cr', `Crypto (${CR.length})`]];
   const row = (sym, sub, px, chg, td, tt, ttp, ccy, key) => `<button class="pfl-r" data-pfk="${esc(key)}"><span class="pfl-n"><b>${esc(sym)}</b><small>${sub}</small></span>
       <span class="pfl-p">${px == null ? '–' : fmt(px, px >= 1000 ? 1 : 2, 'en-IN')}${chg != null ? `<small class="${cl(chg)}">${chg >= 0 ? '+' : ''}${fmt(chg, 2)}%</small>` : ''}</span>
@@ -13527,7 +13528,7 @@ async function pfLive() {
   if (PFL.tab === 'in') {
     const G = {}; H.forEach((h) => { const k = h.system ? (h.system === 'Basket' && h.basket ? 'Basket · ' + h.basket : h.system) : 'No system'; (G[k] = G[k] || []).push(h); });
     const gs = Object.entries(G).sort((a, b) => b[1].reduce((s, h) => s + (h.value || 0), 0) - a[1].reduce((s, h) => s + (h.value || 0), 0));
-    body = gs.map(([k, L]) => { const v = L.reduce((s, h) => s + (h.value || 0), 0), td = L.reduce((s, h) => s + (h.today || 0), 0), u = L.reduce((s, h) => s + (h.unreal || 0), 0), c0 = L.reduce((s, h) => s + (h.avg || 0) * h.qty, 0);
+    body = gs.map(([k, L]) => { const v = L.reduce((s, h) => s + (h.value || 0), 0), td = sumN(L, 'today'), u = L.reduce((s, h) => s + (h.unreal || 0), 0), c0 = L.reduce((s, h) => s + (h.avg || 0) * h.qty, 0);
       return `<details class="pfl-g"${PFL.open[k] ? ' open' : ''} data-pfg="${esc(k)}"><summary><span><b>${esc(k)}</b><small>${L.length} · ₹${fmt(v, 0, 'en-IN')}</small></span><span class="pfl-v"><b class="${cl(u)}">${rs(u)}</b><small class="${cl(u)}">${c0 ? (u >= 0 ? '+' : '') + fmt(u / c0 * 100, 1) + '%' : ''}</small><small class="${cl(td)}">today ${rs(td)}</small></span></summary>
         ${L.sort((a, b) => (b.value || 0) - (a.value || 0)).map((h) => row(h.symbol, `${fmt(h.qty, 0, 'en-IN')} × ${fmt(h.avg || 0, 2, 'en-IN')}${h.stop ? ` · stop ${fmt(h.stop, 2, 'en-IN')}${h.ltp ? ` (${fmt((h.ltp / h.stop - 1) * 100, 1)}% away)` : ''}` : ''}${h.since ? ' · since ' + esc(day(h.since)) : ''}`,
           h.ltp, h.chg, h.today, h.unreal, h.avg && h.ltp ? (h.ltp / h.avg - 1) * 100 : null, '₹', 'in:' + h.symbol)).join('')}</details>`; }).join('') || '<p class="muted pad">No holdings on Angel.</p>';
@@ -13541,7 +13542,7 @@ async function pfLive() {
       || `<p class="muted pad">No open ${PFL.tab === 'us' ? 'US' : 'crypto'} positions.</p>`;
   }
   box.innerHTML = `<div class="pfl-top"><div><small>Holdings value</small><b>₹${fmt(T.angel_value || 0, 0, 'en-IN')}</b><span>invested ₹${fmt(cost, 0, 'en-IN')}</span></div>
-      <div><small>Today</small><b class="${cl(today + foToday)}">${rs(today + foToday)}</b><span>${FO.length ? `shares ${rs(today)} · F&amp;O ${rs(foToday)}` : 'live prices'}</span></div>
+      <div><small>Today</small><b class="${cl((today || 0) + foToday)}">${today == null && !FO.length ? '–' : rs((today || 0) + foToday)}</b><span>${today == null ? 'after the server update' : FO.length ? `shares ${rs(today)} · F&amp;O ${rs(foToday)}` : 'live prices'}</span></div>
       <div><small>Total P&amp;L</small><b class="${cl(tot)}">${rs(tot)}</b><span class="${cl(tot)}">${cost ? (tot >= 0 ? '+' : '') + fmt(tot / cost * 100, 2) + '%' : ''} on holdings</span></div></div>
     <div class="t3-seg pfl-tabs">${tabs.map(([k, n]) => `<button data-pft="${k}" aria-pressed="${PFL.tab === k}">${n}</button>`).join('')}</div>
     <div class="pfl-list">${body}</div>
