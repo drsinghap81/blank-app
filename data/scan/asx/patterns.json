@@ -1,22 +1,106 @@
 {
-"generated": "2026-12-12T07:49+00:00",
-"asof": "2026-12-11",
+"generated": "2026-12-16T07:27+00:00",
+"asof": "2026-12-16",
 "market": "ASX",
 "regime": null,
 "rules": "neighbouring swing lows (zigzag 3% on closes), neckline >= 6% above the low; after a 20%+ fall; DB +-3%, tilted W +3..12%, TB within 4%, IHS head 3% below shoulders; breakout = close above the neckline within 60 days of the last low",
 "backtest": "2008-26, 1,904 signals: 120-day return +2.5% vs +4.8% for a random liquid stock the same day; target before stop 60% vs 60%. Worse than random - watch only.",
 "rows": [
 {
+"symbol": "NXG",
+"name": "NEXGEN ENERGY (CANADA) LTD",
+"kind": "stock",
+"typ": "TW",
+"status": "forming",
+"close": 11.390000343322754,
+"neck": 11.680000305175781,
+"to_neck_pct": 2.5460926524294214,
+"stop": 9.78,
+"stop_pct": 14.124672357620993,
+"height_pct": 15.18737583541727,
+"fall_pct": 92.50492896302218,
+"lows": [
+[
+"2026-11-23",
+10.140000343322754
+],
+[
+"2026-12-11",
+10.9399995803833
+]
+],
+"peaks": [
+[
+"2026-12-03",
+11.680000305175781
+]
+],
+"rsi_lows": [
+31.3,
+44.3
+],
+"rsi_div": 0.0,
+"rsi_now": 51.8,
+"signal_date": null,
+"days_since": null,
+"bo_high": null,
+"takeout": null,
+"target": 13.22,
+"sl": 11.21
+},
+{
+"symbol": "MIN",
+"name": "MINERAL RESOURCES LIMITED",
+"kind": "stock",
+"typ": "TW",
+"status": "forming",
+"close": 41.470001220703125,
+"neck": 42.83000183105469,
+"to_neck_pct": 3.279480516804534,
+"stop": 36.92,
+"stop_pct": 10.978780275651657,
+"height_pct": 14.426934228830879,
+"fall_pct": 98.58402678339388,
+"lows": [
+[
+"2026-11-25",
+37.43000030517578
+],
+[
+"2026-12-11",
+39.47999954223633
+]
+],
+"peaks": [
+[
+"2026-12-03",
+42.83000183105469
+]
+],
+"rsi_lows": [
+30.7,
+39.9
+],
+"rsi_div": 0.0,
+"rsi_now": 48.1,
+"signal_date": null,
+"days_since": null,
+"bo_high": null,
+"takeout": null,
+"target": 48.23,
+"sl": 41.12
+},
+{
 "symbol": "NCK",
 "name": "NICK SCALI LIMITED",
 "kind": "stock",
 "typ": "DB",
 "status": "forming",
-"close": 12.569999694824219,
+"close": 12.229999542236328,
 "neck": 12.800000190734863,
-"to_neck_pct": 1.829757370681162,
+"to_neck_pct": 4.66067595939017,
 "stop": 11.65,
-"stop_pct": 7.300710134591748,
+"stop_pct": 4.723623145325629,
 "height_pct": 7.023412624654446,
 "fall_pct": 111.16583472025869,
 "lows": [
@@ -40,7 +124,7 @@
 35.2
 ],
 "rsi_div": 0.0,
-"rsi_now": 45.9,
+"rsi_now": 41.6,
 "signal_date": null,
 "days_since": null,
 "bo_high": null,
@@ -49,100 +133,16 @@
 "sl": 12.29
 },
 {
-"symbol": "BEN",
-"name": "BENDIGO AND ADELAIDE BANK LIMITED",
-"kind": "stock",
-"typ": "DB",
-"status": "forming",
-"close": 10.3100004196167,
-"neck": 10.949999809265137,
-"to_neck_pct": 6.207559297773835,
-"stop": 9.9,
-"stop_pct": 4.024738273760753,
-"height_pct": 8.523286855022217,
-"fall_pct": 28.146680967685466,
-"lows": [
-[
-"2026-10-20",
-10.09000015258789
-],
-[
-"2026-11-25",
-10.220000267028809
-]
-],
-"peaks": [
-[
-"2026-11-12",
-10.949999809265137
-]
-],
-"rsi_lows": [
-43.2,
-39.5
-],
-"rsi_div": 0.0,
-"rsi_now": 41.9,
-"signal_date": null,
-"days_since": null,
-"bo_high": null,
-"takeout": null,
-"target": 11.81,
-"sl": 10.51
-},
-{
-"symbol": "LNW",
-"name": "LIGHT & WONDER INC.",
-"kind": "stock",
-"typ": "TW",
-"status": "forming",
-"close": 121.98999786376953,
-"neck": 130.0,
-"to_neck_pct": 6.566113842526278,
-"stop": 103.81,
-"stop_pct": 14.90171126965848,
-"height_pct": 21.75705168802413,
-"fall_pct": 70.92816871588003,
-"lows": [
-[
-"2026-10-01",
-106.7699966430664
-],
-[
-"2026-11-09",
-115.08000183105469
-]
-],
-"peaks": [
-[
-"2026-10-23",
-130.0
-]
-],
-"rsi_lows": [
-31.2,
-39.7
-],
-"rsi_div": 0.0,
-"rsi_now": 50.4,
-"signal_date": null,
-"days_since": null,
-"bo_high": null,
-"takeout": null,
-"target": 153.23,
-"sl": 124.8
-},
-{
 "symbol": "SGH",
 "name": "SGH LIMITED",
 "kind": "stock",
 "typ": "TW",
 "status": "forming",
-"close": 40.939998626708984,
+"close": 40.43000030517578,
 "neck": 43.650001525878906,
-"to_neck_pct": 6.619450390997161,
+"to_neck_pct": 7.964385843180177,
 "stop": 35.49,
-"stop_pct": 13.308501026120044,
+"stop_pct": 12.214943800442358,
 "height_pct": 20.914136761446578,
 "fall_pct": 42.714688740767315,
 "lows": [
@@ -166,55 +166,13 @@
 40.4
 ],
 "rsi_div": 0.0,
-"rsi_now": 47.6,
+"rsi_now": 44.5,
 "signal_date": null,
 "days_since": null,
 "bo_high": null,
 "takeout": null,
 "target": 51.2,
 "sl": 41.9
-},
-{
-"symbol": "WBC",
-"name": "WESTPAC BANKING CORPORATION",
-"kind": "stock",
-"typ": "TW",
-"status": "forming",
-"close": 35.59000015258789,
-"neck": 38.0099983215332,
-"to_neck_pct": 6.799657652626734,
-"stop": 33.36,
-"stop_pct": 6.257373946979028,
-"height_pct": 12.755856878801254,
-"fall_pct": 27.41026974018188,
-"lows": [
-[
-"2026-10-08",
-33.709999084472656
-],
-[
-"2026-11-23",
-35.2599983215332
-]
-],
-"peaks": [
-[
-"2026-11-12",
-38.0099983215332
-]
-],
-"rsi_lows": [
-39.9,
-38.5
-],
-"rsi_div": 0.0,
-"rsi_now": 41.7,
-"signal_date": null,
-"days_since": null,
-"bo_high": null,
-"takeout": null,
-"target": 42.31,
-"sl": 36.49
 }
 ]
 }
