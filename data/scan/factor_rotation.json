@@ -1,6 +1,6 @@
 {
  "asof": "2026-11-30",
- "live_asof": "2026-12-15",
+ "live_asof": "2026-12-16",
  "rule": "Hold the index whose P/E relative to Nifty 50 is lowest against its own history (month-end check).",
  "monthly": {
   "pick": "NIFTY NEXT 50",
@@ -75,7 +75,7 @@
    "r12": 8.4,
    "pct": 0,
    "pct_live": 1,
-   "pe_live": 17.78
+   "pe_live": 17.63
   },
   {
    "ix": "NIFTY100 EQUAL WEIGHT",
@@ -86,7 +86,7 @@
    "r12": 6.3,
    "pct": 10,
    "pct_live": 11,
-   "pe_live": 19.54
+   "pe_live": 19.39
   },
   {
    "ix": "NIFTY ALPHA QUALITY VALUE LOW-VOLATILITY 30",
@@ -96,8 +96,8 @@
    "dy": 2.04,
    "r12": -2.4,
    "pct": 21,
-   "pct_live": 21,
-   "pe_live": 16.02
+   "pct_live": 22,
+   "pe_live": 15.94
   },
   {
    "ix": "NIFTY50 VALUE 20",
@@ -107,8 +107,8 @@
    "dy": 2.01,
    "r12": 0.3,
    "pct": 26,
-   "pct_live": 24,
-   "pe_live": 15.01
+   "pct_live": 22,
+   "pe_live": 14.79
   },
   {
    "ix": "NIFTY DIVIDEND OPPORTUNITIES 50",
@@ -118,8 +118,8 @@
    "dy": 3.24,
    "r12": -0.5,
    "pct": 27,
-   "pct_live": 25,
-   "pe_live": 12.69
+   "pct_live": 24,
+   "pe_live": 12.47
   },
   {
    "ix": "NIFTY ALPHA 50",
@@ -130,7 +130,7 @@
    "r12": 6.4,
    "pct": 32,
    "pct_live": 33,
-   "pe_live": 24.94
+   "pe_live": 24.78
   },
   {
    "ix": "NIFTY200 MOMENTUM 30",
@@ -140,8 +140,8 @@
    "dy": 0.92,
    "r12": -3.2,
    "pct": 48,
-   "pct_live": 45,
-   "pe_live": 21.7
+   "pct_live": 47,
+   "pe_live": 21.55
   },
   {
    "ix": "NIFTY MIDCAP 100",
@@ -151,8 +151,8 @@
    "dy": 0.86,
    "r12": 3.9,
    "pct": 53,
-   "pct_live": 52,
-   "pe_live": 28.0
+   "pct_live": 53,
+   "pe_live": 27.78
   },
   {
    "ix": "NIFTY100 QUALITY 30",
@@ -162,8 +162,8 @@
    "dy": 2.09,
    "r12": 2.9,
    "pct": 58,
-   "pct_live": 63,
-   "pe_live": 27.69
+   "pct_live": 62,
+   "pe_live": 27.39
   },
   {
    "ix": "NIFTY500 VALUE 50",
@@ -174,7 +174,7 @@
    "r12": 8.2,
    "pct": 60,
    "pct_live": 58,
-   "pe_live": 9.17
+   "pe_live": 9.07
   },
   {
    "ix": "NIFTY100 LOW VOLATILITY 30",
@@ -184,8 +184,8 @@
    "dy": 1.35,
    "r12": 1.3,
    "pct": 70,
-   "pct_live": 70,
-   "pe_live": 25.64
+   "pct_live": 73,
+   "pe_live": 25.52
   },
   {
    "ix": "NIFTY 50",
