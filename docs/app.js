@@ -2853,10 +2853,9 @@ async function loadCalls() {
   const pc = (v) => (v == null ? '–' : `<span class="${v < 0 ? 'down' : 'up'}">${v >= 0 ? '+' : '−'}${fmt(Math.abs(v), 1)}%</span>`);
   const rows = Object.values(G).sort((a, b) => (b.f.length >= 10) - (a.f.length >= 10) || (avg(b.f, (x) => x.vs) ?? -99) - (avg(a.f, (x) => x.vs) ?? -99) || b.o - a.o).map((g) => {
     const n = g.f.length, few = n < 10;
-    return `<tr${few ? ' class="muted"' : ''}><td><b>${esc(g.k)}</b></td><td>${n}${g.o ? ` <span class="muted">+ ${g.o} open</span>` : ''}</td>
+    return `<tr${few ? ' class="muted"' : ''}><td><b>${esc(g.k)}</b></td><td>${n ? n : ''}${g.o ? ` <span class="muted">${n ? '+ ' : ''}${g.o} open</span>` : ''}</td><td>${n ? pc(avg(g.f, (x) => x.vs)) : '–'}</td>
       <td>${n ? fmt(g.f.filter((x) => x.ret > 0).length / n * 100, 0) + '%' : '–'}</td><td>${n ? pc(avg(g.f, (x) => x.ret)) : '–'}</td>
-      <td>${n ? fmt(g.f.filter((x) => x.status === 'target').length / n * 100, 0) + '% / ' + fmt(g.f.filter((x) => x.status === 'stop').length / n * 100, 0) + '%' : '–'}</td>
-      <td>${n ? pc(avg(g.f, (x) => x.vs)) : '–'}</td></tr>`; }).join('');
+      <td>${n ? fmt(g.f.filter((x) => x.status === 'target').length / n * 100, 0) + '% / ' + fmt(g.f.filter((x) => x.status === 'stop').length / n * 100, 0) + '%' : '–'}</td></tr>`; }).join('');
   const dt = (s) => (s ? new Date(s).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : '–');
   const px = (v) => (v == null ? '–' : fmt(v, v >= 1000 ? 0 : 1, 'en-IN'));
   const ST = { target: 'target hit', stop: 'stopped', time: 'time up', open: 'open' };
@@ -2870,7 +2869,7 @@ async function loadCalls() {
     <p class="lv-sub">Every stock call in Economic Times, Mint, Moneycontrol, CNBC TV18 and Business Standard articles since ${dt(since)} (checked four times a day), scored one way: buy at the next session's open, out at their stop or target if hit, otherwise at the close after the call's horizon. 0.4% cost taken off. <b>vs Nifty 500</b> is the return minus the index over the same days, so a rising market doesn't flatter anyone. Grey rows have under 10 finished calls: too few to judge.</p>
     <div class="seg" role="tablist" style="flex-wrap:wrap" id="clg">${[['who', 'Analyst'], ['firm', 'Brokerage'], ['src', 'Outlet'], ['hz', 'Horizon']].map(([k, t]) => `<button data-g="${k}" aria-selected="${CL.g === k}">${t}</button>`).join('')}</div>
     <div class="seg" role="tablist" style="flex-wrap:wrap;margin-top:6px" id="clh">${[['', 'All horizons'], ['short', 'Days'], ['mid', 'Weeks'], ['long', 'Months']].map(([k, t]) => `<button data-h="${k}" aria-selected="${CL.hz === k}">${t}</button>`).join('')}</div>
-    <div style="overflow-x:auto"><table class="mini"><thead><tr><th></th><th>Finished</th><th>Made money</th><th>Avg return</th><th>Target / stop hit</th><th>vs Nifty 500</th></tr></thead>
+    <div style="overflow-x:auto"><table class="mini"><thead><tr><th></th><th>Finished</th><th>vs Nifty 500</th><th>Made money</th><th>Avg return</th><th>Target / stop hit</th></tr></thead>
       <tbody>${rows || '<tr><td colspan="6" class="muted">No calls logged yet.</td></tr>'}</tbody></table></div>
     <p class="au3-foot">${fin.length} finished · ${open.length} open. Horizons: “today / tomorrow” calls 5 sessions, short-term and swing calls 20, long-term and brokerage ratings 120.</p></div>
     <div class="card anl"><h3>Latest calls</h3><div style="overflow-x:auto"><table class="mini"><thead><tr><th>Date</th><th>Call</th><th>Entry → target</th><th>Result</th></tr></thead><tbody>${recent}</tbody></table></div>
