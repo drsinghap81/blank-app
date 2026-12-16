@@ -135,7 +135,8 @@ def main():
         """daily % change of the near future, measured within one contract (no jump on the roll to the next month)"""
         f_ = X[(X.SYMBOL == sym_) & (X.INST == "FUT")].sort_values(["EXPIRY", "Date"]).copy()
         f_["r"] = f_.groupby("EXPIRY").CLOSE.pct_change()
-        return f_.dropna(subset=["r"]).sort_values(["Date", "EXPIRY"]).groupby("Date").r.first()
+        r_ = f_.dropna(subset=["r"]).sort_values(["Date", "EXPIRY"]).groupby("Date").r.first()
+        return r_[r_.abs() < 0.2]                       # a split / bonus day (TECHM 30 Nov 2026: 1,826 -> 931) is not a move
     NF = fut_ret("NIFTY")
     for sym, g in T.groupby("SYMBOL"):
         if sym not in IDX and fno is not None and sym not in fno:
@@ -167,10 +168,10 @@ def main():
         Fs = X[(X.SYMBOL == sym) & (X.INST == "FUT")].sort_values(["Date", "EXPIRY"]).groupby("Date").CLOSE.first()
         row = dict(symbol=sym, kind="index" if sym in IDX else "stock", fut=round(F, 2), expiry=str(pd.Timestamp(e).date()), strike=k,
                    lot=None if pd.isna(lot) else int(lot), dte=(pd.Timestamp(e) - last).days, atm_vol5=int(v5))
-        # 16 Dec 2026 (Amritpal: "we need high beta stocks"): the underlying's average daily move (near futures, last 20 sessions, %)
+        # 16 Dec 2026 (Amritpal: "we need high beta stocks"): the underlying's average daily move (near futures, last 60 sessions, %)
         # and its beta to NIFTY futures - the option trader picks its stocks by the move
-        rr = fut_ret(sym).tail(20)
-        if len(rr) >= 10:
+        rr = fut_ret(sym).tail(60)                      # last 60 sessions: steadier than one month
+        if len(rr) >= 15:
             row["move"] = round(float(rr.abs().mean() * 100), 2)
             nf = NF.reindex(rr.index).dropna()
             if len(nf) >= 10 and float(nf.var()) > 0:
