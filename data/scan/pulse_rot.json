@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-15 11:59 UTC",
- "asof": "2026-12-15",
+ "generated": "2026-12-16 07:22 UTC",
+ "asof": "2026-12-16",
  "decided": "2026-12-11",
  "picks": [
   "MEESHO",
@@ -28,162 +28,156 @@
   {
    "symbol": "MEESHO",
    "industry": "E-Retail/ E-Commerce",
-   "close": 259.05,
-   "r3m": 18.9,
-   "rank": 17,
+   "close": 261.85,
+   "r3m": 20.6,
+   "rank": 16,
    "entry": 259.92,
    "entry_d": "2026-11-20",
-   "since": -0.33
+   "since": 0.74
   },
   {
    "symbol": "ICIL",
    "industry": "Other Textile Products",
-   "close": 683.0,
-   "r3m": 55.4,
+   "close": 676.3,
+   "r3m": 52.6,
    "rank": 1,
    "entry": 681.5,
    "entry_d": "2026-12-04",
-   "since": 0.22
+   "since": -0.76
   },
   {
    "symbol": "FILATEX",
    "industry": "Other Textile Products",
-   "close": 112.74,
-   "r3m": 48.4,
-   "rank": 2,
+   "close": 109.12,
+   "r3m": 25.3,
+   "rank": 15,
    "entry": 112.2,
    "entry_d": "2026-12-04",
-   "since": 0.48
+   "since": -2.75
   },
   {
    "symbol": "WELSPUNLIV",
    "industry": "Other Textile Products",
-   "close": 291.1,
-   "r3m": 38.3,
-   "rank": 4,
+   "close": 284.9,
+   "r3m": 37.2,
+   "rank": 3,
    "entry": 283.9,
    "entry_d": "2026-12-04",
-   "since": 2.54
+   "since": 0.35
   },
   {
    "symbol": "ORIENTHOT",
    "industry": "Hotels & Resorts",
-   "close": 181.11,
-   "r3m": 29.5,
+   "close": 179.97,
+   "r3m": 27.3,
    "rank": 10,
    "entry": 179.69,
    "entry_d": "2026-12-04",
-   "since": 0.79
+   "since": 0.16
   },
   {
    "symbol": "MANOMAY",
    "industry": "Other Textile Products",
-   "close": 283.2,
-   "r3m": 20.6,
-   "rank": 16,
+   "close": 278.8,
+   "r3m": 19.0,
+   "rank": 17,
    "entry": 287.05,
    "entry_d": "2026-12-04",
-   "since": -1.34
+   "since": -2.87
   },
   {
    "symbol": "BSE",
    "industry": "Exchange and Data Platform",
-   "close": 4060.0,
-   "r3m": 22.8,
+   "close": 4025.6,
+   "r3m": 19.0,
    "rank": null,
    "entry": 4121.4,
    "entry_d": "2026-12-04",
-   "since": -1.49
+   "since": -2.32
   },
   {
    "symbol": "INDHOTEL",
    "industry": "Hotels & Resorts",
-   "close": 911.4,
-   "r3m": 27.3,
+   "close": 905.75,
+   "r3m": 26.1,
    "rank": 12,
    "entry": 905.85,
    "entry_d": "2026-12-04",
-   "since": 0.61
+   "since": -0.01
   },
   {
    "symbol": "UTTAMSUGAR",
    "industry": "Sugar",
-   "close": 389.45,
-   "r3m": 39.1,
-   "rank": 3,
+   "close": 382.5,
+   "r3m": 36.7,
+   "rank": 4,
    "entry": 398.65,
    "entry_d": "2026-12-11",
-   "since": -2.31
+   "since": -4.05
   },
   {
    "symbol": "THELEELA",
    "industry": "Hotels & Resorts",
-   "close": 756.85,
-   "r3m": 36.6,
-   "rank": 5,
+   "close": 779.15,
+   "r3m": 43.7,
+   "rank": 2,
    "entry": 750.25,
    "entry_d": "2026-12-11",
-   "since": 0.88
+   "since": 3.85
   }
  ],
  "ranked": [
   "ICIL",
-  "FILATEX",
-  "UTTAMSUGAR",
-  "WELSPUNLIV",
   "THELEELA",
-  "FAZE3Q",
+  "WELSPUNLIV",
+  "UTTAMSUGAR",
   "DBOL",
   "ITCHOTELS",
   "EIHOTEL",
-  "ORIENTHOT",
   "DALMIASUG",
-  "INDHOTEL",
+  "SANGAMIND",
+  "ORIENTHOT",
   "ETERNAL",
-  "ATHERENERG",
+  "INDHOTEL",
+  "FAZE3Q",
   "SWARAJ",
-  "MANOMAY",
+  "FILATEX",
   "MEESHO",
-  "ACE",
-  "URBANCO",
-  "BEML"
+  "MANOMAY",
+  "LEMONTREE",
+  "BEML",
+  "ACE"
  ],
  "industries": [
   {
-   "name": "E-Retail/ E-Commerce",
-   "pulse": 57.1,
-   "momentum": 102.84,
-   "ratio": 102.37
+   "name": "Construction Vehicles",
+   "pulse": 73.0,
+   "momentum": 101.51,
+   "ratio": 108.82
   },
   {
-   "name": "2/3 Wheelers",
+   "name": "E-Retail/ E-Commerce",
    "pulse": 57.1,
-   "momentum": 100.26,
-   "ratio": 100.88
+   "momentum": 103.09,
+   "ratio": 103.13
   },
   {
    "name": "Other Textile Products",
-   "pulse": 61.3,
-   "momentum": 101.34,
-   "ratio": 104.77
+   "pulse": 63.6,
+   "momentum": 100.97,
+   "ratio": 103.74
   },
   {
    "name": "Hotels & Resorts",
    "pulse": 70.9,
-   "momentum": 100.5,
-   "ratio": 101.61
-  },
-  {
-   "name": "Construction Vehicles",
-   "pulse": 71.4,
-   "momentum": 101.21,
-   "ratio": 107.87
+   "momentum": 100.85,
+   "ratio": 102.71
   },
   {
    "name": "Sugar",
-   "pulse": 66.0,
-   "momentum": 100.2,
-   "ratio": 101.11
+   "pulse": 67.3,
+   "momentum": 100.0,
+   "ratio": 100.49
   }
  ],
  "ledger": [
@@ -394,11 +388,11 @@
   }
  ],
  "mark": {
-  "date": "2026-12-15",
+  "date": "2026-12-16",
   "since": "2026-11-20",
-  "ret": -0.04,
-  "nifty": 1.12,
-  "week": -0.64,
+  "ret": -0.81,
+  "nifty": 0.27,
+  "week": -1.41,
   "open": 10,
   "closed": 11,
   "closed_ret": 0.22
