@@ -2595,3 +2595,7 @@ body.au-dock:not(.au7-tvtab) #sheet-body .tdc-chart { height: clamp(240px, 46vh,
 .au5-pl { color: var(--ink) !important; font-size: 12.5px !important; }
 .au5-pl:empty { display: none; }
 .au3-main[aria-expanded="false"] .au5-desc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+
+/* 16 Dec 2026 UX step 5: Analysis */
+.anl .anl-go { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.anl td { vertical-align: top; }

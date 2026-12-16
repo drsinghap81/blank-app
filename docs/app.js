@@ -272,7 +272,7 @@ function setClassic(on, quiet) {
 try { if (localStorage.getItem('td.classic') === '1') setClassic(true, true); } catch (e) { /* */ }
 const IDEA_OF = { bot: 'trends', trd: 'trends' };
 /* 3 Dec 2026: the owner's five tabs (Trade · Ideas · Search · Auto · Portfolio): Today and Markets light up Ideas, Auto has its own tab */
-const NAV5 = { today: 'ideas', mk: 'ideas', mklive: 'ideas', auto: 'auto', topdown: 'auto', tb: 'trade', live: 'trade', basket: 'trade', journal: 'auto' };
+const NAV5 = { today: 'ideas', mk: 'ideas', mklive: 'ideas', auto: 'auto', topdown: 'auto', tb: 'trade', live: 'trade', basket: 'trade', journal: 'ideas', anl: 'ideas', results: 'ideas' };   /* 16 Dec 2026 UX step 5: Journal + Backtests sit under Strategies › Analysis */
 const nav5 = () => !isClassic() && !document.body.classList.contains('pub');
 const ATH_GRP = { mom: ['brk', 'near', 'mclose', 'gm', 'tracked'], inv: ['imc', 'fund', 'themes', 'fac', 'top', 'pie', 'super'], trd: ['wclose', 'dclose', 'ipo', 'short', 'opt'] };
 const athGrp = () => (state.view === 'inv' ? 'inv' : state.view === 'trd' ? 'trd' : 'mom');
@@ -474,7 +474,7 @@ function show(view) {
   state.view = view; state._vu = new Set(); state._vuApi = new Set(); { const b = document.getElementById('tdnew'); if (b) b.remove(); }
   { const ib = document.getElementById('ideasbar'); if (ib) { const on = ((nav5() && NAV5[view]) || NAV_OF[view]) === 'ideas'; ib.hidden = !on;
       if (on) { const k = IDEA_OF[view] || view; try { localStorage.setItem('td.ideas', k); } catch (e) { /* */ } ib.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.go === k)); } }
-    const lb = document.getElementById('livebar'); if (lb) { const on = !isClassic() && (view === 'live' || view === 'tb' || view === 'auto' || view === 'topdown' || view === 'trade' || view === 'basket' || view === 'journal'); lb.hidden = !on; if (on) lb.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.go === view)); } }
+    const lb = document.getElementById('livebar'); if (lb) { const on = !isClassic() && (view === 'live' || view === 'tb' || view === 'auto' || view === 'topdown' || view === 'trade' || view === 'basket'); lb.hidden = !on; if (on) lb.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.go === view)); } }
   const navv = (nav5() && NAV5[view]) || NAV_OF[view] || view;
   document.querySelectorAll('.views:not(.bg-nav) button').forEach((b) => (b.dataset.view === navv ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
   ['ath', 'inv', 'trd'].forEach((k) => { if (k !== view) { const s = document.getElementById('view-' + k); if (s) s.innerHTML = ''; } }); // one #athlist at a time
@@ -485,7 +485,7 @@ function show(view) {
   if (view !== 'bg') bgNav(document.body.classList.contains('mode-bg') ? 'explore' : '');
   setTimeout(liveTag, 1500); setTimeout(liveTag, 4000); if (view === 'trends' || view === 'ath' || view === 'trd') setTimeout(livePoll, 800);
   const _sec = vsPaint(view);
-  const _pr = ({ today: loadToday, strat: loadStrat, mk: loadMarkets, mklive: loadMkLive, live: loadLive, trade: loadTrade, score: loadScore, basket: loadBasket, auto: loadAuto, topdown: loadTopDown, journal: loadJournal, trends: loadTrends, ath: loadATH, inv: loadInvest, trd: loadATH, tb: loadTB, oi: loadOI, ratio: loadRatio, results: loadResults, pf: loadPortfolio, bot: loadBottoms, bg: loadBeginner })[view]();
+  const _pr = ({ today: loadToday, strat: loadStrat, mk: loadMarkets, mklive: loadMkLive, live: loadLive, trade: loadTrade, score: loadScore, basket: loadBasket, auto: loadAuto, topdown: loadTopDown, journal: loadJournal, anl: loadAnalysis, trends: loadTrends, ath: loadATH, inv: loadInvest, trd: loadATH, tb: loadTB, oi: loadOI, ratio: loadRatio, results: loadResults, pf: loadPortfolio, bot: loadBottoms, bg: loadBeginner })[view]();
   if (_sec) Promise.resolve(_pr).catch(() => {}).finally(() => vsDone(_sec));
 }
 
@@ -2801,6 +2801,40 @@ async function livePnlBox(host) {
   const rf = box.querySelector('[data-lprf]'); if (rf) rf.addEventListener('click', () => livePnlBox(host));
   const lpf = box.querySelector('[data-lppf]'); if (lpf) lpf.addEventListener('click', () => { show('pf'); window.scrollTo(0, 0); });
   const dh = box.querySelector('[data-lph]'); if (dh) dh.addEventListener('toggle', () => { LPN.h = dh.open; });
+}
+/* 16 Dec 2026 (UX step 5, Amritpal: "Yes"): Analysis = one place to judge the systems - live vs backtest per system, then the live
+   journal and the backtests one tap away. Auto and Portfolio stay about what is running now. Nothing moved out of the app: Journal and
+   Backtest results are the same pages, now tabs under Strategies. Research notes stay in the private Project (not in this public app). */
+const ANL_BT = { mom: ['Monthly ATH'], tf: ['Trend 9/21'], tb: ['Top Bottom'] };
+async function loadAnalysis() {
+  const el = $('#view-anl'); if (!el) return;
+  $('#title').textContent = 'Analysis'; $('#asof').textContent = 'live vs backtest · journal · backtests';
+  if (!isOwner()) { el.innerHTML = '<p class="empty">Live results need your server login. Backtest results are under Backtests.</p>'; return; }
+  loadingIf(el, '<p class="muted pad">Loading live results…</p>');
+  let J, D; try { [J, D] = await Promise.all([lvApi('/api/live/pnl', { timeout: 60000 }), (state.curves !== undefined ? state.curves : getJSON(MAIN + 'data/scan/alloc_curves.json', 'alloc curves').then((x) => (state.curves = x)))]); }
+  catch (e) { el.innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
+  const BT = Object.fromEntries(((D && D.series) || []).map((x) => [x.key, x]));
+  const now = Date.now() / 1000, rs = (v, c = '₹') => (v == null ? '–' : `<span class="${v < 0 ? 'down' : 'up'}">${v < 0 ? '−' : '+'}${c}${fmt(Math.abs(v), 0, 'en-IN')}</span>`);
+  /* group the live books the way the backtests are cut: every Top Bottom bot (India + MCX) together, crypto / US apart */
+  const fam = (b) => (/^Top Bottom moomoo/.test(b) ? 'Top Bottom · US' : /^Top Bottom ·/.test(b) ? 'Top Bottom' : /^ETH squeeze/.test(b) ? 'ETH squeeze' : b);
+  const G = {}; (J.summary || []).forEach((g) => { const k = fam(g.bot); const x = G[k] || (G[k] = { k, ccy: g.ccy, closed: 0, won: 0, open: 0, real: 0, unreal: 0, today: null, first: Infinity, n: 0 });
+    x.closed += g.closed || 0; x.won += g.won || 0; x.open += g.open || 0; x.real += g.real || 0; x.unreal += g.unreal || 0; x.n++;
+    if (g.today != null) x.today = (x.today || 0) + g.today; if (g.first) x.first = Math.min(x.first, g.first); });
+  const btOf = (k) => { const e = Object.entries(ANL_BT).find(([, v]) => v.includes(k)); return e && BT[e[0]]; };
+  const rows = Object.values(G).sort((a, b) => (b.real + b.unreal) - (a.real + a.unreal)).map((g) => { const b = btOf(g.k), d = isFinite(g.first) ? Math.round((now - g.first) / 86400) : null;
+    return `<tr><td><b>${esc(g.k)}</b><div class="muted" style="font-size:12px">${d != null ? `live ${d} days` : ''}${g.n > 1 ? ` · ${g.n} books` : ''}</div></td>
+      <td>${g.closed}${g.open ? ` + ${g.open} open` : ''}<div class="muted" style="font-size:12px">${g.closed ? `won ${fmt(g.won / g.closed * 100, 0)}%` : 'none closed yet'}</div></td>
+      <td>${rs(g.real + g.unreal, g.ccy)}<div class="muted" style="font-size:12px">booked ${rs(g.real, g.ccy)} · open ${rs(g.unreal, g.ccy)}</div></td>
+      <td>${b ? `${fmt(b.cagr, 1)}%/yr · worst ${fmt(b.dd, 1)}%<div class="muted" style="font-size:12px">since 2022: ${fmt(b.cagr22, 1)}%/yr</div>` : '<span class="muted">no backtest in the app</span>'}</td></tr>`; }).join('');
+  const T = J.total || {};
+  el.innerHTML = `<div class="card anl">
+    <h3>Live vs backtest</h3>
+    <p class="lv-sub">Real-money results per system next to what the 2017–2026 backtest (after costs) expects. Under about 6 months live is too short to judge a system: a few trades swing it either way.</p>
+    <div style="overflow-x:auto"><table class="mini"><thead><tr><th>System</th><th>Trades</th><th>Live result</th><th>Backtest</th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="muted">No live trades yet.</td></tr>'}</tbody></table></div>
+    <p class="au3-foot">Total live, Angel books: ${rs((T.real || 0) + (T.unreal || 0))} (booked ${rs(T.real)} · open ${rs(T.unreal)}). Top Bottom's backtest is Bank Nifty futures 1 lot; the live Top Bottom row adds every Top Bottom bot (India and MCX), including the retired stock-futures ones.</p>
+    <div class="anl-go"><button class="more" data-anlgo="journal">Journal · every live trade, per system ›</button><button class="more" data-anlgo="results">Backtests · every system and the paper book ›</button></div>
+    <p class="au3-foot">Research notes (what was tested, kept or dropped) stay in your private Claude Project, not in this public app.</p></div>`;
+  el.querySelectorAll('[data-anlgo]').forEach((b) => b.addEventListener('click', () => show(b.dataset.anlgo)));
 }
 async function loadJournal() {
   const el = $('#view-journal'); if (!el) return;
