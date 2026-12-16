@@ -9457,8 +9457,13 @@ def live_pnl(_=Depends(auth)):
     for sym, h in H.items():
         ltp = h.get("ltp") or h.get("close"); avg = h.get("avg")
         u = round((float(ltp) - float(avg)) * float(h["qty"])) if ltp and avg else None
+        e_ = J.get(sym) or {}; cl_ = h.get("close")
         x = dict(symbol=sym, qty=h["qty"], avg=avg, ltp=ltp, unreal=u, value=round(float(ltp) * float(h["qty"])) if ltp else None,
-                 system=(J.get(sym) or {}).get("system"), bot=sym in used)
+                 system=e_.get("system"), bot=sym in used, basket=e_.get("basket_name"),
+                 stop=e_.get("gtt_trigger") or e_.get("stop"), since=str(e_.get("filled") or e_.get("since") or "")[:10] or None,
+                 # 16 Dec 2026 (Portfolio = the one P&L screen): today's change, as broker apps show it
+                 today=round((float(ltp) - float(cl_)) * float(h["qty"])) if ltp and cl_ else None,
+                 chg=round((float(ltp) / float(cl_) - 1) * 100, 2) if ltp and cl_ else None)
         hold.append(x)
         if sym not in used:
             other.append(x)
@@ -9471,8 +9476,10 @@ def live_pnl(_=Depends(auth)):
                risk=round(sum(g["risk"] for g in inr)), at_stop=round(sum(g["at_stop"] for g in inr)), no_stop=sum(g["no_stop"] for g in inr),
                unmatched=sum(g["unmatched"] for g in summ), today=round(sum(g["today"] or 0 for g in inr)),
                angel_today=round(sum((float(h.get("ltp") or 0) - float(h.get("close") or h.get("ltp") or 0)) * float(h["qty"]) for h in H.values() if h.get("ltp"))))
+    fo = [dict(tsym=k, exchange=p.get("exchange"), qty=p.get("netqty"), avg=p.get("avg"), ltp=p.get("ltp"), pnl=round(p.get("pnl") or 0),
+               bot=next((r["bot"] for r in rows if r["state"] == "open" and _tsym(r) == k), None)) for k, p in FO.items() if p.get("netqty")]
     return dict(at=ist_now().isoformat(timespec="minutes"), summary=summ, trades=sorted(rows, key=lambda r: -(r.get("exit_t") or r.get("entry_t") or 0)),
-                other=other, holdings=hold, total=tot, errors=errs)
+                other=other, holdings=hold, total=tot, errors=errs, fo=fo)
 
 
 class BTChart(BaseModel):

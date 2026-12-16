@@ -13498,3 +13498,58 @@ function prFwd(P) { const M = P && P.mark;
 function mornChip(r) { const m = r.morning; if (!m || m.gap == null) return '';
   const up = m.gap > 0;
   return `<div class="lv-sub"><span class="chip ${up ? 'new' : 'exit'}" title="Industry ${esc(m.ind)}: average opening move of its liquid stocks vs yesterday's close (09:09 pre-open price)">${esc(m.ind)} opened ${m.gap >= 0 ? '+' : ''}${fmt(m.gap, 2)}%${m.rule ? (up ? ' · morning check OK' : ' · morning check: skip') : ' · info (rule not tested for this system)'}</span></div>`; }
+
+/* 16 Dec 2026 (Amritpal: "as a new user would be concerned with open positions profit loss till now and today's as other broker apps
+   do ... yes per system is ok. Let's do it without you loose out any info"): Portfolio = the one P&L screen, as broker apps show it -
+   value / today / total at the top, then tabs: India holdings grouped by system, F&O & MCX positions, US, Crypto. Each row: qty x avg,
+   price now (day %), today, total, stop. Data: the server's broker read (/api/live/pnl). The older device-stored portfolio cards stay
+   below, folded under "Older portfolio view (kept)" - nothing removed (branch pre-ux-2026-12-16 = before this change). */
+const PFL = { tab: 'in', open: {} };
+async function pfLive() {
+  const host = $('#view-pf'); if (!host || !isOwner() || !lvCfg().url) return;
+  let box = host.querySelector('#pflive');
+  if (!box) { box = document.createElement('section'); box.id = 'pflive'; box.className = 'pfl'; host.prepend(box);
+    const old = [...host.children].filter((c) => c !== box && (c.classList.contains('x3-hero') || (c.classList.contains('card') && /Holdings \(|Current value/.test(c.textContent)) || c.querySelector && c.querySelector('#toresults')));
+    if (old.length) { const d = document.createElement('details'); d.className = 'info pfl-old'; d.innerHTML = '<summary>Older portfolio view (kept): device-stored holdings, add / import</summary>'; old[old.length - 1].after(d); old.forEach((c) => d.appendChild(c)); } }
+  if (!box.dataset.ok) box.innerHTML = '<p class="muted pad">Loading your positions…</p>';
+  let J; try { J = await lvApi('/api/live/pnl', { timeout: 60000 }); } catch (e) { box.innerHTML = `<p class="muted pad">Positions: ${esc(e.message)}</p>`; return; }
+  box.dataset.ok = '1';
+  const T = J.total || {}, H = J.holdings || [], FO = J.fo || [], OP = (J.trades || []).filter((t) => t.state === 'open');
+  const US = OP.filter((t) => t.mk === 'US'), CR = OP.filter((t) => t.mk === 'CRYPTO');
+  const rs = (v, c = '₹') => (v == null ? '–' : `${v >= 0 ? '+' : '−'}${c}${fmt(Math.abs(v), 0, 'en-IN')}`), cl = (v) => ((v || 0) >= 0 ? 'up' : 'down');
+  const foToday = FO.reduce((s, p) => s + (p.pnl || 0), 0);
+  const today = (T.angel_today || 0), tot = T.angel_unreal || 0, cost = T.angel_cost || 0;
+  const tabs = [['in', `India (${H.length})`], ['fo', `F&O & MCX (${FO.length})`], ['us', `US (${US.length})`], ['cr', `Crypto (${CR.length})`]];
+  const row = (sym, sub, px, chg, td, tt, ttp, ccy, key) => `<button class="pfl-r" data-pfk="${esc(key)}"><span class="pfl-n"><b>${esc(sym)}</b><small>${sub}</small></span>
+      <span class="pfl-p">${px == null ? '–' : fmt(px, px >= 1000 ? 1 : 2, 'en-IN')}${chg != null ? `<small class="${cl(chg)}">${chg >= 0 ? '+' : ''}${fmt(chg, 2)}%</small>` : ''}</span>
+      <span class="pfl-v"><b class="${cl(tt)}">${rs(tt, ccy)}</b>${ttp != null ? `<small class="${cl(tt)}">${ttp >= 0 ? '+' : ''}${fmt(ttp, 1)}%</small>` : ''}<small class="${cl(td)}">today ${rs(td, ccy)}</small></span></button>`;
+  let body = '';
+  if (PFL.tab === 'in') {
+    const G = {}; H.forEach((h) => { const k = h.system ? (h.system === 'Basket' && h.basket ? 'Basket · ' + h.basket : h.system) : 'No system'; (G[k] = G[k] || []).push(h); });
+    const gs = Object.entries(G).sort((a, b) => b[1].reduce((s, h) => s + (h.value || 0), 0) - a[1].reduce((s, h) => s + (h.value || 0), 0));
+    body = gs.map(([k, L]) => { const v = L.reduce((s, h) => s + (h.value || 0), 0), td = L.reduce((s, h) => s + (h.today || 0), 0), u = L.reduce((s, h) => s + (h.unreal || 0), 0), c0 = L.reduce((s, h) => s + (h.avg || 0) * h.qty, 0);
+      return `<details class="pfl-g"${PFL.open[k] ? ' open' : ''} data-pfg="${esc(k)}"><summary><span><b>${esc(k)}</b><small>${L.length} · ₹${fmt(v, 0, 'en-IN')}</small></span><span class="pfl-v"><b class="${cl(u)}">${rs(u)}</b><small class="${cl(u)}">${c0 ? (u >= 0 ? '+' : '') + fmt(u / c0 * 100, 1) + '%' : ''}</small><small class="${cl(td)}">today ${rs(td)}</small></span></summary>
+        ${L.sort((a, b) => (b.value || 0) - (a.value || 0)).map((h) => row(h.symbol, `${fmt(h.qty, 0, 'en-IN')} × ${fmt(h.avg || 0, 2, 'en-IN')}${h.stop ? ` · stop ${fmt(h.stop, 2, 'en-IN')}${h.ltp ? ` (${fmt((h.ltp / h.stop - 1) * 100, 1)}% away)` : ''}` : ''}${h.since ? ' · since ' + esc(day(h.since)) : ''}`,
+          h.ltp, h.chg, h.today, h.unreal, h.avg && h.ltp ? (h.ltp / h.avg - 1) * 100 : null, '₹', 'in:' + h.symbol)).join('')}</details>`; }).join('') || '<p class="muted pad">No holdings on Angel.</p>';
+  } else if (PFL.tab === 'fo') {
+    body = FO.map((p) => row(p.tsym, `${p.qty > 0 ? 'long' : 'short'} ${Math.abs(p.qty)} @ ${fmt(p.avg || 0, 2, 'en-IN')} · ${esc(p.bot || 'not a bot position')}`, p.ltp, null, p.pnl, p.pnl, null, '₹', 'fo:' + p.tsym)).join('')
+      + '<p class="au3-foot">F&amp;O P&amp;L is Angel\'s own figure for the position (today and total are the same for positions opened today).</p>' || '';
+    if (!FO.length) body = '<p class="muted pad">No open F&amp;O or MCX positions on Angel.</p>';
+  } else {
+    const L = PFL.tab === 'us' ? US : CR, c = PFL.tab === 'us' ? 'US$' : '$';
+    body = L.map((t) => row(t.name, `${esc(t.bot)} · ${t.qty != null ? fmt(t.qty, 0) + ' @ ' : 'in '}${fmt(t.entry || 0, 2)}${t.stop_used != null ? ' · stop ' + fmt(t.stop_used, 2) : ''}`, t.ltp, null, t.today, t.unreal, t.entry && t.ltp ? (t.ltp / t.entry - 1) * 100 * (t.side === 'SELL' ? -1 : 1) : null, c, 'x:' + t.name)).join('')
+      || `<p class="muted pad">No open ${PFL.tab === 'us' ? 'US' : 'crypto'} positions.</p>`;
+  }
+  box.innerHTML = `<div class="pfl-top"><div><small>Holdings value</small><b>₹${fmt(T.angel_value || 0, 0, 'en-IN')}</b><span>invested ₹${fmt(cost, 0, 'en-IN')}</span></div>
+      <div><small>Today</small><b class="${cl(today + foToday)}">${rs(today + foToday)}</b><span>${FO.length ? `shares ${rs(today)} · F&amp;O ${rs(foToday)}` : 'live prices'}</span></div>
+      <div><small>Total P&amp;L</small><b class="${cl(tot)}">${rs(tot)}</b><span class="${cl(tot)}">${cost ? (tot >= 0 ? '+' : '') + fmt(tot / cost * 100, 2) + '%' : ''} on holdings</span></div></div>
+    <div class="t3-seg pfl-tabs">${tabs.map(([k, n]) => `<button data-pft="${k}" aria-pressed="${PFL.tab === k}">${n}</button>`).join('')}</div>
+    <div class="pfl-list">${body}</div>
+    <p class="au3-foot">Angel's prices and averages, as in the Angel app; tap a stock for its chart with the stop. Each system's record (realised, risk, status) is in Journal › Live results. <button class="more" data-pfr="1" style="padding:2px 10px">Refresh</button></p>`;
+  box.querySelectorAll('[data-pft]').forEach((b) => b.addEventListener('click', () => { PFL.tab = b.dataset.pft; pfLive(); }));
+  box.querySelectorAll('[data-pfg]').forEach((d) => d.addEventListener('toggle', () => { PFL.open[d.dataset.pfg] = d.open; }));
+  const rf = box.querySelector('[data-pfr]'); if (rf) rf.addEventListener('click', async () => { box.dataset.ok = ''; try { await lvApi('/api/live/pnl', { timeout: 60000, fresh: true }); } catch (e) { /* */ } pfLive(); });
+  box.querySelectorAll('[data-pfk]').forEach((b) => b.addEventListener('click', () => { const [kind, sym] = b.dataset.pfk.split(/:(.*)/s);
+    if (kind === 'in') { const h = H.find((x) => x.symbol === sym) || {}; tdChart({ symbol: sym, system: h.system || 'Holding', price: h.avg, trigger: h.avg, stop: h.stop || 0 }, 'NSE'); } }));
+}
+{ const RPL = renderPortfolio; renderPortfolio = function () { RPL(); try { const el = $('#view-pf'); const b = el && el.querySelector('#pflive'); if (b) b.remove(); pfLive(); } catch (e) { console.warn('pfl', e); } }; }
