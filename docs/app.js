@@ -270,9 +270,9 @@ function setClassic(on, quiet) {
   if (!quiet) show(state.view === 'ideas' ? 'ath' : state.view || 'today');
 }
 try { if (localStorage.getItem('td.classic') === '1') setClassic(true, true); } catch (e) { /* */ }
-const IDEA_OF = { bot: 'trends', trd: 'trends', journal: 'anl', results: 'anl', strat: 'ath', mklive: 'mk' };   /* 16 Dec 2026: pages reached from a tab's links light that tab */
+const IDEA_OF = { bot: 'trends', trd: 'trends', journal: 'anl', results: 'anl', calls: 'anl', strat: 'ath', mklive: 'mk' };   /* 16 Dec 2026: pages reached from a tab's links light that tab */
 /* 3 Dec 2026: the owner's five tabs (Trade · Ideas · Search · Auto · Portfolio): Today and Markets light up Ideas, Auto has its own tab */
-const NAV5 = { today: 'ideas', mk: 'ideas', mklive: 'ideas', auto: 'auto', topdown: 'auto', tb: 'trade', live: 'trade', basket: 'trade', journal: 'ideas', anl: 'ideas', results: 'ideas' };   /* 16 Dec 2026 UX step 5: Journal + Backtests sit under Strategies › Analysis */
+const NAV5 = { today: 'ideas', mk: 'ideas', mklive: 'ideas', auto: 'auto', topdown: 'auto', tb: 'trade', live: 'trade', basket: 'trade', journal: 'ideas', anl: 'ideas', results: 'ideas', calls: 'ideas' };   /* 16 Dec 2026 UX step 5: Journal + Backtests sit under Strategies › Analysis */
 const nav5 = () => !isClassic() && !document.body.classList.contains('pub');
 const ATH_GRP = { mom: ['brk', 'near', 'mclose', 'gm', 'tracked'], inv: ['imc', 'fund', 'themes', 'fac', 'top', 'pie', 'super'], trd: ['wclose', 'dclose', 'ipo', 'short', 'opt'] };
 const athGrp = () => (state.view === 'inv' ? 'inv' : state.view === 'trd' ? 'trd' : 'mom');
@@ -485,7 +485,7 @@ function show(view) {
   if (view !== 'bg') bgNav(document.body.classList.contains('mode-bg') ? 'explore' : '');
   setTimeout(liveTag, 1500); setTimeout(liveTag, 4000); if (view === 'trends' || view === 'ath' || view === 'trd') setTimeout(livePoll, 800);
   const _sec = vsPaint(view);
-  const _pr = ({ today: loadToday, strat: loadStrat, mk: () => Promise.resolve(loadMarkets()).finally(() => mkLinks($('#view-mk'))), mklive: loadMkLive, live: loadLive, trade: loadTrade, score: loadScore, basket: loadBasket, auto: loadAuto, topdown: loadTopDown, journal: loadJournal, anl: loadAnalysis, trends: loadTrends, ath: loadATH, inv: loadInvest, trd: loadATH, tb: loadTB, oi: loadOI, ratio: loadRatio, results: loadResults, pf: loadPortfolio, bot: loadBottoms, bg: loadBeginner })[view]();
+  const _pr = ({ today: loadToday, strat: loadStrat, mk: () => Promise.resolve(loadMarkets()).finally(() => mkLinks($('#view-mk'))), mklive: loadMkLive, live: loadLive, trade: loadTrade, score: loadScore, basket: loadBasket, auto: loadAuto, topdown: loadTopDown, journal: loadJournal, anl: loadAnalysis, calls: loadCalls, trends: loadTrends, ath: loadATH, inv: loadInvest, trd: loadATH, tb: loadTB, oi: loadOI, ratio: loadRatio, results: loadResults, pf: loadPortfolio, bot: loadBottoms, bg: loadBeginner })[view]();
   if (_sec) Promise.resolve(_pr).catch(() => {}).finally(() => vsDone(_sec));
 }
 
@@ -2809,7 +2809,7 @@ const ANL_BT = { mom: ['Monthly ATH'], tf: ['Trend 9/21'], tb: ['Top Bottom'] };
 async function loadAnalysis() {
   const el = $('#view-anl'); if (!el) return;
   $('#title').textContent = 'Analysis'; $('#asof').textContent = 'live vs backtest · journal · backtests';
-  if (!isOwner()) { el.innerHTML = '<p class="empty">Live results need your server login. Backtest results are under Backtests.</p>'; return; }
+  if (!isOwner()) { el.innerHTML = '<p class="empty">Live results need your server login. Backtest results are under Backtests.</p><div class="anl-go"><button class="more" data-anlgo="calls">Analyst calls · do TV and broker tips work? ›</button></div>'; el.querySelector('[data-anlgo]').addEventListener('click', () => show('calls')); return; }
   loadingIf(el, '<p class="muted pad">Loading live results…</p>');
   let J, D; try { [J, D] = await Promise.all([lvApi('/api/live/pnl', { timeout: 60000 }), (state.curves !== undefined ? state.curves : getJSON(MAIN + 'data/scan/alloc_curves.json', 'alloc curves').then((x) => (state.curves = x)))]); }
   catch (e) { el.innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
@@ -2832,9 +2832,51 @@ async function loadAnalysis() {
     <p class="lv-sub">Real-money results per system next to what the 2017–2026 backtest (after costs) expects. Under about 6 months live is too short to judge a system: a few trades swing it either way.</p>
     <div style="overflow-x:auto"><table class="mini"><thead><tr><th>System</th><th>Trades</th><th>Live result</th><th>Backtest</th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="muted">No live trades yet.</td></tr>'}</tbody></table></div>
     <p class="au3-foot">Total live, Angel books: ${rs((T.real || 0) + (T.unreal || 0))} (booked ${rs(T.real)} · open ${rs(T.unreal)}). Top Bottom's backtest is Bank Nifty futures 1 lot; the live Top Bottom row adds every Top Bottom bot (India and MCX), including the retired stock-futures ones.</p>
-    <div class="anl-go"><button class="more" data-anlgo="journal">Journal · every live trade, per system ›</button><button class="more" data-anlgo="results">Backtests · every system and the paper book ›</button></div>
+    <div class="anl-go"><button class="more" data-anlgo="journal">Journal · every live trade, per system ›</button><button class="more" data-anlgo="results">Backtests · every system and the paper book ›</button><button class="more" data-anlgo="calls">Analyst calls · do TV and broker tips work? ›</button></div>
     <p class="au3-foot">Research notes (what was tested, kept or dropped) stay in your private Claude Project, not in this public app.</p></div>`;
   el.querySelectorAll('[data-anlgo]').forEach((b) => b.addEventListener('click', () => show(b.dataset.anlgo)));
+}
+/* 17 Dec 2026: analyst / brokerage call log (tools/calls_daily.py, 4 runs a day). Every call found in ET, Mint, Moneycontrol, CNBC TV18 and
+   Business Standard articles, scored the same way: buy at the next open, out at their stop or target, else at the horizon close. */
+const CL = { g: 'who', hz: '' };
+async function loadCalls() {
+  const el = $('#view-calls'); if (!el) return;
+  $('#title').textContent = 'Analyst calls'; $('#asof').textContent = 'TV, newspaper and brokerage calls, scored';
+  loadingIf(el, '<p class="muted pad">Loading the call log…</p>');
+  let D; try { D = await getJSON(MAIN + 'data/calls/log.json', 'calls log'); } catch (e) { el.innerHTML = `<p class="empty">The call log isn't there yet (${esc(e.message)}). It fills four times a day.</p>`; return; }
+  const all = (D.calls || []).filter((c) => c.status !== 'bad' && (!CL.hz || c.hz === CL.hz));
+  const fin = all.filter((c) => ['target', 'stop', 'time'].includes(c.status)), open = all.filter((c) => !c.status || c.status === 'open');
+  const HZN = { short: 'Days (5 sessions)', mid: 'Weeks (20 sessions)', long: 'Months (120 sessions)' };
+  const key = (c) => (CL.g === 'who' ? c.who : CL.g === 'firm' ? (c.firm || c.who) : CL.g === 'src' ? c.src : HZN[c.hz] || c.hz);
+  const G = {}; all.forEach((c) => { const k = key(c) || 'unnamed'; (G[k] || (G[k] = { k, f: [], o: 0 })); if (['target', 'stop', 'time'].includes(c.status)) G[k].f.push(c); else if (!c.status || c.status === 'open') G[k].o++; });
+  const avg = (a, f) => (a.length ? a.reduce((s, x) => s + (+f(x) || 0), 0) / a.length : null);
+  const pc = (v) => (v == null ? '–' : `<span class="${v < 0 ? 'down' : 'up'}">${v >= 0 ? '+' : '−'}${fmt(Math.abs(v), 1)}%</span>`);
+  const rows = Object.values(G).sort((a, b) => (b.f.length >= 10) - (a.f.length >= 10) || (avg(b.f, (x) => x.vs) ?? -99) - (avg(a.f, (x) => x.vs) ?? -99) || b.o - a.o).map((g) => {
+    const n = g.f.length, few = n < 10;
+    return `<tr${few ? ' class="muted"' : ''}><td><b>${esc(g.k)}</b></td><td>${n}${g.o ? ` <span class="muted">+ ${g.o} open</span>` : ''}</td>
+      <td>${n ? fmt(g.f.filter((x) => x.ret > 0).length / n * 100, 0) + '%' : '–'}</td><td>${n ? pc(avg(g.f, (x) => x.ret)) : '–'}</td>
+      <td>${n ? fmt(g.f.filter((x) => x.status === 'target').length / n * 100, 0) + '% / ' + fmt(g.f.filter((x) => x.status === 'stop').length / n * 100, 0) + '%' : '–'}</td>
+      <td>${n ? pc(avg(g.f, (x) => x.vs)) : '–'}</td></tr>`; }).join('');
+  const dt = (s) => (s ? new Date(s).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : '–');
+  const px = (v) => (v == null ? '–' : fmt(v, v >= 1000 ? 0 : 1, 'en-IN'));
+  const ST = { target: 'target hit', stop: 'stopped', time: 'time up', open: 'open' };
+  const recent = all.slice().sort((a, b) => (b.at > a.at ? 1 : -1)).slice(0, 40).map((c) => `<tr><td>${dt(c.at)}</td><td><b>${esc(c.sym)}</b> <span class="${c.side === 'SELL' ? 'down' : 'up'}">${c.side === 'SELL' ? 'sell' : 'buy'}</span>
+      <div class="muted" style="font-size:12px">${esc(c.who)}${c.firm && c.firm !== c.who ? ' · ' + esc(c.firm) : ''} · <a href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.src)}</a></div></td>
+      <td>${px(c.entry || c.px0)} → ${px(c.target)}${c.stop ? `<div class="muted" style="font-size:12px">stop ${px(c.stop)}</div>` : ''}</td>
+      <td>${ST[c.status || 'open'] || '–'}<div style="font-size:12px">${c.ret != null ? pc(c.ret) : '<span class="muted">from next open</span>'}</div></td></tr>`).join('');
+  const since = (D.calls || []).reduce((m, c) => (c.at < m ? c.at : m), '9999');
+  el.innerHTML = `<div class="card anl">
+    <h3>Who is worth listening to</h3>
+    <p class="lv-sub">Every stock call in Economic Times, Mint, Moneycontrol, CNBC TV18 and Business Standard articles since ${dt(since)} (checked four times a day), scored one way: buy at the next session's open, out at their stop or target if hit, otherwise at the close after the call's horizon. 0.4% cost taken off. <b>vs Nifty 500</b> is the return minus the index over the same days, so a rising market doesn't flatter anyone. Grey rows have under 10 finished calls: too few to judge.</p>
+    <div class="seg" role="tablist" style="flex-wrap:wrap" id="clg">${[['who', 'Analyst'], ['firm', 'Brokerage'], ['src', 'Outlet'], ['hz', 'Horizon']].map(([k, t]) => `<button data-g="${k}" aria-selected="${CL.g === k}">${t}</button>`).join('')}</div>
+    <div class="seg" role="tablist" style="flex-wrap:wrap;margin-top:6px" id="clh">${[['', 'All horizons'], ['short', 'Days'], ['mid', 'Weeks'], ['long', 'Months']].map(([k, t]) => `<button data-h="${k}" aria-selected="${CL.hz === k}">${t}</button>`).join('')}</div>
+    <div style="overflow-x:auto"><table class="mini"><thead><tr><th></th><th>Finished</th><th>Made money</th><th>Avg return</th><th>Target / stop hit</th><th>vs Nifty 500</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="6" class="muted">No calls logged yet.</td></tr>'}</tbody></table></div>
+    <p class="au3-foot">${fin.length} finished · ${open.length} open. Horizons: “today / tomorrow” calls 5 sessions, short-term and swing calls 20, long-term and brokerage ratings 120.</p></div>
+    <div class="card anl"><h3>Latest calls</h3><div style="overflow-x:auto"><table class="mini"><thead><tr><th>Date</th><th>Call</th><th>Entry → target</th><th>Result</th></tr></thead><tbody>${recent}</tbody></table></div>
+    <p class="au3-foot">The 2-year look-back (Dec 2024–Dec 2026, headlines only): brokerage long-term calls beat the Nifty 500 by about 3.5%; short-term “stocks to buy today” and 20-day tips did not beat the index.</p></div>`;
+  el.querySelectorAll('#clg button').forEach((b) => b.addEventListener('click', () => { CL.g = b.dataset.g; loadCalls(); }));
+  el.querySelectorAll('#clh button').forEach((b) => b.addEventListener('click', () => { CL.hz = b.dataset.h; loadCalls(); }));
 }
 async function loadJournal() {
   const el = $('#view-journal'); if (!el) return;

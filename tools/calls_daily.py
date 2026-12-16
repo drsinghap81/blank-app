@@ -155,16 +155,17 @@ def num(s):
         return None
 
 
-def horizon(s, has_stop, broker):
-    s = s.lower()
-    if re.search(r"\bintraday\b|\btoday\b|\bday trad", s):
-        return "short"
-    if re.search(r"\btomorrow\b|\b(monday|tuesday|wednesday|thursday|friday)\b", s) and not re.search(r"short[- ]term|swing|positional|near[- ]term", s):
-        return "short"
-    if re.search(r"long[- ]term|12[- ]month|one year|1-year|\b(fy2[6-9]|fy3\d)\b|initiat|coverage|upgrad|downgrad|outperform|overweight|underweight|"
-                 r"underperform|rating", s) or (broker and not has_stop):
+def horizon(head, ctx, has_stop, broker):
+    """head = headline + article intro (sets the article's horizon); ctx = the words around this stock."""
+    h, c = head.lower(), ctx.lower()
+    if (broker and not has_stop) or re.search(r"long[- ]term|12[- ]month|one year|1-year|\b(fy2[6-9]|fy3\d)\b|initiat|coverage|upgrad|downgrad|"
+                                              r"outperform|overweight|underweight|underperform|\brating\b", c):
         return "long"
-    if re.search(r"short[- ]term|near[- ]term|swing|positional|\bweeks?\b|momentum pick", s) or has_stop:
+    if re.search(r"\bintraday\b|\btoday\b|\bday trad", h):
+        return "short"
+    if re.search(r"\btomorrow\b|\b(monday|tuesday|wednesday|thursday|friday)\b", h) and not re.search(r"short[- ]term|swing|positional|near[- ]term", h):
+        return "short"
+    if re.search(r"short[- ]term|near[- ]term|swing|positional|\bweeks?\b|momentum pick", h + " " + c) or has_stop:
         return "mid"
     return "long"
 
@@ -233,7 +234,7 @@ def extract(art, text, N, who_names):
         firm = fb[-1][1] if fb else fa[0][1] if fa else None
         who = person or firm or "unnamed"
         broker = (firm and not person) or bool(re.search(r"brokerage|upgrad|downgrad|initiat|coverage|outperform|overweight", ctx, re.I))
-        hz = horizon(title + " " + text[max(0, p - 60):e] + " " + w[:mt.end() + 80], sl is not None, broker)
+        hz = horizon(title + " " + text[:600], text[max(0, p - 60):e] + " " + w[:mt.end() + 80], sl is not None, broker)
         calls.append(dict(sym=sym, side=side, entry=en, target=tg, stop=sl, hz=hz, who=who, firm=firm))
     seen, out = set(), []
     for c in calls:                                                                  # one call per stock per article
@@ -284,7 +285,9 @@ def score(log):
             continue
         sg = 1 if c["side"] == "BUY" else -1
         o = float(x.Open.iloc[i]); n = HZ[c["hz"]]; tg, sl = c.get("target"), c.get("stop")
-        if not tg or not (0.5 < tg / o < 3) or (tg > o) != (sg > 0) and c["hz"] != "long":
+        lo_, hi_ = (0.6, 1.8) if c["hz"] == "long" else (0.85, 1.25)
+        en = c.get("entry")
+        if not tg or not (lo_ < tg / o < hi_) or (c["hz"] != "long" and ((tg > o) != (sg > 0) or (en and abs(en / o - 1) > 0.08))):
             c["status"] = "bad"; c["note"] = "target does not fit the price - left out"; continue
         if sl and not (0.5 < sl / o < 1.5):
             sl = None
@@ -311,7 +314,7 @@ def main():
         D = json.load(open(OUT))
     except Exception:  # noqa: BLE001
         D = {"calls": [], "seen": []}
-    seen = set(D.get("seen", []))
+    seen = D.get("seen") if isinstance(D.get("seen"), dict) else {}
     reg = json.load(open(REG))
     who_names = set(reg) | set(D.get("mined", {}))
     N = CT.names()
@@ -325,7 +328,7 @@ def main():
         h = get(a["link"]); time.sleep(0.7)
         if not h:
             continue
-        seen.add(a["link"])
+        seen[a["link"]] = a["at"].date().isoformat()
         text = body_text(h)
         for m in TITLE_RX.finditer(text):                                          # "Nagaraj Shetti of HDFC Securities"
             nm = m.group(1)
@@ -338,7 +341,7 @@ def main():
             D["calls"].append(c); new += 1
     print(f"R| new calls logged: {new}; total {len(D['calls'])}", flush=True)
     score(D["calls"])
-    D.update(asof=datetime.now(IST).isoformat(timespec="minutes"), seen=sorted(seen)[-4000:], mined=mined,
+    D.update(asof=datetime.now(IST).isoformat(timespec="minutes"), seen={k: v for k, v in seen.items() if v >= str(date.today() - timedelta(days=10))}, mined=mined,
              method="Buy at the next session's open after the article; out at the stop or target if hit (stop first when both in one day), "
                     "else at the close after 5 / 20 / 120 sessions (today-tomorrow / short-mid term / long term or brokerage rating). "
                     "0.4% cost. vs = return minus the Nifty 500 over the same days.")
