@@ -2455,8 +2455,42 @@ def journal_fix(body: JFix, _=Depends(auth)):
     return dict(ok=True)
 
 
+_PLANC = {"t": 0.0, "d": None, "busy": False}
+PLAN_FRESH, PLAN_MAX = 20, (0 if ENV.get("MOCK_BROKER") == "1" else 120)   # 16 Dec 2026: answer from a plan up to 2 min old (tests: off)
+
+
+@app.middleware("http")
+async def _plan_cache_bust(request: Request, call_next):
+    """any change (POST / PUT / DELETE) makes the next plan read compute fresh"""
+    if request.method not in ("GET", "HEAD", "OPTIONS"):
+        _PLANC["t"] = 0.0
+    return await call_next(request)
+
+
+def _plan_refresh():
+    try:
+        d = _plan_compute(); _PLANC.update(t=time.time(), d=d)
+    except Exception as ex:  # noqa: BLE001
+        log("plan_cache_error", error=str(ex)[:160])
+    finally:
+        _PLANC["busy"] = False
+
+
 @app.get("/api/plan")
-def get_plan(_=Depends(auth)):
+def get_plan(fresh: int = 0, _=Depends(auth)):
+    """16 Dec 2026 (Amritpal: "Loading time is still there" - Today took ~10 s, nearly all of it the journal sync): the page gets the last
+    plan if it is under 2 minutes old (and under 20 s: no refresh; older: refreshed in the background for the next view). Orders and
+    sells never use this - they compute their own. ?fresh=1 or any change on the server computes it now."""
+    _HB["plan_seen"] = time.time(); age = time.time() - _PLANC["t"]
+    if not fresh and _PLANC["d"] is not None and age < PLAN_MAX:
+        if age > PLAN_FRESH and not _PLANC["busy"]:
+            _PLANC["busy"] = True; threading.Thread(target=_plan_refresh, daemon=True).start()
+        return dict(_PLANC["d"], cache_age=int(age))
+    d = _plan_compute(); _PLANC.update(t=time.time(), d=d)
+    return dict(d, cache_age=0)
+
+
+def _plan_compute():
     """26 Nov 2026 (Amritpal: "how to reduce this time"): the page view uses an account read up to 90 s old (the background loop keeps
     it warm for 15 minutes after the app was opened); every ORDER still reads Angel fresh. Step times go to /api/health (plan_ms)."""
     t0 = time.time(); _HB["plan_seen"] = t0
@@ -3458,6 +3492,22 @@ def markets_live(body: MLive, _=Depends(auth)):
     syms = sorted({re.sub(r"[^A-Z0-9&-]", "", s.upper()) for s in body.symbols if s})[:1500]
     now = time.time(); t = ist_now()
     stale = [s for s in syms if s not in _ML["q"] or now - _ML["t"] > 60]
+    # 16 Dec 2026 (Amritpal: "Loading time is still there" - this read took ~6.5 s): when every asked symbol has a price under 10 minutes
+    # old, answer now and refresh the whole set in the background for the next view
+    if stale and _ML["q"] and now - _ML["t"] < 600 and all(s in _ML["q"] for s in syms):
+        if not _ML.get("busy"):
+            _ML["busy"] = True
+
+            def _bg(ss=list(syms)):
+                try:
+                    Q = broker.quotes(ss); _ML["q"].update({k: (v["ltp"], v["prev"]) for k, v in Q.items() if v.get("ltp")}); _ML["t"] = time.time()
+                    _ML["idx"] = broker.index_board(); _ML["it"] = time.time()
+                except Exception as ex:  # noqa: BLE001
+                    log("mlive_bg_error", error=str(ex)[:160])
+                finally:
+                    _ML["busy"] = False
+            threading.Thread(target=_bg, daemon=True).start()
+        stale = []
     if stale:
         try:
             Q = broker.quotes(stale if now - _ML["t"] <= 60 else syms)
@@ -3471,7 +3521,8 @@ def markets_live(body: MLive, _=Depends(auth)):
             _ML["idx"] = broker.index_board(); _ML["it"] = now
         except Exception:  # noqa: BLE001
             pass
-    return dict(at=t.isoformat(timespec="seconds"), market_open=market_open(t), q={s: _ML["q"][s] for s in syms if s in _ML["q"]}, idx=_ML["idx"])
+    return dict(at=t.isoformat(timespec="seconds"), market_open=market_open(t), q={s: _ML["q"][s] for s in syms if s in _ML["q"]}, idx=_ML["idx"],
+                age=int(time.time() - _ML["t"]) if _ML["t"] else None)
 
 
 @app.get("/api/quotes")

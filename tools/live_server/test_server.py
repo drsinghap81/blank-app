@@ -3471,3 +3471,20 @@ def test_swap_preview(tmp_path):
     J = A.journal(); J["TCS"] = dict(system="Monthly ATH", state="open", qty=10, since="2026-10-01", entry=100.0); A.save_journal(J); A._acc["d"] = None
     r = c.get("/api/swap/preview?weeks=4&pct=10", headers=h).json()       # mock price 100 -> 0% from entry, held 10+ weeks
     assert [x["symbol"] for x in r["stalled"]] == ["TCS"] and r["stalled"][0]["book"] == "Momentum" and abs(r["stalled"][0]["gain"]) < 0.01
+
+
+def test_plan_cache(tmp_path):
+    """16 Dec 2026: /api/plan answers from a plan up to 2 min old; any POST makes the next read fresh; ?fresh=1 forces it."""
+    A, c = client(tmp_path)
+    h = {"Authorization": "Bearer " + c.post("/api/login", json={"password": "pw"}).json()["token"]}
+    A.PLAN_MAX = 120; A._PLANC.update(t=0.0, d=None)
+    try:
+        assert c.get("/api/plan", headers=h).json()["cache_age"] == 0
+        A._PLANC["t"] -= 5
+        assert c.get("/api/plan", headers=h).json()["cache_age"] >= 5          # served from the cache
+        c.post("/api/swap", json=dict(on=False), headers=h)                    # any change busts it
+        assert c.get("/api/plan", headers=h).json()["cache_age"] == 0
+        A._PLANC["t"] -= 5
+        assert c.get("/api/plan?fresh=1", headers=h).json()["cache_age"] == 0
+    finally:
+        A.PLAN_MAX = 0
