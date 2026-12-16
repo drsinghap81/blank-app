@@ -38,7 +38,7 @@ def episodes(nif, th):
     cur = None; low = None; turn_i = None; peak_i = None
     for t in range(60, n):
         if cur is None and c[t] <= pk252[t] * (1 - th):
-            peak_i = t - 251 + int(np.argmax(c[max(0, t - 251):t + 1])); cur = D[peak_i]; low = c[t]; turn_i = None
+            b0 = max(0, t - 251); peak_i = b0 + int(np.argmax(c[b0:t + 1])); cur = D[peak_i]; low = c[t]; turn_i = None
         if cur is not None:
             if c[t] >= c[peak_i] and t > peak_i:                      # back at the old high: correction over
                 cur = None; continue
