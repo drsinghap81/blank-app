@@ -1,19 +1,20 @@
 {
- "generated": "2026-12-15T13:18+00:00",
- "asof": "2026-12-15",
+ "generated": "2026-12-16T08:00+00:00",
+ "asof": "2026-12-14",
  "market": "UK",
  "ema": 9,
  "rows": [
   {
    "symbol": "FTSE 250",
    "index": true,
-   "status": "left below",
+   "status": "riding",
    "signal": "2026-12-03",
    "signal_close": 24383.8,
-   "gain": -1.2,
-   "days": 8,
-   "ema": 24260.82,
-   "close": 24087.52
+   "gain": -0.7,
+   "days": 7,
+   "ema": 24304.15,
+   "close": 24215.3,
+   "low": 24215.3
   },
   {
    "symbol": "MRO",
@@ -21,11 +22,11 @@
    "status": "riding",
    "signal": "2026-11-10",
    "signal_close": 479.1,
-   "gain": 44.2,
-   "days": 25,
-   "ema": 628.82,
-   "close": 691.0,
-   "low": 688.0
+   "gain": 46.1,
+   "days": 24,
+   "ema": 613.27,
+   "close": 700.0,
+   "low": 685.2
   },
   {
    "symbol": "CTEC",
@@ -33,11 +34,11 @@
    "status": "riding",
    "signal": "2026-09-30",
    "signal_close": 217.0,
-   "gain": 35.4,
-   "days": 54,
-   "ema": 287.78,
-   "close": 293.8,
-   "low": 291.4
+   "gain": 34.4,
+   "days": 53,
+   "ema": 286.27,
+   "close": 291.6,
+   "low": 289.6
   },
   {
    "symbol": "BA",
@@ -45,11 +46,11 @@
    "status": "riding",
    "signal": "2026-11-26",
    "signal_close": 1896.0,
-   "gain": 13.3,
-   "days": 13,
-   "ema": 2097.38,
-   "close": 2148.0,
-   "low": 2121.0
+   "gain": 12.2,
+   "days": 12,
+   "ema": 2084.73,
+   "close": 2127.0,
+   "low": 2086.0
   },
   {
    "symbol": "VOD",
@@ -57,11 +58,11 @@
    "status": "riding",
    "signal": "2026-12-08",
    "signal_close": 109.05,
-   "gain": 10.7,
-   "days": 5,
-   "ema": 113.63,
-   "close": 120.7,
-   "low": 119.35
+   "gain": 9.8,
+   "days": 4,
+   "ema": 111.86,
+   "close": 119.75,
+   "low": 115.95
   },
   {
    "symbol": "IAG",
@@ -69,11 +70,11 @@
    "status": "riding",
    "signal": "2026-11-04",
    "signal_close": 436.25,
-   "gain": 6.2,
-   "days": 29,
-   "ema": 459.5,
-   "close": 463.4,
-   "low": 459.2
+   "gain": 7.1,
+   "days": 28,
+   "ema": 458.53,
+   "close": 467.2,
+   "low": 467.1
   },
   {
    "symbol": "HSX",
@@ -81,11 +82,11 @@
    "status": "riding",
    "signal": "2026-10-30",
    "signal_close": 1879.0,
-   "gain": 5.5,
-   "days": 32,
-   "ema": 1991.81,
-   "close": 1983.0,
-   "low": 1980.0
+   "gain": 6.1,
+   "days": 31,
+   "ema": 1994.01,
+   "close": 1993.0,
+   "low": 1972.0
   },
   {
    "symbol": "DPLM",
@@ -93,11 +94,11 @@
    "status": "riding",
    "signal": "2026-12-01",
    "signal_close": 6890.0,
-   "gain": 3.9,
-   "days": 10,
-   "ema": 7136.75,
-   "close": 7160.0,
-   "low": 7110.0
+   "gain": 4.9,
+   "days": 9,
+   "ema": 7130.94,
+   "close": 7225.0,
+   "low": 7190.0
   },
   {
    "symbol": "BT-A",
@@ -106,22 +107,10 @@
    "signal": "2026-12-07",
    "signal_close": 214.0,
    "gain": 3.5,
-   "days": 6,
-   "ema": 215.98,
-   "close": 221.39,
-   "low": 221.0
-  },
-  {
-   "symbol": "AAF",
-   "index": false,
-   "status": "riding",
-   "signal": "2026-12-03",
-   "signal_close": 279.2,
-   "gain": 3.1,
-   "days": 8,
-   "ema": 283.59,
-   "close": 287.8,
-   "low": 286.54
+   "days": 5,
+   "ema": 214.63,
+   "close": 221.4,
+   "low": 220.1
   },
   {
    "symbol": "INF",
@@ -129,11 +118,11 @@
    "status": "riding",
    "signal": "2026-12-02",
    "signal_close": 878.4,
-   "gain": 1.4,
-   "days": 9,
-   "ema": 890.53,
-   "close": 890.6,
-   "low": 889.4
+   "gain": 2.8,
+   "days": 8,
+   "ema": 890.51,
+   "close": 903.4,
+   "low": 899.4
   }
  ],
  "test": "Tested 2007\u201326: indices +0.30% vs +0.32% holding any 16 days; top-50 stocks +0.03% vs +0.40%. No edge in the UK: reference only.",
