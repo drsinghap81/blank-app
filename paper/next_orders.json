@@ -1,46 +1,43 @@
 {
   "BANKNIFTY": {
-    "date": "2026-12-15 00:00:00",
-    "close": 64481.8,
-    "prev_top": 64816.0,
+    "date": "2026-12-16 00:00:00",
+    "close": 63508.8,
+    "prev_top": 64481.8,
     "prev_bottom": 64438.4,
-    "position": "LONG from 64,841.00 (2026-12-15)",
+    "position": "SHORT from 64,152.00 (2026-12-16)",
     "orders": [
-      "HOLD long. Stop: Sell below 64,413 \u2014 system point (exit & REVERSE)",
-      "Move SL to breakeven (64,841) once price reaches 66,138",
+      "HOLD short. Stop: Buy above 64,507 \u2014 system point (exit & REVERSE)",
+      "Move SL to breakeven (64,152) once price reaches 62,869",
       "Gap > 1% beyond a level at the open: exit only, no new trade (let the market settle)"
     ],
     "lines": {
-      "Entry": 64841.0,
-      "Stop-loss (reverse)": 64413.4,
-      "Breakeven trigger": 66137.82
+      "Entry": 64152.0,
+      "Stop-loss (reverse)": 64506.8,
+      "Breakeven trigger": 62868.96
     },
-    "open_pnl": -359.2,
+    "open_pnl": 643.2,
     "breakeven_active": "False",
     "futures_contract_expiry": "2026-12-29",
     "lot_size": 30,
-    "spot_close": 64081.75
+    "spot_close": 63250.95
   },
   "NIFTY": {
-    "date": "2026-12-15 00:00:00",
-    "close": 26025.6,
-    "prev_top": 26016.7,
+    "date": "2026-12-16 00:00:00",
+    "close": 25733.2,
+    "prev_top": 26025.6,
     "prev_bottom": 25932.8,
-    "position": "LONG from 26,125.20 (2026-12-14)",
+    "position": "FLAT",
     "orders": [
-      "HOLD long. Stop: Sell below 25,921 \u2014 system point (exit & REVERSE)",
-      "Move SL to breakeven (26,125) once price reaches 26,648",
+      "Buy above +12 @ 26,038 (Prev Top 26,025.60); if triggers keep 1% SL at 25,777",
+      "(long only \u2014 no sell trades)",
       "Gap > 1% beyond a level at the open: exit only, no new trade (let the market settle)"
     ],
     "lines": {
-      "Entry": 26125.2,
-      "Stop-loss (reverse)": 25920.8,
-      "Breakeven trigger": 26647.704
+      "Buy above": 26037.6,
+      "Buy SL (1st day)": 25777.224
     },
-    "open_pnl": -99.6,
-    "breakeven_active": "False",
     "futures_contract_expiry": "2026-12-29",
     "lot_size": 65,
-    "spot_close": 25900.6
+    "spot_close": 25666.7
   }
 }

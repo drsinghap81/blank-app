@@ -1,10 +1,10 @@
 {
-  "trades": 14,
-  "closed": 12,
+  "trades": 15,
+  "closed": 14,
   "winners": 3,
-  "losers": 9,
-  "realised_net": 247346.0,
-  "open_mtm_net": -30820.0,
-  "updated_ist": "2026-12-16 13:11",
+  "losers": 11,
+  "realised_net": 189874.0,
+  "open_mtm_net": 36667.0,
+  "updated_ist": "2026-12-17 03:25",
   "start_date": "2026-10-19"
 }
