@@ -1955,8 +1955,8 @@ async function adoptCard(load) {
 
 /* Server card (11 Nov 2026): is the server healthy, which code is it on, and Update / Restart buttons (the root watchdog
    on the server acts on them within a minute). The watchdog also restarts a stuck server by itself. */
-async function srvCard() {
-  const box = $('#srvcard'); if (!box) return;
+async function srvCard(box = $('#srvcard')) {   /* 16 Dec 2026: also drawn on Auto (Full view left the bar) */
+  if (!box) return;
   const t0 = performance.now(); let h = null, err = '';
   try { h = await lvApi('/api/health', { timeout: 20000 }); } catch (e) { err = e.name === 'AbortError' ? 'no answer in 20 s' : e.message; }
   const ms = Math.round(performance.now() - t0);
@@ -1975,12 +1975,12 @@ async function srvCard() {
     box.querySelector('#srvgo').textContent = a === 'update' ? 'Update now (~10 s offline)' : a === 'tbrestart' ? 'Restart the bot (it re-checks Angel)' : 'Restart (~10 s offline)'; box.querySelector('#srvpw').focus(); };
   box.querySelector('#srvgo').addEventListener('click', async () => { const a = pend; if (!a) return;
     const pw = box.querySelector('#srvpw').value, c = box.querySelector('#srvcf').value;
-    try { const j = await lvApi('/api/admin', { method: 'POST', body: JSON.stringify({ action: a, password: pw, confirm: c }), timeout: 30000 }); arm.hidden = true; srvWait(); setTimeout(srvCard, 75000); }
+    try { const j = await lvApi('/api/admin', { method: 'POST', body: JSON.stringify({ action: a, password: pw, confirm: c }), timeout: 30000 }); arm.hidden = true; srvWait(); setTimeout(() => srvCard(box), 75000); }
     catch (e) { alertMsg(/404|unknown action/.test(e.message) ? 'Your server needs the new code for this button: tap Update now first, wait about 2 minutes, then try again.' : e.message); } });
   box.querySelector('#srvupd').addEventListener('click', () => act('update'));
   box.querySelector('#srvrst').addEventListener('click', () => act('restart'));
   box.querySelector('#srvtb').addEventListener('click', () => act('tbrestart'));
-  box.querySelector('#srvchk').addEventListener('click', srvCard);
+  box.querySelector('#srvchk').addEventListener("click", () => srvCard(box));
 }
 
 /* 24 Nov 2026 (Amritpal: set up moomoo's API from the phone): Connect moomoo. The server installs moomoo OpenD (its API gateway)
@@ -3358,6 +3358,7 @@ async function loadAuto(snap) {
     <div class="au3-kill"><button class="au2-big stop" id="aukbots">Square off bot positions</button><button class="au2-big stop" id="aukstk">Exit all stocks · keep F&amp;O</button><button class="au2-big stop kill" id="aukall">⛔ Kill switch</button></div>
     <p class="au3-foot">Square off: closes only what the bots hold (Top Bottom, Turtle, option trader), cancels their orders, turns them off. Kill switch: pauses everything, cancels EVERY order and GTT on Angel and closes every futures, options, MCX and intraday position; your delivery holdings are kept unless you choose to sell them too. Exit all stocks: sells every delivery holding and today's stock buys, cancels stock orders and GTTs, turns stock automation off - every F&amp;O, options and MCX trade and bot keeps running. All three show the list first and need your password.</p>
     <details class="au4-off" id="au5hist"><summary>Bot trades &amp; history</summary><div id="aubt"></div></details>
+    <details class="au4-off" id="ausrv"><summary>Server · Update now / Restart</summary><div id="ausrvc"></div></details>
     <p class="au3-foot au-more">More: <button class="lv-link" data-aumore="live">Full view (every list in one page)</button> · <button class="lv-link" data-aumore="tb">Bot charts (Top Bottom)</button> · <button class="lv-link" data-aumore="topdown">Top-down</button></p></div></div>`;
   { const envGo2 = async (body) => { try { const r = await lvApi('/api/mm/env', { method: 'POST', body: JSON.stringify(body) }); alertMsg(r.msg, true); loadAuto(); } catch (e) { alertMsg(e.message); } };
     el.querySelectorAll('[data-mmenvgo]').forEach((b) => b.addEventListener('click', () => { const g = b.dataset.mmenvgo;
@@ -3365,6 +3366,7 @@ async function loadAuto(snap) {
     el.querySelectorAll('[data-mmenvback]').forEach((b) => b.addEventListener('click', () => envGo2({ env: 'SIMULATE' }))); }
   mmHoldFill(el); auHealthFill(el, sel.filter(isOn)); auPlFill(el);
   el.querySelectorAll('[data-aumore]').forEach((b) => b.addEventListener('click', () => show(b.dataset.aumore)));
+  { const d = el.querySelector('#ausrv'); if (d) d.addEventListener('toggle', () => { if (d.open) srvCard(el.querySelector('#ausrvc')); }); }
   el.querySelectorAll('details.au3-g').forEach((d) => d.addEventListener('toggle', () => { try { const v = JSON.parse(localStorage.getItem('td.auG') || '{}'); v[d.dataset.g] = d.open; localStorage.setItem('td.auG', JSON.stringify(v)); } catch (e) { /* */ } }));
   { const ck = () => [...el.querySelectorAll('[data-ck]:checked')].map((x) => x.dataset.ck);
     const upd = () => { const n = ck().length; el.querySelector('#au5on').disabled = !n; el.querySelector('#au5off').disabled = !n;
