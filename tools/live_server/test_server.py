@@ -3580,3 +3580,57 @@ def test_opt_trader_no_liq_gate(tmp_path):
         assert o1["status"] == "cancelled" and o2["price"] > o1["price"] and o2["price"] <= min(t0["limit"], t0["trigger"] + 0.5) + 1e-9
     finally:
         O.CFG["lull"] = lull; O.now_ist = now0; O.CFG["exit"] = ex0
+
+
+def test_crypto_st4():
+    """17 Dec 2026: Supertrend 4-hour + daily EMA50 bot - opens only when the wanted side changes, closes / reverses at the next 4-hour
+    open, the safety stop trails and mirrors to CoinDCX, after a stop it waits for the next change; only one live bot per coin."""
+    import tempfile
+    import time as _time
+    import crypto_st4 as S
+    up = [100 + i for i in range(30)]; dn = [130 - i for i in range(30)]
+    d, line, atr = S.supertrend([x + 1 for x in up + dn], [x - 1 for x in up + dn], up + dn)
+    assert d[:10] == [0] * 10 and d[25] == 1 and d[-1] == -1 and line[25] < up[25] and line[-1] > dn[-1]
+
+    class F:
+        def __init__(s): s.orders = []; s.pos = None; s.stops = []
+        def has_keys(s): return True
+        def usdtinr(s): return 90.0
+        def candles(s, *a): return []
+        def market(s, pair, side, q, lev): s.orders.append(side); s.pos = dict(id="P1", active_pos=q, avg_price=1000)
+        def position(s, pair): return s.pos
+        def set_stop(s, pid, st): s.stops.append(st)
+        def exit(s, pid): s.orders.append("exit"); s.pos = None
+    dx = F(); bot = S.CryptoST4(tempfile.mkdtemp(), dcx=dx)
+    bot.st["live"] = {"ETH": dict(on=True, inr=10000, lev=1)}
+    t0 = 1_800_000_000 // 14400 * 14400; ts = [t0 + k * 14400 for k in range(7)]
+    want = [0, 1, 1, 1, -1, 0, 0]
+    bot.bars["ETH"] = dict(t=ts, o=[1000] * 7, h=[1010] * 7, l=[990] * 7, c=[1000] * 7, d=[1, 1, 1, 1, -1, -1, -1], f=[-1, 1, 1, 1, -1, 1, 1],
+                           fc=[1000] * 7, fe=[990] * 7, line=[950, 950, 960, 970, 1050, 1050, 1050], atr=[10] * 7, want=want)
+    C = dict(pos=None, trades=[], n=0, wins=0, equity=100000.0)
+    now = int(_time.time())
+    bot._bar_close("ETH", C, ts[0], now, 1000)
+    assert C["pos"] is None                                     # nothing wanted
+    bot._bar_close("ETH", C, ts[1], now, 1000)
+    assert C["pos"]["side"] == 1 and C["pos"]["stop"] == 940 and dx.orders == ["buy"] and dx.stops == [940]
+    bot._bar_close("ETH", C, ts[2], now, 1001)
+    assert C["pos"]["stop"] == 950 and dx.stops[-1] == 950      # trailed up with the line
+    bot._minute("ETH", C, now, 1000, 1002, 949)                 # the safety stop is hit
+    assert C["pos"] is None and C["trades"][-1]["why"] == "Safety stop" and dx.orders[-1] == "exit"
+    bot._bar_close("ETH", C, ts[3], now, 1000)
+    assert C["pos"] is None                                     # still long-wanted: waits for the next change
+    bot._bar_close("ETH", C, ts[4], now, 1000)
+    assert C["pos"]["side"] == -1 and C["pos"]["stop"] == 1060 and dx.orders[-1] == "sell"
+    bot._bar_close("ETH", C, ts[5], now, 1020)
+    assert C["pos"] is None and C["trades"][-1]["why"] == "Daily EMA50 filter turned" and dx.orders[-1] == "exit"
+    assert C["want"] == 0 and C["filt"] == 1 and C["st_dir"] == -1
+
+
+def test_crypto_st4_one_live_per_coin(tmp_path):
+    """17 Dec 2026: the Supertrend bot shares the one-live-bot-per-coin rule with the other crypto bots."""
+    A, c = client(tmp_path)
+    tok = c.post("/api/login", json={"password": "pw"}).json()["token"]; h = {"Authorization": "Bearer " + tok}
+    A.kb4_job().st.setdefault("live", {})["BTC"] = dict(on=True, inr=10000, lev=1)
+    r = c.post("/api/crypto_bot/live", headers=h, json=dict(bot="st4", coin="BTC", live=True, inr=10000, lev=1, password="pw", confirm="LIVE"))
+    assert r.status_code == 409 and "Kalman 4-hour" in r.json()["detail"]
+    r = c.get("/api/crypto_st4", headers=h); assert r.status_code == 200 and "Supertrend" in r.json()["rules"]
