@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-16T18:26+00:00",
+"generated": "2026-12-17T02:26+00:00",
 "asof": "2026-12-16",
 "market": "NSE",
 "regime": {
@@ -58,11 +58,11 @@
 "kind": "stock",
 "typ": "DB",
 "status": "breakout",
-"close": 565.0499877929688,
+"close": 565.05,
 "neck": 572.1500244140625,
-"to_neck_pct": 1.2565324793344157,
+"to_neck_pct": 1.2565302918436494,
 "stop": 500.05,
-"stop_pct": 11.503580772450928,
+"stop_pct": 11.503582684279179,
 "height_pct": 12.417724863188063,
 "fall_pct": 40.22006234352209,
 "lows": [
@@ -151,11 +151,11 @@
 "kind": "asset",
 "typ": "IHS",
 "status": "breakout",
-"close": 58.125,
+"close": 58.29999923706055,
 "neck": 56.025001525878906,
-"to_neck_pct": -3.6129006006384357,
+"to_neck_pct": -3.902225970760309,
 "stop": 49.33,
-"stop_pct": 15.136772894090223,
+"stop_pct": 15.39150703118073,
 "height_pct": 12.21833226246738,
 "fall_pct": 92.62026255949397,
 "lows": [
@@ -188,7 +188,7 @@
 38.5
 ],
 "rsi_div": 25.2,
-"rsi_now": 56.8,
+"rsi_now": 57.5,
 "signal_date": "2026-12-15",
 "days_since": 1,
 "bo_high": 61.05,
@@ -239,6 +239,50 @@
 "sl": 795.5
 },
 {
+"symbol": "Ethereum Classic",
+"name": "Ethereum Classic",
+"kind": "asset",
+"typ": "TW",
+"status": "breakout",
+"close": 4.52786922454834,
+"neck": 4.740392208099365,
+"to_neck_pct": 4.693664348758331,
+"stop": 3.96,
+"stop_pct": 12.57391689650924,
+"height_pct": 10.02045621204164,
+"fall_pct": 131.15692251982819,
+"lows": [
+[
+"2026-12-05",
+4.308646202087402
+],
+[
+"2026-12-10",
+4.552741050720215
+]
+],
+"peaks": [
+[
+"2026-12-07",
+4.740392208099365
+]
+],
+"rsi_lows": [
+19.6,
+30.0
+],
+"rsi_div": 0.0,
+"rsi_now": 34.7,
+"signal_date": "2026-12-13",
+"days_since": 2,
+"bo_high": 5.22,
+"takeout": 5.23,
+"target": 5.17,
+"sl": 4.55,
+"outcome": "sl",
+"outcome_date": "2026-12-15"
+},
+{
 "symbol": "APOLLOTYRE",
 "name": "Apollo Tyres Limited",
 "kind": "stock",
@@ -281,60 +325,16 @@
 "sl": 419.86
 },
 {
-"symbol": "Ethereum Classic",
-"name": "Ethereum Classic",
-"kind": "asset",
-"typ": "TW",
-"status": "breakout",
-"close": 4.4029998779296875,
-"neck": 4.740392208099365,
-"to_neck_pct": 7.662783091611658,
-"stop": 3.96,
-"stop_pct": 10.094507816967301,
-"height_pct": 10.02045621204164,
-"fall_pct": 131.15692251982819,
-"lows": [
-[
-"2026-12-05",
-4.308646202087402
-],
-[
-"2026-12-10",
-4.552741050720215
-]
-],
-"peaks": [
-[
-"2026-12-07",
-4.740392208099365
-]
-],
-"rsi_lows": [
-19.6,
-30.0
-],
-"rsi_div": 0.0,
-"rsi_now": 32.9,
-"signal_date": "2026-12-13",
-"days_since": 3,
-"bo_high": 5.22,
-"takeout": 5.23,
-"target": 5.17,
-"sl": 4.55,
-"outcome": "sl",
-"outcome_date": "2026-12-15"
-},
-{
 "symbol": "AAVAS",
 "name": "Aavas Financiers Limited",
 "kind": "stock",
 "typ": "DB",
 "status": "breakout",
-"close": 1081.300048828125,
+"close": 1081.3,
 "neck": 1116.199951171875,
-"to_neck_pct": 3.227587234604612,
+"to_neck_pct": 3.2275918960394945,
 "stop": 1036.53,
-"stop_pct": 4.140390900439261,
+"stop_pct": 4.140386571719223,
 "height_pct": 6.2339395682798004,
 "fall_pct": 54.421018404256884,
 "lows": [
@@ -372,11 +372,11 @@
 "kind": "stock",
 "typ": "TW",
 "status": "breakout",
-"close": 443.45001220703125,
+"close": 443.45,
 "neck": 456.79998779296875,
-"to_neck_pct": 3.010480373987412,
+"to_neck_pct": 3.010483209599446,
 "stop": 371.25,
-"stop_pct": 16.28143200350699,
+"stop_pct": 16.2814296989514,
 "height_pct": 21.102856047164707,
 "fall_pct": 71.79214714455964,
 "lows": [
@@ -414,11 +414,11 @@
 "kind": "stock",
 "typ": "TB",
 "status": "breakout",
-"close": 142.9199981689453,
+"close": 142.92,
 "neck": 160.99000549316406,
-"to_neck_pct": 12.643442174452213,
+"to_neck_pct": 12.643440731293087,
 "stop": 128.6,
-"stop_pct": 10.018894762718455,
+"stop_pct": 10.018895915533488,
 "height_pct": 17.03257367723512,
 "fall_pct": 127.93689543314505,
 "lows": [
@@ -566,16 +566,60 @@
 "sl": 448.85
 },
 {
+"symbol": "Solana",
+"name": "Solana",
+"kind": "asset",
+"typ": "TW",
+"status": "breakout",
+"close": 54.86845016479492,
+"neck": 61.24931716918945,
+"to_neck_pct": 11.629391727358595,
+"stop": 52.79,
+"stop_pct": 3.780430335312812,
+"height_pct": 8.322547387156408,
+"fall_pct": 115.86704940837018,
+"lows": [
+[
+"2026-12-05",
+56.543460845947266
+],
+[
+"2026-12-07",
+59.24806213378906
+]
+],
+"peaks": [
+[
+"2026-12-06",
+61.24931716918945
+]
+],
+"rsi_lows": [
+20.1,
+29.6
+],
+"rsi_div": 0.0,
+"rsi_now": 28.8,
+"signal_date": "2026-12-09",
+"days_since": 6,
+"bo_high": 63.2,
+"takeout": 63.3,
+"target": 65.96,
+"sl": 58.8,
+"outcome": "sl",
+"outcome_date": "2026-12-10"
+},
+{
 "symbol": "AWHCL",
 "name": "Antony Waste Handling Cell Limited",
 "kind": "stock",
 "typ": "TW",
 "status": "breakout",
-"close": 301.6499938964844,
+"close": 301.65,
 "neck": 320.6000061035156,
-"to_neck_pct": 6.282119207843984,
+"to_neck_pct": 6.282117057356418,
 "stop": 272.3,
-"stop_pct": 9.729987261832129,
+"stop_pct": 9.729989088334479,
 "height_pct": 15.907447226712401,
 "fall_pct": 114.42514913176609,
 "lows": [
@@ -615,11 +659,11 @@
 "kind": "stock",
 "typ": "TB",
 "status": "breakout",
-"close": 4506.60009765625,
+"close": 4506.6,
 "neck": 4577.39990234375,
-"to_neck_pct": 1.5710247892712026,
+"to_neck_pct": 1.5710269902753593,
 "stop": 4156.22,
-"stop_pct": 7.774861241384579,
+"stop_pct": 7.774859242902088,
 "height_pct": 8.161623401317343,
 "fall_pct": 55.60018903591681,
 "lows": [
@@ -708,11 +752,11 @@
 "kind": "stock",
 "typ": "DB",
 "status": "breakout",
-"close": 216.27000427246094,
+"close": 216.27,
 "neck": 224.97999572753906,
-"to_neck_pct": 4.027369160313654,
+"to_neck_pct": 4.02737121539698,
 "stop": 206.12,
-"stop_pct": 4.694135614345985,
+"stop_pct": 4.694133731557882,
 "height_pct": 6.232881775581811,
 "fall_pct": 198.56454407288484,
 "lows": [
@@ -798,50 +842,6 @@
 "outcome_date": "2026-12-09"
 },
 {
-"symbol": "Solana",
-"name": "Solana",
-"kind": "asset",
-"typ": "TW",
-"status": "breakout",
-"close": 53.11000061035156,
-"neck": 61.24931716918945,
-"to_neck_pct": 15.32539345753927,
-"stop": 52.79,
-"stop_pct": 0.5946412661892997,
-"height_pct": 8.322547387156408,
-"fall_pct": 115.86704940837018,
-"lows": [
-[
-"2026-12-05",
-56.543460845947266
-],
-[
-"2026-12-07",
-59.24806213378906
-]
-],
-"peaks": [
-[
-"2026-12-06",
-61.24931716918945
-]
-],
-"rsi_lows": [
-20.1,
-29.6
-],
-"rsi_div": 0.0,
-"rsi_now": 26.9,
-"signal_date": "2026-12-09",
-"days_since": 7,
-"bo_high": 63.2,
-"takeout": 63.3,
-"target": 65.96,
-"sl": 58.8,
-"outcome": "sl",
-"outcome_date": "2026-12-10"
-},
-{
 "symbol": "GILLETTE",
 "name": "Gillette India Limited",
 "kind": "stock",
@@ -889,11 +889,11 @@
 "kind": "stock",
 "typ": "TW",
 "status": "breakout",
-"close": 200.02000427246094,
+"close": 200.02,
 "neck": 202.69000244140625,
-"to_neck_pct": 1.3348655693999012,
+"to_neck_pct": 1.3348677339297232,
 "stop": 169.29,
-"stop_pct": 15.363465461485292,
+"stop_pct": 15.363463653634646,
 "height_pct": 17.9047164932852,
 "fall_pct": 86.78378178307791,
 "lows": [
@@ -975,11 +975,11 @@
 "kind": "stock",
 "typ": "TW",
 "status": "breakout",
-"close": 343.20001220703125,
+"close": 343.2,
 "neck": 356.6499938964844,
-"to_neck_pct": 3.9189921943649564,
+"to_neck_pct": 3.9189958905840205,
 "stop": 309.33,
-"stop_pct": 9.870191992194888,
+"stop_pct": 9.870188786433287,
 "height_pct": 13.61898720332495,
 "fall_pct": 79.97770729276799,
 "lows": [
@@ -1019,11 +1019,11 @@
 "kind": "stock",
 "typ": "DB",
 "status": "breakout",
-"close": 205.1300048828125,
+"close": 205.13,
 "neck": 217.3300018310547,
-"to_neck_pct": 5.947446330541384,
+"to_neck_pct": 5.947448852461701,
 "stop": 195.69,
-"stop_pct": 4.600354151479536,
+"stop_pct": 4.600351880633813,
 "height_pct": 7.424252114931096,
 "fall_pct": 91.98260025879075,
 "lows": [
@@ -1063,11 +1063,11 @@
 "kind": "stock",
 "typ": "DB",
 "status": "breakout",
-"close": 563.5999755859375,
+"close": 563.6,
 "neck": 599.8499755859375,
-"to_neck_pct": 6.431866850652934,
+"to_neck_pct": 6.431862240230202,
 "stop": 538.56,
-"stop_pct": 4.442863142409681,
+"stop_pct": 4.442867281760132,
 "height_pct": 8.609449365186839,
 "fall_pct": 36.78365945532247,
 "lows": [
@@ -1107,11 +1107,11 @@
 "kind": "stock",
 "typ": "TW",
 "status": "breakout",
-"close": 131.00999450683594,
+"close": 131.01,
 "neck": 137.33999633789062,
-"to_neck_pct": 4.831693837468554,
+"to_neck_pct": 4.831689441943854,
 "stop": 116.54,
-"stop_pct": 11.042816506327668,
+"stop_pct": 11.042820236244488,
 "height_pct": 15.732702837296465,
 "fall_pct": 63.444855234374195,
 "lows": [
@@ -1151,11 +1151,11 @@
 "kind": "stock",
 "typ": "TW",
 "status": "breakout",
-"close": 3662.800048828125,
+"close": 3662.8,
 "neck": 3618.89990234375,
-"to_neck_pct": -1.1985406219053751,
+"to_neck_pct": -1.1985393048009718,
 "stop": 3168.0,
-"stop_pct": 13.508792241783196,
+"stop_pct": 13.508791088784545,
 "height_pct": 12.812120468588063,
 "fall_pct": 56.70064396382284,
 "lows": [
@@ -1193,11 +1193,11 @@
 "kind": "stock",
 "typ": "TW",
 "status": "breakout",
-"close": 604.9500122070312,
+"close": 604.95,
 "neck": 671.75,
-"to_neck_pct": 11.042232654771468,
+"to_neck_pct": 11.04223489544589,
 "stop": 527.72,
-"stop_pct": 12.766430735364908,
+"stop_pct": 12.766428975115463,
 "height_pct": 25.198027263621725,
 "fall_pct": 257.4690231360275,
 "lows": [
@@ -1330,11 +1330,11 @@
 "kind": "stock",
 "typ": "DB",
 "status": "forming",
-"close": 248.5399932861328,
+"close": 248.54,
 "neck": 250.39999389648438,
-"to_neck_pct": 0.7483707494150504,
+"to_neck_pct": 0.7483680278765448,
 "stop": 232.68,
-"stop_pct": 6.381385259140027,
+"stop_pct": 6.381387788080827,
 "height_pct": 6.214207379208636,
 "fall_pct": 64.15694591728527,
 "lows": [
@@ -1372,11 +1372,11 @@
 "kind": "stock",
 "typ": "DB",
 "status": "forming",
-"close": 250.64999389648438,
+"close": 250.65,
 "neck": 252.85000610351562,
-"to_neck_pct": 0.8777228248965541,
+"to_neck_pct": 0.877720368448287,
 "stop": 232.3,
-"stop_pct": 7.31956927417351,
+"stop_pct": 7.31957153101156,
 "height_pct": 6.7553302037945295,
 "fall_pct": 51.27717059731602,
 "lows": [
@@ -1540,11 +1540,11 @@
 "kind": "stock",
 "typ": "DB",
 "status": "forming",
-"close": 3040.60009765625,
+"close": 3040.6,
 "neck": 3098.60009765625,
-"to_neck_pct": 1.907518191711799,
+"to_neck_pct": 1.9075214647191308,
 "stop": 2856.15,
-"stop_pct": 6.0662399438330405,
+"stop_pct": 6.066236926922308,
 "height_pct": 7.143848466675307,
 "fall_pct": 56.37274566692601,
 "lows": [
@@ -1633,11 +1633,11 @@
 "kind": "stock",
 "typ": "TW",
 "status": "forming",
-"close": 832.2999877929688,
+"close": 832.3,
 "neck": 850.75,
-"to_neck_pct": 2.2167502676475603,
+"to_neck_pct": 2.2167487684729092,
 "stop": 767.25,
-"stop_pct": 7.815690105374562,
+"stop_pct": 7.815691457407182,
 "height_pct": 9.590366273055562,
 "fall_pct": 56.78217116119877,
 "lows": [
@@ -1726,11 +1726,11 @@
 "kind": "stock",
 "typ": "IHS",
 "status": "forming",
-"close": 3371.199951171875,
+"close": 3371.2,
 "neck": 3450.800048828125,
-"to_neck_pct": 2.361179959930282,
+"to_neck_pct": 2.3611784773411637,
 "stop": 2730.62,
-"stop_pct": 19.001602064245503,
+"stop_pct": 19.00160323741823,
 "height_pct": 24.451817226653063,
 "fall_pct": 64.8526978479065,
 "lows": [
@@ -1938,6 +1938,48 @@
 "takeout": null,
 "target": 739.95,
 "sl": 643.39
+},
+{
+"symbol": "Copper",
+"name": "Copper",
+"kind": "asset",
+"typ": "DB",
+"status": "forming",
+"close": 5.422500133514404,
+"neck": 5.618000030517578,
+"to_neck_pct": 3.605346098469653,
+"stop": 5.18,
+"stop_pct": 4.423236430234878,
+"height_pct": 7.31613920219818,
+"fall_pct": 27.585563990831496,
+"lows": [
+[
+"2026-11-25",
+5.332499980926514
+],
+[
+"2026-12-14",
+5.235000133514404
+]
+],
+"peaks": [
+[
+"2026-12-03",
+5.618000030517578
+]
+],
+"rsi_lows": [
+23.6,
+30.3
+],
+"rsi_div": 6.7,
+"rsi_now": 40.3,
+"signal_date": null,
+"days_since": null,
+"bo_high": null,
+"takeout": null,
+"target": 6.0,
+"sl": 5.39
 },
 {
 "symbol": "SUNDARMFIN",
@@ -2168,58 +2210,16 @@
 "sl": 6253.92
 },
 {
-"symbol": "VGUARD",
-"name": "V-Guard Industries Limited",
-"kind": "stock",
-"typ": "TW",
-"status": "forming",
-"close": 292.45001220703125,
-"neck": 306.95001220703125,
-"to_neck_pct": 4.958112290908434,
-"stop": 258.54,
-"stop_pct": 11.595663133535828,
-"height_pct": 17.0001925160687,
-"fall_pct": 45.816649092062825,
-"lows": [
-[
-"2026-10-27",
-262.3500061035156
-],
-[
-"2026-11-26",
-292.45001220703125
-]
-],
-"peaks": [
-[
-"2026-11-12",
-306.95001220703125
-]
-],
-"rsi_lows": [
-21.4,
-47.8
-],
-"rsi_div": 0.0,
-"rsi_now": 44.1,
-"signal_date": null,
-"days_since": null,
-"bo_high": null,
-"takeout": null,
-"target": 351.55,
-"sl": 294.67
-},
-{
 "symbol": "CANHLIFE",
 "name": "Canara HSBC Life Insurance Company Limited",
 "kind": "stock",
 "typ": "TW",
 "status": "forming",
-"close": 128.38999938964844,
+"close": 128.39,
 "neck": 134.8000030517578,
-"to_neck_pct": 4.992603545900631,
+"to_neck_pct": 4.992603046777644,
 "stop": 117.97,
-"stop_pct": 8.117139819069441,
+"stop_pct": 8.11714025587017,
 "height_pct": 12.680770832255806,
 "fall_pct": 31.430242696128463,
 "lows": [
@@ -2252,46 +2252,46 @@
 "sl": 129.41
 },
 {
-"symbol": "Live cattle",
-"name": "Live cattle",
+"symbol": "Platinum",
+"name": "Platinum",
 "kind": "asset",
 "typ": "DB",
 "status": "forming",
-"close": 218.875,
-"neck": 230.4250030517578,
-"to_neck_pct": 5.276985974532411,
-"stop": 207.48,
-"stop_pct": 5.206511945740832,
-"height_pct": 9.634827979525816,
-"fall_pct": 22.980850410580665,
+"close": 1289.699951171875,
+"neck": 1355.5999755859375,
+"to_neck_pct": 5.109717524156143,
+"stop": 1228.99,
+"stop_pct": 4.707600938248158,
+"height_pct": 9.199287008696256,
+"fall_pct": 129.7728247339189,
 "lows": [
 [
-"2026-09-02",
-210.1750030517578
+"2026-11-25",
+1241.4000244140625
 ],
 [
-"2026-11-06",
-214.0500030517578
+"2026-12-14",
+1264.699951171875
 ]
 ],
 "peaks": [
 [
-"2026-10-21",
-230.4250030517578
+"2026-12-09",
+1355.5999755859375
 ]
 ],
 "rsi_lows": [
-24.0,
-27.9
+23.7,
+34.4
 ],
 "rsi_div": 0.0,
-"rsi_now": 47.0,
+"rsi_now": 39.5,
 "signal_date": null,
 "days_since": null,
 "bo_high": null,
 "takeout": null,
-"target": 250.68,
-"sl": 221.21
+"target": 1469.8,
+"sl": 1301.38
 },
 {
 "symbol": "KSCL",
@@ -2299,11 +2299,11 @@
 "kind": "stock",
 "typ": "TW",
 "status": "forming",
-"close": 705.7000122070312,
+"close": 705.7,
 "neck": 744.2999877929688,
-"to_neck_pct": 5.469742796973831,
+"to_neck_pct": 5.469744621364425,
 "stop": 643.65,
-"stop_pct": 8.792898818727146,
+"stop_pct": 8.792897241048347,
 "height_pct": 12.926720583063101,
 "fall_pct": 62.3881184150602,
 "lows": [
@@ -2420,16 +2420,58 @@
 "sl": 156.01
 },
 {
+"symbol": "Live cattle",
+"name": "Live cattle",
+"kind": "asset",
+"typ": "DB",
+"status": "forming",
+"close": 218.22500610351562,
+"neck": 230.4250030517578,
+"to_neck_pct": 5.590558646819366,
+"stop": 207.48,
+"stop_pct": 4.924164886795134,
+"height_pct": 9.634827979525816,
+"fall_pct": 22.980850410580665,
+"lows": [
+[
+"2026-09-02",
+210.1750030517578
+],
+[
+"2026-11-06",
+214.0500030517578
+]
+],
+"peaks": [
+[
+"2026-10-21",
+230.4250030517578
+]
+],
+"rsi_lows": [
+24.0,
+27.9
+],
+"rsi_div": 0.0,
+"rsi_now": 45.2,
+"signal_date": null,
+"days_since": null,
+"bo_high": null,
+"takeout": null,
+"target": 250.68,
+"sl": 221.21
+},
+{
 "symbol": "COLPAL",
 "name": "Colgate Palmolive (India) Limited",
 "kind": "stock",
 "typ": "IHS",
 "status": "forming",
-"close": 1724.4000244140625,
+"close": 1724.4,
 "neck": 1826.4000244140625,
-"to_neck_pct": 5.9151008209164635,
+"to_neck_pct": 5.915102320462906,
 "stop": 1548.26,
-"stop_pct": 10.214509264112959,
+"stop_pct": 10.214507992929612,
 "height_pct": 15.96190631200396,
 "fall_pct": 32.24060110610883,
 "lows": [
@@ -2648,6 +2690,48 @@
 "sl": 503.95
 },
 {
+"symbol": "Silver",
+"name": "Silver",
+"kind": "asset",
+"typ": "TW",
+"status": "forming",
+"close": 43.0,
+"neck": 45.92599868774414,
+"to_neck_pct": 6.804648111032896,
+"stop": 39.65,
+"stop_pct": 7.7872600998989405,
+"height_pct": 14.665936338593344,
+"fall_pct": 187.32649350805204,
+"lows": [
+[
+"2026-11-25",
+40.051998138427734
+],
+[
+"2026-12-14",
+41.72999954223633
+]
+],
+"peaks": [
+[
+"2026-12-03",
+45.92599868774414
+]
+],
+"rsi_lows": [
+25.5,
+35.7
+],
+"rsi_div": 0.0,
+"rsi_now": 40.6,
+"signal_date": null,
+"days_since": null,
+"bo_high": null,
+"takeout": null,
+"target": 51.8,
+"sl": 44.09
+},
+{
 "symbol": "SAMMAANCAP",
 "name": "Sammaan Capital Limited",
 "kind": "stock",
@@ -2746,11 +2830,11 @@
 "kind": "stock",
 "typ": "DB",
 "status": "forming",
-"close": 1775.4000244140625,
+"close": 1775.4,
 "neck": 1908.0999755859375,
-"to_neck_pct": 7.474369119470414,
+"to_neck_pct": 7.474370597382984,
 "stop": 1681.61,
-"stop_pct": 5.282530544908425,
+"stop_pct": 5.282529242419853,
 "height_pct": 11.957983976937925,
 "fall_pct": 42.083933637239504,
 "lows": [
@@ -2788,11 +2872,11 @@
 "kind": "stock",
 "typ": "TB",
 "status": "forming",
-"close": 3766.60009765625,
+"close": 3766.6,
 "neck": 4053.5,
-"to_neck_pct": 7.6169461823747175,
+"to_neck_pct": 7.616948972548188,
 "stop": 3553.11,
-"stop_pct": 5.667978870098079,
+"stop_pct": 5.667976424361488,
 "height_pct": 12.213823470035546,
 "fall_pct": 47.453333333333326,
 "lows": [
@@ -2839,11 +2923,11 @@
 "kind": "stock",
 "typ": "TB",
 "status": "forming",
-"close": 267.95001220703125,
+"close": 267.95,
 "neck": 288.45001220703125,
-"to_neck_pct": 7.65068074867663,
+"to_neck_pct": 7.650685652931988,
 "stop": 235.27,
-"stop_pct": 12.195005322210717,
+"stop_pct": 12.195001322067721,
 "height_pct": 20.012483828604346,
 "fall_pct": 49.71926191538601,
 "lows": [
@@ -2890,11 +2974,11 @@
 "kind": "stock",
 "typ": "TB",
 "status": "forming",
-"close": 217.19000244140625,
+"close": 217.19,
 "neck": 233.92999267578125,
-"to_neck_pct": 7.707532596437594,
+"to_neck_pct": 7.707533807164801,
 "stop": 204.84,
-"stop_pct": 5.685850489020339,
+"stop_pct": 5.685849428846512,
 "height_pct": 12.46093882671271,
 "fall_pct": 33.82048589132318,
 "lows": [
@@ -2941,11 +3025,11 @@
 "kind": "stock",
 "typ": "TW",
 "status": "forming",
-"close": 141.07000732421875,
+"close": 141.07,
 "neck": 152.74000549316406,
-"to_neck_pct": 8.272487107854442,
+"to_neck_pct": 8.272492729257873,
 "stop": 118.78,
-"stop_pct": 15.800526578003371,
+"stop_pct": 15.800522206447676,
 "height_pct": 23.516093296029126,
 "fall_pct": 64.19212944625379,
 "lows": [
@@ -3127,11 +3211,11 @@
 "kind": "stock",
 "typ": "TW",
 "status": "forming",
-"close": 208.94000244140625,
+"close": 208.94,
 "neck": 228.39999389648438,
-"to_neck_pct": 9.313674369528812,
+"to_neck_pct": 9.313675646828944,
 "stop": 187.6,
-"stop_pct": 10.211066426779292,
+"stop_pct": 10.211065377620375,
 "height_pct": 19.744147697778057,
 "fall_pct": 60.34916498651197,
 "lows": [
@@ -3634,11 +3718,11 @@
 "kind": "stock",
 "typ": "DB",
 "status": "forming",
-"close": 708.6500244140625,
+"close": 708.65,
 "neck": 810.4000244140625,
-"to_neck_pct": 14.358286388846263,
+"to_neck_pct": 14.358290328661894,
 "stop": 626.72,
-"stop_pct": 11.5614949095312,
+"stop_pct": 11.561491862691165,
 "height_pct": 27.301296810160338,
 "fall_pct": 76.71661142102286,
 "lows": [
@@ -3676,11 +3760,11 @@
 "kind": "stock",
 "typ": "DB",
 "status": "forming",
-"close": 647.4000244140625,
+"close": 647.4,
 "neck": 742.2999877929688,
-"to_neck_pct": 14.65862832872098,
+"to_neck_pct": 14.658632652605629,
 "stop": 616.27,
-"stop_pct": 4.8076958974835655,
+"stop_pct": 4.807692307692313,
 "height_pct": 17.731956826799177,
 "fall_pct": 99.20697858842189,
 "lows": [
@@ -3718,11 +3802,11 @@
 "kind": "stock",
 "typ": "TB",
 "status": "forming",
-"close": 967.0499877929688,
+"close": 967.05,
 "neck": 1110.0,
-"to_neck_pct": 14.782070628352528,
+"to_neck_pct": 14.78206917946332,
 "stop": 916.74,
-"stop_pct": 5.202418533481168,
+"stop_pct": 5.202419730107022,
 "height_pct": 19.303522234862804,
 "fall_pct": 61.804511278195484,
 "lows": [
@@ -3955,11 +4039,11 @@
 "kind": "stock",
 "typ": "TB",
 "status": "forming",
-"close": 137.52000427246094,
+"close": 137.52,
 "neck": 160.17999267578125,
-"to_neck_pct": 16.47759431306104,
+"to_neck_pct": 16.4775979317781,
 "stop": 122.86,
-"stop_pct": 10.66099863844826,
+"stop_pct": 10.660995862870948,
 "height_pct": 25.37569661667769,
 "fall_pct": 82.52191495172,
 "lows": [
@@ -4006,11 +4090,11 @@
 "kind": "stock",
 "typ": "TB",
 "status": "forming",
-"close": 1417.0999755859375,
+"close": 1417.1,
 "neck": 1652.800048828125,
-"to_neck_pct": 16.63256490740754,
+"to_neck_pct": 16.632562898040028,
 "stop": 1373.13,
-"stop_pct": 3.1028139399802757,
+"stop_pct": 3.1028156093430237,
 "height_pct": 18.51427490049291,
 "fall_pct": 243.41743132896352,
 "lows": [
