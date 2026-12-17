@@ -1615,8 +1615,13 @@ def swap_stalled(J, held, ltp, pool, weeks, pct, have=(), today=None):
     return sorted(c, key=lambda x: (not x["weak"], x["gain"]))
 
 
-def swap_plan(rows, J, held, ltp, sw_open, ath_open, have, today=None, bk_n=0):
-    """-> swap exits to add to the sells; rows held back only for a full slot are cleared to buy (note says which holding makes room)."""
+def swap_plan(rows, J, held, ltp, sw_open, ath_open, have, today=None, bk_n=0, cash_av=None):
+    """-> swap exits to add to the sells; rows held back only for a full slot are cleared to buy (note says which holding makes room).
+    17 Dec 2026 (Amritpal: "with 98k we can swap shares which are halted" -> "Ok"): a Monthly ATH / Trend 9/21 buy held back only for
+    CASH ("not enough cash" / "no idle cash") also swaps out the most stalled Momentum / 9/21 holding (same book first, then the other),
+    when 80% of that sale plus the cash on hand covers the buy. Tested 16 Dec (claude/swap-for-cash-blocked-buys-test.md): in one shared
+    pool a full book and no cash are the same block, and swapping into Momentum / 9/21 buys paid (+14.5% vs +3.9%); other systems no.
+    cash_av = {False: cash for Momentum buys, True: cash for 9/21 buys (after the Momentum reserve)}."""
     cfg = swap_cfg()
     if not cfg["on"] or not cfg.get("weeks") or cfg.get("pct") is None:
         return []
@@ -1627,9 +1632,35 @@ def swap_plan(rows, J, held, ltp, sw_open, ath_open, have, today=None, bk_n=0):
     # place, DRREDDY stayed blocked and the next morning would have sold ZYDUSLIFE for the same buy): a swap must OPEN a place -
     # only when the book holds exactly its number of places (after earlier swaps in this pass). Over-full books are left alone.
     cap_ = {False: (len(ath_open) + bk_n, picks()), True: (len(sw_open), SWING_MAX)}; done_ = {False: 0, True: 0}     # a basket = 1 place
+    cav = dict(cash_av or {}); spent = [0.0]
     for r in rows:
         sk = r.get("skip") or ""
-        if r.get("system") not in SWAP_SYS or (r.get("qty_full") or 0) <= 0 or not (sk.startswith("no free slot") or sk.startswith("no free swing slot")):
+        if r.get("system") not in SWAP_SYS or (r.get("qty_full") or 0) <= 0:
+            continue
+        if sk == "not enough cash" or sk.startswith("no idle cash"):
+            if cash_av is None:
+                continue
+            sw_ = r.get("system") != "Monthly ATH"
+            need = float(r.get("value_full") or 0); avail = max(0.0, float(cav.get(sw_, 0)) - spent[0])
+            pick = None
+            for b_ in (sw_, not sw_):
+                for x in pools[b_]:
+                    if 0.8 * x["px"] * held.get(x["symbol"], 0) + avail >= need > 0:
+                        pick = (b_, x); break
+                if pick:
+                    break
+            if not pick:
+                continue
+            b_, x = pick; pools[b_].remove(x); have.add(x["symbol"])
+            spent[0] += max(0.0, need - 0.8 * x["px"] * held.get(x["symbol"], 0))
+            why = (f"swap for cash: held {x['weeks']:.0f} weeks, {x['gain']:+.1f}% from entry{' (its industry is under its 30-week average)' if x['weak'] else ''}"
+                   f" - its sale pays for {r['symbol']} ({r.get('system')})")
+            out.append(dict(id=f"EXIT-SWAP-{x['symbol']}", symbol=x["symbol"], system=x["system"], side="SELL", order="LIMIT", when="next open",
+                            ref=x["px"], why=why, swap_for=r["symbol"], qty=held.get(x["symbol"], 0)))
+            r["skip"] = ""; r["qty"], r["value"], r["risk_amt"] = r["qty_full"], r["value_full"], r["risk_full"]
+            r["swap_out"] = x["symbol"]; r["note"] = (r.get("note") or "") + f" · paid for by selling {x['symbol']} (swap for cash: sold at 09:16)"
+            continue
+        if not (sk.startswith("no free slot") or sk.startswith("no free swing slot")):
             continue
         sw_ = sk.startswith("no free swing slot"); cands = pools[sw_]
         if not cands:
@@ -2419,7 +2450,7 @@ def sized(acc=None):
     except Exception as ex_:  # noqa: BLE001
         log("outside_exits", error=str(ex_)[:120])
     try:                                                    # 15 Dec 2026: swap stalled holdings for signals held back by a full book
-        ex += swap_plan(rows, J, held, ltp, sw_open, ath_open, {x["symbol"] for x in ex}, bk_n=bk_n)
+        ex += swap_plan(rows, J, held, ltp, sw_open, ath_open, {x["symbol"] for x in ex}, bk_n=bk_n, cash_av={False: max(0.0, left), True: max(0.0, sw_left)})
     except Exception as ex_:  # noqa: BLE001
         log("swap_plan_error", error=str(ex_)[:200])
     try:

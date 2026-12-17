@@ -3451,6 +3451,17 @@ def test_swap_rule(tmp_path):
         assert A.swap_plan(rows4, J, held, ltp, [], list(J), set(), today=_dt.date(2026, 12, 15)) == []
     finally:
         A.picks = pk
+    # 17 Dec 2026: swap for CASH - a Momentum / 9/21 buy held back only for cash sells a stalled holding whose sale (80%) + cash covers it
+    rowsC = [dict(symbol="NEWC", system="Trend 9/21", skip="no idle cash (15% of capital kept for ATH breakouts)", qty=0, value=0, risk_amt=0,
+                  qty_full=9, value_full=900, risk_full=90, note=""),
+             dict(symbol="BIG", system="Monthly ATH", skip="not enough cash", qty=0, value=0, risk_amt=0, qty_full=50, value_full=5000, risk_full=500, note=""),
+             dict(symbol="RET", system="Breakout retest", skip="not enough cash", qty=0, value=0, risk_amt=0, qty_full=5, value_full=500, risk_full=50, note="")]
+    outC = A.swap_plan(rowsC, J, held, ltp, [], list(J), set(), today=_dt.date(2026, 12, 15), cash_av={False: 200.0, True: 200.0})
+    assert [o["symbol"] for o in outC] == ["OLD2"] and "swap for cash" in outC[0]["why"] and "pays for NEWC" in outC[0]["why"]
+    assert rowsC[0]["skip"] == "" and rowsC[0]["qty"] == 9 and rowsC[0]["swap_out"] == "OLD2"       # 0.8 x 1040 + 200 >= 900, from the other book
+    assert rowsC[1]["skip"] == "not enough cash" and rowsC[2]["skip"] == "not enough cash"            # too big for any sale; other systems never
+    assert A.swap_plan([dict(r, skip="not enough cash", note="") for r in rowsC[:1]], J, held, ltp, [], list(J), set(),
+                       today=_dt.date(2026, 12, 15)) == []                                               # no cash figure passed -> no cash swaps
     assert c.post("/api/swap", json=dict(on=False), headers=h).json()["on"] is False
     assert A.swap_plan(rows, J, held, ltp, [], list(J), set()) == []
 
