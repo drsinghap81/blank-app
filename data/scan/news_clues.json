@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-17 08:28 UTC",
+"generated": "2026-12-17 18:41 UTC",
 "method": "News clues: government / regulator actions that can move a whole industry (22 Nov 2026, Amritpal, after the PSU-bank look-back\nfound the 21 Oct \"FDI cap in PSU banks to 49%\" report a week before the rally: \"add all authentic news clues, especially similar\ntypes as for PSU\").\n\nSources (checked from GitHub Actions 22 Nov 2026):\n  official  RBI press releases + notifications (rbi.org.in RSS); government outlets in Google News (PIB, DD News, News On AIR)\n  reports   Google News RSS, India edition, ONLY from named financial / national outlets (OUTLETS) - shown as \"Report\"\nEvent types searched (TYPES): FDI / foreign-ownership caps, Cabinet approvals and outlays, PLI, anti-dumping / safeguard / customs\nduty, export bans / curbs, minimum import price, bank mergers, privatisation / stake sales, GST rate changes, MSP / FRP,\nDefence Acquisition Council approvals, ethanol blending, RBI rule changes, plus \"government plans / considering\" reports.\nEach item is matched to NSE basic industries by keywords (IND_KEYS). Direction is only marked where the words say it\n(denies / no plan / rollback / ban = negative). Nothing here is a tested signal - it tells you a story exists.\nWrites data/scan/news_clues.json (last 60 days, de-duplicated).",
 "items": [
 {
@@ -43,6 +43,105 @@
 "industries": [
 "Sugar",
 "Breweries & Distilleries"
+],
+"neg": false
+},
+{
+"key": "upcabinetapprovesfreechanasoybeanoilandsaltwithrationcashlesshealthcareforlawyers",
+"date": "2026-12-17",
+"title": "UP Cabinet approves free chana, soybean oil and salt with ration; cashless healthcare for lawyers",
+"url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxOZk5PQk02QXMwOWZNZl9rZFhiaUdvSnhQU2pjdHQ3bXhDdnhOMGl6Z2xvSm9zbEF3ZHgzX3Y5VC00SV9YZWE2UTR3M2d5eVNiWElDTnFmRmdpT2tkYmtST3czeTlWMURTNDhQdEYxcnR4RWlmaUhwaGpMdGNnZ2V3blIwOFdabWo3TTlqdTZ1NFhIRlRFVS14SFZjWnZ6dEw5U21PQktRenVPcHowY1hSUGtIUWd1Nl9ia3FBUjhZSGYzMFRTWmhVcWhlUDlYbWJFV1pxSkVR0gHbAUFVX3lxTE5UdUxZMV9SbDVuTFZyWDlxNEQ3VGVoVV9aaVVmQi1nRjFYVnpzSHZfZzhRQ0hCdWRqTnFpYnNWSlE1dG0wWVN0eXZsNjh0eGoxSVRxeHZXQkpVQ1IzLS1iaUk2Z2RUNEVraDJTRGpybGNiR2JHUG1QUjNoOHpZNkdyS1lCcmhmZXJsNDVScnRQaWNYVm53REhlRWt0UDZEM29QT1BHYl9IRXpEWXR6Y2x4T3l5SG5fS1RUazZTQ2ttYW50R3FVMURNSVJvYzAyNjJjRWh0V0c3QXQwSQ?oc=5",
+"source": "CNBC TV18",
+"official": false,
+"type": "Cabinet approval",
+"industries": [
+"Edible Oil"
+],
+"neg": false
+},
+{
+"key": "indiaeuftafrompremiumwinesandluxurycarstochocolateswhatcouldgetcheaperinindia",
+"date": "2026-12-17",
+"title": "India-EU FTA: From premium wines and luxury cars to chocolates, what could get cheaper in India",
+"url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxQU2V1MTY5MVhZWjRSZ0RHTlQ4MFB1Wm1xTWFlTllqcjBpeXl2b0VSQURYSlIyeGt3SWw5ODhhYi04ZUhNVVdyaXR3NVp3MERJUDFNU0VtTHBnVWNncDNZN3FSdGRicVhUUEItV0dlQXJpRklsX3htSjZBQ0F4ak1ocERLWm4yVTkycWMxUF9sMnVMeXJZRmZOUzZsaVhHVXQ3bVBlbkJYU0JMZlc0cU1aNVVzakFDYkVLLTN3QUhWaTdrTkZHRnVv0gHMAUFVX3lxTFByVms1WDRFd0FGOEM5OEQ2a2pKN0NROHNKNVNIX0JiUjBqbG43bnRaek0wZmFRM192TElLRzVxY3h4X2VpSHE0SDhWV21RV0lkcFpkc3V1cDBDWXRFZ2xRYXFXdlV4bjJIZnN3bU94RmVPN3p2VlBPdm1TMzFuREtzaFBHZ3lPRGFWWUF4NEUtdmdSVG8zSVRXNkZydmp5NFZTOTlGenFxZTJnajQyOWFlSmVWeXFQZ3lvNUZadGVuQnBhVEF3eDZZSFBZWg?oc=5",
+"source": "Moneycontrol.com",
+"official": false,
+"type": "Duty / trade",
+"industries": [
+"Passenger Cars & Utility Vehicles",
+"2/3 Wheelers",
+"Auto Components & Equipments"
+],
+"neg": false
+},
+{
+"key": "grainbasedethanolproducersseekoneyearexportbanonbrokenrice",
+"date": "2026-12-17",
+"title": "Grain-based ethanol producers seek one-year export ban on broken rice",
+"url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxPX3psZFpwTmo3WlEtT20yX2pCZ0k5RmxLMEhxWG1rNkFNMkQ2QzYwTTJ5NzBJRDZSVUpCRDRxWkg4dXR3SjM4MnYxNGNZbkVvM1FRdXZ2Q0NVWkhheW41YmVVTG1PRC1VX1ZVODgzMllILTVSa2d6V05LdDlDTUNFMGVacEsxV25FZDhQbm5tSXFUbFA5Nlc3ejJBQkpIT3V5T0pkMEozMWdqRmJvS2xyRnZHUGtkSk1UZzVLX2JJeDB6UU82SGppOWdvNjI3dDdDb1JibXY1X2t0dHBTSFRfTGJR0gHoAUFVX3lxTE8xNWpYZ2FCcm0xQVk3d1ppSEgxbjE2ZnFyenpodGpmMjZtblVCMHUyOXB4bWItSnZTU0JkU0R4dVhkLUZBUGQtTTE0ZG9qd3JtOVk0dEw1WWVkU0swMWVjY1B5Ynd2NWlxbjJUN0ZuWTdUSk9rTklwZFdQcmVRR3g2WUdJdGUwTWVpWVlYYl9BN24wV1BWUkVTSkxDUlc0RzMxcXhqaDVxNkc4aWJVVjZWX0ktaEFBcnBabVh6aXVhQjF6ZnNQbHlVaERpNjRlMXVRcklHSEZKdmxoNElRVEVjTHBHemhiVEk?oc=5",
+"source": "BusinessLine",
+"official": false,
+"type": "Duty / trade",
+"industries": [
+"Sugar",
+"Breweries & Distilleries",
+"Other Agricultural Products"
+],
+"neg": true
+},
+{
+"key": "sbipsubanksgstandantidopingthe6newbillsgovtplansforwintersession",
+"date": "2026-12-17",
+"title": "SBI, PSU Banks, GST And Anti-Doping: The 6 New Bills Govt Plans For Winter Session",
+"url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxOc2VCcGpieGJOQ1NzcURTWnkxdUdqeDQ2VUE3WFRIX0FnUWpMQ3pSZ05kRnVaaTJZM2lUX3ZrWVF2Zi1kazJTMURDamNMUXJXSV9pd2g1Slc1ZU9XNkdWZlNia1lFcnp6ejdhR0EzSDl3SUpqUjlMTlBicVBZY0VxSHA1emU4bXFGXzBBMFNFdEhmSmNJaWY2eFhfVGNMa0JJakdfWmFEcl9hTFEzYnkzWnFCRnhGYm5QdHdXU2JWY0pYZ9IBygFBVV95cUxOek1hMzJ1U0g0VEN4VjJCci1HVEJ3Q2Y5bURGeXBYODcybUllckRUWmVKcW15WGFKNVc5b0lxZFlTQk5nWXB0eHFLTTk2ZjBHZjY1S2JvM2xOeG5ST0dXaW9objE3c0luZWRUejc0SE4zUWpvNklKaHNQd2t0NDFYcDFPb1hnVm5uRVd3eUhESGVsX21MQ1ZabV9xdHp0eG5senNyM2poeF9CWDlEY2JGNFAxeDhLSENHX1hIWHhKMjBhZndPZUk4d3N3?oc=5",
+"source": "NDTV Profit",
+"official": false,
+"type": "Tax / GST",
+"industries": [
+"Public Sector Bank"
+],
+"neg": false
+},
+{
+"key": "ismaseekscanelinkedsugarfloorpricesystemethanolpricerevision",
+"date": "2026-12-17",
+"title": "ISMA seeks cane-linked sugar floor price system, ethanol price revision",
+"url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQenRMdUpVNTVkNXA2UjFKUDR1NnpPMmktUy1jX1dETmJzN2Y0UF91bDhGOGJUdzZ4cVBORE1teXFhU25PTmJEbmdqcFR1OW1jOTdhdEdfZVFaajJUUjJwZWxEUHdmWUdOdDVVLXlyendmMUlBalR5Z2g4eXBVZm5oTXVsZkNmMm90Tm5ndTUwVTJRQWxQSV9ERS0ydG5NX1o1UVVONGFFY2otazhMSVl2R0JTRXdOUEkxRXFIadIBygFBVV95cUxNaUxBa1IzVkl1MEttM2xOLV9oV1RGZENnZE9BdFFpZmt4a0E5dnZlY2IzTGswWWIyVU9YRFBnUHVaTzZIOUtOSXpleFdUdF83OFNWT3Jsb01oNkxvNWU2WkNRM2hYX0ZrZi1MYzVNa0dXQ1I4dmxiWlJrUmNXbk5vQ09pa1NrY3B3eWsyQWo3MG44Qnk2eHdPRi1Nb2NUZUhPVnVXV1VaZFhzQlRteTFHZGNrX3AyQ3pvc21JcE9SU2F5YUNTWG4wcm9n?oc=5",
+"source": "Fortune India",
+"official": false,
+"type": "Prices / support",
+"industries": [
+"Sugar",
+"Breweries & Distilleries"
+],
+"neg": false
+},
+{
+"key": "ethanolmakersseekbanonbrokenriceexports",
+"date": "2026-12-17",
+"title": "Ethanol makers seek ban on broken rice exports",
+"url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQZ0dsTm90UGNaMHFoNlhHVGJ3MHlwYnFwRExqRDVaVGNnU1NJUUMwT2NmaHF0c1hmUFhWajY4c0xuY1RTQVpkOGtsM20tRzR1OHQ0VmN1NFJBOE1ybVdWbmRiTFo0bktYdzVsb3VITzZGTlE2WE5XV0ZNRkJjT2tHTGI1NnJlN2x0dmR3cnhNdGN6Y2NXUjk0MlI4Wm9BazVoM0VuSWJVNm9KQ1lMMm0yUTJ2dWRDQjhsQVdVTNIBwgFBVV95cUxPbXRoRlAxUWh0MUhDTlRFMXk3YlRna2FfRnp3SG1MRnotaTR6ZUtPX1dnSDhVXzEzNU5mUVRKTUdmbmV3R0tJZUVtVFN2OHZ6eENwSUhKOUFHY3I2NTBiNWRnVURpc3ppRUVaZVo3LWdmbDdLd2dPV1ZfdkxHVExqT2RHN1JteGFMOXltN0ZZMFZyUXJ5VDY0clhDaHNMQjN0UlhkcnhZcGFROUt6NEIwQXdCeXEzZ3g4Q1dFaVV3bnJrUQ?oc=5",
+"source": "The Economic Times",
+"official": false,
+"type": "Prices / support",
+"industries": [
+"Sugar",
+"Breweries & Distilleries",
+"Other Agricultural Products"
+],
+"neg": true
+},
+{
+"key": "governmentplansstrategicdisinvestmentofsalemsteelplant",
+"date": "2026-12-17",
+"title": "Government Plans Strategic Disinvestment Of Salem Steel Plant",
+"url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPb2JDc2ZqckVfaVFNajFKWVdhMlpiUG91MTRwUlphSUJod0hyZmkweXhyTjRfWjRUMVhodUNJaUg2XzVtYkFKTVctSDdQbklBa2FPQm5CNnpQZjhQNk1ETGNORDRnMFBfWjVQUFk4UU5ONTZhNHVWU055R01TenZMM0pvNy0teDRjN3BxRm8wNGhpTUE0djhHUDRfcVV3Q0JTVmFPelZUZVUzT1dCamhqMUo5ZEY?oc=5",
+"source": "NDTV Profit",
+"official": false,
+"type": "Plans / reports",
+"industries": [
+"Iron & Steel",
+"Iron & Steel Products"
 ],
 "neg": false
 },
@@ -397,6 +496,20 @@
 "Passenger Cars & Utility Vehicles",
 "2/3 Wheelers",
 "Auto Components & Equipments"
+],
+"neg": false
+},
+{
+"key": "dussehrabonusforrailwayemployeesunioncabinetapproves78dayproductivitylinkedbonusplb",
+"date": "2026-12-15",
+"title": "Dussehra Bonus for Railway employees: Union Cabinet approves 78-day Productivity Linked Bonus (PLB)",
+"url": "https://news.google.com/rss/articles/CBMi_AFBVV95cUxNbUM3RW96VnEzVGhrRlZFTExSRDFEcm9SLVl1OC16eTdTcTloSlRBRlY1R2M3S3h2dENlM3FKSlNfVzM4LTlpVWFRa0hFTEk2RFVia1RKbHBpblgwUERrNTdYREpEQjhFN2tXejctMUtWa3E1ZHZ1RHJrTG9mV2Z6SS13UWhNcW1rclRoOC16WF9pZUFYOFRBcExNeHpNMnZzd0htV3BhMzRDRHFOR1JOLWYzNVlCZFFZbk5MRGQxOXkxb2UtWGJndEI4MlVfMXpaSjN0a2NOQkFndW11NVlkMmJ1d29mM3pXQndCcUZpdVVsenpmYUxQbHRUZ1o?oc=5",
+"source": "Upstox",
+"official": false,
+"type": "Cabinet approval",
+"industries": [
+"Railway Wagons",
+"Civil Construction"
 ],
 "neg": false
 },
@@ -5316,6 +5429,7 @@
 "Passenger Cars & Utility Vehicles": [
 "whichcarswillgetcheaperunderindiaeuftahereswhatbuyersneedtoknow",
 "indiaeuftasignedeuropeancarimportdutiestofallaudiindiaseeswiderluxurycarchoices",
+"indiaeuftafrompremiumwinesandluxurycarstochocolateswhatcouldgetcheaperinindia",
 "110to10europeanluxurycarscouldbecomecheaperinindiawithlowerimportdutiesindianews",
 "consumergoodspricestogoupagainelectronicsfmcgautoplayersbattlerisinginputcosts",
 "nitingadkarirulesoutdriverlesscarsinindiasaysmillionsdependondrivingjobs",
@@ -5346,6 +5460,7 @@
 "2/3 Wheelers": [
 "whichcarswillgetcheaperunderindiaeuftahereswhatbuyersneedtoknow",
 "indiaeuftasignedeuropeancarimportdutiestofallaudiindiaseeswiderluxurycarchoices",
+"indiaeuftafrompremiumwinesandluxurycarstochocolateswhatcouldgetcheaperinindia",
 "110to10europeanluxurycarscouldbecomecheaperinindiawithlowerimportdutiesindianews",
 "consumergoodspricestogoupagainelectronicsfmcgautoplayersbattlerisinginputcosts",
 "nitingadkarirulesoutdriverlesscarsinindiasaysmillionsdependondrivingjobs",
@@ -5376,6 +5491,7 @@
 "Auto Components & Equipments": [
 "whichcarswillgetcheaperunderindiaeuftahereswhatbuyersneedtoknow",
 "indiaeuftasignedeuropeancarimportdutiestofallaudiindiaseeswiderluxurycarchoices",
+"indiaeuftafrompremiumwinesandluxurycarstochocolateswhatcouldgetcheaperinindia",
 "110to10europeanluxurycarscouldbecomecheaperinindiawithlowerimportdutiesindianews",
 "consumergoodspricestogoupagainelectronicsfmcgautoplayersbattlerisinginputcosts",
 "nitingadkarirulesoutdriverlesscarsinindiasaysmillionsdependondrivingjobs",
@@ -5405,6 +5521,9 @@
 ],
 "Sugar": [
 "sugarfederationseekshikeinmsptors5137kgethanolpricetors65litre",
+"grainbasedethanolproducersseekoneyearexportbanonbrokenrice",
+"ismaseekscanelinkedsugarfloorpricesystemethanolpricerevision",
+"ethanolmakersseekbanonbrokenriceexports",
 "surplusricetoethanolagreenburden",
 "sugarcaneplantingatjust30inthreestatesfor202728cooperatives",
 "indiaallowsunrestricteddutyfreerawsugarimportsuntiljuly2027",
@@ -5463,6 +5582,9 @@
 ],
 "Breweries & Distilleries": [
 "sugarfederationseekshikeinmsptors5137kgethanolpricetors65litre",
+"grainbasedethanolproducersseekoneyearexportbanonbrokenrice",
+"ismaseekscanelinkedsugarfloorpricesystemethanolpricerevision",
+"ethanolmakersseekbanonbrokenriceexports",
 "surplusricetoethanolagreenburden",
 "sugarcaneplantingatjust30inthreestatesfor202728cooperatives",
 "indiaallowsunrestricteddutyfreerawsugarimportsuntiljuly2027",
@@ -5526,6 +5648,87 @@
 "noimmediateplantoraiseethanolblendinginpetrolbeyond20hardeeppuri",
 "sugarcanefarmersthreatentorestartprotestifmspfrpandsapnotrevisednow"
 ],
+"Edible Oil": [
+"upcabinetapprovesfreechanasoybeanoilandsaltwithrationcashlesshealthcareforlawyers"
+],
+"Other Agricultural Products": [
+"grainbasedethanolproducersseekoneyearexportbanonbrokenrice",
+"ethanolmakersseekbanonbrokenriceexports",
+"surplusricetoethanolagreenburden",
+"nonbasmatiriceexportsgovernmentintroducesnewqualitychecksandinspectionrules",
+"indianeedstoexpandhybridricecultivationboostprivateseedresearchtobridgeyieldgapreport",
+"morericelessrelieffreshharvestsfailtoeasefoodbillsasasiafacesaweatherthreatitcantign",
+"elninoimpactpulsesindustrycallsforimportdutywaiver",
+"centreplansmorewheateauctionstoreininprices",
+"explainerwhyindianeedstogoslowonriceexports",
+"indiasnonbasmatiriceexportsurges67inapriloctober",
+"indiaweighswheatexportcurbsamidconcernsoverlowerproduction",
+"indiamayreviewwheatexportpolicyamidconcernsoverloweracreage",
+"indiaweighs20exportdutyonselectricevarietiestoboostdomesticsupplyreport",
+"indiaconsidersriceexportdutiesasdomesticpricesrisesourcessay",
+"indiaweighscurbsonnonbasmatiriceexportstocooldomesticprices",
+"govtmullscurbsonriceexports",
+"cabinetapprovesrs25530croresarthakpdsschemetomodernisepublicdistributionsystem",
+"amonthafterliftingofbanwheatexportsrisefourfoldshowsdata"
+],
+"Public Sector Bank": [
+"sbipsubanksgstandantidopingthe6newbillsgovtplansforwintersession",
+"servicesatsomepsubankshitasunionsobservestrikeagainstidbiprivatisation",
+"ciiwantsforeigninvestmentcapinpsubanksraisedto49",
+"ciipitches15financialsectorreformsseekshigherforeigninvestmentinpsubanks",
+"psbsseeuptors30000croreinforeigninflowsifinvestmentcapraisedto49",
+"govteyesstakecutsin4psubanksincludingcentralbankucobank2moreinprivatisationplan",
+"afteridbibanksalecentrelooksatcentralbankucobank2otherpsubanksforstakecutschecktermshere",
+"governmentplanstoparestakesin4psubanksto75"
+],
+"Iron & Steel": [
+"governmentplansstrategicdisinvestmentofsalemsteelplant",
+"toomuchsteeltoomanyproducerswhywontanyoneslowdown",
+"vedantaironandsteeltomergeeslsteel2otherarmsshareswapratioexplained",
+"tatasteeltojswsteelwillsafeguarddutyholdamidrisingsteelsupplyfromchina",
+"indiassteelboomisbackcanpolicykeeptheinvestmentcycleontrack",
+"risingsteelpricesmayboostmarginsandearningsofdomesticsteelmakers",
+"indiamarketsregulatorexaminingtatasteelaplapollodealsourcessay",
+"tatasteeljswsteelsailjindalsteelcheckfreshtargetsonmetalstocksamidmeltdown",
+"steelpricesnearfouryearhighswhyanalystsexpecttherallytocoolinq4fy27",
+"aplapollostocktanks18onrs15510crorestakesaleplanstatasteelslidesnearly5",
+"steelsh2showhingesonpricegainscostpressure",
+"tatasteeltoselltubespipesbusinessandtatasteelcolorstoaplapolloforrs28000crore",
+"tatasteelsharesslidenearly2aseuantidumpingdutyandbearishtechnicalsweigh",
+"tatasteelsharepricestockfallsnearly2oneuantidumpingduty",
+"euimposesantidumpingdutyonsteelimportsfromindia4othernations",
+"eus95antidumpingdutyaddstotradebarriersforindiansteelmakersjswsteelceojayantacharya",
+"euimposes95dutyonindiancoldrolledsteelwhatitmeansforexporters",
+"euimposes95antidumpingdutyonsteelimportsfromindiafourothers",
+"euslapsantidumpingdutiesonsteelimportsfromindia4othercountries",
+"indiansteelassociationcallseusantidumpingdutyassessmentunfair",
+"indiancoldrolledsteelfaces95antidumpingdutyineuropeanunion",
+"euimposes95antidumpingdutyoncoldrolledsteelimportsfromindia"
+],
+"Iron & Steel Products": [
+"governmentplansstrategicdisinvestmentofsalemsteelplant",
+"toomuchsteeltoomanyproducerswhywontanyoneslowdown",
+"vedantaironandsteeltomergeeslsteel2otherarmsshareswapratioexplained",
+"tatasteeltojswsteelwillsafeguarddutyholdamidrisingsteelsupplyfromchina",
+"indiassteelboomisbackcanpolicykeeptheinvestmentcycleontrack",
+"risingsteelpricesmayboostmarginsandearningsofdomesticsteelmakers",
+"indiamarketsregulatorexaminingtatasteelaplapollodealsourcessay",
+"tatasteeljswsteelsailjindalsteelcheckfreshtargetsonmetalstocksamidmeltdown",
+"steelpricesnearfouryearhighswhyanalystsexpecttherallytocoolinq4fy27",
+"aplapollostocktanks18onrs15510crorestakesaleplanstatasteelslidesnearly5",
+"steelsh2showhingesonpricegainscostpressure",
+"tatasteeltoselltubespipesbusinessandtatasteelcolorstoaplapolloforrs28000crore",
+"tatasteelsharesslidenearly2aseuantidumpingdutyandbearishtechnicalsweigh",
+"tatasteelsharepricestockfallsnearly2oneuantidumpingduty",
+"euimposesantidumpingdutyonsteelimportsfromindia4othernations",
+"eus95antidumpingdutyaddstotradebarriersforindiansteelmakersjswsteelceojayantacharya",
+"euimposes95dutyonindiancoldrolledsteelwhatitmeansforexporters",
+"euimposes95antidumpingdutyonsteelimportsfromindiafourothers",
+"euslapsantidumpingdutiesonsteelimportsfromindia4othercountries",
+"indiansteelassociationcallseusantidumpingdutyassessmentunfair",
+"indiancoldrolledsteelfaces95antidumpingdutyineuropeanunion",
+"euimposes95antidumpingdutyoncoldrolledsteelimportsfromindia"
+],
 "Aluminium Copper & Zinc Products": [
 "centreimposesantidumpingdutyonchinesecoppercablesfor5yrs",
 "indiaimposes86perkmantidumpingdutyonchinesecopperdatacablesforfiveyearsreport",
@@ -5551,52 +5754,6 @@
 "howindiaslithiumionbatteryblackmassexportbanaimstoreducedependenceonchinaforcriticalminera",
 "vedantahindustanzincgmdcmetalstocksinfocusascabinetapproves2814crorecriticalmineralprocess",
 "governmentplanstoreplace1957mininglawwithcomprehensivenewlegislation"
-],
-"Iron & Steel": [
-"toomuchsteeltoomanyproducerswhywontanyoneslowdown",
-"vedantaironandsteeltomergeeslsteel2otherarmsshareswapratioexplained",
-"tatasteeltojswsteelwillsafeguarddutyholdamidrisingsteelsupplyfromchina",
-"indiassteelboomisbackcanpolicykeeptheinvestmentcycleontrack",
-"risingsteelpricesmayboostmarginsandearningsofdomesticsteelmakers",
-"indiamarketsregulatorexaminingtatasteelaplapollodealsourcessay",
-"tatasteeljswsteelsailjindalsteelcheckfreshtargetsonmetalstocksamidmeltdown",
-"steelpricesnearfouryearhighswhyanalystsexpecttherallytocoolinq4fy27",
-"aplapollostocktanks18onrs15510crorestakesaleplanstatasteelslidesnearly5",
-"steelsh2showhingesonpricegainscostpressure",
-"tatasteeltoselltubespipesbusinessandtatasteelcolorstoaplapolloforrs28000crore",
-"tatasteelsharesslidenearly2aseuantidumpingdutyandbearishtechnicalsweigh",
-"tatasteelsharepricestockfallsnearly2oneuantidumpingduty",
-"euimposesantidumpingdutyonsteelimportsfromindia4othernations",
-"eus95antidumpingdutyaddstotradebarriersforindiansteelmakersjswsteelceojayantacharya",
-"euimposes95dutyonindiancoldrolledsteelwhatitmeansforexporters",
-"euimposes95antidumpingdutyonsteelimportsfromindiafourothers",
-"euslapsantidumpingdutiesonsteelimportsfromindia4othercountries",
-"indiansteelassociationcallseusantidumpingdutyassessmentunfair",
-"indiancoldrolledsteelfaces95antidumpingdutyineuropeanunion",
-"euimposes95antidumpingdutyoncoldrolledsteelimportsfromindia"
-],
-"Iron & Steel Products": [
-"toomuchsteeltoomanyproducerswhywontanyoneslowdown",
-"vedantaironandsteeltomergeeslsteel2otherarmsshareswapratioexplained",
-"tatasteeltojswsteelwillsafeguarddutyholdamidrisingsteelsupplyfromchina",
-"indiassteelboomisbackcanpolicykeeptheinvestmentcycleontrack",
-"risingsteelpricesmayboostmarginsandearningsofdomesticsteelmakers",
-"indiamarketsregulatorexaminingtatasteelaplapollodealsourcessay",
-"tatasteeljswsteelsailjindalsteelcheckfreshtargetsonmetalstocksamidmeltdown",
-"steelpricesnearfouryearhighswhyanalystsexpecttherallytocoolinq4fy27",
-"aplapollostocktanks18onrs15510crorestakesaleplanstatasteelslidesnearly5",
-"steelsh2showhingesonpricegainscostpressure",
-"tatasteeltoselltubespipesbusinessandtatasteelcolorstoaplapolloforrs28000crore",
-"tatasteelsharesslidenearly2aseuantidumpingdutyandbearishtechnicalsweigh",
-"tatasteelsharepricestockfallsnearly2oneuantidumpingduty",
-"euimposesantidumpingdutyonsteelimportsfromindia4othernations",
-"eus95antidumpingdutyaddstotradebarriersforindiansteelmakersjswsteelceojayantacharya",
-"euimposes95dutyonindiancoldrolledsteelwhatitmeansforexporters",
-"euimposes95antidumpingdutyonsteelimportsfromindiafourothers",
-"euslapsantidumpingdutiesonsteelimportsfromindia4othercountries",
-"indiansteelassociationcallseusantidumpingdutyassessmentunfair",
-"indiancoldrolledsteelfaces95antidumpingdutyineuropeanunion",
-"euimposes95antidumpingdutyoncoldrolledsteelimportsfromindia"
 ],
 "Telecom - Cellular & Fixed line services": [
 "motorolaplansparticipationinmobilephonemanufacturingscheme",
@@ -5643,24 +5800,6 @@
 "govtinvitesfreshapplicationsunderplischemeformedicaldevices",
 "medicaldeviceplischemeextendedby8yearsfocusshiftstocomponents",
 "govtextendsmedicaldevicesplischemetill203536scrapsminimumsalesthreshold"
-],
-"Other Agricultural Products": [
-"surplusricetoethanolagreenburden",
-"nonbasmatiriceexportsgovernmentintroducesnewqualitychecksandinspectionrules",
-"indianeedstoexpandhybridricecultivationboostprivateseedresearchtobridgeyieldgapreport",
-"morericelessrelieffreshharvestsfailtoeasefoodbillsasasiafacesaweatherthreatitcantign",
-"elninoimpactpulsesindustrycallsforimportdutywaiver",
-"centreplansmorewheateauctionstoreininprices",
-"explainerwhyindianeedstogoslowonriceexports",
-"indiasnonbasmatiriceexportsurges67inapriloctober",
-"indiaweighswheatexportcurbsamidconcernsoverlowerproduction",
-"indiamayreviewwheatexportpolicyamidconcernsoverloweracreage",
-"indiaweighs20exportdutyonselectricevarietiestoboostdomesticsupplyreport",
-"indiaconsidersriceexportdutiesasdomesticpricesrisesourcessay",
-"indiaweighscurbsonnonbasmatiriceexportstocooldomesticprices",
-"govtmullscurbsonriceexports",
-"cabinetapprovesrs25530croresarthakpdsschemetomodernisepublicdistributionsystem",
-"amonthafterliftingofbanwheatexportsrisefourfoldshowsdata"
 ],
 "Aerospace & Defense": [
 "k9vajrak30bihototraineraircraftsouthkoreanambassadoridentifies4keyareasfordefencecoopera",
@@ -5845,6 +5984,58 @@
 "stockstowatchnov26wiprosiemensenergyindiameeshojunipergreenlgelectronicspiramalpharma",
 "plischemedeliversstronggainsinelectronicswhitegoodspharmanewersectorsstillinearlystagesnit"
 ],
+"Railway Wagons": [
+"dussehrabonusforrailwayemployeesunioncabinetapproves78dayproductivitylinkedbonusplb",
+"cabinetapprovesgumanimaldatownraillineexpansionproject",
+"cabinetapprovesrs5451crorerailwaymultitrackingprojectinwestbengaljharkhand",
+"cabinetapprovesrs5451crorerailprojectbetweenjharkhandandwestbengal",
+"cabinetapprovesrs5451crorerailprojectnewgangabridgebetweenjharkhandandbengal",
+"cabinetokays5451crorerailwaymultitrackingprojectacrosswestbengaljharkhand",
+"piyushgoyalsays3districtsacrossbengaljharkhandtogetmajorrailwayupgraders5451croreproje",
+"unioncabinetapprovesrs5451crorerailprojecthowbengaljharkhandwillbenefit",
+"piyushgoyalsays3districtsacrossbengaljharkhandwillgetmajorrailwayupgraders5451crorepro",
+"cabinetclears5451crorerailwayproject8873croresagarmala20scheme",
+"pmmodihailsmegainfrapushascabinetapprovesprojectsworthoverrs13000croreforrailwaymultitrack",
+"bengalurussatelliteringroadprojectfacesovertwoyearsofdelaysamidrailwaybharatmala",
+"cabinetapprovesfiverailwaymultitrackingprojectsworthrs10021croreacrossfourstates",
+"willensurestrongconnectivitypmmodihailscabinetdecisiononrailwayprojects",
+"cabinetapproves78daysproductivitylinkedbonusforrailwayemployees",
+"cabinetapprovesindianrailwaysfirstsemihighspeedprojectbetweenahmedabadanddholera",
+"cabinetapprovesfourrailwaymultitrackingprojectsworthrs9450crore",
+"cabinetapprovesrailwaymultitrackingprojectsworthrs18509croreacrossfourstates",
+"tendersfloatedfor4299crorebikkavoluduvvadaraillinestoeasecongestionaroundvisakhapatnam",
+"cabinetclearsrs18662croreunderwaterroadrailtunnelunderbrahmaputrainassam",
+"jupiterwagonsformsjvwithsouthkoreaswoojinformetropropulsionbiz",
+"pmmodiapplaudsmajorrailwayprojectsboostingconnectivityacrosssixindianstates"
+],
+"Civil Construction": [
+"dussehrabonusforrailwayemployeesunioncabinetapproves78dayproductivitylinkedbonusplb",
+"cabinetapprovesgumanimaldatownraillineexpansionproject",
+"cabinetapprovesrs5451crorerailwaymultitrackingprojectinwestbengaljharkhand",
+"cabinetapprovesrs5451crorerailprojectbetweenjharkhandandwestbengal",
+"cabinetapprovesrs5451crorerailprojectnewgangabridgebetweenjharkhandandbengal",
+"cabinetokays5451crorerailwaymultitrackingprojectacrosswestbengaljharkhand",
+"piyushgoyalsays3districtsacrossbengaljharkhandtogetmajorrailwayupgraders5451croreproje",
+"unioncabinetapprovesrs5451crorerailprojecthowbengaljharkhandwillbenefit",
+"piyushgoyalsays3districtsacrossbengaljharkhandwillgetmajorrailwayupgraders5451crorepro",
+"cabinetclears5451crorerailwayproject8873croresagarmala20scheme",
+"pmmodihailsmegainfrapushascabinetapprovesprojectsworthoverrs13000croreforrailwaymultitrack",
+"bengalurussatelliteringroadprojectfacesovertwoyearsofdelaysamidrailwaybharatmala",
+"cabinetapprovesfiverailwaymultitrackingprojectsworthrs10021croreacrossfourstates",
+"cabinetclearsrs6969crore4lanehighwayprojectinuttarpradesh",
+"willensurestrongconnectivitypmmodihailscabinetdecisiononrailwayprojects",
+"govtlookstoexpandinvitmodelbeyondhighwayspowertomobilisecapitalforinfrastructuredipamsect",
+"governmentplanstoexpandinvitmodelbeyondhighwaysandpowertoraisefundsforinfrastructure",
+"cabinetapproves78daysproductivitylinkedbonusforrailwayemployees",
+"cabinetapprovesindianrailwaysfirstsemihighspeedprojectbetweenahmedabadanddholera",
+"cabinetapprovesfourrailwaymultitrackingprojectsworthrs9450crore",
+"cabinetapprovesrailwaymultitrackingprojectsworthrs18509croreacrossfourstates",
+"cabinetapprovestwoflyoversondelhismbroad",
+"tendersfloatedfor4299crorebikkavoluduvvadaraillinestoeasecongestionaroundvisakhapatnam",
+"cabinetclearsrs18662croreunderwaterroadrailtunnelunderbrahmaputrainassam",
+"jupiterwagonsformsjvwithsouthkoreaswoojinformetropropulsionbiz",
+"pmmodiapplaudsmajorrailwayprojectsboostingconnectivityacrosssixindianstates"
+],
 "Oil Exploration & Production": [
 "govtopensenrolmentfor10kglpgatrs10965indelhioffersrs501saving",
 "10kglpgrefillgets500pricecutunderdepositscheme",
@@ -6001,56 +6192,6 @@
 "indiasfirstportbasedemethanolplanttocomeupingujaratskandlawithinvestmentofrs2300crore",
 "hyundaisamsungeyeindiasshipbuildingpushascentrelinesuprs69725crorepackage"
 ],
-"Railway Wagons": [
-"cabinetapprovesgumanimaldatownraillineexpansionproject",
-"cabinetapprovesrs5451crorerailwaymultitrackingprojectinwestbengaljharkhand",
-"cabinetapprovesrs5451crorerailprojectbetweenjharkhandandwestbengal",
-"cabinetapprovesrs5451crorerailprojectnewgangabridgebetweenjharkhandandbengal",
-"cabinetokays5451crorerailwaymultitrackingprojectacrosswestbengaljharkhand",
-"piyushgoyalsays3districtsacrossbengaljharkhandtogetmajorrailwayupgraders5451croreproje",
-"unioncabinetapprovesrs5451crorerailprojecthowbengaljharkhandwillbenefit",
-"piyushgoyalsays3districtsacrossbengaljharkhandwillgetmajorrailwayupgraders5451crorepro",
-"cabinetclears5451crorerailwayproject8873croresagarmala20scheme",
-"pmmodihailsmegainfrapushascabinetapprovesprojectsworthoverrs13000croreforrailwaymultitrack",
-"bengalurussatelliteringroadprojectfacesovertwoyearsofdelaysamidrailwaybharatmala",
-"cabinetapprovesfiverailwaymultitrackingprojectsworthrs10021croreacrossfourstates",
-"willensurestrongconnectivitypmmodihailscabinetdecisiononrailwayprojects",
-"cabinetapproves78daysproductivitylinkedbonusforrailwayemployees",
-"cabinetapprovesindianrailwaysfirstsemihighspeedprojectbetweenahmedabadanddholera",
-"cabinetapprovesfourrailwaymultitrackingprojectsworthrs9450crore",
-"cabinetapprovesrailwaymultitrackingprojectsworthrs18509croreacrossfourstates",
-"tendersfloatedfor4299crorebikkavoluduvvadaraillinestoeasecongestionaroundvisakhapatnam",
-"cabinetclearsrs18662croreunderwaterroadrailtunnelunderbrahmaputrainassam",
-"jupiterwagonsformsjvwithsouthkoreaswoojinformetropropulsionbiz",
-"pmmodiapplaudsmajorrailwayprojectsboostingconnectivityacrosssixindianstates"
-],
-"Civil Construction": [
-"cabinetapprovesgumanimaldatownraillineexpansionproject",
-"cabinetapprovesrs5451crorerailwaymultitrackingprojectinwestbengaljharkhand",
-"cabinetapprovesrs5451crorerailprojectbetweenjharkhandandwestbengal",
-"cabinetapprovesrs5451crorerailprojectnewgangabridgebetweenjharkhandandbengal",
-"cabinetokays5451crorerailwaymultitrackingprojectacrosswestbengaljharkhand",
-"piyushgoyalsays3districtsacrossbengaljharkhandtogetmajorrailwayupgraders5451croreproje",
-"unioncabinetapprovesrs5451crorerailprojecthowbengaljharkhandwillbenefit",
-"piyushgoyalsays3districtsacrossbengaljharkhandwillgetmajorrailwayupgraders5451crorepro",
-"cabinetclears5451crorerailwayproject8873croresagarmala20scheme",
-"pmmodihailsmegainfrapushascabinetapprovesprojectsworthoverrs13000croreforrailwaymultitrack",
-"bengalurussatelliteringroadprojectfacesovertwoyearsofdelaysamidrailwaybharatmala",
-"cabinetapprovesfiverailwaymultitrackingprojectsworthrs10021croreacrossfourstates",
-"cabinetclearsrs6969crore4lanehighwayprojectinuttarpradesh",
-"willensurestrongconnectivitypmmodihailscabinetdecisiononrailwayprojects",
-"govtlookstoexpandinvitmodelbeyondhighwayspowertomobilisecapitalforinfrastructuredipamsect",
-"governmentplanstoexpandinvitmodelbeyondhighwaysandpowertoraisefundsforinfrastructure",
-"cabinetapproves78daysproductivitylinkedbonusforrailwayemployees",
-"cabinetapprovesindianrailwaysfirstsemihighspeedprojectbetweenahmedabadanddholera",
-"cabinetapprovesfourrailwaymultitrackingprojectsworthrs9450crore",
-"cabinetapprovesrailwaymultitrackingprojectsworthrs18509croreacrossfourstates",
-"cabinetapprovestwoflyoversondelhismbroad",
-"tendersfloatedfor4299crorebikkavoluduvvadaraillinestoeasecongestionaroundvisakhapatnam",
-"cabinetclearsrs18662croreunderwaterroadrailtunnelunderbrahmaputrainassam",
-"jupiterwagonsformsjvwithsouthkoreaswoojinformetropropulsionbiz",
-"pmmodiapplaudsmajorrailwayprojectsboostingconnectivityacrosssixindianstates"
-],
 "Coal": [
 "stockstowatchtodaydec10sailcoalindiahalmphasisgrowwmeeshoandmore",
 "singareniplanstosupply2251mtcoaltopowerplantshavingfsaswithitduringdecmarchperiod",
@@ -6164,15 +6305,6 @@
 "governmentplanstoexpandinvitmodelbeyondhighwaysandpowertoraisefundsforinfrastructure",
 "cabinetapprovestwoflyoversondelhismbroad",
 "cabinetclearsrs18662croreunderwaterroadrailtunnelunderbrahmaputrainassam"
-],
-"Public Sector Bank": [
-"servicesatsomepsubankshitasunionsobservestrikeagainstidbiprivatisation",
-"ciiwantsforeigninvestmentcapinpsubanksraisedto49",
-"ciipitches15financialsectorreformsseekshigherforeigninvestmentinpsubanks",
-"psbsseeuptors30000croreinforeigninflowsifinvestmentcapraisedto49",
-"govteyesstakecutsin4psubanksincludingcentralbankucobank2moreinprivatisationplan",
-"afteridbibanksalecentrelooksatcentralbankucobank2otherpsubanksforstakecutschecktermshere",
-"governmentplanstoparestakesin4psubanksto75"
 ],
 "Packaged Foods": [
 "indiasfoodprocessingsectorwitnessingstrongtransformationwithproductionlinkedincentiveschem",
