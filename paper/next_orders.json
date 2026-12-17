@@ -1,9 +1,9 @@
 {
   "BANKNIFTY": {
-    "date": "2026-12-16 00:00:00",
-    "close": 63508.8,
+    "date": "2026-12-17 00:00:00",
+    "close": 63799.0,
     "prev_top": 64481.8,
-    "prev_bottom": 64438.4,
+    "prev_bottom": 63508.8,
     "position": "SHORT from 64,152.00 (2026-12-16)",
     "orders": [
       "HOLD short. Stop: Buy above 64,507 \u2014 system point (exit & REVERSE)",
@@ -15,15 +15,15 @@
       "Stop-loss (reverse)": 64506.8,
       "Breakeven trigger": 62868.96
     },
-    "open_pnl": 643.2,
+    "open_pnl": 353.0,
     "breakeven_active": "False",
     "futures_contract_expiry": "2026-12-29",
     "lot_size": 30,
-    "spot_close": 63250.95
+    "spot_close": 63579.75
   },
   "NIFTY": {
-    "date": "2026-12-16 00:00:00",
-    "close": 25733.2,
+    "date": "2026-12-17 00:00:00",
+    "close": 25706.5,
     "prev_top": 26025.6,
     "prev_bottom": 25932.8,
     "position": "FLAT",
@@ -38,6 +38,6 @@
     },
     "futures_contract_expiry": "2026-12-29",
     "lot_size": 65,
-    "spot_close": 25666.7
+    "spot_close": 25660.25
   }
 }
