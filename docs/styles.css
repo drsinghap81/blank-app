@@ -2668,3 +2668,9 @@ body.au-dock:not(.au7-tvtab) #sheet-body .tdc-chart { height: clamp(240px, 46vh,
   .views svg { width: 28px; height: 28px; padding: 6px 20px; }
   body { padding-bottom: calc(96px + var(--safe-bottom)); }
 }
+
+/* 17 Dec 2026: Sign in button in the top bar (shows only when the server login is missing or expired) */
+.signin-btn { border: 0; border-radius: 999px; padding: 7px 14px; margin-right: 4px; font: 600 14px/1 inherit; font-family: inherit;
+  background: #fff; color: #4b2fd6; cursor: pointer; white-space: nowrap; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+.signin-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.signin-btn[hidden] { display: none; }

@@ -916,6 +916,20 @@ function lsTrim(max = 300000) {
 function lvSave(o) {
   const v = JSON.stringify({ ...lvCfg(), ...o }); state._lvMem = v;
   try { localStorage.setItem(LV_KEY, v); } catch (e) { lsTrim(); try { localStorage.setItem(LV_KEY, v); } catch (e2) { lsTrim(20000); try { localStorage.setItem(LV_KEY, v); } catch (e3) { /* memory only */ } } }
+  signinUpd();
+}
+/* 17 Dec 2026 (Amritpal: "provide me a login or sign in button as any other app"): when the server is set up but the login has
+   expired (or was never done on this device) a "Sign in" button shows in the top bar; it opens the Connect card with the password
+   box focused. Hidden once signed in. */
+function signinUpd() {
+  const b = document.getElementById('btn-signin'); if (!b) return;
+  let c = {}; try { c = lvCfg(); } catch (e) { /* */ }
+  b.hidden = !!(c.url && c.token);
+}
+function signinGo() {
+  state.lvTab = 'set'; show('live');
+  let n = 0; const f = () => { const p = document.querySelector('#view-live input[type=password]');
+    if (p) { const dd = p.closest('details'); if (dd) dd.open = true; p.scrollIntoView({ block: 'center' }); p.focus(); if (n < 100) { n = 100; setTimeout(f, 900); } } else if (++n < 20) setTimeout(f, 150); }; f();
 }
 lsTrim();   // once at start: drop data copies over 300 KB left by older versions
 /* 11 Nov 2026: one /api/plan answer is shared for 60 s (Today's risk card and Live asked the server separately) */
@@ -3303,7 +3317,7 @@ function auSnapPut(d) { state._auSnap = d; state._auDirty = false; const w = () 
 async function loadAuto(snap) {
   const el = $('#view-auto'); if (!el) return;
   $('#title').textContent = 'Auto trade'; $('#asof').textContent = '';
-  if (!isOwner() || !(lvCfg().url && lvCfg().token)) { el.innerHTML = '<p class="empty">Connect your server in Live › Settings first.</p>'; return; }
+  if (!isOwner() || !(lvCfg().url && lvCfg().token)) { el.innerHTML = '<p class="empty">Connect your server in Auto › Full view › Settings first.</p>'; return; }
   if (!snap) {
     const F = auFetch(); const last = auSnapGet(); const v0 = state._auGen = (state._auGen || 0) + 1;
     F.pv.then((x) => { if (!x) return; const same = JSON.stringify(x) === JSON.stringify(state._pvLast || null); state._pvLast = x;
@@ -6335,7 +6349,7 @@ async function turtleSelect(r) {
 async function optBasketCard(box) {
   if (!box) return;
   const ph = (m) => { box.innerHTML = `<div class="card" style="margin:10px 16px;padding:12px"><b>RSI-60 option basket (5-minute)</b><p class="lv-sub">${m}</p></div>`; };
-  if (!(lvCfg().url && lvCfg().token)) { ph('Connect your server (Live › Settings) to see today\'s basket and the backtest.'); return; }
+  if (!(lvCfg().url && lvCfg().token)) { ph('Connect your server (Auto › Full view › Settings) to see today\'s basket and the backtest.'); return; }
   if (!state.optBk || Date.now() - (state.optBkAt || 0) > 120000) {
     state.optBkAt = Date.now();
     const [a, b] = await Promise.all([lvApi('/api/opt/today_basket', { timeout: 30000 }).catch(() => null), lvApi('/api/research/optbt/summary', { timeout: 20000 }).catch(() => null)]);
@@ -6542,7 +6556,7 @@ function turLive(r) {
 
 async function turPush(key) {
   const r = (state.turtle && state.turtle.rows || []).find((x) => x.key === key); if (!r) return;
-  if (!(lvCfg().url && lvCfg().token)) { alertMsg('Connect your server in Live › Settings first.'); return; }
+  if (!(lvCfg().url && lvCfg().token)) { alertMsg('Connect your server in Auto › Full view › Settings first.'); return; }
   const sym = r.key.replace(/\.NS$/, '');
   try {
     await lvApi('/api/mypicks', { method: 'POST', body: JSON.stringify({ symbol: sym, trigger: +r.buy_stop.toFixed(2), stop: +r.fixed_stop_if_filled.toFixed(2), note: 'Turtle: 20-day high breakout, stop 2N; exit on the 10-day low', src: 'Turtle', name: r.name }) });
@@ -6623,7 +6637,7 @@ async function loadTurtle(el) {
   el.querySelectorAll('#turf button').forEach((b) => b.addEventListener('click', () => { state.turF = b.dataset.k; loadTurtle(el); }));
   el.querySelectorAll('[data-turlive]').forEach((b) => b.addEventListener('click', () => turPush(b.dataset.turlive)));
   el.querySelectorAll('[data-turmcx]').forEach((b) => b.addEventListener('click', async () => {
-    if (!(lvCfg().url && lvCfg().token)) { alertMsg('Connect your server in Live › Settings first.'); return; }
+    if (!(lvCfg().url && lvCfg().token)) { alertMsg('Connect your server in Auto › Full view › Settings first.'); return; }
     try { await lvApi('/api/turtle/mcx/arm', { method: 'POST', body: JSON.stringify({ name: b.dataset.turmcx, lots: 1, on: true, mult: +b.dataset.mult || 0 }) });
       alertMsg(`${b.dataset.turmcx.replace('MCX:', '')} armed with 1 lot. Check the planned order in Live › Bots › Turtle · MCX (dry run until you switch Live on).`, true); b.textContent = 'Armed ✓'; b.disabled = true;
     } catch (e) { alertMsg(/404|not found/i.test(e.message) ? 'Your server gets this after today\'s market close (it updates itself after 3:35 pm IST). Tap Push to Live again after that.' : e.message); } }));
@@ -10291,6 +10305,7 @@ function alPanel() {
   setTimeout(() => document.addEventListener('click', function off(e) { if (!p.isConnected) { document.removeEventListener('click', off); return; }
     if (!p.contains(e.target) && !e.target.closest('#btn-bell')) { p.remove(); document.removeEventListener('click', off); } }), 0);
 }
+{ const sb = $('#btn-signin'); if (sb) { sb.addEventListener('click', signinGo); signinUpd(); } }
 { const bb = $('#btn-bell'); if (bb) bb.addEventListener('click', async () => { if (!state.alItems) { try { const A = await lvApi('/api/alerts'); alBadge(A.items || []); } catch (e) { alertMsg('Alerts unavailable: ' + e.message); return; } } alPanel(); }); }
 setTimeout(alPoll, 3000); setInterval(alPoll, 60000);
 /* ------------------------------------------------------------------ Today (11 Nov 2026)

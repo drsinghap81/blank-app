@@ -721,7 +721,10 @@ class OptTrader:
     def _live_filled(self, t, o):
         """Angel filled the live buy: record it and place the stop-limit sell right away (trigger = the trade's stop, limit 5% below)."""
         e = float(o.get("avg") or t.get("entry") or t["trigger"])
-        stop = t.get("stop") or rnd(e - max(e - t["sig_low"], e * 0.03))
+        # 17 Dec 2026: same first stop as the paper trade (0.5 ATR under the signal low, at least 3% under the entry). Until now this
+        # used the signal low itself, so the Angel stop sat tighter than the paper one (DIXON 17 Dec: Angel 295.25 vs paper 287.8 -
+        # stopped live at 293 while the paper trade ran to 1R and beyond).
+        stop = t.get("stop") or rnd(e - max(e - _stop_base(t), e * 0.03))
         t["live_entry"] = e; t["live_state"] = "bought on Angel"; t["live_fill_at"] = now_ist().strftime("%d %b %H:%M:%S")
         try:
             t["live_stop_oid"] = self.b.nfo_order(t["tsym"], t["token"], "SELL", t["lot"], rnd(stop * 0.95), trigger=stop)

@@ -3634,3 +3634,17 @@ def test_crypto_st4_one_live_per_coin(tmp_path):
     r = c.post("/api/crypto_bot/live", headers=h, json=dict(bot="st4", coin="BTC", live=True, inr=10000, lev=1, password="pw", confirm="LIVE"))
     assert r.status_code == 409 and "Kalman 4-hour" in r.json()["detail"]
     r = c.get("/api/crypto_st4", headers=h); assert r.status_code == 200 and "Supertrend" in r.json()["rules"]
+
+
+def test_opt_live_first_stop_matches_paper(tmp_path):
+    """17 Dec 2026 (DIXON: Angel stop 295.25 vs paper 287.8): the stop placed on Angel at the fill is the paper rule -
+    0.5 x ATR under the signal low, at least 3% under the entry."""
+    import opt_trader as O, brokers
+    b = brokers.MockBroker({}, ".")
+    T = O.OptTrader(b, str(tmp_path), lambda: [], lambda: {"rows": {}}, log=lambda *a, **k: None)
+    sent = []
+    b.nfo_order = lambda tsym, tok, side, qty, px, trigger=None: sent.append((side, qty, px, trigger)) or "OID1"
+    t = dict(key="DIXON|PE", tsym="X", token="1", lot=100, sig_low=295.25, sig_atr=14.89, trigger=316.95, signal="s")
+    T._live_filled(t, {"avg": 307})
+    assert t["live_stop"] == O.rnd(307 - max(307 - (295.25 - 0.5 * 14.89), 307 * 0.03)) == 287.8, t["live_stop"]
+    assert sent[0][3] == 287.8
