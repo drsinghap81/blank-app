@@ -1,70 +1,65 @@
 symbol,close,ema9,ema21,ema50,above21_60d,dist21,off_high,r1m,r3m,r6m,slope_yr,r2,rsi,value_cr,stacked,e21_rising,above50,last_date,ticker,name,board,list,tag,score
-CDNA,82.85,82.06,80.25,74.42,90,3.2,-6.4,3.8,57.4,244.1,926,0.92,55.7,91.06,True,True,True,2026-12-14,CDNA,"CareDx, Inc.",Nasdaq,trend,riding,167.0
-CLMB,44.18,43.7,42.8,39.51,92,3.2,-3.3,2.5,55.6,91.4,299,0.9,57.6,7.84,True,True,True,2026-12-14,CLMB,"Climb Global Solutions, Inc.",Nasdaq,trend,riding,165.9
-APPN,55.69,55.41,54.45,50.31,90,2.3,-3.5,1.0,46.9,139.3,610,0.9,56.1,47.54,True,True,True,2026-12-14,APPN,Appian Corporation,Nasdaq,trend,at EMA21,165.0
-HAE,127.0,125.44,123.69,119.01,88,2.7,-0.7,3.5,19.6,65.1,231,0.88,61.0,59.98,True,True,True,2026-12-14,HAE,Haemonetics Corporation Common Stock,NYSE,trend,at EMA21,155.1
-PTC,196.45,196.42,195.71,188.12,93,0.4,-0.2,0.1,48.0,71.0,251,0.8,62.8,283.8,True,True,True,2026-12-14,PTC,PTC Inc.,Nasdaq,trend,at EMA21,151.6
-RGR,52.81,52.13,51.38,48.81,95,2.8,-2.5,6.8,41.8,37.5,128,0.83,57.2,9.92,True,True,True,2026-12-14,RGR,"Sturm, Ruger & Company, Inc. Common Stock",NYSE,trend,at EMA21,143.3
-EXPO,93.55,92.72,90.6,84.58,87,3.3,-0.5,8.5,38.9,63.4,150,0.84,67.2,41.56,True,True,True,2026-12-14,EXPO,"Exponent, Inc.",Nasdaq,trend,riding,142.5
-BIIB,300.32,293.86,279.28,259.87,95,7.5,-2.6,19.9,38.9,51.2,105,0.82,67.9,410.92,True,True,True,2026-12-14,BIIB,Biogen Inc.,Nasdaq,trend,riding,135.0
-DIS,132.21,131.16,127.24,120.25,87,3.9,-0.7,11.8,24.2,30.0,83,0.83,70.2,1669.4,True,True,True,2026-12-14,DIS,Walt Disney Company (The) Common Stock,NYSE,trend,riding,134.8
-ALRM,67.56,67.45,66.76,64.08,85,1.2,-1.3,1.7,22.3,48.6,95,0.8,56.3,27.78,True,True,True,2026-12-14,ALRM,"Alarm.com Holdings, Inc.",Nasdaq,trend,at EMA21,132.0
-IBEX,60.23,60.43,58.04,52.75,92,3.8,-3.0,9.8,47.6,95.2,300,0.94,62.3,8.58,False,True,True,2026-12-14,IBEX,IBEX Limited - Common Share,Nasdaq,watch,riding,170.0
-VIA,41.92,42.89,43.1,39.64,90,-2.7,-12.9,-0.5,60.6,179.8,782,0.95,47.9,41.38,False,True,True,2026-12-14,VIA,"Via Transportation, Inc. Class A Common Stock",NYSE,watch,at EMA21,170.0
-GMAB,52.9,55.83,54.98,50.18,98,-3.8,-11.7,2.2,54.9,115.2,471,0.89,46.4,214.14,False,True,True,2026-12-14,GMAB,Genmab A/S - American Depositary Shares,Nasdaq,watch,at EMA21,168.0
-TBBB,65.08,66.16,65.82,62.4,97,-1.1,-7.1,-4.3,28.1,53.5,251,0.93,49.3,69.34,False,True,True,2026-12-14,TBBB,BBB Foods Inc. Class A Common Shares,NYSE,watch,at EMA21,166.6
-AZTA,46.16,47.22,46.51,42.96,87,-0.8,-7.8,5.2,39.8,101.1,290,0.89,51.1,38.86,False,True,True,2026-12-14,AZTA,"Azenta, Inc.",Nasdaq,watch,at EMA21,161.5
-GCT,67.75,69.21,67.02,62.53,88,1.1,-5.5,4.6,28.6,96.4,327,0.87,53.2,39.42,False,True,True,2026-12-14,GCT,GigaCloud Technology Inc - Class A Ordinary Shares,Nasdaq,watch,at EMA21,161.0
-CRVL,88.84,89.91,89.13,84.88,97,-0.3,-5.0,2.7,24.0,50.9,166,0.94,51.6,17.74,False,True,True,2026-12-14,CRVL,CorVel Corp.,Nasdaq,watch,at EMA21,159.1
-NTSK,32.81,33.15,30.2,25.78,87,8.6,-11.8,47.1,87.8,272.4,790,0.91,60.4,354.74,False,True,True,2026-12-14,NTSK,"Netskope, Inc.",Nasdaq,watch,extended,157.3
-DOCU,80.7,82.67,81.36,77.96,80,-0.8,-9.1,0.7,12.3,82.6,267,0.9,49.9,262.94,False,True,True,2026-12-14,DOCU,"DocuSign, Inc.",Nasdaq,watch,at EMA21,156.7
-BOX,45.37,47.04,46.15,43.15,85,-1.7,-9.5,4.0,30.4,77.9,224,0.91,49.5,140.0,False,True,True,2026-12-14,BOX,"Box, Inc. Class A Common Stock",NYSE,watch,at EMA21,155.9
-CON,43.0,43.45,42.99,41.1,97,0.0,-3.5,0.0,20.7,52.8,130,0.93,52.4,37.48,False,True,True,2026-12-14,CON,"Concentra Group Holdings Parent, Inc. Common Stock",NYSE,watch,at EMA21,154.5
-DCBO,35.2,34.36,33.02,30.53,77,6.6,-2.3,8.4,43.1,95.0,289,0.9,61.2,2.6,True,True,True,2026-12-14,DCBO,Docebo Inc. - Common Shares,Nasdaq,watch,riding,154.2
-XNCR,37.5,38.78,37.74,33.95,77,-0.6,-12.5,-1.7,57.9,207.1,555,0.83,51.8,51.78,False,True,True,2026-12-14,XNCR,"Xencor, Inc.",Nasdaq,watch,at EMA21,151.5
-ANF,182.4,178.6,172.22,160.63,72,5.9,-4.7,21.2,34.9,100.2,351,0.86,60.5,254.24,True,True,True,2026-12-14,ANF,Abercrombie & Fitch Company Common Stock,NYSE,watch,riding,150.2
-SN,239.26,245.94,238.98,221.02,93,0.1,-9.5,8.7,43.2,79.8,186,0.85,53.4,637.66,False,True,True,2026-12-14,SN,"SharkNinja, Inc. Ordinary Shares",NYSE,watch,at EMA21,150.1
-EXLS,43.89,44.67,44.15,42.09,80,-0.6,-4.5,1.8,20.9,54.5,198,0.85,50.9,71.26,False,True,True,2026-12-14,EXLS,"ExlService Holdings, Inc.",Nasdaq,watch,at EMA21,144.8
-ULTA,631.53,644.26,643.22,623.79,85,-1.8,-10.7,-3.0,16.0,33.9,120,0.9,46.8,398.0,False,True,True,2026-12-14,ULTA,"Ulta Beauty, Inc.",Nasdaq,watch,at EMA21,144.5
-USPH,95.41,96.89,96.53,92.86,88,-1.2,-5.9,-3.2,16.7,45.6,106,0.89,48.8,18.56,False,True,True,2026-12-14,USPH,"U.S. Physical Therapy, Inc. Common Stock",NYSE,watch,at EMA21,143.6
-A,174.7,179.06,178.74,174.36,83,-2.3,-5.5,1.0,16.3,33.8,114,0.9,45.0,341.04,False,True,True,2026-12-14,A,"Agilent Technologies, Inc. Common Stock",NYSE,watch,at EMA21,142.9
-OPCH,31.53,31.54,31.48,30.38,85,0.2,-13.8,-0.5,34.1,48.5,183,0.82,58.7,86.02,False,True,True,2026-12-14,OPCH,"Option Care Health, Inc.",Nasdaq,watch,at EMA21,142.8
-BRZE,46.66,46.59,46.05,42.36,83,1.3,-0.1,0.1,83.6,114.7,444,0.71,75.7,156.72,True,True,True,2026-12-14,BRZE,"Braze, Inc.",Nasdaq,watch,extended,142.5
-ELF,113.06,117.04,116.14,112.26,82,-2.6,-9.7,-0.4,18.4,76.7,185,0.82,46.8,144.16,False,True,True,2026-12-14,ELF,"e.l.f. Beauty, Inc. Common Stock",NYSE,watch,at EMA21,141.5
-SAIC,155.88,159.91,155.74,147.94,80,0.1,-8.1,3.1,16.6,42.5,113,0.89,52.4,91.0,False,True,True,2026-12-14,SAIC,Science Applications International Corporation,Nasdaq,watch,at EMA21,140.3
-KNSA,103.99,104.64,101.71,94.35,80,2.2,-6.2,8.0,38.4,98.7,181,0.82,55.7,68.06,False,True,True,2026-12-14,KNSA,"Kiniksa Pharmaceuticals International, plc - Class A Ordinary Shares",Nasdaq,watch,at EMA21,140.1
-WAT,460.01,467.64,466.34,455.75,83,-1.4,-5.4,-0.5,10.3,28.6,76,0.91,47.5,428.14,False,True,True,2026-12-14,WAT,Waters Corporation Common Stock,NYSE,watch,at EMA21,140.1
-MCK,1054.81,1069.58,1064.37,1027.51,80,-0.9,-4.5,-2.1,17.3,35.3,105,0.89,48.9,756.76,False,True,True,2026-12-14,MCK,McKesson Corporation Common Stock,NYSE,watch,at EMA21,139.5
-PCTY,176.02,181.58,179.77,172.14,80,-2.1,-6.6,-1.6,19.6,64.6,164,0.83,46.6,101.56,False,True,True,2026-12-14,PCTY,Paylocity Holding Corporation,Nasdaq,watch,at EMA21,139.4
-HNGE,117.56,117.19,115.63,110.87,82,1.7,-4.6,-2.8,27.2,72.0,154,0.83,53.9,163.64,True,True,True,2026-12-14,HNGE,"Hinge Health, Inc. Class A Common Stock",NYSE,watch,at EMA21,139.4
-CHT,51.59,50.82,50.15,48.85,95,2.9,0.0,5.1,13.7,12.2,53,0.86,66.1,9.88,True,True,True,2026-12-14,CHT,"Chunghwa Telecom Co., Ltd.",NYSE,watch,at EMA21,138.8
-GIC,44.38,45.22,45.18,44.28,78,-1.8,-6.7,-5.6,11.7,39.7,107,0.89,45.9,7.6,False,True,True,2026-12-14,GIC,Global Industrial Company Common Stock,NYSE,watch,at EMA21,138.7
-CME,315.01,317.81,314.86,304.68,82,0.0,-3.5,-0.2,14.5,18.4,91,0.87,52.9,627.12,False,True,True,2026-12-14,CME,CME Group Inc.,Nasdaq,watch,at EMA21,137.1
-BDX,208.38,211.85,212.26,205.29,78,-1.8,-5.8,-3.4,12.1,43.2,111,0.87,46.2,386.42,False,True,True,2026-12-14,BDX,"Becton, Dickinson and Company Common Stock",NYSE,watch,at EMA21,137.1
-PCOR,74.17,77.09,75.91,70.4,80,-2.3,-8.8,-4.0,41.1,74.9,234,0.73,48.2,176.16,False,True,True,2026-12-14,PCOR,"Procore Technologies, Inc. Common Stock",NYSE,watch,at EMA21,136.4
-ONC,443.76,441.38,428.49,404.82,82,3.6,-2.0,6.7,28.1,65.5,111,0.84,63.5,142.36,True,True,True,2026-12-14,ONC,BeOne Medicines Ltd. - American Depositary Shares,Nasdaq,watch,riding,136.1
-KIDS,32.85,32.93,32.52,30.07,72,1.0,-4.1,0.8,41.4,81.0,223,0.73,54.7,6.4,False,True,True,2026-12-14,KIDS,OrthoPediatrics Corp.,Nasdaq,watch,at EMA21,131.3
-G,43.31,44.5,43.86,41.52,77,-1.3,-10.7,0.4,20.8,39.7,137,0.79,49.7,99.76,False,True,True,2026-12-14,G,Genpact Limited Common Stock,NYSE,watch,at EMA21,131.2
-REGN,1034.47,1026.98,992.59,925.99,78,4.2,-2.5,8.8,33.6,68.2,139,0.77,65.5,850.72,True,True,True,2026-12-14,REGN,"Regeneron Pharmaceuticals, Inc.",Nasdaq,watch,riding,129.9
-TW,125.4,127.81,127.63,123.04,80,-1.7,-5.5,-4.7,23.5,23.3,95,0.8,45.4,156.58,False,True,True,2026-12-14,TW,Tradeweb Markets Inc.,Nasdaq,watch,at EMA21,129.5
-V,428.69,430.57,426.01,413.03,78,0.6,-2.5,2.0,14.1,32.4,61,0.84,54.9,2789.42,False,True,True,2026-12-14,V,Visa Inc.,NYSE,watch,at EMA21,129.1
-EXEL,66.64,68.08,67.94,65.93,87,-1.9,-8.4,-4.6,17.1,25.7,85,0.77,45.6,145.64,False,True,True,2026-12-14,EXEL,"Exelixis, Inc.",Nasdaq,watch,at EMA21,129.0
-HURN,182.02,181.57,179.2,174.42,72,1.6,-8.3,8.9,18.1,69.9,223,0.7,55.0,35.0,True,True,True,2026-12-14,HURN,Huron Consulting Group Inc.,Nasdaq,watch,at EMA21,128.3
-MA,656.65,664.44,658.72,638.08,77,-0.3,-3.1,0.6,14.5,33.8,68,0.83,51.2,1850.76,False,True,True,2026-12-14,MA,Mastercard Incorporated Common Stock,NYSE,watch,at EMA21,128.3
-CRAI,232.97,232.68,225.44,209.11,88,3.3,-1.5,16.9,41.2,57.7,117,0.72,71.4,25.76,True,True,True,2026-12-14,CRAI,"CRA International,Inc.",Nasdaq,watch,riding,127.7
-VRSN,328.19,326.17,321.87,312.95,78,2.0,-2.7,5.0,10.4,20.2,54,0.83,57.5,332.78,True,True,True,2026-12-14,VRSN,"VeriSign, Inc.",Nasdaq,watch,at EMA21,127.4
-VLTO,116.52,117.46,117.04,112.26,83,-0.4,-3.2,-0.8,22.0,40.9,82,0.77,51.3,247.42,False,True,True,2026-12-14,VLTO,Veralto Corp Common Stock,NYSE,watch,at EMA21,126.7
-ICE,177.43,179.18,176.91,170.86,77,0.3,-3.6,-0.2,13.1,26.6,79,0.79,53.5,583.56,False,True,True,2026-12-14,ICE,Intercontinental Exchange Inc. Common Stock,NYSE,watch,at EMA21,125.4
-TYL,411.16,417.38,414.54,397.3,72,-0.8,-11.6,-2.9,16.4,41.9,114,0.78,49.9,241.88,False,True,True,2026-12-14,TYL,"Tyler Technologies, Inc. Common Stock",NYSE,watch,at EMA21,125.4
-VNT,42.88,44.34,43.76,40.64,78,-2.0,-7.4,-0.7,33.5,45.2,141,0.72,48.8,76.08,False,True,True,2026-12-14,VNT,Vontier Corporation Common Stock,NYSE,watch,at EMA21,125.1
-ADP,308.4,314.74,311.98,301.22,75,-1.1,-4.2,0.2,11.5,38.2,77,0.79,48.4,674.66,False,True,True,2026-12-14,ADP,"Automatic Data Processing, Inc.",Nasdaq,watch,at EMA21,124.2
-MLAB,150.52,144.46,140.25,134.48,73,7.3,-0.2,11.3,18.4,44.6,133,0.79,65.4,14.86,True,True,True,2026-12-14,MLAB,"Mesa Laboratories, Inc.",Nasdaq,watch,riding,124.2
-AMGN,474.83,475.04,469.52,454.17,85,1.1,-2.2,1.7,26.4,35.5,76,0.74,55.8,1263.94,False,True,True,2026-12-14,AMGN,Amgen Inc.,Nasdaq,watch,at EMA21,124.1
-LH,375.32,378.47,373.75,358.35,77,0.4,-2.9,0.8,15.9,41.6,86,0.77,55.2,249.2,False,True,True,2026-12-14,LH,Labcorp Holdings Inc. Common Stock,NYSE,watch,at EMA21,124.1
-SPOT,619.63,630.76,619.6,591.63,75,0.0,-4.4,3.5,11.0,29.1,83,0.75,52.9,775.98,False,True,True,2026-12-14,SPOT,Spotify Technology S.A. Ordinary Shares,NYSE,watch,at EMA21,120.8
-IDT,79.43,78.0,77.53,77.08,72,2.5,-6.0,-4.1,11.8,50.5,97,0.74,56.6,16.04,True,True,True,2026-12-14,IDT,IDT Corporation Class B Common Stock,NYSE,watch,at EMA21,119.7
-MSI,554.59,550.86,541.22,516.44,70,2.5,-2.2,4.6,18.2,34.7,77,0.77,64.7,625.42,True,True,True,2026-12-14,MSI,"Motorola Solutions, Inc. Common Stock",NYSE,watch,at EMA21,119.7
-COR,357.74,357.35,352.66,343.14,73,1.4,-4.0,2.4,10.7,27.1,45,0.75,56.8,461.38,True,True,True,2026-12-14,COR,"Cencora, Inc. Common Stock",NYSE,watch,at EMA21,116.0
-GIB,83.91,84.78,83.51,80.46,78,0.5,-11.5,2.6,16.3,27.6,66,0.7,54.6,41.02,False,True,True,2026-12-14,GIB,CGI Inc. Common Stock,NYSE,watch,at EMA21,115.6
-BAH,106.08,103.37,96.46,88.44,73,10.0,-3.4,22.7,32.5,42.3,127,0.72,71.2,230.14,True,True,True,2026-12-14,BAH,Booz Allen Hamilton Holding Corporation Common Stock,NYSE,watch,extended,111.2
-WTRG,47.88,47.32,46.4,44.59,72,3.2,-0.3,7.2,15.4,27.5,49,0.7,66.0,107.72,True,True,True,2026-12-14,WTRG,"Essential Utilities, Inc. Common Stock",NYSE,watch,riding,110.9
+IBEX,60.85,60.43,58.44,53.34,92,4.1,-2.0,7.9,48.7,99.5,300,0.94,63.5,8.94,True,True,True,2026-12-16,IBEX,IBEX Limited - Common Share,Nasdaq,trend,riding,170.0
+CLMB,44.4,43.91,43.06,39.88,92,3.1,-2.9,4.7,59.5,97.2,297,0.9,58.3,8.06,True,True,True,2026-12-16,CLMB,"Climb Global Solutions, Inc.",Nasdaq,trend,riding,165.7
+APPN,55.46,55.3,54.56,50.68,92,1.7,-3.9,-0.2,45.5,157.2,576,0.89,55.1,44.62,True,True,True,2026-12-16,APPN,Appian Corporation,Nasdaq,trend,at EMA21,165.0
+CDNA,87.45,83.08,81.02,75.2,90,7.9,-1.2,18.6,61.1,272.4,877,0.92,61.1,97.6,True,True,True,2026-12-16,CDNA,"CareDx, Inc.",Nasdaq,trend,riding,161.2
+AZTA,48.87,47.34,46.68,43.31,85,4.7,-2.3,3.5,45.3,115.5,287,0.89,57.9,35.26,True,True,True,2026-12-16,AZTA,"Azenta, Inc.",Nasdaq,trend,riding,160.2
+HAE,131.07,126.91,124.69,119.81,88,5.1,0.0,8.0,21.8,80.2,227,0.88,68.3,60.78,True,True,True,2026-12-16,HAE,Haemonetics Corporation Common Stock,NYSE,trend,riding,154.5
+PTC,196.49,196.41,195.83,188.76,95,0.3,-0.2,0.1,46.2,68.0,242,0.8,62.6,273.42,True,True,True,2026-12-16,PTC,PTC Inc.,Nasdaq,trend,at EMA21,151.7
+RGR,52.4,52.39,51.64,49.12,95,1.5,-3.2,3.2,30.5,37.8,133,0.85,54.8,10.12,True,True,True,2026-12-16,RGR,"Sturm, Ruger & Company, Inc. Common Stock",NYSE,trend,at EMA21,145.8
+NTSK,35.68,33.8,31.02,26.48,87,15.0,-4.1,63.2,107.3,309.2,806,0.91,66.1,378.12,True,True,True,2026-12-16,NTSK,"Netskope, Inc.",Nasdaq,trend,extended,144.5
+BIIB,298.86,294.95,282.31,262.7,95,5.9,-3.0,18.8,36.4,50.4,112,0.84,65.0,437.92,True,True,True,2026-12-16,BIIB,Biogen Inc.,Nasdaq,trend,riding,140.9
+GMAB,52.2,54.69,54.58,50.37,95,-4.4,-12.9,1.2,51.2,105.6,466,0.89,44.4,216.6,False,True,True,2026-12-16,GMAB,Genmab A/S - American Depositary Shares,Nasdaq,watch,at EMA21,166.5
+TBBB,65.64,65.87,65.74,62.63,93,-0.2,-6.3,-4.7,29.0,54.3,252,0.93,51.6,68.78,False,True,True,2026-12-16,TBBB,BBB Foods Inc. Class A Common Shares,NYSE,watch,at EMA21,164.7
+GCT,68.38,68.96,67.28,63.0,88,1.6,-4.6,6.6,28.7,107.3,309,0.87,54.1,38.22,False,True,True,2026-12-16,GCT,GigaCloud Technology Inc - Class A Ordinary Shares,Nasdaq,watch,at EMA21,161.0
+DCBO,34.3,34.59,33.38,30.88,80,2.8,-4.8,14.1,44.5,104.2,286,0.9,55.9,2.56,False,True,True,2026-12-16,DCBO,Docebo Inc. - Common Shares,Nasdaq,watch,at EMA21,158.6
+CRVL,84.99,88.25,88.47,84.91,93,-3.9,-9.1,-2.7,20.5,46.2,165,0.93,41.4,18.86,False,True,True,2026-12-16,CRVL,CorVel Corp.,Nasdaq,watch,at EMA21,156.0
+BOX,45.19,46.32,45.95,43.29,85,-1.7,-9.9,3.1,30.3,81.2,215,0.91,49.0,144.5,False,True,True,2026-12-16,BOX,"Box, Inc. Class A Common Stock",NYSE,watch,at EMA21,155.0
+DOCU,80.9,81.74,81.13,78.12,77,-0.3,-8.9,1.4,14.5,90.0,250,0.9,50.5,263.44,False,True,True,2026-12-16,DOCU,"DocuSign, Inc.",Nasdaq,watch,at EMA21,153.5
+CON,42.4,43.13,42.92,41.21,93,-1.2,-4.8,-2.4,19.3,49.4,129,0.93,48.4,39.32,False,True,True,2026-12-16,CON,"Concentra Group Holdings Parent, Inc. Common Stock",NYSE,watch,at EMA21,152.4
+SN,242.65,244.87,239.67,222.71,97,1.2,-8.2,8.7,46.0,81.7,186,0.85,55.6,641.84,False,True,True,2026-12-16,SN,"SharkNinja, Inc. Ordinary Shares",NYSE,watch,at EMA21,152.1
+XNCR,38.54,38.74,37.9,34.31,77,1.7,-10.1,8.9,56.7,201.6,539,0.83,54.5,50.86,False,True,True,2026-12-16,XNCR,"Xencor, Inc.",Nasdaq,watch,at EMA21,151.5
+ANF,181.77,178.61,173.29,161.99,72,4.9,-5.0,24.7,31.1,114.6,344,0.85,58.3,255.6,True,True,True,2026-12-16,ANF,Abercrombie & Fitch Company Common Stock,NYSE,watch,riding,151.0
+EXPO,92.3,92.56,90.89,85.18,90,1.6,-1.9,4.7,35.4,61.9,152,0.84,61.0,42.0,False,True,True,2026-12-16,EXPO,"Exponent, Inc.",Nasdaq,watch,at EMA21,144.2
+ZS,262.15,262.59,252.74,233.76,73,3.7,-13.4,37.4,32.8,110.8,261,0.81,55.8,996.3,False,True,True,2026-12-16,ZS,"Zscaler, Inc.",Nasdaq,watch,riding,143.6
+BRZE,46.56,46.59,46.15,42.69,87,0.9,-0.3,-0.0,86.8,130.8,435,0.7,72.5,153.3,False,True,True,2026-12-16,BRZE,"Braze, Inc.",Nasdaq,watch,at EMA21,143.5
+EXLS,42.39,43.92,43.88,42.13,80,-3.4,-7.8,-2.8,19.5,52.2,186,0.84,42.7,74.68,False,True,True,2026-12-16,EXLS,"ExlService Holdings, Inc.",Nasdaq,watch,at EMA21,142.6
+CHT,52.38,51.33,50.51,49.11,95,3.7,0.0,5.2,14.6,15.1,57,0.89,70.6,10.24,True,True,True,2026-12-16,CHT,"Chunghwa Telecom Co., Ltd.",NYSE,watch,riding,142.2
+USPH,95.99,96.22,96.26,93.02,85,-0.3,-5.3,-3.6,15.5,52.8,102,0.89,50.6,17.84,False,True,True,2026-12-16,USPH,"U.S. Physical Therapy, Inc. Common Stock",NYSE,watch,at EMA21,141.7
+OPCH,31.45,31.51,31.48,30.46,82,-0.1,-14.0,-0.8,28.4,44.9,183,0.82,54.6,84.8,False,True,True,2026-12-16,OPCH,"Option Care Health, Inc.",Nasdaq,watch,at EMA21,141.3
+A,183.41,179.37,178.9,174.76,82,2.5,-0.8,6.1,17.3,47.5,113,0.89,56.9,337.02,True,True,True,2026-12-16,A,"Agilent Technologies, Inc. Common Stock",NYSE,watch,at EMA21,141.3
+KNSA,104.13,104.43,102.12,95.1,80,2.0,-6.1,10.5,31.3,92.1,177,0.82,55.9,69.02,False,True,True,2026-12-16,KNSA,"Kiniksa Pharmaceuticals International, plc - Class A Ordinary Shares",Nasdaq,watch,at EMA21,139.7
+HNGE,121.73,118.5,116.52,111.63,82,4.5,-1.2,0.4,28.5,81.6,153,0.83,59.0,160.52,True,True,True,2026-12-16,HNGE,"Hinge Health, Inc. Class A Common Stock",NYSE,watch,riding,139.3
+WAT,480.32,469.05,467.14,456.89,82,2.8,-1.3,5.9,11.8,34.5,75,0.9,57.7,441.96,True,True,True,2026-12-16,WAT,Waters Corporation Common Stock,NYSE,watch,at EMA21,138.5
+PCTY,173.69,178.34,178.51,172.16,80,-2.7,-7.9,-5.8,18.8,72.8,151,0.83,44.7,97.54,False,True,True,2026-12-16,PCTY,Paylocity Holding Corporation,Nasdaq,watch,at EMA21,138.1
+MCK,1036.58,1058.78,1060.1,1028.46,77,-2.2,-6.2,-6.2,17.9,32.9,102,0.89,43.5,739.54,False,True,True,2026-12-16,MCK,McKesson Corporation Common Stock,NYSE,watch,at EMA21,137.7
+DIS,126.24,129.94,127.35,120.84,88,-0.9,-5.2,6.4,19.8,25.2,86,0.84,51.1,1712.34,False,True,True,2026-12-16,DIS,Walt Disney Company (The) Common Stock,NYSE,watch,at EMA21,136.6
+ONC,443.56,440.59,430.29,407.43,82,3.1,-2.0,7.8,25.5,68.9,108,0.84,61.0,147.76,True,True,True,2026-12-16,ONC,BeOne Medicines Ltd. - American Depositary Shares,Nasdaq,watch,riding,135.8
+CME,307.04,314.89,313.99,305.09,80,-2.2,-5.9,-3.9,13.2,21.6,86,0.86,43.4,650.26,False,True,True,2026-12-16,CME,CME Group Inc.,Nasdaq,watch,at EMA21,134.6
+PCOR,72.62,75.61,75.41,70.6,80,-3.7,-10.7,-6.4,40.3,81.1,224,0.72,43.9,173.88,False,True,True,2026-12-16,PCOR,"Procore Technologies, Inc. Common Stock",NYSE,watch,at EMA21,134.4
+CBLL,31.18,29.83,29.11,27.65,75,7.1,0.0,18.0,24.7,80.4,190,0.82,67.2,15.3,True,True,True,2026-12-16,CBLL,"CeriBell, Inc.",Nasdaq,watch,riding,134.3
+KIDS,31.81,32.7,32.48,30.25,72,-2.1,-7.2,1.0,46.0,75.0,227,0.73,48.4,6.38,False,True,True,2026-12-16,KIDS,OrthoPediatrics Corp.,Nasdaq,watch,at EMA21,131.7
+ALRM,64.6,66.58,66.47,64.16,85,-2.8,-5.6,-2.6,19.1,42.8,89,0.79,43.6,26.3,False,True,True,2026-12-16,ALRM,"Alarm.com Holdings, Inc.",Nasdaq,watch,at EMA21,130.4
+REGN,1022.52,1023.45,996.78,932.96,78,2.6,-3.6,7.4,29.5,68.2,138,0.77,60.5,851.22,False,True,True,2026-12-16,REGN,"Regeneron Pharmaceuticals, Inc.",Nasdaq,watch,at EMA21,129.8
+G,41.65,43.49,43.48,41.54,77,-4.2,-14.1,-5.9,19.2,37.4,131,0.78,41.5,101.28,False,True,True,2026-12-16,G,Genpact Limited Common Stock,NYSE,watch,at EMA21,129.6
+CRAI,225.01,230.86,225.85,210.55,90,-0.4,-4.8,6.7,35.2,52.7,117,0.72,54.3,24.04,False,True,True,2026-12-16,CRAI,"CRA International,Inc.",Nasdaq,watch,at EMA21,128.7
+V,418.96,426.09,424.63,413.42,78,-1.3,-4.7,-1.8,13.3,26.8,59,0.83,46.9,2872.1,False,True,True,2026-12-16,V,Visa Inc.,NYSE,watch,at EMA21,127.9
+EXEL,67.67,67.73,67.79,66.02,83,-0.2,-7.0,0.8,15.7,29.0,85,0.77,50.4,150.82,False,True,True,2026-12-16,EXEL,"Exelixis, Inc.",Nasdaq,watch,at EMA21,127.0
+MA,642.64,656.15,655.7,638.32,77,-2.0,-5.1,-2.9,13.6,30.4,65,0.82,44.3,1882.24,False,True,True,2026-12-16,MA,Mastercard Incorporated Common Stock,NYSE,watch,at EMA21,127.0
+VLTO,114.6,116.27,116.54,112.4,83,-1.7,-4.8,-4.7,20.3,38.5,81,0.76,45.9,252.0,False,True,True,2026-12-16,VLTO,Veralto Corp Common Stock,NYSE,watch,at EMA21,125.6
+LH,379.7,378.01,374.32,359.78,80,1.4,-1.7,1.9,17.7,46.3,84,0.77,59.0,251.26,True,True,True,2026-12-16,LH,Labcorp Holdings Inc. Common Stock,NYSE,watch,at EMA21,125.4
+VNT,41.94,43.43,43.42,40.73,78,-3.4,-9.4,-3.6,31.8,44.4,143,0.72,44.8,78.28,False,True,True,2026-12-16,VNT,Vontier Corporation Common Stock,NYSE,watch,at EMA21,125.3
+MLAB,151.52,146.11,141.75,135.58,73,6.9,0.0,13.0,19.2,59.6,134,0.79,63.5,15.18,True,True,True,2026-12-16,MLAB,"Mesa Laboratories, Inc.",Nasdaq,watch,riding,125.1
+ICE,173.59,177.47,176.49,171.14,77,-1.6,-5.7,-2.6,13.2,29.0,75,0.79,46.5,590.42,False,True,True,2026-12-16,ICE,Intercontinental Exchange Inc. Common Stock,NYSE,watch,at EMA21,125.0
+TYL,402.98,411.44,412.14,397.56,72,-2.2,-13.3,-5.4,18.0,40.1,111,0.77,45.0,251.6,False,True,True,2026-12-16,TYL,"Tyler Technologies, Inc. Common Stock",NYSE,watch,at EMA21,124.1
+HAS,117.9,116.71,115.65,111.57,72,1.9,-4.9,-2.6,32.8,41.2,133,0.74,56.2,299.62,True,True,True,2026-12-16,HAS,"Hasbro, Inc.",Nasdaq,watch,at EMA21,123.3
+ADP,304.89,310.53,310.4,301.34,75,-1.8,-5.3,-2.7,12.0,39.4,72,0.78,45.9,670.36,False,True,True,2026-12-16,ADP,"Automatic Data Processing, Inc.",Nasdaq,watch,at EMA21,122.7
+AMGN,466.91,471.66,468.83,455.04,83,-0.4,-3.8,1.0,22.9,36.7,74,0.73,50.5,1344.74,False,True,True,2026-12-16,AMGN,Amgen Inc.,Nasdaq,watch,at EMA21,121.9
+BAH,102.67,103.32,97.64,89.58,73,5.2,-6.5,18.7,30.1,44.4,130,0.72,63.3,243.32,False,True,True,2026-12-16,BAH,Booz Allen Hamilton Holding Corporation Common Stock,NYSE,watch,riding,121.1
+SPOT,612.5,624.24,618.4,593.24,75,-1.0,-5.5,0.1,15.8,34.4,81,0.75,49.7,786.22,False,True,True,2026-12-16,SPOT,Spotify Technology S.A. Ordinary Shares,NYSE,watch,at EMA21,120.6
+PG,172.78,173.46,172.22,166.54,90,0.3,-2.4,-0.1,17.1,14.8,52,0.7,55.5,1551.24,False,True,True,2026-12-16,PG,Procter & Gamble Company (The) Common Stock,NYSE,watch,at EMA21,120.2
+MSI,542.24,547.73,541.39,518.42,73,0.2,-4.4,1.5,18.0,35.3,76,0.76,54.4,625.16,False,True,True,2026-12-16,MSI,"Motorola Solutions, Inc. Common Stock",NYSE,watch,at EMA21,120.1
+KR,67.35,67.74,67.96,66.54,73,-0.9,-10.9,-4.7,10.9,8.9,62,0.76,48.5,466.36,False,True,True,2026-12-16,KR,Kroger Company (The) Common Stock,NYSE,watch,at EMA21,118.7
+ADPT,32.33,30.75,30.08,28.68,72,7.5,0.0,16.0,13.2,92.7,104,0.76,63.2,54.32,True,True,True,2026-12-16,ADPT,Adaptive Biotechnologies Corporation,Nasdaq,watch,riding,117.4
+COR,349.42,355.08,352.4,343.76,75,-0.8,-6.2,-2.1,12.9,26.1,43,0.74,48.9,478.56,False,True,True,2026-12-16,COR,"Cencora, Inc. Common Stock",NYSE,watch,at EMA21,115.8
+WTRG,46.33,47.06,46.44,44.74,73,-0.2,-3.5,1.3,11.3,25.4,50,0.71,52.1,112.98,False,True,True,2026-12-16,WTRG,"Essential Utilities, Inc. Common Stock",NYSE,watch,at EMA21,112.5

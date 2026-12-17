@@ -1,5 +1,7 @@
 symbol,trigger_date,trigger_close,trigger_rsi,ema21_then,stop,risk_pct,days_ago,move_since,name,list,score,r2,above21_60d,value_cr,close,rsi
-HAE,2026-12-14,127.0,61.0,123.69,124.51,2.0,1,0.0,Haemonetics Corporation Common Stock,trend,155.1,0.88,88,59.98,127.0,61.0
-OPCH,2026-12-11,31.56,60.3,31.48,31.43,0.4,2,-0.1,"Option Care Health, Inc.",watch,142.8,0.82,85,86.02,31.53,58.7
-MSI,2026-12-11,549.02,61.7,539.88,539.45,1.8,2,1.0,"Motorola Solutions, Inc. Common Stock",watch,119.7,0.77,70,625.42,554.59,64.7
-HURN,2026-12-09,185.87,60.3,178.13,178.86,3.9,4,-2.1,Huron Consulting Group Inc.,watch,128.3,0.7,72,35.0,182.02,55.0
+ONC,2026-12-16,443.56,61.0,430.29,432.64,2.5,0,0.0,BeOne Medicines Ltd. - American Depositary Shares,watch,135.8,0.84,82,147.76,443.56,61.0
+REGN,2026-12-16,1022.52,60.5,996.78,997.47,2.5,0,0.0,"Regeneron Pharmaceuticals, Inc.",watch,129.8,0.77,78,851.22,1022.52,60.5
+CBLL,2026-12-15,30.3,62.9,28.9,28.57,6.1,1,2.9,"CeriBell, Inc.",watch,134.3,0.82,75,15.3,31.18,67.2
+HAE,2026-12-14,127.0,61.0,123.69,124.51,2.0,2,3.2,Haemonetics Corporation Common Stock,trend,154.5,0.88,88,60.78,131.07,68.3
+OPCH,2026-12-11,31.56,60.3,31.48,31.43,0.4,3,-0.3,"Option Care Health, Inc.",watch,141.3,0.82,82,84.8,31.45,54.6
+MSI,2026-12-11,549.02,61.7,539.88,539.45,1.8,3,-1.2,"Motorola Solutions, Inc. Common Stock",watch,120.1,0.76,73,625.16,542.24,54.4
