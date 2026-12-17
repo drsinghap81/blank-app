@@ -1,39 +1,336 @@
 {
-"generated": "2026-12-17T02:26+00:00",
-"asof": "2026-12-16",
+"generated": "2026-12-17T14:39+00:00",
+"asof": "2026-12-17",
 "market": "NSE",
 "rules": "Uptrend (close > SMA50 > SMA200, SMA200 rising over 20 days). Level = old swing (zigzag 6% on closes, last 3 years) that price moved 8%+ above. 'Touched' = first return since: low within 3% of the level, close at or above it (last 5 sessions). 'Near' = close 0-5% above a level not yet revisited. Stop = level - 1 ATR(14). Square of 9: odd squares (1, 9, 25, 49, 81, 121 ...); 'on Sq9' = the level is within 1% of an odd square.",
 "backtest": "2016-26, 16,908 first touches, 3R target vs stop (1 ATR below the level): breakout retests +0.20R per trade, old swing lows +0.10R, random uptrend stock the same day +0.09R. Trades with 1:3 room to the next resistance: no better. Within 1% of an odd square: no better (breakout retests +0.15R vs +0.21R away from one; swing lows +0.04R vs +0.09R). Watch only.",
 "rows": [
 {
-"symbol": "ALICON",
-"name": "Alicon Castalloy Limited",
+"symbol": "AJMERA",
+"name": "Ajmera Realty & Infra India Limited",
 "status": "touched",
-"touch_date": "2026-12-16",
+"touch_date": "2026-12-17",
 "days_ago": 0,
-"level": 938.65,
-"level_kind": "breakout retest",
-"level_date": "2025-06-10",
-"close": 1003.8,
-"above_pct": 6.940816480200529,
-"stop": 888.89,
-"risk_pct": 11.447567967310157,
-"resistance": 1014.55,
-"room_r": 0.09355080932579359,
-"sq9": 961,
-"sq9_cross": "31\u00b2",
-"sq9_dist_pct": -2.325699852855101,
-"sq9_gap_pct": 13.319458896982317,
+"level": 129.51,
+"level_kind": "old swing low",
+"level_date": "2026-11-06",
+"close": 138.5,
+"above_pct": 6.941553451065552,
+"stop": 123.4,
+"risk_pct": 10.905624161435501,
+"resistance": 140.94,
+"room_r": 0.16154367587355567,
+"sq9": 121,
+"sq9_cross": "11\u00b2",
+"sq9_dist_pct": 7.033053311434667,
+"sq9_gap_pct": 39.66942148760331,
 "sq9_below": [
 [
-841,
-"29\u00b2"
+81,
+"9\u00b2"
 ]
 ],
 "sq9_above": [
 [
+169,
+"13\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "ARTEMISMED",
+"name": "Artemis Medicare Services Limited",
+"status": "touched",
+"touch_date": "2026-12-17",
+"days_ago": 0,
+"level": 318.7,
+"level_kind": "old swing low",
+"level_date": "2026-11-26",
+"close": 325.3999938964844,
+"above_pct": 2.1022847294717817,
+"stop": 307.52,
+"risk_pct": 5.4954290688096314,
+"resistance": 339.8,
+"room_r": 0.8052730426828384,
+"sq9": 289,
+"sq9_cross": "17\u00b2",
+"sq9_dist_pct": 10.276820832882795,
+"sq9_gap_pct": 24.913494809688586,
+"sq9_below": [
+[
+225,
+"15\u00b2"
+]
+],
+"sq9_above": [
+[
+361,
+"19\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "ENGINERSIN",
+"name": "Engineers India Limited",
+"status": "touched",
+"touch_date": "2026-12-17",
+"days_ago": 0,
+"level": 288.45,
+"level_kind": "old swing low",
+"level_date": "2026-11-25",
+"close": 298.8500061035156,
+"above_pct": 3.605475283883819,
+"stop": 276.88,
+"risk_pct": 7.350797390696428,
+"resistance": 312.9,
+"room_r": 0.6395702077407976,
+"sq9": 289,
+"sq9_cross": "17\u00b2",
+"sq9_dist_pct": -0.1903071947988777,
+"sq9_gap_pct": 24.913494809688586,
+"sq9_below": [
+[
+225,
+"15\u00b2"
+]
+],
+"sq9_above": [
+[
+361,
+"19\u00b2"
+]
+],
+"sq9_match": true
+},
+{
+"symbol": "PARAGMILK",
+"name": "Parag Milk Foods Limited",
+"status": "touched",
+"touch_date": "2026-12-17",
+"days_ago": 0,
+"level": 344.14,
+"level_kind": "breakout retest",
+"level_date": "2026-11-16",
+"close": 359.5,
+"above_pct": 4.4632953733246605,
+"stop": 324.9,
+"risk_pct": 9.625666766334373,
+"resistance": 371.6,
+"room_r": 0.349667985929127,
+"sq9": 361,
+"sq9_cross": "19\u00b2",
+"sq9_dist_pct": -4.670356053064406,
+"sq9_gap_pct": 22.160664819944607,
+"sq9_below": [
+[
+289,
+"17\u00b2"
+]
+],
+"sq9_above": [
+[
+361,
+"19\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "PRESTIGE",
+"name": "Prestige Estates Projects Limited",
+"status": "touched",
+"touch_date": "2026-12-17",
+"days_ago": 0,
+"level": 1654.3,
+"level_kind": "breakout retest",
+"level_date": "2025-09-17",
+"close": 1698.9000244140625,
+"above_pct": 2.696002796924968,
+"stop": 1591.86,
+"risk_pct": 6.300714369422522,
+"resistance": 1733.2,
+"room_r": 0.32043177676686935,
+"sq9": 1681,
+"sq9_cross": "41\u00b2",
+"sq9_dist_pct": -1.5883373689396185,
+"sq9_gap_pct": 9.994051160023787,
+"sq9_below": [
+[
+1521,
+"39\u00b2"
+]
+],
+"sq9_above": [
+[
+1849,
+"43\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "RPEL",
+"name": "Raghav Productivity Enhancers Limited",
+"status": "touched",
+"touch_date": "2026-12-17",
+"days_ago": 0,
+"level": 1865.5,
+"level_kind": "breakout retest",
+"level_date": "2026-10-14",
+"close": 1943.5,
+"above_pct": 4.181184668989557,
+"stop": 1785.86,
+"risk_pct": 8.111286257964966,
+"resistance": 1977.2,
+"room_r": 0.21377405641219563,
+"sq9": 1849,
+"sq9_cross": "43\u00b2",
+"sq9_dist_pct": 0.8923742563547776,
+"sq9_gap_pct": 9.518658734451058,
+"sq9_below": [
+[
+1681,
+"41\u00b2"
+]
+],
+"sq9_above": [
+[
+2025,
+"45\u00b2"
+]
+],
+"sq9_match": true
+},
+{
+"symbol": "SBCL",
+"name": "Shivalik Bimetal Controls Limited",
+"status": "touched",
+"touch_date": "2026-12-17",
+"days_ago": 0,
+"level": 1105.05,
+"level_kind": "breakout retest",
+"level_date": "2026-08-10",
+"close": 1188.300048828125,
+"above_pct": 7.533595432015439,
+"stop": 1045.19,
+"risk_pct": 12.043014135888653,
+"resistance": 1263.2,
+"room_r": 0.5233833954641876,
+"sq9": 1089,
+"sq9_cross": "33\u00b2",
+"sq9_dist_pct": 1.4738336848599598,
+"sq9_gap_pct": 12.488521579430678,
+"sq9_below": [
+[
+961,
+"31\u00b2"
+]
+],
+"sq9_above": [
+[
+1225,
+"35\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "UDS",
+"name": "Updater Services Limited",
+"status": "touched",
+"touch_date": "2026-12-17",
+"days_ago": 0,
+"level": 210.11,
+"level_kind": "breakout retest",
+"level_date": "2026-10-27",
+"close": 221.5500030517578,
+"above_pct": 5.444768172944658,
+"stop": 201.55,
+"risk_pct": 9.026018574211726,
+"resistance": 238.0,
+"room_r": 0.822617299615315,
+"sq9": 225,
+"sq9_cross": "15\u00b2",
+"sq9_dist_pct": -6.617777506510414,
+"sq9_gap_pct": 28.44444444444445,
+"sq9_below": [
+[
+169,
+"13\u00b2"
+]
+],
+"sq9_above": [
+[
+225,
+"15\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "UTTAMSUGAR",
+"name": "Uttam Sugar Mills Limited",
+"status": "touched",
+"touch_date": "2026-12-17",
+"days_ago": 0,
+"level": 360.7,
+"level_kind": "breakout retest",
+"level_date": "2026-10-29",
+"close": 376.5,
+"above_pct": 4.380367967356769,
+"stop": 341.11,
+"risk_pct": 9.39859250220102,
+"resistance": 388.85,
+"room_r": 0.34901120606635944,
+"sq9": 361,
+"sq9_cross": "19\u00b2",
+"sq9_dist_pct": -0.08309911162569517,
+"sq9_gap_pct": 22.160664819944607,
+"sq9_below": [
+[
+289,
+"17\u00b2"
+]
+],
+"sq9_above": [
+[
+441,
+"21\u00b2"
+]
+],
+"sq9_match": true
+},
+{
+"symbol": "YASHHV.BO",
+"name": "Yash Highvoltage Limited",
+"status": "touched",
+"touch_date": "2026-12-17",
+"days_ago": 0,
+"level": 1243.6,
+"level_kind": "breakout retest",
+"level_date": "2026-10-12",
+"close": 1287.449951171875,
+"above_pct": 3.526051499420224,
+"stop": 1198.31,
+"risk_pct": 6.923707186194628,
+"resistance": 1382.15,
+"room_r": 1.0623833780486052,
+"sq9": 1225,
+"sq9_cross": "35\u00b2",
+"sq9_dist_pct": 1.5183653539540876,
+"sq9_gap_pct": 11.755102040816334,
+"sq9_below": [
+[
 1089,
 "33\u00b2"
+]
+],
+"sq9_above": [
+[
+1369,
+"37\u00b2"
 ]
 ],
 "sq9_match": false
@@ -43,16 +340,16 @@
 "name": "Dr. Reddy's Laboratories Limited",
 "status": "touched",
 "touch_date": "2026-12-16",
-"days_ago": 0,
+"days_ago": 1,
 "level": 1322.7,
 "level_kind": "breakout retest",
 "level_date": "2025-09-18",
-"close": 1371.0,
-"above_pct": 3.651625509272338,
-"stop": 1288.41,
-"risk_pct": 6.023762257655385,
-"resistance": 1389.45,
-"room_r": 0.22340348481850678,
+"close": 1395.0999755859375,
+"above_pct": 5.473654425549657,
+"stop": 1287.84,
+"risk_pct": 7.688647335739784,
+"resistance": 1412.49,
+"room_r": 0.16212301646977348,
 "sq9": 1369,
 "sq9_cross": "37\u00b2",
 "sq9_dist_pct": -3.3820342460281205,
@@ -76,16 +373,16 @@
 "name": "GAIL (India) Limited",
 "status": "touched",
 "touch_date": "2026-12-16",
-"days_ago": 0,
+"days_ago": 1,
 "level": 180.41,
 "level_kind": "old swing low",
 "level_date": "2025-06-19",
-"close": 187.25999450683594,
-"above_pct": 3.79690189328743,
-"stop": 174.97,
-"risk_pct": 6.56344406717505,
+"close": 187.00999450683594,
+"above_pct": 3.658328646280462,
+"stop": 174.99,
+"risk_pct": 6.427840992426159,
 "resistance": 193.41,
-"room_r": 0.5003788761871634,
+"room_r": 0.532415453921894,
 "sq9": 169,
 "sq9_cross": "13\u00b2",
 "sq9_dist_pct": 6.751481456869457,
@@ -109,16 +406,16 @@
 "name": "GHCL Textiles Limited",
 "status": "touched",
 "touch_date": "2026-12-16",
-"days_ago": 0,
+"days_ago": 1,
 "level": 140.45,
 "level_kind": "breakout retest",
 "level_date": "2026-09-01",
-"close": 144.75999450683594,
-"above_pct": 3.068706053572967,
-"stop": 133.27,
-"risk_pct": 7.936779653617998,
+"close": 146.2899932861328,
+"above_pct": 4.158060850683221,
+"stop": 133.34,
+"risk_pct": 8.853742034798639,
 "resistance": 159.32,
-"room_r": 1.2672691890365881,
+"room_r": 1.0060125522156984,
 "sq9": 121,
 "sq9_cross": "11\u00b2",
 "sq9_dist_pct": 16.074377643175364,
@@ -142,16 +439,16 @@
 "name": "Hikal Limited",
 "status": "touched",
 "touch_date": "2026-12-16",
-"days_ago": 0,
+"days_ago": 1,
 "level": 232.58,
 "level_kind": "breakout retest",
 "level_date": "2026-08-05",
-"close": 239.75999450683594,
-"above_pct": 3.087106638255488,
-"stop": 221.23,
-"risk_pct": 7.73064447265237,
+"close": 242.22000122070312,
+"above_pct": 4.144810092765794,
+"stop": 221.13,
+"risk_pct": 8.707550317043244,
 "resistance": 245.69,
-"room_r": 0.31993581062605814,
+"room_r": 0.16452186836452226,
 "sq9": 225,
 "sq9_cross": "15\u00b2",
 "sq9_dist_pct": 3.3688897026909803,
@@ -171,53 +468,20 @@
 "sq9_match": false
 },
 {
-"symbol": "MARINE",
-"name": "Marine Electricals (India) Limited",
-"status": "touched",
-"touch_date": "2026-12-16",
-"days_ago": 0,
-"level": 425.25,
-"level_kind": "breakout retest",
-"level_date": "2026-10-27",
-"close": 445.1499938964844,
-"above_pct": 4.679598799878737,
-"stop": 400.47,
-"risk_pct": 10.035941805008441,
-"resistance": 478.85,
-"room_r": 0.754337246385573,
-"sq9": 441,
-"sq9_cross": "21\u00b2",
-"sq9_dist_pct": -3.57142857142857,
-"sq9_gap_pct": 19.95464852607709,
-"sq9_below": [
-[
-361,
-"19\u00b2"
-]
-],
-"sq9_above": [
-[
-529,
-"23\u00b2"
-]
-],
-"sq9_match": false
-},
-{
 "symbol": "ORCHPHARMA",
 "name": "Orchid Pharma Limited",
 "status": "touched",
 "touch_date": "2026-12-16",
-"days_ago": 0,
+"days_ago": 1,
 "level": 1048.15,
 "level_kind": "breakout retest",
 "level_date": "2026-06-16",
-"close": 1055.300048828125,
-"above_pct": 0.6821565851758304,
-"stop": 989.66,
-"risk_pct": 6.219629700514872,
-"resistance": 1079.15,
-"room_r": 0.36336864699908666,
+"close": 1115.949951171875,
+"above_pct": 6.468532669806892,
+"stop": 985.53,
+"risk_pct": 11.687027137985051,
+"resistance": 1151.0,
+"room_r": 0.26874466853055906,
 "sq9": 1089,
 "sq9_cross": "33\u00b2",
 "sq9_dist_pct": -3.7511456001779186,
@@ -230,8 +494,8 @@
 ],
 "sq9_above": [
 [
-1089,
-"33\u00b2"
+1225,
+"35\u00b2"
 ]
 ],
 "sq9_match": false
@@ -241,16 +505,16 @@
 "name": "Petronet LNG Limited",
 "status": "touched",
 "touch_date": "2026-12-16",
-"days_ago": 0,
+"days_ago": 1,
 "level": 317.5,
 "level_kind": "breakout retest",
 "level_date": "2025-02-05",
-"close": 326.29998779296875,
-"above_pct": 2.7716496985728423,
-"stop": 308.45,
-"risk_pct": 5.471517643051504,
+"close": 335.5,
+"above_pct": 5.6692913385826715,
+"stop": 308.4,
+"risk_pct": 8.078561693093667,
 "resistance": 347.6,
-"room_r": 1.1930403033713914,
+"room_r": 0.44643580544320266,
 "sq9": 289,
 "sq9_cross": "17\u00b2",
 "sq9_dist_pct": 9.861591695501737,
@@ -274,16 +538,16 @@
 "name": "Physicswallah Limited",
 "status": "touched",
 "touch_date": "2026-12-16",
-"days_ago": 0,
+"days_ago": 1,
 "level": 136.1,
 "level_kind": "breakout retest",
 "level_date": "2026-09-11",
-"close": 139.60000610351562,
-"above_pct": 2.5716383857748992,
-"stop": 130.84,
-"risk_pct": 6.2771199901964,
+"close": 141.6300048828125,
+"above_pct": 4.063187752608055,
+"stop": 131.01,
+"risk_pct": 7.497908209570225,
 "resistance": 143.69,
-"room_r": 0.4667421811479389,
+"room_r": 0.19398641457938143,
 "sq9": 121,
 "sq9_cross": "11\u00b2",
 "sq9_dist_pct": 12.479343887202997,
@@ -307,16 +571,16 @@
 "name": "Rossell Techsys Limited",
 "status": "touched",
 "touch_date": "2026-12-16",
-"days_ago": 0,
+"days_ago": 1,
 "level": 1574.3,
 "level_kind": "breakout retest",
 "level_date": "2026-11-16",
-"close": 1587.300048828125,
-"above_pct": 0.825763805932489,
-"stop": 1485.06,
-"risk_pct": 6.441305803707042,
-"resistance": 1622.4,
-"room_r": 0.3433000501107449,
+"close": 1640.800048828125,
+"above_pct": 4.22409946880844,
+"stop": 1483.32,
+"risk_pct": 9.59766962789409,
+"resistance": 1709.8,
+"room_r": 0.4381548607040776,
 "sq9": 1521,
 "sq9_cross": "39\u00b2",
 "sq9_dist_pct": 3.5042767145381237,
@@ -336,34 +600,34 @@
 "sq9_match": false
 },
 {
-"symbol": "RPEL",
-"name": "Raghav Productivity Enhancers Limited",
+"symbol": "SAREGAMA",
+"name": "Saregama India Limited",
 "status": "touched",
 "touch_date": "2026-12-16",
-"days_ago": 0,
-"level": 1977.2,
+"days_ago": 1,
+"level": 541.75,
 "level_kind": "breakout retest",
-"level_date": "2026-11-16",
-"close": 1983.0,
-"above_pct": 0.29334659980582156,
-"stop": 1900.86,
-"risk_pct": 4.1423547911151,
-"resistance": 2151.2,
-"room_r": 2.0476506231251346,
-"sq9": 2025,
-"sq9_cross": "45\u00b2",
-"sq9_dist_pct": -2.3604962384259243,
-"sq9_gap_pct": 9.086419753086417,
+"level_date": "2025-02-03",
+"close": 582.1500244140625,
+"above_pct": 7.4573187658629525,
+"stop": 517.07,
+"risk_pct": 11.179007663554763,
+"resistance": 614.5,
+"room_r": 0.49709086631436744,
+"sq9": 529,
+"sq9_cross": "23\u00b2",
+"sq9_dist_pct": 2.410207939508502,
+"sq9_gap_pct": 18.14744801512287,
 "sq9_below": [
 [
-1849,
-"43\u00b2"
+441,
+"21\u00b2"
 ]
 ],
 "sq9_above": [
 [
-2025,
-"45\u00b2"
+625,
+"25\u00b2"
 ]
 ],
 "sq9_match": false
@@ -373,16 +637,16 @@
 "name": "Sportking India Limited",
 "status": "touched",
 "touch_date": "2026-12-16",
-"days_ago": 0,
+"days_ago": 1,
 "level": 230.6,
 "level_kind": "breakout retest",
 "level_date": "2026-09-03",
-"close": 237.35000610351562,
-"above_pct": 2.927146496678734,
-"stop": 215.75,
-"risk_pct": 9.101385969518782,
+"close": 247.75,
+"above_pct": 7.4371177114304965,
+"stop": 216.32,
+"risk_pct": 12.685883593383984,
 "resistance": 268.35,
-"room_r": 1.435042999386985,
+"room_r": 0.655440033316125,
 "sq9": 225,
 "sq9_cross": "15\u00b2",
 "sq9_dist_pct": 2.488891601562493,
@@ -406,16 +670,16 @@
 "name": "Union Bank of India",
 "status": "touched",
 "touch_date": "2026-12-16",
-"days_ago": 0,
+"days_ago": 1,
 "level": 194.05,
 "level_kind": "breakout retest",
 "level_date": "2026-04-22",
-"close": 195.64999389648438,
-"above_pct": 0.8245250294068862,
-"stop": 187.04,
-"risk_pct": 4.400710442021238,
+"close": 198.94000244140625,
+"above_pct": 2.5199687259701564,
+"stop": 187.21,
+"risk_pct": 5.896608397840975,
 "resistance": 202.27,
-"room_r": 0.7688755269187442,
+"room_r": 0.2838703719120065,
 "sq9": 225,
 "sq9_cross": "15\u00b2",
 "sq9_dist_pct": -13.755554199218745,
@@ -439,16 +703,16 @@
 "name": "Zim Laboratories Limited",
 "status": "touched",
 "touch_date": "2026-12-16",
-"days_ago": 0,
+"days_ago": 1,
 "level": 142.39,
 "level_kind": "breakout retest",
 "level_date": "2026-11-03",
-"close": 148.2899932861328,
-"above_pct": 4.143545137842941,
-"stop": 134.47,
-"risk_pct": 9.31812659052299,
-"resistance": 152.63,
-"room_r": 0.31408734484456946,
+"close": 152.4600067138672,
+"above_pct": 7.072131025622319,
+"stop": 134.4,
+"risk_pct": 11.842921981484123,
+"resistance": 160.34,
+"room_r": 0.43642622823164856,
 "sq9": 169,
 "sq9_cross": "13\u00b2",
 "sq9_dist_pct": -15.745562491332288,
@@ -468,53 +732,20 @@
 "sq9_match": false
 },
 {
-"symbol": "ASMTEC.BO",
-"name": "ASM TECHNOLOGIES LTD.",
-"status": "touched",
-"touch_date": "2026-12-15",
-"days_ago": 0,
-"level": 6520.95,
-"level_kind": "breakout retest",
-"level_date": "2026-10-27",
-"close": 6768.4501953125,
-"above_pct": 3.7954591368894786,
-"stop": 6190.65,
-"risk_pct": 8.536719479829546,
-"resistance": 6993.05,
-"room_r": 0.38871271643834343,
-"sq9": 6561,
-"sq9_cross": "81\u00b2",
-"sq9_dist_pct": -0.6104222631839629,
-"sq9_gap_pct": 4.999237921048616,
-"sq9_below": [
-[
-6241,
-"79\u00b2"
-]
-],
-"sq9_above": [
-[
-6889,
-"83\u00b2"
-]
-],
-"sq9_match": true
-},
-{
 "symbol": "63MOONS",
 "name": "63 moons technologies limited",
 "status": "touched",
 "touch_date": "2026-12-15",
-"days_ago": 1,
+"days_ago": 2,
 "level": 908.9,
 "level_kind": "breakout retest",
 "level_date": "2026-09-11",
-"close": 912.4,
-"above_pct": 0.3850781705274864,
-"stop": 869.68,
-"risk_pct": 4.6827022781606225,
-"resistance": 931.4,
-"room_r": 0.44470533109716254,
+"close": 906.9000244140625,
+"above_pct": -0.22004620379335593,
+"stop": 869.38,
+"risk_pct": 4.137328376784866,
+"resistance": 917.6,
+"room_r": 0.28516905098416095,
 "sq9": 961,
 "sq9_cross": "31\u00b2",
 "sq9_dist_pct": -5.421433463677161,
@@ -538,16 +769,16 @@
 "name": "Black Box Limited",
 "status": "touched",
 "touch_date": "2026-12-15",
-"days_ago": 1,
+"days_ago": 2,
 "level": 994.95,
 "level_kind": "breakout retest",
 "level_date": "2026-07-03",
-"close": 1039.449951171875,
-"above_pct": 4.472580372769941,
-"stop": 925.91,
-"risk_pct": 10.92300890487634,
-"resistance": 1078.2,
-"room_r": 0.34129178590778303,
+"close": 1025.449951171875,
+"above_pct": 3.0654745053158683,
+"stop": 924.6,
+"risk_pct": 9.83504831914317,
+"resistance": 1042.0,
+"room_r": 0.16409989862264782,
 "sq9": 961,
 "sq9_cross": "31\u00b2",
 "sq9_dist_pct": 3.5327796261218847,
@@ -571,16 +802,16 @@
 "name": "BEML Limited",
 "status": "touched",
 "touch_date": "2026-12-15",
-"days_ago": 1,
+"days_ago": 2,
 "level": 2210.2,
 "level_kind": "breakout retest",
 "level_date": "2025-09-12",
-"close": 2346.39990234375,
-"above_pct": 6.162336176854044,
-"stop": 2090.43,
-"risk_pct": 10.909110083840034,
-"resistance": 2394.35,
-"room_r": 0.18732641610429338,
+"close": 2312.699951171875,
+"above_pct": 4.637589460883529,
+"stop": 2110.39,
+"risk_pct": 8.747658507386834,
+"resistance": 2336.77,
+"room_r": 0.11900201170613345,
 "sq9": 2209,
 "sq9_cross": "47\u00b2",
 "sq9_dist_pct": 0.05432101276030554,
@@ -600,53 +831,20 @@
 "sq9_match": true
 },
 {
-"symbol": "CNL",
-"name": "Creative Newtech Limited",
-"status": "touched",
-"touch_date": "2026-12-15",
-"days_ago": 1,
-"level": 1202.4,
-"level_kind": "breakout retest",
-"level_date": "2026-10-29",
-"close": 1283.0999755859375,
-"above_pct": 6.711572649143993,
-"stop": 1142.87,
-"risk_pct": 10.928885958366552,
-"resistance": 1475.0,
-"room_r": 1.3684805811025993,
-"sq9": 1225,
-"sq9_cross": "35\u00b2",
-"sq9_dist_pct": -1.8448959661989783,
-"sq9_gap_pct": 11.755102040816334,
-"sq9_below": [
-[
-1089,
-"33\u00b2"
-]
-],
-"sq9_above": [
-[
-1369,
-"37\u00b2"
-]
-],
-"sq9_match": false
-},
-{
 "symbol": "CYIENT",
 "name": "Cyient Limited",
 "status": "touched",
 "touch_date": "2026-12-15",
-"days_ago": 1,
+"days_ago": 2,
 "level": 1356.5,
 "level_kind": "breakout retest",
 "level_date": "2025-06-18",
-"close": 1453.4000244140625,
-"above_pct": 7.143385507855693,
-"stop": 1297.19,
-"risk_pct": 10.747706628249409,
+"close": 1445.199951171875,
+"above_pct": 6.538883241568372,
+"stop": 1297.0,
+"risk_pct": 10.254633004360647,
 "resistance": 1483.5,
-"room_r": 0.19269266218508097,
+"room_r": 0.25843496253049697,
 "sq9": 1369,
 "sq9_cross": "37\u00b2",
 "sq9_dist_pct": -0.9130752373995632,
@@ -670,16 +868,16 @@
 "name": "Dalmia Bharat Sugar and Industries Limited",
 "status": "touched",
 "touch_date": "2026-12-15",
-"days_ago": 1,
+"days_ago": 2,
 "level": 508.1,
 "level_kind": "breakout retest",
 "level_date": "2026-08-20",
-"close": 538.2999877929688,
-"above_pct": 5.943708192615227,
-"stop": 482.89,
-"risk_pct": 10.292984630546808,
+"close": 529.7999877929688,
+"above_pct": 4.270809177087909,
+"stop": 485.03,
+"risk_pct": 8.449953120963482,
 "resistance": 557.9,
-"room_r": 0.3537457155588211,
+"room_r": 0.627683398741833,
 "sq9": 529,
 "sq9_cross": "23\u00b2",
 "sq9_dist_pct": -3.950849507842036,
@@ -703,16 +901,16 @@
 "name": "Hindustan Oil Exploration Company Limited",
 "status": "touched",
 "touch_date": "2026-12-15",
-"days_ago": 1,
+"days_ago": 2,
 "level": 203.15,
 "level_kind": "breakout retest",
 "level_date": "2025-01-20",
-"close": 216.0,
-"above_pct": 6.325378532899872,
-"stop": 190.97,
-"risk_pct": 11.585650872931907,
+"close": 214.5,
+"above_pct": 5.5870078486436325,
+"stop": 191.2,
+"risk_pct": 10.861141523678153,
 "resistance": 227.84,
-"room_r": 0.47312661551601815,
+"room_r": 0.5726021061671063,
 "sq9": 225,
 "sq9_cross": "15\u00b2",
 "sq9_dist_pct": -9.711113823784723,
@@ -732,53 +930,20 @@
 "sq9_match": false
 },
 {
-"symbol": "LICHSGFIN",
-"name": "LIC Housing Finance Limited",
-"status": "touched",
-"touch_date": "2026-12-15",
-"days_ago": 1,
-"level": 547.0,
-"level_kind": "breakout retest",
-"level_date": "2026-02-25",
-"close": 561.7999877929688,
-"above_pct": 2.705665044418426,
-"stop": 529.47,
-"risk_pct": 5.754459407002921,
-"resistance": 568.0,
-"room_r": 0.1917813133058068,
-"sq9": 529,
-"sq9_cross": "23\u00b2",
-"sq9_dist_pct": 3.402646502835549,
-"sq9_gap_pct": 18.14744801512287,
-"sq9_below": [
-[
-441,
-"21\u00b2"
-]
-],
-"sq9_above": [
-[
-625,
-"25\u00b2"
-]
-],
-"sq9_match": false
-},
-{
 "symbol": "NRL",
 "name": "Nupur Recyclers Limited",
 "status": "touched",
 "touch_date": "2026-12-15",
-"days_ago": 1,
+"days_ago": 2,
 "level": 196.84,
 "level_kind": "breakout retest",
 "level_date": "2026-11-18",
-"close": 208.16,
-"above_pct": 5.750865613042255,
-"stop": 186.0,
-"risk_pct": 10.64703195642479,
+"close": 202.9499969482422,
+"above_pct": 3.1040442613417207,
+"stop": 185.41,
+"risk_pct": 8.643227960490563,
 "resistance": 219.0,
-"room_r": 0.48910651235875047,
+"room_r": 0.9149768430912916,
 "sq9": 225,
 "sq9_cross": "15\u00b2",
 "sq9_dist_pct": -12.51555718315972,
@@ -802,16 +967,16 @@
 "name": "Paras Defence and Space Technologies Limited",
 "status": "touched",
 "touch_date": "2026-12-15",
-"days_ago": 1,
+"days_ago": 2,
 "level": 1406.5,
 "level_kind": "breakout retest",
 "level_date": "2026-09-21",
-"close": 1516.199951171875,
-"above_pct": 7.799498839095276,
-"stop": 1317.05,
-"risk_pct": 13.134808718664226,
-"resistance": 1560.4,
-"room_r": 0.22194366743664248,
+"close": 1511.300048828125,
+"above_pct": 7.451123272529325,
+"stop": 1318.36,
+"risk_pct": 12.76621235648162,
+"resistance": 1527.3,
+"room_r": 0.08292915151690997,
 "sq9": 1369,
 "sq9_cross": "37\u00b2",
 "sq9_dist_pct": 2.7392257121986896,
@@ -831,86 +996,20 @@
 "sq9_match": false
 },
 {
-"symbol": "SBCL",
-"name": "Shivalik Bimetal Controls Limited",
-"status": "touched",
-"touch_date": "2026-12-15",
-"days_ago": 1,
-"level": 1156.0,
-"level_kind": "breakout retest",
-"level_date": "2026-09-23",
-"close": 1171.3,
-"above_pct": 1.3235294117647012,
-"stop": 1098.84,
-"risk_pct": 6.18604495867876,
-"resistance": 1263.2,
-"room_r": 1.268335257729729,
-"sq9": 1225,
-"sq9_cross": "35\u00b2",
-"sq9_dist_pct": -5.632653061224491,
-"sq9_gap_pct": 11.755102040816334,
-"sq9_below": [
-[
-1089,
-"33\u00b2"
-]
-],
-"sq9_above": [
-[
-1225,
-"35\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "UTTAMSUGAR",
-"name": "Uttam Sugar Mills Limited",
-"status": "touched",
-"touch_date": "2026-12-15",
-"days_ago": 1,
-"level": 376.6,
-"level_kind": "breakout retest",
-"level_date": "2024-03-05",
-"close": 376.05,
-"above_pct": -0.14604516585282612,
-"stop": 356.65,
-"risk_pct": 5.159836196558865,
-"resistance": 388.85,
-"room_r": 0.6596729390639716,
-"sq9": 361,
-"sq9_cross": "19\u00b2",
-"sq9_dist_pct": 4.321331330613742,
-"sq9_gap_pct": 22.160664819944607,
-"sq9_below": [
-[
-289,
-"17\u00b2"
-]
-],
-"sq9_above": [
-[
-441,
-"21\u00b2"
-]
-],
-"sq9_match": false
-},
-{
 "symbol": "KODYTECH",
 "name": "Kody Technolab Limited",
 "status": "touched",
 "touch_date": "2026-12-15",
-"days_ago": 1,
+"days_ago": 2,
 "level": 1792.35,
 "level_kind": "breakout retest",
 "level_date": "2026-11-20",
-"close": 1914.25,
-"above_pct": 6.801128466789086,
-"stop": 1714.93,
-"risk_pct": 10.412322127482554,
+"close": 1903.0,
+"above_pct": 6.173460870993663,
+"stop": 1718.17,
+"risk_pct": 9.712297473796072,
 "resistance": 1936.1,
-"room_r": 0.10962376274907265,
+"room_r": 0.1790881744259576,
 "sq9": 1849,
 "sq9_cross": "43\u00b2",
 "sq9_dist_pct": -3.0638196005442153,
@@ -930,53 +1029,20 @@
 "sq9_match": false
 },
 {
-"symbol": "TITANBIO.BO",
-"name": "TITAN BIOTECH LTD.",
-"status": "touched",
-"touch_date": "2026-12-14",
-"days_ago": 1,
-"level": 348.16,
-"level_kind": "breakout retest",
-"level_date": "2026-09-03",
-"close": 367.1000061035156,
-"above_pct": 5.440028217539772,
-"stop": 330.39,
-"risk_pct": 10.00039000554499,
-"resistance": 378.04,
-"room_r": 0.29799988041404757,
-"sq9": 361,
-"sq9_cross": "19\u00b2",
-"sq9_dist_pct": -3.556785689166375,
-"sq9_gap_pct": 22.160664819944607,
-"sq9_below": [
-[
-289,
-"17\u00b2"
-]
-],
-"sq9_above": [
-[
-441,
-"21\u00b2"
-]
-],
-"sq9_match": false
-},
-{
 "symbol": "BANKINDIA",
 "name": "Bank of India",
 "status": "touched",
 "touch_date": "2026-12-14",
-"days_ago": 2,
+"days_ago": 3,
 "level": 167.34,
 "level_kind": "breakout retest",
 "level_date": "2026-01-28",
-"close": 163.3000030517578,
-"above_pct": -2.414242485087259,
-"stop": 160.8,
-"risk_pct": 1.532240822210973,
+"close": 164.82000732421875,
+"above_pct": -1.505909566642727,
+"stop": 161.1,
+"risk_pct": 2.254414103207669,
 "resistance": 167.34,
-"room_r": 1.6146091965438554,
+"room_r": 0.6781956902997286,
 "sq9": 169,
 "sq9_cross": "13\u00b2",
 "sq9_dist_pct": -0.9822506876386861,
@@ -996,53 +1062,20 @@
 "sq9_match": true
 },
 {
-"symbol": "FAZE3Q",
-"name": "Faze Three Limited",
-"status": "touched",
-"touch_date": "2026-12-14",
-"days_ago": 2,
-"level": 611.3,
-"level_kind": "breakout retest",
-"level_date": "2026-02-13",
-"close": 617.4,
-"above_pct": 0.9978754014137392,
-"stop": 575.89,
-"risk_pct": 6.72289691081046,
-"resistance": 633.55,
-"room_r": 0.3890891509402059,
-"sq9": 625,
-"sq9_cross": "25\u00b2",
-"sq9_dist_pct": -2.192001953125,
-"sq9_gap_pct": 16.64000000000001,
-"sq9_below": [
-[
-529,
-"23\u00b2"
-]
-],
-"sq9_above": [
-[
-625,
-"25\u00b2"
-]
-],
-"sq9_match": false
-},
-{
 "symbol": "IDEAFORGE",
 "name": "Ideaforge Technology Limited",
 "status": "touched",
 "touch_date": "2026-12-14",
-"days_ago": 2,
+"days_ago": 3,
 "level": 834.85,
 "level_kind": "breakout retest",
 "level_date": "2026-08-18",
-"close": 851.4000244140625,
-"above_pct": 1.982397953178272,
-"stop": 781.24,
-"risk_pct": 8.240635300604016,
+"close": 875.3499755859375,
+"above_pct": 4.8511710108843475,
+"stop": 782.04,
+"risk_pct": 10.660227198269256,
 "resistance": 907.5,
-"room_r": 0.7995917778176708,
+"room_r": 0.3445348218982753,
 "sq9": 841,
 "sq9_cross": "29\u00b2",
 "sq9_dist_pct": -0.7312751978671206,
@@ -1066,16 +1099,16 @@
 "name": "Indoco Remedies Limited",
 "status": "touched",
 "touch_date": "2026-12-14",
-"days_ago": 2,
+"days_ago": 3,
 "level": 226.52,
 "level_kind": "old swing low",
 "level_date": "2026-11-30",
-"close": 231.09,
-"above_pct": 2.017479975871006,
-"stop": 216.57,
-"risk_pct": 6.284190806891054,
+"close": 229.9499969482422,
+"above_pct": 1.5142118184209519,
+"stop": 216.68,
+"risk_pct": 5.7726796736536805,
 "resistance": 234.54,
-"room_r": 0.23756788663051145,
+"room_r": 0.3457812753249351,
 "sq9": 225,
 "sq9_cross": "15\u00b2",
 "sq9_dist_pct": 0.6755574544270893,
@@ -1099,16 +1132,16 @@
 "name": "Macpower CNC Machines Limited",
 "status": "touched",
 "touch_date": "2026-12-14",
-"days_ago": 2,
+"days_ago": 3,
 "level": 2383.7,
 "level_kind": "breakout retest",
 "level_date": "2026-11-12",
-"close": 2533.2,
-"above_pct": 6.271764563095594,
-"stop": 2238.58,
-"risk_pct": 11.630407011846955,
+"close": 2525.10009765625,
+"above_pct": 5.931960791242186,
+"stop": 2238.53,
+"risk_pct": 11.348919822424609,
 "resistance": 2766.4,
-"room_r": 0.7915237881613293,
+"room_r": 0.842022785512781,
 "sq9": 2401,
 "sq9_cross": "49\u00b2",
 "sq9_dist_pct": -0.7205351448615116,
@@ -1128,53 +1161,20 @@
 "sq9_match": true
 },
 {
-"symbol": "SHREEJISPG",
-"name": "Shreeji Shipping Global Limited",
-"status": "touched",
-"touch_date": "2026-12-14",
-"days_ago": 2,
-"level": 840.0,
-"level_kind": "breakout retest",
-"level_date": "2026-10-16",
-"close": 886.5999755859375,
-"above_pct": 5.547616141183043,
-"stop": 820.84,
-"risk_pct": 7.4175797698201045,
-"resistance": 944.9,
-"room_r": 0.8865004859545828,
-"sq9": 841,
-"sq9_cross": "29\u00b2",
-"sq9_dist_pct": -0.11890606420927874,
-"sq9_gap_pct": 14.26872770511296,
-"sq9_below": [
-[
-729,
-"27\u00b2"
-]
-],
-"sq9_above": [
-[
-961,
-"31\u00b2"
-]
-],
-"sq9_match": true
-},
-{
 "symbol": "SMSPHARMA",
 "name": "SMS Pharmaceuticals Limited",
 "status": "touched",
 "touch_date": "2026-12-14",
-"days_ago": 2,
+"days_ago": 3,
 "level": 466.0,
 "level_kind": "old swing low",
 "level_date": "2026-11-23",
-"close": 485.3,
-"above_pct": 4.141630901287563,
-"stop": 450.35,
-"risk_pct": 7.200995774802643,
+"close": 485.95001220703125,
+"above_pct": 4.281118499362924,
+"stop": 450.81,
+"risk_pct": 7.231052775451952,
 "resistance": 525.5,
-"room_r": 1.1503320118760851,
+"room_r": 1.1255200222081259,
 "sq9": 441,
 "sq9_cross": "21\u00b2",
 "sq9_dist_pct": 5.668934240362811,
@@ -1198,16 +1198,16 @@
 "name": "Wockhardt Limited",
 "status": "touched",
 "touch_date": "2026-12-14",
-"days_ago": 2,
+"days_ago": 3,
 "level": 2248.8,
 "level_kind": "breakout retest",
 "level_date": "2026-09-09",
-"close": 2252.39990234375,
-"above_pct": 0.16007886150219974,
-"stop": 2155.33,
-"risk_pct": 4.309681931830845,
+"close": 2247.699951171875,
+"above_pct": -0.04891931840820263,
+"stop": 2155.29,
+"risk_pct": 4.111500047954841,
 "resistance": 2329.7,
-"room_r": 0.7963226146622929,
+"room_r": 0.8873096741724864,
 "sq9": 2209,
 "sq9_cross": "47\u00b2",
 "sq9_dist_pct": 1.8017224458182435,
@@ -1231,16 +1231,16 @@
 "name": "Zen Technologies Limited",
 "status": "touched",
 "touch_date": "2026-12-14",
-"days_ago": 2,
+"days_ago": 3,
 "level": 1880.4,
 "level_kind": "breakout retest",
 "level_date": "2026-07-10",
-"close": 1859.4000244140625,
-"above_pct": -1.1167836485507232,
-"stop": 1797.87,
-"risk_pct": 3.309056605490046,
-"resistance": 1880.4,
-"room_r": 0.34130469779179545,
+"close": 1857.699951171875,
+"above_pct": -1.2071938389418446,
+"stop": 1796.47,
+"risk_pct": 3.295931848718825,
+"resistance": 1876.7,
+"room_r": 0.31031288445164545,
 "sq9": 1849,
 "sq9_cross": "43\u00b2",
 "sq9_dist_pct": 1.6982165718800735,
@@ -1264,16 +1264,16 @@
 "name": "Aimtron Electronics Limited",
 "status": "touched",
 "touch_date": "2026-12-14",
-"days_ago": 2,
+"days_ago": 3,
 "level": 1735.4,
 "level_kind": "old swing low",
 "level_date": "2026-11-25",
-"close": 1836.5,
-"above_pct": 5.825744736869676,
-"stop": 1671.18,
-"risk_pct": 9.00178750325129,
+"close": 1848.9,
+"above_pct": 6.540277399400152,
+"stop": 1679.13,
+"risk_pct": 9.182292115624502,
 "resistance": 1950.25,
-"room_r": 0.6880685629740675,
+"room_r": 0.5969792358505975,
 "sq9": 1681,
 "sq9_cross": "41\u00b2",
 "sq9_dist_pct": 3.236170399408844,
@@ -1297,16 +1297,16 @@
 "name": "Deepak Fertilizers and Petrochemicals Corporation Limited",
 "status": "touched",
 "touch_date": "2026-12-11",
-"days_ago": 3,
+"days_ago": 4,
 "level": 1388.6,
 "level_kind": "old swing low",
 "level_date": "2026-11-25",
-"close": 1399.5,
-"above_pct": 0.7849650443399359,
-"stop": 1346.68,
-"risk_pct": 3.7743102656640715,
-"resistance": 1415.4,
-"room_r": 0.3010144125385503,
+"close": 1407.5,
+"above_pct": 1.3610848873943926,
+"stop": 1345.66,
+"risk_pct": 4.393304042240231,
+"resistance": 1423.85,
+"room_r": 0.26440973747355934,
 "sq9": 1369,
 "sq9_cross": "37\u00b2",
 "sq9_dist_pct": 1.4317001888924485,
@@ -1330,16 +1330,16 @@
 "name": "Kabra Extrusion Technik Limited",
 "status": "touched",
 "touch_date": "2026-12-11",
-"days_ago": 3,
+"days_ago": 4,
 "level": 763.15,
 "level_kind": "breakout retest",
 "level_date": "2026-10-28",
-"close": 771.15,
-"above_pct": 1.0482834737612468,
-"stop": 726.22,
-"risk_pct": 5.826175823365897,
+"close": 768.9500122070312,
+"above_pct": 0.7600062382782324,
+"stop": 725.94,
+"risk_pct": 5.592969689907756,
 "resistance": 838.65,
-"room_r": 1.5023858350566321,
+"room_r": 1.6206613693163352,
 "sq9": 729,
 "sq9_cross": "27\u00b2",
 "sq9_dist_pct": 4.684502663108714,
@@ -1363,16 +1363,16 @@
 "name": "KDDL Limited",
 "status": "touched",
 "touch_date": "2026-12-11",
-"days_ago": 3,
+"days_ago": 4,
 "level": 4251.9,
 "level_kind": "breakout retest",
 "level_date": "2026-09-23",
-"close": 4363.8,
-"above_pct": 2.63176698008738,
-"stop": 4074.55,
-"risk_pct": 6.628398387371681,
+"close": 4400.2001953125,
+"above_pct": 3.4878594598853008,
+"stop": 4076.56,
+"risk_pct": 7.355189583215427,
 "resistance": 4830.2,
-"room_r": 1.612446384026848,
+"room_r": 1.3286241685160851,
 "sq9": 4225,
 "sq9_cross": "65\u00b2",
 "sq9_dist_pct": 0.6366840791420136,
@@ -1396,16 +1396,16 @@
 "name": "Neogen Chemicals Limited",
 "status": "touched",
 "touch_date": "2026-12-11",
-"days_ago": 3,
+"days_ago": 4,
 "level": 2729.8,
 "level_kind": "old swing low",
 "level_date": "2026-11-25",
-"close": 2666.7,
-"above_pct": -2.3115264011814074,
-"stop": 2579.04,
-"risk_pct": 3.287367529557672,
-"resistance": 2856.3,
-"room_r": 2.162798316043295,
+"close": 2657.0,
+"above_pct": -2.66686378217984,
+"stop": 2585.54,
+"risk_pct": 2.6896587654662185,
+"resistance": 2687.9,
+"room_r": 0.4323827581200304,
 "sq9": 2809,
 "sq9_cross": "53\u00b2",
 "sq9_dist_pct": -2.8195069836908115,
@@ -1429,16 +1429,16 @@
 "name": "PDS Limited",
 "status": "touched",
 "touch_date": "2026-12-11",
-"days_ago": 3,
+"days_ago": 4,
 "level": 443.4,
 "level_kind": "breakout retest",
 "level_date": "2025-05-14",
-"close": 439.55,
-"above_pct": -0.8682891180605612,
-"stop": 417.26,
-"risk_pct": 5.0701222006805935,
-"resistance": 457.6,
-"room_r": 0.8099358861121927,
+"close": 462.8999938964844,
+"above_pct": 4.397834972580639,
+"stop": 415.88,
+"risk_pct": 10.157239132130657,
+"resistance": 489.05,
+"room_r": 0.5561715117018969,
 "sq9": 441,
 "sq9_cross": "21\u00b2",
 "sq9_dist_pct": 0.5442163030576763,
@@ -1451,93 +1451,27 @@
 ],
 "sq9_above": [
 [
-441,
-"21\u00b2"
+529,
+"23\u00b2"
 ]
 ],
 "sq9_match": true
-},
-{
-"symbol": "PRESTIGE",
-"name": "Prestige Estates Projects Limited",
-"status": "touched",
-"touch_date": "2026-12-11",
-"days_ago": 3,
-"level": 1667.1,
-"level_kind": "breakout retest",
-"level_date": "2026-01-05",
-"close": 1736.699951171875,
-"above_pct": 4.17491311890128,
-"stop": 1602.49,
-"risk_pct": 7.727710004893895,
-"resistance": 1784.8,
-"room_r": 0.3584019384680876,
-"sq9": 1681,
-"sq9_cross": "41\u00b2",
-"sq9_dist_pct": -0.8268902090459496,
-"sq9_gap_pct": 9.994051160023787,
-"sq9_below": [
-[
-1521,
-"39\u00b2"
-]
-],
-"sq9_above": [
-[
-1849,
-"43\u00b2"
-]
-],
-"sq9_match": true
-},
-{
-"symbol": "REGAAL",
-"name": "Regaal Resources Limited",
-"status": "touched",
-"touch_date": "2026-12-11",
-"days_ago": 3,
-"level": 97.21,
-"level_kind": "breakout retest",
-"level_date": "2026-09-22",
-"close": 101.95,
-"above_pct": 4.8760425472367475,
-"stop": 92.59,
-"risk_pct": 9.176768391984103,
-"resistance": 111.5,
-"room_r": 1.0207664103247867,
-"sq9": 121,
-"sq9_cross": "11\u00b2",
-"sq9_dist_pct": -19.66115778142755,
-"sq9_gap_pct": 39.66942148760331,
-"sq9_below": [
-[
-81,
-"9\u00b2"
-]
-],
-"sq9_above": [
-[
-121,
-"11\u00b2"
-]
-],
-"sq9_match": false
 },
 {
 "symbol": "SIGMAADV",
 "name": "SIGMA ADVANCED SYSTEMS LIMITED",
 "status": "touched",
 "touch_date": "2026-12-11",
-"days_ago": 3,
+"days_ago": 4,
 "level": 938.7,
 "level_kind": "breakout retest",
 "level_date": "2026-11-04",
-"close": 980.85,
-"above_pct": 4.490251118018795,
-"stop": 891.22,
-"risk_pct": 9.137846644520465,
+"close": 1007.25,
+"above_pct": 7.302651209282174,
+"stop": 889.46,
+"risk_pct": 11.693791007799481,
 "resistance": 1060.3,
-"room_r": 0.8864366560854556,
+"room_r": 0.45039460951101007,
 "sq9": 961,
 "sq9_cross": "31\u00b2",
 "sq9_dist_pct": -2.3204982094660487,
@@ -1561,16 +1495,16 @@
 "name": "Tourism Finance Corporation of India Limited",
 "status": "touched",
 "touch_date": "2026-12-11",
-"days_ago": 3,
+"days_ago": 4,
 "level": 160.8,
 "level_kind": "breakout retest",
 "level_date": "2026-10-14",
-"close": 166.97999572753906,
-"above_pct": 3.8432789542871104,
-"stop": 156.11,
-"risk_pct": 6.507193044208126,
+"close": 167.3800048828125,
+"above_pct": 4.09204086204944,
+"stop": 156.16,
+"risk_pct": 6.702032789556489,
 "resistance": 176.67,
-"room_r": 0.8917964722414224,
+"room_r": 0.8281428863182421,
 "sq9": 169,
 "sq9_cross": "13\u00b2",
 "sq9_dist_pct": -4.852069200143305,
@@ -1594,16 +1528,16 @@
 "name": "Thomas Scott (India) Limited",
 "status": "touched",
 "touch_date": "2026-12-11",
-"days_ago": 3,
+"days_ago": 4,
 "level": 334.8,
 "level_kind": "breakout retest",
 "level_date": "2026-07-13",
-"close": 342.6,
-"above_pct": 2.329752834953691,
-"stop": 305.89,
-"risk_pct": 10.714289404594146,
-"resistance": 346.9,
-"room_r": 0.1171432064919333,
+"close": 337.3500061035156,
+"above_pct": 0.761654242390164,
+"stop": 306.24,
+"risk_pct": 9.221035100868125,
+"resistance": 343.05,
+"room_r": 0.18323695367350473,
 "sq9": 361,
 "sq9_cross": "19\u00b2",
 "sq9_dist_pct": -7.257621109980961,
@@ -1623,287 +1557,23 @@
 "sq9_match": false
 },
 {
-"symbol": "BECTORFOOD",
-"name": "Mrs. Bectors Food Specialities Limited",
-"status": "touched",
-"touch_date": "2026-12-10",
-"days_ago": 4,
-"level": 215.0,
-"level_kind": "old swing low",
-"level_date": "2026-12-03",
-"close": 220.94,
-"above_pct": 2.762790697674422,
-"stop": 205.78,
-"risk_pct": 6.860944892981857,
-"resistance": 228.79,
-"room_r": 0.5178583753910145,
-"sq9": 225,
-"sq9_cross": "15\u00b2",
-"sq9_dist_pct": -4.444444444444439,
-"sq9_gap_pct": 28.44444444444445,
-"sq9_below": [
-[
-169,
-"13\u00b2"
-]
-],
-"sq9_above": [
-[
-225,
-"15\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "BHARTIARTL",
-"name": "Bharti Airtel Limited",
-"status": "touched",
-"touch_date": "2026-12-10",
-"days_ago": 4,
-"level": 1938.1,
-"level_kind": "breakout retest",
-"level_date": "2026-05-18",
-"close": 2020.800048828125,
-"above_pct": 4.26706951570881,
-"stop": 1893.62,
-"risk_pct": 6.2934801479293085,
-"resistance": 2161.7,
-"room_r": 1.1078895903671122,
-"sq9": 2025,
-"sq9_cross": "45\u00b2",
-"sq9_dist_pct": -4.291359230324076,
-"sq9_gap_pct": 9.086419753086417,
-"sq9_below": [
-[
-1849,
-"43\u00b2"
-]
-],
-"sq9_above": [
-[
-2025,
-"45\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "BOROLTD",
-"name": "Borosil Limited",
-"status": "touched",
-"touch_date": "2026-12-10",
-"days_ago": 4,
-"level": 305.25,
-"level_kind": "old swing low",
-"level_date": "2026-11-30",
-"close": 317.0,
-"above_pct": 3.8493038493038423,
-"stop": 293.68,
-"risk_pct": 7.35804347639527,
-"resistance": 341.1,
-"room_r": 1.0332265104296108,
-"sq9": 289,
-"sq9_cross": "17\u00b2",
-"sq9_dist_pct": 5.622837370242206,
-"sq9_gap_pct": 24.913494809688586,
-"sq9_below": [
-[
-225,
-"15\u00b2"
-]
-],
-"sq9_above": [
-[
-361,
-"19\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "IGIL",
-"name": "International Gemological Institute Limited",
-"status": "touched",
-"touch_date": "2026-12-10",
-"days_ago": 4,
-"level": 450.6,
-"level_kind": "breakout retest",
-"level_date": "2026-11-17",
-"close": 448.8500061035156,
-"above_pct": -0.38837105554720974,
-"stop": 425.63,
-"risk_pct": 5.1727427771431795,
-"resistance": 500.15,
-"room_r": 2.209505787026822,
-"sq9": 441,
-"sq9_cross": "21\u00b2",
-"sq9_dist_pct": 2.1768721323164764,
-"sq9_gap_pct": 19.95464852607709,
-"sq9_below": [
-[
-361,
-"19\u00b2"
-]
-],
-"sq9_above": [
-[
-529,
-"23\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "QPOWER",
-"name": "Quality Power Electrical Equipments Limited",
-"status": "touched",
-"touch_date": "2026-12-10",
-"days_ago": 4,
-"level": 1619.1,
-"level_kind": "breakout retest",
-"level_date": "2026-11-19",
-"close": 1631.8,
-"above_pct": 0.7843879072054527,
-"stop": 1543.74,
-"risk_pct": 5.396758374365829,
-"resistance": 1648.8,
-"room_r": 0.19304131435195387,
-"sq9": 1681,
-"sq9_cross": "41\u00b2",
-"sq9_dist_pct": -3.6823333976241823,
-"sq9_gap_pct": 9.994051160023787,
-"sq9_below": [
-[
-1521,
-"39\u00b2"
-]
-],
-"sq9_above": [
-[
-1681,
-"41\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "QUADFUTURE",
-"name": "Quadrant Future Tek Limited",
-"status": "touched",
-"touch_date": "2026-12-10",
-"days_ago": 4,
-"level": 431.2,
+"symbol": "MANCREDIT",
+"name": "Mangal Credit and Fincorp Limited",
+"status": "near",
+"touch_date": null,
+"days_ago": null,
+"level": 270.31,
 "level_kind": "breakout retest",
 "level_date": "2026-11-12",
-"close": 447.05,
-"above_pct": 3.6757855622134628,
-"stop": 407.7,
-"risk_pct": 8.802943373137095,
-"resistance": 469.8,
-"room_r": 0.5780922678163498,
-"sq9": 441,
-"sq9_cross": "21\u00b2",
-"sq9_dist_pct": -2.2222194541879237,
-"sq9_gap_pct": 19.95464852607709,
-"sq9_below": [
-[
-361,
-"19\u00b2"
-]
-],
-"sq9_above": [
-[
-529,
-"23\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "TRENT",
-"name": "Trent Limited",
-"status": "touched",
-"touch_date": "2026-12-10",
-"days_ago": 4,
-"level": 3129.0,
-"level_kind": "breakout retest",
-"level_date": "2026-08-05",
-"close": 3155.300048828125,
-"above_pct": 0.8405256896172997,
-"stop": 3043.14,
-"risk_pct": 3.5545644633164675,
-"resistance": 3246.4,
-"room_r": 0.8122516827615657,
-"sq9": 3025,
-"sq9_cross": "55\u00b2",
-"sq9_dist_pct": 3.4380165289256137,
-"sq9_gap_pct": 7.404958677685958,
-"sq9_below": [
-[
-2809,
-"53\u00b2"
-]
-],
-"sq9_above": [
-[
-3249,
-"57\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "UNIMECH",
-"name": "Unimech Aerospace and Manufacturing Limited",
-"status": "near",
-"touch_date": null,
-"days_ago": null,
-"level": 1723.1,
-"level_kind": "old swing low",
-"level_date": "2026-11-25",
-"close": 1792.6,
-"above_pct": 4.033429597747462,
-"stop": 1639.24,
-"risk_pct": 8.555013430711178,
-"resistance": 1873.1,
-"room_r": 0.5249182362165535,
-"sq9": 1681,
-"sq9_cross": "41\u00b2",
-"sq9_dist_pct": 2.5044601776286424,
-"sq9_gap_pct": 9.994051160023787,
-"sq9_below": [
-[
-1521,
-"39\u00b2"
-]
-],
-"sq9_above": [
-[
-1849,
-"43\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "ARTEMISMED",
-"name": "Artemis Medicare Services Limited",
-"status": "near",
-"touch_date": null,
-"days_ago": null,
-"level": 318.7,
-"level_kind": "old swing low",
-"level_date": "2026-11-26",
-"close": 332.8500061035156,
-"above_pct": 4.439910057892438,
-"stop": 307.68,
-"risk_pct": 7.563465185763107,
-"resistance": 339.8,
-"room_r": 0.2760668621281402,
+"close": 280.45001220703125,
+"above_pct": 3.751254019466854,
+"stop": 254.43,
+"risk_pct": 9.279478480627457,
+"resistance": 309.6,
+"room_r": 1.1201068056075454,
 "sq9": 289,
 "sq9_cross": "17\u00b2",
-"sq9_dist_pct": 10.276820832882795,
+"sq9_dist_pct": -6.467128872458905,
 "sq9_gap_pct": 24.913494809688586,
 "sq9_below": [
 [
@@ -1913,140 +1583,74 @@
 ],
 "sq9_above": [
 [
-361,
-"19\u00b2"
+289,
+"17\u00b2"
 ]
 ],
 "sq9_match": false
 },
 {
-"symbol": "PNB",
-"name": "Punjab National Bank",
+"symbol": "BANCOINDIA",
+"name": "Banco Products (I) Limited",
 "status": "near",
 "touch_date": null,
 "days_ago": null,
-"level": 137.0,
+"level": 690.9,
 "level_kind": "breakout retest",
-"level_date": "2024-06-03",
-"close": 143.10000610351562,
-"above_pct": 4.452559199646444,
-"stop": 132.75,
-"risk_pct": 7.235202745381564,
-"resistance": 155.33,
-"room_r": 1.1812340234120988,
-"sq9": 121,
-"sq9_cross": "11\u00b2",
-"sq9_dist_pct": 13.223140495867769,
-"sq9_gap_pct": 39.66942148760331,
+"level_date": "2026-02-12",
+"close": 722.7000122070312,
+"above_pct": 4.6026902112122015,
+"stop": 657.41,
+"risk_pct": 9.034571132812308,
+"resistance": 747.75,
+"room_r": 0.3836559296588574,
+"sq9": 729,
+"sq9_cross": "27\u00b2",
+"sq9_dist_pct": -5.2263340995798995,
+"sq9_gap_pct": 15.36351165980796,
 "sq9_below": [
 [
-81,
-"9\u00b2"
+625,
+"25\u00b2"
 ]
 ],
 "sq9_above": [
 [
-169,
-"13\u00b2"
+729,
+"27\u00b2"
 ]
 ],
 "sq9_match": false
 },
 {
-"symbol": "ENGINERSIN",
-"name": "Engineers India Limited",
+"symbol": "WEWORK",
+"name": "WeWork India Management Limited",
 "status": "near",
 "touch_date": null,
 "days_ago": null,
-"level": 288.45,
+"level": 660.35,
 "level_kind": "old swing low",
 "level_date": "2026-11-25",
-"close": 301.5,
-"above_pct": 4.524176543838143,
-"stop": 276.45,
-"risk_pct": 8.30845568705949,
-"resistance": 312.9,
-"room_r": 0.455089687590076,
-"sq9": 289,
-"sq9_cross": "17\u00b2",
-"sq9_dist_pct": -0.1903071947988777,
-"sq9_gap_pct": 24.913494809688586,
+"close": 690.75,
+"above_pct": 4.6036231601414235,
+"stop": 643.61,
+"risk_pct": 6.824367928114183,
+"resistance": 705.05,
+"room_r": 0.3033558258588172,
+"sq9": 625,
+"sq9_cross": "25\u00b2",
+"sq9_dist_pct": 5.655996093750004,
+"sq9_gap_pct": 16.64000000000001,
 "sq9_below": [
-[
-225,
-"15\u00b2"
-]
-],
-"sq9_above": [
-[
-361,
-"19\u00b2"
-]
-],
-"sq9_match": true
-},
-{
-"symbol": "360ONE",
-"name": "360 ONE WAM LIMITED",
-"status": "near",
-"touch_date": null,
-"days_ago": null,
-"level": 1189.3,
-"level_kind": "breakout retest",
-"level_date": "2025-12-01",
-"close": 1243.4,
-"above_pct": 4.54889001519696,
-"stop": 1157.74,
-"risk_pct": 6.88951601397344,
-"resistance": 1296.9,
-"room_r": 0.62453157923847,
-"sq9": 1225,
-"sq9_cross": "35\u00b2",
-"sq9_dist_pct": -2.914281728316326,
-"sq9_gap_pct": 11.755102040816334,
-"sq9_below": [
-[
-1089,
-"33\u00b2"
-]
-],
-"sq9_above": [
-[
-1369,
-"37\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "HONASA",
-"name": "Honasa Consumer Limited",
-"status": "near",
-"touch_date": null,
-"days_ago": null,
-"level": 502.8,
-"level_kind": "breakout retest",
-"level_date": "2026-08-14",
-"close": 527.85,
-"above_pct": 4.9821027874300094,
-"stop": 484.11,
-"risk_pct": 8.285638214562695,
-"resistance": 541.75,
-"room_r": 0.31781786662095063,
-"sq9": 529,
-"sq9_cross": "23\u00b2",
-"sq9_dist_pct": -4.952743328361297,
-"sq9_gap_pct": 18.14744801512287,
-"sq9_below": [
-[
-441,
-"21\u00b2"
-]
-],
-"sq9_above": [
 [
 529,
 "23\u00b2"
+]
+],
+"sq9_above": [
+[
+729,
+"27\u00b2"
 ]
 ],
 "sq9_match": false
@@ -2060,12 +1664,12 @@
 "level": 456.4,
 "level_kind": "breakout retest",
 "level_date": "2026-11-12",
-"close": 479.2,
-"above_pct": 4.99561928317791,
-"stop": 438.0,
-"risk_pct": 8.598409334742696,
+"close": 477.8500061035156,
+"above_pct": 4.699827452648098,
+"stop": 437.92,
+"risk_pct": 8.35513563268031,
 "resistance": 485.5,
-"room_r": 0.15289934460409235,
+"room_r": 0.19160903708685462,
 "sq9": 441,
 "sq9_cross": "21\u00b2",
 "sq9_dist_pct": 3.4920621080463343,
@@ -2080,6 +1684,39 @@
 [
 529,
 "23\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "TALBROAUTO",
+"name": "Talbros Automotive Components Limited",
+"status": "near",
+"touch_date": null,
+"days_ago": null,
+"level": 379.15,
+"level_kind": "old swing low",
+"level_date": "2026-11-27",
+"close": 397.25,
+"above_pct": 4.773837899218658,
+"stop": 361.28,
+"risk_pct": 9.05511278713027,
+"resistance": 416.55,
+"room_r": 0.5365364906779604,
+"sq9": 361,
+"sq9_cross": "19\u00b2",
+"sq9_dist_pct": 5.02769914030039,
+"sq9_gap_pct": 22.160664819944607,
+"sq9_below": [
+[
+289,
+"17\u00b2"
+]
+],
+"sq9_above": [
+[
+441,
+"21\u00b2"
 ]
 ],
 "sq9_match": false
