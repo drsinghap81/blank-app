@@ -3659,3 +3659,27 @@ def test_opt_live_first_stop_matches_paper(tmp_path):
     T._live_filled(t, {"avg": 307})
     assert t["live_stop"] == O.rnd(307 - max(307 - (295.25 - 0.5 * 14.89), 307 * 0.03)) == 287.8, t["live_stop"]
     assert sent[0][3] == 287.8
+
+
+def test_moomoo_blocked_product(tmp_path):
+    """17 Dec 2026 (BIP: "Buy to open positions in this product is currently unavailable"): a product moomoo won't sell is remembered,
+    and the auto plan skips it so the place goes to the next pick."""
+    from datetime import datetime
+    import mm_plan
+    A, c = client(tmp_path)
+    P = dict(asof="2026-11-27", top=[dict(id="ATH-BIP", symbol="BIP", kind="ATH_BRK", order="LIMIT", price=30.0, ref=29.8, stop=25.0, system="Monthly ATH")],
+             swing=[], exits=[])
+    A.mkt_plan = lambda mk: P; A.is_live = lambda: True
+    tz = mm_plan.TZ["US"]; J = A.mmplan_job(); J._now = lambda mk: datetime(2026, 11, 30, 2, 40, tzinfo=tz); J.live_on = lambda: True
+    J.plan = lambda mk: P; J.quote = lambda sym, mk: 29.9
+    place0 = A.moomoo.place
+    A.moomoo.place = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("Buy to open positions in this product is currently unavailable"))
+    try:
+        try:
+            J._order("US", "ATH-BIP", 2, "BUY 2 BIP"); assert False
+        except mm_plan.Refused as ex:
+            assert "moomoo rejected BIP" in str(ex)
+    finally:
+        A.moomoo.place = place0
+    assert J.st["blocked"]["US"]["BIP"]
+    assert mm_plan.BLOCKED_RX.search("Buy to open positions in this product is currently unavaila")

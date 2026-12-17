@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import threading
 import time
 from datetime import date, datetime, timedelta
@@ -39,6 +40,9 @@ HOURS = {"US": ((9, 30), (16, 0)), "ASX": ((10, 0), (16, 0))}
 TRAIL_AT = {"US": ((8, 30), (9, 29)), "ASX": ((9, 0), (9, 59))}     # the daily stop raise, before the open
 TRAIL_SYS = ("Monthly ATH", "Trend 9/21", "ETF ATH")     # ETF ATH (7 Dec 2026): the 30-week guard, as Monthly ATH
 
+
+# moomoo refuses some products for buying (e.g. partnership units like BIP: "Buy to open positions in this product is currently unavailable")
+BLOCKED_RX = re.compile(r"currently unavaila|not (allowed|supported) to buy|does not support (buy|open)", re.I)
 
 class Refused(Exception):
     pass
@@ -182,6 +186,8 @@ class PlanOrders:
                 oid = self.mm.place(sym, "BUY", qty, otype, px, aux=aux, tif="GTC" if gtc else "DAY", mk=m, remark="trenddesk-plan")
             except Exception as ex:  # noqa: BLE001
                 self.log("mm_plan_rejected", error=str(ex)[:200], **rec)
+                if BLOCKED_RX.search(str(ex)):          # 17 Dec 2026 (BIP): moomoo doesn't let you buy this product - remember it
+                    self.st.setdefault("blocked", {}).setdefault(mk, {})[sym] = n.date().isoformat(); self._save()
                 raise Refused(f"moomoo rejected {sym}: {str(ex)[:160]}")
             B[sym] = dict(state="pending", plan_id=pid, kind=kind, system=r.get("system"), stop=stop or None, trigger=T or None,
                           limit=px, qty=qty, oid=oid, gtc=gtc, month=n.strftime("%Y-%m"), placed=n.isoformat(timespec="minutes"),
@@ -370,6 +376,8 @@ class PlanOrders:
                 why = f"you already hold {hold_out[sym]:g} on moomoo outside the systems - adopt it if a system should manage it"
             if not why and skipped and skipped(mk, sym, asof):
                 why = "skipped by you for this session"
+            if not why and (self.st.get("blocked") or {}).get(mk, {}).get(sym):
+                why = f"moomoo doesn't allow buying it (refused on {self.st['blocked'][mk][sym]}) - the place goes to the next pick"
             if not why and not (E > stop > 0):
                 why = "no valid stop"
             q = int(min(cap * c["risk_pct"] / 100 / (E - stop), cap * 0.10 / E, self.max_value / E)) if not why else 0
@@ -404,11 +412,23 @@ class PlanOrders:
                     r = self._order(mk, x["id"], held, f"SELL {held} {x['symbol']}"); res.append(f"SELL {x['symbol']} {held}: {r.get('msg', '')[:60]}")
             except Exception as ex:  # noqa: BLE001
                 res.append(f"SELL {x['symbol']} not sent ({str(ex)[:80]})")
-        for x in buys:
-            try:
-                r = self._order(mk, x["id"], x["qty"], f"BUY {x['qty']} {x['symbol']}"); res.append(f"BUY {x['symbol']} {x['qty']}: {r.get('msg', '')[:60]}")
-            except Exception as ex:  # noqa: BLE001
-                res.append(f"BUY {x['symbol']} not sent ({str(ex)[:80]})")
+        tried = set()
+        for _round in range(3):                  # 17 Dec 2026: a stock moomoo won't sell you (BIP) hands its place to the next pick at once
+            blocked_now = False
+            for x in buys:
+                if x["symbol"] in tried:
+                    continue
+                tried.add(x["symbol"])
+                try:
+                    r = self._order(mk, x["id"], x["qty"], f"BUY {x['qty']} {x['symbol']}"); res.append(f"BUY {x['symbol']} {x['qty']}: {r.get('msg', '')[:60]}")
+                except Exception as ex:  # noqa: BLE001
+                    res.append(f"BUY {x['symbol']} not sent ({str(ex)[:80]})")
+                    blocked_now = blocked_now or bool(BLOCKED_RX.search(str(ex)))
+            if not blocked_now:
+                break
+            buys = [x for x in self.auto_plan(mk, skipped)[1] if x["symbol"] not in tried]
+            if not buys:
+                break
         self.note(mk, "auto: " + ("; ".join(res) if res else "nothing to do"))
         if res:
             self.alert(f"moomoo {mk} systems (auto): " + "; ".join(res), key=f"mmplan:auto:{mk}:{today}")
