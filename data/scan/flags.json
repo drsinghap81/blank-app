@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-17T14:39+00:00",
+"generated": "2026-12-17T19:59+00:00",
 "asof": "2026-12-17",
 "market": "NSE",
 "rules": "Uptrend: the pole top is a higher high (above the previous swing high, zigzag 6%) and the flag low a higher low (above the previous swing low); 21-day average rising, 200-day average rising. Pole: >= 15% rise in <= 15 sessions from the swing low to the highest high. Pause (3-25 sessions): Flag = highs and lows drifting down, Pennant = highs falling and lows rising, Rectangle = flat box;  falling or flat highs, pullback <= half the pole and <= 12%, no close above the pole top, close above the 200-day average. Room: the nearest earlier swing high above the entry must be >= 0.8 x the pole away (or none). Tight: flag range <= 8%; volume dries up in the flag (< 0.75 x the pole, < the 50-day average); breakout candle >= 1.5 x the 50-day average volume and the flag's biggest. Early = the pole started within 4% of the 200-day average (fresh uptrend); established = 50 > 200-day average, both rising. Trigger = the flag's top line; stop = flag low (incl. the breakout day); exit = first daily close below the 21-day EMA (pole target shown for reference).",
@@ -58,49 +58,49 @@
 "kind": "stock"
 },
 {
-"symbol": "NIFTY FIN SERVICE",
-"name": "NIFTY FIN SERVICE",
+"symbol": "NIFTY PSU BANK",
+"name": "NIFTY PSU BANK",
 "lane": "early",
 "shape": "Rectangle",
-"close": 28552.8,
-"pole_pct": 18.5,
-"flag_vol_pct": 95,
-"range_pct": 3.0,
+"close": 9284.55,
+"pole_pct": 20.0,
+"flag_vol_pct": null,
+"range_pct": 6.2,
 "pole_start": "2026-10-30",
-"pole_top": "2026-11-23",
-"top": 29168.8,
-"flag_days": 16,
-"depth_pct": 3.1,
-"stop": 28253.5,
-"s200": 26189.88,
-"base": 24606.4,
+"pole_top": "2026-11-20",
+"top": 9881.05,
+"flag_days": 17,
+"depth_pct": 6.6,
+"stop": 9231.45,
+"s200": 8610.56,
+"base": 8234.85,
 "geo": {
 "pole": [
 "2026-10-30",
-24606.4,
-"2026-11-23",
-29168.8
+8234.85,
+"2026-11-20",
+9881.05
 ],
 "up": [
-"2026-11-25",
-29137.3,
+"2026-11-23",
+9848.75,
 "2026-12-17",
-29137.3
+9848.75
 ],
 "lo": [
-"2026-11-25",
-28253.5,
+"2026-11-23",
+9231.45,
 "2026-12-17",
-28253.5
+9231.45
 ]
 },
 "status": "forming",
-"trigger": 29137.3,
-"need_vol": 2215044,
-"to_trigger_pct": 2.0,
-"target": 33699.7,
-"risk_pct": 3.0,
-"ema21": 28394.3,
+"trigger": 9848.75,
+"need_vol": null,
+"to_trigger_pct": 6.1,
+"target": 11494.95,
+"risk_pct": 6.3,
+"ema21": 9461.16,
 "resistance": null,
 "room_x": null,
 "kind": "index"
