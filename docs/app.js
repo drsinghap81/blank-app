@@ -197,22 +197,48 @@ function vsPaint(v) {
 }
 function vsDone(sec) { if (!sec) return; delete sec.dataset.snap; sec.classList.remove('vs-snap'); if (!state._lvPend) lvUpdTag(false); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) try { vsSave(state.view); } catch (e) { /* */ } });
+/* 17 Dec 2026 (Amritpal: "why app fluctuates" -> "yes" to a steady redraw): a background refresh no longer redraws in front of you.
+   - it waits until you have not touched, scrolled or typed for 2 s;
+   - the fresh page is built behind a still copy of the current one, and swapped in one frame once it is complete;
+   - open sections stay open and the scroll position is kept; if nothing changed, nothing moves. */
+const UI_T = { t: 0 };
+['touchstart', 'pointerdown', 'wheel', 'keydown', 'scroll'].forEach((ev) => window.addEventListener(ev, () => { if (!UI_T.self) UI_T.t = Date.now(); }, { passive: true, capture: true }));
 function viewRefresh2() {
   clearTimeout(viewRefresh2.t); const v0 = state.view;
   viewRefresh2.t = setTimeout(() => {
     if (state.view !== v0) return;
-    const busy = (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) || !$('#sheet').hidden || document.querySelector('dialog[open]');
+    const busy = (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) || !$('#sheet').hidden || document.querySelector('dialog[open]')
+      || Date.now() - UI_T.t < 2000;
     if (busy) { viewRefresh2.t = setTimeout(() => viewRefresh2(), 1500); return; }
-    /* 14 Dec 2026 (Amritpal: "Full view settings page is not stable, it wobbles a lot"): each background refresh that changed redrew
-       the whole page, so a page reading ten things redrew up to ten times, each time jumping to the top and back. Now: one redraw after
-       ALL pending refreshes have landed, the page keeps its height while it redraws, and it never jumps to the top. */
+    /* 14 Dec 2026: one redraw after ALL pending refreshes have landed */
     if ((state._lvPend || 0) > 0 && (viewRefresh2.n = (viewRefresh2.n || 0) + 1) < 40) { viewRefresh2.t = setTimeout(() => viewRefresh2(), 400); return; }
     viewRefresh2.n = 0;
     const y = window.scrollY, sec = document.getElementById('view-' + v0);
-    if (sec) sec.style.minHeight = sec.offsetHeight + 'px';
-    state._vuKeep = true; state._noTop = true; state._redrawT = Date.now(); show(v0); state._noTop = false;
-    const back = () => window.scrollTo(0, y); requestAnimationFrame(back); setTimeout(back, 300); setTimeout(back, 900);
-    setTimeout(() => { if (sec) sec.style.minHeight = ''; }, 2500);
+    if (!sec || sec.hidden) { state._vuKeep = true; state._noTop = true; show(v0); state._noTop = false; return; }
+    const before = sec.innerHTML;
+    const opens = [...sec.querySelectorAll('details')].map((d) => [((d.querySelector('summary') || {}).textContent || '').trim().slice(0, 60), d.open]);
+    // still copy in front (no ids, so the page's own lookups find the real section), the real section rebuilt hidden behind it
+    const ov = sec.cloneNode(true); ov.removeAttribute('id'); ov.classList.remove('view'); ov.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'));
+    ov.setAttribute('aria-hidden', 'true'); ov.style.pointerEvents = 'none'; ov.classList.add('vr-ov'); sec.dataset.vr = '1';
+    sec.parentNode.insertBefore(ov, sec);
+    const top0 = ov.offsetTop;
+    sec.style.position = 'absolute'; sec.style.left = '0'; sec.style.right = '0'; sec.style.top = top0 + 'px'; sec.style.visibility = 'hidden';
+    let done = false;
+    const reveal = () => {
+      if (done) return; done = true;
+      if (sec.innerHTML !== before) {
+        const seen = {};
+        sec.querySelectorAll('details').forEach((d) => { const k = ((d.querySelector('summary') || {}).textContent || '').trim().slice(0, 60);
+          const i = seen[k] = (seen[k] || 0); seen[k]++; const m = opens.filter((o) => o[0] === k)[i]; if (m) d.open = m[1]; });
+      }
+      sec.style.position = sec.style.left = sec.style.right = sec.style.top = sec.style.visibility = ''; delete sec.dataset.vr;
+      ov.remove(); UI_T.self = true; window.scrollTo(0, y); setTimeout(() => { UI_T.self = false; }, 50);
+    };
+    state._vuKeep = true; state._noTop = true; state._redrawT = Date.now();
+    state._bgDraw = true; let pr; try { pr = show(v0); } catch (e) { pr = null; }
+    state._bgDraw = false; state._noTop = false;
+    Promise.resolve(pr).catch(() => {}).finally(() => requestAnimationFrame(() => requestAnimationFrame(reveal)));
+    setTimeout(reveal, 6000);
   }, 600);
 }
 async function _getJSON(url, key) {
@@ -471,6 +497,10 @@ function invStripWire(el) { el.querySelectorAll('.invstrip button').forEach((b) 
 function show(view) {
   if (view === 'ideas') { let v = null; try { v = localStorage.getItem('td.ideas'); } catch (e) { /* */ } view = isClassic() ? (['inv', 'ath', 'trends'].includes(v) ? v : 'ath') : (['today', 'mk', 'score', 'inv', 'ath', 'trends', 'anl'].includes(v) ? v : (isOwner() ? 'today' : 'ath')); }
   try { vsSave(state.view); } catch (e) { /* */ }
+  if (!state._bgDraw) {        // you moved on while a background redraw was being built: drop its still copy, show the real page
+    document.querySelectorAll('.vr-ov').forEach((e) => e.remove());
+    document.querySelectorAll('[data-vr]').forEach((e) => { e.style.position = e.style.left = e.style.right = e.style.top = e.style.visibility = ''; delete e.dataset.vr; });
+  }
   state.view = view; state._vu = new Set(); state._vuApi = new Set(); { const b = document.getElementById('tdnew'); if (b) b.remove(); }
   { const ib = document.getElementById('ideasbar'); if (ib) { const on = ((nav5() && NAV5[view]) || NAV_OF[view]) === 'ideas'; ib.hidden = !on;
       if (on) { const k = IDEA_OF[view] || view; try { localStorage.setItem('td.ideas', k); } catch (e) { /* */ } ib.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.go === k)); } }
@@ -487,6 +517,7 @@ function show(view) {
   const _sec = vsPaint(view);
   const _pr = ({ today: loadToday, strat: loadStrat, mk: () => Promise.resolve(loadMarkets()).finally(() => mkLinks($('#view-mk'))), mklive: loadMkLive, live: loadLive, trade: loadTrade, score: loadScore, basket: loadBasket, auto: loadAuto, topdown: loadTopDown, journal: loadJournal, anl: loadAnalysis, calls: loadCalls, trends: loadTrends, ath: loadATH, inv: loadInvest, trd: loadATH, tb: loadTB, oi: loadOI, ratio: loadRatio, results: loadResults, pf: loadPortfolio, bot: loadBottoms, bg: loadBeginner })[view]();
   if (_sec) Promise.resolve(_pr).catch(() => {}).finally(() => vsDone(_sec));
+  return _pr;
 }
 
 /* ------------------------------------------------------------------ Live hero + pie (9 Nov 2026)
