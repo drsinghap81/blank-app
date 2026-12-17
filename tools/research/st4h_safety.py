@@ -58,6 +58,8 @@ def sim(x, want, line, atr, k):
         if pos and stop is not None and ((pos > 0 and l[j] <= stop) or (pos < 0 and h[j] >= stop)):
             px = min(o[j], stop) if pos > 0 else max(o[j], stop)
             out.append((idx[e], pos * (px / o[e] - 1) - COST)); pos = 0; stops += 1
+    if pos:                                                   # an open trade is marked at the last close
+        out.append((idx[e], pos * (x.c.iloc[-1] / o[e] - 1) - COST))
     return pd.DataFrame(out, columns=["entry", "ret"]), stops
 
 
