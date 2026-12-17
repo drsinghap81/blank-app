@@ -4,8 +4,8 @@
 "land": "2026-12-03",
 "buy": 628.25,
 "state": "open",
-"now": 563.7,
-"day": 8
+"now": 541.95,
+"day": 9
 },
 {
 "symbol": "DCBBANK",
@@ -66,5 +66,13 @@
 "day": 5,
 "sell": 4368.7,
 "ret_pct": -2.81
+},
+{
+"symbol": "PARAS",
+"land": "2026-12-16",
+"buy": 1516.2,
+"state": "open",
+"now": 1516.2,
+"day": 0
 }
 ]

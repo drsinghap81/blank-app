@@ -1,9 +1,44 @@
 {
-"generated": "2026-12-16 22:49 UTC",
-"asof": "2026-12-15",
-"rows": [],
+"generated": "2026-12-17 20:07 UTC",
+"asof": "2026-12-17",
+"rows": [
+{
+"symbol": "MANOMAY",
+"touch": "2026-12-16",
+"touch_low": 278.0,
+"swing_high": 289.3,
+"ema20": 279.2,
+"close": 294.55,
+"date": "2026-12-17",
+"status": "breakout",
+"breakout_day": "2026-12-17",
+"vol_x": 1.92,
+"trigger": 298.15,
+"stop": 278.0,
+"risk_pct": 6.8,
+"target_2r": 338.44,
+"valid_sessions_left": 3
+},
+{
+"symbol": "GCSL",
+"touch": "2026-12-14",
+"touch_low": 855.2,
+"swing_high": 865.5,
+"ema20": 866.48,
+"close": 892.5,
+"date": "2026-12-17",
+"status": "pending",
+"breakout_day": "2026-12-16",
+"vol_x": 1.51,
+"trigger": 910.96,
+"stop": 855.2,
+"risk_pct": 6.1,
+"target_2r": 1022.49,
+"valid_sessions_left": 2
+}
+],
 "record": {
-"n": 0,
+"n": 2,
 "closed": 0,
 "avg_R": null,
 "won": 0

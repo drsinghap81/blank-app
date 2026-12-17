@@ -1,1 +1,22 @@
-[]
+[
+{
+"symbol": "MANOMAY",
+"touch": "2026-12-16",
+"breakout_day": "2026-12-17",
+"trigger": 298.15,
+"stop": 278.0,
+"risk_pct": 6.8,
+"vol_x": 1.92,
+"result": "waiting"
+},
+{
+"symbol": "GCSL",
+"touch": "2026-12-14",
+"breakout_day": "2026-12-16",
+"trigger": 910.96,
+"stop": 855.2,
+"risk_pct": 6.1,
+"vol_x": 1.51,
+"result": "waiting"
+}
+]
