@@ -1,13 +1,13 @@
 {
- "updated": "2026-12-16T23:02:38Z",
+ "updated": "2026-12-17T05:47:54Z",
  "start": "2026-11-27",
  "capital": 10000.0,
  "rules": "index 1/2/2, buffer 0.05%, cost 0.1%",
  "note": "Paper only - no orders. Daily UTC candles; trades from completed days.",
  "coins": {
   "BTC": {
-   "price": 43858.48,
-   "last_day": "2026-12-15",
+   "price": 44942.41,
+   "last_day": "2026-12-16",
    "both": {
     "equity": 9267.67,
     "ret_pct": -7.32,
@@ -146,8 +146,8 @@
    }
   },
   "ETH": {
-   "price": 1353.31,
-   "last_day": "2026-12-15",
+   "price": 1400.52,
+   "last_day": "2026-12-16",
    "both": {
     "equity": 9663.94,
     "ret_pct": -3.36,
@@ -200,8 +200,8 @@
      "entry_date": "2026-12-14",
      "entry": 1447.34,
      "stop": 1447.34,
-     "open_pct": 6.5,
-     "open_pnl": 627.84
+     "open_pct": 3.23,
+     "open_pnl": 312.62
     },
     "buy_lvl": null,
     "sell_lvl": null,
