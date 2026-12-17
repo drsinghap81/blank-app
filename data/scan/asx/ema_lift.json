@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-16T17:34+00:00",
- "asof": "2026-12-16",
+ "generated": "2026-12-17T13:45+00:00",
+ "asof": "2026-12-17",
  "market": "ASX",
  "ema": 9,
  "rows": [
@@ -11,10 +11,10 @@
    "signal": "2026-12-08",
    "signal_close": 1650.1,
    "gain": 0.9,
-   "days": 6,
-   "ema": 1668.54,
-   "close": 1664.9,
-   "low": 1664.9
+   "days": 7,
+   "ema": 1667.91,
+   "close": 1665.4,
+   "low": 1663.0
   },
   {
    "symbol": "BXB",
@@ -22,11 +22,11 @@
    "status": "riding",
    "signal": "2026-09-16",
    "signal_close": 18.9,
-   "gain": 23.2,
-   "days": 65,
-   "ema": 23.08,
-   "close": 23.28,
-   "low": 23.1
+   "gain": 23.9,
+   "days": 66,
+   "ema": 23.14,
+   "close": 23.42,
+   "low": 23.19
   },
   {
    "symbol": "PME",
@@ -34,11 +34,11 @@
    "status": "riding",
    "signal": "2026-11-27",
    "signal_close": 205.0,
-   "gain": 7.0,
-   "days": 13,
-   "ema": 216.12,
-   "close": 219.31,
-   "low": 218.57
+   "gain": 9.2,
+   "days": 14,
+   "ema": 217.67,
+   "close": 223.9,
+   "low": 223.08
   },
   {
    "symbol": "TLS",
@@ -46,10 +46,10 @@
    "status": "riding",
    "signal": "2026-10-22",
    "signal_close": 4.86,
-   "gain": 6.2,
-   "days": 39,
-   "ema": 5.22,
-   "close": 5.16,
+   "gain": 6.4,
+   "days": 40,
+   "ema": 5.21,
+   "close": 5.17,
    "low": 5.16
   },
   {
@@ -59,10 +59,10 @@
    "signal": "2026-12-07",
    "signal_close": 22.09,
    "gain": 6.2,
-   "days": 7,
-   "ema": 22.71,
+   "days": 8,
+   "ema": 22.86,
    "close": 23.47,
-   "low": 23.21
+   "low": 23.35
   },
   {
    "symbol": "RHC",
@@ -70,11 +70,11 @@
    "status": "riding",
    "signal": "2026-12-02",
    "signal_close": 53.38,
-   "gain": 4.3,
-   "days": 10,
-   "ema": 54.71,
-   "close": 55.69,
-   "low": 54.77
+   "gain": 4.7,
+   "days": 11,
+   "ema": 54.95,
+   "close": 55.88,
+   "low": 55.49
   },
   {
    "symbol": "ALL",
@@ -82,11 +82,11 @@
    "status": "riding",
    "signal": "2026-12-01",
    "signal_close": 66.05,
-   "gain": 1.9,
-   "days": 11,
-   "ema": 67.36,
-   "close": 67.33,
-   "low": 66.96
+   "gain": 3.0,
+   "days": 12,
+   "ema": 67.49,
+   "close": 68.0,
+   "low": 67.75
   },
   {
    "symbol": "GMD",
@@ -94,11 +94,11 @@
    "status": "riding",
    "signal": "2026-11-30",
    "signal_close": 7.79,
-   "gain": 0.8,
-   "days": 12,
-   "ema": 7.71,
-   "close": 7.85,
-   "low": 7.7
+   "gain": 2.3,
+   "days": 13,
+   "ema": 7.76,
+   "close": 7.97,
+   "low": 7.71
   }
  ],
  "test": "Tested 2007\u201326: indices +0.19% a trade vs +0.27% holding any 16 days; top-50 stocks +0.66% vs +0.94%. No edge on the ASX: reference only.",
