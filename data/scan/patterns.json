@@ -1,5 +1,5 @@
 {
-"generated": "2026-12-17T19:59+00:00",
+"generated": "2026-12-18T01:33+00:00",
 "asof": "2026-12-17",
 "market": "NSE",
 "regime": {
@@ -230,141 +230,6 @@
 "sl": 460.42
 },
 {
-"symbol": "Avalanche",
-"name": "Avalanche",
-"kind": "asset",
-"typ": "DB",
-"status": "breakout",
-"close": 6.02400016784668,
-"neck": 5.782598972320557,
-"to_neck_pct": -4.0073238512610025,
-"stop": 4.99,
-"stop_pct": 17.10919800171674,
-"height_pct": 8.073576721748555,
-"fall_pct": 117.26298494908987,
-"lows": [
-[
-"2026-12-05",
-5.350613117218018
-],
-[
-"2026-12-15",
-5.495285987854004
-]
-],
-"peaks": [
-[
-"2026-12-09",
-5.782598972320557
-]
-],
-"rsi_lows": [
-22.3,
-32.6
-],
-"rsi_div": 0.0,
-"rsi_now": 46.7,
-"signal_date": "2026-12-17",
-"days_since": 0,
-"bo_high": 6.06,
-"takeout": 6.07,
-"target": 6.21,
-"sl": 5.55
-},
-{
-"symbol": "Chainlink",
-"name": "Chainlink",
-"kind": "asset",
-"typ": "TB",
-"status": "breakout",
-"close": 7.632999897003174,
-"neck": 7.562709808349609,
-"to_neck_pct": -0.920871080859853,
-"stop": 6.72,
-"stop_pct": 11.980568744982445,
-"height_pct": 9.865235578317154,
-"fall_pct": 112.61939398284397,
-"lows": [
-[
-"2026-12-05",
-7.263047218322754
-],
-[
-"2026-12-08",
-7.268855094909668
-],
-[
-"2026-12-14",
-6.883624076843262
-]
-],
-"peaks": [
-[
-"2026-12-06",
-7.553682804107666
-],
-[
-"2026-12-09",
-7.562709808349609
-]
-],
-"rsi_lows": [
-24.3,
-27.5,
-28.8
-],
-"rsi_div": 4.5,
-"rsi_now": 43.9,
-"signal_date": "2026-12-17",
-"days_since": 0,
-"bo_high": 7.65,
-"takeout": 7.66,
-"target": 8.24,
-"sl": 7.26
-},
-{
-"symbol": "Polkadot",
-"name": "Polkadot",
-"kind": "asset",
-"typ": "TW",
-"status": "breakout",
-"close": 0.5827999711036682,
-"neck": 0.5565530061721802,
-"to_neck_pct": -4.503597500491163,
-"stop": 0.48,
-"stop_pct": 17.523719540700576,
-"height_pct": 9.84526579104883,
-"fall_pct": 172.83596564536347,
-"lows": [
-[
-"2026-12-04",
-0.5066699981689453
-],
-[
-"2026-12-15",
-0.5333769917488098
-]
-],
-"peaks": [
-[
-"2026-12-13",
-0.5565530061721802
-]
-],
-"rsi_lows": [
-20.3,
-31.9
-],
-"rsi_div": 0.0,
-"rsi_now": 44.9,
-"signal_date": "2026-12-17",
-"days_since": 0,
-"bo_high": 0.59,
-"takeout": 0.59,
-"target": 0.61,
-"sl": 0.53
-},
-{
 "symbol": "ORKLAINDIA",
 "name": "Orkla India Limited",
 "kind": "stock",
@@ -498,6 +363,50 @@
 "takeout": 863.29,
 "target": 875.7,
 "sl": 795.5
+},
+{
+"symbol": "Ethereum Classic",
+"name": "Ethereum Classic",
+"kind": "asset",
+"typ": "TW",
+"status": "breakout",
+"close": 4.446232795715332,
+"neck": 4.740392208099365,
+"to_neck_pct": 6.615924669250428,
+"stop": 3.96,
+"stop_pct": 10.968703328226315,
+"height_pct": 10.02045621204164,
+"fall_pct": 131.15692251982819,
+"lows": [
+[
+"2026-12-05",
+4.308646202087402
+],
+[
+"2026-12-10",
+4.552741050720215
+]
+],
+"peaks": [
+[
+"2026-12-07",
+4.740392208099365
+]
+],
+"rsi_lows": [
+19.6,
+30.0
+],
+"rsi_div": 0.0,
+"rsi_now": 33.5,
+"signal_date": "2026-12-13",
+"days_since": 3,
+"bo_high": 5.22,
+"takeout": 5.23,
+"target": 5.17,
+"sl": 4.55,
+"outcome": "sl",
+"outcome_date": "2026-12-15"
 },
 {
 "symbol": "APOLLOTYRE",
@@ -836,6 +745,50 @@
 "sl": 448.85
 },
 {
+"symbol": "Solana",
+"name": "Solana",
+"kind": "asset",
+"typ": "TW",
+"status": "breakout",
+"close": 54.15407180786133,
+"neck": 61.24931716918945,
+"to_neck_pct": 13.10196098735117,
+"stop": 52.79,
+"stop_pct": 2.5111411426959385,
+"height_pct": 8.322547387156408,
+"fall_pct": 115.86704940837018,
+"lows": [
+[
+"2026-12-05",
+56.543460845947266
+],
+[
+"2026-12-07",
+59.24806213378906
+]
+],
+"peaks": [
+[
+"2026-12-06",
+61.24931716918945
+]
+],
+"rsi_lows": [
+20.1,
+29.6
+],
+"rsi_div": 0.0,
+"rsi_now": 28.0,
+"signal_date": "2026-12-09",
+"days_since": 7,
+"bo_high": 63.2,
+"takeout": 63.3,
+"target": 65.96,
+"sl": 58.8,
+"outcome": "sl",
+"outcome_date": "2026-12-10"
+},
+{
 "symbol": "AWHCL",
 "name": "Antony Waste Handling Cell Limited",
 "kind": "stock",
@@ -1072,50 +1025,6 @@
 "outcome_date": "2026-12-09"
 },
 {
-"symbol": "Solana",
-"name": "Solana",
-"kind": "asset",
-"typ": "TW",
-"status": "breakout",
-"close": 57.65999984741211,
-"neck": 61.24931716918945,
-"to_neck_pct": 6.224969357051502,
-"stop": 52.79,
-"stop_pct": 8.438801994519041,
-"height_pct": 8.322547387156408,
-"fall_pct": 115.86704940837018,
-"lows": [
-[
-"2026-12-05",
-56.543460845947266
-],
-[
-"2026-12-07",
-59.24806213378906
-]
-],
-"peaks": [
-[
-"2026-12-06",
-61.24931716918945
-]
-],
-"rsi_lows": [
-20.1,
-29.6
-],
-"rsi_div": 0.0,
-"rsi_now": 37.3,
-"signal_date": "2026-12-09",
-"days_since": 8,
-"bo_high": 63.2,
-"takeout": 63.3,
-"target": 65.96,
-"sl": 58.8,
-"outcome": "sl",
-"outcome_date": "2026-12-10"
-},
-{
 "symbol": "GILLETTE",
 "name": "Gillette India Limited",
 "kind": "stock",
@@ -1288,48 +1197,6 @@
 "outcome_date": "2026-12-15"
 },
 {
-"symbol": "Cardano",
-"name": "Cardano",
-"kind": "asset",
-"typ": "DB",
-"status": "forming",
-"close": 0.1301400065422058,
-"neck": 0.13071399927139282,
-"to_neck_pct": 0.4410578610205107,
-"stop": 0.11,
-"stop_pct": 11.978703557820946,
-"height_pct": 11.151358606386651,
-"fall_pct": 133.56455930530075,
-"lows": [
-[
-"2026-12-04",
-0.12095200270414352
-],
-[
-"2026-12-14",
-0.11760000139474869
-]
-],
-"peaks": [
-[
-"2026-12-09",
-0.13071399927139282
-]
-],
-"rsi_lows": [
-21.8,
-27.9
-],
-"rsi_div": 6.1,
-"rsi_now": 44.2,
-"signal_date": null,
-"days_since": null,
-"bo_high": null,
-"takeout": null,
-"target": 0.14,
-"sl": 0.13
-},
-{
 "symbol": "GODIGIT",
 "name": "Go Digit General Insurance Limited",
 "kind": "stock",
@@ -1372,46 +1239,46 @@
 "sl": 242.74
 },
 {
-"symbol": "Ether",
-"name": "Ether",
+"symbol": "Avalanche",
+"name": "Avalanche",
 "kind": "asset",
 "typ": "DB",
 "status": "forming",
-"close": 1487.6700439453125,
-"neck": 1509.607177734375,
-"to_neck_pct": 1.4745967278392724,
-"stop": 1233.07,
-"stop_pct": 17.114239336971803,
-"height_pct": 13.685010012372633,
-"fall_pct": 109.08937555944127,
+"close": 5.674261093139648,
+"neck": 5.782598972320557,
+"to_neck_pct": 1.9092861150131313,
+"stop": 4.99,
+"stop_pct": 12.000135884773744,
+"height_pct": 8.073576721748555,
+"fall_pct": 117.26298494908987,
 "lows": [
 [
 "2026-12-05",
-1327.8858642578125
+5.350613117218018
 ],
 [
-"2026-12-16",
-1358.83935546875
+"2026-12-15",
+5.495285987854004
 ]
 ],
 "peaks": [
 [
 "2026-12-09",
-1509.607177734375
+5.782598972320557
 ]
 ],
 "rsi_lows": [
-15.6,
-29.7
+22.3,
+32.6
 ],
 "rsi_div": 0.0,
-"rsi_now": 43.7,
+"rsi_now": 37.9,
 "signal_date": null,
 "days_since": null,
 "bo_high": null,
 "takeout": null,
-"target": 1691.33,
-"sl": 1449.22
+"target": 6.21,
+"sl": 5.55
 },
 {
 "symbol": "CUMMINSIND",
@@ -1454,48 +1321,6 @@
 "takeout": null,
 "target": 4733.0,
 "sl": 4194.24
-},
-{
-"symbol": "Copper",
-"name": "Copper",
-"kind": "asset",
-"typ": "DB",
-"status": "forming",
-"close": 5.48799991607666,
-"neck": 5.618000030517578,
-"to_neck_pct": 2.3688067862408735,
-"stop": 5.17,
-"stop_pct": 5.807489071757576,
-"height_pct": 7.573005163445812,
-"fall_pct": 27.585563990831496,
-"lows": [
-[
-"2026-11-25",
-5.332499980926514
-],
-[
-"2026-12-16",
-5.222499847412109
-]
-],
-"peaks": [
-[
-"2026-12-03",
-5.618000030517578
-]
-],
-"rsi_lows": [
-23.6,
-30.3
-],
-"rsi_div": 6.6,
-"rsi_now": 44.2,
-"signal_date": null,
-"days_since": null,
-"bo_high": null,
-"takeout": null,
-"target": 6.01,
-"sl": 5.39
 },
 {
 "symbol": "MFSL",
@@ -1549,55 +1374,46 @@
 "sl": 1370.52
 },
 {
-"symbol": "Platinum",
-"name": "Platinum",
+"symbol": "Copper",
+"name": "Copper",
 "kind": "asset",
-"typ": "TB",
+"typ": "DB",
 "status": "forming",
-"close": 1320.300048828125,
-"neck": 1355.5999755859375,
-"to_neck_pct": 2.673629133706701,
-"stop": 1228.99,
-"stop_pct": 6.916157031066684,
-"height_pct": 9.199287008696256,
-"fall_pct": 129.7728247339189,
+"close": 5.4745001792907715,
+"neck": 5.618000030517578,
+"to_neck_pct": 2.6212411458062412,
+"stop": 5.17,
+"stop_pct": 5.575216889258905,
+"height_pct": 7.573005163445812,
+"fall_pct": 27.585563990831496,
 "lows": [
 [
 "2026-11-25",
-1241.4000244140625
-],
-[
-"2026-12-14",
-1264.699951171875
+5.332499980926514
 ],
 [
 "2026-12-16",
-1258.800048828125
+5.222499847412109
 ]
 ],
 "peaks": [
 [
-"2026-12-09",
-1355.5999755859375
-],
-[
-"2026-12-15",
-1305.5999755859375
+"2026-12-03",
+5.618000030517578
 ]
 ],
 "rsi_lows": [
-23.7,
-34.4,
-36.6
+23.6,
+30.3
 ],
-"rsi_div": 2.1,
-"rsi_now": 45.4,
+"rsi_div": 6.6,
+"rsi_now": 43.6,
 "signal_date": null,
 "days_since": null,
 "bo_high": null,
 "takeout": null,
-"target": 1469.8,
-"sl": 1301.38
+"target": 6.01,
+"sl": 5.39
 },
 {
 "symbol": "KALPATARU",
@@ -1642,57 +1458,6 @@
 "sl": 240.38
 },
 {
-"symbol": "Ethereum Classic",
-"name": "Ethereum Classic",
-"kind": "asset",
-"typ": "TB",
-"status": "forming",
-"close": 4.804999828338623,
-"neck": 4.942190170288086,
-"to_neck_pct": 2.855158103031563,
-"stop": 3.96,
-"stop_pct": 17.616256972069056,
-"height_pct": 14.704014636749507,
-"fall_pct": 131.15692251982819,
-"lows": [
-[
-"2026-12-05",
-4.308646202087402
-],
-[
-"2026-12-10",
-4.552741050720215
-],
-[
-"2026-12-16",
-4.446232795715332
-]
-],
-"peaks": [
-[
-"2026-12-07",
-4.740392208099365
-],
-[
-"2026-12-13",
-4.942190170288086
-]
-],
-"rsi_lows": [
-19.6,
-30.0,
-33.5
-],
-"rsi_div": 3.5,
-"rsi_now": 43.0,
-"signal_date": null,
-"days_since": null,
-"bo_high": null,
-"takeout": null,
-"target": 5.58,
-"sl": 4.74
-},
-{
 "symbol": "CHOLAHLDNG",
 "name": "Cholamandalam Financial Holdings Limited",
 "kind": "stock",
@@ -1735,46 +1500,55 @@
 "sl": 1403.9
 },
 {
-"symbol": "BNB",
-"name": "BNB",
+"symbol": "Platinum",
+"name": "Platinum",
 "kind": "asset",
-"typ": "DB",
+"typ": "TB",
 "status": "forming",
-"close": 444.2799987792969,
-"neck": 458.6796569824219,
-"to_neck_pct": 3.2411223198634875,
-"stop": 403.51,
-"stop_pct": 9.17567548167293,
-"height_pct": 8.084403263584793,
-"fall_pct": 88.25243802717613,
+"close": 1313.9000244140625,
+"neck": 1355.5999755859375,
+"to_neck_pct": 3.173753740545915,
+"stop": 1228.99,
+"stop_pct": 6.462744399598308,
+"height_pct": 9.199287008696256,
+"fall_pct": 129.7728247339189,
 "lows": [
 [
-"2026-12-05",
-424.3717346191406
+"2026-11-25",
+1241.4000244140625
+],
+[
+"2026-12-14",
+1264.699951171875
 ],
 [
 "2026-12-16",
-429.8341369628906
+1258.800048828125
 ]
 ],
 "peaks": [
 [
-"2026-12-06",
-458.6796569824219
+"2026-12-09",
+1355.5999755859375
+],
+[
+"2026-12-15",
+1305.5999755859375
 ]
 ],
 "rsi_lows": [
-15.5,
-27.7
+23.7,
+34.4,
+36.6
 ],
-"rsi_div": 0.0,
-"rsi_now": 33.9,
+"rsi_div": 2.1,
+"rsi_now": 44.6,
 "signal_date": null,
 "days_since": null,
 "bo_high": null,
 "takeout": null,
-"target": 492.99,
-"sl": 440.33
+"target": 1469.8,
+"sl": 1301.38
 },
 {
 "symbol": "BASF",
@@ -1943,48 +1717,6 @@
 "takeout": null,
 "target": 2197.6,
 "sl": 1848.0
-},
-{
-"symbol": "Palladium",
-"name": "Palladium",
-"kind": "asset",
-"typ": "DB",
-"status": "forming",
-"close": 925.0,
-"neck": 962.2000122070312,
-"to_neck_pct": 4.021622941300684,
-"stop": 822.79,
-"stop_pct": 11.049840450802362,
-"height_pct": 15.77427992687237,
-"fall_pct": 161.08771099577274,
-"lows": [
-[
-"2026-11-25",
-831.0999755859375
-],
-[
-"2026-12-16",
-855.7000122070312
-]
-],
-"peaks": [
-[
-"2026-12-02",
-962.2000122070312
-]
-],
-"rsi_lows": [
-24.1,
-36.2
-],
-"rsi_div": 0.0,
-"rsi_now": 48.8,
-"signal_date": null,
-"days_since": null,
-"bo_high": null,
-"takeout": null,
-"target": 1093.3,
-"sl": 923.71
 },
 {
 "symbol": "SANOFI",
@@ -2206,130 +1938,46 @@
 "sl": 281.28
 },
 {
-"symbol": "Dogecoin",
-"name": "Dogecoin",
+"symbol": "Palladium",
+"name": "Palladium",
 "kind": "asset",
 "typ": "DB",
 "status": "forming",
-"close": 0.0473099984228611,
-"neck": 0.04941999912261963,
-"to_neck_pct": 4.4599466711014335,
-"stop": 0.04,
-"stop_pct": 12.488264154036631,
-"height_pct": 12.188146149845448,
-"fall_pct": 159.07283708223062,
-"lows": [
-[
-"2026-12-05",
-0.04450099915266037
-],
-[
-"2026-12-16",
-0.044050998985767365
-]
-],
-"peaks": [
-[
-"2026-12-09",
-0.04941999912261963
-]
-],
-"rsi_lows": [
-21.4,
-28.9
-],
-"rsi_div": 7.5,
-"rsi_now": 39.2,
-"signal_date": null,
-"days_since": null,
-"bo_high": null,
-"takeout": null,
-"target": 0.05,
-"sl": 0.05
-},
-{
-"symbol": "XRP",
-"name": "XRP",
-"kind": "asset",
-"typ": "DB",
-"status": "forming",
-"close": 0.7799000144004822,
-"neck": 0.8157320022583008,
-"to_neck_pct": 4.594433542274401,
-"stop": 0.68,
-"stop_pct": 13.140101483039036,
-"height_pct": 11.273405633027767,
-"fall_pct": 114.07732475738896,
-"lows": [
-[
-"2026-12-04",
-0.7342020273208618
-],
-[
-"2026-12-16",
-0.7330880165100098
-]
-],
-"peaks": [
-[
-"2026-12-09",
-0.8157320022583008
-]
-],
-"rsi_lows": [
-17.7,
-27.8
-],
-"rsi_div": 10.1,
-"rsi_now": 38.5,
-"signal_date": null,
-"days_since": null,
-"bo_high": null,
-"takeout": null,
-"target": 0.9,
-"sl": 0.78
-},
-{
-"symbol": "Silver",
-"name": "Silver",
-"kind": "asset",
-"typ": "TW",
-"status": "forming",
-"close": 43.869998931884766,
-"neck": 45.92599868774414,
-"to_neck_pct": 4.686573526139459,
-"stop": 39.65,
-"stop_pct": 9.615958234672494,
-"height_pct": 14.665936338593344,
-"fall_pct": 187.32649350805204,
+"close": 917.0,
+"neck": 962.2000122070312,
+"to_neck_pct": 4.929118016033951,
+"stop": 822.79,
+"stop_pct": 10.273830334778832,
+"height_pct": 15.77427992687237,
+"fall_pct": 161.08771099577274,
 "lows": [
 [
 "2026-11-25",
-40.051998138427734
+831.0999755859375
 ],
 [
 "2026-12-16",
-41.38100051879883
+855.7000122070312
 ]
 ],
 "peaks": [
 [
-"2026-12-03",
-45.92599868774414
+"2026-12-02",
+962.2000122070312
 ]
 ],
 "rsi_lows": [
-25.5,
-36.7
+24.1,
+36.2
 ],
 "rsi_div": 0.0,
-"rsi_now": 45.3,
+"rsi_now": 47.6,
 "signal_date": null,
 "days_since": null,
 "bo_high": null,
 "takeout": null,
-"target": 51.8,
-"sl": 44.09
+"target": 1093.3,
+"sl": 923.71
 },
 {
 "symbol": "BAYERCROP",
@@ -2507,6 +2155,48 @@
 "takeout": null,
 "target": 829.5,
 "sl": 714.53
+},
+{
+"symbol": "Silver",
+"name": "Silver",
+"kind": "asset",
+"typ": "TW",
+"status": "forming",
+"close": 43.470001220703125,
+"neck": 45.92599868774414,
+"to_neck_pct": 5.64986749039087,
+"stop": 39.65,
+"stop_pct": 8.784271811432687,
+"height_pct": 14.665936338593344,
+"fall_pct": 187.32649350805204,
+"lows": [
+[
+"2026-11-25",
+40.051998138427734
+],
+[
+"2026-12-16",
+41.38100051879883
+]
+],
+"peaks": [
+[
+"2026-12-03",
+45.92599868774414
+]
+],
+"rsi_lows": [
+25.5,
+36.7
+],
+"rsi_div": 0.0,
+"rsi_now": 44.1,
+"signal_date": null,
+"days_since": null,
+"bo_high": null,
+"takeout": null,
+"target": 51.8,
+"sl": 44.09
 },
 {
 "symbol": "ASHAPURMIN",
@@ -3742,48 +3432,6 @@
 "sl": 172.43
 },
 {
-"symbol": "Bitcoin",
-"name": "Bitcoin",
-"kind": "asset",
-"typ": "DB",
-"status": "forming",
-"close": 45845.69140625,
-"neck": 50420.12890625,
-"to_neck_pct": 9.97790056095955,
-"stop": 40455.29,
-"stop_pct": 11.75770470524553,
-"height_pct": 17.206135029267134,
-"fall_pct": 101.31628101171248,
-"lows": [
-[
-"2026-12-05",
-43018.3359375
-],
-[
-"2026-12-16",
-43988.5390625
-]
-],
-"peaks": [
-[
-"2026-12-09",
-50420.12890625
-]
-],
-"rsi_lows": [
-11.5,
-27.3
-],
-"rsi_div": 0.0,
-"rsi_now": 33.6,
-"signal_date": null,
-"days_since": null,
-"bo_high": null,
-"takeout": null,
-"target": 57821.92,
-"sl": 48403.32
-},
-{
 "symbol": "NAVNETEDUL",
 "name": "Navneet Education Limited",
 "kind": "stock",
@@ -4028,48 +3676,6 @@
 "takeout": null,
 "target": 467.35,
 "sl": 398.83
-},
-{
-"symbol": "Hedera",
-"name": "Hedera",
-"kind": "asset",
-"typ": "DB",
-"status": "forming",
-"close": 0.04746000096201897,
-"neck": 0.053380001336336136,
-"to_neck_pct": 12.473662567042076,
-"stop": 0.04,
-"stop_pct": 15.814541300682016,
-"height_pct": 21.41753045546091,
-"fall_pct": 177.2063643456728,
-"lows": [
-[
-"2026-12-04",
-0.043963998556137085
-],
-[
-"2026-12-16",
-0.04443100094795227
-]
-],
-"peaks": [
-[
-"2026-12-05",
-0.053380001336336136
-]
-],
-"rsi_lows": [
-21.5,
-34.2
-],
-"rsi_div": 0.0,
-"rsi_now": 42.9,
-"signal_date": null,
-"days_since": null,
-"bo_high": null,
-"takeout": null,
-"target": 0.06,
-"sl": 0.05
 },
 {
 "symbol": "JSLL",
