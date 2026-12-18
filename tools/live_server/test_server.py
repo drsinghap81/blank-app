@@ -2609,17 +2609,17 @@ def test_condor_bot(tmp_path):
     assert j.target_expiry("NIFTY") == ex
     j.tick()
     P = {p["book"]: p for p in j.open_pos()}
-    assert set(P) == {"NIFTY", "BANKNIFTY", "NIFTY_PCS", "NIFTY_STR45", "NIFTY_STG45"}       # 16 Dec 2026: + 45-day straddle / strangle
+    assert set(P) == {"NIFTY", "BANKNIFTY", "NIFTY_PCS", "NIFTY_STR45", "NIFTY_STG45", "NIFTY_PRT"}       # 16 Dec 2026: + 45-day straddle / strangle; 18 Dec + put ratio
     pc = P["NIFTY_PCS"]["legs"]; assert set(pc) == {"LP", "SP"} and 24500 <= pc["LP"]["k"] < pc["SP"]["k"] < 26000   # 16 / 30 delta puts
     assert pc["SP"]["k"] % 100 == 0 and P["NIFTY_PCS"]["sl"] < -P["NIFTY_PCS"]["maxloss"]                             # no stop (tasty)
     n = P["NIFTY"]; L = n["legs"]
     assert L["LP"]["k"] < L["SP"]["k"] < 26000 < L["SC"]["k"] < L["LC"]["k"] and all(L[k]["k"] % 100 == 0 for k in L)
     assert all(P["BANKNIFTY"]["legs"][k]["k"] % 500 == 0 for k in L)
     assert n["credit"] > 0 and n["credit"] / n["maxloss"] >= 0.05 and n["qty"] == 65
-    j.tick(); assert len(j.open_pos()) == 5                                     # one per book per expiry
+    j.tick(); assert len(j.open_pos()) == 6                                     # one per book per expiry
     # 5 Dec 2026: lots from the risk per trade (default Rs 15,000): risk of 1 lot = 2x credit (condor) / max loss (put spread)
     for bk, x in P.items():
-        r1 = CB.CondorBot.lot_risk(bk, x["credit"], x["maxloss"], x["lot1"])
+        r1 = round(x["stress"] * x["lot1"]) if x["kind"] == "pratio" else CB.CondorBot.lot_risk(bk, x["credit"], x["maxloss"], x["lot1"])
         assert x["risk_lot"] == r1 and (x.get("over_risk") is not None) == (r1 > 15000)
     print("RISK", {bk: (x["risk_lot"], x.get("over_risk")) for bk, x in P.items()})
     # theta: prices fall -> profit target
@@ -2633,7 +2633,7 @@ def test_condor_bot(tmp_path):
     # LIVE entry next month: wings first, then shorts; exit shorts first
     j2 = CB.CondorBot(b, str(tmp_path / "x")) if (tmp_path / "x").mkdir() is None else None
     j2.set_cfg("BANKNIFTY", on=False); j2.set_cfg("NIFTY_PCS", on=False); j2.set_live(True)
-    for bk_ in ("NIFTY_STR45", "NIFTY_STG45"):
+    for bk_ in ("NIFTY_STR45", "NIFTY_STG45", "NIFTY_PRT"):
         j2.set_cfg(bk_, on=False)
     clock["t"] = datetime(2026, 11, 13, 10, 30, tzinfo=CB.IST); j2.tick()
     p = j2.open_pos("NIFTY")[0]
@@ -2692,7 +2692,7 @@ def test_option_books(tmp_path):
         j.set_cfg(bk, on=False)
     assert not j.c["NIFTY_BAT"]["live"] and j.c["NIFTY"]["live"]              # new books: own live tick off
     j.tick(); P = {p["book"]: p for p in j.open_pos()}
-    assert set(P) == {"NIFTY_STR45", "NIFTY_STG45"}                           # 46 days out: not the Batman window (18-21)
+    assert set(P) == {"NIFTY_STR45", "NIFTY_STG45", "NIFTY_PRT"}              # 46 days out: not the Batman window (18-21)
     st, sg = P["NIFTY_STR45"], P["NIFTY_STG45"]
     assert st["legs"]["SP"]["k"] == st["legs"]["SC"]["k"] == 26000 and st["maxloss"] is None and st["sl"] == -st["credit"]
     assert sg["legs"]["SP"]["k"] < 26000 - 800 and sg["legs"]["SC"]["k"] > 26000 + 800 and sg["credit"] < st["credit"]
@@ -2735,6 +2735,44 @@ def test_option_books(tmp_path):
     for o in sells:
         o.update(status="complete", avg=o["price"])
     j3.tick(); assert all(p.get("closing") for p in j3.open_pos())
+
+
+def test_put_ratio_book(tmp_path):
+    """18 Dec 2026: Nifty put ratio 1:3 - 42-48 days out, buy the ATM 500-point put, sell 3 at the 3rd 500-point strike below the
+    forward; closed when Nifty closes at or under the short strike (15:20); own live tick off; risk of a lot = loss 5% under the shorts."""
+    from datetime import date, datetime
+    import math as _m
+    import condor_bot as CB
+    import brokers as BR
+    CB = importlib.reload(CB)
+    b = BR.MockBroker(); clock = {"t": datetime(2026, 11, 13, 10, 5, tzinfo=CB.IST)}
+    CB.now_ist = lambda: clock["t"]
+    ex = date(2026, 12, 29); b.expiries = [date(2026, 12, 1), ex]
+    b.strikes = {"NIFTY": list(range(22000, 30050, 50))}
+    b.opt_token = lambda n, e, k, typ, exchange="NFO": (f"{n}{int(k)}{typ}", f"{n}29DEC26{int(k)}{typ}")
+    S = {"NIFTY": 26100.0}
+    b.index_quotes = lambda: {"Nifty 50": dict(ltp=S["NIFTY"]), "Bank Nifty": dict(ltp=64000.0)}
+    N = lambda z: 0.5 * (1 + _m.erf(z / 2 ** .5))  # noqa: E731
+
+    def bs(F, k, typ):
+        T = max(1, (ex - clock["t"].date()).days) / 365; s_ = 0.15 * T ** .5; d1 = (_m.log(F / k) + s_ * s_ / 2) / s_; d2 = d1 - s_
+        return F * N(d1) - k * N(d2) if typ == "CE" else k * N(-d2) - F * N(-d1)
+
+    b.fo_quotes = lambda exch, toks: {t_: (lambda p: dict(ltp=round(p, 2), bid=round(p * 0.99, 2), ask=round(p * 1.01, 2)))(max(0.5, bs(S["NIFTY"], float(t_[5:-2]), t_[-2:]))) for t_ in toks}
+    j = CB.CondorBot(b, str(tmp_path))
+    for bk in [k for k in CB.BOOKS if k != "NIFTY_PRT"]:
+        j.set_cfg(bk, on=False)
+    j.set_live(True); j.ask = False
+    assert not j.c["NIFTY_PRT"]["live"]
+    j.tick(); P = j.open_pos("NIFTY_PRT"); assert len(P) == 1 and not b.nfo                   # paper only (own live tick off)
+    p = P[0]; L = p["legs"]
+    assert (L["LP"]["k"], L["SP"]["k"], L["SP"]["m"]) == (26000, 24500, 3) and p["kshort"] == 24500 and p["tp"] is None and p["naked"]
+    assert p["risk_lot"] == round(p["stress"] * 65) and p["stress"] > 0
+    S["NIFTY"] = 24800.0; clock["t"] = datetime(2026, 11, 20, 15, 21, tzinfo=CB.IST); j.tick(); assert len(j.open_pos("NIFTY_PRT")) == 1   # above the shorts: held
+    S["NIFTY"] = 24400.0; clock["t"] = datetime(2026, 11, 23, 14, 0, tzinfo=CB.IST); j.tick(); assert len(j.open_pos("NIFTY_PRT")) == 1    # intraday: waits for 15:20
+    clock["t"] = datetime(2026, 11, 23, 15, 20, tzinfo=CB.IST); j.tick()
+    assert not j.open_pos("NIFTY_PRT") and "short strike" in j.history()["rows"][0]["closing"]
+    assert "NIFTY_PRT" in j.status()["books"]
 
 
 def test_us_optlog(tmp_path):

@@ -47,10 +47,17 @@ BOOKS = {"NIFTY": dict(index="NIFTY", kind="condor", label="Nifty condor", sl=2.
          # same distances around the current forward (+24k/yr a set 2012-26, 13 of 15 years up, worst month -24k, worst fall -55k).
          # Two books side by side: with and without the shift. Each side is its own position (C = calls, P = puts).
          "NIFTY_BAT": dict(index="NIFTY", kind="batman", label="Nifty Batman (shift)", sl=None, a=0.005, b=0.04, wing=0.03, shift=0.25, dte=(18, 21), own_live=True),
-         "NIFTY_BAT0": dict(index="NIFTY", kind="batman", label="Nifty Batman (no shift)", sl=None, a=0.005, b=0.04, wing=0.03, shift=None, dte=(18, 21), own_live=True)}
+         "NIFTY_BAT0": dict(index="NIFTY", kind="batman", label="Nifty Batman (no shift)", sl=None, a=0.005, b=0.04, wing=0.03, shift=None, dte=(18, 21), own_live=True),
+         # 18 Dec 2026 (Amritpal: "Can't we place ITM ratio spread on both sides" -> put side only, paper first -> "Yes"). The only ratio
+         # family that held up out of sample (claude/option-research-and-ratio-grid.md, 2011-18 vs 2019-26): 45 days before the monthly
+         # expiry buy 1 at-the-money put (500-point strike nearest the forward), sell 3 puts at the 3rd 500-point strike below that one
+         # (about 5-6% out); close the whole thing when Nifty CLOSES at or below the short strike (checked 15:20), else hold to expiry.
+         # Test: +3.5 to +5.9% a year of notional out of sample, worst month -6 to -13%, worst fall -7 to -17%; the risk is a gap straight
+         # through the shorts (Mar 2020). Risk of a lot shown = the loss at expiry if Nifty ends 5% under the short strike. Paper first.
+         "NIFTY_PRT": dict(index="NIFTY", kind="pratio", label="Nifty put ratio 1:3", sl=None, n=3, kth=3, step=500, stress=0.05, own_live=True)}
 CFG = dict(dte=(42, 48), start="10:00", stop_entry="14:30", eod="15:20", tp=0.5, sl=2.0, exit_dte=21, max_gap=0.08, min_cr_ml=0.05,
            tick=0.05, margin_lot=dict(NIFTY=60000.0, BANKNIFTY=60000.0, NIFTY_PCS=45000.0, NIFTY_STR45=250000.0, NIFTY_STG45=220000.0,
-                                       NIFTY_BAT=60000.0, NIFTY_BAT0=60000.0),   # batman: per side (debit paid + hedged margin)
+                                       NIFTY_BAT=60000.0, NIFTY_BAT0=60000.0, NIFTY_PRT=250000.0),   # batman: per side (debit paid + hedged margin)
            max_gap_bat=0.15, shift_at="15:10")
 LIM = dict(lots=(1, 10), risk_rs=(1000, 200000))
 # 5 Dec 2026 (Amritpal: "stick to condor rules, can trade as per 0.75 percent risk"): textbook strikes and wings unchanged; the size comes
@@ -286,6 +293,22 @@ class CondorBot:
     def plan(self, book, ex):
         """the position for this expiry from live quotes -> dict(legs, credit, width, maxloss, sd, fwd) or raises with the reason."""
         B = BOOKS[book]; name = B["index"]; u = UNDER[name]
+        if B["kind"] == "pratio":
+            fwd, stv, s, R = self.atm(name, ex); st_ = B["step"]
+            RR = sorted(k for k in R if abs(k / st_ - round(k / st_)) < 1e-9)
+            kl = min(RR, key=lambda k: abs(k - fwd)); below = sorted((k for k in RR if k < kl), reverse=True)
+            if len(below) < B["kth"]:
+                raise RuntimeError("not enough 500-point strikes below the at-the-money one")
+            ks_ = below[B["kth"] - 1]
+            if not kl > ks_:
+                raise RuntimeError(f"strikes out of order {kl}/{ks_}")
+            spec = (("LP", kl, "PE", 1, 1), ("SP", ks_, "PE", -1, B["n"]))
+            legs = self._legs_quote(name, ex, spec, CFG["max_gap_bat"])
+            credit = sum(-L["side"] * L["m"] * L["entry"] for L in legs.values())
+            S5 = ks_ * (1 - B["stress"])
+            stress = -(credit + sum(L["side"] * L["m"] * max(0, L["k"] - S5) for L in legs.values()))
+            return dict(legs=legs, credit=round(credit, 2), width=None, maxloss=None, naked=True, stress=round(max(stress, 0.05), 2), kshort=ks_,
+                        sd=round(stv / 0.8, 1), fwd=round(fwd, 1), spot=round(s, 1))
         if B["kind"] in ("straddle", "strangle"):
             fwd, stv, s, R = self.atm(name, ex); pick = lambda x: min(R, key=lambda k: abs(k - x))  # noqa: E731
             if B["kind"] == "straddle":
@@ -413,7 +436,7 @@ class CondorBot:
     def _open(self, book, ex, P, pid):
         B = BOOKS[book]; name = B["index"]; u = UNDER[name]
         lot1 = int(self.b.opt_lot(name, ex, exchange=u["ex"]) or u["lot"])
-        r1 = self.lot_risk(book, P["credit"], P["maxloss"], lot1); fit = int(self.risk_rs // max(r1, 1))
+        r1 = round(P["stress"] * lot1) if B["kind"] == "pratio" else self.lot_risk(book, P["credit"], P["maxloss"], lot1); fit = int(self.risk_rs // max(r1, 1))
         lots = max(1, min(self.c[book]["lots"], fit)); qty = lot1 * lots
         p = dict(id=pid, name=name, book=book, kind=B["kind"], label=B["label"], expiry=str(ex), opened=now_ist().strftime("%Y-%m-%d %H:%M"),
                  lot1=lot1, lots=lots, qty=qty, status="open", risk=r1 * lots, risk_lot=r1, risk_cap=self.risk_rs, **P)
@@ -421,12 +444,16 @@ class CondorBot:
             p["over_risk"] = f"1 lot risks Rs {r1:,.0f}, above your Rs {self.risk_rs:,.0f} per trade - paper only"
         if B["kind"] == "batman":
             p["tp"] = None; p["sl"] = None; p["label"] = f"{B['label']} {'calls' if P['side'] == 'C' else 'puts'}"
+        elif B["kind"] == "pratio":
+            p["tp"] = None; p["sl"] = None
         else:
             p["tp"] = round(CFG["tp"] * p["credit"], 2)
             p["sl"] = round(-B["sl"] * p["credit"], 2) if B["sl"] else round(-p["maxloss"] * 2, 2)       # no stop for the put spread (tasty)
         self.st.setdefault("pos", []).append(p); self.st.setdefault("skip", {}).pop(book, None)
         desc = self.desc(p); cr = p["credit"] * qty
-        ml = f"max loss {p['maxloss']:g} ({p['maxloss'] * qty:,.0f})" if p.get("maxloss") is not None else f"no max loss (naked; stop at a loss of {B['sl']:g}x the credit)"
+        ml = (f"max loss {p['maxloss']:g} ({p['maxloss'] * qty:,.0f})" if p.get("maxloss") is not None
+              else f"no max loss (extra short puts); closed if Nifty closes at {p['kshort']:g}; loss if Nifty ends 5% under it Rs {p['stress'] * qty:,.0f}" if B["kind"] == "pratio"
+              else f"no max loss (naked; stop at a loss of {B['sl']:g}x the credit)")
         self.note(f"{p['label']} {ex} (paper): {desc}, {'credit' if cr >= 0 else 'debit'} {abs(p['credit']):g} ({abs(cr):,.0f}), {ml}, "
                   f"{lots} lot{'s' if lots > 1 else ''}; 1 SD {p['sd']:g} pts, forward {p['fwd']:g}")
         lv = self.live_ok(book)
@@ -461,7 +488,7 @@ class CondorBot:
             if p.get("over_risk"):
                 raise ValueError(p["over_risk"] + " (raise Risk per trade in the card's settings for the next one)")
             dte = (date.fromisoformat(p["expiry"]) - now_ist().date()).days
-            if p.get("kind") != "batman" and dte <= CFG["exit_dte"]:
+            if p.get("kind") not in ("batman", "pratio") and dte <= CFG["exit_dte"]:
                 raise ValueError(f"only {dte} days to expiry - the rules close condors at {CFG['exit_dte']}")
             p.pop("await_ok", None); self.note(f"{p['id']}: Deploy tapped in the app"); self._live_enter(p); self._save()
             return p
@@ -504,6 +531,9 @@ class CondorBot:
         bk = BOOKS.get(p.get("book", p["name"]), {})
         if p.get("kind") == "batman":
             why = "expiry day (15:20)" if dte <= 0 and hm >= CFG["eod"] else self._shift_why(p, bk, today, hm, dte)
+        elif p.get("kind") == "pratio":
+            why = ("expiry day (15:20)" if dte <= 0 and hm >= CFG["eod"]
+                   else f"Nifty at the short strike {p['kshort']:g} (close {p.get('spot_now'):g})" if hm >= CFG["eod"] and p.get("spot_now") and p["spot_now"] <= p["kshort"] else None)
         else:
             why = ("profit target (50% of the credit)" if pnl >= p["tp"] else f"stop (loss {bk.get('sl') or 2:g}x the credit)" if pnl <= p["sl"]
                    else f"{CFG['exit_dte']} days to expiry" if dte <= CFG["exit_dte"] else "expiry day" if dte <= 0 and hm >= CFG["eod"] else None)
