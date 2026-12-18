@@ -6,6 +6,9 @@ P3 BTST: buy the ATM call (put) at a strong (weak) close, sell at the next open 
 P4 Weekly: after a 5-session move sell the OTM option on the side the index moved away from, held to expiry.
 Costs per leg per side: 0.5 pt + 0.5% of premium + Rs 20 an order; STT 0.1% of premium on sales. P4 expiry: 0.5 pt + 0.125% of
 intrinsic when in the money. A night is skipped when a leg did not trade on either day. Rs per lot (65 / 30). Prints R| lines."""
+import subprocess
+import time
+
 import numpy as np
 import pandas as pd
 import yfinance as yf
@@ -114,8 +117,17 @@ def weekly(d, X, sym):
     return pd.DataFrame(rows)
 
 
+def load_retry():
+    for k in range(6):                                                           # GitHub fetches failed at random on 19 Dec 2026
+        try:
+            return load()
+        except subprocess.CalledProcessError:
+            print("R| branch fetch failed, retry", k + 1, flush=True); time.sleep(20)
+    return load()
+
+
 def main():
-    D = load()
+    D = load_retry()
     print(f"R| option rows {len(D):,} {D.Date.min().date()}..{D.Date.max().date()}", flush=True)
     for sym in ("NIFTY", "BANKNIFTY"):
         X = ohlc(sym); d = D[D.SYMBOL == sym]; lot = LOT[sym]
