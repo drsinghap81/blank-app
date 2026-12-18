@@ -3703,6 +3703,55 @@ def test_crypto_st4_one_live_per_coin(tmp_path):
     r = c.get("/api/crypto_st4", headers=h); assert r.status_code == 200 and "Supertrend" in r.json()["rules"]
 
 
+def test_crypto_ema():
+    """19 Dec 2026: 10/20 EMA daily cross, buy only - opens only on a fresh cross up, closes at the next open when the 10 EMA drops
+    below the 20, fixed 3 x ATR14 safety stop mirrored to CoinDCX; after a stop it waits for the next fresh cross; one live bot per coin."""
+    import tempfile
+    import time as _time
+    import crypto_ema as E
+    assert E.ema([1, 1, 4], 2)[-1] == 3.0
+
+    class F:
+        def __init__(s): s.orders = []; s.pos = None; s.stops = []
+        def has_keys(s): return True
+        def usdtinr(s): return 90.0
+        def candles(s, *a): return []
+        def market(s, pair, side, q, lev): s.orders.append(side); s.pos = dict(id="P1", active_pos=q, avg_price=1000)
+        def position(s, pair): return s.pos
+        def set_stop(s, pid, st): s.stops.append(st)
+        def exit(s, pid): s.orders.append("exit"); s.pos = None
+    dx = F(); bot = E.CryptoEMA(tempfile.mkdtemp(), dcx=dx)
+    bot.st["live"] = {"BTC": dict(on=True, inr=10000, lev=1)}
+    t0 = 1_800_000_000 // 86400 * 86400; ts = [t0 + k * 86400 for k in range(7)]
+    want = [0, 1, 1, 1, 0, 1, 1]
+    bot.bars["BTC"] = dict(t=ts, o=[1000] * 7, h=[1010] * 7, l=[990] * 7, c=[1000] * 7, ef=[1001] * 7, es=[1000] * 7, atr14=[20] * 7, want=want)
+    C = dict(pos=None, trades=[], n=0, wins=0, equity=100000.0)
+    now = int(_time.time())
+    bot._bar_close("BTC", C, ts[0], now, 1000); assert C["pos"] is None
+    bot._bar_close("BTC", C, ts[1], now, 1000)
+    assert C["pos"]["side"] == 1 and C["pos"]["stop"] == 940 and dx.orders == ["buy"] and dx.stops == [940]
+    bot._bar_close("BTC", C, ts[2], now, 1010); assert C["pos"]["stop"] == 940      # fixed, not trailed
+    bot._minute("BTC", C, now, 1000, 1002, 939)
+    assert C["pos"] is None and C["trades"][-1]["why"] == "Safety stop" and dx.orders[-1] == "exit"
+    bot._bar_close("BTC", C, ts[3], now, 1000); assert C["pos"] is None              # still above: waits for a fresh cross
+    bot._bar_close("BTC", C, ts[4], now, 1000); assert C["pos"] is None
+    bot._bar_close("BTC", C, ts[5], now, 1000); assert C["pos"]["side"] == 1 and dx.orders[-1] == "buy"
+    bot.bars["BTC"]["want"][6] = 0
+    bot._bar_close("BTC", C, ts[6], now, 1050)
+    assert C["pos"] is None and C["trades"][-1]["why"] == "10 EMA crossed below 20 EMA" and dx.orders[-1] == "exit" and C["trades"][-1]["pct"] > 0
+    assert "SELL" not in [t["side"] for t in C["trades"]]
+
+
+def test_crypto_ema_one_live_per_coin(tmp_path):
+    A, c = client(tmp_path)
+    tok = c.post("/api/login", json={"password": "pw"}).json()["token"]; h = {"Authorization": "Bearer " + tok}
+    A.kb4_job().st.setdefault("live", {})["BTC"] = dict(on=True, inr=10000, lev=1)
+    r = c.post("/api/crypto_bot/live", headers=h, json=dict(bot="ema", coin="BTC", live=True, inr=10000, lev=1, password="pw", confirm="LIVE"))
+    assert r.status_code == 409 and "Kalman 4-hour" in r.json()["detail"]
+    A.kb4_job().st["live"]["BTC"]["on"] = False
+    assert A._crypto_live_owner("BTC") is None
+
+
 def test_opt_live_first_stop_matches_paper(tmp_path):
     """17 Dec 2026 (DIXON: Angel stop 295.25 vs paper 287.8): the stop placed on Angel at the fill is the paper rule -
     0.5 x ATR under the signal low, at least 3% under the entry."""

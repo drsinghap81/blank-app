@@ -4778,7 +4778,7 @@ def auto_all(body: AllLive, request: Request, _=Depends(auth)):
             fn(); done.append(name)
         except Exception as ex:  # noqa: BLE001
             skipped.append(f"{name} ({str(ex)[:60]})")
-    jobs = {"kb4": kb4_job, "st4": st4_job, "sq": sq_job, "ut": cut_job, "kb": kb_job, "ctb": ctb_job}
+    jobs = {"kb4": kb4_job, "st4": st4_job, "ema": ema_job, "sq": sq_job, "ut": cut_job, "kb": kb_job, "ctb": ctb_job}
     if "crypto_set" not in c:
         c["crypto_set"] = _crypto_set_now(); _auto_save(c)
     for key, coin in (c.get("crypto_set") or []):
@@ -4797,11 +4797,11 @@ def auto_all(body: AllLive, request: Request, _=Depends(auth)):
     return dict(ok=True, done=done, skipped=skipped, status=auto_status())
 
 
-CRYPTO_ROWS = {"crypto_dcx": "ctb", "crypto_ut": "ut", "crypto_kb": "kb", "crypto_kb4": "kb4", "crypto_st4": "st4", "crypto_sq": "sq", "crypto_sq15": "sq"}
+CRYPTO_ROWS = {"crypto_dcx": "ctb", "crypto_ut": "ut", "crypto_kb": "kb", "crypto_kb4": "kb4", "crypto_st4": "st4", "crypto_ema": "ema", "crypto_sq": "sq", "crypto_sq15": "sq"}
 
 
 def _crypto_jobs():
-    return {"ctb": ctb_job, "ut": cut_job, "kb": kb_job, "kb4": kb4_job, "st4": st4_job, "sq": sq_job}
+    return {"ctb": ctb_job, "ut": cut_job, "kb": kb_job, "kb4": kb4_job, "st4": st4_job, "ema": ema_job, "sq": sq_job}
 
 
 def _switch_one(rid, on, c):
@@ -4908,7 +4908,7 @@ def auto_set_many(body: AutoSetMany, request: Request, _=Depends(auth)):
 def _crypto_set_now():
     """the crypto bots live now (key, coin) - remembered so Go live turns the same ones back on."""
     out = []
-    for key, fn in (("kb4", kb4_job), ("st4", st4_job), ("sq", sq_job), ("ut", cut_job), ("kb", kb_job), ("ctb", ctb_job)):
+    for key, fn in (("kb4", kb4_job), ("st4", st4_job), ("ema", ema_job), ("sq", sq_job), ("ut", cut_job), ("kb", kb_job), ("ctb", ctb_job)):
         try:
             for coin, v in ((fn().st.get("live") or {}) if hasattr(fn(), "st") else {}).items():
                 if (v or {}).get("on"):
@@ -9064,6 +9064,31 @@ def st4_public(_p=Depends(pub_auth)):
     return {k: v for k, v in st.items() if k not in ("live", "lpos", "keys")} | dict(notes=[n for n in st["notes"] if "LIVE" not in n])
 
 
+# 19 Dec 2026 (Amritpal: "Ok make it live and paper both"): 10/20 EMA cross, daily, buy only, BTC / ETH, CoinDCX prices (crypto_ema.py);
+# paper always, LIVE per coin through the same switch as the other crypto bots (claude/ema-10-20-cross-crypto-test.md)
+_cema = {}
+
+
+def ema_job():
+    if "j" not in _cema:
+        import crypto_ema
+        _cema["j"] = crypto_ema.CryptoEMA(DATA, log=lambda ev, **kw: log(ev, **kw),
+                                          alert=lambda text, key=None: alert("crypto_ema", "CRYPTO", text, key=key, mk="CRYPTO"))
+    return _cema["j"]
+
+
+@app.get("/api/crypto_ema")
+def ema_status(_=Depends(auth)):
+    return ema_job().status()
+
+
+@app.get("/api/public/crypto_ema")
+def ema_public(_p=Depends(pub_auth)):
+    """paper book only - no keys, no account data - so a GitHub job can check it."""
+    st = ema_job().status()
+    return {k: v for k, v in st.items() if k not in ("live", "lpos", "keys")} | dict(notes=[n for n in st["notes"] if "LIVE" not in n])
+
+
 # 5 Dec 2026: ETH 5-minute squeeze breakout + Bollinger walk (crypto_sq.py) - paper books (exit 2% / 6% apart) + LIVE mirror of one book
 _csq = {}
 
@@ -9095,7 +9120,7 @@ def _crypto_live_owner(coin):
             return "Top Bottom"
     except Exception:  # noqa: BLE001
         pass
-    for nm, fn in (("UT Bot", cut_job), ("Kalman Bands", kb_job), ("Kalman 4-hour", kb4_job), ("Supertrend 4-hour", st4_job), ("ETH squeeze", sq_job)):
+    for nm, fn in (("UT Bot", cut_job), ("Kalman Bands", kb_job), ("Kalman 4-hour", kb4_job), ("Supertrend 4-hour", st4_job), ("EMA 10/20 daily", ema_job), ("ETH squeeze", sq_job)):
         try:
             if fn().live_on(coin):
                 return nm
@@ -9144,10 +9169,10 @@ class BotLive(BaseModel):
 def crypto_bot_live(body: BotLive, request: Request, _=Depends(auth)):
     """29 Nov 2026: LIVE on CoinDCX for the UT Bot / Kalman Bands books. ON or a bigger size / leverage needs the app password + LIVE;
     OFF is one tap. Refused while another crypto bot is live on the same coin."""
-    jobs = {"ut": (cut_job, "UT Bot"), "kb": (kb_job, "Kalman Bands"), "kb4": (kb4_job, "Kalman 4-hour"), "st4": (st4_job, "Supertrend 4-hour"),
+    jobs = {"ut": (cut_job, "UT Bot"), "kb": (kb_job, "Kalman Bands"), "kb4": (kb4_job, "Kalman 4-hour"), "st4": (st4_job, "Supertrend 4-hour"), "ema": (ema_job, "EMA 10/20 daily"),
             "sq": (sq_job, "ETH squeeze")}
     if body.bot not in jobs:
-        raise HTTPException(400, "bot ut, kb, kb4, st4 or sq")
+        raise HTTPException(400, "bot ut, kb, kb4, st4, ema or sq")
     coin = body.coin.upper()
     if coin not in ("BTC", "ETH"):
         raise HTTPException(400, "coin BTC or ETH")
@@ -9287,6 +9312,7 @@ def auto_trades(days: int = 30, _=Depends(auth)):
     add("crypto kb4", lambda: BT.crypto_book("Kalman 4-hour", kb4_job().st, "240", pair, lambda c: "kalman_trend" if c == "BTC" else "kalman"))
     add("crypto ut", lambda: BT.crypto_book("UT Bot 4-hour", cut_job().st, "240", pair, "ut"))
     add("crypto st4", lambda: BT.crypto_book("Supertrend 4-hour", st4_job().st, "240", pair, None))
+    add("crypto ema", lambda: BT.crypto_book("EMA 10/20 daily", ema_job().st, "1D", pair, None))
     add("crypto tb", lambda: BT.crypto_tb(ctb_job().st, pair))
     add("eth squeeze", lambda: BT.crypto_sq(sq_job().st))
     add("condors", lambda: BT.condor(condor_job()))
@@ -9376,6 +9402,7 @@ HEALTH_CATS = [  # (key, label, kind prefixes, alert kinds)
     ("crypto_ut", "Crypto UT bot", ("crypto_ut",), ("crypto_ut",)),
     ("crypto_kb", "Crypto Kalman", ("crypto_kb",), ("crypto_kb",)),
     ("crypto_st4", "Crypto Supertrend", ("crypto_st4",), ("crypto_st4",)),
+    ("crypto_ema", "Crypto EMA 10/20", ("crypto_ema",), ("crypto_ema",)),
     ("crypto_sq", "ETH squeeze", ("crypto_sq",), ("crypto_sq",)),
 ]
 _H_MARGIN = re.compile(r"margin|insufficient|fund|shortfall|short of|cash short|waiting for cash|wait for cash|no wallet room|wallet room|"
@@ -9886,6 +9913,10 @@ def _start():
             st4_job().start()
         except Exception as ex:  # noqa: BLE001
             log("crypto_st4_error", error=str(ex)[:200])
+        try:
+            ema_job().start()
+        except Exception as ex:  # noqa: BLE001
+            log("crypto_ema_error", error=str(ex)[:200])
         try:
             sq_job().start()
         except Exception as ex:  # noqa: BLE001
