@@ -1,25 +1,124 @@
 {
-"generated": "2026-12-17T21:10+00:00",
-"asof": "2026-12-17",
+"generated": "2026-12-18T21:06+00:00",
+"asof": "2026-12-18",
 "market": "UK",
 "rules": "Uptrend (close > SMA50 > SMA200, SMA200 rising over 20 days). Level = old swing (zigzag 6% on closes, last 3 years) that price moved 8%+ above. 'Touched' = first return since: low within 3% of the level, close at or above it (last 5 sessions). 'Near' = close 0-5% above a level not yet revisited. Stop = level - 1 ATR(14). Square of 9: odd squares (1, 9, 25, 49, 81, 121 ...); 'on Sq9' = the level is within 1% of an odd square.",
 "backtest": "UK: not backtested yet - watch only.",
 "rows": [
 {
+"symbol": "CHG",
+"name": "Chemring Group",
+"status": "touched",
+"touch_date": "2026-12-18",
+"days_ago": 0,
+"level": 569.0,
+"level_kind": "breakout retest",
+"level_date": "2026-10-29",
+"close": 597.0,
+"above_pct": 4.920913884007039,
+"stop": 545.07,
+"risk_pct": 8.69808594100524,
+"resistance": 630.5,
+"room_r": 0.6451293218779819,
+"sq9": 529,
+"sq9_cross": "23\u00b2",
+"sq9_dist_pct": 7.5614366729678695,
+"sq9_gap_pct": 18.14744801512287,
+"sq9_below": [
+[
+441,
+"21\u00b2"
+]
+],
+"sq9_above": [
+[
+625,
+"25\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "EXPN",
+"name": "Experian",
+"status": "touched",
+"touch_date": "2026-12-18",
+"days_ago": 0,
+"level": 2981.0,
+"level_kind": "breakout retest",
+"level_date": "2026-07-28",
+"close": 3136.0,
+"above_pct": 5.199597450519966,
+"stop": 2900.06,
+"risk_pct": 7.52359006564749,
+"resistance": 3318.0,
+"room_r": 0.7713832595784801,
+"sq9": 3025,
+"sq9_cross": "55\u00b2",
+"sq9_dist_pct": -1.4545454545454528,
+"sq9_gap_pct": 7.404958677685958,
+"sq9_below": [
+[
+2809,
+"53\u00b2"
+]
+],
+"sq9_above": [
+[
+3249,
+"57\u00b2"
+]
+],
+"sq9_match": false
+},
+{
+"symbol": "JDW",
+"name": "Wetherspoons",
+"status": "touched",
+"touch_date": "2026-12-18",
+"days_ago": 0,
+"level": 977.5,
+"level_kind": "old swing low",
+"level_date": "2026-11-09",
+"close": 1041.0,
+"above_pct": 6.496163682864453,
+"stop": 936.24,
+"risk_pct": 10.063435436849222,
+"resistance": 1078.0,
+"room_r": 0.3531870163161443,
+"sq9": 961,
+"sq9_cross": "31\u00b2",
+"sq9_dist_pct": 1.716961498439118,
+"sq9_gap_pct": 13.319458896982317,
+"sq9_below": [
+[
+841,
+"29\u00b2"
+]
+],
+"sq9_above": [
+[
+1089,
+"33\u00b2"
+]
+],
+"sq9_match": false
+},
+{
 "symbol": "DGE",
 "name": "Diageo",
 "status": "touched",
 "touch_date": "2026-12-17",
-"days_ago": 0,
+"days_ago": 1,
 "level": 1874.0,
 "level_kind": "breakout retest",
 "level_date": "2026-02-24",
-"close": 1924.5,
-"above_pct": 2.6947705442902814,
-"stop": 1834.23,
-"risk_pct": 4.690457632780309,
+"close": 1931.0,
+"above_pct": 3.041622198505878,
+"stop": 1833.05,
+"risk_pct": 5.072316342383665,
 "resistance": 1976.0,
-"room_r": 0.5705242334322455,
+"room_r": 0.45943482224247906,
 "sq9": 1849,
 "sq9_cross": "43\u00b2",
 "sq9_dist_pct": 1.3520822065981708,
@@ -39,53 +138,20 @@
 "sq9_match": false
 },
 {
-"symbol": "FCH",
-"name": "Funding Circle",
-"status": "touched",
-"touch_date": "2026-12-16",
-"days_ago": 1,
-"level": 228.5,
-"level_kind": "old swing low",
-"level_date": "2026-12-03",
-"close": 243.5,
-"above_pct": 6.5645514223194645,
-"stop": 217.83,
-"risk_pct": 10.541009161611504,
-"resistance": 252.5,
-"room_r": 0.3506399155869133,
-"sq9": 225,
-"sq9_cross": "15\u00b2",
-"sq9_dist_pct": 1.5555555555555545,
-"sq9_gap_pct": 28.44444444444445,
-"sq9_below": [
-[
-169,
-"13\u00b2"
-]
-],
-"sq9_above": [
-[
-289,
-"17\u00b2"
-]
-],
-"sq9_match": false
-},
-{
 "symbol": "MONY",
 "name": "MONY Group",
 "status": "touched",
 "touch_date": "2026-12-16",
-"days_ago": 1,
+"days_ago": 2,
 "level": 221.4,
 "level_kind": "breakout retest",
 "level_date": "2025-07-15",
-"close": 233.8000030517578,
-"above_pct": 5.600726963466429,
-"stop": 213.65,
-"risk_pct": 8.618541736959795,
+"close": 234.0,
+"above_pct": 5.69105982424134,
+"stop": 213.74,
+"risk_pct": 8.660013946421408,
 "resistance": 238.0,
-"room_r": 0.20843501275757198,
+"room_r": 0.19739017973615244,
 "sq9": 225,
 "sq9_cross": "15\u00b2",
 "sq9_dist_pct": -1.6000027126736094,
@@ -105,53 +171,20 @@
 "sq9_match": false
 },
 {
-"symbol": "THRL",
-"name": "Target Healthcare REIT",
-"status": "touched",
-"touch_date": "2026-12-15",
-"days_ago": 2,
-"level": 109.0,
-"level_kind": "old swing low",
-"level_date": "2026-09-02",
-"close": 117.0,
-"above_pct": 7.339449541284404,
-"stop": 105.45,
-"risk_pct": 9.872650314163378,
-"resistance": 123.6,
-"room_r": 0.5713789263621525,
-"sq9": 121,
-"sq9_cross": "11\u00b2",
-"sq9_dist_pct": -9.917355371900827,
-"sq9_gap_pct": 39.66942148760331,
-"sq9_below": [
-[
-81,
-"9\u00b2"
-]
-],
-"sq9_above": [
-[
-121,
-"11\u00b2"
-]
-],
-"sq9_match": false
-},
-{
 "symbol": "SAGA",
 "name": "Saga",
 "status": "touched",
 "touch_date": "2026-12-14",
-"days_ago": 3,
+"days_ago": 4,
 "level": 910.0,
 "level_kind": "breakout retest",
 "level_date": "2026-11-03",
-"close": 912.0,
-"above_pct": 0.219780219780219,
-"stop": 869.69,
-"risk_pct": 4.63917619901193,
+"close": 940.0,
+"above_pct": 3.296703296703307,
+"stop": 870.48,
+"risk_pct": 7.396124749922828,
 "resistance": 996.0,
-"room_r": 1.9853797141292393,
+"room_r": 0.8054821964127633,
 "sq9": 961,
 "sq9_cross": "31\u00b2",
 "sq9_dist_pct": -5.306971904266389,
@@ -169,72 +202,6 @@
 ]
 ],
 "sq9_match": false
-},
-{
-"symbol": "BPT",
-"name": "Bridgepoint Group",
-"status": "touched",
-"touch_date": "2026-12-11",
-"days_ago": 4,
-"level": 383.8,
-"level_kind": "old swing low",
-"level_date": "2026-11-20",
-"close": 404.6000061035156,
-"above_pct": 5.41949426058006,
-"stop": 370.57,
-"risk_pct": 8.411963075778317,
-"resistance": 412.0,
-"room_r": 0.21742431918360047,
-"sq9": 361,
-"sq9_cross": "19\u00b2",
-"sq9_dist_pct": 6.3157860922351095,
-"sq9_gap_pct": 22.160664819944607,
-"sq9_below": [
-[
-289,
-"17\u00b2"
-]
-],
-"sq9_above": [
-[
-441,
-"21\u00b2"
-]
-],
-"sq9_match": false
-},
-{
-"symbol": "EXPN",
-"name": "Experian",
-"status": "touched",
-"touch_date": "2026-12-11",
-"days_ago": 4,
-"level": 3045.0,
-"level_kind": "breakout retest",
-"level_date": "2026-08-27",
-"close": 3095.0,
-"above_pct": 1.6420361247947435,
-"stop": 2965.2,
-"risk_pct": 4.193761787264883,
-"resistance": 3132.0,
-"room_r": 0.2850606772066651,
-"sq9": 3025,
-"sq9_cross": "55\u00b2",
-"sq9_dist_pct": 0.6611570247933907,
-"sq9_gap_pct": 7.404958677685958,
-"sq9_below": [
-[
-2809,
-"53\u00b2"
-]
-],
-"sq9_above": [
-[
-3249,
-"57\u00b2"
-]
-],
-"sq9_match": true
 }
 ]
 }
