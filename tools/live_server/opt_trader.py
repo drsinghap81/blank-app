@@ -578,7 +578,10 @@ class OptTrader:
                 mid = (bid + ask) / 2; cap = t["limit"]
                 up = lambda v: math.ceil(v / CFG["tick"] - 1e-9) * CFG["tick"]  # noqa: E731
                 if not t.get("oid"):
-                    if not (ltp >= t["trigger"] or ask <= t["trigger"] or t["state"] == "open"):
+                    # 18 Dec 2026 (DIXON 29 Dec 13000 PE: bought 533.05 at 09:30 with the trigger at 545.05 - the old test "ask <= trigger"
+                    # was true whenever the price sat UNDER the trigger, so wide-spread trades bought before the breakout). Now only a
+                    # trade (ltp) or a bid at / above the trigger counts, or the paper trade already filled.
+                    if not (ltp >= t["trigger"] or bid >= t["trigger"] or t["state"] == "open"):
                         continue                                  # not traded at the trigger yet
                     px = rnd(min(cap, up(mid)))
                     try:

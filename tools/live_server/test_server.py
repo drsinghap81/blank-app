@@ -3619,7 +3619,9 @@ def test_opt_trader_no_liq_gate(tmp_path):
         for t in T.st["trades"]:
             if not t.get("oid") and t["state"] in ("pending", "open"):
                 T.fq_last[str(t["token"])] = dict(ltp=t["trigger"], bid=t["trigger"] - 2, ask=t["trigger"] + 0.5, vol=1e7)
-        t0["state"] = "open" if t0["state"] not in ("pending", "open") else t0["state"]; t0.pop("oid", None); t0["live_entry"] = None
+        t0["state"] = "pending"; t0.pop("oid", None); t0["live_entry"] = None
+        T.fq_last[tk] = dict(ltp=t0["trigger"] - 5, bid=t0["trigger"] - 7, ask=t0["trigger"] - 3, vol=1e7)    # 18 Dec: under the trigger -> no buy
+        T.feed_ok = _tm.time(); T.watch_mid_entries(); assert not t0.get("oid")
         T.fq_last[tk] = dict(ltp=t0["trigger"], bid=t0["trigger"] - 2, ask=t0["trigger"] + 0.5, vol=1e7)
         T.feed_ok = _tm.time(); T.watch_mid_entries()
         o1 = b.nfo[t0["oid"]]; mid = (2 * t0["trigger"] - 1.5) / 2
