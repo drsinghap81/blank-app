@@ -1,9 +1,9 @@
 {
 "market": "US",
-"asof": "2026-12-16",
-"scan_date": "2026-12-16",
-"generated": "2026-12-17 03:05 UTC",
-"scanned": 3277,
+"asof": "2026-12-17",
+"scan_date": "2026-12-17",
+"generated": "2026-12-18 02:03 UTC",
+"scanned": 3278,
 "rules": {
 "base_main": 24,
 "base_min": 12,
@@ -58,7 +58,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": null,
 "theme_rs": null,
@@ -226,7 +226,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "XRT",
 "theme_rs": 5.8519,
@@ -338,10 +338,10 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "IYT",
-"theme_rs": -2.0776,
+"theme_rs": -2.0775,
 "td_score": 2,
 "aligned": true,
 "rs_rating": 84,
@@ -450,7 +450,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "XRT",
 "theme_rs": 5.8519,
@@ -506,7 +506,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "PEJ",
 "theme_rs": 9.9791,
@@ -898,7 +898,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": null,
 "theme_rs": null,
@@ -1010,7 +1010,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "PEJ",
 "theme_rs": 9.9791,
@@ -1232,7 +1232,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "PEJ",
 "theme_rs": 9.9791,
@@ -1396,10 +1396,10 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "IYT",
-"theme_rs": -2.0776,
+"theme_rs": -2.0775,
 "td_score": 2,
 "aligned": true,
 "rs_rating": 81,
@@ -1437,7 +1437,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "ITB",
 "theme_rs": -4.619,
@@ -1478,7 +1478,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": null,
 "theme_rs": null,
@@ -1618,7 +1618,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": null,
 "theme_rs": null,
@@ -1786,7 +1786,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "XRT",
 "theme_rs": 5.8519,
@@ -1898,10 +1898,10 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "IYT",
-"theme_rs": -2.0776,
+"theme_rs": -2.0775,
 "td_score": 2,
 "aligned": true,
 "rs_rating": 84,
@@ -2010,7 +2010,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "XRT",
 "theme_rs": 5.8519,
@@ -2066,7 +2066,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "PEJ",
 "theme_rs": 9.9791,
@@ -2458,7 +2458,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": null,
 "theme_rs": null,
@@ -2570,7 +2570,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "PEJ",
 "theme_rs": 9.9791,
@@ -2906,7 +2906,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": null,
 "theme_rs": null,
@@ -3005,7 +3005,7 @@
 "cup_handle": false,
 "cup_depth": 53.6,
 "rs_bench": "XLF",
-"stock_rs": 19.7798,
+"stock_rs": 19.7797,
 "stock_rs_up": true,
 "stock_rs_days": 250,
 "board": "NYSE",
@@ -3298,7 +3298,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": null,
 "theme_rs": null,
@@ -3690,7 +3690,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "ITB",
 "theme_rs": -4.619,
@@ -3914,7 +3914,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "XRT",
 "theme_rs": 5.8519,
@@ -4194,10 +4194,10 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "IYT",
-"theme_rs": -2.0776,
+"theme_rs": -2.0775,
 "td_score": 2,
 "aligned": true,
 "rs_rating": 98,
@@ -4314,7 +4314,7 @@
 "aligned": true,
 "rs_rating": 93,
 "sector_pct": 61.0,
-"theme_pct": 20.0
+"theme_pct": 26.0
 },
 {
 "symbol": "SLAB",
@@ -4530,7 +4530,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "PEJ",
 "theme_rs": 9.9791,
@@ -4642,7 +4642,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "PEJ",
 "theme_rs": 9.9791,
@@ -4704,9 +4704,9 @@
 "theme_rs": -5.9854,
 "td_score": 2,
 "aligned": true,
-"rs_rating": 50,
+"rs_rating": 49,
 "sector_pct": 61.0,
-"theme_pct": 20.0
+"theme_pct": 26.0
 },
 {
 "symbol": "MGRC",
@@ -4754,7 +4754,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": null,
 "theme_rs": null,
@@ -4922,10 +4922,10 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "IYT",
-"theme_rs": -2.0776,
+"theme_rs": -2.0775,
 "td_score": 2,
 "aligned": true,
 "rs_rating": 93,
@@ -5090,10 +5090,10 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "IYT",
-"theme_rs": -2.0776,
+"theme_rs": -2.0775,
 "td_score": 2,
 "aligned": true,
 "rs_rating": 94,
@@ -5202,10 +5202,10 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "IYT",
-"theme_rs": -2.0776,
+"theme_rs": -2.0775,
 "td_score": 2,
 "aligned": true,
 "rs_rating": 97,
@@ -5266,7 +5266,7 @@
 "aligned": true,
 "rs_rating": 89,
 "sector_pct": 61.0,
-"theme_pct": 20.0
+"theme_pct": 26.0
 },
 {
 "symbol": "CGAU",
@@ -5301,7 +5301,7 @@
 "cup_handle": null,
 "cup_depth": null,
 "rs_bench": "XLB",
-"stock_rs": 25.2419,
+"stock_rs": 25.2418,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "board": "NYSE",
@@ -5482,7 +5482,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": null,
 "theme_rs": null,
@@ -5581,7 +5581,7 @@
 "cup_handle": true,
 "cup_depth": 59.4,
 "rs_bench": "XLF",
-"stock_rs": 1.9547,
+"stock_rs": 1.9546,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "board": "Nasdaq",
@@ -5658,7 +5658,7 @@
 "aligned": false,
 "rs_rating": 33,
 "sector_pct": 61.0,
-"theme_pct": 20.0
+"theme_pct": 26.0
 },
 {
 "symbol": "NMIH",
@@ -5762,7 +5762,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "PEJ",
 "theme_rs": 9.9791,
@@ -5880,7 +5880,7 @@
 "theme_rs": -7.6024,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 29,
+"rs_rating": 28,
 "sector_pct": 61.0,
 "theme_pct": 12.0
 },
@@ -5936,7 +5936,7 @@
 "theme_rs": -8.4224,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 41,
+"rs_rating": 40,
 "sector_pct": 61.0,
 "theme_pct": 9.0
 },
@@ -5992,7 +5992,7 @@
 "theme_rs": -7.6024,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 34,
+"rs_rating": 33,
 "sector_pct": 61.0,
 "theme_pct": 12.0
 },
@@ -6048,7 +6048,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 61,
+"rs_rating": 60,
 "sector_pct": 72.0,
 "theme_pct": null
 },
@@ -6154,13 +6154,13 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": null,
 "theme_rs": null,
 "td_score": 2,
 "aligned": true,
-"rs_rating": 68,
+"rs_rating": 67,
 "sector_pct": 55.0,
 "theme_pct": null
 },
@@ -6216,7 +6216,7 @@
 "theme_rs": -7.6024,
 "td_score": 2,
 "aligned": true,
-"rs_rating": 66,
+"rs_rating": 65,
 "sector_pct": 61.0,
 "theme_pct": 12.0
 },
@@ -6496,7 +6496,7 @@
 "theme_rs": -8.4224,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 47,
+"rs_rating": 46,
 "sector_pct": 61.0,
 "theme_pct": 9.0
 },
@@ -6610,7 +6610,7 @@
 "aligned": true,
 "rs_rating": 95,
 "sector_pct": 61.0,
-"theme_pct": 20.0
+"theme_pct": 26.0
 },
 {
 "symbol": "TCBK",
@@ -6664,7 +6664,7 @@
 "theme_rs": -7.6024,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 31,
+"rs_rating": 30,
 "sector_pct": 61.0,
 "theme_pct": 12.0
 },
@@ -6813,7 +6813,7 @@
 "cup_handle": false,
 "cup_depth": 25.4,
 "rs_bench": "XLF",
-"stock_rs": -0.5525,
+"stock_rs": -0.5526,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "board": "NYSE",
@@ -7053,7 +7053,7 @@
 "sector_rs": -4.6557,
 "sector_rs_up": false,
 "theme": "IYT",
-"theme_rs": -2.0776,
+"theme_rs": -2.0775,
 "td_score": 1,
 "aligned": false,
 "rs_rating": 70,
@@ -7336,7 +7336,7 @@
 "theme_rs": 23.0821,
 "td_score": 3,
 "aligned": true,
-"rs_rating": 97,
+"rs_rating": 96,
 "sector_pct": 96.0,
 "theme_pct": 94.0
 },
@@ -7373,7 +7373,7 @@
 "cup_handle": true,
 "cup_depth": 47.6,
 "rs_bench": "XLF",
-"stock_rs": 1.9339,
+"stock_rs": 1.9338,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "board": "Nasdaq",
@@ -7560,7 +7560,7 @@
 "theme_rs": -7.6024,
 "td_score": 2,
 "aligned": true,
-"rs_rating": 50,
+"rs_rating": 49,
 "sector_pct": 61.0,
 "theme_pct": 12.0
 },
@@ -7672,7 +7672,7 @@
 "theme_rs": 23.0821,
 "td_score": 2,
 "aligned": false,
-"rs_rating": 17,
+"rs_rating": 16,
 "sector_pct": 96.0,
 "theme_pct": 94.0
 },
@@ -7722,7 +7722,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": null,
 "theme_rs": null,
@@ -7946,7 +7946,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "PEJ",
 "theme_rs": 9.9791,
@@ -8248,7 +8248,7 @@
 "status": "exited",
 "exit_date": "2026-11-23",
 "exit_price": 48.59,
-"close": 42.1,
+"close": 42.41,
 "ret": 0.007,
 "peak": 0.1181,
 "weeks": 23,
@@ -8260,8 +8260,8 @@
 "add_price": null,
 "add_sma": null,
 "test_week": "2026-10-02",
-"ema9": 44.1818,
-"ema21": 46.1126,
+"ema9": 43.8275,
+"ema21": 45.776,
 "sma30": 50.032,
 "value_cr": 12.6345,
 "cup_clean": true,
@@ -8288,7 +8288,7 @@
 "theme_rs": -7.6024,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 47,
+"rs_rating": 46,
 "sector_pct": 61.0,
 "theme_pct": 12.0
 },
@@ -8394,7 +8394,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": null,
 "theme_rs": null,
@@ -8621,7 +8621,7 @@
 "sector_rs": -4.6557,
 "sector_rs_up": false,
 "theme": "IYT",
-"theme_rs": -2.0776,
+"theme_rs": -2.0775,
 "td_score": 0,
 "aligned": false,
 "rs_rating": 25,
@@ -8733,7 +8733,7 @@
 "sector_rs": -4.6557,
 "sector_rs_up": false,
 "theme": "IYT",
-"theme_rs": -2.0776,
+"theme_rs": -2.0775,
 "td_score": 1,
 "aligned": false,
 "rs_rating": 87,
@@ -8957,10 +8957,10 @@
 "sector_rs": -4.6557,
 "sector_rs_up": false,
 "theme": "IYT",
-"theme_rs": -2.0776,
+"theme_rs": -2.0775,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 48,
+"rs_rating": 47,
 "sector_pct": 28.0,
 "theme_pct": 39.0
 },
@@ -9069,7 +9069,7 @@
 "sector_rs": -4.6557,
 "sector_rs_up": false,
 "theme": "IYT",
-"theme_rs": -2.0776,
+"theme_rs": -2.0775,
 "td_score": 1,
 "aligned": false,
 "rs_rating": 71,
@@ -9181,7 +9181,7 @@
 "sector_rs": -4.6557,
 "sector_rs_up": false,
 "theme": "IYT",
-"theme_rs": -2.0776,
+"theme_rs": -2.0775,
 "td_score": 0,
 "aligned": false,
 "rs_rating": 53,
@@ -9221,7 +9221,7 @@
 "cup_handle": null,
 "cup_depth": null,
 "rs_bench": "XLK",
-"stock_rs": 52.0071,
+"stock_rs": 52.0072,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "board": "NYSE",
@@ -9349,7 +9349,7 @@
 "sector_rs": -4.6557,
 "sector_rs_up": false,
 "theme": "IYT",
-"theme_rs": -2.0776,
+"theme_rs": -2.0775,
 "td_score": 0,
 "aligned": false,
 "rs_rating": 47,
@@ -9458,10 +9458,10 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "IYT",
-"theme_rs": -2.0776,
+"theme_rs": -2.0775,
 "td_score": 2,
 "aligned": true,
 "rs_rating": 93,
@@ -9725,7 +9725,7 @@
 "cup_handle": false,
 "cup_depth": 38.9,
 "rs_bench": "XLK",
-"stock_rs": 94.3331,
+"stock_rs": 94.3332,
 "stock_rs_up": true,
 "stock_rs_days": 250,
 "board": "Nasdaq",
@@ -9794,7 +9794,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "PEJ",
 "theme_rs": 9.9791,
@@ -10304,7 +10304,7 @@
 "theme_rs": -26.2887,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 50,
+"rs_rating": 49,
 "sector_pct": 6.0,
 "theme_pct": 4.0
 },
@@ -10584,7 +10584,7 @@
 "theme_rs": 5.2894,
 "td_score": 2,
 "aligned": false,
-"rs_rating": 63,
+"rs_rating": 62,
 "sector_pct": 80.0,
 "theme_pct": 58.0
 },
@@ -10752,7 +10752,7 @@
 "theme_rs": -7.6024,
 "td_score": 2,
 "aligned": true,
-"rs_rating": 47,
+"rs_rating": 46,
 "sector_pct": 61.0,
 "theme_pct": 12.0
 },
@@ -10858,7 +10858,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "PEJ",
 "theme_rs": 9.9791,
@@ -11306,7 +11306,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": null,
 "theme_rs": null,
@@ -11418,13 +11418,13 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "XRT",
 "theme_rs": 5.8519,
 "td_score": 2,
 "aligned": false,
-"rs_rating": 26,
+"rs_rating": 25,
 "sector_pct": 55.0,
 "theme_pct": 64.0
 },
@@ -11594,7 +11594,7 @@
 "aligned": true,
 "rs_rating": 90,
 "sector_pct": 61.0,
-"theme_pct": 20.0
+"theme_pct": 26.0
 },
 {
 "symbol": "LION",
@@ -11642,7 +11642,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "PEJ",
 "theme_rs": 9.9791,
@@ -11741,7 +11741,7 @@
 "cup_handle": false,
 "cup_depth": 63.1,
 "rs_bench": "XLK",
-"stock_rs": 72.5714,
+"stock_rs": 72.5715,
 "stock_rs_up": true,
 "stock_rs_days": 250,
 "board": "Nasdaq",
@@ -12040,7 +12040,7 @@
 "theme_rs": -8.4224,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 46,
+"rs_rating": 45,
 "sector_pct": 61.0,
 "theme_pct": 9.0
 },
@@ -12133,7 +12133,7 @@
 "cup_handle": true,
 "cup_depth": 75.8,
 "rs_bench": "XLE",
-"stock_rs": -8.0089,
+"stock_rs": -8.0088,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "board": "NYSE",
@@ -12525,7 +12525,7 @@
 "cup_handle": false,
 "cup_depth": 95.9,
 "rs_bench": "XLK",
-"stock_rs": 61.864,
+"stock_rs": 61.8641,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "board": "Nasdaq",
@@ -12650,7 +12650,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": null,
 "theme_rs": null,
@@ -12861,7 +12861,7 @@
 "cup_handle": false,
 "cup_depth": 46.6,
 "rs_bench": "XLI",
-"stock_rs": 26.4888,
+"stock_rs": 26.4889,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "board": "NYSE",
@@ -13104,7 +13104,7 @@
 "theme_rs": null,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 56,
+"rs_rating": 55,
 "sector_pct": 28.0,
 "theme_pct": null
 },
@@ -13216,7 +13216,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 38,
+"rs_rating": 37,
 "sector_pct": 83.0,
 "theme_pct": null
 },
@@ -13328,7 +13328,7 @@
 "theme_rs": 5.2894,
 "td_score": 2,
 "aligned": false,
-"rs_rating": 43,
+"rs_rating": 42,
 "sector_pct": 80.0,
 "theme_pct": 58.0
 },
@@ -13437,7 +13437,7 @@
 "sector_rs": -4.6557,
 "sector_rs_up": false,
 "theme": "IYT",
-"theme_rs": -2.0776,
+"theme_rs": -2.0775,
 "td_score": 1,
 "aligned": false,
 "rs_rating": 80,
@@ -13552,7 +13552,7 @@
 "theme_rs": -4.4258,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 59,
+"rs_rating": 58,
 "sector_pct": 42.0,
 "theme_pct": 34.0
 },
@@ -13701,7 +13701,7 @@
 "cup_handle": null,
 "cup_depth": null,
 "rs_bench": "XLC",
-"stock_rs": 35.7321,
+"stock_rs": 35.732,
 "stock_rs_up": true,
 "stock_rs_days": 250,
 "board": "Nasdaq",
@@ -13770,10 +13770,10 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "IYT",
-"theme_rs": -2.0776,
+"theme_rs": -2.0775,
 "td_score": 2,
 "aligned": true,
 "rs_rating": 95,
@@ -13944,7 +13944,7 @@
 "theme_rs": -7.1774,
 "td_score": 2,
 "aligned": true,
-"rs_rating": 68,
+"rs_rating": 67,
 "sector_pct": 53.0,
 "theme_pct": 17.0
 },
@@ -13994,7 +13994,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": null,
 "theme_rs": null,
@@ -14050,7 +14050,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "XRT",
 "theme_rs": 5.8519,
@@ -14149,7 +14149,7 @@
 "cup_handle": false,
 "cup_depth": 84.4,
 "rs_bench": "XLI",
-"stock_rs": 28.2561,
+"stock_rs": 28.2562,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "board": "NYSE",
@@ -14224,7 +14224,7 @@
 "theme_rs": -7.1774,
 "td_score": 2,
 "aligned": true,
-"rs_rating": 51,
+"rs_rating": 50,
 "sector_pct": 53.0,
 "theme_pct": 17.0
 },
@@ -14448,7 +14448,7 @@
 "theme_rs": -7.1774,
 "td_score": 2,
 "aligned": true,
-"rs_rating": 66,
+"rs_rating": 65,
 "sector_pct": 53.0,
 "theme_pct": 17.0
 },
@@ -14554,13 +14554,13 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "ITB",
 "theme_rs": -4.619,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 29,
+"rs_rating": 28,
 "sector_pct": 55.0,
 "theme_pct": 31.0
 },
@@ -14834,7 +14834,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": null,
 "theme_rs": null,
@@ -14946,7 +14946,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": null,
 "theme_rs": null,
@@ -15170,13 +15170,13 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": null,
 "theme_rs": null,
 "td_score": 2,
 "aligned": true,
-"rs_rating": 49,
+"rs_rating": 48,
 "sector_pct": 55.0,
 "theme_pct": null
 },
@@ -15232,7 +15232,7 @@
 "theme_rs": -7.1774,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 44,
+"rs_rating": 43,
 "sector_pct": 53.0,
 "theme_pct": 17.0
 },
@@ -15269,7 +15269,7 @@
 "cup_handle": null,
 "cup_depth": null,
 "rs_bench": "XLK",
-"stock_rs": 34.2401,
+"stock_rs": 34.2402,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "board": "NYSE",
@@ -15437,7 +15437,7 @@
 "cup_handle": false,
 "cup_depth": 34.6,
 "rs_bench": "XLI",
-"stock_rs": 21.6045,
+"stock_rs": 21.6046,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "board": "Nasdaq",
@@ -15453,7 +15453,7 @@
 "sector_rs": -4.6557,
 "sector_rs_up": false,
 "theme": "IYT",
-"theme_rs": -2.0776,
+"theme_rs": -2.0775,
 "td_score": 1,
 "aligned": false,
 "rs_rating": 78,
@@ -15568,7 +15568,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 60,
+"rs_rating": 59,
 "sector_pct": 28.0,
 "theme_pct": null
 },
@@ -15773,7 +15773,7 @@
 "cup_handle": false,
 "cup_depth": 36.3,
 "rs_bench": "XLF",
-"stock_rs": -2.623,
+"stock_rs": -2.6231,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "board": "Nasdaq",
@@ -15848,7 +15848,7 @@
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 65,
+"rs_rating": 64,
 "sector_pct": 28.0,
 "theme_pct": null
 },
@@ -15941,7 +15941,7 @@
 "cup_handle": true,
 "cup_depth": 94.0,
 "rs_bench": "XLI",
-"stock_rs": 11.4343,
+"stock_rs": 11.4344,
 "stock_rs_up": true,
 "stock_rs_days": 250,
 "board": "NYSE",
@@ -15997,7 +15997,7 @@
 "cup_handle": false,
 "cup_depth": 51.1,
 "rs_bench": "XLI",
-"stock_rs": 10.1355,
+"stock_rs": 10.1356,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "board": "NYSE",
@@ -16016,7 +16016,7 @@
 "theme_rs": -7.1774,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 68,
+"rs_rating": 67,
 "sector_pct": 28.0,
 "theme_pct": 17.0
 },
@@ -16221,7 +16221,7 @@
 "cup_handle": true,
 "cup_depth": 27.0,
 "rs_bench": "XLF",
-"stock_rs": 15.0429,
+"stock_rs": 15.0428,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "board": "NYSE",
@@ -16346,7 +16346,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "PAVE",
 "theme_rs": -7.1774,
@@ -16389,7 +16389,7 @@
 "cup_handle": true,
 "cup_depth": 44.1,
 "rs_bench": "XLI",
-"stock_rs": 3.0059,
+"stock_rs": 3.006,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "board": "Nasdaq",
@@ -16405,7 +16405,7 @@
 "sector_rs": -4.6557,
 "sector_rs_up": false,
 "theme": "IYT",
-"theme_rs": -2.0776,
+"theme_rs": -2.0775,
 "td_score": 1,
 "aligned": false,
 "rs_rating": 60,
@@ -16458,10 +16458,10 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "IYT",
-"theme_rs": -2.0776,
+"theme_rs": -2.0775,
 "td_score": 2,
 "aligned": true,
 "rs_rating": 75,
@@ -16514,13 +16514,13 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "ITA",
 "theme_rs": -7.5809,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 20,
+"rs_rating": 19,
 "sector_pct": 55.0,
 "theme_pct": 15.0
 },
@@ -16557,7 +16557,7 @@
 "cup_handle": false,
 "cup_depth": 89.6,
 "rs_bench": "XLC",
-"stock_rs": 66.2198,
+"stock_rs": 66.2197,
 "stock_rs_up": true,
 "stock_rs_days": 250,
 "board": "Nasdaq",
@@ -16632,7 +16632,7 @@
 "theme_rs": -7.6024,
 "td_score": 2,
 "aligned": true,
-"rs_rating": 63,
+"rs_rating": 62,
 "sector_pct": 61.0,
 "theme_pct": 12.0
 },
@@ -16794,10 +16794,10 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "IYT",
-"theme_rs": -2.0776,
+"theme_rs": -2.0775,
 "td_score": 2,
 "aligned": true,
 "rs_rating": 79,
@@ -17080,7 +17080,7 @@
 "theme_rs": 9.4048,
 "td_score": 3,
 "aligned": true,
-"rs_rating": 53,
+"rs_rating": 52,
 "sector_pct": 61.0,
 "theme_pct": 74.0
 },
@@ -17509,7 +17509,7 @@
 "cup_handle": true,
 "cup_depth": 68.1,
 "rs_bench": "XLF",
-"stock_rs": -19.097,
+"stock_rs": -19.0971,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "board": "NYSE",
@@ -17544,7 +17544,7 @@
 "status": "exited",
 "exit_date": "2026-08-03",
 "exit_price": 99.68,
-"close": 82.01,
+"close": 82.65,
 "ret": -0.0372,
 "peak": 0.0407,
 "weeks": 27,
@@ -17556,8 +17556,8 @@
 "add_price": null,
 "add_sma": null,
 "test_week": "2026-03-06",
-"ema9": 85.6231,
-"ema21": 89.9273,
+"ema9": 85.0284,
+"ema21": 89.2658,
 "sma30": 98.2217,
 "value_cr": 35.8383,
 "cup_clean": null,
@@ -17565,7 +17565,7 @@
 "cup_handle": null,
 "cup_depth": null,
 "rs_bench": "^GSPC",
-"stock_rs": -15.3123,
+"stock_rs": -16.2122,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "board": "Other",
@@ -17584,7 +17584,7 @@
 "theme_rs": null,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 27,
+"rs_rating": 30,
 "sector_pct": null,
 "theme_pct": null
 },
@@ -17600,7 +17600,7 @@
 "status": "exited",
 "exit_date": "2026-12-07",
 "exit_price": 57.12,
-"close": 52.0,
+"close": 51.84,
 "ret": 0.055,
 "peak": 0.1477,
 "weeks": 45,
@@ -17612,8 +17612,8 @@
 "add_price": 55.77,
 "add_sma": 51.0977,
 "test_week": "2026-03-06",
-"ema9": 53.9346,
-"ema21": 56.101,
+"ema9": 53.5157,
+"ema21": 55.7136,
 "sma30": 58.264,
 "value_cr": 5.1546,
 "cup_clean": true,
@@ -17640,7 +17640,7 @@
 "theme_rs": -7.6024,
 "td_score": 2,
 "aligned": true,
-"rs_rating": 56,
+"rs_rating": 57,
 "sector_pct": 61.0,
 "theme_pct": 12.0
 },
@@ -17789,7 +17789,7 @@
 "cup_handle": false,
 "cup_depth": 71.2,
 "rs_bench": "XLI",
-"stock_rs": 30.9039,
+"stock_rs": 30.904,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "board": "Nasdaq",
@@ -17914,7 +17914,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": null,
 "theme_rs": null,
@@ -18250,7 +18250,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": null,
 "theme_rs": null,
@@ -18312,7 +18312,7 @@
 "theme_rs": -26.2887,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 85,
+"rs_rating": 84,
 "sector_pct": 6.0,
 "theme_pct": 4.0
 },
@@ -18370,7 +18370,7 @@
 "aligned": false,
 "rs_rating": 7,
 "sector_pct": 61.0,
-"theme_pct": 20.0
+"theme_pct": 26.0
 },
 {
 "symbol": "CAE",
@@ -18424,7 +18424,7 @@
 "theme_rs": -7.1774,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 44,
+"rs_rating": 43,
 "sector_pct": null,
 "theme_pct": 17.0
 },
@@ -18594,7 +18594,7 @@
 "aligned": true,
 "rs_rating": 49,
 "sector_pct": 61.0,
-"theme_pct": 20.0
+"theme_pct": 26.0
 },
 {
 "symbol": "VERA",
@@ -18704,7 +18704,7 @@
 "theme_rs": -26.7567,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 40,
+"rs_rating": 39,
 "sector_pct": 42.0,
 "theme_pct": 1.0
 },
@@ -18866,7 +18866,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "ITB",
 "theme_rs": -4.619,
@@ -18909,7 +18909,7 @@
 "cup_handle": false,
 "cup_depth": 40.1,
 "rs_bench": "XLF",
-"stock_rs": -2.2543,
+"stock_rs": -2.2544,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "board": "Nasdaq",
@@ -19090,7 +19090,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": null,
 "theme_rs": null,
@@ -19146,7 +19146,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "XRT",
 "theme_rs": 5.8519,
@@ -19264,7 +19264,7 @@
 "theme_rs": 23.0821,
 "td_score": 2,
 "aligned": false,
-"rs_rating": 34,
+"rs_rating": 33,
 "sector_pct": 96.0,
 "theme_pct": 94.0
 },
@@ -19320,7 +19320,7 @@
 "theme_rs": 5.2894,
 "td_score": 2,
 "aligned": false,
-"rs_rating": 30,
+"rs_rating": 29,
 "sector_pct": 53.0,
 "theme_pct": 58.0
 },
@@ -19482,7 +19482,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "PEJ",
 "theme_rs": 9.9791,
@@ -19544,7 +19544,7 @@
 "theme_rs": 19.5726,
 "td_score": 2,
 "aligned": false,
-"rs_rating": 40,
+"rs_rating": 39,
 "sector_pct": 96.0,
 "theme_pct": 91.0
 },
@@ -19693,7 +19693,7 @@
 "cup_handle": true,
 "cup_depth": 26.9,
 "rs_bench": "XLF",
-"stock_rs": 4.4861,
+"stock_rs": 4.486,
 "stock_rs_up": true,
 "stock_rs_days": 250,
 "board": "Nasdaq",
@@ -19712,7 +19712,7 @@
 "theme_rs": 9.4048,
 "td_score": 3,
 "aligned": true,
-"rs_rating": 56,
+"rs_rating": 55,
 "sector_pct": 61.0,
 "theme_pct": 74.0
 },
@@ -19917,7 +19917,7 @@
 "cup_handle": true,
 "cup_depth": 37.5,
 "rs_bench": "XLI",
-"stock_rs": 24.3898,
+"stock_rs": 24.3899,
 "stock_rs_up": true,
 "stock_rs_days": 250,
 "board": "NYSE",
@@ -19992,7 +19992,7 @@
 "theme_rs": 5.2894,
 "td_score": 2,
 "aligned": false,
-"rs_rating": 26,
+"rs_rating": 25,
 "sector_pct": 80.0,
 "theme_pct": 58.0
 },
@@ -20104,7 +20104,7 @@
 "theme_rs": -26.7567,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 34,
+"rs_rating": 33,
 "sector_pct": 28.0,
 "theme_pct": 1.0
 },
@@ -20309,7 +20309,7 @@
 "cup_handle": false,
 "cup_depth": 64.2,
 "rs_bench": "XLF",
-"stock_rs": 2.3306,
+"stock_rs": 2.3305,
 "stock_rs_up": true,
 "stock_rs_days": 250,
 "board": "NYSE",
@@ -20328,7 +20328,7 @@
 "theme_rs": -8.4224,
 "td_score": 2,
 "aligned": true,
-"rs_rating": 48,
+"rs_rating": 47,
 "sector_pct": 61.0,
 "theme_pct": 9.0
 },
@@ -20365,7 +20365,7 @@
 "cup_handle": true,
 "cup_depth": 37.6,
 "rs_bench": "XLF",
-"stock_rs": 17.8189,
+"stock_rs": 17.8188,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "board": "NYSE",
@@ -20533,7 +20533,7 @@
 "cup_handle": false,
 "cup_depth": 47.0,
 "rs_bench": "XLK",
-"stock_rs": 86.9097,
+"stock_rs": 86.9098,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "board": "NYSE",
@@ -20605,10 +20605,10 @@
 "sector_rs": -4.6557,
 "sector_rs_up": false,
 "theme": "IYT",
-"theme_rs": -2.0776,
+"theme_rs": -2.0775,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 32,
+"rs_rating": 31,
 "sector_pct": 28.0,
 "theme_pct": 39.0
 },
@@ -21218,7 +21218,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "XRT",
 "theme_rs": 5.8519,
@@ -21317,7 +21317,7 @@
 "cup_handle": null,
 "cup_depth": null,
 "rs_bench": "XLK",
-"stock_rs": 15.8642,
+"stock_rs": 15.8643,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "board": "Nasdaq",
@@ -21560,7 +21560,7 @@
 "theme_rs": -26.2887,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 37,
+"rs_rating": 36,
 "sector_pct": 6.0,
 "theme_pct": 4.0
 },
@@ -21877,7 +21877,7 @@
 "cup_handle": null,
 "cup_depth": null,
 "rs_bench": "XLI",
-"stock_rs": -2.7973,
+"stock_rs": -2.7972,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "board": "Nasdaq",
@@ -22114,7 +22114,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": null,
 "theme_rs": null,
@@ -22338,7 +22338,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "PEJ",
 "theme_rs": 9.9791,
@@ -22661,7 +22661,7 @@
 "cup_handle": false,
 "cup_depth": 76.1,
 "rs_bench": "XLK",
-"stock_rs": 85.3216,
+"stock_rs": 85.3217,
 "stock_rs_up": true,
 "stock_rs_days": 250,
 "board": "Nasdaq",
@@ -22738,7 +22738,7 @@
 "aligned": true,
 "rs_rating": 83,
 "sector_pct": 61.0,
-"theme_pct": 20.0
+"theme_pct": 26.0
 },
 {
 "symbol": "RSI",
@@ -22786,7 +22786,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "PEJ",
 "theme_rs": 9.9791,
@@ -22962,7 +22962,7 @@
 "aligned": false,
 "rs_rating": 16,
 "sector_pct": 61.0,
-"theme_pct": 20.0
+"theme_pct": 26.0
 },
 {
 "symbol": "AORT",
@@ -23122,13 +23122,13 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": null,
 "theme_rs": null,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 35,
+"rs_rating": 34,
 "sector_pct": 55.0,
 "theme_pct": null
 },
@@ -23186,7 +23186,7 @@
 "aligned": false,
 "rs_rating": 5,
 "sector_pct": 61.0,
-"theme_pct": 20.0
+"theme_pct": 26.0
 },
 {
 "symbol": "REZI",
@@ -23346,7 +23346,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "XRT",
 "theme_rs": 5.8519,
@@ -23744,7 +23744,7 @@
 "theme_rs": null,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 43,
+"rs_rating": 42,
 "sector_pct": 28.0,
 "theme_pct": null
 },
@@ -23800,7 +23800,7 @@
 "theme_rs": null,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 50,
+"rs_rating": 49,
 "sector_pct": 28.0,
 "theme_pct": null
 },
@@ -24018,13 +24018,13 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "XRT",
 "theme_rs": 5.8519,
 "td_score": 3,
 "aligned": true,
-"rs_rating": 68,
+"rs_rating": 67,
 "sector_pct": 55.0,
 "theme_pct": 64.0
 },
@@ -24117,7 +24117,7 @@
 "cup_handle": false,
 "cup_depth": 51.8,
 "rs_bench": "XLI",
-"stock_rs": 15.2298,
+"stock_rs": 15.2299,
 "stock_rs_up": true,
 "stock_rs_days": 250,
 "board": "NYSE",
@@ -24152,7 +24152,7 @@
 "status": "exited",
 "exit_date": "2025-11-24",
 "exit_price": 36.38,
-"close": 31.13,
+"close": 31.9,
 "ret": -0.0504,
 "peak": 0.1397,
 "weeks": 16,
@@ -24164,8 +24164,8 @@
 "add_price": null,
 "add_sma": null,
 "test_week": "2025-10-24",
-"ema9": 31.4264,
-"ema21": 31.9659,
+"ema9": 31.5211,
+"ema21": 31.9599,
 "sma30": 37.3217,
 "value_cr": 9.3607,
 "cup_clean": null,
@@ -24192,9 +24192,9 @@
 "theme_rs": -5.9854,
 "td_score": 1,
 "aligned": false,
-"rs_rating": 24,
+"rs_rating": 30,
 "sector_pct": 61.0,
-"theme_pct": 20.0
+"theme_pct": 26.0
 },
 {
 "symbol": "XYL",
@@ -24528,7 +24528,7 @@
 "theme_rs": -7.6024,
 "td_score": 2,
 "aligned": true,
-"rs_rating": 48,
+"rs_rating": 47,
 "sector_pct": 61.0,
 "theme_pct": 12.0
 },
@@ -24634,10 +24634,10 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "IYT",
-"theme_rs": -2.0776,
+"theme_rs": -2.0775,
 "td_score": 1,
 "aligned": false,
 "rs_rating": 19,
@@ -24690,7 +24690,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "PEJ",
 "theme_rs": 9.9791,
@@ -24752,7 +24752,7 @@
 "theme_rs": -7.1774,
 "td_score": 0,
 "aligned": false,
-"rs_rating": 41,
+"rs_rating": 40,
 "sector_pct": 28.0,
 "theme_pct": 17.0
 },
@@ -24957,7 +24957,7 @@
 "cup_handle": false,
 "cup_depth": 34.2,
 "rs_bench": "XLF",
-"stock_rs": -26.2751,
+"stock_rs": -26.2752,
 "stock_rs_up": true,
 "stock_rs_days": 250,
 "board": "NYSE",
@@ -24978,7 +24978,7 @@
 "aligned": false,
 "rs_rating": 13,
 "sector_pct": 61.0,
-"theme_pct": 20.0
+"theme_pct": 26.0
 },
 {
 "symbol": "SGHC",
@@ -25026,13 +25026,13 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": "PEJ",
 "theme_rs": 9.9791,
 "td_score": 3,
 "aligned": true,
-"rs_rating": 38,
+"rs_rating": 37,
 "sector_pct": 55.0,
 "theme_pct": 77.0
 },
@@ -25250,7 +25250,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "sector_rs_up": true,
 "theme": null,
 "theme_rs": null,
@@ -25349,7 +25349,7 @@
 "cup_handle": true,
 "cup_depth": 53.1,
 "rs_bench": "XLF",
-"stock_rs": -3.2347,
+"stock_rs": -3.2348,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "board": "Nasdaq",
@@ -25591,7 +25591,7 @@
 "since_pct": -0.1371,
 "value_cr": 298.2761,
 "rs_bench": "XLF",
-"stock_rs": 24.3228,
+"stock_rs": 24.3227,
 "stock_rs_up": true,
 "stock_rs_days": 250,
 "name": "ICICI Bank Limited Common Stock",
@@ -25657,7 +25657,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 84
 },
 {
@@ -25850,7 +25850,7 @@
 {
 "symbol": "CRDO",
 "close": 92.63,
-"value_cr": 947.8984,
+"value_cr": 948.2328,
 "first": "2022-01-27",
 "kind": "WS",
 "period": "2026-12-11",
@@ -25907,12 +25907,12 @@
 "sector_index": "XLK",
 "sector_tag": "weak",
 "sector_rs": -10.1483,
-"rs_rating": 85
+"rs_rating": 84
 },
 {
 "symbol": "NOW",
 "close": 75.91,
-"value_cr": 1613.5488,
+"value_cr": 1613.9086,
 "first": "2012-06-29",
 "kind": "WS",
 "period": "2026-12-11",
@@ -25960,7 +25960,7 @@
 "atl": false,
 "long_cup": true,
 "rs_bench": "XLK",
-"stock_rs": -45.2822,
+"stock_rs": -45.2821,
 "stock_rs_up": true,
 "stock_rs_days": 250,
 "name": "Innodata Inc.",
@@ -26129,7 +26129,7 @@
 {
 "symbol": "AXTI",
 "close": 35.26,
-"value_cr": 293.2876,
+"value_cr": 293.5029,
 "first": "1998-05-21",
 "kind": "WS",
 "period": "2026-12-11",
@@ -26191,7 +26191,7 @@
 {
 "symbol": "MSTR",
 "close": 53.63,
-"value_cr": 2577.4337,
+"value_cr": 2578.5026,
 "first": "1998-06-11",
 "kind": "WS",
 "period": "2026-12-11",
@@ -26222,7 +26222,7 @@
 {
 "symbol": "ORCL",
 "close": 112.42,
-"value_cr": 4004.667,
+"value_cr": 4005.6844,
 "first": "1986-03-12",
 "kind": "WS",
 "period": "2026-12-11",
@@ -26253,7 +26253,7 @@
 {
 "symbol": "TSM",
 "close": 333.4,
-"value_cr": 5742.6211,
+"value_cr": 5743.9764,
 "first": "1997-10-09",
 "kind": "WS",
 "period": "2026-12-11",
@@ -26496,7 +26496,7 @@
 "sector_index": "XLE",
 "sector_tag": "weak",
 "sector_rs": 12.7687,
-"rs_rating": 63
+"rs_rating": 62
 },
 {
 "symbol": "SLB",
@@ -26704,7 +26704,7 @@
 "atl": false,
 "long_cup": false,
 "rs_bench": "XLE",
-"stock_rs": 6.2522,
+"stock_rs": 6.2523,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "name": "SM Energy Company Common Stock",
@@ -26744,7 +26744,7 @@
 "sector_index": "XLE",
 "sector_tag": "weak",
 "sector_rs": 12.7687,
-"rs_rating": 43
+"rs_rating": 42
 },
 {
 "symbol": "PBR",
@@ -26797,7 +26797,7 @@
 "atl": false,
 "long_cup": false,
 "rs_bench": "XLE",
-"stock_rs": -48.4347,
+"stock_rs": -48.4346,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "name": "Gulfport Energy Corporation Common Shares",
@@ -26828,7 +26828,7 @@
 "atl": false,
 "long_cup": false,
 "rs_bench": "XLE",
-"stock_rs": -8.0089,
+"stock_rs": -8.0088,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "name": "TotalEnergies SE Ordinary Shares",
@@ -26952,7 +26952,7 @@
 "atl": false,
 "long_cup": true,
 "rs_bench": "XLI",
-"stock_rs": -20.8883,
+"stock_rs": -20.8882,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "name": "Eastman Chemical Company Common Stock",
@@ -26992,7 +26992,7 @@
 "sector_index": "XLI",
 "sector_tag": "mixed",
 "sector_rs": -4.6557,
-"rs_rating": 29
+"rs_rating": 28
 },
 {
 "symbol": "ALB",
@@ -27333,7 +27333,7 @@
 "sector_index": "XLI",
 "sector_tag": "mixed",
 "sector_rs": -4.6557,
-"rs_rating": 37
+"rs_rating": 36
 },
 {
 "symbol": "CE",
@@ -27364,7 +27364,7 @@
 "sector_index": "XLI",
 "sector_tag": "mixed",
 "sector_rs": -4.6557,
-"rs_rating": 47
+"rs_rating": 46
 },
 {
 "symbol": "CF",
@@ -27386,7 +27386,7 @@
 "atl": false,
 "long_cup": false,
 "rs_bench": "XLI",
-"stock_rs": 26.4888,
+"stock_rs": 26.4889,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "name": "CF Industries Holdings, Inc. Common Stock",
@@ -27524,7 +27524,7 @@
 {
 "symbol": "FCX",
 "close": 48.11,
-"value_cr": 846.1297,
+"value_cr": 846.1639,
 "first": "1995-07-10",
 "kind": "WS",
 "period": "2026-12-11",
@@ -27581,7 +27581,7 @@
 "sector_index": "XLB",
 "sector_tag": "mixed",
 "sector_rs": -1.1298,
-"rs_rating": 40
+"rs_rating": 39
 },
 {
 "symbol": "SA",
@@ -27772,7 +27772,7 @@
 {
 "symbol": "UBER",
 "close": 58.3,
-"value_cr": 1402.1305,
+"value_cr": 1402.5517,
 "first": "2019-05-10",
 "kind": "WS",
 "period": "2026-12-11",
@@ -27797,7 +27797,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 13
 },
 {
@@ -27828,7 +27828,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 4
 },
 {
@@ -27859,7 +27859,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 4
 },
 {
@@ -27890,7 +27890,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 16
 },
 {
@@ -27921,7 +27921,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 25
 },
 {
@@ -27952,7 +27952,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 6
 },
 {
@@ -27983,7 +27983,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 20
 },
 {
@@ -28014,7 +28014,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 60
 },
 {
@@ -28045,7 +28045,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 20
 },
 {
@@ -28076,7 +28076,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 13
 },
 {
@@ -28107,7 +28107,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 2
 },
 {
@@ -28138,7 +28138,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 30
 },
 {
@@ -28169,7 +28169,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 63
 },
 {
@@ -28200,7 +28200,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 62
 },
 {
@@ -28231,7 +28231,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 72
 },
 {
@@ -28262,8 +28262,8 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
-"rs_rating": 57
+"sector_rs": 4.844,
+"rs_rating": 56
 },
 {
 "symbol": "INVX",
@@ -28293,7 +28293,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 45
 },
 {
@@ -28324,13 +28324,13 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 12
 },
 {
 "symbol": "BABA",
 "close": 82.92,
-"value_cr": 920.0725,
+"value_cr": 920.6347,
 "first": "2014-09-19",
 "kind": "WS",
 "period": "2026-12-11",
@@ -28355,7 +28355,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 5
 },
 {
@@ -28386,7 +28386,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 70
 },
 {
@@ -28417,7 +28417,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 76
 },
 {
@@ -28448,7 +28448,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 6
 },
 {
@@ -28479,7 +28479,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 5
 },
 {
@@ -28510,7 +28510,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 60
 },
 {
@@ -28541,7 +28541,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 48
 },
 {
@@ -28572,8 +28572,8 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
-"rs_rating": 26
+"sector_rs": 4.844,
+"rs_rating": 25
 },
 {
 "symbol": "DAKT",
@@ -28603,7 +28603,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 16
 },
 {
@@ -28634,7 +28634,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 12
 },
 {
@@ -28665,7 +28665,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 18
 },
 {
@@ -28696,7 +28696,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 63
 },
 {
@@ -28727,7 +28727,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 11
 },
 {
@@ -28763,8 +28763,8 @@
 },
 {
 "symbol": "BCAT",
-"close": 11.74,
-"value_cr": 9.5308,
+"close": 11.93,
+"value_cr": 9.605,
 "first": "2020-09-25",
 "kind": "WS",
 "period": "2026-12-11",
@@ -28790,7 +28790,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 22
+"rs_rating": 24
 },
 {
 "symbol": "FHB",
@@ -28821,7 +28821,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 21
+"rs_rating": 20
 },
 {
 "symbol": "NBHC",
@@ -28950,7 +28950,7 @@
 {
 "symbol": "IREN",
 "close": 12.29,
-"value_cr": 1152.5446,
+"value_cr": 1153.1174,
 "first": "2021-11-17",
 "kind": "WS",
 "period": "2026-12-11",
@@ -29069,12 +29069,12 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 31
+"rs_rating": 30
 },
 {
 "symbol": "WULF",
 "close": 10.06,
-"value_cr": 533.5993,
+"value_cr": 533.667,
 "first": "1994-04-05",
 "kind": "WS",
 "period": "2026-12-11",
@@ -29184,7 +29184,7 @@
 "atl": false,
 "long_cup": true,
 "rs_bench": "XLF",
-"stock_rs": -15.9373,
+"stock_rs": -15.9374,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "name": "First Merchants Corporation",
@@ -29246,7 +29246,7 @@
 "atl": false,
 "long_cup": true,
 "rs_bench": "XLF",
-"stock_rs": -33.1978,
+"stock_rs": -33.1979,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "name": "Moelis & Company Class A Common Stock",
@@ -29494,7 +29494,7 @@
 "atl": false,
 "long_cup": true,
 "rs_bench": "XLF",
-"stock_rs": -18.3422,
+"stock_rs": -18.3423,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "name": "First Financial Bankshares, Inc.",
@@ -29658,7 +29658,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 34
+"rs_rating": 33
 },
 {
 "symbol": "FBP",
@@ -29680,7 +29680,7 @@
 "atl": false,
 "long_cup": true,
 "rs_bench": "XLF",
-"stock_rs": -1.6356,
+"stock_rs": -1.6357,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "name": "First BanCorp. New Common Stock",
@@ -29835,7 +29835,7 @@
 "atl": false,
 "long_cup": true,
 "rs_bench": "XLF",
-"stock_rs": -8.9887,
+"stock_rs": -8.9888,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "name": "ServisFirst Bancshares, Inc. Common Stock",
@@ -29875,7 +29875,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 34
+"rs_rating": 33
 },
 {
 "symbol": "FBK",
@@ -29968,7 +29968,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 47
+"rs_rating": 46
 },
 {
 "symbol": "HBAN",
@@ -29990,7 +29990,7 @@
 "atl": false,
 "long_cup": true,
 "rs_bench": "XLF",
-"stock_rs": -26.8294,
+"stock_rs": -26.8295,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "name": "Huntington Bancshares Incorporated",
@@ -30066,7 +30066,7 @@
 {
 "symbol": "BAC",
 "close": 44.78,
-"value_cr": 2097.3663,
+"value_cr": 2097.4102,
 "first": "1973-02-21",
 "kind": "WS",
 "period": "2026-12-11",
@@ -30123,7 +30123,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 48
+"rs_rating": 47
 },
 {
 "symbol": "BXSL",
@@ -30145,7 +30145,7 @@
 "atl": true,
 "long_cup": false,
 "rs_bench": "XLF",
-"stock_rs": -21.0556,
+"stock_rs": -21.0557,
 "stock_rs_up": true,
 "stock_rs_days": 250,
 "name": "Blackstone Secured Lending Fund Common Shares of Beneficial Interest",
@@ -30158,8 +30158,8 @@
 },
 {
 "symbol": "ETY",
-"close": 12.45,
-"value_cr": 6.1612,
+"close": 12.75,
+"value_cr": 6.2439,
 "first": "2006-11-28",
 "kind": "WS",
 "period": "2026-12-11",
@@ -30185,7 +30185,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 23
+"rs_rating": 26
 },
 {
 "symbol": "NNI",
@@ -30402,7 +30402,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 28
+"rs_rating": 27
 },
 {
 "symbol": "TRMK",
@@ -30433,7 +30433,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 36
+"rs_rating": 35
 },
 {
 "symbol": "AUB",
@@ -30548,7 +30548,7 @@
 "atl": false,
 "long_cup": false,
 "rs_bench": "XLF",
-"stock_rs": -6.3359,
+"stock_rs": -6.336,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "name": "Heritage Financial Corporation",
@@ -30588,7 +30588,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 32
+"rs_rating": 31
 },
 {
 "symbol": "HTB",
@@ -30681,7 +30681,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 24
+"rs_rating": 23
 },
 {
 "symbol": "TOWN",
@@ -30712,7 +30712,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 29
+"rs_rating": 28
 },
 {
 "symbol": "WAL",
@@ -30903,7 +30903,7 @@
 {
 "symbol": "BMNR",
 "close": 10.66,
-"value_cr": 527.3668,
+"value_cr": 527.6169,
 "first": "2025-06-05",
 "kind": "WS",
 "period": "2026-12-11",
@@ -30960,7 +30960,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 28
+"rs_rating": 27
 },
 {
 "symbol": "CBAN",
@@ -30982,7 +30982,7 @@
 "atl": false,
 "long_cup": false,
 "rs_bench": "XLF",
-"stock_rs": -7.5756,
+"stock_rs": -7.5757,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "name": "Colony Bankcorp, Inc. Common Stock",
@@ -30991,7 +30991,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 35
+"rs_rating": 34
 },
 {
 "symbol": "MCB",
@@ -31058,7 +31058,7 @@
 {
 "symbol": "CRCL",
 "close": 40.71,
-"value_cr": 523.8825,
+"value_cr": 524.23,
 "first": "2025-06-05",
 "kind": "WS",
 "period": "2026-12-11",
@@ -31199,7 +31199,7 @@
 "atl": false,
 "long_cup": false,
 "rs_bench": "XLF",
-"stock_rs": -12.6111,
+"stock_rs": -12.6112,
 "stock_rs_up": true,
 "stock_rs_days": 250,
 "name": "MGIC Investment Corporation Common Stock",
@@ -31301,7 +31301,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 29
+"rs_rating": 28
 },
 {
 "symbol": "FIBK",
@@ -31456,7 +31456,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 16
+"rs_rating": 15
 },
 {
 "symbol": "DEA",
@@ -31518,7 +31518,7 @@
 "sector_index": "XLRE",
 "sector_tag": "mixed",
 "sector_rs": 7.7142,
-"rs_rating": 22
+"rs_rating": 21
 },
 {
 "symbol": "CDP",
@@ -31642,7 +31642,7 @@
 "sector_index": "XLP",
 "sector_tag": "leading",
 "sector_rs": 13.0446,
-"rs_rating": 38
+"rs_rating": 37
 },
 {
 "symbol": "ADM",
@@ -31678,7 +31678,7 @@
 {
 "symbol": "GIS",
 "close": 30.29,
-"value_cr": 320.5528,
+"value_cr": 320.5726,
 "first": "1980-03-17",
 "kind": "WS",
 "period": "2026-12-11",
@@ -31735,7 +31735,7 @@
 "sector_index": "XLP",
 "sector_tag": "leading",
 "sector_rs": 13.0446,
-"rs_rating": 42
+"rs_rating": 41
 },
 {
 "symbol": "FRNM",
@@ -31797,7 +31797,7 @@
 "sector_index": "XLV",
 "sector_tag": "leading",
 "sector_rs": 25.5167,
-"rs_rating": 36
+"rs_rating": 35
 },
 {
 "symbol": "FMS",
@@ -31864,7 +31864,7 @@
 {
 "symbol": "HIMS",
 "close": 12.45,
-"value_cr": 157.6126,
+"value_cr": 157.6434,
 "first": "2019-09-13",
 "kind": "WS",
 "period": "2026-12-11",
@@ -31921,7 +31921,7 @@
 "sector_index": "XLV",
 "sector_tag": "leading",
 "sector_rs": 25.5167,
-"rs_rating": 32
+"rs_rating": 31
 },
 {
 "symbol": "INMD",
@@ -31952,7 +31952,7 @@
 "sector_index": "XLV",
 "sector_tag": "leading",
 "sector_rs": 25.5167,
-"rs_rating": 25
+"rs_rating": 24
 },
 {
 "symbol": "DVA",
@@ -32049,8 +32049,8 @@
 },
 {
 "symbol": "TXCP",
-"close": 82.01,
-"value_cr": 42.8866,
+"close": 82.65,
+"value_cr": 43.4996,
 "first": "2003-08-13",
 "kind": "WS",
 "period": "2026-12-11",
@@ -32067,7 +32067,7 @@
 "atl": false,
 "long_cup": false,
 "rs_bench": "^GSPC",
-"stock_rs": -15.3123,
+"stock_rs": -16.2122,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "name": "Texas Capital Bancshares, Inc. Common Stock",
@@ -32076,7 +32076,7 @@
 "sector_index": null,
 "sector_tag": null,
 "sector_rs": null,
-"rs_rating": 27
+"rs_rating": 30
 },
 {
 "symbol": "IBOC",
@@ -32207,7 +32207,7 @@
 {
 "symbol": "NOW",
 "close": 75.91,
-"value_cr": 1613.5488,
+"value_cr": 1613.9086,
 "first": "2012-06-29",
 "kind": "DS",
 "period": "2026-12-16",
@@ -32362,7 +32362,7 @@
 {
 "symbol": "NVDA",
 "close": 123.28,
-"value_cr": 46474.9483,
+"value_cr": 46496.5088,
 "first": "1999-01-22",
 "kind": "DS",
 "period": "2026-12-16",
@@ -32658,7 +32658,7 @@
 "atl": false,
 "long_cup": false,
 "rs_bench": "XLE",
-"stock_rs": -48.4347,
+"stock_rs": -48.4346,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "name": "Gulfport Energy Corporation Common Shares",
@@ -32689,7 +32689,7 @@
 "atl": false,
 "long_cup": false,
 "rs_bench": "XLE",
-"stock_rs": -8.0089,
+"stock_rs": -8.0088,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "name": "TotalEnergies SE Ordinary Shares",
@@ -32760,7 +32760,7 @@
 "sector_index": "XLE",
 "sector_tag": "weak",
 "sector_rs": 12.7687,
-"rs_rating": 43
+"rs_rating": 42
 },
 {
 "symbol": "SM",
@@ -32782,7 +32782,7 @@
 "atl": false,
 "long_cup": false,
 "rs_bench": "XLE",
-"stock_rs": 6.2522,
+"stock_rs": 6.2523,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "name": "SM Energy Company Common Stock",
@@ -32920,7 +32920,7 @@
 {
 "symbol": "DVN",
 "close": 39.43,
-"value_cr": 559.1419,
+"value_cr": 559.3031,
 "first": "1985-07-22",
 "kind": "DS",
 "period": "2026-12-16",
@@ -32946,7 +32946,7 @@
 "sector_index": "XLE",
 "sector_tag": "weak",
 "sector_rs": 12.7687,
-"rs_rating": 66
+"rs_rating": 65
 },
 {
 "symbol": "EQT",
@@ -32977,7 +32977,7 @@
 "sector_index": "XLE",
 "sector_tag": "weak",
 "sector_rs": 12.7687,
-"rs_rating": 26
+"rs_rating": 25
 },
 {
 "symbol": "SLB",
@@ -33039,7 +33039,7 @@
 "sector_index": "XLE",
 "sector_tag": "weak",
 "sector_rs": 12.7687,
-"rs_rating": 63
+"rs_rating": 62
 },
 {
 "symbol": "VNOM",
@@ -33132,7 +33132,7 @@
 "sector_index": "XLE",
 "sector_tag": "weak",
 "sector_rs": 12.7687,
-"rs_rating": 24
+"rs_rating": 23
 },
 {
 "symbol": "IMO",
@@ -33216,7 +33216,7 @@
 "atl": false,
 "long_cup": false,
 "rs_bench": "XLE",
-"stock_rs": 10.8116,
+"stock_rs": 10.8117,
 "stock_rs_up": true,
 "stock_rs_days": 250,
 "name": "Cenovus Energy Inc Common Stock",
@@ -33380,7 +33380,7 @@
 "sector_index": "XLI",
 "sector_tag": "mixed",
 "sector_rs": -4.6557,
-"rs_rating": 47
+"rs_rating": 46
 },
 {
 "symbol": "MRTN",
@@ -33411,7 +33411,7 @@
 "sector_index": "XLI",
 "sector_tag": "mixed",
 "sector_rs": -4.6557,
-"rs_rating": 43
+"rs_rating": 42
 },
 {
 "symbol": "SAIA",
@@ -33442,7 +33442,7 @@
 "sector_index": "XLI",
 "sector_tag": "mixed",
 "sector_rs": -4.6557,
-"rs_rating": 29
+"rs_rating": 28
 },
 {
 "symbol": "CBT",
@@ -33473,7 +33473,7 @@
 "sector_index": "XLI",
 "sector_tag": "mixed",
 "sector_rs": -4.6557,
-"rs_rating": 39
+"rs_rating": 38
 },
 {
 "symbol": "DOW",
@@ -33597,7 +33597,7 @@
 "sector_index": "XLI",
 "sector_tag": "mixed",
 "sector_rs": -4.6557,
-"rs_rating": 37
+"rs_rating": 36
 },
 {
 "symbol": "THO",
@@ -33650,7 +33650,7 @@
 "atl": false,
 "long_cup": false,
 "rs_bench": "XLI",
-"stock_rs": 26.4888,
+"stock_rs": 26.4889,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "name": "CF Industries Holdings, Inc. Common Stock",
@@ -33690,7 +33690,7 @@
 "sector_index": "XLI",
 "sector_tag": "mixed",
 "sector_rs": -4.6557,
-"rs_rating": 34
+"rs_rating": 33
 },
 {
 "symbol": "ODFL",
@@ -33774,7 +33774,7 @@
 "atl": false,
 "long_cup": false,
 "rs_bench": "XLI",
-"stock_rs": 3.0059,
+"stock_rs": 3.006,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "name": "J.B. Hunt Transport Services, Inc.",
@@ -34000,7 +34000,7 @@
 "sector_index": "XLI",
 "sector_tag": "mixed",
 "sector_rs": -4.6557,
-"rs_rating": 34
+"rs_rating": 33
 },
 {
 "symbol": "LSTR",
@@ -34031,7 +34031,7 @@
 "sector_index": "XLI",
 "sector_tag": "mixed",
 "sector_rs": -4.6557,
-"rs_rating": 48
+"rs_rating": 47
 },
 {
 "symbol": "MBUU",
@@ -34098,7 +34098,7 @@
 {
 "symbol": "BA",
 "close": 150.52,
-"value_cr": 1245.085,
+"value_cr": 1245.4153,
 "first": "1962-01-02",
 "kind": "DS",
 "period": "2026-12-16",
@@ -34248,7 +34248,7 @@
 "sector_index": "XLI",
 "sector_tag": "mixed",
 "sector_rs": -4.6557,
-"rs_rating": 36
+"rs_rating": 35
 },
 {
 "symbol": "CC",
@@ -34456,7 +34456,7 @@
 "atl": false,
 "long_cup": false,
 "rs_bench": "XLI",
-"stock_rs": -23.2345,
+"stock_rs": -23.2344,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "name": "Werner Enterprises, Inc.",
@@ -34774,7 +34774,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 41
 },
 {
@@ -34805,7 +34805,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 12
 },
 {
@@ -34836,7 +34836,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 18
 },
 {
@@ -34867,7 +34867,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 51
 },
 {
@@ -34898,7 +34898,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 12
 },
 {
@@ -34929,7 +34929,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 59
 },
 {
@@ -34960,7 +34960,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 86
 },
 {
@@ -34991,7 +34991,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 1
 },
 {
@@ -35022,13 +35022,13 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 11
 },
 {
 "symbol": "BBWI",
 "close": 14.77,
-"value_cr": 134.7652,
+"value_cr": 134.7744,
 "first": "1982-04-01",
 "kind": "DS",
 "period": "2026-12-16",
@@ -35053,7 +35053,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 15
 },
 {
@@ -35084,7 +35084,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 23
 },
 {
@@ -35115,7 +35115,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 6
 },
 {
@@ -35146,7 +35146,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 8
 },
 {
@@ -35177,7 +35177,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 4
 },
 {
@@ -35208,13 +35208,13 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 8
 },
 {
 "symbol": "LEN",
 "close": 69.93,
-"value_cr": 339.033,
+"value_cr": 339.4836,
 "first": "1980-03-17",
 "kind": "DS",
 "period": "2026-12-16",
@@ -35239,7 +35239,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 7
 },
 {
@@ -35270,7 +35270,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 2
 },
 {
@@ -35301,7 +35301,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 5
 },
 {
@@ -35332,7 +35332,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 5
 },
 {
@@ -35363,7 +35363,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 6
 },
 {
@@ -35394,7 +35394,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 16
 },
 {
@@ -35425,7 +35425,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 63
 },
 {
@@ -35456,7 +35456,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 75
 },
 {
@@ -35487,7 +35487,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 8
 },
 {
@@ -35518,7 +35518,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 2
 },
 {
@@ -35549,7 +35549,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 2
 },
 {
@@ -35580,7 +35580,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 4
 },
 {
@@ -35611,7 +35611,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 12
 },
 {
@@ -35642,13 +35642,13 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
-"rs_rating": 27
+"sector_rs": 4.844,
+"rs_rating": 26
 },
 {
 "symbol": "QXO",
 "close": 10.21,
-"value_cr": 210.4161,
+"value_cr": 210.4238,
 "first": "2012-04-17",
 "kind": "DS",
 "period": "2026-12-16",
@@ -35673,7 +35673,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 4
 },
 {
@@ -35704,7 +35704,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 23
 },
 {
@@ -35735,7 +35735,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 68
 },
 {
@@ -35766,7 +35766,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 3
 },
 {
@@ -35797,7 +35797,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 21
 },
 {
@@ -35828,8 +35828,8 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
-"rs_rating": 42
+"sector_rs": 4.844,
+"rs_rating": 41
 },
 {
 "symbol": "CMPR",
@@ -35859,7 +35859,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 10
 },
 {
@@ -35890,7 +35890,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 6
 },
 {
@@ -35921,7 +35921,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 80
 },
 {
@@ -35952,7 +35952,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 45
 },
 {
@@ -35983,7 +35983,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 3
 },
 {
@@ -36014,7 +36014,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 42
 },
 {
@@ -36045,7 +36045,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 9
 },
 {
@@ -36099,7 +36099,7 @@
 "atl": false,
 "long_cup": true,
 "rs_bench": "XLF",
-"stock_rs": -7.5756,
+"stock_rs": -7.5757,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "name": "Colony Bankcorp, Inc. Common Stock",
@@ -36108,7 +36108,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 35
+"rs_rating": 34
 },
 {
 "symbol": "BOKF",
@@ -36294,7 +36294,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 31
+"rs_rating": 30
 },
 {
 "symbol": "TRMK",
@@ -36325,7 +36325,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 36
+"rs_rating": 35
 },
 {
 "symbol": "HOPE",
@@ -36356,7 +36356,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 34
+"rs_rating": 33
 },
 {
 "symbol": "AUB",
@@ -36480,7 +36480,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 32
+"rs_rating": 31
 },
 {
 "symbol": "FIBK",
@@ -36533,7 +36533,7 @@
 "atl": false,
 "long_cup": true,
 "rs_bench": "XLF",
-"stock_rs": -6.3359,
+"stock_rs": -6.336,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "name": "Heritage Financial Corporation",
@@ -36573,7 +36573,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 47
+"rs_rating": 46
 },
 {
 "symbol": "RNST",
@@ -36702,7 +36702,7 @@
 {
 "symbol": "BAC",
 "close": 44.78,
-"value_cr": 2097.3663,
+"value_cr": 2097.4102,
 "first": "1973-02-21",
 "kind": "DS",
 "period": "2026-12-16",
@@ -36826,7 +36826,7 @@
 {
 "symbol": "BCS",
 "close": 19.83,
-"value_cr": 124.2661,
+"value_cr": 124.2859,
 "first": "1986-09-09",
 "kind": "DS",
 "period": "2026-12-16",
@@ -36883,7 +36883,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 28
+"rs_rating": 27
 },
 {
 "symbol": "EFSC",
@@ -36945,7 +36945,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 46
+"rs_rating": 45
 },
 {
 "symbol": "SFNC",
@@ -37069,7 +37069,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 29
+"rs_rating": 28
 },
 {
 "symbol": "CFG",
@@ -37122,7 +37122,7 @@
 "atl": false,
 "long_cup": true,
 "rs_bench": "XLF",
-"stock_rs": -8.9887,
+"stock_rs": -8.9888,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "name": "ServisFirst Bancshares, Inc. Common Stock",
@@ -37193,7 +37193,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 47
+"rs_rating": 46
 },
 {
 "symbol": "UMBF",
@@ -37246,7 +37246,7 @@
 "atl": false,
 "long_cup": true,
 "rs_bench": "XLF",
-"stock_rs": -15.1044,
+"stock_rs": -15.1045,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "name": "NatWest Group plc American Depositary Shares, (each representing two (2) Ordinary Shares)",
@@ -37255,7 +37255,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 25
+"rs_rating": 24
 },
 {
 "symbol": "AROW",
@@ -37317,7 +37317,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 34
+"rs_rating": 33
 },
 {
 "symbol": "GL",
@@ -37348,7 +37348,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 48
+"rs_rating": 47
 },
 {
 "symbol": "AXP",
@@ -37472,7 +37472,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 24
+"rs_rating": 23
 },
 {
 "symbol": "HTH",
@@ -37627,7 +37627,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 29
+"rs_rating": 28
 },
 {
 "symbol": "TSLX",
@@ -37649,7 +37649,7 @@
 "atl": false,
 "long_cup": false,
 "rs_bench": "XLF",
-"stock_rs": -26.2751,
+"stock_rs": -26.2752,
 "stock_rs_up": true,
 "stock_rs_days": 250,
 "name": "Sixth Street Specialty Lending, Inc. Common Stock",
@@ -37773,7 +37773,7 @@
 "atl": false,
 "long_cup": false,
 "rs_bench": "XLF",
-"stock_rs": -12.6111,
+"stock_rs": -12.6112,
 "stock_rs_up": true,
 "stock_rs_days": 250,
 "name": "MGIC Investment Corporation Common Stock",
@@ -37817,21 +37817,21 @@
 },
 {
 "symbol": "NVG",
-"close": 10.05,
-"value_cr": 18.8925,
+"close": 10.03,
+"value_cr": 19.1173,
 "first": "2002-09-12",
 "kind": "DS",
-"period": "2026-12-16",
+"period": "2026-12-17",
 "broke": "2026-12-15",
-"close_p": 10.05,
-"low_p": 10.035,
+"close_p": 10.03,
+"low_p": 10.01,
 "old_low": 10.29,
 "low_date": "2026-10-07",
 "base": 48,
 "rally": 0.1322,
-"below_pct": 2.33,
+"below_pct": 2.53,
 "support": 9.68,
-"room_pct": 3.68,
+"room_pct": 3.49,
 "atl": false,
 "long_cup": false,
 "rs_bench": "XLF",
@@ -37999,7 +37999,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 28
+"rs_rating": 27
 },
 {
 "symbol": "TROW",
@@ -38331,7 +38331,7 @@
 "atl": false,
 "long_cup": false,
 "rs_bench": "XLF",
-"stock_rs": -3.4889,
+"stock_rs": -3.489,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "name": "Credit Acceptance Corporation",
@@ -38340,7 +38340,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 41
+"rs_rating": 40
 },
 {
 "symbol": "OPY",
@@ -38469,7 +38469,7 @@
 {
 "symbol": "BX",
 "close": 108.48,
-"value_cr": 495.9869,
+"value_cr": 496.3074,
 "first": "2007-06-22",
 "kind": "DS",
 "period": "2026-12-16",
@@ -38712,25 +38712,25 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 36
+"rs_rating": 35
 },
 {
 "symbol": "RVT",
-"close": 14.73,
-"value_cr": 5.0129,
+"close": 14.95,
+"value_cr": 5.1612,
 "first": "1986-11-19",
 "kind": "DS",
-"period": "2026-12-16",
+"period": "2026-12-17",
 "broke": "2026-12-11",
-"close_p": 14.73,
-"low_p": 14.52,
+"close_p": 14.95,
+"low_p": 14.7369,
 "old_low": 15.62,
 "low_date": "2026-11-20",
 "base": 14,
 "rally": 0.0903,
-"below_pct": 5.7,
-"support": 14.41,
-"room_pct": 2.17,
+"below_pct": 4.29,
+"support": 14.78,
+"room_pct": 1.14,
 "atl": false,
 "long_cup": false,
 "rs_bench": "XLF",
@@ -38743,7 +38743,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 36
+"rs_rating": 38
 },
 {
 "symbol": "APAM",
@@ -38779,7 +38779,7 @@
 {
 "symbol": "CRCL",
 "close": 40.71,
-"value_cr": 523.8825,
+"value_cr": 524.23,
 "first": "2025-06-05",
 "kind": "DS",
 "period": "2026-12-16",
@@ -38836,7 +38836,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 37
+"rs_rating": 36
 },
 {
 "symbol": "SHG",
@@ -39027,7 +39027,7 @@
 {
 "symbol": "GIS",
 "close": 30.29,
-"value_cr": 320.5528,
+"value_cr": 320.5726,
 "first": "1980-03-17",
 "kind": "DS",
 "period": "2026-12-16",
@@ -39213,7 +39213,7 @@
 {
 "symbol": "HIMS",
 "close": 12.45,
-"value_cr": 157.6126,
+"value_cr": 157.6434,
 "first": "2019-09-13",
 "kind": "DS",
 "period": "2026-12-16",
@@ -39270,7 +39270,7 @@
 "sector_index": "XLV",
 "sector_tag": "leading",
 "sector_rs": 25.5167,
-"rs_rating": 32
+"rs_rating": 31
 },
 {
 "symbol": "NGNE",
@@ -39490,57 +39490,26 @@
 "rs_rating": 68
 },
 {
-"symbol": "TXCP",
-"close": 82.01,
-"value_cr": 42.8866,
-"first": "2003-08-13",
-"kind": "DS",
-"period": "2026-12-16",
-"broke": "2026-12-10",
-"close_p": 82.01,
-"low_p": 80.77,
-"old_low": 87.75,
-"low_date": "2026-10-14",
-"base": 40,
-"rally": 0.2083,
-"below_pct": 6.54,
-"support": 76.6,
-"room_pct": 6.6,
-"atl": false,
-"long_cup": false,
-"rs_bench": "^GSPC",
-"stock_rs": -15.3123,
-"stock_rs_up": false,
-"stock_rs_days": 250,
-"name": "Texas Capital Bancshares, Inc. Common Stock",
-"size": "Mid",
-"industry": null,
-"sector_index": null,
-"sector_tag": null,
-"sector_rs": null,
-"rs_rating": 27
-},
-{
 "symbol": "SLTE",
-"close": 10.65,
-"value_cr": 7.6303,
+"close": 10.29,
+"value_cr": 7.7033,
 "first": "2019-07-18",
 "kind": "DS",
-"period": "2026-12-16",
+"period": "2026-12-17",
 "broke": "2026-12-15",
-"close_p": 10.65,
-"low_p": 9.87,
+"close_p": 10.29,
+"low_p": 10.0,
 "old_low": 108.9,
 "low_date": "2026-10-26",
 "base": 35,
 "rally": 0.0826,
-"below_pct": 90.22,
+"below_pct": 90.55,
 "support": null,
 "room_pct": null,
 "atl": true,
 "long_cup": false,
 "rs_bench": "^GSPC",
-"stock_rs": -97.1677,
+"stock_rs": -97.3446,
 "stock_rs_up": false,
 "stock_rs_days": 250,
 "name": "Slate Medicines, Inc.",
@@ -39675,7 +39644,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 84,
 "group": "Marine Transportation",
 "lane": "hold"
@@ -39701,7 +39670,7 @@
 "resistance": 78.53,
 "ath": false,
 "close": 31.85,
-"value_cr": 410.2843,
+"value_cr": 410.3075,
 "name": "SentinelOne, Inc. Class A Common Stock",
 "size": "Large",
 "industry": "Technology",
@@ -39803,7 +39772,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 81,
 "group": "Air Freight/Delivery Services",
 "lane": "mid"
@@ -39995,7 +39964,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 68,
 "group": "Business Services",
 "lane": "hold"
@@ -40283,7 +40252,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 61,
 "group": "Other Specialty Stores",
 "lane": "mid"
@@ -40315,7 +40284,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 63,
 "group": "Restaurants",
 "lane": "hold"
@@ -40347,7 +40316,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 61,
 "group": "Industrial Machinery/Components",
 "lane": "weak"
@@ -40411,7 +40380,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 90,
 "group": "Clothing/Shoe/Accessory Stores",
 "lane": "mid"
@@ -40443,7 +40412,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 79,
 "group": "Other Consumer Services",
 "lane": "weak"
@@ -40475,7 +40444,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 65,
 "group": "Diversified Commercial Services",
 "lane": "hold"
@@ -40507,7 +40476,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 73,
 "group": "Package Goods/Cosmetics",
 "lane": "hold"
@@ -40604,7 +40573,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 31,
+"rs_rating": 30,
 "group": "Life Insurance",
 "lane": "fade"
 },
@@ -40699,7 +40668,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 80,
 "group": "Package Goods/Cosmetics",
 "lane": "hold"
@@ -40860,7 +40829,7 @@
 "sector_index": "XLF",
 "sector_tag": "mixed",
 "sector_rs": 5.4015,
-"rs_rating": 62,
+"rs_rating": 61,
 "group": "Investment Bankers/Brokers/Service",
 "lane": "weak"
 },
@@ -40923,8 +40892,8 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
-"rs_rating": 40,
+"sector_rs": 4.844,
+"rs_rating": 39,
 "group": "Hotels/Resorts",
 "lane": "hold"
 },
@@ -40955,7 +40924,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 57,
 "group": "Services-Misc. Amusement & Recreation",
 "lane": "build"
@@ -40987,7 +40956,7 @@
 "industry": "Consumer Discretionary",
 "sector_index": "XLY",
 "sector_tag": "mixed",
-"sector_rs": 4.8439,
+"sector_rs": 4.844,
 "rs_rating": 76,
 "group": "Hotels/Resorts",
 "lane": "hold"
