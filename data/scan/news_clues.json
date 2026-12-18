@@ -1,7 +1,125 @@
 {
-"generated": "2026-12-17 18:41 UTC",
+"generated": "2026-12-18 08:17 UTC",
 "method": "News clues: government / regulator actions that can move a whole industry (22 Nov 2026, Amritpal, after the PSU-bank look-back\nfound the 21 Oct \"FDI cap in PSU banks to 49%\" report a week before the rally: \"add all authentic news clues, especially similar\ntypes as for PSU\").\n\nSources (checked from GitHub Actions 22 Nov 2026):\n  official  RBI press releases + notifications (rbi.org.in RSS); government outlets in Google News (PIB, DD News, News On AIR)\n  reports   Google News RSS, India edition, ONLY from named financial / national outlets (OUTLETS) - shown as \"Report\"\nEvent types searched (TYPES): FDI / foreign-ownership caps, Cabinet approvals and outlays, PLI, anti-dumping / safeguard / customs\nduty, export bans / curbs, minimum import price, bank mergers, privatisation / stake sales, GST rate changes, MSP / FRP,\nDefence Acquisition Council approvals, ethanol blending, RBI rule changes, plus \"government plans / considering\" reports.\nEach item is matched to NSE basic industries by keywords (IND_KEYS). Direction is only marked where the words say it\n(denies / no plan / rollback / ban = negative). Nothing here is a tested signal - it tells you a story exists.\nWrites data/scan/news_clues.json (last 60 days, de-duplicated).",
 "items": [
+{
+"key": "psubankstocksrallyonproposedfdilimithiketo49bankofindiapnbsbigainupto4buysellholdadvice",
+"date": "2026-12-18",
+"title": "PSU Bank stocks rally on proposed FDI limit hike to 49%; Bank of India, PNB, SBI gain up to 4%; buy, sell, hold? Advice",
+"url": "https://news.google.com/rss/articles/CBMilwJBVV95cUxPbnZBNUxnc21Ba2pjT3B2cjY4MWdEQVQ0VUtvc19Ka0xQXzhINzFvY0RUS0RxVUxzTkdSeGNsWVlBQ0VRNEs3NGpIcjhFYUZOVXhkSGw3MnRxRHJqSkkzVHJRQjR0eDgyNXRhdlFoYTlSNG12Q2QtN0NoOEFRb182ajQxZUNIS2FDdFlHMW5ZVGI4ZWQtN3lvek1jbFhDaC0xcVI4bnVPUlZNQUFLWDlTQm4zRHBUUmhwd29idWZDU2YycVpqSDRrVVhoQXpBVU9xOXNuVjV1Q28xLVk3Z0dsYXJER3VZYzNXbHRWUGNaMEtHRkdhcHl0dHluU0dtVWM4Nkl3aWI2QmVUUFFyRW1YVnp3alRidU3SAZwCQVVfeXFMUEROQ0dxaFVzNGwtSGlHNXZ2aWdMQUhNWGM0VDI4bzh0emRsWFFCRjRtOGJJQkdMVUZMRm1icG00Y3E4emNrdWVRRUpIaF8zd1JYbFVFVDBOUWNsTTljZHJ6MGZWemNZY0huYmFJX29WT0tSb0NnUklSM1dBd1ZNS2lkVE0xZl9zUVdyYjJZMzRhMDNFUklFM3RkaHUxX1NRQzl1T0hJTzNGbWJfbzMyWXRpdmJhYU5reG1NZXhXUzhteHBTRUczbnVYdnp3b2dSREd4V3FjNU5VVGVMLWJfNzZ4REtiek5DR0YxZEpEdEVlUTY1VGJuRzBEekctdUhOR3F4WUU0ZUlweDdSVWFRVlJ0U0c4LVJBU2wzX2w?oc=5",
+"source": "Livemint",
+"official": false,
+"type": "FDI / foreign cap",
+"industries": [
+"Public Sector Bank"
+],
+"neg": false
+},
+{
+"key": "psubanksfdilimitgovernmentplanstoraisefdilimitinpublicsectorbanksto49",
+"date": "2026-12-18",
+"title": "PSU Banks FDI Limit: Government Plans To Raise FDI Limit In Public Sector Banks To 49%",
+"url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNbHo3ZEJEZ2FxLWRueFp0ZFBoZ1JPM0dvM3dyTHR6bVA2Wl9yMzhqdVIwbnVyQllJTW5SMndQdGVzejNVWWRsT25DeEFQVnpzb0tWRzM1VS1WVnB1ekRxY0Y4THU5MElWUkJpYnA5dEwwckVsRHpDQW40azN3M0hPZG9VdlJPOWNxRzNmQTI3ZlYtLWpGSWNiMFFZbWw3VnE4VlpWemwwSHQ3LWV5SlJXV2k3UldDRkZxVy1JR3h6SGoxYWpFN1dZ0gHPAUFVX3lxTE45SzY4ZkJmZ0VHR0JXSERlVGZvTDVXN3pjQ1poZ1dvaTNrRGJ3Q1dtUzFKVDRXbDlQMXlKemNXV0hMc2tGRkZ0QWxORkRtN1ZaRDc3NGtreHNfZmphNWt0QU9FZHM1TkNyeWVJSnVJUHYtOS1idUNUdVRqWTBFRjJXY0c5RTVWZTV3MUNvNGRCNkJTUE5HMWtLSElVZ004dVNMWnNSeHk2Y2JVVUhNQ2dCc3Jjc3h2WmhGWTVvby1fVGhOQzRmbElGZ2ZYdXlFcw?oc=5",
+"source": "NDTV Profit",
+"official": false,
+"type": "FDI / foreign cap",
+"industries": [
+"Public Sector Bank"
+],
+"neg": false
+},
+{
+"key": "psubankstocksrallyupto35onproposedfdilimithiketo49sbiamongtopniftygainers",
+"date": "2026-12-18",
+"title": "PSU bank stocks rally up to 3.5% on proposed FDI limit hike to 49%; SBI among top Nifty gainers",
+"url": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxPV29IZWk4Mm1hSFR3SVlsY2VPV3hVaHpFYWduZ2FYcFJTQ2ZiUkFfVDhNeVBrSWdpb21Va1hVOXdIWDRXSWRJbHJOM1Axc29ZbmcxRTZmMU93bTJGb25Xb0QtUHBRZE5qc3JfWVoyRnlwdXNXLWdZWTl5Wk11clBzdVJwc2NqeXQ1X3NLWnJubldCQWFaMDYyNzJjSHVBcFcxLXR3Nndwc0FkeGo2ZS1NOWxEd2ExQ3o0YUl4MHp3bzcxbVZrTEtJT2t1dWp2YmwxU3pBYXhuQk40QWtzTkRqaWtMY0xHbDdvQVVET0dR?oc=5",
+"source": "Moneycontrol.com",
+"official": false,
+"type": "FDI / foreign cap",
+"industries": [
+"Public Sector Bank"
+],
+"neg": false
+},
+{
+"key": "psubankfdihikeremovalofgstarrestpowersonagendaforparliamentswintersession",
+"date": "2026-12-18",
+"title": "PSU bank FDI hike, removal of GST arrest powers on agenda for Parliament's Winter Session",
+"url": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxPcUxLSFlxSVRrMEF6Q2RkMEl3bXJ5dGVYZHV6Tms2ZEdrMGFqMjBtTWEwZ3dkSHhRUzl3Ym1YdmtCUHBmSFZrYkxjVHFCUDhlTHA5S3h3VV9LWHNKS1JZYTNuSlFkd1pfUS1lNGQ4VkJqblRjcFh1a3J5ZlVib3VUMEhQYThWSEFBUGx6VnEyVmlXdVBnLXBWWTRlX1gtbk51WGxMa2NkS2dNUEZ1R3BHNTRVWm0tUjE2U1htakpvNUVaVjZNT0VfRV9STmNWTFFCSVBMUnluWW1ZaVRzMnfSAeMBQVVfeXFMTWo2VVpfTWVHSlJLRUZ5WkRkYUlJcGFFMG9MeHF5eU9MWF8wYVkwLW9sOF9CZjlTRkRMT2dDbjdXbXlkTmRpTE94XzdWdTZFYTZGSXFyVG5tZ19NMEJPR3hjOUNCblVTYkV2eHpuZFRhLWtkRVREYmdSTmRlX1JZX1dwRC10NUs3RmZia1hkRF8zWTBET3RHSFdBX3NYTWk3bG1tRGt2YzlqZS10SE9OT2x2UGc5Rk1Obkc3eFJVa042aEF5RGFhN1liOEc3dDlyb2dhbWdIMnA1U3M0eTBOVWktc0k?oc=5",
+"source": "Moneycontrol.com",
+"official": false,
+"type": "FDI / foreign cap",
+"industries": [
+"Public Sector Bank"
+],
+"neg": false
+},
+{
+"key": "bankingcorporategovernancereformsbillonwintersessionagendagovtlikelytoraisefdicapinpsbsto4",
+"date": "2026-12-18",
+"title": "Banking Corporate Governance Reforms Bill on Winter Session agenda; Govt likely to raise FDI cap in PSBs to 49%",
+"url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxNNXFRLU9iNEdMZ2JyT0paMWdxSlFDaDlpQnM2RkJuV19XVFAwZG1ENHVVcmJyeUhwQlBLeEtzYWxoa3ZUYV9LQmdyRV9LaFJrRi1ocVhhX0NleUxmN2ZGZ1JpZjEtOV9MYzFpamZhVVVhVDFpZGcybmJaSkozay1YXzZmeFpERUpTbHhHbjljMmUySjFqZ3N2cWFDMXdVWnZWMGtNQ1JNQXlWQk0zWmY1SENjNHhRczc1UmN2Z0ZXc0gxajh1RVhsYw?oc=5",
+"source": "Moneycontrol.com",
+"official": false,
+"type": "FDI / foreign cap",
+"industries": [
+"Public Sector Bank"
+],
+"neg": false
+},
+{
+"key": "sbiunionbankniftypsubankindexjumpsover2amidreportonpossiblehikeinforeigninvestmentcap",
+"date": "2026-12-18",
+"title": "SBI, Union Bank: NIFTY PSU Bank index jumps over 2% amid report on possible hike in foreign investment cap",
+"url": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxPcEx6NUI4WGZCYlV3VVdiWlNvUHFuUVVIekxIdFU3VHNEcV9HY293SHFDMTAyZHVMT2ZuTHVSaDJlVF90eHFUWmdVWnY2TlJmWkRjN3U1OVhYQ0ZwdldzRVNYT2RKUnZMbHBQZzNrVGRWQXNCLXlPY19SME5udlU0dk1TRmk2X3RRZXA5OGhmcTNya0FnVTVWaGFtQVZ4VEV4Vl90WVJKbjJYMHA2MGdWemJ5V0VmdkVSZWpFd0R2YUhZZFdra1g4aFlPSHNnRERINkhsZ0RwWUowRnFGZTV5YlpudGFtV2s?oc=5",
+"source": "Upstox",
+"official": false,
+"type": "FDI / foreign cap",
+"industries": [
+"Public Sector Bank"
+],
+"neg": false
+},
+{
+"key": "indiatoproposeraisingfiilimitinpsbsto49throughbillinwintersession",
+"date": "2026-12-18",
+"title": "India to propose raising FII limit in PSBs to 49% through Bill in Winter Session",
+"url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOTHZ1dHlhWkEwWEJrWTlwdjkxVFZqRmFjd1RCNW42M093NjNKaXZnSUY2ZF9FTmNqVUd3ZjBaRnl4WW1NRFV2YjlNRE4xek9zOURYMk15MkZJSGM4ZkU5OElpc0xfU3VQNk9yalFOV1l6Ri1yYy1tb1F4cDkxSGZUT19JWndneWdPazVPOWF0SVdfa1lHdXVBV01fWWFFMHBETkt4RWZDZVphSlBSeEk4WjZyQkF0ZWZjelJwaFJoUmJuUERfcFlaNNIBzgFBVV95cUxNVkIxa3EyOG1HTkJ6clNiS3RxUzFZc1BYSllfaXJsYTgzSm41Zm5jUEpJUFVabXZKYWRMNUJub1ZxMGltS3RXWmFzN2F0VjNmUjdQMFJzczgzMjM2aHVBX2I3VjJZOVpENGo1Z3ktdElTYmJlanJxZDdWX24xckRtUGc4Wi1KbWNnSFBxQ2dIYjJwbGR5akQtY1RkN2h2dmwycS1NUU9yX19paDZZb3lRUUx3UmFhYlctUVluZVRFaG9JYXh1dEExYWFUYlFOZw?oc=5",
+"source": "CNBC TV18",
+"official": false,
+"type": "FDI / foreign cap",
+"industries": [
+"Public Sector Bank"
+],
+"neg": false
+},
+{
+"key": "psubankreformshereishowmuchforeigninstitutionsowninsbipnbandpeers",
+"date": "2026-12-18",
+"title": "PSU Bank Reforms - Here is how much foreign institutions own in SBI, PNB and peers",
+"url": "https://news.google.com/rss/articles/CBMi-AFBVV95cUxOS2dyNkhOQm8tOUg1eTNlMDNnVlBseXRkM1EwaEdncDBFT3BsZnlmbjJneUVUVmtCaU5HbFVpeUduQ0YxY2ZNeWV5UFpNSnRLRzdobVNmTWU5czNDbXczT2VQRFRxdS10SHFOY1p5V1hSM0wtaTdMa2l5dlFGQkNoWm13OXlnWkluNXZuckp0MlhwYnRiWVlIUGRXNVlzVWZ2VEcxM2xXTkdmY0pLUVFDaFc4RG5NMTZCLUxDZGNIc3FOVExKMG44NlhlclBPa01sQjNNbjNvYjViR3pPdlFkUFNGYUdmRWVzSlk0emllakVpNUpVajRyT9IB_gFBVV95cUxOS0VYVFlJREpOdEpHWmV1dG1sSmFjZm0wMklTbDFLS09mb2xGblBuZmQwN1J5Sk0wLU9VQkp6QUJQY1Zyd1E0MkQ4VEF2ZDNmdmdFNG1YcnZIcDJjb0MycTdCdnhtSFlIZVIzV2gzNndLY2RjOUpuNnBlWDNjRE9fZUpzZXJqMWNEQnZIbXNCRnZKRGtqRTZqeER2NHlJTzV3Y0k3Zk1rRnh0OGRlZjFGMW1ZMXpfQy00bF83U3BJaWlrSXhhZWNyVWNBbjlXRFNnYnZWS1lsbU1iMHFqd1hwdUI0UUQ4dWcyaGNVbjlkV0ZZdWYyX3p5SlZ2MGFIUQ?oc=5",
+"source": "CNBC TV18",
+"official": false,
+"type": "FDI / foreign cap",
+"industries": [
+"Public Sector Bank"
+],
+"neg": false
+},
+{
+"key": "maharashtracabinetapprovesmetroline8connectingtwoairports",
+"date": "2026-12-18",
+"title": "Maharashtra Cabinet approves Metro Line 8 connecting two airports",
+"url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOcHFkNXhERmJqOS1JdWdhTnYwbmctX1VpbHZjWHo0RnBZQXdydk90V0pGVGgtdVN3MGwwTW5vemVSckhVX1NtR0lkcHZlbEdjcHFfM2VFUEdJZDBTRzVBRjdMUW5kMmJPZlBlU25KaFo1Y2pCMXZBdE9SU0U4dUx3aDlZaE45NGdsc3ExY2NpQzZKSUJWb1J1M1JKWDlCTHJlWk9janhaYkJ2VlMtR0NsUm5wTW5oNGPSAbwBQVVfeXFMTmpPT2FmMnhzZU5GcFdBNVk3TUwtdzZsZFQyTloycHVjNkVBTnlCVkRPalpkS2E5TlZsakRXZy1IdGI2MUlETlB1Wnh1ZnJQWWJZaFVxOGRnLWFHdDRZMWFtR21EN0M1SllIUE9xUVFjbWttbGJBV2ZDU1pjM3B1ZGVESzl6eGdhaDB4OWZHcVZUS2NYMllUSHdTZXd2TFJGbXoxai1sNVpwVkVCNHMwQmpWc3VEa3JSQ2UxRFE?oc=5",
+"source": "CNBC TV18",
+"official": false,
+"type": "Cabinet approval",
+"industries": [
+"Airport & Airport services",
+"Airline"
+],
+"neg": false
+},
 {
 "key": "whichcarswillgetcheaperunderindiaeuftahereswhatbuyersneedtoknow",
 "date": "2026-12-17",
@@ -142,6 +260,36 @@
 "industries": [
 "Iron & Steel",
 "Iron & Steel Products"
+],
+"neg": false
+},
+{
+"key": "acmaseekincentivesbeyondevstoboostexports",
+"date": "2026-12-17",
+"title": "ACMA seek incentives beyond EVs to boost exports",
+"url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxObTFuT0ZRU1JPSFZJOVAwVWZYdHMzSks0SF9qUUhiYjB4T1RZOHBhaWUyWjJpN2h3dVlHNXN5czR5TnZZTnZHZUxQSGJVYkRTN1o4QmRDQV9pdjVkbE8wVHlkMm1rLTM4SWIwSVJzRUZfcE56VmlVU01GV2VPOHV5T0pLT0g0dENHb3o0ZWRINV9fcUpDVXFNekM2UTVvVE13eTU2RUZ2VnHSAa8BQVVfeXFMTzI0TEQ0aFNKQXM1WUdMZzlzUjlFSEktUWprWlBmNTd1cnQwU094WEdLeGlpRUNiaURaQnJ5c1YtcGtvNHcwcy1HWlRkdU53TTRJcDZMX3Zvbk5xeHd5R0J3LXpRRXBNMmdxOVhfUVR1N0lWN2lZaXZEa2ZsYjh2enp0eERrQ0NLYVV1Y3ZzRkJNbXdXdzM5RmlqbHMzM0RXbng2djlUdDZTTEdyRk9ndw?oc=5",
+"source": "The Financial Express",
+"official": false,
+"type": "PLI / incentive",
+"industries": [
+"Passenger Cars & Utility Vehicles",
+"2/3 Wheelers",
+"Auto Components & Equipments"
+],
+"neg": false
+},
+{
+"key": "indiaeuftafromluxurycarstochocolateswhatcouldgetcheaperinindia",
+"date": "2026-12-17",
+"title": "India-EU FTA: From luxury cars to chocolates, what could get cheaper in India?",
+"url": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxQOF8tcDFCMTlTVUkzWTQ1cGZROWZUWjU0eU9TbXF4NERxNThRNGRXM3ZibUhrSENjeFRoRWhRTnlhbkNPREhlSDNzMDFJOFRYeEl5bGdwQlozbEZEdTI1N1JVYnktN3NTWlBFOWZ1c3JLNHpyRXpNVk1HNVVhaFJfaXpCTklkQmM2YkxPUUEwaExFRkhzVVZ3Ti1CZnVkdTFtVWw2TjBoQ0lKaUVUaDA1NEMxOEdYRG5oUjd2WmJmdEhxSnhBVy02amo3cW53dWZ3Z2s5OFQ5VFpmM0dfRHA00gHkAUFVX3lxTE12QTBJVlpuTWlVNy1RZzVXQjU1UE16eXdfQWZZY1NFWWFsNVJyU3I0NHQ2NlBzU3dZWFZmdTJlZXV6U2I3MnMwLVI4RnkwX29oU3ZGWnluSHYyaGdCd2tqOXI4TlpVMTZ5WkxJRW5NNHNtQU1LS0pDYk4tNko3cGhaeGY3MmVqSks5WFdlRmZEZ0cwYzR3T3FUZjZya21MZ2JlbFZzLTRMSXZUU0NTRm9rSExCbk8xa2dsR2tjdHNzbUFzaGhUdUZSaG1oU0hHa2ZxNkJsUm9GR3paMVI1aUVzdHhLRA?oc=5",
+"source": "The Economic Times",
+"official": false,
+"type": "Duty / trade",
+"industries": [
+"Passenger Cars & Utility Vehicles",
+"2/3 Wheelers",
+"Auto Components & Equipments"
 ],
 "neg": false
 },
@@ -5409,27 +5557,79 @@
 "Breweries & Distilleries"
 ],
 "neg": false
-},
-{
-"key": "governmentplanstoreplace1957mininglawwithcomprehensivenewlegislation",
-"date": "2026-10-18",
-"title": "Government plans to replace 1957 mining law with comprehensive new legislation",
-"url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxPMGQ0NTBPcTRWaml4UU54TFBPcUJBWW5mLWlaenJuek8yTTJzMDdmZ2E4SmVndExOUXNaM19zdjNpSFhnM0wzRDlRRVpZajJidXREOUt5WFl0V3V2YjdZa0RTZXpWRmtCT0lOcGI5RVlNSGh6N2lFaGk0ZlJ6UHUwN0c2d2d3bXdfNHo5RXQ2T056a3NIdmR1SWt5bXhGZlZuVFZWVmdHUnJIZnkwM0pSWkVjXzZscEIyMlF5RWt5VTlTNEQxSkFmU3dmZW5GVHPSAdQBQVVfeXFMTlM2dUR3QXprYnJGMmpOQ0JXRVZISUhnbnA0dmpHNlVvUEkwdktmenZEV1NTSjJUUW5tYmtsX1pKdVBuZnRBVVU4QjJlczZfQk5mRkx1d1V2SGhITmRrRlNHRFFQa1VTWTEteml0M0JuZ20tLWFhcWV0Wm9xT18zbzBaclR5RmVCNm1yVVJBcnBBX0pZYldScVdjSDgyTFFuOU96bVc3WHp3dUFNTFhtMXBoMDBrUXEzeW8zWTY0cjRoTGhVaVNkTk9leDdlU3YxcXN4VVo?oc=5",
-"source": "Livemint",
-"official": false,
-"type": "Plans / reports",
-"industries": [
-"Industrial Minerals",
-"Diversified Metals"
-],
-"neg": false
 }
 ],
 "by_industry": {
+"Public Sector Bank": [
+"psubankstocksrallyonproposedfdilimithiketo49bankofindiapnbsbigainupto4buysellholdadvice",
+"psubanksfdilimitgovernmentplanstoraisefdilimitinpublicsectorbanksto49",
+"psubankstocksrallyupto35onproposedfdilimithiketo49sbiamongtopniftygainers",
+"psubankfdihikeremovalofgstarrestpowersonagendaforparliamentswintersession",
+"bankingcorporategovernancereformsbillonwintersessionagendagovtlikelytoraisefdicapinpsbsto4",
+"sbiunionbankniftypsubankindexjumpsover2amidreportonpossiblehikeinforeigninvestmentcap",
+"indiatoproposeraisingfiilimitinpsbsto49throughbillinwintersession",
+"psubankreformshereishowmuchforeigninstitutionsowninsbipnbandpeers",
+"sbipsubanksgstandantidopingthe6newbillsgovtplansforwintersession",
+"servicesatsomepsubankshitasunionsobservestrikeagainstidbiprivatisation",
+"ciiwantsforeigninvestmentcapinpsubanksraisedto49",
+"ciipitches15financialsectorreformsseekshigherforeigninvestmentinpsubanks",
+"psbsseeuptors30000croreinforeigninflowsifinvestmentcapraisedto49",
+"govteyesstakecutsin4psubanksincludingcentralbankucobank2moreinprivatisationplan",
+"afteridbibanksalecentrelooksatcentralbankucobank2otherpsubanksforstakecutschecktermshere",
+"governmentplanstoparestakesin4psubanksto75"
+],
+"Airport & Airport services": [
+"maharashtracabinetapprovesmetroline8connectingtwoairports",
+"gmrgrouptodoublehyderabadairportscapacityto75millionpassengersby203032",
+"airbussaysindiassustainableaviationfuelecosystemismaturingassectorgatherspacereport",
+"biharplansmajorexpansionofdarbhangagayaandotherairports",
+"cabinetapprovesindiasingaporemoutoboostaviationmroskillsandinfrastructure",
+"2014crorefornewassamgreenfieldairport4000croreboosttotamilnaduportunioncabinetsbigdecision",
+"cabinetapprovesrs4288crsecondcontainerterminalinkamarajarportandrs2014crsilcharairport",
+"newassamairporttotamilnaduportexpansioncabinetclears18000croreinfrastructureprojects",
+"cabinetapprovesrs2014croregreenfieldairportatdolootoboostairconnectivityinsouthassam",
+"fromcieschemetonewsilcharairportcabinetapprovesprojectsworthnearlyrs20000crore",
+"cabinetapprovesindiasingaporemouonaviationmrosector",
+"cabinetapproves2014croregreenfieldairportatsilchar",
+"cabinetapprovesrs3630crorerevisedcostforconnectivitycorridortojewarinternationalairport",
+"cabinetapproves2014croregreenfieldairportatdolooinassam",
+"modicabinetapproves2014croregreenfieldairportinassamssilchar",
+"indiasadaniairporttoraise300millionviastakesale",
+"adaniairportholdingstoraisers2790crorefrom360oneassetat18billionvaluation",
+"cabinetapprovesmodifiedudanschemetodevelop100airportsatcostofover28000croreinnext10years",
+"centreraisesexportdutyondieselaviationfuelpetrolunchanged",
+"indiaraisesdieselandaviationturbinefuelexportduty",
+"govtraisesexportdutyondieselaviationfuelscrapspetrollevy"
+],
+"Airline": [
+"maharashtracabinetapprovesmetroline8connectingtwoairports",
+"gmrgrouptodoublehyderabadairportscapacityto75millionpassengersby203032",
+"airbussaysindiassustainableaviationfuelecosystemismaturingassectorgatherspacereport",
+"biharplansmajorexpansionofdarbhangagayaandotherairports",
+"cabinetapprovesindiasingaporemoutoboostaviationmroskillsandinfrastructure",
+"2014crorefornewassamgreenfieldairport4000croreboosttotamilnaduportunioncabinetsbigdecision",
+"cabinetapprovesrs4288crsecondcontainerterminalinkamarajarportandrs2014crsilcharairport",
+"newassamairporttotamilnaduportexpansioncabinetclears18000croreinfrastructureprojects",
+"cabinetapprovesrs2014croregreenfieldairportatdolootoboostairconnectivityinsouthassam",
+"fromcieschemetonewsilcharairportcabinetapprovesprojectsworthnearlyrs20000crore",
+"cabinetapprovesindiasingaporemouonaviationmrosector",
+"cabinetapproves2014croregreenfieldairportatsilchar",
+"cabinetapprovesrs3630crorerevisedcostforconnectivitycorridortojewarinternationalairport",
+"cabinetapproves2014croregreenfieldairportatdolooinassam",
+"modicabinetapproves2014croregreenfieldairportinassamssilchar",
+"indiasadaniairporttoraise300millionviastakesale",
+"adaniairportholdingstoraisers2790crorefrom360oneassetat18billionvaluation",
+"cabinetapprovesmodifiedudanschemetodevelop100airportsatcostofover28000croreinnext10years",
+"centreraisesexportdutyondieselaviationfuelpetrolunchanged",
+"indiaraisesdieselandaviationturbinefuelexportduty",
+"govtraisesexportdutyondieselaviationfuelscrapspetrollevy"
+],
 "Passenger Cars & Utility Vehicles": [
 "whichcarswillgetcheaperunderindiaeuftahereswhatbuyersneedtoknow",
 "indiaeuftasignedeuropeancarimportdutiestofallaudiindiaseeswiderluxurycarchoices",
 "indiaeuftafrompremiumwinesandluxurycarstochocolateswhatcouldgetcheaperinindia",
+"acmaseekincentivesbeyondevstoboostexports",
+"indiaeuftafromluxurycarstochocolateswhatcouldgetcheaperinindia",
 "110to10europeanluxurycarscouldbecomecheaperinindiawithlowerimportdutiesindianews",
 "consumergoodspricestogoupagainelectronicsfmcgautoplayersbattlerisinginputcosts",
 "nitingadkarirulesoutdriverlesscarsinindiasaysmillionsdependondrivingjobs",
@@ -5461,6 +5661,8 @@
 "whichcarswillgetcheaperunderindiaeuftahereswhatbuyersneedtoknow",
 "indiaeuftasignedeuropeancarimportdutiestofallaudiindiaseeswiderluxurycarchoices",
 "indiaeuftafrompremiumwinesandluxurycarstochocolateswhatcouldgetcheaperinindia",
+"acmaseekincentivesbeyondevstoboostexports",
+"indiaeuftafromluxurycarstochocolateswhatcouldgetcheaperinindia",
 "110to10europeanluxurycarscouldbecomecheaperinindiawithlowerimportdutiesindianews",
 "consumergoodspricestogoupagainelectronicsfmcgautoplayersbattlerisinginputcosts",
 "nitingadkarirulesoutdriverlesscarsinindiasaysmillionsdependondrivingjobs",
@@ -5492,6 +5694,8 @@
 "whichcarswillgetcheaperunderindiaeuftahereswhatbuyersneedtoknow",
 "indiaeuftasignedeuropeancarimportdutiestofallaudiindiaseeswiderluxurycarchoices",
 "indiaeuftafrompremiumwinesandluxurycarstochocolateswhatcouldgetcheaperinindia",
+"acmaseekincentivesbeyondevstoboostexports",
+"indiaeuftafromluxurycarstochocolateswhatcouldgetcheaperinindia",
 "110to10europeanluxurycarscouldbecomecheaperinindiawithlowerimportdutiesindianews",
 "consumergoodspricestogoupagainelectronicsfmcgautoplayersbattlerisinginputcosts",
 "nitingadkarirulesoutdriverlesscarsinindiasaysmillionsdependondrivingjobs",
@@ -5671,16 +5875,6 @@
 "cabinetapprovesrs25530croresarthakpdsschemetomodernisepublicdistributionsystem",
 "amonthafterliftingofbanwheatexportsrisefourfoldshowsdata"
 ],
-"Public Sector Bank": [
-"sbipsubanksgstandantidopingthe6newbillsgovtplansforwintersession",
-"servicesatsomepsubankshitasunionsobservestrikeagainstidbiprivatisation",
-"ciiwantsforeigninvestmentcapinpsubanksraisedto49",
-"ciipitches15financialsectorreformsseekshigherforeigninvestmentinpsubanks",
-"psbsseeuptors30000croreinforeigninflowsifinvestmentcapraisedto49",
-"govteyesstakecutsin4psubanksincludingcentralbankucobank2moreinprivatisationplan",
-"afteridbibanksalecentrelooksatcentralbankucobank2otherpsubanksforstakecutschecktermshere",
-"governmentplanstoparestakesin4psubanksto75"
-],
 "Iron & Steel": [
 "governmentplansstrategicdisinvestmentofsalemsteelplant",
 "toomuchsteeltoomanyproducerswhywontanyoneslowdown",
@@ -5752,8 +5946,7 @@
 "biharcabinetapproveseauctionofmineralblocksadanitransmissiondeal",
 "indiasnewexportbankeepsbatterymineralsathome3recyclingstockscouldcashin",
 "howindiaslithiumionbatteryblackmassexportbanaimstoreducedependenceonchinaforcriticalminera",
-"vedantahindustanzincgmdcmetalstocksinfocusascabinetapproves2814crorecriticalmineralprocess",
-"governmentplanstoreplace1957mininglawwithcomprehensivenewlegislation"
+"vedantahindustanzincgmdcmetalstocksinfocusascabinetapproves2814crorecriticalmineralprocess"
 ],
 "Telecom - Cellular & Fixed line services": [
 "motorolaplansparticipationinmobilephonemanufacturingscheme",
@@ -5945,8 +6138,7 @@
 "biharcabinetapproveseauctionofmineralblocksadanitransmissiondeal",
 "indiasnewexportbankeepsbatterymineralsathome3recyclingstockscouldcashin",
 "howindiaslithiumionbatteryblackmassexportbanaimstoreducedependenceonchinaforcriticalminera",
-"vedantahindustanzincgmdcmetalstocksinfocusascabinetapproves2814crorecriticalmineralprocess",
-"governmentplanstoreplace1957mininglawwithcomprehensivenewlegislation"
+"vedantahindustanzincgmdcmetalstocksinfocusascabinetapproves2814crorecriticalmineralprocess"
 ],
 "Computers Hardware & Equipments": [
 "consumergoodspricestogoupagainelectronicsfmcgautoplayersbattlerisinginputcosts",
@@ -6249,50 +6441,6 @@
 "Commodity Chemicals": [
 "governmentcommittedtoestablishingthreeworldclasschemicalparksunderbhavyarasayanschemetejve",
 "cabinetapprovesrs3030crorebhavyarasayanschemetosetupthreechemicalparks"
-],
-"Airport & Airport services": [
-"gmrgrouptodoublehyderabadairportscapacityto75millionpassengersby203032",
-"airbussaysindiassustainableaviationfuelecosystemismaturingassectorgatherspacereport",
-"biharplansmajorexpansionofdarbhangagayaandotherairports",
-"cabinetapprovesindiasingaporemoutoboostaviationmroskillsandinfrastructure",
-"2014crorefornewassamgreenfieldairport4000croreboosttotamilnaduportunioncabinetsbigdecision",
-"cabinetapprovesrs4288crsecondcontainerterminalinkamarajarportandrs2014crsilcharairport",
-"newassamairporttotamilnaduportexpansioncabinetclears18000croreinfrastructureprojects",
-"cabinetapprovesrs2014croregreenfieldairportatdolootoboostairconnectivityinsouthassam",
-"fromcieschemetonewsilcharairportcabinetapprovesprojectsworthnearlyrs20000crore",
-"cabinetapprovesindiasingaporemouonaviationmrosector",
-"cabinetapproves2014croregreenfieldairportatsilchar",
-"cabinetapprovesrs3630crorerevisedcostforconnectivitycorridortojewarinternationalairport",
-"cabinetapproves2014croregreenfieldairportatdolooinassam",
-"modicabinetapproves2014croregreenfieldairportinassamssilchar",
-"indiasadaniairporttoraise300millionviastakesale",
-"adaniairportholdingstoraisers2790crorefrom360oneassetat18billionvaluation",
-"cabinetapprovesmodifiedudanschemetodevelop100airportsatcostofover28000croreinnext10years",
-"centreraisesexportdutyondieselaviationfuelpetrolunchanged",
-"indiaraisesdieselandaviationturbinefuelexportduty",
-"govtraisesexportdutyondieselaviationfuelscrapspetrollevy"
-],
-"Airline": [
-"gmrgrouptodoublehyderabadairportscapacityto75millionpassengersby203032",
-"airbussaysindiassustainableaviationfuelecosystemismaturingassectorgatherspacereport",
-"biharplansmajorexpansionofdarbhangagayaandotherairports",
-"cabinetapprovesindiasingaporemoutoboostaviationmroskillsandinfrastructure",
-"2014crorefornewassamgreenfieldairport4000croreboosttotamilnaduportunioncabinetsbigdecision",
-"cabinetapprovesrs4288crsecondcontainerterminalinkamarajarportandrs2014crsilcharairport",
-"newassamairporttotamilnaduportexpansioncabinetclears18000croreinfrastructureprojects",
-"cabinetapprovesrs2014croregreenfieldairportatdolootoboostairconnectivityinsouthassam",
-"fromcieschemetonewsilcharairportcabinetapprovesprojectsworthnearlyrs20000crore",
-"cabinetapprovesindiasingaporemouonaviationmrosector",
-"cabinetapproves2014croregreenfieldairportatsilchar",
-"cabinetapprovesrs3630crorerevisedcostforconnectivitycorridortojewarinternationalairport",
-"cabinetapproves2014croregreenfieldairportatdolooinassam",
-"modicabinetapproves2014croregreenfieldairportinassamssilchar",
-"indiasadaniairporttoraise300millionviastakesale",
-"adaniairportholdingstoraisers2790crorefrom360oneassetat18billionvaluation",
-"cabinetapprovesmodifiedudanschemetodevelop100airportsatcostofover28000croreinnext10years",
-"centreraisesexportdutyondieselaviationfuelpetrolunchanged",
-"indiaraisesdieselandaviationturbinefuelexportduty",
-"govtraisesexportdutyondieselaviationfuelscrapspetrollevy"
 ],
 "Dairy Products": [
 "gheebutterandpaneershortagerisingdemandlowermilkoutputhitsupplies",
