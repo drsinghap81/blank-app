@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-18T14:59:14Z",
+ "updated": "2026-12-18T20:31:14Z",
  "start": "2026-11-27",
  "capital": 10000.0,
  "rules": "index 1/2/2, buffer 0.05%, cost 0.1%",
  "note": "Paper only - no orders. Daily UTC candles; trades from completed days.",
  "coins": {
   "BTC": {
-   "price": 44633.89,
+   "price": 45612.1,
    "last_day": "2026-12-17",
    "both": {
     "equity": 9267.67,
@@ -146,7 +146,7 @@
    }
   },
   "ETH": {
-   "price": 1457.56,
+   "price": 1498.74,
    "last_day": "2026-12-17",
    "both": {
     "equity": 9654.28,
