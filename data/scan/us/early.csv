@@ -16,7 +16,7 @@ HAS,EMA 9/21 cross,2026-12-09,120.2,110.74,63.4,299.62,108.87,True,117.9,119.63,
 PTC,EMA 9/21 cross,2026-10-01,146.47,133.67,58.7,273.42,194.32,True,196.49,148.03,10.7,53,open,32.7,3.37,PTC Inc.,Nasdaq
 FWONK,52w-high base breakout,2026-11-09,108.01,95.05,79.1,254.18,105.52,True,109.92,107.56,13.2,26,open,2.2,0.19,Liberty Media Corporation - Series C Common Stock,Nasdaq
 CPAY,EMA 9/21 cross,2026-11-02,409.29,391.01,56.4,254.02,431.65,True,450.02,407.95,4.3,31,open,10.3,2.48,"Corpay, Inc. Common Stock",NYSE
-ITT,52w-high base breakout,2026-11-30,224.5,204.06,64.0,245.04,210.67,True,219.98,226.7,11.1,12,open,-3.0,-0.3,ITT Inc. Common Stock,NYSE
+ITT,52w-high base breakout,2026-11-30,224.5,204.06,64.0,246.1,210.67,True,219.98,226.7,11.1,12,open,-3.0,-0.3,ITT Inc. Common Stock,NYSE
 DD,52w-high base breakout,2026-11-09,155.14,143.36,71.7,203.7,147.85,True,148.95,153.87,7.3,26,open,-3.2,-0.47,"DuPont de Nemours, Inc. Common Stock",NYSE
 THC,EMA 9/21 cross,2026-11-27,286.29,261.15,57.4,198.14,260.29,True,287.87,286.48,9.7,13,open,0.5,0.05,Tenet Healthcare Corporation Common Stock,NYSE
 SUI,EMA 9/21 cross,2026-11-27,119.57,113.03,56.7,195.56,115.09,True,118.73,118.2,4.6,13,open,0.4,0.1,"Sun Communities, Inc. Common Stock",NYSE
@@ -44,36 +44,36 @@ FWONA,52w-high base breakout,2026-11-05,99.72,87.75,79.2,28.62,103.11,True,106.8
 CRAI,52w-high base breakout,2026-11-24,224.42,207.85,79.2,24.04,217.03,True,225.01,226.25,8.9,15,open,-0.5,-0.07,"CRA International,Inc.",Nasdaq
 RGR,52w-high base breakout,2026-10-19,45.9,40.98,72.2,10.12,48.04,True,52.4,44.52,8.6,41,open,17.7,2.23,"Sturm, Ruger & Company, Inc. Common Stock",NYSE
 GRVY,EMA 9/21 cross,2026-12-11,71.96,68.0,58.4,1.88,66.79,True,72.9,72.0,5.9,3,open,1.3,0.23,"GRAVITY Co., Ltd. - American depositary shares, each representing one common share.",Nasdaq
-MSFT,EMA 9/21 cross,2026-11-04,555.8,504.96,64.3,13004.6,467.58,False,422.29,554.94,9.9,29,stopped 2026-11-17,-9.0,-1.0,Microsoft Corporation,Nasdaq
-MSFT,52w-high base breakout,2026-10-13,543.45,518.79,70.7,13004.6,467.58,False,422.29,545.27,5.1,45,stopped 2026-10-23,-5.0,-1.04,Microsoft Corporation,Nasdaq
-PLTR,52w-high base breakout,2026-10-09,209.05,187.63,76.3,3405.14,159.82,True,182.96,208.9,11.3,47,stopped 2026-10-16,-10.2,-1.0,Palantir Technologies Inc.,Nasdaq
-CRWD,EMA 9/21 cross,2026-10-27,268.02,228.7,60.3,3211.16,217.57,True,235.13,270.46,18.3,35,skipped (stop too far / gap below stop),,,"CrowdStrike Holdings, Inc.",Nasdaq
-XOM,52w-high base breakout,2026-10-12,172.15,162.94,69.0,2269.08,157.42,False,146.9,173.45,6.5,46,exited 2026-11-05 (Supertrend red),-1.4,-0.23,ExxonMobil Holdings Corporation Common Stock,NYSE
+MSFT,EMA 9/21 cross,2026-11-04,555.8,504.96,64.3,13005.66,467.58,False,422.29,554.94,9.9,29,stopped 2026-11-17,-9.0,-1.0,Microsoft Corporation,Nasdaq
+MSFT,52w-high base breakout,2026-10-13,543.45,518.79,70.7,13005.66,467.58,False,422.29,545.27,5.1,45,stopped 2026-10-23,-5.0,-1.04,Microsoft Corporation,Nasdaq
+PLTR,52w-high base breakout,2026-10-09,209.05,187.63,76.3,3405.64,159.82,True,182.96,208.9,11.3,47,stopped 2026-10-16,-10.2,-1.0,Palantir Technologies Inc.,Nasdaq
+CRWD,EMA 9/21 cross,2026-10-27,268.02,228.7,60.3,3211.78,217.57,True,235.13,270.46,18.3,35,skipped (stop too far / gap below stop),,,"CrowdStrike Holdings, Inc.",Nasdaq
+XOM,52w-high base breakout,2026-10-12,172.15,162.94,69.0,2269.26,157.42,False,146.9,173.45,6.5,46,exited 2026-11-05 (Supertrend red),-1.4,-0.23,ExxonMobil Holdings Corporation Common Stock,NYSE
 SHOP,52w-high base breakout,2026-10-12,179.22,161.37,76.9,2135.92,142.08,True,168.26,175.8,8.9,46,stopped 2026-10-30,-8.2,-1.0,Shopify Inc. - Class A Subordinate Voting Shares,Nasdaq
-CVX,EMA 9/21 cross,2026-10-08,211.55,201.96,59.0,1710.58,205.33,False,192.81,211.05,4.5,48,exited 2026-11-05 (Supertrend red),4.2,0.99,Chevron Corporation Common Stock,NYSE
+CVX,EMA 9/21 cross,2026-10-08,211.55,201.96,59.0,1710.9,205.33,False,192.81,211.05,4.5,48,exited 2026-11-05 (Supertrend red),4.2,0.99,Chevron Corporation Common Stock,NYSE
 GILD,EMA 9/21 cross,2026-10-09,151.17,142.6,59.0,1237.54,167.23,False,155.24,151.84,6.5,47,exited 2026-12-15 (Supertrend red),5.2,0.86,"Gilead Sciences, Inc.",Nasdaq
 GILD,52w-high base breakout,2026-10-15,157.37,146.1,66.2,1237.54,167.23,False,155.24,157.32,7.7,43,exited 2026-12-15 (Supertrend red),1.5,0.22,"Gilead Sciences, Inc.",Nasdaq
 ACN,EMA 9/21 cross,2026-12-04,256.63,226.02,60.5,1198.26,251.22,False,220.9,260.32,15.2,8,skipped (stop too far / gap below stop),,,Accenture plc Class A Ordinary Shares (Ireland),NYSE
 MDT,52w-high base breakout,2026-11-04,104.96,95.17,73.7,912.08,98.49,False,94.45,106.05,11.4,29,stopped 2026-11-24,-10.3,-1.0,Medtronic plc. Ordinary Shares,NYSE
-ABNB,EMA 9/21 cross,2026-10-15,174.28,162.16,61.9,849.46,191.01,False,182.21,175.43,8.2,43,exited 2026-11-23 (Supertrend red),0.2,0.03,"Airbnb, Inc.",Nasdaq
+ABNB,EMA 9/21 cross,2026-10-15,174.28,162.16,61.9,849.66,191.01,False,182.21,175.43,8.2,43,exited 2026-11-23 (Supertrend red),0.2,0.03,"Airbnb, Inc.",Nasdaq
 BLK,52w-high base breakout,2026-11-04,1224.37,1136.9,70.1,806.1,1159.11,False,1082.6,1235.78,8.7,29,stopped 2026-11-19,-8.0,-1.0,"BlackRock, Inc. Common Stock",NYSE
 TGT,EMA 9/21 cross,2026-11-04,163.1,148.81,61.1,786.02,177.06,False,162.37,165.44,11.2,29,exited 2026-12-16 (Supertrend red),-4.4,-0.44,Target Corporation Common Stock,NYSE
-LNG,52w-high base breakout,2026-10-23,298.67,277.63,67.3,770.18,300.0,True,300.97,298.0,7.3,37,exited 2026-11-05 (Supertrend red),-1.7,-0.25,"Cheniere Energy, Inc. Common Stock",NYSE
+LNG,52w-high base breakout,2026-10-23,298.67,277.63,67.3,770.36,300.0,True,300.97,298.0,7.3,37,exited 2026-11-05 (Supertrend red),-1.7,-0.25,"Cheniere Energy, Inc. Common Stock",NYSE
 VRTX,EMA 9/21 cross,2026-11-24,563.92,513.8,62.2,737.38,509.05,True,516.94,563.54,9.7,15,stopped 2026-11-27,-8.8,-1.0,Vertex Pharmaceuticals Incorporated,Nasdaq
-DHR,EMA 9/21 cross,2026-12-04,232.6,223.15,55.4,731.22,217.29,True,231.24,232.48,4.2,8,stopped 2026-12-10,-4.0,-1.0,Danaher Corporation Common Stock,NYSE
+DHR,EMA 9/21 cross,2026-12-04,232.6,223.15,55.4,731.4,217.29,True,231.24,232.48,4.2,8,stopped 2026-12-10,-4.0,-1.0,Danaher Corporation Common Stock,NYSE
 HUM,EMA 9/21 cross,2026-10-05,404.07,376.23,59.0,684.4,449.55,False,425.89,405.02,7.7,51,stopped 2026-10-08,-7.1,-1.0,Humana Inc. Common Stock,NYSE
 ROST,EMA 9/21 cross,2026-11-04,245.74,225.3,63.9,680.34,211.57,False,197.99,249.3,10.7,29,stopped 2026-11-16,-9.6,-1.0,"Ross Stores, Inc.",Nasdaq
 JCI,EMA 9/21 cross,2026-10-28,157.35,140.66,59.7,615.4,147.0,False,136.8,155.74,10.7,34,stopped 2026-11-04,-9.7,-1.0,Johnson Controls International plc Ordinary Share,NYSE
-DVN,52w-high base breakout,2026-10-30,52.15,50.37,63.7,559.14,43.26,False,39.43,50.97,1.2,32,stopped 2026-11-02,-1.2,-1.0,Devon Energy Corporation Common Stock,NYSE
+DVN,52w-high base breakout,2026-10-30,52.15,50.37,63.7,559.3,43.26,False,39.43,50.97,1.2,32,stopped 2026-11-02,-1.2,-1.0,Devon Energy Corporation Common Stock,NYSE
 CL,52w-high base breakout,2026-11-13,99.67,96.56,65.2,541.34,100.4,False,94.25,100.0,3.6,22,stopped 2026-11-19,-3.4,-1.0,Colgate-Palmolive Company Common Stock,NYSE
 XYZ,EMA 9/21 cross,2026-11-04,87.63,74.81,70.8,466.46,82.36,False,72.76,88.29,18.0,29,skipped (stop too far / gap below stop),,,"Block, Inc. Class A Common Stock,",NYSE
 WM,52w-high base breakout,2026-11-25,247.29,235.25,66.1,464.22,232.92,True,234.32,245.62,4.4,14,stopped 2026-12-16,-5.5,-1.3,"Waste Management, Inc. Common Stock",NYSE
-U,52w-high base breakout,2026-11-06,51.49,45.31,72.1,463.24,45.59,True,46.43,52.15,15.1,27,stopped 2026-11-20,-13.1,-1.0,Unity Software Inc. Common Stock,NYSE
+U,52w-high base breakout,2026-11-06,51.49,45.31,72.1,463.28,45.59,True,46.43,52.15,15.1,27,stopped 2026-11-20,-13.1,-1.0,Unity Software Inc. Common Stock,NYSE
 VEEV,52w-high base breakout,2026-10-13,301.63,279.02,71.9,453.66,291.95,False,266.35,300.14,7.6,45,exited 2026-11-18 (Supertrend red),-4.2,-0.59,Veeva Systems Inc. Class A Common Stock,NYSE
 KYMR,EMA 9/21 cross,2026-11-23,150.37,114.39,68.7,433.56,145.78,True,155.21,160.49,40.3,16,skipped (stop too far / gap below stop),,,"Kymera Therapeutics, Inc.",Nasdaq
 ECL,52w-high base breakout,2026-11-02,308.38,283.99,76.8,411.66,314.46,False,296.92,307.6,8.3,31,exited 2026-12-16 (Supertrend red),-5.0,-0.65,Ecolab Inc. Common Stock,NYSE
 WDAY,EMA 9/21 cross,2026-10-15,196.63,184.87,59.1,411.16,179.31,False,160.31,196.84,6.5,43,stopped 2026-11-17,-6.1,-1.0,"Workday, Inc.",Nasdaq
-S,EMA 9/21 cross,2026-10-26,25.5,21.19,60.5,410.28,27.49,True,31.85,25.3,19.4,36,skipped (stop too far / gap below stop),,,"SentinelOne, Inc. Class A Common Stock",NYSE
+S,EMA 9/21 cross,2026-10-26,25.5,21.19,60.5,410.3,27.49,True,31.85,25.3,19.4,36,skipped (stop too far / gap below stop),,,"SentinelOne, Inc. Class A Common Stock",NYSE
 TEL,EMA 9/21 cross,2026-10-27,225.35,204.63,64.1,405.32,222.82,False,204.17,230.0,12.4,35,skipped (stop too far / gap below stop),,,TE Connectivity plc Ordinary Shares,NYSE
 MET,EMA 9/21 cross,2026-10-08,98.47,93.98,58.3,387.02,93.81,False,85.99,98.1,4.4,48,exited 2026-11-23 (Supertrend red),0.9,0.22,"MetLife, Inc. Common Stock",NYSE
 BBY,EMA 9/21 cross,2026-10-15,94.17,84.83,63.2,359.66,103.15,False,93.37,95.04,12.0,43,skipped (stop too far / gap below stop),,,"Best Buy Co., Inc. Common Stock",NYSE
@@ -209,11 +209,11 @@ ACNB,EMA 9/21 cross,2026-10-22,65.39,62.27,63.8,8.1,63.34,False,59.28,65.19,4.7,
 CLMB,52w-high base breakout,2026-10-05,33.73,30.83,72.6,8.06,38.64,True,44.4,33.85,9.8,51,stopped 2026-10-21,-8.9,-1.0,"Climb Global Solutions, Inc.",Nasdaq
 TMP,EMA 9/21 cross,2026-09-25,99.57,96.49,55.6,7.74,91.98,False,84.96,99.07,2.7,57,stopped 2026-09-29,-2.6,-1.0,Tompkins Financial Corporation Common Stock,NYSE American
 BWFG,EMA 9/21 cross,2026-10-22,67.03,64.62,57.4,7.32,67.58,False,62.25,66.71,3.2,38,exited 2026-11-23 (Supertrend red),3.0,0.95,"Bankwell Financial Group, Inc.",Nasdaq
+PLBC,EMA 9/21 cross,2026-10-20,62.53,60.75,55.6,7.04,56.61,False,53.45,62.6,3.0,41,stopped 2026-11-19,-3.0,-1.0,Plumas Bancorp,Nasdaq
 SMP,52w-high base breakout,2026-11-02,45.65,40.17,83.9,6.96,44.06,False,40.13,45.88,14.2,31,stopped 2026-12-15,-12.4,-1.0,"Standard Motor Products, Inc. Common Stock",NYSE
 RRBI,EMA 9/21 cross,2026-10-23,103.27,99.48,57.8,6.94,96.7,False,90.05,103.6,4.1,37,stopped 2026-12-03,-4.1,-1.03,"Red River Bancshares, Inc.",Nasdaq
 UFCS,EMA 9/21 cross,2026-10-06,54.87,51.81,57.2,6.84,49.87,False,46.11,54.33,4.9,50,stopped 2026-11-04,-4.6,-1.0,"United Fire Group, Inc",Nasdaq
-PLBC,EMA 9/21 cross,2026-10-20,62.53,60.75,55.6,6.66,56.61,False,52.25,62.6,3.0,40,stopped 2026-11-19,-3.0,-1.0,Plumas Bancorp,Nasdaq
-BST,EMA 9/21 cross,2026-10-01,51.13,47.75,59.7,6.2,46.43,False,41.55,51.44,7.7,53,stopped 2026-10-15,-7.2,-1.0,BlackRock Science and Technology Trust Common Shares of Beneficial Interest,NYSE
+BST,EMA 9/21 cross,2026-10-01,51.13,47.75,59.7,6.12,46.43,False,43.58,51.44,7.7,54,stopped 2026-10-15,-7.2,-1.0,BlackRock Science and Technology Trust Common Shares of Beneficial Interest,NYSE
 HIPO,52w-high base breakout,2026-10-21,38.39,34.59,82.6,5.88,36.67,False,33.16,38.53,11.4,39,exited 2026-11-04 (Supertrend red),-7.3,-0.72,Hippo Holdings Inc. Common Stock,NYSE
 FRAF,EMA 9/21 cross,2026-10-06,63.55,60.51,55.0,5.42,67.09,False,62.72,63.24,4.5,50,exited 2026-12-08 (Supertrend red),5.6,1.3,Franklin Financial Services Corporation,Nasdaq
 HBT,EMA 9/21 cross,2026-10-23,36.24,34.92,56.0,4.32,33.92,False,31.73,37.08,6.2,37,stopped 2026-12-03,-6.9,-1.17,"HBT Financial, Inc.",Nasdaq
