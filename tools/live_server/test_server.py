@@ -2234,6 +2234,13 @@ def test_basket_gtt_push(tmp_path, monkeypatch):
     J = A.journal(); assert J["GGG"]["basket"] == "b3"
     assert A._b5_cfg()["NSE"]["A"]["pushed"]["b3"] == "2026-12-04"
     A.basket_auto()                                      # once a day
+    # 18 Dec 2026: a basket whose 5 stocks are mostly held for another open basket is skipped (same stocks under another index name)
+    BJ["rows"].append(dict(id="b4", group="Same stocks", variant="theme-5lead", state="live", buy_now=True, system="Cup 9/21", risk_pct=4.0, close=50,
+                           members=["GGG", "HHH", "III", "LLL", "MMM"]))
+    r4 = c.post("/api/basket5/preview", headers=h, json={"id": "b4", "capital": 1000000, "risk": 1})
+    assert r4.status_code == 409 and "New one" in r4.json()["detail"] and "3 of its 5" in r4.json()["detail"]
+    BJ["rows"][-1]["members"] = ["GGG", "HHH", "LLL", "MMM", "NNN"]           # 2 of 5 shared -> allowed
+    assert c.post("/api/basket5/preview", headers=h, json={"id": "b4", "capital": 1000000, "risk": 1}).status_code == 200
     c.post("/api/auto/manual", headers=h)
     assert not A._b5_cfg()["NSE"]["A"]["on"]
 

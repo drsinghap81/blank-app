@@ -1884,10 +1884,27 @@ class BasketPush(BaseModel):
     confirm: str = ""
 
 
+# 18 Dec 2026 (Amritpal, RELIANCE + APOLLOHOSP bought by "Nifty 500 Multicap Infrastructure 50:30:20" - the same 5 leaders as the
+# "Nifty Infrastructure" basket already held, so the buy only filled in that basket at double money a stock -> "Yes"): a basket with
+# BASKET_OVERLAP (3) or more of its 5 members already held for another open basket is skipped.
+BASKET_OVERLAP = 3
+
+
+def _basket_overlap(r, J=None):
+    J = journal() if J is None else J
+    mem = list(r.get("members") or [])[:5]
+    hit = [m for m in mem if isinstance(J.get(m), dict) and J[m].get("kind") == "BASKET" and J[m].get("basket") != r.get("id")]
+    names = sorted({J[m].get("basket_name") or J[m].get("basket") for m in hit})
+    return hit, names
+
+
 def _basket_plan(body):
     J0 = basket_json(); r = next((x for x in J0.get("rows") or [] if x.get("id") == body.id), None)
     if not r:
         raise HTTPException(404, "basket not in tonight's scan")
+    hit, names = _basket_overlap(r)
+    if len(hit) >= BASKET_OVERLAP:
+        raise HTTPException(409, f"{len(hit)} of its 5 stocks ({', '.join(hit)}) are already held for the open basket {' / '.join(names)} - same stocks, skipped")
     if not (r.get("state") == "live" and r.get("buy_now")):
         raise HTTPException(400, "only baskets in 'Buy now' can be pushed (broken out, within -3% / +5% of the entry)")
     rp = float(r.get("risk_pct") or 0)
@@ -5151,6 +5168,10 @@ def auto_preview(_=Depends(auth)):
                 why = "" if auto_ok else "manual Buy only (this basket type is not in the automatic list)"
                 if auto_ok and r["id"] in (a5.get("pushed") or {}):
                     why = "already on Angel"
+                if auto_ok and not why:
+                    hit, names = _basket_overlap(r)
+                    if len(hit) >= BASKET_OVERLAP:
+                        why = f"same stocks as the open basket {' / '.join(names)} ({len(hit)} of 5 already held for it)"
                 if auto_ok and not why and skipped("basket", r["id"], BJ.get("asof")):
                     why = "skipped by you for this session"
                 out["baskets"].append(dict(id=r["id"], skipped=why.startswith("skipped"), name=r.get("group"), system=r.get("system"), members=r.get("members") or [], stop=r.get("stop"),
