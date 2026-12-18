@@ -1,6 +1,6 @@
 {
  "asof": "2026-11-30",
- "live_asof": "2026-12-17",
+ "live_asof": "2026-12-18",
  "rule": "Hold the index whose P/E relative to Nifty 50 is lowest against its own history (month-end check).",
  "monthly": {
   "pick": "NIFTY NEXT 50",
@@ -75,7 +75,7 @@
    "r12": 8.4,
    "pct": 0,
    "pct_live": 1,
-   "pe_live": 17.64
+   "pe_live": 17.7
   },
   {
    "ix": "NIFTY100 EQUAL WEIGHT",
@@ -86,7 +86,7 @@
    "r12": 6.3,
    "pct": 10,
    "pct_live": 11,
-   "pe_live": 19.37
+   "pe_live": 19.47
   },
   {
    "ix": "NIFTY ALPHA QUALITY VALUE LOW-VOLATILITY 30",
@@ -96,8 +96,8 @@
    "dy": 2.04,
    "r12": -2.4,
    "pct": 21,
-   "pct_live": 22,
-   "pe_live": 15.98
+   "pct_live": 24,
+   "pe_live": 16.18
   },
   {
    "ix": "NIFTY50 VALUE 20",
@@ -108,7 +108,7 @@
    "r12": 0.3,
    "pct": 26,
    "pct_live": 22,
-   "pe_live": 14.8
+   "pe_live": 14.84
   },
   {
    "ix": "NIFTY DIVIDEND OPPORTUNITIES 50",
@@ -118,8 +118,8 @@
    "dy": 3.24,
    "r12": -0.5,
    "pct": 27,
-   "pct_live": 23,
-   "pe_live": 12.41
+   "pct_live": 24,
+   "pe_live": 12.55
   },
   {
    "ix": "NIFTY ALPHA 50",
@@ -129,8 +129,8 @@
    "dy": 0.55,
    "r12": 6.4,
    "pct": 32,
-   "pct_live": 34,
-   "pe_live": 24.95
+   "pct_live": 37,
+   "pe_live": 25.24
   },
   {
    "ix": "NIFTY200 MOMENTUM 30",
@@ -141,7 +141,7 @@
    "r12": -3.2,
    "pct": 48,
    "pct_live": 49,
-   "pe_live": 21.68
+   "pe_live": 21.83
   },
   {
    "ix": "NIFTY MIDCAP 100",
@@ -151,8 +151,8 @@
    "dy": 0.86,
    "r12": 3.9,
    "pct": 53,
-   "pct_live": 53,
-   "pe_live": 27.89
+   "pct_live": 54,
+   "pe_live": 28.05
   },
   {
    "ix": "NIFTY100 QUALITY 30",
@@ -163,7 +163,7 @@
    "r12": 2.9,
    "pct": 58,
    "pct_live": 62,
-   "pe_live": 27.27
+   "pe_live": 27.42
   },
   {
    "ix": "NIFTY500 VALUE 50",
@@ -173,8 +173,8 @@
    "dy": 2.95,
    "r12": 8.2,
    "pct": 60,
-   "pct_live": 58,
-   "pe_live": 9.07
+   "pct_live": 59,
+   "pe_live": 9.19
   },
   {
    "ix": "NIFTY100 LOW VOLATILITY 30",
@@ -184,8 +184,8 @@
    "dy": 1.35,
    "r12": 1.3,
    "pct": 70,
-   "pct_live": 72,
-   "pe_live": 25.5
+   "pct_live": 73,
+   "pe_live": 25.62
   },
   {
    "ix": "NIFTY 50",
