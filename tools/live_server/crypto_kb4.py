@@ -25,7 +25,7 @@ class CryptoKB4(CryptoKB):
     def _candles(self, coin, now):
         rows = []
         for k in range(6, 0, -1):
-            rows += self.dcx.candles(ct.PAIRS[coin], "60", now - k * 20 * 86400, now - (k - 1) * 20 * 86400)
+            rows += self.dcx.candles(self.PAIR[coin], "60", now - k * 20 * 86400, now - (k - 1) * 20 * 86400)
             time.sleep(0.2)
         g = {}
         for (ts, o, h, l, c) in sorted(set(rows)):

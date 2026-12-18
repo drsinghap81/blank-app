@@ -86,6 +86,7 @@ class CryptoKB(LiveMirror):
     BAR = 86400                                  # bar length in seconds
     DIRNAME = "crypto_kb"
     TF = "daily"
+    PAIR = ct.PAIRS                              # coin -> CoinDCX futures pair (a subclass may add coins, paper only)
     SIDES = {"BTC": 1, "ETH": 1}                 # 1 = buy only, 2 = buy and sell (an opposite signal closes and reverses)
     GATE = {}                                    # coin -> "SLOPE": buys only above a rising 200-bar SMA, sells only below a falling one
 
@@ -118,7 +119,7 @@ class CryptoKB(LiveMirror):
         """{bar start: (o, h, l, c)} of completed bars - daily: CoinDCX daily candles since 2021."""
         rows = []
         for k in range(5, 0, -1):
-            rows += self.dcx.candles(ct.PAIRS[coin], "1D", now - k * 400 * 86400, now - (k - 1) * 400 * 86400)
+            rows += self.dcx.candles(self.PAIR[coin], "1D", now - k * 400 * 86400, now - (k - 1) * 400 * 86400)
         g = {}
         for (ts, o, h, l, c) in sorted(set(rows)):
             ts, o, h, l, c = int(ts), float(o), float(h), float(l), float(c)
@@ -209,10 +210,15 @@ class CryptoKB(LiveMirror):
         now = int(time.time()); done_min = now // 60 * 60 - 60       # last completed minute
         if not self.st.get("start"):
             self.st["start"] = datetime.now(IST).strftime("%d %b %Y %H:%M IST")
-            for coin in ct.PAIRS:
+            for coin in self.PAIR:
                 self.st["coins"][coin] = dict(pos=None, trades=[], n=0, wins=0, equity=CAP, last_min=done_min, bk=done_min // self.BAR * self.BAR,
                                               ut_stop=None, ut_side=None, last_bar=None)
             self.note(f"Paper Kalman Breakout Bands started flat ({self.TF}, {self._sides_txt()}, 3 x ATR100 trailing stop). The first trade is the next new signal.")
+        for coin in self.PAIR:                                         # a coin added later starts flat, paper only
+            if coin not in self.st["coins"]:
+                self.st["coins"][coin] = dict(pos=None, trades=[], n=0, wins=0, equity=CAP, last_min=done_min, bk=done_min // self.BAR * self.BAR,
+                                              ut_stop=None, ut_side=None, last_bar=None)
+                self.note(f"{coin} added (paper only), starting flat; the first trade is the next new signal.")
         for coin, C in self.st["coins"].items():
             if C.get("ut_stop") is None:                               # show the indicator's side straight away
                 B = self._bars(coin, C["bk"] - self.BAR)
@@ -227,7 +233,7 @@ class CryptoKB(LiveMirror):
             t0 = C["last_min"] + 60
             while t0 <= done_min:
                 t1 = min(done_min, t0 + 86400 - 60)
-                rows = [r for r in self.dcx.candles(ct.PAIRS[coin], "1", t0, t1 + 59) if t0 <= r[0] <= t1]
+                rows = [r for r in self.dcx.candles(self.PAIR[coin], "1", t0, t1 + 59) if t0 <= r[0] <= t1]
                 for (ts, o, h, l, c) in rows:
                     ts, o, h, l, c = int(ts), float(o), float(h), float(l), float(c)
                     b = ts // self.BAR * self.BAR

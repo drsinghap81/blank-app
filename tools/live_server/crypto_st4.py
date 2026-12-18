@@ -57,13 +57,16 @@ def ema(xs, n=EMAN):
 class CryptoST4(CryptoKB4):
     LIVE_NAME = "Supertrend 4-hour"
     DIRNAME = "crypto_st4"
-    SIDES = {"BTC": 2, "ETH": 2}
+    # 19 Dec 2026 (Amritpal: "put SOL"): SOL added as a PAPER book - the only extra coin that passed Edge Scout's 17 Dec check
+    # (st4h_ema50.py: SOL 2023+ +69.1%/yr, return/DD 1.18 vs hold 0.68; BNB weak, XRP failed). No live switch for SOL (app.py allows BTC / ETH).
+    PAIR = {**ct.PAIRS, "SOL": "B-SOL_USDT"}
+    SIDES = {"BTC": 2, "ETH": 2, "SOL": 2}
     GATE = {}
 
     def _daily(self, coin, now):
         rows = []
         for k in range(2, 0, -1):
-            rows += self.dcx.candles(ct.PAIRS[coin], "1D", now - k * 400 * 86400, now - (k - 1) * 400 * 86400)
+            rows += self.dcx.candles(self.PAIR[coin], "1D", now - k * 400 * 86400, now - (k - 1) * 400 * 86400)
         g = {}
         for (ts, o, h, l, c) in sorted(set(rows)):
             b = int(ts) // 86400 * 86400
@@ -150,13 +153,15 @@ class CryptoST4(CryptoKB4):
             if coin in s["coins"]:
                 s["coins"][coin].update(st_dir=C.get("st_dir"), st_line=C.get("st_line"), atr=C.get("atr"), filt=C.get("filt"),
                                         dclose=C.get("dclose"), dema=C.get("dema"), want=C.get("want"))
-        s["rules"] = (f"Supertrend({ATRN}, {MULT:g}) on 4-hour candles + daily EMA{EMAN} filter, BTC and ETH, both sides: long while Supertrend is up and "
+        s["rules"] = (f"Supertrend({ATRN}, {MULT:g}) on 4-hour candles + daily EMA{EMAN} filter, BTC and ETH (SOL paper only), both sides: long while Supertrend is up and "
                       f"yesterday's close is above its EMA{EMAN}, short while it is down and below, flat otherwise; changes at the next 4-hour open; "
                       f"safety stop at the Supertrend line {'-/+ ' + format(SAFETY_K, 'g') + ' x ATR' if SAFETY_K else ''}")
         s["safety_k"] = SAFETY_K
         return s
 
     def note(self, txt, push=False):
+        if txt.startswith("SOL added"):
+            txt = "SOL added to the Supertrend 4-hour book (paper only), starting flat; the first trade is the next change of the wanted side."
         if txt.startswith("Paper Kalman Breakout Bands started flat"):
             txt = "Paper Supertrend 4-hour + daily EMA50 started flat (BTC and ETH, both sides). The first trade is the next change of the wanted side."
         super().note(txt, push)

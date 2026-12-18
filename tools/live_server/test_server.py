@@ -3682,6 +3682,15 @@ def test_crypto_st4():
     bot._bar_close("ETH", C, ts[5], now, 1020)
     assert C["pos"] is None and C["trades"][-1]["why"] == "Daily EMA50 filter turned" and dx.orders[-1] == "exit"
     assert C["want"] == 0 and C["filt"] == 1 and C["st_dir"] == -1
+    # 19 Dec 2026: SOL added - a book already started with BTC / ETH gets SOL flat on the next pass, paper only (no live order)
+    assert S.CryptoST4.PAIR["SOL"] == "B-SOL_USDT" and "SOL" not in __import__("crypto_tb").PAIRS
+    bot2 = S.CryptoST4(tempfile.mkdtemp(), dcx=F()); bot2.st["start"] = "x"
+    bot2.st["coins"] = {k: dict(pos=None, trades=[], n=0, wins=0, equity=100000.0, last_min=now // 60 * 60 - 60, bk=now // 14400 * 14400,
+                                ut_stop=1, ut_side="below", last_bar=None, want=0) for k in ("BTC", "ETH")}
+    bot2._pass()
+    assert set(bot2.st["coins"]) == {"BTC", "ETH", "SOL"} and bot2.st["coins"]["SOL"]["pos"] is None
+    assert any("SOL added" in n for n in bot2.st["notes"]) and not bot2.live_on("SOL")
+    dx3 = F(); bot2.dcx = dx3; bot2._live_open("SOL", 1, 100, 95, now); assert dx3.orders == []
 
 
 def test_crypto_st4_one_live_per_coin(tmp_path):
