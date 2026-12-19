@@ -978,11 +978,13 @@ class OptTrader:
                     om = self.b.order_map()
                 except Exception as ex:  # noqa: BLE001
                     self.note(f"order book unavailable: {ex}")
+            self._cid = time.time()
             for u in uni:
                 for side, other in (("ce", "pe"), ("pe", "ce")):
                     A, B = bars.get((u["symbol"], side)), bars.get((u["symbol"], other))
                     if A and B:
                         self._contract(u, side, A, B, idx, day, om)
+            self._manage_orphans(day, om)
             # 19 Nov 2026: the live sell of a closed paper trade is checked / re-priced every cycle until Angel fills it
             for t in self.st["trades"]:
                 if t["state"] == "closed" and t.get("live_entry") is not None and t.get("live_exit") is None:
@@ -999,6 +1001,24 @@ class OptTrader:
             if first:
                 self.note(f"first check done: {sum(1 for v in bars.values() if v)} of {2 * len(uni)} contracts had candles")
             self._save()
+
+    def _manage_orphans(self, day, om):
+        """19 Dec 2026 (audit): open / pending trades the contract loop did not reach (strike re-picked after a restart, the stock left
+        today's list, or the other side's candles were missing) are managed with their own contract's candles."""
+        for t in self.st["trades"]:
+            if t["state"] not in ("pending", "open") or t.get("_mc") == self._cid:
+                continue
+            try:
+                A = self._bars(t["token"])
+            except Exception as ex:  # noqa: BLE001
+                self.note(f"{t['key']}: could not read its candles ({str(ex)[:60]}) - the stop on Angel stays"); continue
+            today = [i for i in range(len(A)) if A[i][0][:10] == day]
+            if not today:
+                continue
+            c = [x[4] for x in A]; e5 = ema(c, 5)
+            tr_ = [max(x[2] - x[3], abs(x[2] - A[q - 1][4]), abs(x[3] - A[q - 1][4])) if q else x[2] - x[3] for q, x in enumerate(A)]
+            atr = [sum(tr_[max(0, q - 13):q + 1]) / len(tr_[max(0, q - 13):q + 1]) for q in range(len(tr_))]
+            self._manage(t, A, e5, today[-1], None, t["lot"], om, atr); t["_mc"] = self._cid
 
     # ------------------------------------------------------------------ one contract
     def _open_count(self):
@@ -1017,9 +1037,11 @@ class OptTrader:
         e5 = ema(c, 5)
         tr_ = [max(x[2] - x[3], abs(x[2] - A[q - 1][4]), abs(x[3] - A[q - 1][4])) if q else x[2] - x[3] for q, x in enumerate(A)]
         atr = [sum(tr_[max(0, q - 13):q + 1]) / len(tr_[max(0, q - 13):q + 1]) for q in range(len(tr_))]     # ATR(14) as in opt_bt
-        mine = [t for t in self.st["trades"] if t["key"] == key and t["state"] in ("pending", "open")]
+        # 19 Dec 2026 (audit): a trade is managed only with ITS OWN contract's candles - after a restart the strike can be re-picked;
+        # a trade on another strike (or a stock no longer in the list) is managed by _manage_orphans with its own token
+        mine = [t for t in self.st["trades"] if t["key"] == key and t["state"] in ("pending", "open") and str(t.get("token")) == str(info["token"])]
         for t in mine:
-            self._manage(t, A, e5, last, info, lot, om, atr)
+            self._manage(t, A, e5, last, info, lot, om, atr); t["_mc"] = self._cid
         if mine or self.st.get("stopped"):
             return
         # signal on the newest completed candle only (a cycle sees each candle once)
@@ -1125,11 +1147,14 @@ class OptTrader:
         if t["state"] == "open":
             if live_o and t.get("live_entry") is None and str(live_o.get("status", "")).lower() == "complete":
                 self._live_filled(t, live_o)
-            fb = t.get("fill_bar", s)
+            # 19 Dec 2026 (audit): positions are found by candle TIME (fill time, last candle walked) - after a restart the reloaded
+            # candle list can be shorter or longer, and stored list positions then pointed at the wrong candles
+            fb = idx_of.get(t.get("filled_at"), t.get("fill_bar", s))
             if t.get("hi") is None:
                 t["hi"] = A[fb][2] if fb < len(A) else t["entry"]; t.setdefault("stop0", t["stop"])
-            for k in range(max(fb, t.get("walked", 0)) + 1, last + 1):
-                t["walked"] = k; x = A[k]
+            wk = idx_of.get(t["walked_t"]) if t.get("walked_t") else t.get("walked", 0)
+            for k in range(max(fb, wk if wk is not None else fb) + 1, last + 1):
+                t["walked"] = k; t["walked_t"] = A[k][0]; x = A[k]
                 if CFG.get("exit") == "atr2" and atr and k >= 1:
                     ns = rnd(t["hi"] - 2 * atr[k - 1])                 # 2 x ATR under the highest high so far, never lowered
                     if ns > t["stop"]:

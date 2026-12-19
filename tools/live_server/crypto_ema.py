@@ -12,6 +12,8 @@ Rules:
             CoinDCX position always has an exchange stop.
 Paper always (Rs 1,00,000 per coin, compounded, 0.15% a round trip; funding not counted). LIVE per coin via crypto_live.py: OFF by
 default, the app password + LIVE to turn on, one live bot per coin across all crypto bots (app.py)."""
+import time
+
 import crypto_tb as ct
 from crypto_kb import CryptoKB, _t
 
@@ -60,6 +62,8 @@ class CryptoEMA(CryptoKB):
     def _bar_close(self, coin, C, bar_t, ts, o):
         B = self._bars(coin, bar_t)
         if bar_t not in B["t"]:
+            if time.time() - (bar_t + self.BAR) < 600:               # 19 Dec 2026 (audit): CoinDCX publishes late - try again next pass
+                self.bars.pop(coin, None); raise RuntimeError(f"{coin}: candle {_t(bar_t)} not published by CoinDCX yet - retrying")
             self.note(f"{coin}: daily candle {_t(bar_t)} missing from CoinDCX - no action"); return
         i = B["t"].index(bar_t)
         w, w0 = B["want"][i], (B["want"][i - 1] if i else 0)

@@ -99,6 +99,8 @@ class CryptoST4(CryptoKB4):
     def _bar_close(self, coin, C, bar_t, ts, o):
         B = self._bars(coin, bar_t)
         if bar_t not in B["t"]:
+            if time.time() - (bar_t + self.BAR) < 600:               # 19 Dec 2026 (audit): CoinDCX publishes late - try again next pass
+                self.bars.pop(coin, None); raise RuntimeError(f"{coin}: candle {_t(bar_t)} not published by CoinDCX yet - retrying")
             self.note(f"{coin}: 4-hour candle {_t(bar_t)} missing from CoinDCX - no action"); return
         i = B["t"].index(bar_t)
         w, w0 = B["want"][i], (B["want"][i - 1] if i else 0)

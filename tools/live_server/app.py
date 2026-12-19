@@ -966,6 +966,12 @@ def sync(acc=None):
         elif st == "open" and held.get(sym, 0) > 0 and not e.get("gtt_id") and e.get("gtt_tries", 0) < 4 \
                 and time.time() - e.get("gtt_last", 0) > 600:
             _protect(sym, e); changed = True                                          # retry a failed protective stop
+        elif st == "exiting" and o and stat in ("cancelled", "rejected") and held.get(sym, 0) > 0:
+            # 19 Dec 2026 (audit): the sell did not go through but the stop GTT was already cancelled - back to open, stop re-placed now
+            e.update(state="open", qty=int(held[sym]), gtt_tries=0, gtt_last=0); e.pop("order_id", None); e.pop("gtt_id", None)
+            _protect(sym, e); changed = True; log("sell_not_filled", symbol=sym, status=stat, text=o.get("text"))
+            alert("nostop", sym, f"The sell of {sym} was {stat} ({str(o.get('text') or '')[:60]}) - still held; the protective stop is "
+                  + ("back on Angel." if e.get("gtt_id") else "NOT back on Angel - place it in the Angel app."), key=f"sellfail:{sym}:{today}")
         elif st == "exiting" and o and stat == "complete":
             px = float(o.get("avg") or e.get("exit_px") or 0); record_exit(sym, px); log("sold", symbol=sym, price=px); _cancel_add(sym, e, "trade sold")
             alert("sold", sym, f"Sold {e.get('qty')} at ₹{px:,.2f}.", key=f"sold:{sym}:{today}")
@@ -3243,6 +3249,13 @@ def order(body: Order, _=Depends(auth)):
         _acc["d"] = None; _OB["d"] = None
         if is_surv_err(e):
             surv_mark(sym)
+        if side == "SELL":          # 19 Dec 2026 (audit): the stop GTT was cancelled for this sell - put it back now that the sell failed
+            try:
+                J1 = journal(); e1 = J1.get(sym)
+                if e1 and e1.get("state") == "open" and e1.get("gtt_id"):
+                    e1.pop("gtt_id", None); e1["gtt_tries"] = 0; _protect(sym, e1); save_journal(J1)
+            except Exception as ex2:  # noqa: BLE001
+                log("gtt_restore_error", symbol=sym, error=str(ex2)[:160])
         raise HTTPException(502, f"Angel rejected {sym}: {angel_msg(e)}")
     _acc["d"] = None; _OB["d"] = None
     if sym in surv_load():
@@ -4937,6 +4950,16 @@ def margin_get(_=Depends(auth)):
 BUY_UNTIL = (14, 30)        # 7 Dec 2026: the last time (IST) waiting buys / baskets are placed once cash is released
 
 
+def _auto_retry_or_give_up(c, what, day, hm, until, ex):
+    """19 Dec 2026 (audit): the morning auto sells / buys / clean-up could not read Angel - retried every minute until `until`; then one
+    alert that it did not run today."""
+    log(f"auto_{what}_retry", error=str(ex)[:160])
+    if hm >= until:
+        c.setdefault("done", {})[what] = day; _auto_save(c)
+        alert("auto", "AUTO", f"Automatic {what}s did NOT run today: Angel could not be read ({angel_msg(ex)[:100]}). Check the app's Live page.",
+              key=f"auto{what}fail:{day}")
+
+
 def auto_trade():
     """the morning automatic sells / buys (once a day each). Same order() path and checks as the app's buttons."""
     t = ist_now(); c = auto_cfg(); day = t.date().isoformat(); hm = (t.hour, t.minute)
@@ -4944,8 +4967,13 @@ def auto_trade():
         return
     done = c.setdefault("done", {})
     if c.get("stock_clean") and (9, 17) <= hm <= (9, 40) and done.get("clean") != day:
-        done["clean"] = day; _auto_save(c); res = []
-        for x in clean_candidates():
+        try:
+            cands = clean_candidates()
+        except Exception as ex:  # noqa: BLE001
+            _auto_retry_or_give_up(c, "clean", day, hm, (9, 40), ex); cands = None
+        if cands is not None:
+            done["clean"] = day; _auto_save(c); res = []
+        for x in (cands or []):
             try:
                 r = term_sell(TermSell(symbol=x["symbol"], qty=x["qty"], confirm=f"SELL {x['qty']} {x['symbol']}"))
                 res.append(f"{x['symbol']} {x['qty']} ({x['why']}) {'sent' if r.get('sent') else 'dry run'}")
@@ -4957,12 +4985,15 @@ def auto_trade():
             except Exception as ex:  # noqa: BLE001
                 res.append(f"{x['symbol']} error ({angel_msg(ex)})")
             time.sleep(0.5)
-        log("auto_clean", results=res)
-        if res:
+        log("auto_clean", results=res if cands is not None else "retrying")
+        if cands is not None and res:
             alert("auto", "AUTO CLEAN", "Sold holdings no live system manages: " + "; ".join(res), key=f"autoclean:{day}")
     if c["stock_sell"] and (9, 16) <= hm <= (9, 40) and done.get("sell") != day:
-        done["sell"] = day; _auto_save(c)
-        S = sized(account_cached(30)); res = []; J = journal()
+        try:                    # 19 Dec 2026 (audit): marked done only after the account / plan were read - an Angel error is retried
+            S = sized(account_cached(30)); J = journal()     # every minute until 09:40, then you are told (it used to skip silently)
+        except Exception as ex:  # noqa: BLE001
+            _auto_retry_or_give_up(c, "sell", day, hm, (9, 40), ex); return
+        done["sell"] = day; _auto_save(c); res = []
         for e in S.get("exits") or []:
             if e.get("qty", 0) <= 0:
                 continue
@@ -5000,6 +5031,10 @@ def auto_trade():
                 done["buy"] = day; _auto_save(c)
                 alert("auto", "AUTO BUY", f"No automatic buys today: {blk}.", key=f"autobuy:{day}")
             return
+        try:                    # 19 Dec 2026 (audit): read first, mark done after
+            S = sized(account_cached(30)); buys, held_back = auto_buy_list(S)
+        except Exception as ex:  # noqa: BLE001
+            _auto_retry_or_give_up(c, "buy", day, hm, BUY_UNTIL, ex); return
         done["buy"] = day; _auto_save(c)
         if done.get("buy_wait") == day:
             mf = []
@@ -5010,8 +5045,7 @@ def auto_trade():
                 pass
             alert("auto", "AUTO BUY", "Cash half covered - placing today's buys now." + (f" Mutual funds to buy in your MF app: {', '.join(x for x in mf if x)}." if mf else ""),
                   key=f"autobuygo:{day}")
-        S = sized(account_cached(30)); res = []
-        buys, held_back = auto_buy_list(S)
+        res = []
         res += [f"{x['symbol']} skipped ({x['why']})" for x in held_back if x.get("cash_reserve")]
         cash = float(S.get("cash") or 0)
         for r_ in buys:
@@ -5242,13 +5276,17 @@ def basket_auto():
             a["done"] = day; _save(a)
             alert("auto", "AUTO BASKETS", f"No automatic baskets today: {blk}.", key=f"autobk:{day}")
         return
-    a["done"] = day; _save(a)
-    try:
+    try:                        # 19 Dec 2026 (audit): read the scan first, mark done after - a failed read is retried every minute
         BJ = basket_json()
         rows = [r for r in BJ.get("rows") or [] if r.get("state") == "live" and r.get("buy_now") and r.get("variant") in B5_AUTO_VARIANTS
                 and r["id"] not in (a.get("pushed") or {}) and not skipped("basket", r["id"], BJ.get("asof"))]
     except Exception as ex:  # noqa: BLE001
-        log("basket_auto_error", error=str(ex)[:200]); return
+        log("basket_auto_error", error=str(ex)[:200])
+        if hm >= BUY_UNTIL:
+            a["done"] = day; _save(a)
+            alert("auto", "AUTO BASKETS", f"No automatic baskets today: the basket scan could not be read ({str(ex)[:80]}).", key=f"autobkfail:{day}")
+        return
+    a["done"] = day; _save(a)
     res = []
     for r in rows:
         try:

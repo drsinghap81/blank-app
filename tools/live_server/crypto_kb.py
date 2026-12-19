@@ -155,6 +155,8 @@ class CryptoKB(LiveMirror):
         """the bar starting at bar_t has closed: trail the stop with it, then act on its signal at the next bar's open o."""
         B = self._bars(coin, bar_t)
         if bar_t not in B["t"]:
+            if time.time() - (bar_t + self.BAR) < 600:               # 19 Dec 2026 (audit): CoinDCX publishes late - try again next pass
+                self.bars.pop(coin, None); raise RuntimeError(f"{coin}: candle {_t(bar_t)} not published by CoinDCX yet - retrying")
             self.note(f"{coin}: {self.TF} candle {_t(bar_t)} missing from CoinDCX - no action"); return
         i = B["t"].index(bar_t)
         both = self.SIDES.get(coin, 1) == 2
@@ -238,9 +240,10 @@ class CryptoKB(LiveMirror):
                     ts, o, h, l, c = int(ts), float(o), float(h), float(l), float(c)
                     b = ts // self.BAR * self.BAR
                     while b > C["bk"]:                                 # new bar(s) started: act on the bar that closed
-                        closed = C["bk"]; C["bk"] += self.BAR
-                        if C["bk"] == b:
-                            self._bar_close(coin, C, closed, ts, o)
+                        closed = C["bk"]; nxt = closed + self.BAR
+                        if nxt == b:                                   # 19 Dec 2026 (audit): marked done only AFTER it was handled,
+                            self._bar_close(coin, C, closed, ts, o)     # so a CoinDCX error is retried next pass, not lost
+                        C["bk"] = nxt
                     self._minute(coin, C, ts, o, h, l)
                     C["last_min"] = ts; self.price[coin] = c
                 if not rows:

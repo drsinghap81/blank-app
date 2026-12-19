@@ -3996,6 +3996,73 @@ def test_audit_batch2_options():
     K._live_manage(p, None); assert K.b.sent == [25]
 
 
+def test_audit_batch3_crypto_candles(tmp_path):
+    """19 Dec 2026 audit, batch 3: a CoinDCX error at a candle close is retried, not lost (the candle used to be marked done first)."""
+    import time as _t
+    import crypto_ema as E
+    now = int(_t.time()); DAY = 86400; day0 = now // DAY * DAY
+
+    class F:
+        def __init__(s): s.fail = True
+        def has_keys(s): return False
+        def usdtinr(s): return 90.0
+        def candles(s, pair, res, t0, t1):
+            if res == "1":
+                return [(day0, 100.0, 100.5, 99.5, 100.0)] if t0 <= day0 <= t1 else []
+            if s.fail:
+                raise RuntimeError("CoinDCX 502")
+            return [(d, 100.0 + k % 7, 102.0 + k % 7, 98.0 + k % 7, 100.0 + k % 5) for k, d in enumerate(range(day0 - 300 * DAY, day0, DAY)) if t0 <= d <= t1]
+    dx = F(); bot = E.CryptoEMA(str(tmp_path), dcx=dx); bot.PAIR = {"BTC": "B-BTC_USDT"}; bot.st["start"] = "x"
+    bot.st["coins"] = {"BTC": dict(pos=None, trades=[], n=0, wins=0, equity=1e5, last_min=day0 - 60, bk=day0 - DAY, ut_stop=1, ut_side="below", last_bar=None, want=0)}
+    seen = []; orig = bot._bar_close; bot._bar_close = lambda *a: (seen.append(a[2]), orig(*a))
+    bot.run_once(); assert bot.last_error and bot.st["coins"]["BTC"]["bk"] == day0 - DAY       # not marked done
+    dx.fail = False; bot.run_once()
+    assert bot.last_error is None and bot.st["coins"]["BTC"]["bk"] == day0 and seen == [day0 - DAY, day0 - DAY]
+    assert bot.st["coins"]["BTC"]["last_bar"] == day0 - DAY                                    # the retried close was handled
+
+
+def test_audit_batch3_opt_orphan():
+    """19 Dec 2026 audit, batch 3: an open option trade whose contract is not in today's list (restart, strike re-picked) is still managed
+    with its own candles - its stop is checked and it closes."""
+    import threading, time as _t
+    import opt_trader as O
+    T = O.OptTrader.__new__(O.OptTrader); T.note = lambda txt: None; T._hist = lambda t: None; T.alert = lambda *a, **k: None
+    T.st = dict(trades=[], day="2026-12-21"); T._cid = 1.0; T.b = None
+    A = [("2026-12-21T09:30", 100, 102, 99, 101, 10), ("2026-12-21T09:35", 101, 103, 100, 102, 10), ("2026-12-21T09:40", 102, 102, 85, 86, 10)]
+    T._bars = lambda token: A
+    t = dict(key="OLD|CE", signal="2026-12-21T09:30", token="99", tsym="OLD", state="open", entry=101.0, stop=95.0, stop0=95.0, lot=50,
+             filled_at="2026-12-21T09:30", fill_bar=0)
+    T.st["trades"] = [t]; T._manage_orphans("2026-12-21", None)
+    assert t["state"] == "closed" and t["why"] == "stop" and t["exit"] == 95.0
+
+
+def test_audit_batch3_stock_sell(tmp_path):
+    """19 Dec 2026 audit, batch 3: a stock sell that ends cancelled / rejected puts the trade back to open with its stop on Angel again;
+    a morning auto sell that cannot read Angel is retried (not marked done)."""
+    A, c = client(tmp_path, live="1")
+    tok = c.post("/api/login", json={"password": "pw"}).json()["token"]; h = {"Authorization": "Bearer " + tok}
+    A.market_open = lambda t=None: True
+    A.broker.hold = {"RELIANCE": 10}
+    J = A.journal(); J["RELIANCE"] = dict(state="open", system="Monthly ATH", kind="ATH", qty=10, entry=100.0, stop=90.0, gtt_id="G1", gtt_trigger=76.5); A.save_journal(J)
+    A.broker.gtt_cancel = lambda gid, sym: None
+    r = c.post("/api/term/sell", headers=h, json={"symbol": "RELIANCE", "qty": 10, "confirm": "SELL 10 RELIANCE"}); assert r.status_code == 200
+    e = A.journal()["RELIANCE"]; assert e["state"] == "exiting"
+    A.broker.placed[-1]["status"] = "cancelled"; A.broker.hold["RELIANCE"] = 10; A._OB["d"] = None; A._acc["d"] = None
+    A.sync(A.broker.account())
+    e = A.journal()["RELIANCE"]; assert e["state"] == "open" and e.get("gtt_id")
+    # auto sell retry
+    c_ = A.auto_cfg(); c_["stock_sell"] = True; A._auto_save(c_)
+    from datetime import datetime
+    A.ist_now = lambda: datetime(2026, 12, 21, 9, 17, tzinfo=A.IST) if hasattr(A, "IST") else datetime(2026, 12, 21, 9, 17)
+    A.sized = lambda acc=None: (_ for _ in ()).throw(RuntimeError("Angel AB1004"))
+    logs = []; _lg = A.log; A.log = lambda ev, **kw: logs.append(ev)
+    try:
+        A.auto_trade()
+    finally:
+        A.log = _lg
+    assert "auto_sell_retry" in logs and A.auto_cfg().get("done", {}).get("sell") != "2026-12-21"
+
+
 def test_opt_live_first_stop_matches_paper(tmp_path):
     """17 Dec 2026 (DIXON: Angel stop 295.25 vs paper 287.8): the stop placed on Angel at the fill is the paper rule -
     0.5 x ATR under the signal low, at least 3% under the entry."""
