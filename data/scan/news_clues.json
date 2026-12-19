@@ -1,7 +1,21 @@
 {
-"generated": "2026-12-18 18:27 UTC",
+"generated": "2026-12-19 07:56 UTC",
 "method": "News clues: government / regulator actions that can move a whole industry (22 Nov 2026, Amritpal, after the PSU-bank look-back\nfound the 21 Oct \"FDI cap in PSU banks to 49%\" report a week before the rally: \"add all authentic news clues, especially similar\ntypes as for PSU\").\n\nSources (checked from GitHub Actions 22 Nov 2026):\n  official  RBI press releases + notifications (rbi.org.in RSS); government outlets in Google News (PIB, DD News, News On AIR)\n  reports   Google News RSS, India edition, ONLY from named financial / national outlets (OUTLETS) - shown as \"Report\"\nEvent types searched (TYPES): FDI / foreign-ownership caps, Cabinet approvals and outlays, PLI, anti-dumping / safeguard / customs\nduty, export bans / curbs, minimum import price, bank mergers, privatisation / stake sales, GST rate changes, MSP / FRP,\nDefence Acquisition Council approvals, ethanol blending, RBI rule changes, plus \"government plans / considering\" reports.\nEach item is matched to NSE basic industries by keywords (IND_KEYS). Direction is only marked where the words say it\n(denies / no plan / rollback / ban = negative). Nothing here is a tested signal - it tells you a story exists.\nWrites data/scan/news_clues.json (last 60 days, de-duplicated).",
 "items": [
+{
+"key": "internationalflightsfromindiamaygetcostlierassustainableaviationfuelsafblendingadds08to",
+"date": "2026-12-19",
+"title": "International flights from India may get costlier as Sustainable Aviation Fuel (SAF) blending adds 0.8% to",
+"url": "https://news.google.com/rss/articles/CBMijwJBVV95cUxNbFczRi13eERiazg1NWJWQzlfcEhjZkplbHdTYzgxZmcxX3Y3bEt4aUI0YnhrNGYzR0c4WTQxTzdNTk1ud2xFaUtaU2dRVFNiX003QTROUm5lRXIxY1VRanA1VXFZVDNQMDhDQk9wMzI0N1BTN3o5OW1rNEhNekthNVdCb1dvYm1OLVg1X1R5eHpldFo1bEpnX0hqakVTZ0cxVHhfeXVSQTM3TndVNnpoNVBpZENnZ2NmUEk5SlVrLUhFdzhTSHdHd1lhNFpNX2pLZzlMa21BbW1rS2YxN3l5c2tpX3l2X0NwWVZVQWZXdVpmMWZPNGx4U1oxTmFhRW9DS2tWcDVFaU1McEYxdC1Z0gGUAkFVX3lxTE5tRUNXTW9TMWxoWEMwZ1paSm44ZC1BRlprdEdkVWxjN0lRZ1BMZlBLWkE5LWgtMnF5WlgxbGszeVRMY2FpdTF5R2NBbk81Um1JN0Q2LWVkNDhsRXlsMWFHZlRFc2VfSjhjU1R5MzZ3SGdIcEZfUFlUSWZMQUxkUk9ybUM4MVA3WVItb3JLUkhWLWhJU2t1d0k3NWs0X3RmdV9JMGFqRVNvVk13VUF0TUJRREJGMUdBcjhveHBiVE5mVjZvWl9weERDWFJORG5yaktaY19TSVJiUzIxTWFfVy1yYXZ1dDJNSjBzemRqdFVpa19FVGc3VVhvQlEzcjc0RWFNbzdXdEdKMnRDUEhPcXUtYUhDbw?oc=5",
+"source": "The Economic Times",
+"official": false,
+"type": "Plans / reports",
+"industries": [
+"Airport & Airport services",
+"Airline"
+],
+"neg": false
+},
 {
 "key": "psubankstocksrallyonproposedfdilimithiketo49bankofindiapnbsbigainupto4buysellholdadvice",
 "date": "2026-12-18",
@@ -276,6 +290,47 @@
 "title": "Ethanol blending programme faces maize supply challenges; AIDA seeks urgent government intervention",
 "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxPUXVQaW9JOEh3RlNZUlhaN1pMUGVSTVk3aFpJMUZiTnVNQmFiVzItcjJEUjlVeG5vZmdzS3lZQXZKenN2MjVoZ1hwU1BXcE9KOW9vYm81ckRFWURSNVBEYnRPQ2RWOUU1aF96SVFrLVdMdGM3amxUZDNCdXNyYW5KdU8wR1c1dmNrTVRmSUo3MnI4emJqYVRSWUYxWmpVbTlXYzdLSjBVUlNfMnQyRHI4akg5cHZrOEhZNVZUaUhCaWQ2bVNNN3RGdHo3Z0FzTG5xckN2aEFn?oc=5",
 "source": "Zee Business",
+"official": false,
+"type": "Prices / support",
+"industries": [
+"Sugar",
+"Breweries & Distilleries"
+],
+"neg": false
+},
+{
+"key": "psbforeigninvestmentceilingmayriseto49",
+"date": "2026-12-18",
+"title": "PSB foreign investment ceiling may rise to 49%",
+"url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNWlM5MGJ5ZFVDenJNRFF3Z2VEdWYwX3FjOFBib2VSSnQxLWViU1h4VlJ4dnU1NWhNWEM3Q1d6LXd4TzQtOWZLMm1Iem50M0NDdVM4U19KWUJkMmd2NTN1dEN5eGVxd2thVlppamdiUEdrdGZrUk9aQTR3d21pZVVyaXpYOWNlcmNUSUt2X29URUdaV25ORzRkVll3clpmLUR4V2p1Q25vRGhGd0lPSXdFLU0zczlOYXlrT2YteUVSTDg1UlJjYm5KRXdMONIB0AFBVV95cUxNcWV3Z0ZTTkN1d3dKWFVGNWd2MGt5a3BwMy10dFVZS0U1UUNUVVBQeUxNYWlJV25DRGNfNlVNSW5rQTlMQVJyS3VlMlVIUnJpeFpjNTBKNlBNSU1LTkk3RU1RdzRFUFlnLTFIeHBYTnptcXdORllzQklfbWNUSERPNFN6Q3E3V2R5NS1SMFo1Y3dFM3M2UW5VWU45cV9QMEtKdWF2bnpkU01MYmtTUFZJazd5Q2tFdzR4blJjVkZPTHVqXzlBMFpfMEhTcFZleVJP?oc=5",
+"source": "The Times of India",
+"official": false,
+"type": "FDI / foreign cap",
+"industries": [
+"Public Sector Bank"
+],
+"neg": false
+},
+{
+"key": "budget2027finminreviewinghigherimportdutyonsolarpvribbon",
+"date": "2026-12-18",
+"title": "Budget 2027: Finmin reviewing higher import duty on solar PV ribbon",
+"url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQalcxZk92UXo3MlRmakRvdzJDUTZNazdVNEV3bG1MZkRqalgwd2E5MEdQVWpZclZYZ0s4NVFGSWMyNXlDam02enI0OFpnQjhCODJoLUM0cXVTYkJsUEtoaWxobWZURkNlSFR6RnlIV3hzTVFXaFFYSVBUR2x3X0RZRGk3SUZHZmRXeENLUG00X2tKWW55NFBhVGdVMTcyZC14WDNNeWs3c0Zjb3A0ak0xSjBoY2s1QkZZN2psVlBBYWluZ9IBxwFBVV95cUxPM1F2YWM1MXIzWFJSNzkwY3luUG1IZDNrX1dRSWh4dmtDejJyX3VfRVJKNjNrSm1rZllDTDkzSXUwUjFaQ2FON0RUbkE4aVpGc0xTcHU3UFpQY29veFp6NHo0SFozdmpqVWdTN2tKWHFyUWtHWHBOUHRLQzlfU3NCY2w2eEFsaUF1OXR2UTkzZUpPV1ZxR3lMR216eEVjVUd0Wm9iVXk5bmJjYjVYMUY0MGs5MWxRZmVsaHhfRHFuY2lscHRrV0U4?oc=5",
+"source": "Moneycontrol.com",
+"official": false,
+"type": "Duty / trade",
+"industries": [
+"Power Generation",
+"Other Electrical Equipment"
+],
+"neg": false
+},
+{
+"key": "ethanolproducerswarnofmaizeshortageseekdutyfreeimports",
+"date": "2026-12-18",
+"title": "Ethanol producers warn of maize shortage, seek duty-free imports",
+"url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxQUzNWd2M1dVNDdTcxWERMeVdyM2lLQWlKVDlZU3BibkE4aHg2T09DYkpjSXRtWlJLZ2RoQ1ctLW5hWnA0VkFQRG55LTg4THM4UnBraVVaR280MWxCVzJSRmNMWVFtYUR1OHpydUpXdlNvWkFyYWRrd0RjckZ3c3h5eVplV3htWDFFR0llQk0yMGcxWUxHd1gzNnhsUG5laFJfMEdTUVlncm5qelF5QklWT1dGbER2Y1VxaDlmWGdlNDRNd0RwM3BQbGxVNzE5dVZHaTlpd1hB0gHbAUFVX3lxTFAwUmZsbUNrN3BIT3cwRTVjYTlLSkJDZ3o0a1JIbDJLU2gyd3NDdFJtMzRLancyamJtTmpfaElVZkQ4M3JrdU96VVVKMmFGcDZ2ZWdaYjNfV3ZiUmM0TGVfRmdaV3BIM1FLLUxTUEp1Ti1pdUk4bExfM2xTNERCOXFBdmE0bVV1ZnpYWUJmVGNveklOTzAzdVZBNVlYR0dFV0pMUGdKN2NGOTVuRmFrR3NuNVplY0FIek9McEVtYWdxY2ZLb1N6ZElFUURfMUNwMHREXzdxRzAzNlNNMA?oc=5",
+"source": "The Times of India",
 "official": false,
 "type": "Prices / support",
 "industries": [
@@ -5724,31 +5779,8 @@
 }
 ],
 "by_industry": {
-"Public Sector Bank": [
-"psubankstocksrallyonproposedfdilimithiketo49bankofindiapnbsbigainupto4buysellholdadvice",
-"psubanksfdilimitgovernmentplanstoraisefdilimitinpublicsectorbanksto49",
-"psubankstocksrallyupto35onproposedfdilimithiketo49sbiamongtopniftygainers",
-"psubankfdihikeremovalofgstarrestpowersonagendaforparliamentswintersession",
-"bankingcorporategovernancereformsbillonwintersessionagendagovtlikelytoraisefdicapinpsbsto4",
-"sbiunionbankniftypsubankindexjumpsover2amidreportonpossiblehikeinforeigninvestmentcap",
-"indiatoproposeraisingfiilimitinpsbsto49throughbillinwintersession",
-"psubankreformshereishowmuchforeigninstitutionsowninsbipnbandpeers",
-"govttobringbilltoraisefdilimitinpublicsectorbanks",
-"psubankstocksrallyupto35onreportsofproposedfdilimithiketo49",
-"billtoraisefdicapinpsbsto49from20",
-"votingrightscapmaybluntfdipushinpublicsectorbanks",
-"govtplansbilltoraiseforeigninvestmentlimitinstaterunbanksto49",
-"whyahigherforeigninvestmentlimitcouldbegoodnewsforpsubankstocksaccordingtodineshkhara",
-"sbipsubanksgstandantidopingthe6newbillsgovtplansforwintersession",
-"servicesatsomepsubankshitasunionsobservestrikeagainstidbiprivatisation",
-"ciiwantsforeigninvestmentcapinpsubanksraisedto49",
-"ciipitches15financialsectorreformsseekshigherforeigninvestmentinpsubanks",
-"psbsseeuptors30000croreinforeigninflowsifinvestmentcapraisedto49",
-"govteyesstakecutsin4psubanksincludingcentralbankucobank2moreinprivatisationplan",
-"afteridbibanksalecentrelooksatcentralbankucobank2otherpsubanksforstakecutschecktermshere",
-"governmentplanstoparestakesin4psubanksto75"
-],
 "Airport & Airport services": [
+"internationalflightsfromindiamaygetcostlierassustainableaviationfuelsafblendingadds08to",
 "maharashtracabinetapprovesmetroline8connectingtwoairports",
 "maharashtracabinetapproves3489kmmetroline8linkingmumbainavimumbaiairports",
 "gmrgrouptodoublehyderabadairportscapacityto75millionpassengersby203032",
@@ -5773,6 +5805,7 @@
 "govtraisesexportdutyondieselaviationfuelscrapspetrollevy"
 ],
 "Airline": [
+"internationalflightsfromindiamaygetcostlierassustainableaviationfuelsafblendingadds08to",
 "maharashtracabinetapprovesmetroline8connectingtwoairports",
 "maharashtracabinetapproves3489kmmetroline8linkingmumbainavimumbaiairports",
 "gmrgrouptodoublehyderabadairportscapacityto75millionpassengersby203032",
@@ -5796,9 +5829,35 @@
 "indiaraisesdieselandaviationturbinefuelexportduty",
 "govtraisesexportdutyondieselaviationfuelscrapspetrollevy"
 ],
+"Public Sector Bank": [
+"psubankstocksrallyonproposedfdilimithiketo49bankofindiapnbsbigainupto4buysellholdadvice",
+"psubanksfdilimitgovernmentplanstoraisefdilimitinpublicsectorbanksto49",
+"psubankstocksrallyupto35onproposedfdilimithiketo49sbiamongtopniftygainers",
+"psubankfdihikeremovalofgstarrestpowersonagendaforparliamentswintersession",
+"bankingcorporategovernancereformsbillonwintersessionagendagovtlikelytoraisefdicapinpsbsto4",
+"sbiunionbankniftypsubankindexjumpsover2amidreportonpossiblehikeinforeigninvestmentcap",
+"indiatoproposeraisingfiilimitinpsbsto49throughbillinwintersession",
+"psubankreformshereishowmuchforeigninstitutionsowninsbipnbandpeers",
+"govttobringbilltoraisefdilimitinpublicsectorbanks",
+"psubankstocksrallyupto35onreportsofproposedfdilimithiketo49",
+"billtoraisefdicapinpsbsto49from20",
+"votingrightscapmaybluntfdipushinpublicsectorbanks",
+"govtplansbilltoraiseforeigninvestmentlimitinstaterunbanksto49",
+"whyahigherforeigninvestmentlimitcouldbegoodnewsforpsubankstocksaccordingtodineshkhara",
+"psbforeigninvestmentceilingmayriseto49",
+"sbipsubanksgstandantidopingthe6newbillsgovtplansforwintersession",
+"servicesatsomepsubankshitasunionsobservestrikeagainstidbiprivatisation",
+"ciiwantsforeigninvestmentcapinpsubanksraisedto49",
+"ciipitches15financialsectorreformsseekshigherforeigninvestmentinpsubanks",
+"psbsseeuptors30000croreinforeigninflowsifinvestmentcapraisedto49",
+"govteyesstakecutsin4psubanksincludingcentralbankucobank2moreinprivatisationplan",
+"afteridbibanksalecentrelooksatcentralbankucobank2otherpsubanksforstakecutschecktermshere",
+"governmentplanstoparestakesin4psubanksto75"
+],
 "Sugar": [
 "indiasethanolmakersurgedutyfreecornimportsandriceexportcurbs",
 "ethanolblendingprogrammefacesmaizesupplychallengesaidaseeksurgentgovernmentintervention",
+"ethanolproducerswarnofmaizeshortageseekdutyfreeimports",
 "sugarfederationseekshikeinmsptors5137kgethanolpricetors65litre",
 "grainbasedethanolproducersseekoneyearexportbanonbrokenrice",
 "ismaseekscanelinkedsugarfloorpricesystemethanolpricerevision",
@@ -5862,6 +5921,7 @@
 "Breweries & Distilleries": [
 "indiasethanolmakersurgedutyfreecornimportsandriceexportcurbs",
 "ethanolblendingprogrammefacesmaizesupplychallengesaidaseeksurgentgovernmentintervention",
+"ethanolproducerswarnofmaizeshortageseekdutyfreeimports",
 "sugarfederationseekshikeinmsptors5137kgethanolpricetors65litre",
 "grainbasedethanolproducersseekoneyearexportbanonbrokenrice",
 "ismaseekscanelinkedsugarfloorpricesystemethanolpricerevision",
@@ -5953,6 +6013,7 @@
 "Power Generation": [
 "governmentexpectsiposofseclnlcrenewablesandiifclthisfinancialyear",
 "govtexpectsiposofsoutheasterncoalfieldsnlcindiarenewablesandiifclinfy27",
+"budget2027finminreviewinghigherimportdutyonsolarpvribbon",
 "rupeefallputsrs28000croresolarprojectsatriskcrisil",
 "solarindustryseeksincentiveschemetocutrelianceonimportedmachinery",
 "budgettorationalisemoreimporttariffscutdutiesforgreenenergy",
@@ -5968,6 +6029,7 @@
 "Other Electrical Equipment": [
 "governmentexpectsiposofseclnlcrenewablesandiifclthisfinancialyear",
 "govtexpectsiposofsoutheasterncoalfieldsnlcindiarenewablesandiifclinfy27",
+"budget2027finminreviewinghigherimportdutyonsolarpvribbon",
 "rupeefallputsrs28000croresolarprojectsatriskcrisil",
 "solarindustryseeksincentiveschemetocutrelianceonimportedmachinery",
 "budgettorationalisemoreimporttariffscutdutiesforgreenenergy",
