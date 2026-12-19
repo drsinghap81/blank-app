@@ -269,7 +269,9 @@ class CryptoSQ(LiveMirror):
             try:
                 self.dcx.set_stop(p["id"], st)
             except Exception as ex:  # noqa: BLE001
-                self.note(f"LIVE ERROR setting the CoinDCX stop: {str(ex)[:160]} - set it in the CoinDCX app", push=True)
+                # 19 Dec 2026 (audit): keep the last stop CoinDCX accepted, so the next check (every 5 min) tries again
+                self.note(f"LIVE ERROR setting the CoinDCX stop: {str(ex)[:160]} - retrying; set it in the CoinDCX app if it persists", push=True)
+                st = old
         self._lpos()[COIN] = dict(side=1 if net > 0 else -1, qty=abs(net), id=p["id"], avg=p.get("avg_price"), stop=st, t=int(time.time()),
                                   legs={k: dict(side="BUY" if x["side"] > 0 else "SELL", qty=x["qty"], stop=x["stop"]) for k, x in self._legs().items()})
 
@@ -349,8 +351,8 @@ class CryptoSQ(LiveMirror):
                 self.note("LIVE: CoinDCX is flat while legs were recorded (its stop filled or it was closed by hand) - legs cleared", push=True)
                 self._legs().clear()
             self._order(side, q, lev)
+            self._legs()[k] = dict(side=side, qty=q, stop=float(stop), entry=round(px, 2), t=int(time.time()))   # 19 Dec 2026: recorded first
             p, act = self._exch()
-            self._legs()[k] = dict(side=side, qty=q, stop=float(stop), entry=round(px, 2), t=int(time.time()))
             if abs(act - self._net()) >= 0.001:
                 self.note(f"LIVE ({k}): CoinDCX shows {act:+.3f} ETH but the legs add up to {self._net():+.3f} - check the CoinDCX app", push=True)
             self._sync(p)
@@ -376,21 +378,38 @@ class CryptoSQ(LiveMirror):
             if abs(act) < 0.001:
                 self._legs().clear(); self._lpos().pop(COIN, None)
                 self.note(f"LIVE ({k}): CoinDCX already flat ({why}) - live is flat", push=True); return
-            self._legs().pop(k)
+            L = self._legs().pop(k)
             want = self._net(); delta = want - act
-            if abs(want) < 0.001:
-                self.dcx.exit(p["id"]); time.sleep(2)
-            elif abs(delta) >= 0.001:
-                self._order(1 if delta > 0 else -1, delta, c.get("lev", 1))
+            try:
+                if abs(want) < 0.001:
+                    self.dcx.exit(p["id"]); time.sleep(2)
+                elif abs(delta) >= 0.001:
+                    self._order(1 if delta > 0 else -1, delta, c.get("lev", 1))
+            except Exception:
+                # 19 Dec 2026 (audit): the leg stays recorded until its close goes through (retried every minute by _live_check)
+                first = not L.get("close_pending")
+                L.update(close_pending=why, cp_at=time.time()); self._legs()[k] = L
+                if first:
+                    self.note(f"LIVE ({k}): closing the leg failed - retrying every minute; check the CoinDCX app", push=True)
+                raise
             p, act = self._exch()
             self._sync(p) if abs(act) >= 0.001 else self._lpos().pop(COIN, None)
             self.note(f"LIVE ({k}): leg closed on CoinDCX ({why}); position now {act:+.3f} ETH", push=True)
         except Exception as ex:  # noqa: BLE001
-            self.note(f"LIVE ERROR closing the {k} leg: {str(ex)[:180]} - check the CoinDCX app", push=True)
+            self.note(f"LIVE ERROR closing the {k} leg: {str(ex)[:180]} - check the CoinDCX app")
+
+    def live_holds(self, coin):
+        return coin == COIN and bool(self._legs())
 
     def _live_check(self, coin):
-        """every 5 minutes: CoinDCX flat while legs are recorded -> clear them (its stop filled, or closed by hand)."""
-        if not self._legs() or time.time() - self.st.get("lchk", 0) < 300 or not self.dcx.has_keys():
+        """every 5 minutes: CoinDCX flat while legs are recorded -> clear them (its stop filled, or closed by hand); the CoinDCX stop is
+        re-checked. 19 Dec 2026 (audit): a leg whose close failed is retried once a minute."""
+        if not self._legs() or not self.dcx.has_keys():
+            return
+        for k, L in list(self._legs().items()):
+            if L.get("close_pending") and time.time() - L.get("cp_at", 0) >= 60:
+                L["cp_at"] = time.time(); self._leg_close(k, L["close_pending"])
+        if not self._legs() or time.time() - self.st.get("lchk", 0) < 300:
             return
         self.st["lchk"] = time.time()
         try:
@@ -400,6 +419,8 @@ class CryptoSQ(LiveMirror):
         if abs(act) < 0.001:
             self._legs().clear(); self._lpos().pop(COIN, None)
             self.note("LIVE: no position on CoinDCX any more (its stop filled, or closed by hand) - live is flat until the next entry", push=True)
+        else:
+            self._sync(p)                                    # 19 Dec 2026: re-places a CoinDCX stop that was refused earlier
 
     # ---------------------------------------------------------------- data
     def _load_bars(self, now):

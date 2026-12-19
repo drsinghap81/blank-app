@@ -272,7 +272,7 @@ class Book:
         b = self.b
         b.update(pos=side, entry=float(px), entry_day=day, be_on=False, since=[px, px])
         b["open_trade"] = dict(side="BUY" if side > 0 else "SELL", entry_day=day, entry=round(px, 4), why=why, ts=ts)
-        return ("enter", side, px, why)
+        return ("enter", side, px, why, ts)
 
     def _close(self, day, px, why):
         b = self.b; t = b["open_trade"] or {}
@@ -482,15 +482,23 @@ class CryptoTB:
         lp = self.st.setdefault("lpos", {}).get(coin)
         try:
             if e[0] == "exit" and lp:
-                p = self.dcx.position(PAIRS[coin])
-                if p and abs(float(p.get("active_pos") or 0)) > 0:
-                    self.dcx.exit(p["id"])
+                try:
+                    p = self.dcx.position(PAIRS[coin])
+                    if p and abs(float(p.get("active_pos") or 0)) > 0:
+                        self.dcx.exit(p["id"])
+                except Exception:
+                    lp.update(close_pending=e[2], cp_at=time.time())   # 19 Dec 2026 (audit): retried every minute by _live_check
+                    raise
                 self.note(f"{coin} LIVE: exit sent to CoinDCX ({e[2]})", push=True)
                 self.st["lpos"].pop(coin, None)
             elif e[0] == "enter":
                 if lp:
                     return
                 side, px = e[1], e[2]
+                ts = e[4] if len(e) > 4 else None
+                if ts is not None and time.time() - ts > 600:   # 19 Dec 2026 (audit): never chase an old signal after a restart
+                    self.note(f"{coin} LIVE: the paper entry was {int((time.time() - ts) / 60)} min ago (server catch-up) - no live order", push=True)
+                    return
                 q = self._qty(coin, px)
                 if q < QSTEP:
                     self.note(f"{coin} LIVE: no order - {getattr(self, '_qty_why', None) or 'size below the minimum 0.001 ' + coin}", push=True); return
@@ -498,12 +506,19 @@ class CryptoTB:
                 stop = round(px * (1 - side * DAY_SL / 100), 1 if coin == "BTC" else 2)
                 time.sleep(2)
                 p = self.dcx.position(PAIRS[coin])
+                # 19 Dec 2026 (audit): recorded before the stop is set, so a refused stop or a slow CoinDCX never leaves it untracked
+                self.st["lpos"][coin] = dict(side=side, qty=q, id=(p or {}).get("id"), avg=(p or {}).get("avg_price"), stop=stop, book=nm,
+                                             day=utcnow().strftime("%Y-%m-%d"), t=int(time.time()))
                 if p and abs(float(p.get("active_pos") or 0)) > 0:
-                    self.dcx.set_stop(p["id"], stop)
-                    self.st["lpos"][coin] = dict(side=side, qty=q, id=p["id"], avg=p.get("avg_price"), stop=stop, book=nm, day=utcnow().strftime("%Y-%m-%d"))
+                    try:
+                        self.dcx.set_stop(p["id"], stop)
+                    except Exception as ex:  # noqa: BLE001
+                        self.note(f"{coin} LIVE ERROR: CoinDCX refused the stop ({str(ex)[:120]}) - closing the position", push=True)
+                        self.st["lpos"][coin].update(close_pending="the stop could not be set", cp_at=0); return
                     self.note(f"{coin} LIVE: {'bought' if side > 0 else 'sold'} {q} on CoinDCX at ~{float(p.get('avg_price') or px):,.2f}, stop-market {stop:,.2f}", push=True)
                 else:
-                    self.note(f"{coin} LIVE: order sent but no position seen on CoinDCX - check the CoinDCX app", push=True)
+                    self.st["lpos"][coin]["unconfirmed"] = True
+                    self.note(f"{coin} LIVE: order sent but no position seen on CoinDCX yet - checking again every minute", push=True)
         except Exception as ex:  # noqa: BLE001
             self.note(f"{coin} LIVE ERROR: {str(ex)[:180]} - check the CoinDCX app", push=True)
 
@@ -526,7 +541,8 @@ class CryptoTB:
             self.note(f"{coin} LIVE ERROR moving the stop: {str(ex)[:160]}", push=True)
 
     def _live_check(self, coin):
-        """an exchange stop that filled while the book still holds: the live side is flat now (the book decides the next entry)."""
+        """an exchange stop that filled while the book still holds: the live side is flat now (the book decides the next entry).
+        19 Dec 2026 (audit): also finishes an unconfirmed entry (sets its stop, or gives up after 10 min) and retries a failed close."""
         lp = (self.st.get("lpos") or {}).get(coin)
         if not lp or not self.dcx.has_keys():
             return
@@ -534,9 +550,34 @@ class CryptoTB:
             p = self.dcx.position(PAIRS[coin])
         except Exception:  # noqa: BLE001
             return
-        if not p or abs(float(p.get("active_pos") or 0)) == 0:
+        held = bool(p and abs(float(p.get("active_pos") or 0)) > 0)
+        if lp.get("close_pending") and held:
+            if time.time() - lp.get("cp_at", 0) >= 60:
+                lp["cp_at"] = time.time()
+                try:
+                    self.dcx.exit(p["id"]); self.note(f"{coin} LIVE: exit sent to CoinDCX ({lp['close_pending']})", push=True)
+                    self.st["lpos"].pop(coin, None)
+                except Exception as ex:  # noqa: BLE001
+                    self.note(f"{coin} LIVE ERROR closing: {str(ex)[:140]} - retrying every minute")
+            return
+        if lp.get("unconfirmed"):
+            if held:
+                lp.update(id=p["id"], avg=p.get("avg_price"))
+                try:
+                    self.dcx.set_stop(p["id"], lp["stop"]); lp.pop("unconfirmed", None)
+                    self.note(f"{coin} LIVE: position found on CoinDCX, stop-market {lp['stop']:,.2f} set", push=True)
+                except Exception as ex:  # noqa: BLE001
+                    lp.update(close_pending="the stop could not be set", cp_at=0)
+                    self.note(f"{coin} LIVE ERROR: CoinDCX refused the stop ({str(ex)[:120]}) - closing the position", push=True)
+            elif time.time() - lp.get("t", 0) > 600:
+                self.st["lpos"].pop(coin, None); self.note(f"{coin} LIVE: no position appeared on CoinDCX in 10 min - live is flat", push=True)
+            return
+        if not held:
             self.note(f"{coin} LIVE: no position on CoinDCX any more (stop filled there) - live is flat", push=True)
             self.st["lpos"].pop(coin, None)
+
+    def live_holds(self, coin):
+        return coin in (self.st.get("lpos") or {})
 
     # ---------------------------------------------------------------- app
     def set_live(self, coin, on, book=None, inr=None, lev=None):

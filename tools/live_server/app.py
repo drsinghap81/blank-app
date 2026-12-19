@@ -4786,7 +4786,7 @@ def auto_all(body: AllLive, request: Request, _=Depends(auth)):
             j = jobs[key](); cur = j._lcfg(coin)
             if not cur.get("on"):
                 own = _crypto_live_owner(coin)
-                if own:
+                if own and own.split(" (")[0] != CRYPTO_NAME.get(key):
                     skipped.append(f"crypto {key} {coin} ({own} is live on {coin})"); continue
                 j.set_live(coin, True, **({"books": cur.get("books")} if key == "sq" and cur.get("books") else {}))
             done.append(f"crypto {key} {coin}")
@@ -4797,6 +4797,8 @@ def auto_all(body: AllLive, request: Request, _=Depends(auth)):
     return dict(ok=True, done=done, skipped=skipped, status=auto_status())
 
 
+CRYPTO_NAME = {"ctb": "Top Bottom", "ut": "UT Bot", "kb": "Kalman Bands", "kb4": "Kalman 4-hour", "st4": "Supertrend 4-hour", "ema": "EMA 10/20 daily",
+               "sq": "ETH squeeze"}
 CRYPTO_ROWS = {"crypto_dcx": "ctb", "crypto_ut": "ut", "crypto_kb": "kb", "crypto_kb4": "kb4", "crypto_st4": "st4", "crypto_ema": "ema", "crypto_sq": "sq", "crypto_sq15": "sq"}
 
 
@@ -4862,7 +4864,7 @@ def _switch_one(rid, on, c):
             if cur.get("on"):
                 continue
             own = _crypto_live_owner(coin)
-            if own:
+            if own and own.split(" (")[0] != CRYPTO_NAME.get(key):
                 raise ValueError(f"{own} is live on {coin}")
             j.set_live(coin, True, **({"books": cur.get("books")} if key == "sq" and cur.get("books") else {}))
         return f"crypto {key} {'/'.join(coins)}"
@@ -8955,7 +8957,7 @@ def ctb_live(body: CtbLive, request: Request, _=Depends(auth)):
             FAILS[ip] = (n + 1, time.time()); raise HTTPException(401, "wrong password")
     if body.live:
         own = _crypto_live_owner(coin)
-        if own and own != "Top Bottom":
+        if own and own.split(" (")[0] != "Top Bottom":
             raise HTTPException(409, f"{own} is already LIVE on {coin}. CoinDCX holds one position per coin - turn {own} off for {coin} first.")
     try:
         c = ctb_job().set_live(coin, body.live, book=body.book, inr=body.inr, lev=body.lev)
@@ -9126,6 +9128,19 @@ def _crypto_live_owner(coin):
                 return nm
         except Exception:  # noqa: BLE001
             pass
+    # 19 Dec 2026 (audit): a bot switched OFF that still holds its live CoinDCX position owns the coin until it is flat (two bots on one
+    # CoinDCX position: the second's entry added to it and the first's exit closed both)
+    try:
+        if ctb_job().live_holds(coin):
+            return "Top Bottom (switched off, still in a live trade)"
+    except Exception:  # noqa: BLE001
+        pass
+    for nm, fn in (("UT Bot", cut_job), ("Kalman Bands", kb_job), ("Kalman 4-hour", kb4_job), ("Supertrend 4-hour", st4_job), ("EMA 10/20 daily", ema_job), ("ETH squeeze", sq_job)):
+        try:
+            if fn().live_holds(coin):
+                return f"{nm} (switched off, still in a live trade)"
+        except Exception:  # noqa: BLE001
+            pass
     return None
 
 
@@ -9192,7 +9207,7 @@ def crypto_bot_live(body: BotLive, request: Request, _=Depends(auth)):
             FAILS[ip] = (n + 1, time.time()); raise HTTPException(401, "wrong password")
     if body.live:
         own = _crypto_live_owner(coin)
-        if own and own != name:
+        if own and own.split(" (")[0] != name:
             raise HTTPException(409, f"{own} is already LIVE on {coin}. CoinDCX holds one position per coin - turn {own} off for {coin} first.")
     try:
         c = job.set_live(coin, body.live, inr=body.inr, lev=body.lev, risk=body.risk, book=body.book, books=body.books) if body.bot == "sq" else \

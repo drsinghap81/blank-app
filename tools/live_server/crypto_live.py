@@ -43,22 +43,54 @@ class LiveMirror:
             if q < ct.QSTEPS.get(coin, QSTEP):
                 self.note(f"{coin} LIVE ({self.LIVE_NAME}): no order - {why}", push=True); return
             self.dcx.market(self.PAIR[coin], "buy" if side > 0 else "sell", q, c.get("lev", 1))
-            time.sleep(2)
-            p = self.dcx.position(self.PAIR[coin])
-            if p and abs(float(p.get("active_pos") or 0)) > 0:
-                st = self._rd(coin, stop)
-                self.dcx.set_stop(p["id"], st)
-                self._lpos()[coin] = dict(side=side, qty=q, id=p["id"], avg=p.get("avg_price"), stop=st, t=int(time.time()))
-                self.note(f"{coin} LIVE ({self.LIVE_NAME}): {'bought' if side > 0 else 'sold'} {q} {coin} on CoinDCX at ~${float(p.get('avg_price') or px):,.2f}, "
-                          f"stop-market ${st:,.2f}", push=True)
-            else:
-                self.note(f"{coin} LIVE ({self.LIVE_NAME}): order sent but no position seen on CoinDCX - check the CoinDCX app", push=True)
         except Exception as ex:  # noqa: BLE001
             try:
                 msg = self.dcx.explain(ex, c.get("inr")) if hasattr(self.dcx, "explain") else str(ex)[:180]
             except Exception:  # noqa: BLE001
                 msg = str(ex)[:180]
             self.note(f"{coin} LIVE ERROR ({self.LIVE_NAME}): {msg} - check the CoinDCX app", push=True)
+            return
+        # 19 Dec 2026 (audit): the order went in - from here the position is RECORDED first, so the bot never forgets it. The position
+        # is looked for a few times (CoinDCX can take a moment); a stop that cannot be set after retries -> the position is closed.
+        st = self._rd(coin, stop)
+        self._lpos()[coin] = dict(side=side, qty=q, id=None, avg=None, stop=st, t=int(time.time()), unconfirmed=True)
+        self._live_confirm(coin, tries=4)
+
+    def _live_confirm(self, coin, tries=1):
+        """an order whose position (or stop) is not confirmed yet: find the position, set its stop; give up after 10 minutes."""
+        lp = self._lpos().get(coin)
+        if not lp or not lp.get("unconfirmed"):
+            return
+        p = None
+        for k in range(tries):
+            if k:
+                time.sleep(2)
+            try:
+                p = self.dcx.position(self.PAIR[coin])
+            except Exception:  # noqa: BLE001
+                p = None
+            if p and abs(float(p.get("active_pos") or 0)) > 0:
+                break
+            p = None
+        if not p:
+            if time.time() - lp["t"] > 600:
+                self._lpos().pop(coin, None)
+                self.note(f"{coin} LIVE ({self.LIVE_NAME}): order sent 10 min ago but no position on CoinDCX - live is flat; check the CoinDCX app", push=True)
+            elif not lp.get("warned"):
+                lp["warned"] = True
+                self.note(f"{coin} LIVE ({self.LIVE_NAME}): order sent, position not visible on CoinDCX yet - checking again every minute", push=True)
+            return
+        lp.update(id=p["id"], avg=p.get("avg_price"))
+        for k in range(2):
+            try:
+                self.dcx.set_stop(p["id"], lp["stop"]); lp.pop("unconfirmed", None); lp.pop("warned", None)
+                self.note(f"{coin} LIVE ({self.LIVE_NAME}): {'bought' if lp['side'] > 0 else 'sold'} {lp['qty']} {coin} on CoinDCX at "
+                          f"~${float(p.get('avg_price') or 0):,.2f}, stop-market ${lp['stop']:,.2f}", push=True)
+                return
+            except Exception as ex:  # noqa: BLE001
+                err = str(ex)[:140]
+        self.note(f"{coin} LIVE ERROR ({self.LIVE_NAME}): CoinDCX refused the stop ({err}) - closing the position so it is never left without one", push=True)
+        lp.pop("unconfirmed", None); self._live_close(coin, "the stop could not be set")
 
     def _live_close(self, coin, why):
         lp = self._lpos().get(coin)
@@ -71,11 +103,15 @@ class LiveMirror:
             self.note(f"{coin} LIVE ({self.LIVE_NAME}): position closed on CoinDCX ({why})", push=True)
             self._lpos().pop(coin, None)
         except Exception as ex:  # noqa: BLE001
-            self.note(f"{coin} LIVE ERROR closing ({self.LIVE_NAME}): {str(ex)[:180]} - close it in the CoinDCX app", push=True)
+            # 19 Dec 2026 (audit): a failed close is retried every minute (_live_check) until CoinDCX shows flat
+            first = not lp.get("close_pending")
+            lp.update(close_pending=why, cp_at=time.time())
+            self.note(f"{coin} LIVE ERROR closing ({self.LIVE_NAME}): {str(ex)[:180]} - retrying every minute; close it in the CoinDCX app if it persists",
+                      push=first)
 
     def _live_stop(self, coin, stop):
         lp = self._lpos().get(coin)
-        if not lp:
+        if not lp or lp.get("unconfirmed") or lp.get("close_pending"):
             return
         st = self._rd(coin, stop)
         if st == lp.get("stop"):
@@ -100,12 +136,25 @@ class LiveMirror:
                 self.note(f"{coin} LIVE ({self.LIVE_NAME}): CoinDCX stop filled - live is flat", push=True)
             self._lpos().pop(coin, None)
         except Exception as ex:  # noqa: BLE001
-            self.note(f"{coin} LIVE ERROR after the stop ({self.LIVE_NAME}): {str(ex)[:160]} - check the CoinDCX app", push=True)
+            first = not lp.get("close_pending")
+            lp.update(close_pending="after the paper stop", cp_at=time.time())
+            self.note(f"{coin} LIVE ERROR after the stop ({self.LIVE_NAME}): {str(ex)[:160]} - retrying every minute; check the CoinDCX app", push=first)
 
     def _live_check(self, coin):
-        """every 5 minutes: a live position that disappeared on CoinDCX (stopped there, or closed by hand) -> live is flat."""
+        """every pass: finish an unconfirmed entry, retry a failed close (once a minute). Every 5 minutes: a live position that
+        disappeared on CoinDCX (stopped there, or closed by hand) -> live is flat."""
         lp = self._lpos().get(coin)
-        if not lp or time.time() - lp.get("chk", 0) < 300 or not self.dcx.has_keys():
+        if not lp or not self.dcx.has_keys():
+            return
+        if lp.get("unconfirmed"):
+            if time.time() - lp.get("cf_at", 0) >= 60:
+                lp["cf_at"] = time.time(); self._live_confirm(coin)
+            return
+        if lp.get("close_pending"):
+            if time.time() - lp.get("cp_at", 0) >= 60:
+                self._live_close(coin, lp["close_pending"])
+            return
+        if time.time() - lp.get("chk", 0) < 300:
             return
         lp["chk"] = time.time()
         try:
@@ -115,6 +164,10 @@ class LiveMirror:
         if not p or abs(float(p.get("active_pos") or 0)) == 0:
             self.note(f"{coin} LIVE ({self.LIVE_NAME}): no position on CoinDCX any more - live is flat until the next entry", push=True)
             self._lpos().pop(coin, None)
+
+    def live_holds(self, coin):
+        """19 Dec 2026 (audit): True while this bot still tracks a live CoinDCX position on the coin (even if its switch is OFF)."""
+        return coin in (self.st.get("lpos") or {})
 
     def set_live(self, coin, on, inr=None, lev=None):
         with self.lock:

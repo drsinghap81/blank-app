@@ -3780,6 +3780,222 @@ def test_crypto_ema_sol(tmp_path):
     assert r.status_code == 200 and A.ema_job().live_on("SOL") and A._crypto_live_owner("SOL") == "EMA 10/20 daily"
 
 
+def test_audit_batch1_exits(tmp_path):
+    """19 Dec 2026 audit, batch 1: exits that could not happen.
+    (1) option trader: the sell floor (95% of the first stop) only on the first try of an ordinary exit - none after, none when urgent;
+    (2) option trader: price under the stop order's limit for 30 s -> paper closed, live sells at the bid;
+    (3) expiry straddle: a leg whose stop AND buy-back were refused is retried (it was left 'short' and forgotten);
+    (4) option books: Square off pressed while Angel's order book is unreadable starts the live exit on the next readable pass;
+    (5) option books: a short that will not close is re-priced for ever (it stopped after 8 tries)."""
+    import threading, time as _t
+    from datetime import date
+    import opt_trader as O, expiry_straddle as S, condor_bot as C
+
+    class B1:
+        def fo_quotes(self, ex, toks): return {"1": dict(bid=70.0, ask=71.0, ltp=70.5)}
+        def ltp_ex(self, *a): return 70.5
+    T = O.OptTrader.__new__(O.OptTrader); T.b = B1()
+    t = dict(token="1", tsym="X", entry=100.0, stop0=90.0, stop=90.0, exit=70.0)
+    assert T._bid_px(t, 0) == 85.5 and T._bid_px(t, 1) < 71 and T._bid_px(t, 3) < 71
+    t["urgent"] = True; assert T._bid_px(t, 0) < 71
+
+    T = O.OptTrader.__new__(O.OptTrader); T.alerts = []; T.alert = lambda txt, key=None: T.alerts.append(txt); T.note = lambda txt: None
+    T._hist = lambda t: None; T.fq_last = {"1": dict(ltp=80.0)}
+    t = dict(key="X|CE", signal="s", token="1", tsym="X", entry=100.0, stop=90.0, stop0=90.0, lot=50, state="open", live_entry=100.0, live_stop=90.0)
+    now = _t.time()
+    assert not T._gap_through(t, now) and t["state"] == "open"                 # first sighting under the 85.5 limit
+    assert T._gap_through(t, now + 31) and t["state"] == "closed" and t["exit"] == 80.0 and t["urgent"] and T.alerts
+    t2 = dict(t, state="open", live_exit=None); t2.pop("gap_since", None); T.fq_last = {"1": dict(ltp=88.0)}
+    assert not T._gap_through(t2, now + 100) and t2["state"] == "open"         # above the limit: the stop order handles it
+
+    class B2:
+        def __init__(s): s.om = {"SELL_CE": dict(status="complete", avg=100.0)}; s.calls = []; s.ok = False
+        def order_map(s): return s.om
+        def fo_quotes(s, ex, toks): return {"T1": dict(ltp=100.0, bid=99.9, ask=100.1)}
+        def nfo_order(s, **k):
+            s.calls.append(k["side"])
+            if not s.ok:
+                raise RuntimeError("Angel: price out of range")
+            return "OK%d" % len(s.calls)
+        def cancel_order(s, oid, v="NORMAL"): pass
+    b = B2(); (tmp_path / "s").mkdir(); X = S.ExpiryStraddle(b, str(tmp_path / "s"))
+    X.st.update(legs={"CE": dict(tsym="X", token="T1", entry=100.0, now=100.0)}, books={}, qty=65,
+                live=dict(on=True, rule="course", legs={"CE": dict(tsym="X", token="T1", qty=65, sell=None, buy=None, state="selling", tries=1, at=_t.time(), sell_oid="SELL_CE")}))
+    X._live_manage("09:21", b.fo_quotes("NFO", []))
+    L = X.st["live"]["legs"]["CE"]; assert L["state"] == "short_nostop"
+    n = len(b.calls); b.ok = True
+    X._live_manage("09:21", b.fo_quotes("NFO", [])); assert len(b.calls) == n        # waits 30 s between retries
+    L["buy_fail_at"] = 0; X._live_manage("09:22", b.fo_quotes("NFO", []))
+    assert b.calls[-1] == "BUY" and L["state"] == "buying"
+
+    class B3:
+        def __init__(s): s.fail = True; s.sent = []
+        def order_map(s):
+            if s.fail:
+                raise RuntimeError("Angel order book timeout")
+            return {}
+        def fo_quotes(s, ex, toks): return {t: dict(ltp=120.0, bid=119.5, ask=120.5) for t in toks}
+        def nfo_order(s, **k): s.sent.append(k["side"]); return "O%d" % len(s.sent)
+        def cancel_order(s, oid, v="NORMAL"): pass
+        def index_quotes(s): return {"Nifty 50": dict(ltp=25000.0)}
+    b = B3(); (tmp_path / "c").mkdir(); K = C.CondorBot(b, str(tmp_path / "c"))
+    p = dict(id="NIFTY_STG45-x", name="NIFTY", book="NIFTY_STG45", kind="strangle", label="strangle", expiry="2027-01-28", qty=65, lots=1, lot1=65, status="open",
+             credit=300.0, maxloss=None, tp=150.0, sl=-300.0, sd=500, fwd=25000,
+             legs={"SC": dict(side=-1, k=26000, tsym="CE", token="1", entry=150.0), "SP": dict(side=-1, k=24000, tsym="PE", token="2", entry=150.0)},
+             live=dict(on=True, stage="open", legs={"SC": dict(state="short", fill_in=150.0), "SP": dict(state="short", fill_in=150.0)}))
+    K.st["pos"] = [p]; K.flat_all("square-off from the app"); b.fail = False
+    K._manage(p, date(2026, 12, 21), "11:00")
+    assert b.sent == ["BUY", "BUY"] and all(x["state"] == "closing" for x in p["live"]["legs"].values())
+    x = p["live"]["legs"]["SC"]; x["tries"] = 9; x["sent"] = 0
+    K._live_manage(p, None); assert x["tries"] == 10 and len(b.sent) >= 3                # still re-pricing after 8 tries
+
+
+def test_audit_batch2_crypto(tmp_path):
+    """19 Dec 2026 audit, batch 2 (crypto): a bot switched off but still in a live trade owns the coin; an entry whose position is slow to
+    show is recorded and finished later; a refused stop closes the position; a failed close is retried; ETH squeeze keeps a leg whose
+    close failed and never records a stop CoinDCX refused."""
+    import time as _t
+    import crypto_kb4 as K4, crypto_ema as E, crypto_sq as Q
+
+    class F:
+        def __init__(s): s.orders = []; s.pos = None; s.stops = []; s.hide = 0; s.fail_exit = 0; s.fail_stop = 0
+        def has_keys(s): return True
+        def usdtinr(s): return 90.0
+        def candles(s, *a): return []
+        def market(s, pair, side, q, lev):
+            s.orders.append((side, q)); a = (s.pos or {}).get("active_pos", 0) + (q if side == "buy" else -q)
+            s.pos = dict(id="P1", active_pos=a, avg_price=100)
+        def position(s, pair):
+            if s.hide:
+                s.hide -= 1; return None
+            return s.pos
+        def set_stop(s, pid, st):
+            if s.fail_stop:
+                s.fail_stop -= 1; raise RuntimeError("stop refused")
+            s.stops.append(st)
+        def exit(s, pid):
+            if s.fail_exit:
+                s.fail_exit -= 1; raise RuntimeError("CoinDCX 502")
+            s.orders.append("exit"); s.pos = None
+    now = int(_t.time())
+    # slow position: recorded, finished on a later check
+    dx = F(); dx.hide = 10; b = K4.CryptoKB4(str(tmp_path / "a"), dcx=dx); b.st["live"] = {"BTC": dict(on=True, inr=20000, lev=1)}
+    b._live_open("BTC", 1, 45000.0, 43000.0, now)
+    assert b._lpos()["BTC"]["unconfirmed"] and dx.stops == []
+    dx.hide = 0; b._lpos()["BTC"]["cf_at"] = 0; b._live_check("BTC")
+    assert not b._lpos()["BTC"].get("unconfirmed") and dx.stops == [43000.0]
+    # failed close retried
+    dx.fail_exit = 1; b._live_close("BTC", "opposite signal")
+    assert b._lpos()["BTC"]["close_pending"] and dx.pos is not None
+    b._lpos()["BTC"]["cp_at"] = 0; b._live_check("BTC"); assert "BTC" not in b._lpos() and dx.pos is None
+    # refused stop -> closed
+    dx2 = F(); dx2.fail_stop = 2; b2 = E.CryptoEMA(str(tmp_path / "b"), dcx=dx2); b2.st["live"] = {"ETH": dict(on=True, inr=20000, lev=1)}
+    b2._live_open("ETH", 1, 1500.0, 1400.0, now); assert dx2.orders[-1] == "exit" and "ETH" not in b2._lpos()
+    # owner: a bot switched off but still holding owns the coin
+    b.st["live"]["BTC"]["on"] = False; b._live_open  # noqa: B018
+    dx.pos = None; b.st["live"]["BTC"]["on"] = True; b._live_open("BTC", 1, 45000.0, 43000.0, now); b.st["live"]["BTC"]["on"] = False
+    assert not b.live_on("BTC") and b.live_holds("BTC")
+    # ETH squeeze: refused stop not recorded; a failed leg close keeps the leg and is retried
+    dx3 = F(); sq = Q.CryptoSQ(str(tmp_path / "c"), dcx=dx3); sq.st["live"] = {"ETH": dict(on=True, inr=50000, lev=3, risk=0.25, books=["2%"])}
+    sq._legs()["2%"] = dict(side=1, qty=0.5, stop=1400.0, entry=1500.0, t=now); dx3.pos = dict(id="P1", active_pos=0.5, avg_price=1500)
+    dx3.fail_stop = 1; sq._sync(dx3.pos); assert (sq._lpos().get("ETH") or {}).get("stop") is None
+    sq._sync(dx3.pos); assert sq._lpos()["ETH"]["stop"] == 1400.0
+    dx3.fail_exit = 1; sq._leg_close("2%", "20/200 2% apart"); assert sq._legs()["2%"]["close_pending"] and dx3.pos
+    sq._legs()["2%"]["cp_at"] = 0; sq._live_check("ETH"); assert "2%" not in sq._legs() and dx3.pos is None
+
+
+def test_audit_batch2_owner(tmp_path):
+    A, c = client(tmp_path)
+    tok = c.post("/api/login", json={"password": "pw"}).json()["token"]; h = {"Authorization": "Bearer " + tok}
+    A.kb4_job().st.setdefault("lpos", {})["BTC"] = dict(side=1, qty=0.004, id="P1", stop=43000.0)          # switched off, still in a trade
+    A.kb4_job().st.setdefault("live", {})["BTC"] = dict(on=False, inr=13000, lev=1)
+    r = c.post("/api/crypto_bot/live", headers=h, json=dict(bot="ema", coin="BTC", live=True, inr=10000, lev=1, password="pw", confirm="LIVE"))
+    assert r.status_code == 409 and "still in a live trade" in r.json()["detail"]
+    A.kb4_job().dcx.has_keys = lambda: True
+    r = c.post("/api/crypto_bot/live", headers=h, json=dict(bot="kb4", coin="BTC", live=True, inr=13000, lev=1, password="pw", confirm="LIVE"))
+    assert r.status_code == 200                                                                          # its own bot may come back on
+
+
+def test_audit_batch2_options():
+    """19 Dec 2026 audit, batch 2 (options): a failed cancel of a live buy alerts and is watched - a late fill is sold at once; the half
+    booking never adds a second stop while the old one is still working; Angel orders are never re-sent blindly; a straddle sell that
+    filled while being cancelled stays a short; an option-book order part-filled before a re-price only re-sends the rest."""
+    import threading, time as _t
+    import opt_trader as O, brokers, expiry_straddle as S, condor_bot as C
+
+    class B:
+        def __init__(s): s.om = {}; s.n = 0; s.fail_cancel = 0; s.sent = []
+        def order_map(s): return s.om
+        def nfo_order(s, tsym, token, side, qty, price, trigger=None, **k):
+            s.n += 1; oid = f"N{s.n}"; s.sent.append((side, qty, trigger)); s.om[oid] = dict(status="trigger pending" if trigger else "open", filled=0); return oid
+        def cancel_order(s, oid, v="NORMAL"):
+            if s.fail_cancel:
+                s.fail_cancel -= 1; raise RuntimeError("gateway timeout")
+            s.om[oid]["status"] = "cancelled"
+        def fo_quotes(s, ex, toks): return {"1": dict(bid=110.0, ask=110.5, ltp=110.2)}
+        def fo_positions(s): return [dict(tsym="X", netqty=100)]
+    b = B()
+    T = O.OptTrader.__new__(O.OptTrader); T.b = b; T.alerts = []; T.alert = lambda txt, key=None: T.alerts.append(txt); T.note = lambda txt: None
+    T._hist = lambda t: None; T.st = dict(trades=[], day="d"); T.lock = threading.Lock(); T._save = lambda: None; T._stop_chk = 0.0; T.fq_last = {}
+    b.om["B1"] = dict(status="trigger pending", filled=0); b.fail_cancel = 1
+    t = dict(key="X|CE", signal="s", tsym="X", token="1", lot=100, state="pending", oid="B1", trigger=100.0, sig_low=95.0, sig_atr=1.0, live=True)
+    T.st["trades"] = [t]; T._cancel(t, "not triggered in 3 candles")
+    assert t["cancel_pending"] and T.alerts and t["state"] == "cancelled"
+    b.om["B1"] = dict(status="complete", avg=101.0, filled=100); T.watch_fills()
+    assert t["live_entry"] == 101.0 and t["state"] == "closed" and t["urgent"] and not t.get("cancel_pending")
+    # half booking with a stuck old stop
+    b2 = B(); b2.om["S1"] = dict(status="trigger pending", filled=0); b2.fail_cancel = 1; T.b = b2
+    t = dict(key="X|CE", signal="s2", tsym="X", token="1", lot=200, lot1=100, lots_n=2, entry=100.0, stop=90.0, stop0=90.0, live_entry=100.0,
+             live_stop_oid="S1", live_stop=90.0, state="open")
+    T.st["trades"] = [t]; T._book_half(t, 110.0, "t")
+    assert t["old_stop_oid"] == "S1" and [x for x in b2.sent if x[2]] == [] and t["live_stop_oid"] == "S1"
+    T._stop_chk = 0; T.watch_exits()
+    stops = [x for x in b2.sent if x[2]]; assert stops == [("SELL", 100, 100.0)] and not t.get("old_stop_oid")
+
+    # Angel order: unclear reply -> found in the order book, never sent twice; a clear refusal raises
+    class Api:
+        def __init__(s): s.calls = 0; s.book = []
+        def placeOrderFullResponse(s, p):
+            s.calls += 1; s.book.append(dict(orderid="777", tradingsymbol=p["tradingsymbol"], transactiontype=p["transactiontype"], quantity=p["quantity"],
+                                              price=p["price"], triggerprice=p.get("triggerprice", "0"), status="open"))
+            raise ValueError("Expecting value: line 1 column 1")
+        def orderBook(s): return dict(status=True, data=s.book)
+    a = Api(); ab = brokers.AngelEquity.__new__(brokers.AngelEquity); ab._session = lambda: a; ab.api = a; ab.TOKEN_ERR = ("Invalid Token",)
+    _sl = brokers.time.sleep; brokers.time.sleep = lambda x: None
+    try:
+        assert ab.nfo_order("X26CE", "1", "BUY", 65, 100.0) == "777" and a.calls == 1
+        a.placeOrderFullResponse = lambda p: dict(status=False, message="RMS: margin", errorcode="AB1009")
+        try:
+            ab.nfo_order("X26CE", "1", "BUY", 65, 101.0); assert False
+        except RuntimeError as ex:
+            assert "AB1009" in str(ex)
+    finally:
+        brokers.time.sleep = _sl
+
+    # straddle: a sell found filled while being cancelled stays a short
+    class SB:
+        def __init__(s): s.om = {"S1": dict(status="open", filled=0)}
+        def order_map(s): return s.om
+        def cancel_order(s, oid, v="NORMAL"): s.om[oid] = dict(status="complete", avg=99.0, filled=65)
+    X = S.ExpiryStraddle.__new__(S.ExpiryStraddle); X.b = SB(); X.st = dict(notes=[]); X.last_error = None; X.log = lambda *a, **k: None
+    S.time.sleep, _sl2 = (lambda x: None), S.time.sleep
+    try:
+        x = dict(sell_oid="S1", qty=65, state="selling"); assert X._cancel_sell(x) and x["state"] == "short" and x["sell"] == 99.0
+    finally:
+        S.time.sleep = _sl2
+
+    # option book: part-filled order -> only the rest is sent again
+    class CB:
+        def __init__(s): s.om = {"O1": dict(status="open", filled=40)}; s.sent = []
+        def order_map(s): return s.om
+        def cancel_order(s, oid, v="NORMAL"): s.om[oid]["status"] = "cancelled"
+        def fo_quotes(s, ex, toks): return {t: dict(ltp=50.0, bid=49.5, ask=50.5) for t in toks}
+        def nfo_order(s, **k): s.sent.append(k["qty"]); return "O2"
+    K = C.CondorBot.__new__(C.CondorBot); K.b = CB(); K.st = dict(notes=[]); K.last_error = None; K.alert = lambda *a, **k: None; K.log = lambda *a, **k: None
+    p = dict(id="x", qty=65, legs={"LP": dict(side=1, tsym="P", token="1", entry=50.0)}, live=dict(on=True, stage="wings", legs={"LP": dict(state="buying", oid="O1", sent=0, tries=1, side_now="BUY")}))
+    K._live_manage(p, None); assert K.b.sent == [25]
+
+
 def test_opt_live_first_stop_matches_paper(tmp_path):
     """17 Dec 2026 (DIXON: Angel stop 295.25 vs paper 287.8): the stop placed on Angel at the fill is the paper rule -
     0.5 x ATR under the signal low, at least 3% under the entry."""

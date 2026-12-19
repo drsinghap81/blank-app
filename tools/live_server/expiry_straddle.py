@@ -297,12 +297,25 @@ class ExpiryStraddle:
                 o = om.get(x["sell_oid"]) or {}
                 if str(o.get("status", "")).lower() == "complete":
                     x["sell"] = float(o.get("avg") or 0); x["state"] = "short"
-                else:
-                    self._cancel(x.get("sell_oid")); x["state"] = "cancelled"
+                elif not self._cancel_sell(x):
+                    x["state"] = "cancelled"
             if x["state"] in ("short", "stop_on"):
                 self._cancel(x.get("stop_oid"), "STOPLOSS"); self._buy_back(typ, x, "no half straddle")
         lv["aborted"] = why
         self.alert(self.u["label"] + " expiry straddle LIVE aborted: " + why + " - any filled leg is being bought back", key=f"strd:{self.name}:ab:{self.st['day']}")
+
+    def _cancel_sell(self, x):
+        """19 Dec 2026 (audit): withdraw a leg's sell and look again: a sell that filled (fully or partly) while it was being cancelled
+        is a real short and is kept as one (with its own stop), never recorded as cancelled. -> True when (part of) it sold."""
+        self._cancel(x.get("sell_oid"))
+        time.sleep(1)
+        o = (self._om() or {}).get(x.get("sell_oid")) or {}
+        f = int(o.get("filled") or 0); s_ = str(o.get("status", "")).lower()
+        if s_ == "complete" or f > 0:
+            x.update(sell=float(o.get("avg") or 0), qty=f or x["qty"], state="short")
+            self.note(f"LIVE: a sell filled while it was being cancelled ({x['qty']} at {x['sell']:g}) - kept as a short")
+            return True
+        return False
 
     def _cancel(self, oid, variety="NORMAL"):
         if not oid:
@@ -330,14 +343,16 @@ class ExpiryStraddle:
         q = (self._quotes([x["token"]]).get(x["token"]) or {})
         ref = q.get("ask") or q.get("ltp") or (self.st["legs"].get(typ) or {}).get("now")
         if not ref:
-            x["err"] = "no price to buy back"; return
+            # 19 Dec 2026 (audit): a leg that could not be bought back stays in a state that is retried every 30 s (and at 15:15);
+            # before, it stayed "short" and was never looked at again
+            x.update(err="no price to buy back", state="short_nostop", buy_why=why, buy_fail_at=time.time()); return
         px = rnd(ref * (1 + bump), up=True)
         try:
             x["buy_oid"] = self.b.nfo_order(exchange=self.u["ex"], tsym=x["tsym"], token=x["token"], side="BUY", qty=x["qty"], price=px)
             x.update(state="buying", buy_why=why, buy_px=px, buy_sent=time.time(), buy_tries=x.get("buy_tries", 0) + 1)
             self.note(f"LIVE {typ}: buy-back sent at {px:g} ({why})")
         except Exception as ex:  # noqa: BLE001
-            x["err"] = str(ex)[:140]
+            x.update(err=str(ex)[:140], state="short_nostop", buy_why=why, buy_fail_at=time.time(), buy_tries=x.get("buy_tries", 0) + 1)
             self.alert(f"{self.u['label']} straddle {typ}: Angel refused the buy-back ({x['err']}) - CHECK ANGEL NOW, the leg is still short", key=f"strd:{self.name}:bb:{typ}:{int(time.time() // 60)}")
 
     def _live_manage(self, hm, Q):
@@ -361,9 +376,14 @@ class ExpiryStraddle:
                     self._abort_half(f"Angel rejected the {typ} sell: {x['err']}"); return
                 elif now - x["at"] > 45:
                     if x["tries"] >= 3:
-                        self._cancel(x["sell_oid"]); x["state"] = "failed"; x["err"] = "not filled in 3 tries"
+                        if self._cancel_sell(x):
+                            self._place_stop(typ, x, x["sell"] * (1 + CFG["stop_pct"]))
+                        else:
+                            x["state"] = "failed"; x["err"] = "not filled in 3 tries"
                         self._abort_half(f"the {typ} sell did not fill"); return
-                    self._cancel(x["sell_oid"]); q = Q.get(x["token"]) or {}
+                    if self._cancel_sell(x):
+                        self._place_stop(typ, x, x["sell"] * (1 + CFG["stop_pct"])); continue
+                    q = Q.get(x["token"]) or {}
                     px = rnd(max(CFG["tick"], (q.get("bid") or q.get("ltp") or 0) * (0.98 - 0.01 * x["tries"])))
                     try:
                         x["sell_oid"] = self.b.nfo_order(exchange=self.u["ex"], tsym=x["tsym"], token=x["token"], side="SELL", qty=x["qty"], price=px); x["tries"] += 1; x["at"] = now
@@ -406,7 +426,8 @@ class ExpiryStraddle:
                         self.alert(f"{self.u['label']} straddle {typ}: buy-back still not filled after 6 tries - CHECK ANGEL NOW", key=f"strd:{self.name}:bb6:{typ}:{self.st['day']}")
                     self._buy_back(typ, x, x.get("buy_why") or "retry", 0.02 + 0.01 * x.get("buy_tries", 0))
             elif x["state"] == "short_nostop":
-                self._buy_back(typ, x, x.get("buy_why") or "retry", 0.02 + 0.01 * x.get("buy_tries", 0))
+                if now - x.get("buy_fail_at", 0) >= 30 or hm >= CFG["eod"]:
+                    self._buy_back(typ, x, x.get("buy_why") or "retry", min(0.10, 0.02 + 0.01 * x.get("buy_tries", 0)))
 
     def _other_after_stop(self, typ):
         lv = self.st["live"]
@@ -452,7 +473,10 @@ class ExpiryStraddle:
             lv = self.st.get("live") or {}
             for typ, x in (lv.get("legs") or {}).items():
                 if x["state"] == "selling":
-                    self._cancel(x.get("sell_oid")); x["state"] = "cancelled"
+                    if self._cancel_sell(x):
+                        self._buy_back(typ, x, why, 0.03)
+                    else:
+                        x["state"] = "cancelled"
                 elif x["state"] in ("stop_on", "short", "short_nostop"):
                     self._cancel(x.get("stop_oid"), "STOPLOSS"); self._buy_back(typ, x, why, 0.03)
             self.st["stopped"] = True

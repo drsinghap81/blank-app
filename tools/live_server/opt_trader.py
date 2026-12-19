@@ -441,7 +441,10 @@ class OptTrader:
         return out
 
     def _bid_px(self, t, step=0):
-        """sell price: best bid minus `step` ticks (fresh quote), never under 95% of the stop; last price - 2% when no bid."""
+        """sell price: best bid minus `step` ticks (fresh quote); last price - 2% when no bid.
+        19 Dec 2026 (audit): the floor of 95% of the first stop applies to the FIRST try of an ordinary exit only. After that (and for
+        urgent exits: 15:15, Square off all, a gap through the stop) there is no floor - in a fast fall the old floor kept every sell
+        at the stop's own limit, so nothing sold."""
         try:
             q = (self.b.fo_quotes("NFO", [t["token"]]) or {}).get(str(t["token"])) or {}
         except Exception:  # noqa: BLE001
@@ -455,7 +458,7 @@ class OptTrader:
             px = ltp * 0.98
         else:
             px = bid - max(0, step - (1 if CFG.get("exit_mid_secs") else 0)) * CFG["tick"]
-        floor = (t.get("stop0") or t.get("stop") or 0) * 0.95
+        floor = (t.get("stop0") or t.get("stop") or 0) * 0.95 if step == 0 and not t.get("urgent") else 0
         return rnd(max(px, floor, CFG["tick"]))
 
     # ------------------------------------------------------------------ loop
@@ -601,8 +604,12 @@ class OptTrader:
                     t["mid_tries"] = n; t["mid_sent"] = now; continue
                 try:
                     self.b.cancel_order(t["oid"], "NORMAL")
-                    if str((self.b.order_map().get(t["oid"]) or {}).get("status", "")).lower() == "complete":
+                    o2 = self.b.order_map().get(t["oid"]) or {}
+                    if str(o2.get("status", "")).lower() == "complete":
                         continue                                  # it filled while we were cancelling: watch_fills books it
+                    if int(o2.get("filled") or 0) > 0:            # 19 Dec 2026 (audit): part-filled - keep that part, protect it
+                        t["lot"] = int(o2["filled"]); self._live_filled(t, o2)
+                        self.note(f"{t['key']} live buy part-filled ({t['lot']}) - kept that part with its stop"); continue
                     t["oid"] = self.b.nfo_order(t["tsym"], t["token"], "BUY", t["lot"], px); t["mid_px"] = px
                     t["mid_tries"] = n; t["mid_sent"] = now; t["live_state"] = f"limit buy moved to {px} (bid {bid} / ask {ask})"
                 except Exception as ex:  # noqa: BLE001
@@ -611,8 +618,20 @@ class OptTrader:
         finally:
             self.lock.release()
 
+    def _orphan_fill(self, t, o, qty):
+        """19 Dec 2026 (audit): a live buy filled (fully or partly) after its trade was cancelled / closed - sell it straight away."""
+        avg = float(o.get("avg") or t.get("trigger") or 0)
+        t.update(live_entry=avg, lot=int(qty), urgent=True, live_state=f"buy filled after the trade ended ({qty} at {avg}) - selling it now")
+        t.pop("cancel_pending", None)
+        if t["state"] != "closed":
+            t.update(state="closed", exit=t.get("exit") or avg, exit_at=t.get("exit_at") or now_ist().strftime("%Y-%m-%dT%H:%M"),
+                     why=t.get("why") or "buy filled after the trade ended", pnl=t.get("pnl") or 0, closed_wall=time.time())
+        t["hist_due"] = True
+        self.alert(f"{t['key']}: the live buy filled after the trade ended ({qty} at {avg}) - selling it at the bid now", key=f"otr:orphan:{t['key']}:{t['signal']}")
+
     def watch_fills(self):
-        want = [t for t in self.st.get("trades", []) if t.get("oid") and t.get("live_entry") is None and not t.get("live_rejected") and t["state"] in ("pending", "open")]
+        want = [t for t in self.st.get("trades", []) if t.get("oid") and t.get("live_entry") is None and not t.get("live_rejected")
+                and (t["state"] in ("pending", "open") or t.get("cancel_pending"))]
         if not want:
             return
         om = self.b.order_map()
@@ -620,6 +639,22 @@ class OptTrader:
             return
         try:
             for t in self.st.get("trades", []):
+                if t.get("cancel_pending") and t.get("oid") and t.get("live_entry") is None:
+                    o = om.get(t["oid"]) or {}; s_ = str(o.get("status", "")).lower(); f_ = int(o.get("filled") or 0)
+                    if s_ == "complete" or (s_ in ("cancelled", "rejected") and f_ > 0):
+                        if t["state"] == "open":                    # the trade is still running: take the lot it got
+                            t.pop("cancel_pending", None); t["lot"] = f_ or t["lot"]; self._live_filled(t, o)
+                        else:
+                            self._orphan_fill(t, o, f_ or t["lot"])
+                    elif s_ in ("cancelled", "rejected"):
+                        t.pop("cancel_pending", None)
+                    elif o and time.time() - t.get("cxl_at", 0) >= 30:
+                        t["cxl_at"] = time.time()
+                        try:
+                            self.b.cancel_order(t["oid"], "NORMAL" if t.get("mid_entry") else "STOPLOSS")
+                        except Exception:  # noqa: BLE001
+                            pass
+                    continue
                 if t.get("oid") and t.get("live_entry") is None and not t.get("live_rejected") and t["state"] in ("pending", "open"):
                     o = om.get(t["oid"]) or {}
                     if str(o.get("status", "")).lower() == "complete":
@@ -672,10 +707,45 @@ class OptTrader:
             if guard:
                 self._stop_chk = now
                 for t in guard:
+                    if self._gap_through(t, now):
+                        continue
+                    if t.get("old_stop_oid"):                     # 19 Dec 2026: half booked, old full-size stop still to cancel
+                        os_ = str((om.get(t["old_stop_oid"]) or {}).get("status", "")).lower()
+                        if os_ in ("cancelled", "rejected", "complete"):
+                            if os_ != "complete":
+                                self._place_rest_stop(t)
+                            else:
+                                t.pop("old_stop_oid", None)
+                                self.alert(f"{t['key']}: the old full-size stop filled after the half booking - Angel may now be SHORT; check it",
+                                           key=f"otr:oldfill:{t['key']}:{t['signal']}")
+                        else:
+                            try:
+                                self.b.cancel_order(t["old_stop_oid"], "STOPLOSS"); self._place_rest_stop(t)
+                            except Exception:  # noqa: BLE001
+                                pass
+                        continue
                     self._check_stop(t, om, now)
             self._save()
         finally:
             self.lock.release()
+
+    def _gap_through(self, t, now):
+        """19 Dec 2026 (audit): the Angel stop is a stop-limit with its limit 5% under the trigger. If the price falls below that
+        limit, the stop triggers but cannot fill. When the live price has stayed under the limit for 30 s, close the paper trade at
+        that price; the live sell then goes in at the bid (no floor) on the next pass. -> True when it closed the trade."""
+        ls = t.get("live_stop")
+        if not ls or t.get("live_exit") is not None:
+            return False
+        ltp = (self.fq_last.get(str(t["token"])) or {}).get("ltp") or 0
+        if not ltp or ltp >= rnd(ls * 0.95):
+            t.pop("gap_since", None); return False
+        if now - t.setdefault("gap_since", now) < 30:
+            return False
+        t["urgent"] = True
+        self._close(t, ltp, now_ist().strftime("%Y-%m-%dT%H:%M"), "stop (price fell below the stop order's limit)")
+        self.alert(f"{t['key']}: price {ltp} fell below the stop order's limit {rnd(ls * 0.95)} - selling at the bid now",
+                   key=f"otr:gap:{t['key']}:{t['signal']}")
+        return True
 
     STOP_OK = ("open", "trigger pending", "open pending", "validation pending", "modify pending", "modified", "put order req received",
                "after market order req received", "")
@@ -1075,7 +1145,7 @@ class OptTrader:
                     self._close(t, x[4], x[0], "close below 5 EMA"); break
                 t["hi"] = max(t["hi"], x[2])
                 if x[0][11:16] >= CFG["eod"]:
-                    self._close(t, x[4], x[0], "15:15 square-off"); break
+                    t["urgent"] = True; self._close(t, x[4], x[0], "15:15 square-off"); break
             if t["state"] == "open":
                 t["now"] = A[last][4]; t["upnl"] = round((A[last][4] - t["entry"] - 0.01 * t["entry"]) * t["lot"]) + int((t.get("half") or {}).get("pnl") or 0)
                 self._live_restop(t, A[last][4])
@@ -1104,20 +1174,31 @@ class OptTrader:
             self.alert(f"{t['key']}: the 1R booking SELL of {qh} failed ({str(ex)[:80]}) - the full stop stays on Angel", key=f"otr:half:{t['key']}:{t['signal']}")
             return
         so = t.get("live_stop_oid")
-        try:
-            if so:
+        if so:
+            try:
                 self.b.cancel_order(so, "STOPLOSS")
+            except Exception as ex:  # noqa: BLE001
+                # 19 Dec 2026 (audit): the old full-size stop is still working - do NOT add a second stop (that left more sell orders than
+                # shares). Keep tracking the old one; the 20-second check retries the cancel and then places the stop for the rest.
+                t["old_stop_oid"] = so; t["live_state"] = "half booked · old stop not cancelled yet - retrying"
+                self.alert(f"{t['key']}: half booked, but the old stop could not be cancelled ({str(ex)[:60]}) - retrying every 20 s",
+                           key=f"otr:oldstop:{t['key']}:{t['signal']}")
+                return
+        self._place_rest_stop(t)
+
+    def _place_rest_stop(self, t):
+        try:
             t["live_stop_oid"] = self.b.nfo_order(t["tsym"], t["token"], "SELL", t["lot"], rnd(t["stop"] * 0.95), trigger=t["stop"])
-            t["live_stop"] = t["stop"]
+            t["live_stop"] = t["stop"]; t.pop("old_stop_oid", None)
         except Exception as ex:  # noqa: BLE001
-            t["live_stop_oid"] = None; t["live_state"] = "NO STOP on Angel for the rest"
+            t["live_stop_oid"] = None; t["live_state"] = "NO STOP on Angel for the rest"; t.pop("old_stop_oid", None)
             self.alert(f"{t['key']}: half booked, but the new stop for the rest ({t['lot']} at {t['stop']}) was NOT placed - put it in Angel now", key=f"otr:nostop3:{t['key']}:{t['signal']}")
 
     def _live_restop(self, t, px):
         """26 Nov 2026: move the Angel stop up to the trailed 2-ATR stop (cancel + new stop-limit), only when it rose at least
         restop_pct of the entry and is still under the price. A failure keeps the old stop and alerts."""
         old = t.get("live_stop")
-        if not t.get("live_stop_oid") or old is None or t.get("live_exit") is not None or not (t["stop"] < px):
+        if not t.get("live_stop_oid") or t.get("old_stop_oid") or old is None or t.get("live_exit") is not None or not (t["stop"] < px):
             return
         if t["stop"] < old + max(CFG["tick"], CFG["restop_pct"] * t["entry"]):
             return
@@ -1135,21 +1216,26 @@ class OptTrader:
 
     def _cancel(self, t, why):
         t["state"] = "cancelled"; t["why"] = why
-        if t.get("oid"):
-            try:
-                self.b.cancel_order(t["oid"], "NORMAL" if t.get("mid_entry") else "STOPLOSS"); t["live_state"] = "buy order cancelled"
-            except Exception as ex:  # noqa: BLE001
-                t["live_state"] = f"CANCEL FAILED - check Angel: {str(ex)[:80]}"
+        if t.get("oid") and t.get("live_entry") is None:
+            self._cancel_buy(t)
         self.note(f"{t['key']} cancelled: {why}")
+
+    def _cancel_buy(self, t):
+        """19 Dec 2026 (audit): withdraw a live buy. Until Angel shows it cancelled / rejected, it stays watched (watch_fills): a fill
+        that comes after the trade ended is sold at once, with an alert. A failed cancel now alerts (it used to be silent)."""
+        t["cancel_pending"] = True
+        try:
+            self.b.cancel_order(t["oid"], "NORMAL" if t.get("mid_entry") else "STOPLOSS"); t["live_state"] = "live buy cancelled"
+        except Exception as ex:  # noqa: BLE001
+            t["live_state"] = f"CANCEL FAILED - retrying: {str(ex)[:80]}"
+            self.alert(f"{t['key']}: could not cancel the live buy on Angel ({str(ex)[:60]}) - retrying; if it fills it is sold at once",
+                       key=f"otr:cxl:{t['key']}:{t['signal']}")
 
     def _close(self, t, px, at, why):
         t.update(state="closed", exit=round(px, 2), exit_at=at, why=why, upnl=None, closed_wall=time.time())
         t["pnl"] = round((t["exit"] - t["entry"] - 0.01 * t["entry"]) * t["lot"]) + int((t.get("half") or {}).get("pnl") or 0)
         if t.get("oid") and t.get("live_entry") is None:            # the live buy never filled: withdraw it
-            try:
-                self.b.cancel_order(t["oid"], "NORMAL" if t.get("mid_entry") else "STOPLOSS"); t["live_state"] = "live buy not filled - cancelled"
-            except Exception:  # noqa: BLE001
-                pass
+            self._cancel_buy(t)
         self.note(f"{t['key']} sold (paper) {t['exit']} - {why}: {'+' if t['pnl'] >= 0 else '-'}Rs {abs(t['pnl']):,}")
         if t.get("live_entry") is not None and t.get("live_exit") is None:
             t["hist_due"] = True                                     # written when Angel's sell fills (paper vs live record)
@@ -1252,6 +1338,7 @@ class OptTrader:
                 if t["state"] == "pending":
                     self._cancel(t, "square-off from the app")
                 elif t["state"] == "open":
+                    t["urgent"] = True
                     self._close(t, t.get("now") or t["entry"], now_ist().strftime("%Y-%m-%dT%H:%M"), "square-off from the app")
                 if t["state"] == "closed" and t.get("live_entry") is not None and t.get("live_exit") is None:
                     self._live_exit(t, om)

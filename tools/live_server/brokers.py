@@ -101,7 +101,8 @@ class AngelEquity:
         If the session was replaced (e.g. the Top Bottom bot logged in with the same key), log in again once."""
         name = getattr(fn, "__name__", None)
         relogged = False
-        for k in range(tries + 1):
+        k = 0
+        while k <= tries:                    # 19 Dec 2026: a re-login does not use up a try (tries=0 still gets its one real attempt)
             try:
                 r = fn(*a)
                 if isinstance(r, dict) and r.get("status") is False and any(w in str(r.get("message")) + str(r.get("errorcode")) for w in self.TOKEN_ERR) \
@@ -115,6 +116,7 @@ class AngelEquity:
                 if k >= tries or not (rate or any(w in str(e) for w in ("JSON", "Expecting value", "parse"))):
                     raise
                 time.sleep((1.5 if rate else 0.8) * (k + 1))   # 11 Nov 2026: Angel's rate limit needs a longer pause
+            k += 1
 
     @staticmethod
     def _data(r):
@@ -290,16 +292,55 @@ class AngelEquity:
             p["triggerprice"] = f"{rnd(trigger):.2f}"
         return p
 
+    def _place_once(self, p):
+        """19 Dec 2026 (audit): place one order, never re-sending it blindly. An empty / garbled reply or a timeout used to be retried
+        (a possible double order) or treated as refused (an order Angel took, left untracked). Now: one send; when the answer is
+        unclear, Angel's order book is checked for this exact order and that one is used; only if it is not there is it reported refused."""
+        api = self._session(); err = None
+        try:
+            r = self._call(api.placeOrderFullResponse, p, tries=0) or {}
+        except Exception as ex:  # noqa: BLE001
+            r, err = {}, ex
+        r = r if isinstance(r, dict) else {}
+        d = r.get("data") or {}
+        if r.get("status") and d.get("orderid"):
+            self._sent_ids().add(str(d["orderid"])); return str(d["orderid"])
+        if r.get("status") is False and r.get("errorcode"):            # a clear refusal from Angel
+            raise RuntimeError(f"{r.get('message') or 'refused'} [{r.get('errorcode')}]")
+        time.sleep(1)
+        oid = self._find_sent(p)
+        if oid:
+            return oid
+        raise RuntimeError(f"{r.get('message') or (str(err)[:120] if err else 'no order id')} [{r.get('errorcode') or '?'}]")
+
+    def _sent_ids(self):
+        if not hasattr(self, "_sent"):
+            self._sent = set()
+        return self._sent
+
+    def _find_sent(self, p):
+        """an order matching p (symbol, side, qty, price, trigger) in today's order book that this process has not seen yet and that is
+        not rejected - Angel took it although the reply was lost."""
+        try:
+            api = self._session(); rows = self._data(self._call(api.orderBook)) or []
+        except Exception:  # noqa: BLE001
+            return None
+        for o in reversed(rows):
+            oid = str(o.get("orderid"))
+            if oid in self._sent_ids() or str(o.get("status", "")).lower() == "rejected":
+                continue
+            if (o.get("tradingsymbol") == p.get("tradingsymbol") and o.get("transactiontype") == p.get("transactiontype")
+                    and int(float(o.get("quantity") or 0)) == int(p.get("quantity") or 0) and abs(float(o.get("price") or 0) - float(p.get("price") or 0)) < 0.01
+                    and abs(float(o.get("triggerprice") or 0) - float(p.get("triggerprice") or 0)) < 0.01):
+                self._sent_ids().add(oid); return oid
+        return None
+
     def place(self, p):
         api = self._session()
         if p["tradingsymbol"] not in self.tokens:
             raise ValueError("unknown symbol")
         p["symboltoken"] = self.tokens[p["tradingsymbol"]]["token"]
-        r = self._call(api.placeOrderFullResponse, dict(p), tries=1) or {}
-        d = r.get("data") or {}
-        if r.get("status") and d.get("orderid"):
-            return str(d["orderid"])
-        raise RuntimeError(f"{r.get('message') or 'no order id'} [{r.get('errorcode') or '?'}]")
+        return self._place_once(dict(p))
 
 
     # 18 Nov 2026: option orders for the 5-minute option trader (NFO, intraday product, limit / stop-limit only - SEBI 2026)
@@ -314,11 +355,7 @@ class AngelEquity:
                  price=f"{rnd(price):.2f}", quantity=str(int(qty)))
         if trigger:
             p["triggerprice"] = f"{rnd(trigger):.2f}"
-        r = self._call(api.placeOrderFullResponse, p, tries=1) or {}
-        d = r.get("data") or {}
-        if r.get("status") and d.get("orderid"):
-            return str(d["orderid"])
-        raise RuntimeError(f"{r.get('message') or 'no order id'} [{r.get('errorcode') or '?'}]")
+        return self._place_once(p)
 
     def cancel_order(self, oid, variety="NORMAL"):
         api = self._session()
@@ -487,11 +524,7 @@ class AngelEquity:
                  price=f"{rnd(price):.2f}", quantity=str(int(qty)))
         if trigger:
             p["triggerprice"] = f"{rnd(trigger):.2f}"
-        r = self._call(api.placeOrderFullResponse, p, tries=1) or {}
-        d = r.get("data") or {}
-        if r.get("status") and d.get("orderid"):
-            return str(d["orderid"])
-        raise RuntimeError(f"{r.get('message') or 'no order id'} [{r.get('errorcode') or '?'}]")
+        return self._place_once(p)
 
     def candles_ex(self, exchange, token, days=60):
         """Daily candles for any exchange token: list of (date, o, h, l, c), today's included (the caller decides)."""
@@ -606,11 +639,7 @@ class AngelEquity:
         n = px / tick; px = round((math.floor(n) if side == "SELL" else math.ceil(n)) * tick, 2)
         p = dict(variety="NORMAL", tradingsymbol=pos["tsym"], symboltoken=str(pos["token"]), transactiontype=side, exchange=pos["exchange"],
                  ordertype="LIMIT", producttype=pos.get("product") or "CARRYFORWARD", duration="DAY", price=f"{px:.2f}", quantity=str(abs(int(pos["netqty"]))))
-        r = self._call(api.placeOrderFullResponse, p, tries=1) or {}
-        d = r.get("data") or {}
-        if r.get("status") and d.get("orderid"):
-            return str(d["orderid"]), px
-        raise RuntimeError(f"{r.get('message') or 'no order id'} [{r.get('errorcode') or '?'}]")
+        return self._place_once(p), px
 
     def band_ex(self, exchange, token):
         """3 Dec 2026: today's exchange price band (lower, upper circuit) from Angel's FULL quote, or None."""

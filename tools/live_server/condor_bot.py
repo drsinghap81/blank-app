@@ -538,7 +538,9 @@ class CondorBot:
             why = ("profit target (50% of the credit)" if pnl >= p["tp"] else f"stop (loss {bk.get('sl') or 2:g}x the credit)" if pnl <= p["sl"]
                    else f"{CFG['exit_dte']} days to expiry" if dte <= CFG["exit_dte"] else "expiry day" if dte <= 0 and hm >= CFG["eod"] else None)
         if p.get("live", {}).get("on"):
-            self._live_manage(p, why)
+            # 19 Dec 2026 (audit): p["closing"] = an exit already decided (rule or Square off). If Angel's order book could not be
+            # read at that moment, the live exit never started; pass it again until it does.
+            self._live_manage(p, why or p.get("closing"))
         if why and not p.get("closing"):
             self._close(p, why)
             if why.startswith("shift"):
@@ -623,7 +625,8 @@ class CondorBot:
         px = rnd(ref * (1 + bump), up=True) if side == "BUY" else rnd(max(CFG["tick"], ref * (1 - bump)))
         try:
             # 10 Dec 2026: CARRYFORWARD - condor legs are held for weeks; INTRADAY legs would be squared off by Angel at the close
-            x["oid"] = self.b.nfo_order(exchange="NFO", tsym=L["tsym"], token=L["token"], side=side, qty=p["qty"] * L.get("m", 1), price=px, product="CARRYFORWARD")
+            q_ = p["qty"] * L.get("m", 1) - int(x.get("got") or 0)       # 19 Dec 2026 (audit): only what earlier orders did not fill
+            x["oid"] = self.b.nfo_order(exchange="NFO", tsym=L["tsym"], token=L["token"], side=side, qty=q_, price=px, product="CARRYFORWARD")
             x.update(side_now=side, px=px, sent=time.time(), tries=x.get("tries", 0) + 1, err=None)
         except Exception as ex:  # noqa: BLE001
             x.update(err=str(ex)[:140], sent=time.time(), tries=x.get("tries", 0) + 1, oid=None)
@@ -671,7 +674,7 @@ class CondorBot:
             if x["state"] in ("buying", "selling", "closing"):
                 o = om.get(x.get("oid")) or {}; s = str(o.get("status", "")).lower()
                 if s == "complete":
-                    px = float(o.get("avg") or x.get("px") or 0)
+                    px = float(o.get("avg") or x.get("px") or 0); x["got"] = 0
                     if x["state"] == "buying":
                         x.update(state="long", fill_in=px)
                     elif x["state"] == "selling":
@@ -682,13 +685,17 @@ class CondorBot:
                 elif s == "rejected" or not x.get("oid") or now - x.get("sent", now) > 60:
                     if x.get("oid") and s != "rejected":
                         self._cancel(x["oid"])
-                    if x.get("tries", 0) >= (3 if x["state"] != "closing" else 8):
-                        if x["state"] == "closing":
-                            self.alert(f"{p['id']} {k}: Angel has not filled the exit after {x['tries']} tries - CHECK ANGEL NOW", key=f"condor:stuck:{p['id']}:{k}:{int(now // 600)}")
-                        else:
-                            x["state"] = "failed"; self.note(f"LIVE {p['id']} {k}: not filled ({x.get('err') or s or 'timeout'})")
+                        o2 = (self._om() or {}).get(x["oid"]) or {}
+                        if str(o2.get("status", "")).lower() == "complete":     # 19 Dec 2026 (audit): it filled while being cancelled
+                            om[x["oid"]] = o2; continue                          # booked as filled on the next pass
+                        x["got"] = int(x.get("got") or 0) + int(o2.get("filled") or 0)
+                    if x["state"] != "closing" and x.get("tries", 0) >= 3:
+                        x["state"] = "failed"; self.note(f"LIVE {p['id']} {k}: not filled ({x.get('err') or s or 'timeout'})")
                     else:
-                        self._send(p, k, x["side_now"], 0.01 + 0.01 * x.get("tries", 0))
+                        if x["state"] == "closing" and x.get("tries", 0) >= 8:   # 19 Dec 2026 (audit): keep trying, never stop
+                            self.alert(f"{p['id']} {k}: Angel has not filled the exit after {x['tries']} tries - still re-pricing every minute; CHECK ANGEL",
+                                       key=f"condor:stuck:{p['id']}:{k}:{int(now // 600)}")
+                        self._send(p, k, x["side_now"], min(0.10, 0.01 + 0.01 * x.get("tries", 0)))
         L = lv["legs"]
         LO, SH = self._longs(p), self._shorts(p)
         if lv["stage"] == "wings":
@@ -725,8 +732,16 @@ class CondorBot:
         lv = p["live"]; lv["aborted"] = why; lv["exiting"] = "aborted: " + why; lv["stage"] = "exit_shorts"
         for k, x in lv["legs"].items():
             if x["state"] in ("buying", "selling"):
-                self._cancel(x.get("oid")); x["state"] = "cancelled"
-            elif x["state"] == "short":
+                self._cancel(x.get("oid"))
+                o = (self._om() or {}).get(x.get("oid")) or {}
+                full = p["qty"] * p["legs"][k].get("m", 1)
+                got = full if str(o.get("status", "")).lower() == "complete" else int(x.get("got") or 0) + int(o.get("filled") or 0)
+                if got > 0:                     # 19 Dec 2026 (audit): it (partly) filled while being cancelled - it is closed too
+                    # "got" for the closing order = the part NOT held, so _send closes exactly what was filled
+                    x.update(state="long" if x["state"] == "buying" else "short", fill_in=float(o.get("avg") or x.get("px") or 0), got=full - got)
+                else:
+                    x["state"] = "cancelled"
+            if x["state"] == "short":
                 x.update(state="closing", tries=0); self._send(p, k, "BUY", 0.02)
         self.note(f"LIVE {p['id']} aborted - {why}; filled legs are being closed")
         self.alert(f"{p['id']} condor LIVE aborted: {why} - any filled leg is being closed", key=f"condor:ab:{p['id']}")
