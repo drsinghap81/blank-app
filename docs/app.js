@@ -504,7 +504,7 @@ function show(view) {
   state.view = view; state._vu = new Set(); state._vuApi = new Set(); { const b = document.getElementById('tdnew'); if (b) b.remove(); }
   { const ib = document.getElementById('ideasbar'); if (ib) { const on = ((nav5() && NAV5[view]) || NAV_OF[view]) === 'ideas'; ib.hidden = !on;
       if (on) { const k = IDEA_OF[view] || view; try { localStorage.setItem('td.ideas', k); } catch (e) { /* */ } ib.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.go === k)); } }
-    const lb = document.getElementById('livebar'); if (lb) { const on = !isClassic() && (view === 'live' || view === 'tb' || view === 'auto' || view === 'topdown' || view === 'trade' || view === 'basket'); lb.hidden = !on; if (on) lb.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.go === view)); } }
+    const lb = document.getElementById('livebar'); if (lb) { const on = false; /* 19 Dec 2026 (Amritpal: "I don't need upper buttons they are same as lower bar"): the Trade / Baskets / Auto strip is gone - Baskets opens from the Trade page */ lb.hidden = !on; if (on) lb.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.go === view)); } }
   const navv = (nav5() && NAV5[view]) || NAV_OF[view] || view;
   document.querySelectorAll('.views:not(.bg-nav) button').forEach((b) => (b.dataset.view === navv ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
   ['ath', 'inv', 'trd'].forEach((k) => { if (k !== view) { const s = document.getElementById('view-' + k); if (s) s.innerHTML = ''; } }); // one #athlist at a time
@@ -4582,7 +4582,7 @@ async function loadTrade() {
       <div class="tr-pw" style="margin-top:8px"><input id="othpw" type="password" placeholder="App password"><input id="othcf" placeholder="Type SELL n" autocapitalize="characters"><button class="lv-btn sell" id="othgo">Sell ticked</button></div>
       <p class="tr-none">Sells the whole holding of each ticked stock: in market hours a limit 0.5% under the live price; after 3:45 pm IST an after-market order 2% under the last price. ${D.real ? '<b>Real orders on Angel.</b>' : 'Dry run: nothing is sent.'}</p>
       ${mk === 'NSE' ? '<p class="tr-none"><b>Keeping one?</b> <button class="lv-link" id="tradopt">Adopt it into a system ›</button> gives it a system, a protective stop on Angel and an exit signal.</p>' : ''}</details>` : ''}
-    <p class="tr-full">${mk === 'NSE' ? '<button class="lv-link" id="trterm">Terminal view ›</button> · ' : ''}<button class="lv-link" id="trfull">Full view · settings, split and records</button></p>
+    <p class="tr-full">${mk === 'NSE' ? '<button class="lv-link" id="trterm">Terminal view ›</button> · ' : ''}<button class="lv-link" id="trbk">Baskets ›</button> · <button class="lv-link" id="trfull">Full view · settings, split and records</button></p>
     <div class="tr-bar"><button id="trsend" disabled>Tick stocks to send</button></div>`;
   wire(); alCard($('#tral'), mk);   // 27 Nov 2026: the alerts ticker (and "How alerts worked") on the Trade page too
   { const og = el.querySelector('#othgo'); if (og) {
@@ -4602,6 +4602,7 @@ async function loadTrade() {
   el.querySelectorAll('[data-all]').forEach((b) => b.addEventListener('click', () => { const L2 = b.dataset.all === 'sell' ? sells : buys; const all = L2.filter(sendable).every((r) => P[r.id]); L2.filter(sendable).forEach((r) => { P[r.id] = !all; }); upd(); }));
   el.querySelectorAll('[data-op]').forEach((b) => b.addEventListener('click', () => { const r = (b.dataset.s === 'sell' ? sells : buys)[+b.dataset.op]; trChart(r, mk, sendable(r) ? () => { P[r.id] = true; upd(); } : null, () => { P[r.id] = false; upd(); }); }));
   el.querySelector('#trfull').addEventListener('click', () => { state.lvMk = mk; show('live'); });
+  el.querySelector('#trbk').addEventListener('click', () => show('basket'));
   { const tt = el.querySelector('#trterm'); if (tt) tt.addEventListener('click', () => { try { localStorage.removeItem('td.trClassic'); } catch (e) { /* */ } loadTrade(); }); }
   /* 1 Dec 2026 (Amritpal: "I don't see adopt here" - GRAPHITE bought by an orphan GTT): straight to the Adopt card in the full view */
   const ta = el.querySelector('#tradopt'); if (ta) ta.addEventListener('click', () => { state.lvMk = mk; state.lvTab = 'hold'; try { sessionStorage.setItem('td.lvTab', 'hold'); } catch (e) { /* */ } show('live');
