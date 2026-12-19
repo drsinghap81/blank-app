@@ -3752,6 +3752,34 @@ def test_crypto_ema_one_live_per_coin(tmp_path):
     assert A._crypto_live_owner("BTC") is None
 
 
+def test_crypto_ema_sol(tmp_path):
+    """19 Dec 2026: SOL on the EMA bot - 0.01 quantity step, live order on B-SOL_USDT; SOL live allowed for the EMA bot only."""
+    import crypto_tb as ct, crypto_ema as E
+    q, why = ct.size_qty(10000, 90, 100, "SOL"); assert why is None and q == 1.11
+    assert ct.size_qty(10000, 90, 45000, "BTC")[0] == 0.002
+    assert E.CryptoEMA.PAIR["SOL"] == "B-SOL_USDT" and "SOL" not in ct.PAIRS
+
+    class F:
+        def __init__(s): s.calls = []; s.pos = None
+        def has_keys(s): return True
+        def usdtinr(s): return 90.0
+        def candles(s, *a): return []
+        def market(s, pair, side, q, lev): s.calls.append((pair, side, q)); s.pos = dict(id="P", active_pos=q, avg_price=100)
+        def position(s, pair): return s.pos
+        def set_stop(s, pid, st): s.calls.append(("stop", st))
+    import time as _time
+    dx = F(); bot = E.CryptoEMA(str(tmp_path / "e"), dcx=dx); bot.st["live"] = {"SOL": dict(on=True, inr=10000, lev=1)}
+    bot._live_open("SOL", 1, 100.0, 94.123, int(_time.time()))
+    assert dx.calls[0] == ("B-SOL_USDT", "buy", 1.11) and dx.calls[1] == ("stop", 94.12)
+    A, c = client(tmp_path)
+    tok = c.post("/api/login", json={"password": "pw"}).json()["token"]; h = {"Authorization": "Bearer " + tok}
+    r = c.post("/api/crypto_bot/live", headers=h, json=dict(bot="st4", coin="SOL", live=True, inr=10000, lev=1, password="pw", confirm="LIVE"))
+    assert r.status_code == 400
+    A.ema_job().dcx.has_keys = lambda: True
+    r = c.post("/api/crypto_bot/live", headers=h, json=dict(bot="ema", coin="SOL", live=True, inr=10000, lev=1, password="pw", confirm="LIVE"))
+    assert r.status_code == 200 and A.ema_job().live_on("SOL") and A._crypto_live_owner("SOL") == "EMA 10/20 daily"
+
+
 def test_opt_live_first_stop_matches_paper(tmp_path):
     """17 Dec 2026 (DIXON: Angel stop 295.25 vs paper 287.8): the stop placed on Angel at the fill is the paper rule -
     0.5 x ATR under the signal low, at least 3% under the entry."""

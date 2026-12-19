@@ -17,6 +17,7 @@ QSTEP = 0.001
 
 class LiveMirror:
     LIVE_NAME = "bot"
+    PAIR = ct.PAIRS                  # coin -> CoinDCX futures pair (a bot may add coins, e.g. SOL)
 
     def _lcfg(self, coin):
         return self.st.setdefault("live", {}).setdefault(coin, dict(on=False, inr=10000, lev=1))
@@ -39,11 +40,11 @@ class LiveMirror:
         try:
             fx = self.dcx.usdtinr() or 90.0
             q, why = ct.size_qty(c["inr"], fx, px, coin)
-            if q < QSTEP:
+            if q < ct.QSTEPS.get(coin, QSTEP):
                 self.note(f"{coin} LIVE ({self.LIVE_NAME}): no order - {why}", push=True); return
-            self.dcx.market(ct.PAIRS[coin], "buy" if side > 0 else "sell", q, c.get("lev", 1))
+            self.dcx.market(self.PAIR[coin], "buy" if side > 0 else "sell", q, c.get("lev", 1))
             time.sleep(2)
-            p = self.dcx.position(ct.PAIRS[coin])
+            p = self.dcx.position(self.PAIR[coin])
             if p and abs(float(p.get("active_pos") or 0)) > 0:
                 st = self._rd(coin, stop)
                 self.dcx.set_stop(p["id"], st)
@@ -64,7 +65,7 @@ class LiveMirror:
         if not lp:
             return
         try:
-            p = self.dcx.position(ct.PAIRS[coin])
+            p = self.dcx.position(self.PAIR[coin])
             if p and abs(float(p.get("active_pos") or 0)) > 0:
                 self.dcx.exit(p["id"])
             self.note(f"{coin} LIVE ({self.LIVE_NAME}): position closed on CoinDCX ({why})", push=True)
@@ -91,7 +92,7 @@ class LiveMirror:
         if not lp:
             return
         try:
-            p = self.dcx.position(ct.PAIRS[coin])
+            p = self.dcx.position(self.PAIR[coin])
             if p and abs(float(p.get("active_pos") or 0)) > 0:
                 self.dcx.exit(p["id"])
                 self.note(f"{coin} LIVE ({self.LIVE_NAME}): paper stop hit but CoinDCX still held the position - closed at market", push=True)
@@ -108,7 +109,7 @@ class LiveMirror:
             return
         lp["chk"] = time.time()
         try:
-            p = self.dcx.position(ct.PAIRS[coin])
+            p = self.dcx.position(self.PAIR[coin])
         except Exception:  # noqa: BLE001
             return
         if not p or abs(float(p.get("active_pos") or 0)) == 0:

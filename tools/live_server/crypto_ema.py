@@ -38,8 +38,10 @@ class CryptoEMA(CryptoKB):
     LIVE_NAME = "EMA 10/20 daily"
     DIRNAME = "crypto_ema"
     TF = "daily"
-    PAIR = dict(ct.PAIRS)
-    SIDES = {"BTC": 1, "ETH": 1}
+    # 19 Dec 2026 (Amritpal: "Yes add paper and live"): SOL added, paper and live (research/ema_assets.py: SOL 2023+ long only +68%/yr,
+    # fall -54% vs holding +55% / -79%; last 12 m +17% vs -53%). CoinDCX B-SOL_USDT: quantity step 0.01, price step 0.01, max 5x.
+    PAIR = {**ct.PAIRS, "SOL": "B-SOL_USDT"}
+    SIDES = {"BTC": 1, "ETH": 1, "SOL": 1}
     GATE = {}
 
     def _bars(self, coin, need_to):
@@ -97,11 +99,13 @@ class CryptoEMA(CryptoKB):
         for coin, C in (self.st.get("coins") or {}).items():
             if coin in s["coins"]:
                 s["coins"][coin].update(ema_f=C.get("ema_f"), ema_s=C.get("ema_s"), want=C.get("want"), dclose=C.get("dclose"), gap_pct=C.get("gap_pct"))
-        s["rules"] = (f"{FAST}/{SLOW} EMA cross on daily closes, BTC and ETH, buy only: long when the {FAST}-day EMA crosses above the {SLOW}-day EMA, "
+        s["rules"] = (f"{FAST}/{SLOW} EMA cross on daily closes, BTC, ETH and SOL, buy only: long when the {FAST}-day EMA crosses above the {SLOW}-day EMA, "
                       f"out when it crosses back below; trades at the next daily open (05:30 IST); safety stop {ATRK:g} x ATR({ATRN}) under the entry")
         return s
 
     def note(self, txt, push=False):
         if txt.startswith("Paper Kalman Breakout Bands started flat"):
-            txt = "Paper EMA 10/20 daily cross started flat (BTC and ETH, buy only). The first trade is the next fresh cross up."
+            txt = "Paper EMA 10/20 daily cross started flat (BTC, ETH and SOL, buy only). The first trade is the next fresh cross up."
+        if txt.startswith("SOL added"):
+            txt = "SOL added to the EMA 10/20 daily book (paper, live switch available), starting flat; the first trade is the next fresh cross up."
         super().note(txt, push)

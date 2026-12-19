@@ -61,6 +61,7 @@ COST = 0.0015
 TRADES_KEEP = 200                                                # closed trades kept per book (research replays raise it)
 CAP = 100000.0
 QSTEP = 0.001                                                     # CoinDCX quantity step and minimum, BTC and ETH
+QSTEPS = {"SOL": 0.01}    # 19 Dec 2026: CoinDCX B-SOL_USDT quantity_increment / min_quantity 0.01 (instrument API)
 MAX_LEV, MAX_INR = 5, 500000
 MIN_INR = 6400.0          # 4 Dec 2026: CoinDCX refused BTC 0.001 (~Rs 5,000): "Minimum order value should be 6360.0 INR"
 
@@ -69,17 +70,17 @@ def size_qty(inr, fx, px, coin=""):
     """coins for a trade of `inr` rupees -> (qty, None) or (0, why). Rounds down to the 0.001 step; when that falls under CoinDCX's
     minimum order value (or to 0), takes the next step up if it stays within 10% over the set size (4 Dec 2026: Rs 10,000 at
     USDTINR ~96 and BTC $52,491 rounded down to 0.001 BTC = ~Rs 5,000 and was refused)."""
-    v = fx * px
-    q = math.floor(inr / v / QSTEP + 1e-9) * QSTEP
-    if q >= QSTEP and q * v >= MIN_INR:
-        return round(q, 3), None
-    up = max(q, 0) + QSTEP
+    v = fx * px; QS = QSTEPS.get(coin, QSTEP); nd = 2 if QS >= 0.01 else 3
+    q = math.floor(inr / v / QS + 1e-9) * QS
+    if q >= QS and q * v >= MIN_INR:
+        return round(q, nd), None
+    up = max(q, 0) + QS
     while up * v < MIN_INR:
-        up += QSTEP
+        up += QS
     if up * v <= inr * 1.10:
-        return round(up, 3), None
+        return round(up, nd), None
     need = math.ceil(up * v / 500) * 500
-    return 0, (f"Rs {inr:,.0f} buys only {q:.3f} {coin} (about Rs {q * v:,.0f}), under CoinDCX's minimum order of about Rs {MIN_INR:,.0f} - "
+    return 0, (f"Rs {inr:,.0f} buys only {q:.{nd}f} {coin} (about Rs {q * v:,.0f}), under CoinDCX's minimum order of about Rs {MIN_INR:,.0f} - "
                f"set the size to at least Rs {need:,}")
 PUB = "https://public.coindcx.com"
 API = "https://api.coindcx.com"

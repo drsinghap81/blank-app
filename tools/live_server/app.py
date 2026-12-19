@@ -9135,7 +9135,7 @@ def coindcx_check(_=Depends(auth)):
     is the saved key accepted, which positions are open (size, entry, stop) and which bot owns each coin. Places nothing."""
     import crypto_tb
     out = dict(at=datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%d %b %H:%M:%S IST"), keys=False, ok=False,
-               positions=[], owners={c: _crypto_live_owner(c) for c in ("BTC", "ETH")})
+               positions=[], owners={c: _crypto_live_owner(c) for c in ("BTC", "ETH", "SOL")})
     try:
         d = crypto_tb.DCX(); out["keys"] = d.has_keys()
         if not out["keys"]:
@@ -9174,8 +9174,8 @@ def crypto_bot_live(body: BotLive, request: Request, _=Depends(auth)):
     if body.bot not in jobs:
         raise HTTPException(400, "bot ut, kb, kb4, st4, ema or sq")
     coin = body.coin.upper()
-    if coin not in ("BTC", "ETH"):
-        raise HTTPException(400, "coin BTC or ETH")
+    if coin not in ("BTC", "ETH") and not (coin == "SOL" and body.bot == "ema"):     # 19 Dec 2026: SOL live on the EMA 10/20 bot only
+        raise HTTPException(400, "coin BTC or ETH (SOL: EMA 10/20 bot only)")
     if body.bot == "sq" and coin != "ETH":
         raise HTTPException(400, "the squeeze bot trades ETH only")
     job, name = jobs[body.bot][0](), jobs[body.bot][1]
