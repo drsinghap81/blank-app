@@ -709,6 +709,9 @@ class OptTrader:
                 for t in guard:
                     if self._gap_through(t, now):
                         continue
+                    if now_ist().strftime("%H:%M:%S") >= CFG["eod"] + ":40":   # 19 Dec 2026: the 15:15 check is late or failed - close it here
+                        ltp = (self.fq_last.get(str(t["token"])) or {}).get("ltp") or t.get("now") or t["entry"]
+                        t["urgent"] = True; self._close(t, ltp, now_ist().strftime("%Y-%m-%dT%H:%M"), "15:15 square-off"); continue
                     if t.get("old_stop_oid"):                     # 19 Dec 2026: half booked, old full-size stop still to cancel
                         os_ = str((om.get(t["old_stop_oid"]) or {}).get("status", "")).lower()
                         if os_ in ("cancelled", "rejected", "complete"):
@@ -1169,7 +1172,9 @@ class OptTrader:
                 if CFG.get("exit") != "atr2" and x[4] < e5[k]:
                     self._close(t, x[4], x[0], "close below 5 EMA"); break
                 t["hi"] = max(t["hi"], x[2])
-                if x[0][11:16] >= CFG["eod"]:
+                # 19 Dec 2026 (Amritpal: "Move to 15:15"): square off when the candle that ENDS at 15:15 closes (the 15:10 candle; the check
+                # runs at 15:15:08). Before, it waited for the candle that starts at 15:15, so the sell went out at about 15:20.
+                if (datetime.fromisoformat(x[0]) + timedelta(minutes=5)).strftime("%H:%M") >= CFG["eod"]:
                     t["urgent"] = True; self._close(t, x[4], x[0], "15:15 square-off"); break
             if t["state"] == "open":
                 t["now"] = A[last][4]; t["upnl"] = round((A[last][4] - t["entry"] - 0.01 * t["entry"]) * t["lot"]) + int((t.get("half") or {}).get("pnl") or 0)

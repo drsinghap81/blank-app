@@ -8498,7 +8498,9 @@ def strd_job(name="NIFTY"):
         import expiry_straddle
         _strd[name] = expiry_straddle.ExpiryStraddle(broker, DATA, log=lambda ev, **kw: log(ev, **kw), name=name,
                                                      alert=lambda text, key=None: alert("straddle", "OPTIONS", text, key=key, mk="NSE"))
-        _strd[name].room_fn = lambda: fo_room()["room"]
+        # 19 Dec 2026 (Amritpal: "straddle trade with pledged margin, no condition on cash"): the expiry straddle is intraday, so its room
+        # is the pledge budget alone (cash + your pledge % of the pledge margin, less margin in use) - the SEBI cash half does not hold it.
+        _strd[name].room_fn = lambda: (lambda r: max(0.0, r["by_pledge"] - r["used"]))(fo_room())
     return _strd[name]
 
 

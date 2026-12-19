@@ -260,7 +260,7 @@ class ExpiryStraddle:
             try:
                 room = float(rf()); need = CFG["margin_lot"] * self.c["lots"]
                 if room < need:
-                    lv.update(on=False, why=f"F&O room Rs {room:,.0f} < about Rs {need:,.0f} needed (cash half / pledge budget in Auto)")
+                    lv.update(on=False, why=f"F&O room Rs {room:,.0f} < about Rs {need:,.0f} needed (pledge budget in Auto)")
                     self.note("LIVE not sent - " + lv["why"]); self.alert(self.u["label"] + " expiry straddle NOT sent live - " + lv["why"], key=f"strd:{self.name}:room:{self.st['day']}")
                     return
             except Exception as ex:  # noqa: BLE001

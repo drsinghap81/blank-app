@@ -4063,6 +4063,27 @@ def test_audit_batch3_stock_sell(tmp_path):
     assert "auto_sell_retry" in logs and A.auto_cfg().get("done", {}).get("sell") != "2026-12-21"
 
 
+def test_opt_squareoff_1515_and_straddle_pledge_room(tmp_path):
+    """19 Dec 2026 (Amritpal: "Move to 15:15" / "straddle trade with pledged margin, no condition on cash"): the option trader squares
+    off when the 15:10 candle closes (15:15), not the 15:15 candle (15:20); the straddle's room is the pledge budget alone."""
+    import opt_trader as O
+    T = O.OptTrader.__new__(O.OptTrader); T.note = lambda txt: None; T._hist = lambda t: None; T.alert = lambda *a, **k: None; T.b = None
+    A = [(f"2026-12-21T15:{m:02d}", 100, 101, 99.5, 100.5, 10) for m in (0, 5, 10, 15)]
+    t = dict(key="X|CE", signal="2026-12-21T15:00", token="1", tsym="X", state="open", entry=100.0, stop=90.0, stop0=90.0, lot=50,
+             filled_at="2026-12-21T15:00", fill_bar=0)
+    ex0 = O.CFG["exit"]; O.CFG["exit"] = "atr2"
+    try:
+        T._manage(t, A[:2], O.ema([x[4] for x in A[:2]], 5), 1, None, 50, None, None); assert t["state"] == "open"      # 15:05 candle: still open
+        T._manage(t, A[:3], O.ema([x[4] for x in A[:3]], 5), 2, None, 50, None, None)
+    finally:
+        O.CFG["exit"] = ex0
+    assert t["state"] == "closed" and t["why"] == "15:15 square-off" and t["exit_at"] == "2026-12-21T15:10" and t["urgent"]
+    A_, c = client(tmp_path)
+    A_.fo_room = lambda force=False: dict(room=0, by_pledge=448205, used=20000, by_cash=0, cash_half=True)
+    assert A_.strd_job("NIFTY").room_fn() == 428205 and A_.strd_job("SENSEX").room_fn() == 428205
+    A_.condor_job(); assert A_._condor[0].room_fn() == 0                                    # the option books keep the cash rule
+
+
 def test_opt_live_first_stop_matches_paper(tmp_path):
     """17 Dec 2026 (DIXON: Angel stop 295.25 vs paper 287.8): the stop placed on Angel at the fill is the paper rule -
     0.5 x ATR under the signal low, at least 3% under the entry."""
