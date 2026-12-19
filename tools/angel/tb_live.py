@@ -531,6 +531,12 @@ class TradingDay:
         fill = self.br.execute(con, "BUY" if side > 0 else "SELL", qty, why)
         if fill is None:
             self._lock_free()
+            left = int(getattr(self.br, "part_left", 0) or 0)
+            if left:                              # 19 Dec 2026 (audit): a part fill that could not be undone - never left silently
+                st.halted = True
+                self.say(f"🚨 {why}: the order part-filled ({left} {con}) and could not be closed again - Angel holds {left} with NO stop. "
+                         f"Close it in Angel now. Bot halted.")
+                self.save(); return
             self.say(f"⚠️ {why}: order NOT filled — staying flat. Check Angel.")
             return
         st.pos, st.entry, st.entry_date, st.be_on = side, float(sys_px), str(self.today), False

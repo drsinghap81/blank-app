@@ -335,3 +335,38 @@ def test_crude_defaults_to_close_mode(tmp_path, monkeypatch):
     monkeypatch.setenv("TB_CONFIG", str(p)); assert run_bot.load_cfg()["entry_day_sl"] == "close"
     p.write_text(json.dumps({"symbol": "GOLDPETAL", "exchange": "MCX", "session_close": "23:30"})); assert run_bot.load_cfg()["entry_day_sl"] == "intraday"
     p.write_text(json.dumps({"symbol": "CRUDEOILM", "entry_day_sl": "intraday"})); assert run_bot.load_cfg()["entry_day_sl"] == "intraday"
+
+
+def test_part_filled_entry_is_undone_or_halts():
+    """19 Dec 2026 (audit): an entry that ends only part-filled is closed again (the bot really is flat); if that fails the bot halts
+    and says how many shares / lots Angel holds without a stop."""
+    import angel_broker as ab
+
+    class Api:
+        def __init__(s): s.sent = []; s.book = {}; s.fill_back = True
+        def placeOrder(s, p):
+            oid = f"O{len(s.sent) + 1}"; s.sent.append((p["transactiontype"], int(p["quantity"])))
+            if len(s.sent) == 1:
+                s.book[oid] = dict(orderid=oid, status="cancelled", averageprice="100", filledshares="15", text="part")     # entry: 15 of 30
+            else:
+                s.book[oid] = dict(orderid=oid, status="complete" if s.fill_back else "rejected", averageprice="99.5", filledshares=p["quantity"] if s.fill_back else "0", text="")
+            return oid
+        def orderBook(s): return dict(data=list(s.book.values()))
+        def cancelOrder(s, oid, v): pass
+        def modifyOrder(s, p): pass
+    B = ab.AngelBroker.__new__(ab.AngelBroker); B.cfg = dict(slippage_pct=0.2); B.dry = False; B.log = lambda m: None; B.ex = "NFO"
+    B.contracts = {"X": dict(token="1", tick=0.05)}; B.quote = lambda con: dict(ltp=100.0)
+    _sl = ab.time.sleep; ab.time.sleep = lambda x: None
+    try:
+        B.api = Api()
+        assert B.execute("X", "BUY", 30, "Buy above prev top") is None and B.api.sent == [("BUY", 30), ("SELL", 15)] and B.part_left == 0
+        B.api = Api(); B.api.fill_back = False
+        assert B.execute("X", "BUY", 30, "Buy above prev top", timeout_s=20) is None and B.part_left == 15
+    finally:
+        ab.time.sleep = _sl
+    br = LiveFake(held=0); d, st, q = day(br, held=0)
+    st.pos, st.qty, st.contract = 0, 0, None
+    br.refuse_exec = True; br.part_left = 15
+    d._lock_take = lambda: True; d._lock_free = lambda: None; d._margin_ok = lambda con, qty: None
+    d.enter(1, 63500.0, "Buy above prev top")
+    assert st.halted and st.pos == 0 and any("NO stop" in m for m in q.msgs)

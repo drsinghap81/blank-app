@@ -332,8 +332,29 @@ class MMTB:
                 snap = self._snap(soft, mk)
             except Exception as ex:  # noqa: BLE001
                 self.note(mk, f"price check failed: {str(ex)[:80]}")
+        # 19 Dec 2026 (audit): what moomoo really holds - an ETF sold by hand there left the bot's GTC stop order working (in a margin
+        # account that stop could open a short). None = could not be read (nothing is changed then).
+        held = None
+        if self.live_on() and any(p["state"] == "open" for p in P.values()):
+            try:
+                held = {x["sym"]: x["qty"] for x in self.mm.positions(mk)}
+            except Exception:  # noqa: BLE001
+                held = None
         for sym, p in list(P.items()):
             st = p["state"]
+            if st == "open" and held is not None and held.get(sym, 0) <= 0 and (p.get("entry_date") or "") < n.date().isoformat():
+                p["gone"] = p.get("gone", 0) + 1
+                if p["gone"] >= 2:                               # two checks in a row (2 minutes apart): not a blip
+                    so = self._order(mk, p["stop_oid"]) if p.get("stop_oid") else None
+                    if so and so["dealt"] > 0:
+                        self._closed(mk, sym, p, so["avg"], "stop", n); continue
+                    if p.get("stop_oid"):
+                        self._cancel(mk, p["stop_oid"]); p["stop_oid"] = None
+                    last = ((snap or {}).get(sym) or {}).get("last") or p.get("stop") or p["entry"]
+                    self._closed(mk, sym, p, last, "no longer held on moomoo (sold there)", n)
+                    continue
+            elif st == "open":
+                p.pop("gone", None)
             if st == "pending":
                 o = self._order(mk, p["entry_oid"])
                 if o["dealt"] > 0 and ("FILLED_ALL" in o["status"] or after_close or "CANCEL" in o["status"]):

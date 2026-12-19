@@ -4084,6 +4084,55 @@ def test_opt_squareoff_1515_and_straddle_pledge_room(tmp_path):
     A_.condor_job(); assert A_._condor[0].room_fn() == 0                                    # the option books keep the cash rule
 
 
+def test_audit2_turtle_and_moomoo(tmp_path):
+    """19 Dec 2026, second audit. Turtle MCX: a position Angel no longer holds is dropped and its stop cancelled (it kept placing a SELL
+    stop every morning); a stop that triggered but did not fill is re-priced; a part-filled buy is kept with a stop. moomoo ETF bot:
+    an ETF sold by hand is dropped and its GTC stop cancelled. moomoo systems: a part-filled sell that ends leaves a stop for the rest;
+    the morning run is not marked done when the plan cannot be read."""
+    import turtle_mcx as TM, mm_tb, mm_plan
+    from datetime import datetime
+
+    class B:
+        def __init__(s): s.om = {}; s.n = 0; s.held = []; s.ltp = 100.0; s.sent = []; s.cancelled = []
+        def order_map(s): return s.om
+        def fo_positions(s): return s.held
+        def ltp_ex(s, *a): return s.ltp
+        def band_ex(s, *a): return None
+        def candles_ex(s, ex, token, days): return [(f"2026-11-{d:02d}", 100, 110, 95, 105) for d in range(1, 29)]
+        def fut_info(s, ex, name, d): return dict(tsym="CRUDEOILM26JANFUT", token="9", expiry="2027-01-19", lotsize=10, tick=1.0)
+        def fut_order(s, ex, tsym, token, side, qty, price, trigger=None, tick=0.05, **k):
+            s.n += 1; oid = f"F{s.n}"; s.sent.append((side, qty, trigger)); s.om[oid] = dict(status="trigger pending" if trigger else "open", filled=0); return oid
+        def cancel_order(s, oid, v="NORMAL"): s.cancelled.append(oid); s.om[oid]["status"] = "cancelled" if s.om[oid]["status"] != "complete" else "complete"
+    b = B(); T = TM.TurtleMCX(b, str(tmp_path), alert=lambda *a, **k: None)
+    con = b.fut_info("MCX", "CRUDEOILM", None); day = str(TM.now_ist().date())
+    # part-filled buy -> kept
+    T.st.update(live=True, armed={"CRUDEOILM": dict(lots=3)}, pos={}, orders={"CRUDEOILM": dict(entry_oid="E1", entry_day=day, entry_trig=True)}, plan={})
+    b.om["E1"] = dict(status="open", filled=10, avg=111.0); T._held = None
+    T._one("CRUDEOILM", day, True, b.om)
+    p = T.st["pos"]["CRUDEOILM"]; assert p["qty"] == 10 and p["lots"] == 1 and "E1" in b.cancelled and b.sent[-1][0] == "SELL" and b.sent[-1][1] == 10
+    # stop triggered, not filled, price under it -> re-priced
+    so = T.st["orders"]["CRUDEOILM"]["stop_oid"]; b.om[so]["status"] = "open"; b.ltp = p["stop"] - 5; n0 = len(b.sent)
+    T._one("CRUDEOILM", day, True, b.om)
+    assert len(b.sent) == n0 + 1 and b.sent[-1] == ("SELL", 10, None) and so in b.cancelled
+    # Angel no longer holds it -> after two checks the stop is cancelled and the bot is flat
+    T._held = {}; so2 = T.st["orders"]["CRUDEOILM"]["stop_oid"]; T.st["orders"]["CRUDEOILM"]["chase_at"] = 9e18
+    T._one("CRUDEOILM", day, True, b.om); assert "CRUDEOILM" in T.st["pos"]
+    T._one("CRUDEOILM", day, True, b.om); assert "CRUDEOILM" not in T.st["pos"] and so2 in b.cancelled and "by hand" in T.st["hist"][-1]["why"]
+
+    # moomoo ETF bot: sold by hand
+    class MM:
+        enabled = trade_on = True
+        def __init__(s): s.pos = []; s.cx = []
+        def positions(s, mk="US"): return s.pos
+        def order(s, oid, mk="US"): return dict(status="SUBMITTED", dealt=0.0, avg=0.0)
+        def cancel(s, oid, mk="US"): s.cx.append(oid)
+    m = MM(); J = mm_tb.MMTB(m, str(tmp_path), lambda: {}, lambda *a, **k: None, lambda *a, **k: None, lambda mk: True, lambda: True)
+    n = datetime(2026, 12, 21, 11, 0, tzinfo=mm_tb.MKT["US"]["tz"])
+    J.st["pos"]["US"]["QQQ"] = dict(state="open", entry=600.0, qty=2.0, stop=590.0, stop_oid="S1", stop_rest=590.0, entry_date="2026-12-18")
+    J._monitor("US", n, False); assert "QQQ" in J.st["pos"]["US"]
+    J._monitor("US", n, False); assert "QQQ" not in J.st["pos"]["US"] and m.cx == ["S1"] and "sold there" in J.st["trades"][-1]["why"]
+
+
 def test_opt_live_first_stop_matches_paper(tmp_path):
     """17 Dec 2026 (DIXON: Angel stop 295.25 vs paper 287.8): the stop placed on Angel at the fill is the paper rule -
     0.5 x ATR under the signal low, at least 3% under the entry."""

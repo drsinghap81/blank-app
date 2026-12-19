@@ -303,6 +303,7 @@ class AngelBroker:
     def execute(self, con, side, qty, why, must_fill=False, timeout_s=90):
         """Marketable LIMIT order, re-priced every few seconds until filled. Returns avg fill or None."""
         slip = self.cfg["slippage_pct"] / 100
+        self.part_left = 0                        # 19 Dec 2026 (audit): quantity of a part-filled ENTRY that could not be sold back
         q = self.quote(con)
         if self.dry:
             self.log(f"[DRY] {side} {qty} {con} @ ~{q['ltp']:.2f} ({why})")
@@ -327,7 +328,7 @@ class AngelBroker:
                 self.log(f"order {oid} {o['status']}: {o['text']}")
                 if must_fill:
                     return self.execute(con, side, qty - (o["filled"] if o else 0), why, must_fill, timeout_s=timeout_s // 2) if timeout_s > 10 else None
-                return None
+                return self._undo_part(con, side, o, why)
             if time.time() - last_mod > 4:            # chase
                 q = self.quote(con)
                 new = self._round(con, q["ltp"] * (1 + slip) if side == "BUY" else q["ltp"] * (1 - slip), side == "BUY")
@@ -343,6 +344,18 @@ class AngelBroker:
         o = self.order(oid)
         if o and o["status"] in DONE:
             return o["avg"]
+        return None if must_fill else self._undo_part(con, side, o, why)
+
+    def _undo_part(self, con, side, o, why):
+        """19 Dec 2026 (audit): an ENTRY that ended only part-filled used to be reported as "not filled - staying flat" while the filled
+        part sat on Angel with no stop. The filled part is now sold / bought straight back so the bot really is flat; if that fails,
+        part_left tells the caller to halt and alert. Always returns None (no entry)."""
+        f = int((o or {}).get("filled") or 0)
+        if f <= 0:
+            return None
+        self.log(f"entry part-filled ({f}) then ended - undoing that part ({why})")
+        back = self.execute(con, "SELL" if side == "BUY" else "BUY", f, "Undo part-filled entry", must_fill=True, timeout_s=60)
+        self.part_left = 0 if back is not None else f
         return None
 
     def band(self, con):

@@ -175,6 +175,13 @@ class TurtleMCX:
             om = None
             if any(o.get("entry_oid") or o.get("stop_oid") for o in self.st.get("orders", {}).values()):
                 om = self.b.order_map()
+            # 19 Dec 2026 (audit): Angel's own positions, so a position sold / rolled by hand is noticed (None = could not be read)
+            self._held = None
+            if live and self.st.get("pos"):
+                try:
+                    self._held = {str(p_.get("tsym")): int(p_.get("netqty") or 0) for p_ in (self.b.fo_positions() or [])}
+                except Exception:  # noqa: BLE001
+                    self._held = None
             for name in sorted(names):
                 try:
                     self._one(name, day, live, om)
@@ -299,6 +306,27 @@ class TurtleMCX:
                 if str(s.get("status", "")).lower() == "complete":
                     px = float(s.get("avg") or stop)
                     self._closed(name, pos, px, "stop / 10-day low"); return
+                if str(s.get("status", "")).lower() == "open" and o.get("stop_day") == day and time.time() - o.get("chase_at", 0) >= 55:
+                    # 19 Dec 2026 (audit): the stop triggered (or a sell is working) but has not filled and the price is under it -
+                    # re-price it every minute until it fills (it used to wait, unsold, until the next morning)
+                    ltp = self.b.ltp_ex("MCX", c["tsym"], c["token"])
+                    if ltp and ltp <= pos["stop"]:
+                        try:
+                            self.b.cancel_order(o["stop_oid"], "STOPLOSS" if o.get("stop_trig") else "NORMAL")
+                        except Exception:  # noqa: BLE001
+                            pass
+                        s2 = (self.b.order_map() or {}).get(o["stop_oid"]) or {}
+                        if str(s2.get("status", "")).lower() == "complete":
+                            self._closed(name, pos, float(s2.get("avg") or ltp), "stop / 10-day low"); return
+                        f2 = int(s2.get("filled") or 0)
+                        if 0 < f2 < pos["qty"]:
+                            pos["qty"] -= f2
+                        oid = self.b.fut_order("MCX", c["tsym"], c["token"], "SELL", pos["qty"], rnd(ltp * 0.995, tick), tick=tick)
+                        o.update(stop_oid=oid, stop_day=day, stop_px=pos["stop"], stop_trig=False, chase_at=time.time(), chase_n=o.get("chase_n", 0) + 1)
+                        self.note(f"{name}: stop not filled, price {ltp} under {pos['stop']} - sell re-priced to {rnd(ltp * 0.995, tick)}")
+                        self.alert(f"Turtle MCX {name}: the stop at {pos['stop']} triggered but did not fill (price {ltp}) - re-pricing the sell every minute",
+                                   key=f"tmcx:chase:{name}:{day}")
+                        return
                 if str(s.get("status", "")).lower() in ("rejected", "cancelled") and o.get("stop_day") == day and o.get("rej_oid") != o["stop_oid"]:
                     # 3 Dec 2026: Angel refused the stop - say why, and place it again once (inside the price band).
                     # 11 Dec 2026: count each refused order ONCE (the same refused order was counted every minute -> an alert a minute), and when
@@ -318,6 +346,26 @@ class TurtleMCX:
                                key=f"tmcx:stoprej:{name}:{day}:{min(o['stop_rej'], 2)}")
                     if o["stop_rej"] <= 1:
                         o["stop_day"] = None
+            held = getattr(self, "_held", None)
+            if held is not None and live:                         # 19 Dec 2026 (audit): what Angel really holds in this contract
+                h = held.get(str(c["tsym"]), 0)
+                if h <= 0:
+                    o["gone"] = o.get("gone", 0) + 1
+                    if o["gone"] < 2:
+                        return                                    # first sighting: wait a minute (not an API blip)
+                    if o.get("stop_oid"):
+                        try:
+                            self.b.cancel_order(o["stop_oid"], "STOPLOSS" if o.get("stop_trig", True) else "NORMAL")
+                        except Exception:  # noqa: BLE001
+                            pass
+                    px = self.b.ltp_ex("MCX", c["tsym"], c["token"]) or pos.get("stop") or pos["entry"]
+                    self.alert(f"Turtle MCX {name}: Angel no longer holds {c['tsym']} (sold or rolled by hand) - its stop order is cancelled and the "
+                               f"bot stands flat. If you rolled it, the new contract is yours to manage.", key=f"tmcx:gone:{name}:{day}")
+                    self._closed(name, pos, px, "no longer held on Angel (sold / rolled by hand)"); return
+                o.pop("gone", None)
+                if h < pos["qty"]:
+                    self.note(f"{name}: Angel holds {h}, the bot expected {pos['qty']} - the bot now manages {h}")
+                    pos["qty"] = h; o["stop_px"] = None           # the stop is re-placed for the real quantity below
             if o.get("srv_stop") == day and not o.get("srv_sold"):
                 ltp = self.b.ltp_ex("MCX", c["tsym"], c["token"])
                 if ltp and ltp <= pos["stop"]:
@@ -340,12 +388,12 @@ class TurtleMCX:
                 ltp = self.b.ltp_ex("MCX", c["tsym"], c["token"]) or pos["stop"]
                 if ltp <= pos["stop"]:                            # already through the stop: get out with a marketable limit
                     oid = self.b.fut_order("MCX", c["tsym"], c["token"], "SELL", pos["qty"], rnd(ltp * 0.995, tick), tick=tick)
-                    o.update(stop_oid=oid, stop_day=day, stop_px=pos["stop"]); self.note(f"{name}: below the stop {pos['stop']} - limit sell sent")
+                    o.update(stop_oid=oid, stop_day=day, stop_px=pos["stop"], stop_trig=False, chase_at=time.time()); self.note(f"{name}: below the stop {pos['stop']} - limit sell sent")
                     self.alert(f"Turtle MCX {name}: price {ltp} is below the stop {pos['stop']} - limit sell sent on Angel", key=f"tmcx:out:{name}:{day}")
                 else:
                     lim = in_band(self.b.band_ex("MCX", c["token"]), "SELL", pos["stop"] * 0.99, pos["stop"], tick, L.get("last_close"))
                     oid = self.b.fut_order("MCX", c["tsym"], c["token"], "SELL", pos["qty"], lim, trigger=pos["stop"], tick=tick)
-                    o.update(stop_oid=oid, stop_day=day, stop_px=pos["stop"], planned=f"SELL {pos['qty']} {c['tsym']} stop-limit, trigger {pos['stop']}")
+                    o.update(stop_oid=oid, stop_day=day, stop_px=pos["stop"], stop_trig=True, planned=f"SELL {pos['qty']} {c['tsym']} stop-limit, trigger {pos['stop']}")
                     self.note(f"{name}: stop on Angel at {pos['stop']} for {day}")
             return
         if not arm:                                               # ---------------- flat
@@ -354,7 +402,20 @@ class TurtleMCX:
         if live and o.get("entry_oid") and om:
             e = om.get(o["entry_oid"]) or {}
             o["angel_status"] = e.get("status") or "not in Angel's order book"; o["angel_text"] = str(e.get("text") or "")[:140]   # 23 Nov 2026: shown on the card
-            if str(e.get("status", "")).lower() == "complete":
+            f_ = int(e.get("filled") or 0); st_e = str(e.get("status", "")).lower()
+            if st_e != "complete" and 0 < f_ < qty:
+                # 19 Dec 2026 (audit): part-filled buy - keep what filled (with its stop), cancel the rest; it used to be treated as
+                # "not filled": no stop on the filled part and the full size ordered again the next day
+                if st_e not in ("cancelled", "rejected"):
+                    try:
+                        self.b.cancel_order(o["entry_oid"], "STOPLOSS" if o.get("entry_trig") else "NORMAL")
+                    except Exception:  # noqa: BLE001
+                        pass
+                    e = (self.b.order_map() or {}).get(o["entry_oid"]) or e; f_ = int(e.get("filled") or f_)
+                qty = f_; st_e = "complete"
+                arm = dict(arm, lots=max(1, f_ // int(c["lotsize"] or 1)))
+                self.note(f"{name}: buy part-filled ({f_}) - kept that part, the rest is cancelled")
+            if st_e == "complete":
                 px = float(e.get("avg") or L["trigger"]); N = L["N"]
                 pos = dict(contract=c, qty=qty, lots=arm["lots"], entry=px, N=N, fixed=rnd(px - 2 * N, tick), stop=rnd(max(px - 2 * N, L["ll10"]), tick),
                            at=now_ist().isoformat(timespec="minutes"), mult=arm.get("mult"))
@@ -379,7 +440,7 @@ class TurtleMCX:
         if not live:
             o.update(entry_day=day, entry_oid=None, planned=txt, risk_2N=round(2 * L["N"], 2)); return
         oid = self.b.fut_order("MCX", c["tsym"], c["token"], "BUY", qty, price, trigger=trig, tick=tick)
-        o.update(entry_day=day, entry_oid=oid, planned=txt, rej_alert=False)
+        o.update(entry_day=day, entry_oid=oid, planned=txt, rej_alert=False, entry_trig=bool(trig))
         self.note(f"{name}: {txt} - sent to Angel ({oid})")
 
     def _closed(self, name, pos, px, why):

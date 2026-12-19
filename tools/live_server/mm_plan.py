@@ -395,16 +395,28 @@ class PlanOrders:
     def _auto(self, mk, skipped=None):
         n = self.now(mk); trading, open_now, after = self.session(mk, n); today = n.date().isoformat()
         a, b = self.AUTO_AT[mk]
+        AF = self.st.setdefault("auto_fail", {})
+        if trading and (n.hour, n.minute) >= b and AF.get(mk) == today and self.st.setdefault("auto_day", {}).get(mk) != today:
+            self.st["auto_day"][mk] = today              # 19 Dec 2026 (audit): the window ended without one good read - say so
+            self.alert(f"moomoo {mk} systems: the automatic orders did NOT run today - the plan / account could not be read", key=f"mmplan:autofail:{mk}:{today}")
         if not trading or not (a <= (n.hour, n.minute) < b) or self.st.setdefault("auto_day", {}).get(mk) == today:
             return
-        self.st["auto_day"][mk] = today
         if mk == "ASX" and getattr(self.mm, "env_name", "") == "SIMULATE":
+            self.st["auto_day"][mk] = today
             self.note(mk, "auto: moomoo's paper account can't trade ASX through the API - nothing placed"); return
-        P = self.plan(mk) or {}; asof = P.get("asof")
-        if not asof or date.fromisoformat(asof) >= n.date() or (n.date() - date.fromisoformat(asof)).days > 5:
+        try:                    # 19 Dec 2026 (audit): the day is marked done only after the plan was read - a failed read is retried on
+            P = self.plan(mk) or {}; asof = P.get("asof")          # the next pass (every 2 minutes) until the window ends
+            ok_plan = bool(asof) and date.fromisoformat(asof) < n.date() and (n.date() - date.fromisoformat(asof)).days <= 5
+            sells, buys, skips = self.auto_plan(mk, skipped) if ok_plan else ([], [], [])
+        except Exception as ex:  # noqa: BLE001
+            if AF.get(mk) != today:
+                AF[mk] = today; self.note(mk, f"auto: could not read the plan / account ({str(ex)[:80]}) - retrying until the window ends")
+            return
+        self.st["auto_day"][mk] = today; AF.pop(mk, None)
+        if not ok_plan:
             self.note(mk, f"auto: plan is not from the last session (as of {asof}) - nothing placed")
             self.alert(f"moomoo {mk} systems: plan is stale (as of {asof}); no automatic orders today", key=f"mmplan:stale:{mk}:{today}"); return
-        sells, buys, skips = self.auto_plan(mk, skipped); res = []
+        res = []
         for x in sells:
             try:
                 held = int(self._held(mk).get(x["symbol"], 0))
@@ -588,6 +600,10 @@ class PlanOrders:
                 if any(t in o["status"] for t in TERMINAL) or (o["dealt"] <= 0 and (today > xs or (today == xs and after))):
                     if not any(t in o["status"] for t in TERMINAL):
                         self.mm.cancel(e["exit_oid"], mk=m)
+                    if o["dealt"] > 0:                            # 19 Dec 2026 (audit): part sold - the stop covers only what is left
+                        e["qty"] = e["qty"] - o["dealt"]
+                        if e["qty"] <= 1e-9:
+                            self._close(mk, sym, e, o["avg"], e.get("why") or "plan exit"); continue
                     e["state"] = "open"; self._stop(mk, sym, e)
                     self.alert(f"moomoo {sym}: the sell did not fill ({o['status']}) - stop put back", key=f"mmplan:sellmiss:{sym}:{today}")
 
