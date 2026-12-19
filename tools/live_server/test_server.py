@@ -4169,3 +4169,93 @@ def test_moomoo_blocked_product(tmp_path):
         A.moomoo.place = place0
     assert J.st["blocked"]["US"]["BIP"]
     assert mm_plan.BLOCKED_RX.search("Buy to open positions in this product is currently unavaila")
+
+
+def test_put_momentum_paper_and_live(tmp_path):
+    """19 Dec 2026 (Amritpal: "Put it for 1 lac live and paper too"): 09:20 put nearest Rs 62.5 -> bought when up 50% -> stop 50% under
+    the buy -> sold 09:25 next trading day. Paper always; live buys CARRYFORWARD, keeps a stop order, re-places it next morning,
+    sells at 09:25; a position sold by hand is dropped and its stop cancelled; nothing on the expiry day or after a late start."""
+    import put_mom as PM
+    from datetime import datetime, date
+
+    class B:
+        def __init__(s): s.om = {}; s.n = 0; s.px = {}; s.held = {}; s.sent = []; s.cancelled = []; s.fill = True
+        def opt_expiries(s, name, exchange="NFO"): return [date(2026, 12, 22), date(2026, 12, 29)]
+        def opt_token(s, name, ex, k, typ, exchange="NFO"): return (str(int(k)), f"NIFTY{ex:%d%b%y}{int(k)}{typ}".upper())
+        def opt_lot(s, name, ex, exchange="NFO"): return 65
+        def index_quotes(s): return {"Nifty 50": dict(ltp=25000.0)}
+        def fo_quotes(s, ex, toks): return {t: dict(ltp=s.px[t], bid=s.px[t] - 0.5, ask=s.px[t] + 0.5) for t in toks if t in s.px}
+        def nfo_order(s, **kw):
+            s.n += 1; oid = f"O{s.n}"; s.sent.append(dict(kw, id=oid)); done = s.fill and not kw.get("trigger")
+            s.om[oid] = dict(id=oid, status="complete" if done else "open", avg=kw["price"] if done else 0, filled=kw["qty"] if done else 0, qty=kw["qty"])
+            if done:
+                s.held[kw["tsym"]] = s.held.get(kw["tsym"], 0) + (kw["qty"] if kw["side"] == "BUY" else -kw["qty"])
+            return oid
+        def cancel_order(s, oid, variety="NORMAL"):
+            s.cancelled.append(oid)
+            if s.om[oid]["status"] == "open": s.om[oid]["status"] = "cancelled"
+        def order_map(s): return dict(s.om)
+        def fo_positions(s): return [dict(tsym=k, netqty=v) for k, v in s.held.items() if v]
+
+    clock = [datetime(2026, 12, 21, 9, 20, 5, tzinfo=PM.IST)]
+    old_now, old_sleep = PM.now_ist, PM.time.sleep
+    PM.now_ist = lambda: clock[0]; PM.time.sleep = lambda s: None
+    try:
+        b = B(); al = []
+        for k in range(23500, 25250, 50):
+            b.px[str(k)] = round(max(2.0, 62.0 + (k - 24700) * 0.4), 2)          # 24700 PE = 62.0, 24800 PE = 102
+        P = PM.PutMomentum(b, str(tmp_path), alert=lambda text, key=None: al.append(text))
+        P.tick()
+        S = P.st["setups"]; assert S["p62"]["strike"] == 24700 and S["p62"]["p0"] == 62.0 and S["p62"]["trig"] == 93.0 and S["p100"]["strike"] == 24800
+        assert not P.st["pos"]
+        b.px["24700"] = 92.0; P.tick(); assert not P.st["pos"]                    # below the trigger
+        b.px["24700"] = 94.0; clock[0] = datetime(2026, 12, 21, 11, 0, tzinfo=PM.IST); P.tick()
+        p = P.st["pos"]["p62"]; assert p["entry"] == 94.5 and p["stop"] == 47.25 and p["qty"] == 65 and not b.sent      # paper only: no order
+        assert "p100" not in P.st["pos"]
+        # next trading day 09:25 -> sold at the bid; nothing before the market has moved
+        clock[0] = datetime(2026, 12, 22, 9, 26, tzinfo=PM.IST); P.tick(); assert "p62" in P.st["pos"]                  # first look of the day
+        b.px["24700"] = 120.0; P.tick(); assert "p62" not in P.st["pos"]
+        H = P.history(); assert H["p62"]["trades"] == 1 and H["rows"][-1]["exit"] == 119.5 and H["rows"][-1]["why"] == "09:25 next day"
+        assert H["rows"][-1]["pnl"] == round((119.5 * 0.99 - 94.5 * 1.01) * 65 - 60)
+        assert P.st["skip"] and "expiry day" in P.st["skip"] or not P.st["setups"]                                       # 22 Dec is the expiry day
+        # ---- live
+        P.set_live(True); clock[0] = datetime(2026, 12, 23, 9, 20, 5, tzinfo=PM.IST); b.px["24700"] = 60.0
+        for k in range(23500, 25250, 50):
+            b.px[str(k)] = round(max(2.0, 60.0 + (k - 24700) * 0.4), 2)
+        P.tick(); assert P.st["setups"]["p62"]["trig"] == 90.0 and P.st["expiry"] == "2026-12-29"
+        b.px["24700"] = 91.0; clock[0] = datetime(2026, 12, 23, 10, 0, tzinfo=PM.IST); P.tick()
+        x = P.st["live"]; o = b.sent[0]
+        assert o["side"] == "BUY" and o["product"] == "CARRYFORWARD" and o["qty"] == 65 and o["price"] <= 99.0 and x["state"] == "buying"
+        P.tick(); x = P.st["live"]; assert x["state"] == "stop_on" and x["buy"] == o["price"]
+        s1 = b.sent[1]; assert s1["side"] == "SELL" and s1["trigger"] == x["stop"] == PM.rnd(o["price"] * 0.5) and s1["price"] < s1["trigger"]
+        # next morning: yesterday's day order is gone -> the stop is put again once the market moves; 09:25 -> stop cancelled, sold
+        b.om = {}; clock[0] = datetime(2026, 12, 24, 9, 16, tzinfo=PM.IST); P.tick(); b.px["24700"] = 100.0; P.tick()
+        assert len(b.sent) == 3 and b.sent[2]["trigger"] == x["stop"] and P.st["live"]["state"] == "stop_on"
+        clock[0] = datetime(2026, 12, 24, 9, 25, 30, tzinfo=PM.IST); P.tick()
+        assert b.sent[2]["id"] in b.cancelled and b.sent[3]["side"] == "SELL" and not b.sent[3].get("trigger") and P.st["live"]["state"] == "selling"
+        P.tick(); x = P.st["live"]; assert x["state"] == "done" and x["why"] == "09:25 next day" and b.held.get(x["tsym"], 0) == 0
+        assert P.history()["live"]["trades"] == 1 and P.contracts() == []
+        # ---- live: sold by hand -> stop cancelled, no sell sent (never a naked short)
+        b.px["24700"] = 60.0; clock[0] = datetime(2026, 12, 28, 9, 20, 5, tzinfo=PM.IST); P.tick()
+        b.px[P.st["setups"]["p62"]["token"]] = 200.0; tok = P.st["setups"]["p62"]["token"]
+        clock[0] = datetime(2026, 12, 28, 10, 0, tzinfo=PM.IST); P.tick()
+        assert P.st["live"]["state"] == "failed" and "10% over" in P.st["live"]["err"]                                   # ran past the trigger: not chased
+        n0 = len(b.sent); P.st["live"] = dict(tsym="NIFTY29DEC2624700PE", token="24700", qty=65, day_in="2026-12-28", state="long_nostop", buy=90.0, stop=45.0,
+                                               stop_fail_at=0, held_at=0); b.px["24700"] = 80.0; b.held = {}
+        real_time = PM.time.time; tt = [real_time()]
+        PM.time.time = lambda: tt[0]
+        try:
+            P.tick(); tt[0] += 61; P.tick(); tt[0] += 61; P.tick()
+        finally:
+            PM.time.time = real_time
+        x = P.st["live"]; assert x["state"] == "done" and "no longer held" in x["why"]
+        assert not [o for o in b.sent[n0:] if o["side"] == "SELL" and not o.get("trigger") and b.om[o["id"]]["status"] == "complete"]
+        assert all(b.om[o["id"]]["status"] != "open" for o in b.sent[n0:])                                              # no stop left working
+        # ---- late start: no setup after 09:25
+        P2 = PM.PutMomentum(b, str(tmp_path / "x") if (tmp_path / "x").mkdir() is None else "", alert=lambda *a, **k: None)
+        clock[0] = datetime(2026, 12, 30, 9, 40, tzinfo=PM.IST); P2.tick(); assert not P2.st["setups"] and "09:20" in P2.st["skip"]
+    finally:
+        PM.now_ist, PM.time.sleep = old_now, old_sleep
+    A, c = client(tmp_path)
+    r = c.get("/api/putmom", headers=H_AUTH if "H_AUTH" in globals() else {}).status_code
+    assert r in (200, 401)

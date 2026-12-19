@@ -4313,6 +4313,11 @@ def _bot_contracts():
         except Exception:  # noqa: BLE001
             pass
     try:
+        for ts in putmom_job().contracts():
+            out[ts] = "Put momentum"
+    except Exception:  # noqa: BLE001
+        pass
+    try:
         for ts in condor_job().contracts():
             out[ts] = "Iron condor"
     except Exception:  # noqa: BLE001
@@ -4427,6 +4432,7 @@ def kill_run(body: KillBody, request: Request, _=Depends(auth)):
             for nm in STRD_NAMES:
                 strd_job(nm).set_live(False); strd_job(nm).kill_handover("kill switch" if body.level == "all" else "square-off from the app")
             condor_job().set_live(False); condor_job().kill_handover("kill switch" if body.level == "all" else "square-off from the app")
+            putmom_job().set_live(False); putmom_job().kill_handover("kill switch" if body.level == "all" else "square-off from the app")
     except Exception as ex:  # noqa: BLE001
         res["errors"].append(f"automation: {str(ex)[:100]}")
     try:
@@ -8560,6 +8566,67 @@ def strd_flat(name: str = "NIFTY", _=Depends(auth)):
     strd_job(name).flat_all(); return strd_job(name).status()
 
 
+# ------------------------------------------------------------------ Nifty put momentum (19 Dec 2026): paper always, live on request
+_putmom = []
+
+
+def putmom_job():
+    """19 Dec 2026 (Amritpal: "Put it for 1 lac live and paper too"): the 09:20 Rs 62.5 put, bought when it is up 50%, stop 50% under the
+    buy, sold 09:25 next trading day (put_mom.py)."""
+    if not _putmom:
+        import put_mom
+        _putmom.append(put_mom.PutMomentum(broker, DATA, log=lambda ev, **kw: log(ev, **kw),
+                                           alert=lambda text, key=None: alert("putmom", "OPTIONS", text, key=key, mk="NSE")))
+    return _putmom[0]
+
+
+@app.get("/api/putmom")
+def putmom_status(_=Depends(auth)):
+    return putmom_job().status()
+
+
+@app.post("/api/putmom/mode")
+def putmom_mode(body: Mode, request: Request, _=Depends(auth)):
+    """paper is always on; LIVE (real option buys on Angel) needs the app password + typing LIVE. Off is one tap."""
+    if body.live:
+        ip = request.client.host if request.client else "?"
+        n, t0 = FAILS.get(ip, (0, 0))
+        if n >= 5 and time.time() - t0 < 900:
+            raise HTTPException(429, "too many attempts, wait 15 minutes")
+        if body.confirm.strip().upper() != "LIVE":
+            raise HTTPException(400, "type LIVE to confirm")
+        if not check_pw(body.password):
+            FAILS[ip] = (n + 1, time.time()); raise HTTPException(401, "wrong password")
+    putmom_job().set_live(body.live); log("putmom_mode", live=body.live)
+    return dict(ok=True, live=bool(body.live))
+
+
+@app.post("/api/putmom/cfg")
+def putmom_cfg(body: StrdCfg, request: Request, _=Depends(auth)):
+    """lots (1-5; Rs 1 lakh set aside a lot). More lots needs the app password. Applies from the next buy."""
+    if body.lots is not None and body.lots > putmom_job().c["lots"]:
+        ip = request.client.host if request.client else "?"
+        n, t0 = FAILS.get(ip, (0, 0))
+        if n >= 5 and time.time() - t0 < 900:
+            raise HTTPException(429, "too many attempts, wait 15 minutes")
+        if not check_pw(body.password):
+            FAILS[ip] = (n + 1, time.time()); raise HTTPException(401, "more lots needs your app password")
+    try:
+        return dict(ok=True, cfg=putmom_job().set_cfg(lots=body.lots))
+    except ValueError as ex:
+        raise HTTPException(400, str(ex))
+
+
+@app.post("/api/putmom/stop")
+def putmom_stop(_=Depends(auth)):
+    putmom_job().stop_today(); return putmom_job().status()
+
+
+@app.post("/api/putmom/flat")
+def putmom_flat(_=Depends(auth)):
+    putmom_job().flat_all(); return putmom_job().status()
+
+
 # ------------------------------------------------------------------ monthly iron condors (4 Dec 2026): paper always, live on request
 _condor = []
 
@@ -9451,6 +9518,7 @@ HEALTH_CATS = [  # (key, label, kind prefixes, alert kinds)
     ("opt_trader", "Option trader", ("opt_trader",), ("opt_trader",)),
     ("straddle", "Expiry straddles", ("straddle",), ("straddle",)),
     ("condor", "Condors", ("condor",), ("condor",)),
+    ("putmom", "Put momentum", ("putmom",), ("putmom",)),
     ("mm_us", "moomoo US", ("us_", "mm_tb", "mm_plan", "mm_tidy", "world_"), ("mm_tb", "mm_plan")),
     ("mm_au", "moomoo ASX", (), ()),
     ("crypto_tb", "Crypto Top Bottom", ("crypto_tb", "crypto_live"), ("crypto_tb",)),
@@ -9948,6 +10016,10 @@ def _start():
             condor_job().start()
         except Exception as ex:  # noqa: BLE001
             log("condor_error", error=str(ex)[:200])
+        try:
+            putmom_job().start()
+        except Exception as ex:  # noqa: BLE001
+            log("putmom_error", error=str(ex)[:200])
         try:
             ctb_job().start()
         except Exception as ex:  # noqa: BLE001

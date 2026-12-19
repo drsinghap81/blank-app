@@ -2277,6 +2277,42 @@ async function condLoad(box) {
   const fl = q('cdflat'); if (fl) fl.addEventListener('click', async () => { if (!window.confirm('Close every open condor now (live ones: shorts bought back first, then wings sold)?')) return; try { await lvApi('/api/condor/flat', { method: 'POST', body: '{}' }); alertMsg('Condors closing.', true); condLoad(box); } catch (e) { alertMsg(e.message); } });
 }
 
+/* 19 Dec 2026 (Amritpal: "Put it for 1 lac live and paper too"): Nifty put momentum - at 09:20 note the put nearest Rs 62.5; buy it when
+   that strike is up 50%; stop 50% under the buy; sell 09:25 next trading day. Paper always, live behind the password + LIVE. */
+async function putmomLoad(box) {
+  if (!box || !isOwner()) return;
+  let T; try { T = await lvApi('/api/putmom'); } catch (e) { box.innerHTML = `<div class="lv-card"><b>Put momentum · Nifty</b><p class="lv-sub">${/404/.test(e.message) ? 'Arrives with your server\'s next update (after 3:35 pm IST, or Auto › bottom › Server · Update now).' : esc(e.message)}</p></div>`; return; }
+  const rs = (v) => `${v >= 0 ? '+' : '−'}₹${fmt(Math.abs(v || 0), 0, 'en-IN')}`, live = T.live, H = T.history || {}, C = T.cfg, nm = { p62: '₹62.5 put', p100: '₹100 put (paper only)', live: 'Live on Angel' };
+  const setups = Object.entries(T.setups || {}).map(([b, s]) => `<div class="otr-row"><div style="flex:1;min-width:0"><div class="lv-sym">${esc(s.tsym)}</div><div class="lv-sub">${nm[b]} · 09:20 price ${fmt(s.p0, 2)} · buys at <b>${fmt(s.trig, 2)}</b>${s.done ? ' · triggered' : ' · waiting'}</div></div></div>`).join('');
+  const pos = Object.entries(T.pos || {}).map(([b, p]) => `<div class="otr-row"><div style="flex:1;min-width:0"><div class="lv-sym">${esc(p.tsym)} <span class="lv-sub">paper · ${nm[b]}</span></div><div class="lv-sub">bought ${fmt(p.entry, 2)} on ${esc(p.day_in.slice(5))} ${esc(p.t_in)} · now ${p.now != null ? fmt(p.now, 2) : '–'} · stop ${fmt(p.stop, 2)} · ${p.qty} qty · <b class="${p.pnl >= 0 ? 'up' : 'down'}">${rs(p.pnl)}</b> after costs</div></div></div>`).join('');
+  const L = T.live_pos, lst = { buying: 'buy order working', stop_on: 'held, stop order on Angel', long_nostop: 'held, stop watched by the bot', selling: 'sell order working', done: 'closed', failed: 'not bought' };
+  const lv = L ? `<div class="otr-row"><div style="flex:1;min-width:0"><div class="lv-sym">${esc(L.tsym)} <span class="lv-sub">Angel · ${esc(lst[L.state] || L.state)}</span></div><div class="lv-sub">${L.buy != null ? `bought ${fmt(L.buy, 2)} · stop ${fmt(L.stop, 2)}` : `trigger ${fmt(L.trig, 2)}`} · ${L.qty} qty${L.sell != null ? ` · sold ${fmt(L.sell, 2)}` : ''}${L.why ? ` · ${esc(L.why)}` : ''}${L.buy != null ? ` · <b class="${L.pnl >= 0 ? 'up' : 'down'}">${rs(L.pnl)}</b> before charges` : ''}${L.err ? ` · <span class="down">${esc(L.err)}</span>` : ''}</div></div></div>` : '';
+  const rec = ['p62', 'p100', 'live'].map((b) => { const r = H[b] || {}; return r.trades ? `<div class="stat"><b class="${r.pnl >= 0 ? 'up' : 'down'}">${rs(r.pnl)}</b><span>${nm[b]} · ${r.trades} trade${r.trades === 1 ? '' : 's'} · ${r.wins} won · worst ${rs(r.worst)} · worst run ${rs(r.max_dd)}</span></div>` : ''; }).join('');
+  box.innerHTML = `<div class="lv-card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Put momentum · Nifty</b><span class="lv-mode ${live ? 'live' : 'dry'}">${live ? 'LIVE + PAPER' : 'PAPER'}</span></div>
+    <div class="lv-seg" role="group" aria-label="Put momentum mode"><button id="pmdry" class="${live ? '' : 'on'}">Paper only</button><button id="pmlive" class="${live ? 'on live' : ''}">Live orders</button></div>
+    <div id="pmarm" class="lv-form" hidden><input id="pmpw" type="password" placeholder="App password"><input id="pmcf" placeholder="Type LIVE" autocapitalize="characters"><button class="lv-btn sell" id="pmgo">Turn on live</button></div>
+    <p class="lv-sub">At ${C.setup} the Nifty weekly <b>put nearest ₹62.5</b> is noted (not on expiry day). If that strike rises <b>50%</b> the same day it is bought; stop <b>50% under the buy price</b> (a stop order on Angel, put again each morning); sold at <b>${C.exit} the next trading day</b>. <b>${C.lots} lot${C.lots > 1 ? 's' : ''}</b> for ₹${fmt(C.capital, 0, 'en-IN')} set aside. Option buying is paid in <b>cash</b> on Angel (about ₹6,000 a lot), not from pledge margin. A second paper book runs the ₹100 put.</p>
+    <p class="lv-sub">Tested on Nifty 1-minute data, Dec 2023 – Oct 2026: 184 trades, 44% won, about +₹42,000 a year a lot after costs, worst fall about ₹32,500. Most trades lose a little; a few big down-days pay. Puts-only was chosen after seeing the test, so treat this as a trial.</p>
+    <p class="lv-sub"><b>Today:</b> ${T.skip ? `no setup — ${esc(T.skip)}` : setups ? 'strike noted' : `waiting for ${C.setup}`}${T.expiry ? ` · expiry ${esc(T.expiry.slice(5))}` : ''}${T.stopped ? ' · <b>no new buy today</b>' : ''}${T.running === false ? ' · <b class="down">not running — Auto › bottom › Server · Restart</b>' : ''}${T.last_tick ? ` · checked ${esc(T.last_tick)} IST` : ''}</p>
+    ${setups}${pos}${lv}
+    <details class="info"><summary>Your settings · lots</summary>
+      <div class="lv-form" style="flex-wrap:wrap;gap:8px;align-items:flex-end"><label class="lv-sub">Lots (₹1 lakh each)<br><input id="pmlots" type="number" min="1" max="5" step="1" value="${C.lots}" style="width:6em"></label>
+        <input id="pmspw" type="password" placeholder="App password (more lots)" style="width:13em"><button class="lv-btn" id="pmsave">Save</button></div>
+      <p class="lv-sub">From the next buy. More lots needs your app password.</p></details>
+    ${rec ? `<section class="summary">${rec}</section>` : '<p class="lv-sub">The record starts with the first trade.</p>'}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="lv-btn ghost" id="pmstop">No new buy today</button><button class="lv-btn sell" id="pmflat">Square off now</button></div>
+    ${(H.rows || []).length ? `<details class="info"><summary>Record by trade</summary><p class="lv-sub">${H.rows.slice().reverse().map((d) => `${esc(d.day_in.slice(5))} ${esc(nm[d.book] || d.book)} ${esc(d.tsym)}: ${fmt(d.entry, 2)} → ${d.exit != null ? fmt(d.exit, 2) : '–'} (${esc(d.why)}) ${rs(d.pnl)}`).join('<br>')}</p></details>` : ''}
+    ${(T.notes || []).length ? `<details class="info"><summary>Log</summary><p class="lv-sub" style="white-space:pre-line">${T.notes.slice().reverse().map(esc).join('\n')}</p></details>` : ''}
+    ${T.last_error ? `<p class="lv-sub down">Last error: ${esc(T.last_error)}</p>` : ''}</div>`;
+  const q = (id) => box.querySelector('#' + id);
+  q('pmdry').addEventListener('click', async () => { if (!live) return; try { await lvApi('/api/putmom/mode', { method: 'POST', body: JSON.stringify({ live: false }) }); alertMsg('Put momentum: paper only. A live position already open keeps its stop and its 09:25 exit.', true); putmomLoad(box); } catch (e) { alertMsg(e.message); } });
+  q('pmlive').addEventListener('click', () => { if (!live) q('pmarm').hidden = !q('pmarm').hidden; });
+  q('pmgo').addEventListener('click', async () => { try { await lvApi('/api/putmom/mode', { method: 'POST', body: JSON.stringify({ live: true, password: q('pmpw').value, confirm: q('pmcf').value }) }); alertMsg(`Put momentum: LIVE. The next trigger buys ${C.lots} lot${C.lots > 1 ? 's' : ''} on Angel with a stop order.`, true); putmomLoad(box); } catch (e) { alertMsg(e.message); } });
+  q('pmsave').addEventListener('click', async () => { try { const r = await lvApi('/api/putmom/cfg', { method: 'POST', body: JSON.stringify({ lots: +q('pmlots').value, password: q('pmspw').value }) }); alertMsg(`Put momentum: ${r.cfg.lots} lot${r.cfg.lots > 1 ? 's' : ''}.`, true); putmomLoad(box); } catch (e) { alertMsg(e.message); } });
+  q('pmstop').addEventListener('click', async () => { try { await lvApi('/api/putmom/stop', { method: 'POST', body: '{}' }); alertMsg('No new buy today. An open position keeps its stop and exit.', true); putmomLoad(box); } catch (e) { alertMsg(e.message); } });
+  q('pmflat').addEventListener('click', async () => { if (!window.confirm('Sell the put now (the live one with a limit on Angel) and take no new buy today?')) return; try { await lvApi('/api/putmom/flat', { method: 'POST', body: '{}' }); alertMsg('Put momentum squared off; no new buy today.', true); putmomLoad(box); } catch (e) { alertMsg(e.message); } });
+}
+
 async function strdLoad(box, name = 'NIFTY') {
   box = box || $(name === 'SENSEX' ? '#strdcard_sx' : '#strdcard'); if (!box || !isOwner()) return;
   const NQ = `?name=${name}`, LB = name === 'SENSEX' ? 'Sensex' : 'Nifty';
@@ -3360,7 +3396,7 @@ function auPledgeWire(root) {
    when it arrives. */
 function auFetch() {
   const t = Date.now(); const g = (p, o) => lvApi(p, o).catch(() => null);
-  const core = Promise.all([lvApi('/api/auto'), g('/api/mmtb'), g('/api/opt/trader'), g('/api/crypto_tb'), g('/api/crypto_ut'), g('/api/crypto_kb'), g('/api/crypto_kb4'), g('/api/straddle'), g('/api/straddle?name=SENSEX'), g('/api/crypto_sq'), g('/api/crypto_st4'), g('/api/crypto_ema')]);
+  const core = Promise.all([lvApi('/api/auto'), g('/api/mmtb'), g('/api/opt/trader'), g('/api/crypto_tb'), g('/api/crypto_ut'), g('/api/crypto_kb'), g('/api/crypto_kb4'), g('/api/straddle'), g('/api/straddle?name=SENSEX'), g('/api/crypto_sq'), g('/api/crypto_st4'), g('/api/crypto_ema'), g('/api/putmom')]);
   const rest = Promise.all([g('/api/condor', { timeout: 8000 }), g('/api/capital', { timeout: 15000 }), g('/api/basket5', { timeout: 8000 }), termData().catch(() => null),
     getJSON(MAIN + 'data/scan/swing_systems.json', 'swing_sys').catch(() => null), alLoad().catch(() => null)]);
   const pv = g('/api/auto/preview', { timeout: 30000 });
@@ -3389,7 +3425,7 @@ async function loadAuto(snap) {
     }
   }
   if (!state._pvLast) { try { state._pvLast = JSON.parse(localStorage.getItem('td.pvLast') || 'null'); } catch (e) { /* */ } }
-  const [A, MT, OT, CT, UT, KB, KB4, SD, SX, SQ, ST4, EMA] = snap.core; const [CD, CAP, B5, TD, SWS] = snap.rest; state._sws = SWS;
+  const [A, MT, OT, CT, UT, KB, KB4, SD, SX, SQ, ST4, EMA, PM] = snap.core; const [CD, CAP, B5, TD, SWS] = snap.rest; state._sws = SWS;
   const PV = state._pvLast || null; if (snap.fresh) state._auDrawn = state._auGen;
   if (snap.stale) $('#asof').textContent = 'updating…';
   const SYSK = { 'Monthly ATH': 'mom', 'Trend 9/21': 'tf', 'Weekly cup': 'wk', 'Daily cup': 'dc', '2nd landing': 'l2', 'ETF ATH': 'etf', 'Weekly trendline': 'tl' };
@@ -3415,7 +3451,7 @@ async function loadAuto(snap) {
       ...Object.entries(tb).filter(([k]) => !TB_MCX.includes(k)).map(([k, v]) => ({ id: 'tb:' + k, n: `Top Bottom · ${TB_CASH.includes(k) ? (TB_LABEL[k] || k).split(' · ')[0] : TB_SHORT[k] || k}`, s: `${TB_CASH.includes(k) ? 'cash, ₹5,000 risk a trade' : 'futures'}${v.live ? '' : ' · dry run (Bots tab)'}${v.pos ? ` · ${v.pos > 0 ? 'long' : 'short'} now` : ''}`, on: !!v.auto, kind: 'tb', inst: k })),
       { id: 'opt_trader', n: 'Option trader', s: A.opt_trader_live ? '5-min options · real orders' : '5-min options · paper only', on: !!A.opt_trader_live, kind: 'part', fut: true },
       ...(SD ? [{ id: 'straddle', n: 'Expiry straddle · Nifty', s: `${SD.live ? 'LIVE on Angel' : 'paper'} · expiry days 09:20, 30% stop a leg, out 15:15${SD.next_expiry ? ` · next ${SD.next_expiry.slice(5)}` : ''} · tap to open`, on: false, kind: 'paper', live: !!SD.live }] : []),
-      ...(SX ? [{ id: 'straddle_sx', n: 'Expiry straddle · Sensex', s: `${SX.live ? 'LIVE on Angel' : 'paper'} · BSE Thursdays 09:20, 30% stop a leg, out 15:15 · not tested on Sensex data yet${SX.next_expiry ? ` · next ${SX.next_expiry.slice(5)}` : ''}`, on: false, kind: 'paper', live: !!SX.live }] : []), ...(CD ? [{ id: 'condor', n: 'Option income · condors, straddle, Batman', s: `${CD.live ? 'LIVE on Angel' : 'paper'} · monthly condors, put spread, 45-day straddle / strangle, Batman${(CD.open || []).length ? ` · ${CD.open.length} open` : ''} · tap to open`, on: false, kind: 'paper', live: !!CD.live }] : [])]],
+      ...(SX ? [{ id: 'straddle_sx', n: 'Expiry straddle · Sensex', s: `${SX.live ? 'LIVE on Angel' : 'paper'} · BSE Thursdays 09:20, 30% stop a leg, out 15:15 · not tested on Sensex data yet${SX.next_expiry ? ` · next ${SX.next_expiry.slice(5)}` : ''}`, on: false, kind: 'paper', live: !!SX.live }] : []), ...(PM ? [{ id: 'putmom', n: 'Put momentum · Nifty', s: `${PM.live ? 'LIVE on Angel' : 'paper'} · 09:20 ₹62.5 put, bought when up 50%, stop 50%, sold 09:25 next day${PM.live_pos && !/done|failed/.test(PM.live_pos.state) ? ' · 1 open on Angel' : Object.keys(PM.pos || {}).length ? ' · open (paper)' : ''} · tap to open`, on: false, kind: 'paper', live: !!PM.live }] : []), ...(CD ? [{ id: 'condor', n: 'Option income · condors, straddle, Batman', s: `${CD.live ? 'LIVE on Angel' : 'paper'} · monthly condors, put spread, 45-day straddle / strangle, Batman${(CD.open || []).length ? ` · ${CD.open.length} open` : ''} · tap to open`, on: false, kind: 'paper', live: !!CD.live }] : [])]],
     /* 26 Nov 2026: the Top Bottom MCX minis bots sit with Turtle under MCX (installed from Futures) */
     ...((A.turtle || TB_MCX.some((k) => tb[k])) ? [['MCX', [...TB_MCX.filter((k) => tb[k]).map((k) => { const v = tb[k]; return { id: 'tb:' + k, n: `Top Bottom · ${TB_SHORT[k]}`, s: `MCX ${{ crude: 'CRUDEOILM · both sides', silver: 'SILVERMIC · buy only', natgas: 'NATGASMINI · buy only', gold: 'GOLDPETAL · buy only' }[k]}${v.live ? '' : ' · dry run (Bots tab)'}${v.pos ? ` · ${v.pos > 0 ? 'long' : 'short'} now` : ''}`, on: !!v.auto, kind: 'tb', inst: k }; }),
       ...(A.turtle ? [{ id: 'turtle', n: 'Turtle', s: (A.turtle.armed || []).length ? 'markets: ' + esc(A.turtle.armed.join(' · ')) : 'MCX 20/10 breakouts · open to arm markets', on: !!A.turtle_on, kind: 'part', fut: true }] : [])]]] : []),
@@ -3595,6 +3631,7 @@ async function loadAuto(snap) {
     if (r.id === 'opt_trader') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; otrLoad(box); return; }
     if (r.id === 'straddle') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; strdLoad(box); return; }
     if (r.id === 'straddle_sx') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; strdLoad(box, 'SENSEX'); return; }
+    if (r.id === 'putmom') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; putmomLoad(box); return; }
     if (r.id === 'condor') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; condLoad(box); return; }
     if (r.id === 'crypto_dcx') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; ctbLoad(box); return; }
     if (r.id === 'crypto_kb4') { box.innerHTML = '<p class="lv-sub">Loading…</p>'; kbLoad(box, 'kb4'); return; }
